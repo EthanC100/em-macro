@@ -18,7 +18,9 @@ python -m manhattan.app build --batches data/manhattan/batches [--ledger-clone D
   following `tests/test_manhattan_ops_e2e.py`:
   - ten SYNTHETIC mock families, with exploration screening recorded privately (weight 0);
   - `freeze_pr.prepare`, then a local bare repository as the ledger;
-  - one capture-only night (12 November 2026), registration (merged 13 November 15:00 UTC, witnessed 16:30 UTC),
+  - one capture-only night (12 November 2026), registration (merged 13 November 15:00 UTC through a synthetic
+    freeze merge, stamped 16:30 UTC by a SYNTHETIC TSA and verified by the runner, so the page shows
+    "accepted (synthetic CA)"),
     and nightly runs on 16 and 17 November with a fixed fake clock. The Friday run is missed by design.
   - It never touches the network or a real ledger. Forward attempts record the repository's HEAD as their commit,
     because the runner verifies `config/manhattan.yaml` at that commit (D-12), so the demo needs a git checkout.
@@ -43,7 +45,7 @@ python -m manhattan.app build --batches data/manhattan/batches [--ledger-clone D
 | executable variants | executable id, variant id, parameters, universe, domain, cost model id, sizing id, spec hash, prediction id | executable and variant specs |
 | freeze version | batch, manifest hash, Merkle root, template hash, protocol hash, code version, generator model | manifest, executable specs |
 | data provenance | declared sources (frequency, period label, publication lag, availability); captured sources (kind, calendar, lag, grace, capture count, first and last capture date, failures); calendars | specs, `ops.data.SOURCES`, `capture` records (no values) |
-| registration | provisional or witnessed, eligible or ineligible (with reasons), registration time, first observation, merge time and commit, witness | `registration` records |
+| registration | provisional or witnessed, eligible or ineligible (with reasons), registration time, first observation, merge time and commit, witness, **the runner's own witness verdict** (`accepted` / `rejected: reason` / `asserted` for a record written without the verifier) and whether its trust policy was synthetic, **the bound freeze PR** and batch tree (R04/R05) | `registration` records |
 | attempts | per prediction and kind: registered executions, completed, failed, aborted, unfinished, retries | `attempt_*` records |
 | runner status | last heartbeat, missed runs, last lock and unlock, active and broken locks, journal entries and unfinished entries, chain check, ledger head | ledger records and journal |
 | coverage | per prediction: expected, recorded, missed-observation, reconstructed and pending days (counts only) | registrations, `observation` / `missed_observation` existence, calendar |

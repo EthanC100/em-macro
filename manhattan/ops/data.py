@@ -201,6 +201,42 @@ def synthetic_csv(asof: date, seed: int = 0, **kw) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
+def synthetic_h10_csv(source: Source, retrieved: datetime, seed: int = 0) -> bytes:
+    """SYNTHETIC bytes in FRED's CSV shape for one H.10 series (``fred_DEX*``), for rehearsals only (the runner
+    serves them only under ``--rehearsal --rehearsal-h10``, whose ledger is a local bare repository). Values are a
+    deterministic random walk around 100 (never a real exchange-rate level) that depend on the period alone.
+
+    The release cadence is H.10's: weekly, at 16:15 New York on the first Federal Reserve business day of a week,
+    holding the previous week's dailies; a weekday that is not a Federal Reserve business day is ``.`` (no data), as
+    FRED shows it. So a capture on a Tuesday holds the same rows as Monday's, and the week's values first appear in
+    the following week's release (what the source's ten-day grace is for)."""
+    if source.kind != "fred":
+        raise ValueError("synthetic H.10 bytes stand in for a FRED H.10 source only")
+    cal = TM.calendar(source.calendar)
+    if retrieved.tzinfo is None:
+        raise ValueError("retrieval time requires a time zone")
+    local = retrieved.astimezone(ZoneInfo(cal.tz))
+    week = local.date() - timedelta(days=local.weekday())          # Monday of the retrieval week
+    release_day = week
+    while not cal.is_session(release_day):
+        release_day += timedelta(days=1)
+    released = datetime.combine(release_day, cal.publish_time or cal.close, tzinfo=ZoneInfo(cal.tz))
+    last_week = week if local >= released else week - timedelta(days=7)
+    through = last_week - timedelta(days=1)                          # Sunday before the latest release's week
+    days = [SYN_START + timedelta(days=i) for i in range((through - SYN_START).days + 1)]
+    days = [d for d in days if d.weekday() < 5]
+    k = sum(source.fred_id.encode())
+    r = np.random.default_rng([seed, k])
+    path = r.normal(0.0, 0.006, 12000)
+    level = 100.0 * np.exp(np.cumsum(path))
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["observation_date", source.fred_id])
+    for i, d in enumerate(days):
+        w.writerow([d.isoformat(), f"{level[i]:.4f}" if cal.is_session(d) else "."])
+    return buf.getvalue().encode("utf-8")
+
+
 # ---------------------------------------------------------------- capture
 
 def source_definition(source: Source) -> dict:

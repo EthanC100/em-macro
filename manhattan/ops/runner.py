@@ -596,6 +596,9 @@ def main(argv=None) -> int:
         p.add_argument("--rehearsal", action="store_true",
                        help="synthetic rehearsal: the synthetic source only, a local bare repository as the ledger")
         p.add_argument("--rehearsal-clock", help="rehearsal only: start the run's clock here (ISO UTC), +1 s a call")
+        p.add_argument("--rehearsal-h10", action="store_true",
+                       help="rehearsal only: the H.10 sources are served SYNTHETIC bytes in FRED's shape with "
+                            "H.10's weekly release cadence (data.synthetic_h10_csv); nothing is fetched")
         if name == "nightly":
             p.add_argument("--asof", default=datetime.now(timezone.utc).date().isoformat())
             p.add_argument("--sources", default="fred_DEXBZUS,fred_DEXMXUS,fred_DEXSFUS")
@@ -661,11 +664,15 @@ def rehearsal_guard(a) -> None:
             raise ValueError("the synthetic source is accepted only in a rehearsal (--rehearsal)")
         if a.rehearsal_clock:
             raise ValueError("--rehearsal-clock needs --rehearsal")
+        if a.rehearsal_h10:
+            raise ValueError("--rehearsal-h10 needs --rehearsal")
         if getattr(a, "witness_policy", None) and W.load_policy(a.witness_policy).synthetic:
             raise ValueError("a synthetic witness policy is accepted only in a rehearsal")
         return
-    if set(sources) - {"synthetic"}:
-        raise ValueError("a rehearsal reads the synthetic source only")
+    allowed = {"synthetic"} | ({k for k, v in D.SOURCES.items() if v.kind == "fred"} if a.rehearsal_h10 else set())
+    if set(sources) - allowed:
+        raise ValueError("a rehearsal reads the synthetic source only (or, with --rehearsal-h10, synthetic H.10 "
+                         "bytes under the H.10 source names)")
     for url in (a.remote, getattr(a, "mirror", None)):
         if url and not (Path(url).is_dir() and (Path(url) / "HEAD").is_file()):
             raise ValueError("a rehearsal writes only to a local bare repository")
@@ -682,7 +689,15 @@ def _run_cli(a) -> int:
         cfg.sources = tuple(x for x in a.sources.split(",") if x)
         cfg.mirror = a.mirror
         cfg.config_sha256 = a.config_sha256
-        if a.rehearsal:
+        if a.rehearsal and a.rehearsal_h10:
+            # SYNTHETIC H.10-shaped bytes, as of the rehearsal clock's current instant (never fetched)
+            cfg.run_calendar = "us_fed_fx"
+            now = (lambda: clock.t) if isinstance(clock, RehearsalClock) else ST.utcnow
+            fetchers = {sid: (lambda src=D.SOURCES[sid]: D.synthetic_h10_csv(src, now())) for sid in cfg.sources
+                        if D.SOURCES[sid].kind == "fred"}
+            if "synthetic" in cfg.sources:
+                fetchers["synthetic"] = lambda: D.synthetic_csv(cfg.asof)
+        elif a.rehearsal:
             cfg.run_calendar = "synthetic"
             fetchers = {"synthetic": lambda: D.synthetic_csv(cfg.asof)} if cfg.sources else {}
         else:

@@ -6,7 +6,12 @@ synthetic data only. Tests: `tests/test_manhattan_ops_entrypoint.py` with its pr
 
 ## Question and answer
 
-**Does the nightly runner use PR #86's binding attempt accounting end to end?** Yes, from its real entry point.
+**Does the nightly runner use PR #86's binding attempt accounting end to end?** Yes, from its real entry point,
+within the synthetic rehearsal. (Qualified after N2's review, 25 November: the rehearsal does not exercise the real
+FRED fetch or calendar, the SSH remote, deploy key or mirror, or the hash-locked environment. Production
+registration (R04) and witness verification (R05) were built on 29 November: [REGISTRATION.md](REGISTRATION.md),
+[WITNESS.md](WITNESS.md); the H.10 path is rehearsed on synthetic H.10-shaped bytes in
+[G02_DEPLOYMENT_PACKET.md](G02_DEPLOYMENT_PACKET.md).)
 `python -m manhattan.ops.runner nightly` (what `.github/workflows/manhattan-ops-runner.yml` runs) goes
 `main` → `_run_cli` → `nightly`, which, after the lock, recovers interrupted attempts (`access.commit_recovery`),
 registers one forward-observation attempt per prediction in one journalled, remotely verified write

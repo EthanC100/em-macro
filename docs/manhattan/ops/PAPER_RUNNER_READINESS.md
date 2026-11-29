@@ -10,16 +10,19 @@ real data was read, no workflow was dispatched, no setting, secret or protected 
 
 `python -m manhattan.ops.paper_readiness --families 20 --rehearse` on this branch:
 
-**Paper recording: NOT READY.** The machinery passes its rehearsal; what blocks it is owner steps and two pieces of
-engineering. Forward observations will not count as evidence even once recording starts (activation gates).
+**Paper recording: NOT READY.** The machinery passes its rehearsal; what blocks it is owner steps. (Update
+29 November 2026, N1 continuation: the two pieces of engineering, R04 and R05, are built and tested on branch
+`claude/manhattan-runner-n1-continuation-6it28z`; see [REGISTRATION.md](REGISTRATION.md) and
+[WITNESS.md](WITNESS.md). No item is `blocked_build`.) Forward observations will not count as evidence even once
+recording starts (activation gates).
 
 | id | check | status | who acts |
 |---|---|---|---|
 | R01 | ≥ 10 owner-frozen families in `data/manhattan/batches` | **blocked_owner**: 0 batches | families originate in the family chat; Ethan freezes by merging the manifest PR |
 | R02 | runner workflow dispatch-only, main-only, secrets in a main-only environment | ready | |
 | R03 | runner schedule enabled | blocked_owner | ETHAN_OPS_ACTIONS step 9 |
-| R04 | a production path runs `runner register` | **blocked_build** | draft [drafts/manhattan-ops-register.yml](drafts/manhattan-ops-register.yml); installing it is a deployment decision (Ethan) |
-| R05 | the timing witness is verified by code | **blocked_build** | `register` trusts the witness JSON's `verified` flag. Needs Ethan's choice of witness and of who runs its verifier |
+| R04 | a production path runs `runner register`, bound to the freeze merge | blocked_owner (built) | `register` binds the PR to the merge that introduced the batch (N2 finding 1); draft workflow and exact install diff ready ([REGISTRATION.md](REGISTRATION.md)); installing it is Ethan's |
+| R05 | the timing witness is verified by code | blocked_owner (built) | `register` verifies an RFC 3161 response itself and refuses a supplied flag ([WITNESS.md](WITNESS.md)); the production trust policy (TSA, pinned CA) is Ethan's |
 | R06 | workflow installs the hash-locked environment (G-4) | blocked_owner | adopt `requirements-manhattan-runner.lock` |
 | R07 | ops switches protected in CODEOWNERS | blocked_owner | step 8 |
 | R08 | critic agent installed | blocked_owner | step 6 |
@@ -69,8 +72,10 @@ Every link is a hash recorded in the private ledger before the record that depen
    AP-sha256(manifest_hash + executable spec hash)`, `spec_hash`, `manifest_hash`, the **merge time from the GitHub
    API** (`merged_at`, server side) and `merge_commit`, the witness `{kind, digest, attested_utc, verified}`,
    `registration_utc` (the later of merge and witness), `registration_status` (`provisional` / `witnessed`),
-   `first_observation`, eligibility and its reason, batch, executable, hypothesis, family, domain, universe, channel.
-   Gap R05: `verified` is not checked by code yet.
+   `first_observation`, eligibility and its reason, batch, executable, hypothesis, family, domain, universe, channel,
+   Merkle root, and (since R04) the `binding` to the freeze merge (merge commit, batch tree, manifest blob,
+   checkout head). Since R05 the witness's `verified` is the runner's own verdict, with the response kept for
+   re-verification.
 3. **Each night's attempt** (`attempt_started`) binds: the executable's spec hash, variant, hypothesis, family IDs,
    batch, channel, role `forward`, the window, the **data hash** of the point-in-time store built from first-seen
    captures, the **code version** (em-macro commit + engine digest), and the **configuration claim** `{sha256,
@@ -82,7 +87,8 @@ Every link is a hash recorded in the private ledger before the record that depen
    the previous record's hash.
 
 Timestamps are as good as their source: `ts_utc` is the runner's clock (GitHub's VM); merge time is GitHub's
-server; only the witness is independent of GitHub, and only once it is verified (R05).
+server; only the witness is independent of GitHub, and only when the runner's verifier accepts it against the
+owner-approved trust policy (R05, [WITNESS.md](WITNESS.md)).
 
 ## 4. Recovery and audit
 
@@ -134,7 +140,7 @@ example the ledger readable only by a separate auditor account) and is listed as
 - Create the ledger, its deploy key and environment, keep sessions out (steps 1-3); choose the mirror (step 4).
 - Choose the anchor custodian (not the writer), and whether the owner should be technically unable to read
   forward values (section 5).
-- Choose and authorize the timing witness and its verifier (R05); authorize installing the registration workflow
-  (R04); adopt the hash-locked environment (R06); protect the ops switches (R07); install the critic (R08).
+- Choose the TSA and commit its trust policy (R05, [WITNESS.md](WITNESS.md) §4); apply the registration
+  workflow's install patch (R04, [REGISTRATION.md](REGISTRATION.md) §5); adopt the hash-locked environment (R06); protect the ops switches (R07); install the critic (R08).
 - Create the blind environment and record an isolation-kit PASS (R12).
 - Freeze the first 10-20 families (R01), then the first manual run and the schedule (R03).

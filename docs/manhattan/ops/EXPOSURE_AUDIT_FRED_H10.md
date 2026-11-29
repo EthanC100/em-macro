@@ -114,3 +114,26 @@ sessions have not touched (not BRL/MXN/ZAR spot), which is outside this audit.
    carry series).
 3. The daily ledger marks and Janus forecasts on BRL and MXN continue during any pilot; they do not change a forward
    observation's eligibility, which rests on the freeze and registration times.
+
+## Addendum, 29 November 2026 (N1 continuation): the git evidence completed on a full clone
+
+This session's clone was unshallowed (1,648 commits across all refs) to verify branch ancestry, so the step the
+2026-11-25 audit left to the owner could be run. Commands (commit metadata only; the contents of `data/processed`
+and `data/raw` excluded from the search; no market data opened or fetched):
+
+    git log --all --reverse -S <id> --format='%h %ad %s' --date=short -- . ':(exclude)data/processed' ':(exclude)data/raw'
+    git log --all --reverse --format='%h %ad %s' --date=short -- data/processed/daily_panel.csv
+
+| identifier | first commit | commits touching it |
+|---|---|---|
+| `DEXBZUS`, `DEXMXUS`, `DEXSFUS` | `5ec84bf` 2026-10-29 "Add data pipeline, carry benchmark and event-study engine (WIP)"; then `08c4f07` "Fit stage on 2005-2021 ..." and `89da864` "Hold-out evaluation ..." (same day) | 10, 12, 7 |
+| `FX_BR` | `5ec84bf` 2026-10-29 | 21 |
+| `FX_MX`, `FX_ZA` | `08c4f07` 2026-10-29 "Fit stage on 2005-2021: event calendars, daily panel, carry benchmark, frozen parameters" | 22, 4 |
+| `data/processed/daily_panel.csv` | added `08c4f07` 2026-10-29, changed once (`bd236f9` 2026-11-04, monthly systematic update) | 2 |
+
+**Effect on the designation: none.** The full history confirms the earliest documented use: the three H.10 series
+entered the repository on 2026-10-29 in a fit on 2005-2021 and a hold-out evaluation on the remainder, and they have
+fed the daily panel, the ledger's marks and the systematic books since. No segment of the history is unexamined.
+The designation stays **previously examined, every segment** (default `previously_examined` in
+[exposure_audit_fred_h10.json](exposure_audit_fred_h10.json), unchanged), and forward observations after a
+family's freeze and witnessed registration remain the only evidence-bearing H.10 data (`manhattan.ops.timing`).

@@ -1,5 +1,7 @@
 # Handoff: Manhattan operational path (session of 2026-11-25)
 
+> Superseded in part by [HANDOFF_N1_CONTINUATION.md](HANDOFF_N1_CONTINUATION.md) (29 November 2026): R04 and R05 are built there.
+
 Branch `claude/manhattan-operational-path-7zaf0s`. Paper-only; synthetic data only; nothing dispatched, enabled,
 or changed in settings, secrets, protected paths, the protocol, thresholds or `config/manhattan.yaml`.
 
