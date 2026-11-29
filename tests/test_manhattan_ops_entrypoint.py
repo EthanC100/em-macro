@@ -23,7 +23,10 @@ import manhattan_attempt_fixtures as F
 from manhattan import attempts
 from manhattan.generate import parse_reply
 from manhattan.ops import freeze_pr, leakscan as LS, mockgen
+from manhattan.ops import registration as REG
 from manhattan.ops import store as ST
+from manhattan.ops import timing as TM
+from manhattan.ops import witness as W
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/manhattan_runner_harness.py"
@@ -47,15 +50,19 @@ class Rig:
                                       template_hash=req.template_hash, fence={})
         self.remote = root / "remote.git"
         git("init", "-q", "--bare", "-b", "main", str(self.remote), cwd=root)
-        (root / "pr.json").write_text(json.dumps({"merged": True, "merged_at": "2026-11-13T15:00:00Z",
-                                                  "merge_commit_sha": "d" * 40}))
-        (root / "witness.json").write_text(json.dumps({"kind": "opentimestamps", "digest": self.prep["manifest_hash"],
-                                                       "attested_utc": "2026-11-13T16:30:00Z", "verified": True}))
+        # R04: the batch reached a synthetic main through the merge that introduced it (the PR JSON names it)
+        self.pr = REG.synthetic_freeze_merge(root / "batches", 1, merged_at="2026-11-13T15:00:00Z")
+        (root / "pr.json").write_text(json.dumps(self.pr))
+        # R05: RFC 3161 evidence from a SYNTHETIC TSA; the runner verifies it against the (synthetic) policy
+        self.tsa = W.SyntheticTSA(root / "synthetic-tsa")
+        (root / "witness.json").write_text(json.dumps(self.tsa.evidence(self.prep["manifest_hash"],
+                                                                        TM.parse_time("2026-11-13T16:30:00Z"))))
+        (root / "policy.json").write_text(json.dumps(self.tsa.policy()))
         self.n = 0
 
     def run(self, cmd: str, *, clock: str, asof: str | None = None, run_id: str | None = None, attempt: int = 1,
             fault: str | None = None, probe: bool = False, extra: tuple = (), env: dict | None = None,
-            background: bool = False):
+            background: bool = False, witness: bool = True):
         self.n += 1
         tag = f"{self.n}"
         run_id = run_id or str(100 + self.n)
@@ -69,8 +76,11 @@ class Rig:
         if cmd == "nightly":
             argv += ["--asof", asof, "--sources", "synthetic"]
         else:
-            argv += ["--batch", "1", "--pr-json", str(self.root / "pr.json"),
-                     "--witness-json", str(self.root / "witness.json")]
+            argv += ["--batch", "1", "--pr-json", str(self.root / "pr.json")]
+            if witness:
+                argv += ["--witness-json", str(self.root / "witness.json")]
+            if (self.root / "policy.json").exists():
+                argv += ["--witness-policy", str(self.root / "policy.json")]
         e = {"PATH": "/usr/bin:/bin", "HOME": str(self.root), "PYTHONDONTWRITEBYTECODE": "1",
              "GIT_CONFIG_GLOBAL": "/dev/null", **(env or {})}
         if fault:
@@ -287,6 +297,101 @@ def test_synthetic_data_and_real_ledgers_are_kept_apart_at_the_entry_point(rig, 
     assert len(rig.ledger().records) == led
 
 
+# ------------------------------------------------------------------ R04 / R05 at the entry point
+
+def _registrations(rig):
+    return rig.ledger().of_type("registration")
+
+
+@pytest.fixture
+def fresh(tmp_path):
+    """A rig whose ledger has its capture night and no registration yet."""
+    r = Rig(tmp_path)
+    r0 = r.run("nightly", clock="2026-11-12T23:30:00Z", asof="2026-11-12")
+    assert r0.rc == 0
+    return r
+
+
+def test_cli_registration_is_witnessed_only_by_a_verified_response_and_bound_to_its_merge(fresh):
+    rig = fresh
+    r1 = rig.run("register", clock="2026-11-13T16:45:00Z")
+    assert r1.rc == 0, (r1.out, r1.err)
+    h = r1.health
+    assert h["witness"] == "accepted" and h["binding"] == "bound" and "witness_reason" not in h
+    assert h["predictions_witnessed"] == h["predictions_registered"] > 0
+    regs = _registrations(rig)
+    for rec in regs:
+        p = rec["payload"]
+        assert p["registration_status"] == "witnessed" and p["registration_utc"] == "2026-11-13T16:30:01Z"
+        assert p["sources"]["witness"]["verification"]["status"] == "accepted"
+        assert p["sources"]["witness"]["verification"]["synthetic"] is True
+        assert p["binding"]["merge_commit"] == rig.pr["merge_commit_sha"] == p["sources"]["merge_commit"]
+        assert p["manifest_hash"] == rig.prep["manifest_hash"]
+    # an auditor re-verifies every stored witness from the ledger alone
+    pol = W.Policy.from_dict(rig.tsa.policy())
+    assert {W.reverify(rec["payload"], pol) for rec in regs} == {"accepted"}
+
+
+@pytest.mark.parametrize("case,expect", [
+    ("absent", ("absent", None)),
+    ("supplied_flag", ("rejected", "verdict_supplied")),
+    ("other_manifest", ("rejected", "digest_mismatch")),
+    ("forged", ("rejected", "signature_invalid")),
+    ("no_policy", ("rejected", "no_trust_policy")),
+])
+def test_cli_registration_with_an_absent_or_invalid_witness_is_provisional(fresh, case, expect):
+    rig = fresh
+    ev = json.loads((rig.root / "witness.json").read_text())
+    mh = rig.prep["manifest_hash"]
+    if case == "supplied_flag":
+        ev["verified"] = True
+    elif case == "other_manifest":
+        ev = rig.tsa.evidence("0" * 64, TM.parse_time("2026-11-13T16:30:00Z"))
+    elif case == "forged":
+        ev = rig.tsa.evidence(mh, TM.parse_time("2026-11-13T16:30:00Z"), key=rig.tsa.other_key())
+    elif case == "no_policy":
+        (rig.root / "policy.json").unlink()
+    (rig.root / "witness.json").write_text(json.dumps(ev))
+    r = rig.run("register", clock="2026-11-13T16:45:00Z", witness=case != "absent")
+    assert r.rc == 0, (r.out, r.err)
+    assert (r.health["witness"], r.health.get("witness_reason")) == expect
+    assert r.health["predictions_provisional"] == r.health["predictions_registered"] > 0
+    for rec in _registrations(rig):
+        p = rec["payload"]
+        assert p["registration_status"] == "provisional" and p["registration_utc"] == "2026-11-13T15:00:00Z"
+        assert p["evidential_weight"] == 0
+        if expect[0] == "rejected":
+            assert p["sources"]["witness"]["verified"] is False
+            assert p["sources"]["witness"]["verification"]["reason"] == expect[1]
+        else:
+            assert p["sources"]["witness"] is None
+
+
+def test_cli_refuses_a_pull_request_that_did_not_freeze_the_batch(fresh):
+    rig = fresh
+    led = len(rig.ledger().records)
+    base = subprocess.run(["git", "-C", str(rig.root / "batches"), "rev-parse", "HEAD^1"], check=True,
+                          capture_output=True, text=True).stdout.strip()
+    (rig.root / "pr.json").write_text(json.dumps({**rig.pr, "merge_commit_sha": base,
+                                                  "merged_at": "2026-11-01T00:00:00Z"}))
+    r = rig.run("register", clock="2026-11-13T16:45:00Z")
+    assert r.rc == 1 and r.health["status"] == "failed" and r.health["error_class"] == "BindingError"
+    assert _registrations(rig) == [] and len(rig.ledger().records) == led      # refused before the ledger opened
+
+
+def test_a_synthetic_witness_policy_is_refused_outside_a_rehearsal(fresh, tmp_path, capfd):
+    rig = fresh
+    from manhattan.ops import runner as R
+    capfd.readouterr()
+    rc = R.main(["register", "--ledger-dir", str(tmp_path / "x"), "--remote", str(rig.remote),
+                 "--batches", str(rig.root / "batches"), "--batch", "1", "--pr-json", str(rig.root / "pr.json"),
+                 "--witness-json", str(rig.root / "witness.json"), "--witness-policy", str(rig.root / "policy.json"),
+                 "--repository", "synthetic/em-macro", "--commit", F.HEAD])
+    assert rc == 1 and not (tmp_path / "x").exists()               # refused before any clone
+    assert json.loads(capfd.readouterr().out)["stage"] == "runner"   # by the entry-point guard, not later
+    assert _registrations(rig) == []
+
+
 def test_public_output_of_the_entry_point_is_the_health_record_only(rig):
     r = rig.run("nightly", clock="2026-11-16T23:30:00Z", asof="2026-11-16")
     assert r.rc == 0
@@ -351,3 +456,23 @@ def test_audit_cli_reconciles_and_detects_a_rewritten_history(rig, tmp_path):
                   "--json", str(tmp_path / "out2.json")])
     bad = json.loads((tmp_path / "out2.json").read_text())
     assert rc == 1 and bad["integrity_ok"] is False and set(bad) == {"integrity_ok", "error_class"}
+
+
+def test_audit_reverifies_every_stored_witness_against_the_approved_policy(rig, tmp_path):
+    """R05: an auditor re-verifies witnesses from the ledger alone; a different (unapproved) trust anchor fails."""
+    from manhattan.ops import audit as AU
+    anchor = AU.audit(str(rig.remote), None)
+    (tmp_path / "anchor.json").write_text(json.dumps({"records": anchor["records"], "head": anchor["head"]}))
+    rc = AU.main(["--remote", str(rig.remote), "--anchor", str(tmp_path / "anchor.json"),
+                  "--witness-policy", str(rig.root / "policy.json"), "--json", str(tmp_path / "out.json")])
+    out = json.loads((tmp_path / "out.json").read_text())
+    chk = out["registration_checks"]
+    assert rc == 0 and chk["witness_ok"] is True and chk["unbound"] == 0
+    assert chk["witnessed"] == chk["witness_reverified"] == chk["registrations"] > 0
+    other = W.SyntheticTSA(tmp_path / "other-tsa")
+    (tmp_path / "other.json").write_text(json.dumps(other.policy()))
+    rc = AU.main(["--remote", str(rig.remote), "--anchor", str(tmp_path / "anchor.json"),
+                  "--witness-policy", str(tmp_path / "other.json"), "--json", str(tmp_path / "out2.json")])
+    bad = json.loads((tmp_path / "out2.json").read_text())
+    assert rc == 1 and bad["integrity_ok"] is False
+    assert bad["registration_checks"]["witness_not_reverified"] == chk["witnessed"]

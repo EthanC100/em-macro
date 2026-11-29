@@ -18,7 +18,7 @@ from manhattan.ops import data as D
 from manhattan.ops import runner as R
 from manhattan.ops import store as ST
 import manhattan_attempt_fixtures as F
-from test_manhattan_ops_runner import setup  # noqa: F401  (the runner fixture: batch, clock, nights)
+from test_manhattan_ops_runner import setup, tsa  # noqa: F401  (the runner fixture: batch, clock, nights)
 
 PRIVATE = "private_canary_0.987654321"
 

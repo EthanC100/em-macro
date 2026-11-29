@@ -222,16 +222,23 @@ def family_section(f: dict) -> str:
         elig = ("&mdash;" if "eligible" not in r else
                 ('<span class="ok">eligible</span>' if r["eligible"] else
                  f'<span class="bad">ineligible</span> ({e(", ".join(r["ineligible_reasons"]))})'))
+        wv = r.get("witness_verification")
+        witness = ("&mdash;" if "status" not in r or r["status"] == "unregistered" else
+                   "none" if wv is None else
+                   e(f"{wv}: {r.get('witness_rejection')}") if wv == "rejected" else
+                   e(wv + (" (synthetic CA)" if r.get("witness_synthetic") else "")))
+        bound = e(f"#{r['bound_pull_request']}") if r.get("bound_pull_request") is not None else "&mdash;"
         rows.append([e(p["prediction"]), e(p["executable"]), e(r["status"]), elig, e(r.get("registration_utc")),
-                     e(r.get("first_observation")), _att(p.get("attempts"), "forward_observation"),
+                     witness, bound, e(r.get("first_observation")), _att(p.get("attempts"), "forward_observation"),
                      _att(p.get("attempts"), "screening"),
                      e(cov.get("expected_days")), e(cov.get("recorded_days")),
                      e(cov.get("missed_observation_days")), e(cov.get("reconstructed_days")),
                      e(cov.get("pending_days")), e(p["evidence"]["label"])])
     out.append(table(["prediction", "executable", "registration", "eligibility", "registered (UTC)",
-                      "first observation", "forward attempts", "screening attempts", "expected days",
-                      "recorded days", "missed days", "reconstructed days", "pending days", "evidence label"],
-                     rows, numeric=(8, 9, 10, 11, 12)))
+                      "witness (verified by the runner)", "freeze PR", "first observation", "forward attempts",
+                      "screening attempts", "expected days", "recorded days", "missed days", "reconstructed days",
+                      "pending days", "evidence label"],
+                     rows, numeric=(10, 11, 12, 13, 14)))
     out.append("</section>")
     return "\n".join(out)
 

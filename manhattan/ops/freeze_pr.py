@@ -45,7 +45,13 @@ def review_hash(review: dict) -> str:
 def prepare(number: int, families: list[dict], hypotheses: list[dict], *, out_root: Path, code_version: str,
             protocol_path: Path, generator_model: str, template_hash: str, fence: dict,
             model_reviews: list[dict] | None = None, screening_returns: dict | None = None,
-            years: float = 5.0) -> dict:
+            years: float = 5.0, channel: str = "blind") -> dict:
+    """``channel``: the batch's actual channel (FORWARD_RECORDING_CAMPAIGN section 2: "tag each family with its
+    actual channel"). A family written outside the isolated blind environment is ``adaptive``; freezing one in a
+    ``blind`` batch is refused, so the manifest and every registration carry the true label."""
+    adaptive = [S.spec_id(sp) for sp in families + hypotheses if sp.get("channel") == "adaptive"]
+    if channel == "blind" and adaptive:
+        raise FreezePRError(f"adaptive spec(s) {', '.join(adaptive)} cannot be frozen in a blind batch")
     mech = critic_rules.review(families, hypotheses)
     blocked = [r for r in mech if r["block"]]
     if blocked:
@@ -56,7 +62,7 @@ def prepare(number: int, families: list[dict], hypotheses: list[dict], *, out_ro
         raise FreezePRError(f"the critic model blocks {len(blocks_by_model)} spec(s)")
     critic_records = [review_hash(r) for r in mech + list(model_reviews or [])]
     protocol_hash = hashlib.sha256(Path(protocol_path).read_bytes()).hexdigest()
-    batch = F.prepare(number, families, hypotheses, channel="blind", template_hash=template_hash,
+    batch = F.prepare(number, families, hypotheses, channel=channel, template_hash=template_hash,
                       generator_model=generator_model, protocol_hash=protocol_hash, fence=fence,
                       code_version=code_version, critic_records=critic_records)
     d = F.write(batch, Path(out_root))
@@ -112,10 +118,12 @@ def main(argv=None) -> int:
     ap.add_argument("--generator-model", required=True)
     ap.add_argument("--critic-reviews", help="JSON list of the critic model's reviews")
     ap.add_argument("--fence", default="{}")
+    ap.add_argument("--channel", choices=("blind", "adaptive"), default="blind",
+                    help="the batch's actual channel: adaptive for families written outside the blind environment")
     ap.add_argument("--critic-input-only", action="store_true",
                     help="step 1: write AB-NNNN/critic_input.json for the critic agent and stop")
     a = ap.parse_args(argv)
-    fams, hyps = parse_reply(Path(a.reply).read_text(encoding="utf-8"), "blind")
+    fams, hyps = parse_reply(Path(a.reply).read_text(encoding="utf-8"), a.channel)
     if a.critic_input_only:
         d = Path(a.out) / f"AB-{a.number:04d}"
         d.mkdir(parents=True, exist_ok=True)
@@ -128,7 +136,7 @@ def main(argv=None) -> int:
     try:
         out = prepare(a.number, fams, hyps, out_root=Path(a.out), code_version=a.code_version,
                       protocol_path=Path(a.protocol), generator_model=a.generator_model, template_hash=template_hash,
-                      fence=json.loads(a.fence), model_reviews=reviews)
+                      fence=json.loads(a.fence), model_reviews=reviews, channel=a.channel)
     except FreezePRError as e:
         print(str(e))
         return 1

@@ -1,10 +1,16 @@
-# DRAFT, NOT INSTALLED. A registration workflow for owner-frozen Manhattan batches (PAPER_RUNNER_READINESS.md, R04).
+# DRAFT, NOT INSTALLED. The registration workflow for owner-frozen Manhattan batches (readiness R04; R05 inside it).
 #
-# Today no production path runs `python -m manhattan.ops.runner register`: the nightly workflow only observes, and
-# the private ledger's deploy key lives only in the `manhattan-ledger` environment. Installing this file under
-# .github/workflows/ is Ethan's deployment decision (a workflow that receives the ledger's deploy key), and the
-# witness step needs his choice of witness (R05: today the witness JSON's `verified` flag is not checked by code).
-# No session installs, dispatches or edits a copy of this on a branch (CLAUDE.md rules 2, 11, 16).
+# Review packet: docs/manhattan/ops/REGISTRATION.md (what it does, the exact install diff, activation conditions).
+# Installing this file as .github/workflows/manhattan-ops-register.yml is Ethan's deployment decision: it is a
+# workflow that receives the private ledger's deploy key. No session installs, dispatches or edits a copy of it on a
+# branch (CLAUDE.md rules 2, 11, 16). Until it is installed, nothing in production runs `runner register`.
+#
+# What it enforces, in code (manhattan/ops/runner.py `register`):
+#   - R04: the pull request named by `pr` must be the merge that introduced data/manhattan/batches/AB-000N on main,
+#     byte-identical to the batch at this run's commit (manhattan/ops/registration.py); otherwise nothing is recorded.
+#   - R05: the witness is an RFC 3161 response verified by the runner against config/manhattan_witness_policy.json
+#     (manhattan/ops/witness.py). No policy, or a response that fails any check: the registration is `provisional`
+#     (evidential weight 0) and the rejection reason is recorded. A synthetic policy is refused outside a rehearsal.
 name: manhattan-ops-register
 
 on:
@@ -14,7 +20,7 @@ on:
         description: "Batch number N of data/manhattan/batches/AB-000N (already merged to main by Ethan)"
         required: true
       pr:
-        description: "Number of the merged manifest pull request"
+        description: "Number of the merged freeze pull request (checked against the merge that introduced the batch)"
         required: true
 
 permissions:
@@ -37,26 +43,50 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       LEDGER_REMOTE: "ledger-primary:EthanC100/manhattan-ledger.git"
+      WITNESS_POLICY: config/manhattan_witness_policy.json
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # the run's own commit (GITHUB_SHA): register refuses a batch checkout at any other commit
+          fetch-depth: 0              # the binding walks main's first-parent history to the freeze merge
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install (hash-locked runner environment, gate G-4)
-        run: pip install --require-hashes -r requirements-manhattan-runner.lock
+        run: "pip install --require-hashes --only-binary=:all: -r requirements-manhattan-runner.lock"
+      - name: Inputs are numbers
+        env:
+          BATCH: ${{ inputs.batch }}
+          PR: ${{ inputs.pr }}
+        run: |
+          [[ "$BATCH" =~ ^[0-9]{1,4}$ && "$PR" =~ ^[0-9]{1,7}$ ]] || { echo "batch and pr must be numbers" >&2; exit 1; }
       - name: Merge time from the GitHub API (never from the pull request text)
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
         run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
-      - name: Witness of the manifest hash (OWNER DECISION R05; placeholder)
+      - name: Witness evidence (RFC 3161 response for the manifest hash)
+        env:
+          BATCH: ${{ inputs.batch }}
+          TSA_URL: ${{ vars.MANHATTAN_TSA_URL }}
         run: |
-          echo "R05: no witness verifier is installed; refusing to write a witness file" >&2
-          # Once chosen, a verifier (e.g. `ots verify` against a Bitcoin block header source) writes
-          # $RUNNER_TEMP/witness.json with verified=true only when it verified the stamp itself.
+          set -euo pipefail
+          D=$(printf 'data/manhattan/batches/AB-%04d' "$BATCH")
+          if [ -f "$D/witness.json" ]; then
+            # route A: stamped before the merge and committed in the freeze pull request (R = merge time)
+            cp "$D/witness.json" "$RUNNER_TEMP/witness.json"
+          elif [ -n "$TSA_URL" ]; then
+            # route B: stamped now (R = the stamp time, a few minutes after the merge)
+            H=$(python -c "import json,sys; from manhattan import spec as S; print(S.spec_hash(json.load(open(sys.argv[1]))))" "$D/manifest.json")
+            python -m manhattan.ops.witness query --manifest-hash "$H" --out "$RUNNER_TEMP/request.tsq"
+            curl --fail --silent --show-error --max-time 60 -H 'Content-Type: application/timestamp-query' \
+              --data-binary @"$RUNNER_TEMP/request.tsq" "$TSA_URL" -o "$RUNNER_TEMP/response.tsr"
+            python -m manhattan.ops.witness evidence --manifest-hash "$H" --response "$RUNNER_TEMP/response.tsr" \
+              --out "$RUNNER_TEMP/witness.json"
+          else
+            echo "no witness evidence: the registration will be provisional" >&2
+          fi
       - name: Keys (as in manhattan-ops-runner.yml; never printed)
         env:
           LEDGER_KEY: ${{ secrets.MANHATTAN_LEDGER_DEPLOY_KEY }}
@@ -68,14 +98,21 @@ jobs:
           printf '%s\n' "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$P/known_hosts"
           printf 'Host ledger-primary\n  HostName github.com\n  User git\n  IdentityFile %s\n  IdentitiesOnly yes\n' "$P/ledger_key" > "$P/ssh_config"
           echo "GIT_SSH_COMMAND=ssh -F $P/ssh_config -o UserKnownHostsFile=$P/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes" >> "$GITHUB_ENV"
-      - name: Register (provisional without a verified witness)
+      - name: Register (bound to the freeze merge; witnessed only if the runner verifies the response)
         env:
           BATCH: ${{ inputs.batch }}
         run: |
-          W=""; [ -f "$RUNNER_TEMP/witness.json" ] && W="--witness-json $RUNNER_TEMP/witness.json"
+          set -euo pipefail
+          A=(--batch "$BATCH" --pr-json "$RUNNER_TEMP/pr.json" --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA")
+          [ -f "$RUNNER_TEMP/witness.json" ] && A+=(--witness-json "$RUNNER_TEMP/witness.json")
+          [ -f "$WITNESS_POLICY" ] && A+=(--witness-policy "$WITNESS_POLICY")
           python -m manhattan.ops.runner register --ledger-dir "$RUNNER_TEMP/private/ledger" \
             --private-dir "$RUNNER_TEMP/private" --remote "$LEDGER_REMOTE" --batches data/manhattan/batches \
-            --batch "$BATCH" --pr-json "$RUNNER_TEMP/pr.json" $W --health-out "$RUNNER_TEMP/health.json"
+            "${A[@]}" --health-out "$RUNNER_TEMP/health.json"
+      - name: Health record (public; counts, hashes and status words only)
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/health.json" ] && python -m manhattan.ops.runner issue-body --health "$RUNNER_TEMP/health.json" >> "$GITHUB_STEP_SUMMARY" || true
       - name: Remove the private clone and keys
         if: always()
-        run: rm -rf "$RUNNER_TEMP/private" "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/health.json"
+        run: rm -rf "$RUNNER_TEMP/private" "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/health.json" "$RUNNER_TEMP/witness.json" "$RUNNER_TEMP/request.tsq" "$RUNNER_TEMP/response.tsr"

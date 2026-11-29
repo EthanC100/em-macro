@@ -56,8 +56,10 @@ from manhattan.ops import critic_rules                    # noqa: E402
 from manhattan.ops import data as D                       # noqa: E402
 from manhattan.ops import forward as FW                   # noqa: E402
 from manhattan.ops import freeze_pr, mockgen              # noqa: E402
+from manhattan.ops import registration as REG             # noqa: E402
 from manhattan.ops import runner as R                     # noqa: E402
 from manhattan.ops import store as ST                     # noqa: E402
+from manhattan.ops import witness as W                    # noqa: E402
 from manhattan.ops import timing as TM                    # noqa: E402
 
 SCHEMA = 1
@@ -341,7 +343,8 @@ def run_size(n_families: int, nights: int, base: Path, commit: str, max_hypothes
         return R.RunConfig(ledger_dir=root / f"rt{run}.{attempt}/private/ledger", remote=str(remote),
                            batches_dir=batches, asof=asof, sources=("synthetic",), mirror=str(mirror),
                            run_id=str(run), run_attempt=attempt, commit=commit,
-                           private_dir=root / f"rt{run}.{attempt}/private", run_calendar="synthetic")
+                           private_dir=root / f"rt{run}.{attempt}/private", run_calendar="synthetic",
+                           rehearsal=True)
 
     def fetch(a):
         return {"synthetic": (lambda: D.synthetic_csv(a))}
@@ -388,12 +391,15 @@ def run_size(n_families: int, nights: int, base: Path, commit: str, max_hypothes
     # registration
     c_before = commits(remote)
 
+    pr = REG.synthetic_freeze_merge(batches, 1, merged_at=MERGED)              # R04 (synthetic main), untimed
+    tsa = W.SyntheticTSA(root / "synthetic-tsa")                             # R05 (SYNTHETIC TSA), untimed
+    ev = tsa.evidence(prep["manifest_hash"], TM.parse_time(WITNESSED))
+
     def reg():
         clock.at("2026-11-13T16:45:00Z")
-        pr = {"merged": True, "merged_at": MERGED, "merge_commit_sha": "d" * 40}
-        w = TM.Witness("opentimestamps", prep["manifest_hash"], TM.parse_time(WITNESSED), True)
         with silenced(quiet):
-            return R.register(cfg(date(2026, 11, 13), 102), 1, pr, w, clock=clock)
+            return R.register(cfg(date(2026, 11, 13), 102), 1, pr, ev, policy=W.Policy.from_dict(tsa.policy()),
+                              clock=clock)
     hreg = timed(pipe, "registration", reg)
     reg_git = commits(remote) - c_before
     if hreg.get("status") != "ok":

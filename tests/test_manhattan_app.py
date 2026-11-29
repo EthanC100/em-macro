@@ -247,3 +247,17 @@ def test_build_from_a_clone_and_from_batches_only(demo, view, tmp_path):
     assert bare["runner"] is None and bare["ledger_connected"] is False
     assert bare["counts"]["families"] == 10 and bare["counts"]["registered_predictions"] == 0
     assert "No private ledger connected" in (tmp_path / "b/index.html").read_text()
+
+
+def test_registration_shows_the_runners_own_witness_verdict_and_the_bound_freeze(demo, view):
+    """R04/R05 (N2 finding 2): the app shows whether the runner verified the witness and against a synthetic or a
+    real trust policy, never a hand-set flag, and which freeze pull request the registration is bound to."""
+    regs = [p["registration"] for f in families(view) for p in f["predictions"]
+            if p["registration"]["status"] != "unregistered"]
+    assert regs
+    assert {r["witness_verification"] for r in regs} == {"accepted"}
+    assert {r["witness_synthetic"] for r in regs} == {True}             # the demo's TSA is synthetic
+    assert all(r["witness_rejection"] is None for r in regs)
+    assert len({r["bound_pull_request"] for r in regs}) == 1 and all(r["bound_batch_tree"] for r in regs)
+    page = (demo["out"] / "index.html").read_text()
+    assert "accepted (synthetic CA)" in page and "witness (verified by the runner)" in page

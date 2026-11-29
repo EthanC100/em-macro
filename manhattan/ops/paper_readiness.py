@@ -82,16 +82,30 @@ def static_checks(n_target: int, batches: Path = ROOT / "data/manhattan/batches"
                       "ETHAN_OPS_ACTIONS.md step 9 (first run by hand from main, then uncomment the schedule)"))
     registers = any("ops.runner register" in (p.read_text(encoding="utf-8", errors="replace"))
                     for p in (ROOT / ".github/workflows").glob("*.yml"))
-    out.append(_check("R04", "a production path runs `runner register` (merge time + witness into the private ledger)",
-                      READY if registers else BUILD,
+    out.append(_check("R04", "a production path runs `runner register`, bound to the freeze merge",
+                      READY if registers else OWNER,
                       "a workflow runs it" if registers else
-                      "no workflow runs `register`; only the deploy-key holder could. Draft: "
-                      "docs/manhattan/ops/drafts/manhattan-ops-register.yml (not installed)",
-                      None if registers else "install a registration workflow on main (a deployment decision)"))
+                      "built: `register` binds the pull request to the merge that introduced the batch "
+                      "(manhattan/ops/registration.py, N2 finding 1) and verifies the witness; no workflow runs it. "
+                      "Ready for review: docs/manhattan/ops/drafts/manhattan-ops-register.yml (not installed)",
+                      None if registers else "install the registration workflow on main (a deployment decision; "
+                      "docs/manhattan/ops/REGISTRATION.md)"))
+    pol_path = ROOT / "config/manhattan_witness_policy.json"
+    pol_state = "absent"
+    if pol_path.is_file():
+        try:
+            from manhattan.ops import witness as W
+            pol_state = "synthetic" if W.load_policy(str(pol_path)).synthetic else "approved"
+        except (OSError, ValueError):
+            pol_state = "invalid"
     out.append(_check("R05", "the timing witness is verified by code, not asserted",
-                      BUILD, "runner register trusts the witness JSON's `verified` field; no OpenTimestamps (or "
-                      "other) verifier is built, so a registration is only as good as whoever wrote that file",
-                      "choose the witness (OpenTimestamps is free) and who runs its verifier"))
+                      READY if pol_state == "approved" else OWNER,
+                      "built: `register` verifies an RFC 3161 response itself (manhattan/ops/witness.py; a supplied "
+                      f"`verified` flag is refused); production trust policy config/manhattan_witness_policy.json: "
+                      f"{pol_state}",
+                      None if pol_state == "approved" else
+                      "choose the TSA and approve its pinned CA and limits (docs/manhattan/ops/WITNESS.md); without "
+                      "it every registration stays provisional (evidential weight 0)"))
     lock_used = "requirements-manhattan-runner.lock" in wf
     out.append(_check("R06", "the workflow installs the hash-locked runner environment (gate G-4)",
                       READY if lock_used else OWNER, "installs " + ("the lock" if lock_used else "requirements.txt"),
@@ -154,12 +168,17 @@ def rehearse(n_families: int, root: Path | None = None) -> dict:
         prep = freeze_pr.prepare(1, fams, hyps, out_root=root / "batches", code_version="c" * 40,
                                  protocol_path=ROOT / "docs/manhattan/PROTOCOL_v3.md", generator_model="mock",
                                  template_hash=req.template_hash, fence={})
+        from manhattan.ops import registration as REG, timing as TM, witness as W
         remote = root / "ledger.git"
         _git("init", "-q", "--bare", "-b", "main", str(remote), cwd=root)
-        (root / "pr.json").write_text(json.dumps({"merged": True, "merged_at": "2026-11-13T15:00:00Z",
-                                                  "merge_commit_sha": "d" * 40}))
-        (root / "w.json").write_text(json.dumps({"kind": "opentimestamps", "digest": prep["manifest_hash"],
-                                                 "attested_utc": "2026-11-13T16:30:00Z", "verified": True}))
+        # R04: the batch reaches a synthetic main through the merge that introduced it; R05: a SYNTHETIC TSA
+        # stamps the manifest hash and the runner verifies the response itself
+        pr = REG.synthetic_freeze_merge(root / "batches", 1, merged_at="2026-11-13T15:00:00Z")
+        (root / "pr.json").write_text(json.dumps(pr))
+        tsa = W.SyntheticTSA(root / "synthetic-tsa")
+        (root / "w.json").write_text(json.dumps(tsa.evidence(prep["manifest_hash"],
+                                                             TM.parse_time("2026-11-13T16:30:00Z"))))
+        (root / "policy.json").write_text(json.dumps(tsa.policy()))
         head, k = _head(), {"n": 0}
         env = {k_: v for k_, v in os.environ.items() if not k_.startswith(("GITHUB_", "MANHATTAN_"))}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -172,7 +191,8 @@ def rehearse(n_families: int, root: Path | None = None) -> dict:
                     "--run-id", run_id or str(k["n"]), "--attempt", str(attempt), "--commit", head,
                     "--health-out", str(w / "health.json")]
             argv += (["--asof", asof, "--sources", "synthetic"] if cmd == "nightly" else
-                     ["--batch", "1", "--pr-json", str(root / "pr.json"), "--witness-json", str(root / "w.json")])
+                     ["--batch", "1", "--pr-json", str(root / "pr.json"), "--witness-json", str(root / "w.json"),
+                      "--witness-policy", str(root / "policy.json")])
             if kill:
                 full = [sys.executable, "-c", _KILLER, *argv]
             else:
@@ -191,6 +211,9 @@ def rehearse(n_families: int, root: Path | None = None) -> dict:
             nights.append({"step": f"{cmd} {asof or ''}".strip(), "exit": rc, "status": h.get("status"),
                            "seconds": round(dt, 2), "attempts_registered": h.get("attempts_registered", 0),
                            "observations_new": h.get("observations_new", 0), "ledger_records": h.get("ledger_records")})
+            if cmd == "register":
+                nights[-1].update(witness=h.get("witness"), binding=h.get("binding"),
+                                  predictions_witnessed=h.get("predictions_witnessed", 0))
         rc, h, dt = run("nightly", "2026-11-18T23:30:00Z", "2026-11-18", run_id="kill", kill=True)
         nights.append({"step": "nightly 2026-11-18 (hard kill after a protected read)", "exit": rc,
                        "status": h.get("status"), "seconds": round(dt, 2)})

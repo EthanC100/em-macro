@@ -7,7 +7,7 @@ import pytest
 from manhattan.availability import AvailabilityError
 from manhattan.engine import evaluate, pit
 from manhattan.ops import data as D, timing as TM
-from test_manhattan_ops_runner import setup
+from test_manhattan_ops_runner import setup, tsa  # noqa: F401
 import manhattan_attempt_fixtures as F
 from manhattan import ledger as L, roles
 

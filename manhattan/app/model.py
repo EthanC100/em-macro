@@ -52,7 +52,12 @@ ALLOWED: dict[str, tuple[str, ...]] = {
                      "eligible", "ineligible_reasons", "first_observation", "first_eligible_observation",
                      "declared_first_observation", "first_window_end", "horizon_sessions",
                      "sources.github_merged_at", "sources.merge_commit", "sources.witness.kind",
-                     "sources.witness.attested_utc", "sources.witness.verified"),
+                     "sources.witness.attested_utc", "sources.witness.verified",
+                     # R05: the runner's own verdict on the witness (never a supplied flag), and whether its trust
+                     # policy was a synthetic one (rehearsals); R04: the freeze merge the registration is bound to
+                     "sources.witness.verification.status", "sources.witness.verification.reason",
+                     "sources.witness.verification.synthetic", "binding.pull_request", "binding.merge_commit",
+                     "binding.batch_tree", "binding.checkout_pinned_to_runner_commit"),
     # an observation's values (net, gross, cost, exposure, turnover) are never read: only that it exists
     "observation": ("prediction", "executable", "date", "eligible", "reconstructed", "registration_status", "role"),
     "missed_observation": ("prediction", "date", "reason"),
@@ -473,6 +478,13 @@ def build_view(batches_dir: Path, ledger=None, *, config: dict | None = None,
                         "declared_first_observation": reg["declared_first_observation"],
                         "merged_utc": reg["sources.github_merged_at"], "merge_commit": reg["sources.merge_commit"],
                         "witness": reg["sources.witness.kind"], "witness_verified": reg["sources.witness.verified"],
+                        # "asserted": a record written without the verifier (before R05, or in process)
+                        "witness_verification": (reg["sources.witness.verification.status"]
+                                                 or ("asserted" if reg["sources.witness.verified"] else None)),
+                        "witness_rejection": reg["sources.witness.verification.reason"],
+                        "witness_synthetic": reg["sources.witness.verification.synthetic"],
+                        "bound_pull_request": reg["binding.pull_request"],
+                        "bound_batch_tree": reg["binding.batch_tree"],
                         "channel": reg["channel"]}
                     reg_status[reg["registration_status"]] += 1
                     reg_status["eligible" if reg["eligible"] else "ineligible"] += 1

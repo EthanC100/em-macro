@@ -1,7 +1,8 @@
 """The nightly runner for public-data families, and registration (criteria O-06 to O-09, O-20, O-29 to O-31).
 
     python -m manhattan.ops.runner nightly  --ledger-dir D --remote URL --batches DIR --asof YYYY-MM-DD [...]
-    python -m manhattan.ops.runner register --ledger-dir D --remote URL --batches DIR --batch N --pr-json F [--witness-json F]
+    python -m manhattan.ops.runner register --ledger-dir D --remote URL --batches DIR --batch N --pr-json F
+                                            [--witness-json F --witness-policy F] [--repository OWNER/NAME]
     python -m manhattan.ops.runner issue-body --health F
 
 Everything the runner learns goes to the private ledger (``manhattan.ops.store``). Its public output, on stdout, in
@@ -20,8 +21,10 @@ A nightly run, in order (each step is idempotent, so a rerun of the same day add
     heartbeat a ``heartbeat`` record with the day's counts
     unlock, private log, mirror, verification, then the public health record
 
-Registration (``register``) reads GitHub's merge time from the pull-request JSON (the API's ``merged_at``) and an
-external witness, and records each prediction's timing and eligibility (``manhattan.ops.timing``).
+Registration (``register``) reads GitHub's merge time from the pull-request JSON (the API's ``merged_at``), binds
+that pull request to the batch it froze (``manhattan.ops.registration``: its merge commit introduced the batch folder
+on main, byte-identical), verifies the external witness itself (``manhattan.ops.witness``: a computed verdict,
+never a supplied flag), and records each prediction's timing and eligibility (``manhattan.ops.timing``).
 """
 from __future__ import annotations
 
@@ -47,8 +50,10 @@ from . import compiler as CP
 from . import data as D
 from . import forward as FW
 from . import promotion
+from . import registration as REG
 from . import store as ST
 from . import timing as TM
+from . import witness as W
 from .inputs import read_json
 
 RUNNER = "gha-public"
@@ -71,6 +76,8 @@ class RunConfig:
     crash_at: str | None = None
     extra: dict = field(default_factory=dict)
     config_sha256: str | None = None    # optional explicit pin of config/manhattan.yaml (D-12)
+    rehearsal: bool = False             # synthetic rehearsal: batches in a synthetic repository, synthetic witness
+    repository: str | None = None       # owner/name the freeze pull request must target (GITHUB_REPOSITORY)
 
 
 def run_fence(cfg: RunConfig) -> A.VerifiedFence:
@@ -123,16 +130,23 @@ def prediction_id(manifest_hash: str, executable_hash: str) -> str:
 # ---------------------------------------------------------------- registration
 
 def registration_intents(manifest: dict, specs: dict, *, merged: datetime, merge_commit: str,
-                         witness: TM.Witness | None, batch_number: int) -> list[ST.Intent]:
+                         witness: TM.Witness | None, batch_number: int, binding: dict | None = None,
+                         witness_record: dict | None = None) -> list[ST.Intent]:
+    """One ``registration`` per executable. ``binding`` (``registration.bind``) and ``witness_record`` (the
+    verifier's record, kept even for a rejected witness) are stored with every record."""
     mh = S.spec_hash(manifest)
     out = []
     for x in batch_executables(specs):
         pred = prediction_id(mh, x.spec_hash)
         a = TM.assess(prediction_id=pred, spec_hash=x.spec_hash, manifest_hash=mh, merged=merged,
                       merge_commit=merge_commit, witness=witness, timing=x.hypothesis["timing"])
+        if witness_record is not None:
+            a["sources"]["witness"] = witness_record
+        if binding is not None:
+            a["binding"] = binding
         a.update(batch=f"AB-{batch_number:04d}", executable=x.id, hypothesis=S.spec_id(x.hypothesis),
                  family=S.spec_id(x.family), domain=x.universe.domain, universe=x.universe.id,
-                 channel=manifest.get("channel", "blind"))
+                 channel=manifest.get("channel", "blind"), merkle_root=manifest["merkle_root"])
         out.append(ST.Intent("registration", ("registration", pred, a["registration_status"]), a,
                              source="github_api"))
     return out
@@ -426,8 +440,13 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
 
 # ---------------------------------------------------------------- registration run
 
-def register(cfg: RunConfig, batch_number: int, pr: dict, witness: TM.Witness | None, *,
-             clock: Callable[[], datetime] = ST.utcnow) -> dict:
+def register(cfg: RunConfig, batch_number: int, pr: dict, witness_evidence: dict | None = None, *,
+             policy: W.Policy | None = None, clock: Callable[[], datetime] = ST.utcnow) -> dict:
+    """Register batch N's predictions. Before the ledger is opened: the batch is loaded and checked (canonical
+    manifest, spec hashes, Merkle root), the pull request is bound to it (``registration.bind``: nothing is recorded
+    for a pull request that did not freeze this batch), and the witness evidence is verified by code against the
+    trust ``policy`` (``witness.verify``). A rejected witness is recorded with its reason and the registration is
+    provisional; only an accepted one makes it ``witnessed``."""
     private = Path(cfg.private_dir or Path(cfg.ledger_dir).parent / "private")
     log = private / f"register-{cfg.run_id}-{cfg.run_attempt}.log"
     health = {"runner": RUNNER, "stage": "register", "started_utc": TM.iso(clock())}
@@ -435,13 +454,23 @@ def register(cfg: RunConfig, batch_number: int, pr: dict, witness: TM.Witness | 
     with B.quiet(log):
         try:
             manifest, specs = load_batch(cfg.batches_dir, batch_number)
-            merged, commit = TM.merged_at_from_api(pr)
+            if policy is not None and policy.synthetic and not cfg.rehearsal:
+                raise W.WitnessError("a synthetic witness policy is accepted only in a rehearsal")
+            if cfg.repository is None and not cfg.rehearsal:
+                raise REG.BindingError("the repository the freeze pull request must target is not set")
+            binding = REG.bind(cfg.batches_dir, batch_number, pr, head=None if cfg.rehearsal else cfg.commit,
+                               repository=cfg.repository)
+            verdict = W.verify(witness_evidence, S.spec_hash(manifest), policy, now=clock())
+            health.update(binding="bound", witness=verdict.status)
+            if verdict.reason:
+                health["witness_reason"] = verdict.reason
             s = ST.Store(workdir=Path(cfg.ledger_dir), remote=cfg.remote, run_id=str(cfg.run_id),
                          run_attempt=cfg.run_attempt, commit=cfg.commit, clock=clock).open()
             s.acquire(timedelta(minutes=cfg.lock_ttl_minutes))
             acquired = True
-            intents = registration_intents(manifest, specs, merged=merged, merge_commit=commit, witness=witness,
-                                           batch_number=batch_number)
+            intents = registration_intents(manifest, specs, merged=binding.merged, merge_commit=binding.merge_commit,
+                                           witness=verdict.witness, batch_number=batch_number,
+                                           binding=binding.record, witness_record=verdict.record)
             s.write(intents, f"registration AB-{batch_number:04d}")
             s.release()
             acquired = False
@@ -451,6 +480,8 @@ def register(cfg: RunConfig, batch_number: int, pr: dict, witness: TM.Witness | 
                           predictions_ineligible=sum(1 for r in regs.values() if not r["eligible"]),
                           predictions_provisional=sum(1 for r in regs.values()
                                                       if r["registration_status"] == "provisional"),
+                          predictions_witnessed=sum(1 for r in regs.values()
+                                                    if r["registration_status"] == "witnessed"),
                           ledger_records=len(s.records), ledger_head=s.head)
         except ST.SimulatedCrash:
             raise
@@ -543,15 +574,10 @@ def screen(ledger: ST.Store, exes: list[CP.Executable], pit, fence, start: date,
 
 # ---------------------------------------------------------------- CLI
 
-def _witness(path: str | None) -> TM.Witness | None:
-    if not path:
-        return None
-    w = read_json(path)
-    verified = w.get("verified", False)
-    if type(verified) is not bool:
-        raise ValueError("witness verification must be a boolean")
-    return TM.Witness(w["kind"], w["digest"], TM.parse_time(w["attested_utc"]) if w.get("attested_utc") else None,
-                      verified)
+def _evidence(path: str | None) -> dict | None:
+    """The witness evidence file (``witness.evidence_from_response``), read as data. Whether it is accepted is
+    decided by ``witness.verify``, never by the file."""
+    return read_json(path, max_bytes=200_000) if path else None
 
 
 def main(argv=None) -> int:
@@ -578,7 +604,11 @@ def main(argv=None) -> int:
         else:
             p.add_argument("--batch", type=int, required=True)
             p.add_argument("--pr-json", required=True)
-            p.add_argument("--witness-json")
+            p.add_argument("--witness-json", help="witness evidence (an RFC 3161 response), verified by code")
+            p.add_argument("--witness-policy", default=os.environ.get("MANHATTAN_WITNESS_POLICY") or None,
+                           help="the trust policy the witness is verified against (owner-approved)")
+            p.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY") or None,
+                           help="owner/name the freeze pull request must target")
     ib = sub.add_parser("issue-body")
     ib.add_argument("--health", required=True)
     a = ap.parse_args(argv)
@@ -631,6 +661,8 @@ def rehearsal_guard(a) -> None:
             raise ValueError("the synthetic source is accepted only in a rehearsal (--rehearsal)")
         if a.rehearsal_clock:
             raise ValueError("--rehearsal-clock needs --rehearsal")
+        if getattr(a, "witness_policy", None) and W.load_policy(a.witness_policy).synthetic:
+            raise ValueError("a synthetic witness policy is accepted only in a rehearsal")
         return
     if set(sources) - {"synthetic"}:
         raise ValueError("a rehearsal reads the synthetic source only")
@@ -644,7 +676,8 @@ def _run_cli(a) -> int:
     clock = RehearsalClock(a.rehearsal_clock) if a.rehearsal_clock else ST.utcnow
     cfg = RunConfig(ledger_dir=Path(a.ledger_dir), remote=a.remote, batches_dir=Path(a.batches),
                     asof=date.fromisoformat(getattr(a, "asof", "2000-01-01")), run_id=a.run_id, run_attempt=a.attempt,
-                    commit=a.commit, private_dir=Path(a.private_dir) if a.private_dir else None)
+                    commit=a.commit, private_dir=Path(a.private_dir) if a.private_dir else None,
+                    rehearsal=bool(a.rehearsal), repository=getattr(a, "repository", None))
     if a.cmd == "nightly":
         cfg.sources = tuple(x for x in a.sources.split(",") if x)
         cfg.mirror = a.mirror
@@ -657,7 +690,8 @@ def _run_cli(a) -> int:
                         if D.SOURCES[sid].kind == "fred"}
         rec = nightly(cfg, fetchers, clock=clock)
     else:
-        rec = register(cfg, a.batch, read_json(a.pr_json), _witness(a.witness_json), clock=clock)
+        rec = register(cfg, a.batch, read_json(a.pr_json), _evidence(a.witness_json),
+                       policy=W.load_policy(a.witness_policy), clock=clock)
     if a.health_out:
         Path(a.health_out).write_text(B.render(rec) + "\n")
     return 0 if rec.get("status") == "ok" else 1

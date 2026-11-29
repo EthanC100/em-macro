@@ -8,7 +8,9 @@ def test_static_readiness_names_every_blocker_and_its_owner():
     checks = P.static_checks(10)
     by = {c["id"]: c for c in checks}
     assert by["R01"]["status"] == P.OWNER                    # no owner-frozen batch exists yet
-    assert by["R04"]["status"] == P.BUILD and by["R05"]["status"] == P.BUILD
+    # R04/R05 are built (binding, verifier); installing the workflow and approving the trust policy are Ethan's
+    assert by["R04"]["status"] == P.OWNER and by["R05"]["status"] == P.OWNER
+    assert "absent" in by["R05"]["evidence"] and not [c for c in checks if c["status"] == P.BUILD]
     assert by["R13"]["status"] == P.READY                    # reserve, claims and promotion are off
     assert by["R14"]["status"] == P.GATE
     assert all(c["owner_step"] for c in checks if c["status"] == P.OWNER)
@@ -25,6 +27,8 @@ def test_rehearsal_through_the_real_entry_point_reconciles(tmp_path):
     assert r["total_attempts"] == 4 * per_night                 # three nights + the retry of the killed one
     assert r["aborted_attempts"] == per_night and r["completed_attempts"] == 3 * per_night
     assert r["independent_statistical_tests"] is None
+    reg = next(x for x in r["runs"] if x["step"] == "register")
+    assert reg["witness"] == "accepted" and reg["binding"] == "bound"      # verified by the runner, bound (R04/R05)
     text = json.dumps(r)
     for word in ("net", "gross", "sharpe", "pnl"):            # counts and seconds only
         assert f'"{word}"' not in text

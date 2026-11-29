@@ -11,12 +11,21 @@ import manhattan_attempt_fixtures as F
 from manhattan.generate import parse_reply
 from manhattan.ops import data as D
 from manhattan.ops import freeze_pr, mockgen
+from manhattan.ops import registration as REG
 from manhattan.ops import runner as R
 from manhattan.ops import store as ST
 from manhattan.ops import timing as TM
+from manhattan.ops import witness as W
 
 ROOT = Path(__file__).resolve().parents[1]
 MERGED = "2026-11-13T15:00:00Z"
+
+
+@pytest.fixture(scope="module")
+def tsa(tmp_path_factory):
+    """A SYNTHETIC time-stamping authority (throwaway CA; its policy says synthetic, so only rehearsals accept it)."""
+    t = W.SyntheticTSA(tmp_path_factory.mktemp("tsa"))
+    return t, W.Policy.from_dict(t.policy())
 
 
 class Clock:
@@ -32,12 +41,14 @@ class Clock:
 
 
 @pytest.fixture
-def setup(tmp_path):
+def setup(tmp_path, tsa):
     req = mockgen.blind_request(n_families=2, max_hypotheses=1, domains=("syn_daily",))
     fams, hyps = parse_reply(mockgen.mock_reply(req, n=2), "blind")
     prep = freeze_pr.prepare(1, fams, hyps, out_root=tmp_path / "batches", code_version="c" * 40,
                              protocol_path=ROOT / "docs/manhattan/PROTOCOL_v3.md", generator_model="mock",
                              template_hash=req.template_hash, fence={})
+    # R04: the batch reached main through a merge that introduced it; the pull request JSON names that merge
+    pr = REG.synthetic_freeze_merge(tmp_path / "batches", 1, merged_at=MERGED)
     remote = tmp_path / "remote.git"
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
     clock = Clock()
@@ -47,6 +58,7 @@ def setup(tmp_path):
         n["run"] += 1
         # Phase 4B: forward attempts need a known code identity, and the configuration is verified against it (D-12)
         kw.setdefault("commit", F.HEAD)
+        kw.setdefault("rehearsal", True)              # batches live in a synthetic repository; synthetic witness
         return R.RunConfig(ledger_dir=tmp_path / f"rt{n['run']}/private/ledger", remote=str(remote),
                            batches_dir=tmp_path / "batches", asof=asof, sources=("synthetic",), run_id=str(n["run"]),
                            private_dir=tmp_path / f"rt{n['run']}/private", run_calendar="synthetic", **kw)
@@ -57,15 +69,15 @@ def setup(tmp_path):
 
     def register(witness=True, at="2026-11-13T16:45:00Z"):
         clock.at(at)
-        w = TM.Witness("opentimestamps", prep["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z"), True) \
-            if witness else None
-        return R.register(cfg(date(2026, 11, 13)), 1,
-                          {"merged": True, "merged_at": MERGED, "merge_commit_sha": "d" * 40}, w, clock=clock)
+        # R05: the witness is RFC 3161 evidence verified by the runner, never a supplied flag
+        ev = tsa[0].evidence(prep["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z")) if witness else None
+        return R.register(cfg(date(2026, 11, 13)), 1, pr, ev, policy=tsa[1], clock=clock)
 
     def ledger():
         return ST.Store(workdir=tmp_path / f"peek{n['run']}", remote=str(remote)).open()
 
-    return {"night": night, "register": register, "ledger": ledger, "prep": prep, "clock": clock, "cfg": cfg}
+    return {"night": night, "register": register, "ledger": ledger, "prep": prep, "clock": clock, "cfg": cfg,
+            "pr": pr}
 
 
 def test_rerun_on_the_same_day_adds_nothing(setup):
@@ -281,8 +293,7 @@ def test_registration_attempt_logs_are_distinct_and_mirrored(setup, tmp_path):
         cfg = setup["cfg"](date(2026, 11, 13), run_attempt=attempt, mirror=str(mirror))
         cfg.run_id = "same-run"
         setup["clock"].at("2026-11-13T16:45:00Z")
-        health = R.register(cfg, 1, {"merged": True, "merged_at": MERGED, "merge_commit_sha": "d" * 40},
-                            None, clock=setup["clock"])
+        health = R.register(cfg, 1, setup["pr"], None, clock=setup["clock"])
         assert health["status"] == "ok" and health["mirror_ok"]
     tree = subprocess.run(["git", "--git-dir", str(mirror), "ls-tree", "-r", "--name-only", "main"],
                           check=True, capture_output=True, text=True).stdout
@@ -317,18 +328,16 @@ def test_cli_sanitizes_failures_outside_the_private_redirect(tmp_path, monkeypat
     assert json.loads(output.read_text())["error_class"] == "OSError"
 
 
-@pytest.mark.parametrize("verified", ["false", "true", 1, 0, None])
-def test_witness_verification_does_not_coerce_non_booleans(tmp_path, verified):
-    path = tmp_path / "synthetic-witness.json"
-    path.write_text(json.dumps({"kind": "synthetic", "digest": "a" * 64, "verified": verified}))
-    with pytest.raises(ValueError):
-        R._witness(str(path))
-
-
-def test_explicit_false_witness_remains_unverified(tmp_path):
-    path = tmp_path / "synthetic-witness.json"
-    path.write_text(json.dumps({"kind": "synthetic", "digest": "a" * 64, "verified": False}))
-    assert R._witness(str(path)).verified is False
+@pytest.mark.parametrize("verified", ["false", "true", 1, 0, None, True, False])
+def test_a_supplied_verification_flag_is_never_believed(setup, tsa, verified):
+    """R05 (replaces the boolean-coercion tests): whatever ``verified`` says, even next to a genuine response, the
+    evidence is rejected as ``verdict_supplied`` and the registration stays provisional."""
+    ev = dict(tsa[0].evidence(setup["prep"]["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z")),
+              verified=verified)
+    setup["clock"].at("2026-11-13T16:45:00Z")
+    h = R.register(setup["cfg"](date(2026, 11, 13)), 1, setup["pr"], ev, policy=tsa[1], clock=setup["clock"])
+    assert h["status"] == "ok" and h["witness"] == "rejected" and h["witness_reason"] == "verdict_supplied"
+    assert h["predictions_provisional"] == h["predictions_registered"] > 0 and h["predictions_witnessed"] == 0
 
 
 @pytest.mark.parametrize("kind", ["nightly", "register"])
@@ -368,8 +377,7 @@ def test_peer_commit_after_unlock_preserves_records_and_logs(setup, tmp_path, mo
     if kind == "nightly":
         result = R.nightly(cfg, {"synthetic": lambda: D.synthetic_csv(cfg.asof)}, clock=setup["clock"])
     else:
-        result = R.register(cfg, 1, {"merged": True, "merged_at": MERGED, "merge_commit_sha": "d" * 40},
-                            None, clock=setup["clock"])
+        result = R.register(cfg, 1, setup["pr"], None, clock=setup["clock"])
     public = capfd.readouterr()
     assert injected and "private_persistence_canary" not in public.out + public.err
     final = setup["ledger"]()

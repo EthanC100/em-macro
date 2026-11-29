@@ -217,10 +217,14 @@ class Witness:
     digest: str
     attested: datetime | None
     verified: bool
+    verification: dict | None = None     # the verifier's record (manhattan.ops.witness); None: asserted in process
 
     def payload(self) -> dict:
-        return {"kind": self.kind, "digest": self.digest, "verified": self.verified,
-                "attested_utc": iso(self.attested) if self.attested else None}
+        out = {"kind": self.kind, "digest": self.digest, "verified": self.verified,
+               "attested_utc": iso(self.attested) if self.attested else None}
+        if self.verification is not None:
+            out["verification"] = self.verification
+        return out
 
 
 def registration_time(merged: datetime, witness: Witness | None, manifest_hash: str) -> tuple[datetime, str]:

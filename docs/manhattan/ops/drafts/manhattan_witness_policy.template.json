@@ -1,0 +1,10 @@
+{
+  "kind": "rfc3161",
+  "name": "REPLACE: the time-stamping authority Ethan approves (WITNESS.md section 4)",
+  "ca_pem": "REPLACE with the PEM of the TSA's root (and any intermediate) certificate, fetched and checked by Ethan. This placeholder holds no certificate, so the runner refuses this file as it stands.",
+  "policy_oids": [],
+  "max_accuracy_seconds": 60,
+  "unspecified_accuracy_seconds": 60,
+  "max_future_seconds": 300,
+  "synthetic": false
+}

@@ -28,9 +28,11 @@ from manhattan.ops import blinding as B
 from manhattan.ops import compiler as CP
 from manhattan.ops import data as D
 from manhattan.ops import freeze_pr, leakscan as LS, mockgen
+from manhattan.ops import registration as REG
 from manhattan.ops import runner as R
 from manhattan.ops import store as ST
 from manhattan.ops import timing as TM
+from manhattan.ops import witness as W
 
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
@@ -71,6 +73,19 @@ class Clock:
     def __call__(self):
         self.t += timedelta(seconds=1)
         return self.t
+
+
+_WITNESS: dict = {}
+
+
+def witness_evidence(base: Path, manifest_hash: str):
+    """One SYNTHETIC TSA response per manifest, shared by the crash and reference runs: an ECDSA signature is
+    randomised, so two issues of the same stamp differ in bytes; recovery must be exact for the same evidence."""
+    if manifest_hash not in _WITNESS:
+        tsa = W.SyntheticTSA(base / "synthetic-tsa")
+        _WITNESS[manifest_hash] = (tsa.evidence(manifest_hash, TM.parse_time("2026-11-13T16:30:00Z")),
+                                   W.Policy.from_dict(tsa.policy()))
+    return _WITNESS[manifest_hash]
 
 
 def flow(root: Path, crash: bool) -> dict:
@@ -124,8 +139,10 @@ def flow(root: Path, crash: bool) -> dict:
     prep = freeze_pr.prepare(1, fams, hyps, out_root=public / "data/manhattan/batches", code_version="c" * 40,
                              protocol_path=ROOT / "docs/manhattan/PROTOCOL_v3.md", generator_model="mock-no-model",
                              template_hash=req.template_hash, fence={}, screening_returns=returns)
-    git("add", "-A", cwd=public)
-    git("commit", "-qm", "Manhattan batch AB-0001 manifest (synthetic)", cwd=public)
+    # "Ethan merges" the freeze pull request: the batch reaches main through the merge that introduces it (R04)
+    pr = REG.synthetic_freeze_merge(public / "data/manhattan/batches", 1, merged_at="2026-11-13T15:00:00Z",
+                                    repo=public)
+    ev, policy = witness_evidence(root.parent, prep["manifest_hash"])   # R05: a SYNTHETIC time-stamping authority
     out["prep"] = prep
     batches = public / "data/manhattan/batches"
 
@@ -133,7 +150,7 @@ def flow(root: Path, crash: bool) -> dict:
         return R.RunConfig(ledger_dir=root / f"rt{run}.{attempt}/private/ledger", remote=str(remote),
                            batches_dir=batches, asof=asof, sources=("synthetic",), mirror=str(mirror), run_id=str(run),
                            run_attempt=attempt, commit=F.HEAD, private_dir=root / f"rt{run}.{attempt}/private",
-                           run_calendar="synthetic", crash_at=crash_at)
+                           run_calendar="synthetic", crash_at=crash_at, rehearsal=True)
 
     fetch = lambda a: {"synthetic": (lambda: D.synthetic_csv(a))}
     healths = []
@@ -142,11 +159,9 @@ def flow(root: Path, crash: bool) -> dict:
         clock.at("2026-11-12T23:30:00Z")
         healths.append(R.nightly(cfg(date(2026, 11, 12), 101), fetch(date(2026, 11, 12)), clock=clock,
                                  summary_path=str(summary)))
-        # registration: merged Friday 15:00 UTC (GitHub API), witnessed 16:30 UTC (stand-in for OpenTimestamps)
+        # registration: merged Friday 15:00 UTC (GitHub API), stamped 16:30 UTC by the synthetic TSA, verified here
         clock.at("2026-11-13T16:45:00Z")
-        pr = {"merged": True, "merged_at": "2026-11-13T15:00:00Z", "merge_commit_sha": "d" * 40}
-        w = TM.Witness("opentimestamps", prep["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z"), True)
-        healths.append(R.register(cfg(date(2026, 11, 13), 102), 1, pr, w, clock=clock))
+        healths.append(R.register(cfg(date(2026, 11, 13), 102), 1, pr, ev, policy=policy, clock=clock))
         # cycle 1: Monday night (Friday night's run never happened)
         clock.at("2026-11-16T23:30:00Z")
         healths.append(R.nightly(cfg(date(2026, 11, 16), 103), fetch(date(2026, 11, 16)), clock=clock,
@@ -255,7 +270,8 @@ def test_registration_checks_eligibility_and_keeps_the_late_ones(runs):
     ok = [p for p in regs.values() if p["eligible"]]
     assert late and ok
     assert all(p["ineligible_reasons"] == ["window_begun_at_registration"] for p in late)
-    assert all(p["registration_utc"] == "2026-11-13T16:30:00Z" and p["first_eligible_observation"] == "2026-11-13"
+    # R05: the verified stamp is 16:30:00 with 1 s accuracy, so the hash existed by 16:30:01
+    assert all(p["registration_utc"] == "2026-11-13T16:30:01Z" and p["first_eligible_observation"] == "2026-11-13"
                for p in regs.values())
     late_ids = {p["prediction"] for p in late}
     obs_late = [o for o in f.of_type("observation") if o["payload"]["prediction"] in late_ids]

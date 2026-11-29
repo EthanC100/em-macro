@@ -58,9 +58,11 @@ def run(workdir: Path, nights: tuple = NIGHTS) -> dict:
     from manhattan.ops import compiler as CP
     from manhattan.ops import data as D
     from manhattan.ops import freeze_pr, mockgen
+    from manhattan.ops import registration as REG
     from manhattan.ops import runner as R
     from manhattan.ops import store as ST
     from manhattan.ops import timing as TM
+    from manhattan.ops import witness as W
 
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -102,7 +104,8 @@ def run(workdir: Path, nights: tuple = NIGHTS) -> dict:
         def cfg(asof: date, run_id: int) -> R.RunConfig:
             return R.RunConfig(ledger_dir=workdir / f"rt{run_id}/private/ledger", remote=str(remote),
                                batches_dir=batches, asof=asof, sources=("synthetic",), run_id=str(run_id),
-                               commit=head, private_dir=workdir / f"rt{run_id}/private", run_calendar="synthetic")
+                               commit=head, private_dir=workdir / f"rt{run_id}/private", run_calendar="synthetic",
+                               rehearsal=True)
 
         def fetch(a: date) -> dict:
             return {"synthetic": (lambda: D.synthetic_csv(a))}
@@ -110,10 +113,14 @@ def run(workdir: Path, nights: tuple = NIGHTS) -> dict:
         healths = []
         clock.at("2026-11-12T23:30:00Z")                     # capture only: nothing registered yet
         healths.append(R.nightly(cfg(date(2026, 11, 12), 101), fetch(date(2026, 11, 12)), clock=clock))
-        clock.at("2026-11-13T16:45:00Z")                     # merged 15:00, witnessed 16:30 (stand-ins)
-        pr = {"merged": True, "merged_at": "2026-11-13T15:00:00Z", "merge_commit_sha": "d" * 40}
-        w = TM.Witness("opentimestamps", prep["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z"), True)
-        healths.append(R.register(cfg(date(2026, 11, 13), 102), 1, pr, w, clock=clock))
+        clock.at("2026-11-13T16:45:00Z")                     # merged 15:00, witnessed 16:30 (synthetic)
+        # R04: a synthetic main gains the batch through its freeze merge; R05: a SYNTHETIC TSA stamps the manifest
+        # hash and the runner verifies the RFC 3161 response itself (synthetic policy: rehearsal only)
+        pr = REG.synthetic_freeze_merge(batches, 1, merged_at="2026-11-13T15:00:00Z")
+        tsa = W.SyntheticTSA(workdir / "synthetic-tsa")
+        ev = tsa.evidence(prep["manifest_hash"], TM.parse_time("2026-11-13T16:30:00Z"))
+        healths.append(R.register(cfg(date(2026, 11, 13), 102), 1, pr, ev, policy=W.Policy.from_dict(tsa.policy()),
+                                  clock=clock))
         for i, night in enumerate(nights):                   # the Friday night (13th) run never happens: missed
             clock.at(f"{night.isoformat()}T23:30:00Z")
             healths.append(R.nightly(cfg(night, 103 + i), fetch(night), clock=clock))
