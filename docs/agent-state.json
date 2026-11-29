@@ -602,6 +602,16 @@
    "commits": [],
    "note": "dev synced with main (merged 91a2cfe, no auto_resolved); filed Q036 (research, COP weekend-dated TRM), 0 approved, 0 blocked; chain stopped: nothing to do",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-29T22:35:30+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (71107d6, no auto_resolved); triage: 0 filed (Q024 evidence stale: energy marks now to 24 Nov, unflagged at 5 days; Actions API 403 so run reports unaudited); Q002, Q022 set done (fixes and tests verified on origin/main); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
