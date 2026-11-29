@@ -143,7 +143,9 @@ def _probe(name: str) -> tuple[bool, str]:
     if name == "adapter:hte->evidence":
         if not (ROOT / "manhattan" / "evidence.py").exists():
             return False, "manhattan.evidence absent (PR #84 not merged)"
-        users = production_importers("manhattan.evidence", exclude=("manhattan/evidence.py",))
+        # the operations app (manhattan/app) only *reads* evidence labels for display (classifier provenance
+        # ``unverified``: it verifies nothing); it is not a producer of HTE evidence, so it does not count here
+        users = production_importers("manhattan.evidence", exclude=("manhattan/evidence.py", "manhattan/app/"))
         if users:
             return True, "evidence producers: " + ", ".join(sorted(set(users)))
         return False, "no production module produces evidence metadata (nothing imports manhattan.evidence)"
