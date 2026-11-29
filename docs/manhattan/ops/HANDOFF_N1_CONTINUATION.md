@@ -46,6 +46,7 @@ Rehearsals through the real CLI (separate processes; counts in [rehearsals_n1c.j
 | `paper_readiness --families 10 --rehearse` | 27 predictions, bound, witness accepted | 108 | 81 / 27 / 0 | none |
 | `paper_readiness --families 20 --rehearse` | 54, bound, accepted | 216 | 162 / 54 / 0 | none |
 | `h10_rehearsal` (fixture on `U_FX_H10`, adaptive) | 2, bound, accepted | 12 | 10 / 2 / 0 | none; 10 observations, all on the Monday after their week, 0 reconstructed, 0 missed |
+| `h10_rehearsal --reply` **N3's G02 draft** (`c72bdeb`, C0/EW filled as fixture-only values), `--shift-weeks 3` | 3, adaptive, bound, accepted, all eligible | 15 | 12 / 3 / 0 | none; 12 observations (8-11 Dec × 3) on the 14 Dec release, 0 reconstructed, 0 missed |
 
 App demo: `python -m manhattan.app demo --out OUT --workdir WORK`, exit 0: 10 families, 14 hypotheses, 27
 executables, 27 registered predictions (23 eligible, 4 ineligible by design), all `witnessed` / `accepted
@@ -77,4 +78,10 @@ synthetic; the TSA is a throwaway CA.
    the recording start (first manual run, then the schedule).
 
 Queue items for the night shift (record on dev; not edited here): R04 and R05 engineering done, owner steps remain;
-`freeze_pr --channel`; `--rehearsal-h10` and `h10_rehearsal`; the ZIP's R05 commit to be reconciled when supplied.
+`freeze_pr --channel`; `--rehearsal-h10` and `h10_rehearsal`; the ZIP's R05 commit to be reconciled when supplied;
+S16 acceptance probe GAP-03 no longer counts the app as an HTE evidence producer (a false failure introduced with the
+app on the operational-path branch).
+
+Coordinator notes (N3's G02 at `c72bdeb`): its A5 blocker (`freeze_pr` hard-coded blind) is fixed here; its B2
+assumes OpenTimestamps while R05 here verifies RFC 3161; its draft runs end to end on the runner with A1/A2 filled
+([G02_DEPLOYMENT_PACKET.md](G02_DEPLOYMENT_PACKET.md) section 4b).

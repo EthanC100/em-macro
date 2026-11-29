@@ -91,7 +91,17 @@ def _git(*a, cwd):
     return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
 
-def rehearse(reply: str | None = None, channel: str = "adaptive", root: Path | None = None) -> dict:
+def _shift(ts: str, weeks: int) -> str:
+    from datetime import datetime, timedelta
+    t = datetime.fromisoformat(ts.replace("Z", "+00:00")) + timedelta(weeks=weeks)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ") if "T" in ts else t.date().isoformat()
+
+
+def rehearse(reply: str | None = None, channel: str = "adaptive", root: Path | None = None,
+             shift_weeks: int = 0) -> dict:
+    """``shift_weeks`` moves every date of the sequence (merge, stamp, nights) by whole weeks, keeping weekdays, so
+    a batch whose ``data_cutoff`` is later than 12 November 2026 can be rehearsed. Weeks with a Federal Reserve
+    holiday change the observation counts, never the checks."""
     from manhattan import attempts
     from manhattan.generate import parse_reply
     from manhattan.ops import freeze_pr, mockgen
@@ -107,11 +117,12 @@ def rehearse(reply: str | None = None, channel: str = "adaptive", root: Path | N
         prep = freeze_pr.prepare(1, fams, hyps, out_root=root / "batches", code_version="c" * 40,
                                  protocol_path=ROOT / "docs/manhattan/PROTOCOL_v3.md", generator_model="none",
                                  template_hash=template_hash, fence={}, channel=channel)
-        pr = REG.synthetic_freeze_merge(root / "batches", 1, merged_at="2026-11-13T15:00:00Z")
+        sh = lambda x: _shift(x, shift_weeks) if x else x                       # noqa: E731
+        pr = REG.synthetic_freeze_merge(root / "batches", 1, merged_at=sh("2026-11-13T15:00:00Z"))
         (root / "pr.json").write_text(json.dumps(pr))
         tsa = W.SyntheticTSA(root / "synthetic-tsa")
         (root / "w.json").write_text(json.dumps(tsa.evidence(prep["manifest_hash"],
-                                                             TM.parse_time("2026-11-13T16:30:00Z"))))
+                                                             TM.parse_time(sh("2026-11-13T16:30:00Z")))))
         (root / "policy.json").write_text(json.dumps(tsa.policy()))
         remote = root / "ledger.git"
         _git("init", "-q", "--bare", "-b", "main", str(remote), cwd=root)
@@ -120,6 +131,7 @@ def rehearse(reply: str | None = None, channel: str = "adaptive", root: Path | N
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         runs = []
         for i, (cmd, clock, asof, mode) in enumerate(STEPS):
+            clock, asof = sh(clock), sh(asof)
             w = root / f"run{i}"
             run_id = {"kill": "kill", "restart": "kill"}.get(mode, str(100 + i))
             attempt = 2 if mode == "restart" else 1
@@ -148,7 +160,9 @@ def rehearse(reply: str | None = None, channel: str = "adaptive", root: Path | N
         obs = led.of_type("observation")
         ok = ([r["exit"] for r in runs] == EXPECTED_EXITS and rep["access_reconciled"] and rep["unfinished"] == 0
               and not rep["violations"])
-        return {"fixture": reply is None, "channel": channel,
+        return {"fixture": reply is None, "channel": channel, "shift_weeks": shift_weeks,
+                "eligible_predictions": sum(1 for r in regs if r["payload"]["eligible"]),
+                "ineligible_reasons": sorted({x for r in regs for x in r["payload"]["ineligible_reasons"]}),
                 "families": len(fams), "hypotheses": len(hyps), "registered_predictions": len(regs),
                 "registration_channels": sorted({r["payload"]["channel"] for r in regs}),
                 "registration_status": sorted({r["payload"]["registration_status"] for r in regs}),
@@ -171,9 +185,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m manhattan.ops.h10_rehearsal")
     ap.add_argument("--reply", help="a batch in the generator's reply shape (e.g. N3's G02 records)")
     ap.add_argument("--channel", choices=("adaptive", "blind"), default="adaptive")
+    ap.add_argument("--shift-weeks", type=int, default=0, help="move every date by whole weeks (keeps weekdays)")
     ap.add_argument("--json")
     a = ap.parse_args(argv)
-    out = rehearse(Path(a.reply).read_text(encoding="utf-8") if a.reply else None, a.channel)
+    out = rehearse(Path(a.reply).read_text(encoding="utf-8") if a.reply else None, a.channel,
+                   shift_weeks=a.shift_weeks)
     text = json.dumps(out, indent=1, sort_keys=True)
     if a.json:
         Path(a.json).write_text(text + "\n")

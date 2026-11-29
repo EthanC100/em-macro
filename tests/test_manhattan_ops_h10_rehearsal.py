@@ -78,3 +78,15 @@ def test_a_reply_in_the_generators_shape_goes_through_unchanged(tmp_path):
     reply["families"][0]["hypotheses"][0]["grid_justification"] = {}
     r = H.rehearse(json.dumps(reply), "adaptive", root=tmp_path)
     assert r["passed"] and not r["fixture"] and r["registered_predictions"] == 1
+
+
+def test_a_later_cutoff_is_rehearsed_by_shifting_whole_weeks(tmp_path):
+    """G02's draft has data_cutoff 2026-11-29: shifting three weeks keeps weekdays and the H.10 release rhythm."""
+    reply = json.loads(H.fixture_reply())
+    reply["families"][0]["hypotheses"][0]["timing"]["data_cutoff"] = "2026-11-29"
+    r = H.rehearse(json.dumps(reply), "adaptive", root=tmp_path, shift_weeks=3)
+    assert r["passed"] and r["eligible_predictions"] == r["registered_predictions"] == 2
+    assert r["first_observation"] == ["2026-12-04"] and r["observation_dates"][0] == "2026-12-07"
+    unshifted = H.rehearse(json.dumps(reply), "adaptive", root=tmp_path / "u")
+    assert unshifted["eligible_predictions"] == 0                          # cutoff after registration
+    assert "data_cutoff_after_registration" in unshifted["ineligible_reasons"]

@@ -5,11 +5,13 @@ family, G02, on the always-on paper runner. **G02's strategy (mechanism, predict
 and goes through the coordinator to Ethan; nothing here designs or chooses it. Ethan owns the freeze, credentials,
 private infrastructure, workflow activation and any real-data authorization.
 
-**Coordination status.** N3's task (as relayed in its session) is to draft G02 as machine-readable records in the
-repository's format, with an owner decision packet. When this packet was written N3 had a local commit (`65ada09`,
-branch `claude/manhattan-genesis-n3-1xkz4i`) not yet pushed, so its records could not be checked here. No
-coordinator session was reachable from this session. What N3's records must satisfy to run on the runner is in
-section 2, and section 5 is the exact check for the coordinator to run on them.
+**Coordination status.** N3 pushed its G02 records at `c72bdeb` on `claude/manhattan-genesis-n3-1xkz4i`
+(`docs/manhattan/genesis/G02/G02.reply.draft.json`, owner packet `G02_OWNER_PACKET.md`) while this packet was being
+written; they are not merged into this branch (they are N3's). Section 4b runs them through the runner. No
+coordinator session was reachable from this session, so this packet is the N1 input for the coordinator. Two
+points to reconcile there: N3's A5 (the `freeze_pr` channel blocker) is fixed on this branch (`--channel
+adaptive`); N3's B2 assumes an OpenTimestamps witness, while the verifier built here (R05) is RFC 3161 because
+OpenTimestamps needs a Bitcoin block-header source (WITNESS.md section 2). Either way the choice is Ethan's.
 
 ## 1. Status at a glance
 
@@ -113,6 +115,26 @@ Reconciliation: 12 attempts = 10 completed + 2 aborted, 0 failed, 0 missed obser
 **Limits.** The bytes are synthetic (a random walk around 100, never a real rate); FRED, the network, the SSH
 remote, the deploy key, the mirror, the real calendar's special closures and the GitHub API are not exercised. A
 real-data engineering pilot (REAL_DATA_PILOT_PLAN.md) needs Ethan's authorization and is not run.
+
+### 4b. N3's G02 draft through the same path
+
+N3's `G02.reply.draft.json` at `c72bdeb` leaves `cost_model_id` and `sizing_id` null (owner decisions A1, A2), so
+`parse_reply` refuses it as it stands (correctly). With `C0` / `EW` filled in as **fixture-only** values (N3's own
+fixture convention, not a proposed binding), the section 5 checks give: parse OK; compiler errors `[]`; critic
+blocks `[]`; **3 executables**. `python -m manhattan.ops.h10_rehearsal --reply G02.fixture-binding.json --channel
+adaptive --shift-weeks 3` (its `data_cutoff` is 2026-11-29, so the sequence moves three weeks: capture Thu 3 Dec,
+merge 15:00Z and stamp 16:30Z Fri 4 Dec, nights 7, 8, 9 (killed, restarted) and 14 Dec, rerun):
+
+| result | value |
+|---|---|
+| exits | 0, 0, 0, 0, 137, 0, 0, 0 (`passed: true`) |
+| registrations | 3, all `adaptive`, `witnessed` (verified by the runner), `bound`, **eligible** |
+| first observation | 7 Dec (first close after R plus the declared 1-session lag) |
+| observations | 12 = 8-11 Dec × 3, all recorded on the 14 Dec run (H.10 release of 14 Dec), 0 reconstructed, 0 missed |
+| attempts | 15 = 12 completed + 3 aborted (the killed night, retried), 0 failed; `access_reconciled: true`; 0 violations |
+
+So N3's G02 compiles and records on the runner as built, once Ethan fills A1 and A2. Counts only, in
+[rehearsals_n1c.json](rehearsals_n1c.json); no market data.
 
 ## 5. The check for the coordinator to run on N3's G02 records
 
