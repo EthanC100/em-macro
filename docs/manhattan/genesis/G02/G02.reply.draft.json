@@ -1,0 +1,105 @@
+{
+  "draft_envelope": {
+    "label": "MANHATTAN-GENESIS-G02",
+    "status": "draft_not_frozen",
+    "authored_by": "Claude Code session N3, 2026-11-29",
+    "repository_commit_consulted": "8d5b1d857d1ce7fff59d4b486b40e132b1efe9ea",
+    "format": "manhattan.generate.parse_reply input: {\"families\": [{\"family\": {...}, \"hypotheses\": [...]}]}. Parse with channel 'adaptive'. Everything outside 'families' is commentary that parse_reply ignores.",
+    "owner_fields_missing": [
+      "families[0].hypotheses[0].primary_binding.cost_model_id",
+      "families[0].hypotheses[0].primary_binding.sizing_id"
+    ],
+    "owner_fields_note": "These two values are null on purpose. No owner-approved default exists (docs/manhattan/genesis/G02/G02_OWNER_PACKET.md). Until Ethan sets them, this file does not validate: manhattan.spec.validate_hypothesis reports both as required. The synthetic compatibility fixture in fixture/ fills them with labelled fixture values that are not a proposal.",
+    "counts": {"families": 1, "hypotheses": 1, "variants": 3, "primary_executables": 3}
+  },
+  "families": [
+    {
+      "family": {
+        "channel": "adaptive",
+        "draft_label": "MANHATTAN-GENESIS-G02",
+        "mechanism": "Month-boundary dollar liquidity cycle. Into a month end, calendar-bound users concentrate their dollar purchases at the month-end benchmark fixes: portfolio hedge rebalancing, corporate payment and balance-sheet dates, and month-end window dressing of dealer balance sheets. Dealers warehouse this demand and are paid for it through a temporarily stronger dollar. In the first business days of the new month the pressure reverses: dealers unwind their dollar inventory, and new-month allocations and fund contributions into emerging-market assets are deployed. Prediction: the Brazilian real, Mexican peso and South African rand appreciate against the US dollar over the first business days of each calendar month. Measurement: Federal Reserve H.10 noon New York buying rates. The executable's first exposure starts at the noon rate of the second H.10 business day of the month (decision on the first, filled at the next H.10 rate), so it tests the early-month continuation of the reversal, not the overnight turn itself.",
+        "mechanism_class": "flow",
+        "sign": "+",
+        "counterparty": "The calendar-bound month-end dollar buyer. Its demand lifts the dollar above its no-flow level at the month boundary. The strategy holds EM currency after the boundary and earns the decay of that temporary premium. The direct counterparties to its trades are participants still selling EM currency for dollars early in the month, such as late hedgers and dollar-revenue converters, plus dealers who price the remaining inventory.",
+        "kill_condition": "Retirement is written by the owner. The author sets no outcome threshold. Retire if: (1) the main month-end FX benchmark fix methodology changes so that month-end dollar demand is no longer concentrated at a single fixing time; (2) any of the three H.10 series (DEXBZUS, DEXMXUS, DEXSFUS) is discontinued or stops being a noon New York buying rate, which changes what the outcome measures; or (3) the dormancy rule of the protocol version recorded in the batch manifest retires the family. Any outcome-based retirement follows that protocol, not this record.",
+        "tail_exposure": "Long BRL, MXN and ZAR against USD in equal weight on roughly 5 to 40 percent of H.10 sessions depending on end_day (1 to 8 held intervals a month), flat otherwise. Loses when EM risk-off or dollar-funding stress hits at the start of a month: global sell-offs, or idiosyncratic shocks such as Brazilian fiscal news, South African political or power-supply shocks, or Mexican trade-policy news. The three currencies co-move in risk-off, so diversification is lowest when it is needed. Weekend gap risk inside the window. The executable is spot-only and omits carry. BRL is non-deliverable offshore: the H.10 noon buying rate is not the PTAX fixing at which an offshore NDF settles.",
+        "exposure_record": {
+          "record_version": 1,
+          "channel": "adaptive",
+          "channel_reason": "Prepared in an ordinary Claude Code cloud session with repository, network and web access, outside the isolated blind environment of docs/manhattan/ops/BLIND_GENERATOR.md. Under docs/manhattan/FORWARD_RECORDING_CAMPAIGN.md section 2 and docs/manhattan/ops/CLOUD_ENGINEERING_HANDOFF.md, such a family is adaptive. Hashing, timestamping or a later isolation pass cannot relabel it blind.",
+          "authoring_session": "Claude Code session N3 (Manhattan Genesis specifications), 2026-11-29",
+          "generator_model": "not recorded in the repository by policy; the coordinator supplies the manifest's generator_model at freeze",
+          "prior_draft_record": "The owner's G01-G12 draft was meant to be pasted into N3 but did not arrive. Its exposure record has not been seen. The coordinator must append it verbatim here before the freeze; that changes this family's hash, which is expected for a draft.",
+          "market_data_loaded_by_author": "none. N3 loaded, computed or viewed no price, return, backtest, ranking or event outcome of any H.10 series, calendar window or meeting.",
+          "repository_material_read": [
+            "Manhattan code and docs at commit 8d5b1d8 (spec, compiler, availability, ops data, timing, engine, freeze, critic, protocol v3.1, campaign and handoff documents)",
+            "README.md data-source table, which reports cross-source 5-day return correlations of BRL, MXN and ZAR (H.10 against PTAX, FIX and SARB). These are data-quality statistics, not calendar outcomes",
+            "trials.csv identifiers, and the T02 row (gold event trades), which reports in-sample Sharpe ratios of an unrelated strategy",
+            "results/cost_audit_v1.md and results/cost_audit/cost_estimates.csv: transaction-cost estimates for MXN, ZAR and BRL",
+            "README.md lines returned by a keyword search while drafting G03, which state prior event-study findings on central-bank rate decisions and EM currencies, for example that policy surprises move currencies in the expected direction and that rate decisions were not traded. These findings are not about month boundaries; they are recorded here because the exposure record is per session"
+          ],
+          "web_pages_fetched": [
+            "https://www.federalreserve.gov/releases/h10/about.htm (release documentation)",
+            "https://www.federalreserve.gov/releases/h10/current/default.htm (the page itself carries current exchange-rate values; the fetch tool was told not to return any, and returned none to the author)"
+          ],
+          "background_knowledge": "The author's training includes published research on month-end and benchmark-fix dollar patterns, for example Melvin and Prins (2015) on equity hedging and the London 4 p.m. fix, and Krohn, Mueller and Whelan on currency returns around fixings, together with the directions those papers report. That is exposure to published historical outcomes on overlapping currencies and periods, and it is one reason this family is adaptive.",
+          "tuning": "none. The window anchor (day 1) and the grid follow from the mechanism and from the calendar arithmetic recorded in grid_justification. No value was chosen by looking at any outcome."
+        }
+      },
+      "hypotheses": [
+        {
+          "channel": "adaptive",
+          "draft_label": "MANHATTAN-GENESIS-G02-H1",
+          "domain": "fx_daily",
+          "data_sources": [
+            {"name": "fred_DEXBZUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}},
+            {"name": "fred_DEXMXUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}},
+            {"name": "fred_DEXSFUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}}
+          ],
+          "signal": {
+            "kind": "calendar",
+            "description": "Equal-weight long BRL, MXN and ZAR against USD when the H.10 decision date's day of month is in [start_day, end_day]; flat otherwise. The signal reads only the decision date, never a price.",
+            "start_day": 1
+          },
+          "frequency": "D",
+          "primary_binding": {"universe_id": "U_FX_H10", "cost_model_id": null, "sizing_id": null},
+          "grid": {"end_day": [4, 7, 10]},
+          "grid_justification": {
+            "end_day": {
+              "reason": "The mechanism (dealers unwinding month-end dollar inventory and new-month allocations being deployed) acts over roughly the first business week of a month, but it does not fix how many business days that takes. end_day 4 is the shortest window starting on day 1 that contains an H.10 decision session in every month, including months that open with a weekend plus a Federal Reserve holiday. end_day 7 is one calendar week, about five business days. end_day 10 is about seven to eight business days, the outer edge before the mid-month period, where the mechanism predicts no flow.",
+              "mechanism_range": [4, 10]
+            }
+          },
+          "timing": {
+            "calendar": "us_fed_fx",
+            "horizon_sessions": 8,
+            "execution_lag": {"minutes": 0, "sessions": 1},
+            "data_cutoff": "2026-11-29"
+          },
+          "holding_periods": 8,
+          "quote_orientation": {
+            "source_quote": "DEXBZUS, DEXMXUS and DEXSFUS are local currency units per US dollar (H.10 noon New York buying rates)",
+            "series_used": "manhattan.ops.data.parse fills fx_BRL, fx_MXN and fx_ZAR with 1/rate, the US-dollar value of one unit of local currency",
+            "positive_weight": "a positive weight is long the local currency and short the US dollar; its return is the percentage change of 1/rate between consecutive H.10 dates",
+            "positive_signal": "calendar on with family sign '+' gives each currency +1/3: predicted EM appreciation against USD"
+          },
+          "decision_and_execution": {
+            "decision_time": "the engine's decision for H.10 date D_j is taken at the close of D_j (us_fed_fx calendar close 17:00 America/New_York). It depends only on D_j's day of month, so no data availability enters the decision",
+            "execution": "fixed by the compiler at the next H.10 date's rate (manhattan.ops.compiler.Executable.strategy, lag 1, applied on the engine's price calendar: dates on which an H.10 rate exists). timing.execution_lag affects only registration eligibility (manhattan.ops.timing.assess), not the fill",
+            "exposure_mapping": "the position over the return interval (D_k, D_k+1] is the decision taken at D_k-1. With decision sessions s_1..s_m inside [1, end_day], exposure runs from the noon rate of the H.10 date after s_1 to the noon rate two H.10 dates after s_m",
+            "holding": "the maximum number of consecutive held intervals over the grid is 8 (end_day 10 in a month whose first day is a Monday), recorded as holding_periods and horizon_sessions",
+            "calendar_boundaries": "day of month of the H.10 date in America/New_York. H.10 'ND' dates (Federal Reserve holidays, which include Columbus Day and Veterans Day when FX markets trade) are not on the engine's price calendar: no decision is taken on them and fills move to the next H.10 date",
+            "months_shorter_than_31_days": "the window is anchored at day 1 and every end_day in the grid is at most 10, below 28, so the window is the same in calendar days in every month whatever its length. Days 29 to 31 never enter. The compiler would accept end_day up to 31, but a window touching days 29 to 31 would be shorter in February and in 30-day months; this grid excludes it by design"
+          },
+          "deferred_variant_not_drafted": "The overnight turn itself (from the post-fix noon rate on the last business day to the first business days) would need a business-day-relative-to-month-end calendar kind that can wrap across the month boundary. The current calendar kind refuses start_day > end_day and counts calendar days. This is recorded as a compiler request in N3_HANDOFF.md, not as a hypothesis, and it is not counted."
+        }
+      ]
+    }
+  ]
+}

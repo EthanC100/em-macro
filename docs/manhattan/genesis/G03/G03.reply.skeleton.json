@@ -1,0 +1,78 @@
+{
+  "draft_envelope": {
+    "label": "MANHATTAN-GENESIS-G03",
+    "status": "skeleton_not_valid: mechanism fields await the G03 draft; universe and capture support do not exist",
+    "authored_by": "Claude Code session N3, 2026-11-29",
+    "repository_commit_consulted": "8d5b1d857d1ce7fff59d4b486b40e132b1efe9ea",
+    "fill_from_g03_draft": [
+      "families[0].family.mechanism", "families[0].family.sign", "families[0].family.counterparty",
+      "families[0].family.kill_condition", "families[0].family.tail_exposure",
+      "families[0].hypotheses[0].bank_ids", "families[0].hypotheses[0].offset_sessions",
+      "families[0].hypotheses[0].grid.hold", "families[0].hypotheses[0].grid_justification.hold"
+    ],
+    "needs_engineering": [
+      "a universe with an events mapping (G03_EVENT_ADAPTER_SPEC.md section 5, item 3); primary_binding.universe_id below names a proposed id that the compiler does not have",
+      "a capture adapter for release_dates sources (section 5, item 1)"
+    ],
+    "owner_fields_missing": ["families[0].hypotheses[0].primary_binding.cost_model_id", "families[0].hypotheses[0].primary_binding.sizing_id"]
+  },
+  "families": [
+    {
+      "family": {
+        "channel": "adaptive",
+        "draft_label": "MANHATTAN-GENESIS-G03",
+        "mechanism": null,
+        "mechanism_class": null,
+        "sign": null,
+        "counterparty": null,
+        "kill_condition": null,
+        "tail_exposure": null,
+        "exposure_record": {
+          "record_version": 1,
+          "channel": "adaptive",
+          "channel_reason": "Prepared in an ordinary Claude Code cloud session with repository, network and web access, outside the isolated blind environment; adaptive under docs/manhattan/FORWARD_RECORDING_CAMPAIGN.md section 2.",
+          "authoring_session": "Claude Code session N3 (Manhattan Genesis specifications), 2026-11-29",
+          "prior_draft_record": "The G01-G12 draft and its exposure record did not reach N3. The coordinator appends the original record verbatim.",
+          "market_data_loaded_by_author": "none",
+          "repository_material_read": [
+            "the header and row counts of data/events/rate_decisions.csv and the code that builds it (em_macro/events.py); no row values were printed",
+            "README.md lines returned by a keyword search, which state prior event-study findings on central-bank rate decisions and EM currencies (that policy surprises move currencies in the expected direction, a table row of FX responses to rate decisions, and that rate decisions were not traded). This is direct exposure to prior outcomes on the same currencies and events and must be weighed in any G03 review"
+          ],
+          "background_knowledge": "The author's training includes published research on returns around scheduled monetary-policy announcements (for example the pre-FOMC announcement drift literature) and its reported directions.",
+          "tuning": "none"
+        }
+      },
+      "hypotheses": [
+        {
+          "channel": "adaptive",
+          "draft_label": "MANHATTAN-GENESIS-G03-H1",
+          "domain": "fx_daily",
+          "bank_ids": null,
+          "offset_sessions": null,
+          "data_sources": [
+            {"name": "fred_DEXBZUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}},
+            {"name": "fred_DEXMXUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}},
+            {"name": "fred_DEXSFUS", "frequency": "daily", "period_label": "observation_date", "publication_lag_days": 1,
+             "availability": {"kind": "daily_lag", "reference": "https://www.federalreserve.gov/releases/h10/",
+                              "day_mapping": "calendar-day lag; retrieval mapped by source calendar close"}},
+            {"name": "cal_fed_fomc", "frequency": "irregular", "period_label": "publication_date",
+             "availability": {"kind": "release_dates", "reference": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+                              "day_mapping": "a calendar row is usable at the close (17:00 America/New_York, us_fed_fx) of the first H.10 session whose close is at or after published_utc"}}
+          ],
+          "data_sources_note": "cal_fed_fomc is an example of the per-bank contract (it validates under manhattan.availability.validate_source). Keep only the calendars of the banks the G03 draft names, and add each one's verified official reference.",
+          "signal": {"kind": "event", "description": "Enter at the close of the trigger date E derived by the G03 adapter rule (G03_EVENT_ADAPTER_SPEC.md section 4) for each scheduled meeting known as of close(E); fill at the next H.10 rate; hold for 'hold' sessions."},
+          "frequency": "event",
+          "primary_binding": {"universe_id": "U_FX_H10_EVT_PROPOSED", "cost_model_id": null, "sizing_id": null},
+          "grid": {"hold": null},
+          "grid_justification": {"hold": {"reason": null, "mechanism_range": null}},
+          "timing": {"calendar": "us_fed_fx", "horizon_sessions": null, "execution_lag": {"minutes": 0, "sessions": 1}, "data_cutoff": "2026-11-29"},
+          "holding_periods": null
+        }
+      ]
+    }
+  ]
+}

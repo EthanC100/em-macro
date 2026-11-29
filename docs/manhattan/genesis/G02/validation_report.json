@@ -1,0 +1,328 @@
+{
+ "calendar_arithmetic": {
+  "by_end_day": {
+   "10": {
+    "max_sessions_in_window": 8,
+    "min_sessions_in_window": 5,
+    "months_without_a_decision": 0
+   },
+   "4": {
+    "max_sessions_in_window": 4,
+    "min_sessions_in_window": 1,
+    "months_without_a_decision": 0
+   },
+   "7": {
+    "max_sessions_in_window": 5,
+    "min_sessions_in_window": 4,
+    "months_without_a_decision": 0
+   }
+  },
+  "calendar": "us_fed_fx (rule-based Federal Reserve holidays)",
+  "start_day": 1,
+  "years": "1990-2060"
+ },
+ "compatibility_fixture": {
+  "all_registered_bindings": [
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C0",
+    "executables": 3,
+    "sizing_id": "EW",
+    "warmup_days": [
+     30
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C0",
+    "executables": 3,
+    "sizing_id": "VT10",
+    "warmup_days": [
+     156
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C10BP",
+    "executables": 3,
+    "sizing_id": "EW",
+    "warmup_days": [
+     30
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C10BP",
+    "executables": 3,
+    "sizing_id": "VT10",
+    "warmup_days": [
+     156
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C2BP",
+    "executables": 3,
+    "sizing_id": "EW",
+    "warmup_days": [
+     30
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C2BP",
+    "executables": 3,
+    "sizing_id": "VT10",
+    "warmup_days": [
+     156
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C5BP",
+    "executables": 3,
+    "sizing_id": "EW",
+    "warmup_days": [
+     30
+    ]
+   },
+   {
+    "compiler_problems": [],
+    "cost_model_id": "C5BP",
+    "executables": 3,
+    "sizing_id": "VT10",
+    "warmup_days": [
+     156
+    ]
+   }
+  ],
+  "critic_outcome_key_refusal": "passed (no outcome key in any spec)",
+  "detail_binding": {
+   "cost_model_id": "C0",
+   "sizing_id": "EW"
+  },
+  "fixture_ids": {
+   "executables": [
+    "AX-0dab99e9f78648f3",
+    "AX-18ae0ae7940ec6ca",
+    "AX-eb1a9beb9840da8c"
+   ],
+   "families": [
+    "AF-beee37fc7f9b258c"
+   ],
+   "hypotheses": [
+    "AH-7847d160c02501d4"
+   ],
+   "points": [
+    {
+     "end_day": 4
+    },
+    {
+     "end_day": 7
+    },
+    {
+     "end_day": 10
+    }
+   ],
+   "variants": [
+    "AV-cdc58e1c7d8a92bd",
+    "AV-a43346006c7d3aae",
+    "AV-8f6c5d5e26306a07"
+   ]
+  },
+  "freeze_prepare_in_memory": {
+   "channel": "adaptive",
+   "counts": {
+    "families": 1,
+    "hypotheses": 1,
+    "variants": 3
+   },
+   "spec_hashes": 8
+  },
+  "label": "FIXTURE ONLY: synthetic compatibility test, not a proposed binding",
+  "mechanical_critic": [
+   {
+    "block": false,
+    "blocks": [],
+    "raw_variants": 3,
+    "target_id": "AH-7847d160c02501d4",
+    "warnings": []
+   }
+  ],
+  "parse_reply_channel_kept": {
+   "family": [
+    "adaptive"
+   ],
+   "hypothesis": [
+    "adaptive"
+   ]
+  }
+ },
+ "draft": "docs/manhattan/genesis/G02/G02.reply.draft.json",
+ "draft_status": "draft_not_frozen",
+ "proposed_record": {
+  "family_id": "AF-beee37fc7f9b258c",
+  "family_sha256": "beee37fc7f9b258cbf48cd35fdeb53e647688fcb22c035c63891f3ab061d14d3",
+  "family_valid": true,
+  "hypotheses": [
+   {
+    "compiler_problems": [
+     "cost_model_id must be one of ['C0', 'C10BP', 'C2BP', 'C5BP']",
+     "sizing_id must be one of ['EW', 'VT10']"
+    ],
+    "draft_label": "MANHATTAN-GENESIS-G02-H1",
+    "errors": [
+     "hypothesis.primary_binding: 'cost_model_id' is required",
+     "hypothesis.primary_binding: 'sizing_id' is required"
+    ],
+    "timing_problems": [],
+    "valid": false
+   }
+  ]
+ },
+ "registered_source_contracts_match": true,
+ "synthetic_timing": {
+  "label": "synthetic flat prices with one +1% step in fx_BRL on 2019-07-03; not market data",
+  "variants": [
+   {
+    "decisions_per_month": {
+     "2019-01": 3,
+     "2019-02": 2,
+     "2019-03": 2,
+     "2019-04": 4,
+     "2019-05": 3,
+     "2019-06": 2,
+     "2019-07": 3,
+     "2019-08": 2,
+     "2019-09": 2,
+     "2019-10": 4,
+     "2019-11": 2,
+     "2019-12": 3
+    },
+    "example_month_2019_07": {
+     "decisions": [
+      "2019-07-01",
+      "2019-07-02",
+      "2019-07-03"
+     ],
+     "held": [
+      "(2019-07-02, 2019-07-03]",
+      "(2019-07-03, 2019-07-05]",
+      "(2019-07-05, 2019-07-08]"
+     ]
+    },
+    "first_exposure_never_before_second_session_of_month": true,
+    "max_held_intervals_in_a_month": 4,
+    "months_in_year": 12,
+    "months_with_a_decision": 12,
+    "nonzero_weight_vectors": [
+     [
+      0.333333,
+      0.333333,
+      0.333333
+     ]
+    ],
+    "point": {
+     "end_day": 4
+    },
+    "synthetic_step_2019_07_03_booked": 0.00333333
+   },
+   {
+    "decisions_per_month": {
+     "2019-01": 4,
+     "2019-02": 5,
+     "2019-03": 5,
+     "2019-04": 5,
+     "2019-05": 5,
+     "2019-06": 5,
+     "2019-07": 4,
+     "2019-08": 5,
+     "2019-09": 4,
+     "2019-10": 5,
+     "2019-11": 5,
+     "2019-12": 5
+    },
+    "example_month_2019_07": {
+     "decisions": [
+      "2019-07-01",
+      "2019-07-02",
+      "2019-07-03",
+      "2019-07-05"
+     ],
+     "held": [
+      "(2019-07-02, 2019-07-03]",
+      "(2019-07-03, 2019-07-05]",
+      "(2019-07-05, 2019-07-08]",
+      "(2019-07-08, 2019-07-09]"
+     ]
+    },
+    "first_exposure_never_before_second_session_of_month": true,
+    "max_held_intervals_in_a_month": 5,
+    "months_in_year": 12,
+    "months_with_a_decision": 12,
+    "nonzero_weight_vectors": [
+     [
+      0.333333,
+      0.333333,
+      0.333333
+     ]
+    ],
+    "point": {
+     "end_day": 7
+    },
+    "synthetic_step_2019_07_03_booked": 0.00333333
+   },
+   {
+    "decisions_per_month": {
+     "2019-01": 7,
+     "2019-02": 6,
+     "2019-03": 6,
+     "2019-04": 8,
+     "2019-05": 8,
+     "2019-06": 6,
+     "2019-07": 7,
+     "2019-08": 7,
+     "2019-09": 6,
+     "2019-10": 8,
+     "2019-11": 6,
+     "2019-12": 7
+    },
+    "example_month_2019_07": {
+     "decisions": [
+      "2019-07-01",
+      "2019-07-02",
+      "2019-07-03",
+      "2019-07-05",
+      "2019-07-08",
+      "2019-07-09",
+      "2019-07-10"
+     ],
+     "held": [
+      "(2019-07-02, 2019-07-03]",
+      "(2019-07-03, 2019-07-05]",
+      "(2019-07-05, 2019-07-08]",
+      "(2019-07-08, 2019-07-09]",
+      "(2019-07-09, 2019-07-10]",
+      "(2019-07-10, 2019-07-11]",
+      "(2019-07-11, 2019-07-12]"
+     ]
+    },
+    "first_exposure_never_before_second_session_of_month": true,
+    "max_held_intervals_in_a_month": 8,
+    "months_in_year": 12,
+    "months_with_a_decision": 12,
+    "nonzero_weight_vectors": [
+     [
+      0.333333,
+      0.333333,
+      0.333333
+     ]
+    ],
+    "point": {
+     "end_day": 10
+    },
+    "synthetic_step_2019_07_03_booked": 0.00333333
+   }
+  ]
+ }
+}
