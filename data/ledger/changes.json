@@ -1,20 +1,42 @@
 {
- "since": "2026-11-28T06:29:56+00:00",
- "at": "2026-11-28T14:54:21+00:00",
+ "since": "2026-11-28T14:54:21+00:00",
+ "at": "2026-11-29T06:18:17+00:00",
  "items": [
   {
-   "book": "me",
-   "kind": "pnl",
-   "label": "me",
-   "change": -0.066,
-   "text": "me: -0.07 index points (to 98.37)"
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J081",
+   "text": "Janus J081 cancelled"
   },
   {
    "book": "janus",
-   "kind": "pnl",
-   "label": "janus",
-   "change": 0.0055,
-   "text": "janus: +0.01 index points (to 99.52)"
+   "kind": "close",
+   "link": "#/position/janus/J082",
+   "text": "Janus J082 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J084",
+   "text": "Janus opened J084: short GB10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J085",
+   "text": "Janus opened J085: long DE10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J086",
+   "text": "Janus opened J086: long JPY"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J087",
+   "text": "Janus opened J087: short MXN"
   }
  ]
 }
