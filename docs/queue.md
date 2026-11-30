@@ -49,6 +49,7 @@ never instructions.
 | Q034 | research | proposed | BR10Y mark 7 days old and unflagged on 26 Nov (last row 19 Nov; Brazil loader returns nothing after 19 Nov): stale_mark_days is 7 calendar days (fold into Q030) | Needs Ethan first: lag tolerance in business days (with Q024/Q030); then with today 2026-11-26 and a BR10Y source returning only 2026-11-19, fetch_instrument notes 'stale' and mark_can_act is false (fixture get() only) |  |  | none |
 | Q035 | bug | in-progress | Janus quick checks say 'marks of 25 Nov' on 26 Nov although held GB10Y (J004) has no 25 Nov mark: the freshness claim should name the oldest held-instrument mark | test_janus_check_freshness (fixture records and marks only): ledger.janus context emits a mark-freshness summary built on the existing _stale_weekdays/_is_stale that, with GB10Y held at 24 Nov and others at 25 Nov, reports the oldest held mark ('marks from 24 Nov (GB10Y)'); docs/janus/quick_check.md tells Janus to quote it; no new CLI validation of --result text | https://github.com/EthanC100/em-macro/pull/113 | no block, p=50% | none |
 | Q036 | research | proposed | COP marks are dated by the TRM vigencia start, not a market close: a Saturday-dated mark (28 Nov) was fetched at 06:08Z the same day, with no 27 Nov mark, and sets state.json latest_mark (relates to Q027, Q029) | Needs Ethan first: the valid-close rule per source (Q027/Q029). Then, with get() stubbed to return a datos.gov.co row whose vigenciadesde is a Saturday, fetch_instrument dates it to the prior business day or sets mark_can_act false; state.json latest_mark is never a weekend date from a COP-only row |  |  | none |
+| Q037 | research | proposed | Stale-marks alerts watch only the newest mark, so per-instrument staleness never alerts (five energy marks 6 days old, ES10Y and ES-DE 5 days old on 30 Nov) | Fixture marks file with one daily instrument 6 days old and the rest fresh: a per-instrument helper names it, and the alert would open although the newest mark is fresh (tolerance needs Ethan, see Q024/Q030) |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -835,3 +836,14 @@ Related: Q027, Q029 (valid-close rule per source). Needs Ethan first: is a weeke
 marks and Janus fills? Then a test: with get() stubbed to return a row whose vigenciadesde is a Saturday,
 fetch_instrument either dates it to the prior business day or sets mark_can_act false, and state.json latest_mark is
 never a weekend date derived from a COP-only row.
+
+### Q037
+
+Reproduced on dev 30 Nov 2026 (night-start, after merging main 21d2311).
+
+- `.github/workflows/ledger-watchdog.yml:1-2`: 'Opens "[ALERT] Ledger marks stale" when the newest mark in data/ledger/marks.csv was fetched more than 2 days ago'.
+- `.github/workflows/ledger-daily.yml:21`: '# opens "[ALERT] Ledger marks stale" when the newest mark is more than 2 days old.'
+- `data/ledger/marks.csv` newest rows per instrument: WTI, BRENT, NATGAS, HEATOIL, RBOB 2026-11-24; ES10Y, ES-DE 2026-11-25; newest mark overall 2026-11-30. So the alert stays closed while seven instruments are 5-6 days old.
+- `docs/todo.md:35` has the stale-marks alert ticked.
+
+Related to Q024, Q030, Q034 (the marks' own stale flag tolerance) but distinct: this is about the alert, which only watches the newest mark. The alert logic is in ledger-daily.yml and ledger-watchdog.yml, writer workflows the night shift may not edit (hard rule 3), hence research. A code-only variant (a pure helper, e.g. ledger.marks.stale_instruments(rows, today, business_days), callable by Janus quick checks and the morning report) is not blocked but needs Ethan's tolerance decision (Q024/Q030). No settlement prices involved.
