@@ -622,6 +622,16 @@
    "commits": [],
    "note": "refused: (a) 2 tests failed, (e) site build yaml missing in subprocess, (b) ledger rebuild differs; PR #73 reused",
    "session": "https://claude.ai/code/session_01Ayx8qbzS8PhvebwuPmXEPJ"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-30T22:35:45+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (21d2311, no auto_resolved); triage: filed Q037 (research, stale-marks alert watches only newest mark; Actions API 403 so run reports unaudited); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
