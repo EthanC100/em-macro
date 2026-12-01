@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-02T05:40:32+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qcKgm2psw66uhqhbCF"
- },
+ "lock": null,
  "night": "2026-12-01",
  "runs_used": 0,
  "last_kind": null,
@@ -646,6 +642,16 @@
    "commits": [],
    "note": "dev merged main cleanly (5c7356e, no auto_resolved); full suite green (4233 passed; 2 test_site_build failures were the session's PyYAML install, green after reinstall); triage: filed Q038 (bug, Janus J004 GB10Y close request re-dated daily, never closes; Actions API 403 so run reports unaudited); 0 approved, 1 blocked (Q038: The Opposition BLOCK (a), p=20%, needs Ethan's C08/C11 ruling); chain stopped, nothing approved",
    "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-02T05:40:32+08:00",
+   "finished_at": "2026-12-02T06:11:55+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "checks failed: 2 tests, site build (yaml missing in env), ledger rebuild diff; PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qcKgm2psw66uhqhbCF"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
