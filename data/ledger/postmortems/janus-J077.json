@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J077",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-11-30T23:10:37+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "The Banxico FIX went from 19.720 on 26 Nov to 19.660 on 27 Nov and back to 19.727 on 30 Nov as the dollar firmed against most currencies. The peso long was closed at a C08 side flip, near flat after costs.",
+  "assessment": "The retracement thesis (liquidation-driven peso weakness tends to reverse once volatility falls) was not tested in four days; the peso neither recovered nor fell further. The near-zero result is consistent with a forecast one point from 50, and costs were the only real P&L.",
+  "do_differently": "Hold the MXN view across reviews unless Banxico or US data change the carry picture; weigh the narrowing rate gap from the Fed hike against remittance seasonality explicitly rather than flipping on daily marks.",
+  "sources": [
+   {
+    "title": "USD/MXN Outlook: The Mexican Peso Maintains Its Strength Ahead of Banxico's Final Decision of the Year (Forex.com)",
+    "url": "https://www.forex.com/en-us/news-and-analysis/usdmxn-outlook-the-mexican-peso-maintains-its-strength-ahead-of-banxicos-final-decision-of-the-year/"
+   },
+   {
+    "title": "investingLive Americas FX news wrap 30 Nov: AI stocks lift Nasdaq as the dollar and yields rise",
+    "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-30-nov-ai-stocks-lift-nasdaq-as-the-dollar-and-yields-rise/"
+   }
+  ]
+ }
+}

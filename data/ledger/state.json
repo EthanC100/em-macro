@@ -4,7 +4,7 @@
   "v1.1": "2026-11"
  },
  "as_of": "2026-11-30",
- "at": "2026-11-30T06:18:15+00:00",
+ "at": "2026-11-30T22:50:55+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 105.5847,
+  "algorithm v1.0": 106.1463,
   "algorithm v1.1": 100.0,
-  "janus": 99.517,
+  "janus": 99.4149,
   "me": 98.372
  },
  "janus": {
@@ -569,9 +569,9 @@
   "J070": {
    "direction": "short",
    "instrument": "DE10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0032,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J071": {
    "direction": "short",
@@ -590,30 +590,30 @@
   "J073": {
    "direction": "long",
    "instrument": "GBP",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0273,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J074": {
    "direction": "long",
    "instrument": "JPY",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0377,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J075": {
    "direction": "short",
    "instrument": "AUD",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0109,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J076": {
    "direction": "short",
    "instrument": "BRL",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.1444,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J077": {
    "direction": "long",
@@ -711,28 +711,28 @@
    "instrument": "GBP",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J091": {
    "direction": "short",
    "instrument": "JPY",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J092": {
    "direction": "long",
    "instrument": "AUD",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J093": {
    "direction": "short",
    "instrument": "BRL",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   }
  },
  "janus_no_trades": 8,

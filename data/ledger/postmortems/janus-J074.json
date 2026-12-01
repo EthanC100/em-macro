@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J074",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-11-30T23:10:31+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "USD/JPY drifted up from 159.26 on 26 Nov to 159.64 on 30 Nov, even after Ueda on 30 Nov all but confirmed a hike at the 17-18 Dec meeting; the yen failed to rally as the Fed hike priced for 9 Dec kept the rate gap wide. The yen long was closed at a C08 side flip with a small loss.",
+  "assessment": "The thesis (the 160 line caps the pair and a BoJ hike supports the yen) has not been tested: the pair stayed below 160, and the BoJ meeting is still ahead. The forecast was sized at two points, the largest in that review, on a thesis whose catalysts were weeks away, so the early flip just paid costs. The yen's failure to respond to Ueda's hawkish signal is informative and should weigh on the next forecasts.",
+  "do_differently": "Size by the strength of evidence over the 20-day window, not by event catalysts weeks away; note that hawkish BoJ signals have not lifted the yen while the Fed is hiking; avoid daily side flips on near-even forecasts.",
+  "sources": [
+   {
+    "title": "Japanese Yen nears the key 160.00 level despite hawkish comments by BoJ's Ueda (FXStreet)",
+    "url": "https://fxstreet.com/news/japanese-yen-nears-the-key-16000-level-despite-hawkish-comments-by-bojs-ueda-202611300919"
+   },
+   {
+    "title": "BOJ Chief Signals Further Rate Hikes, Boosting December Odds (Seoul Economic Daily)",
+    "url": "https://en.sedaily.com/world/2026/11/30/boj-chief-signals-further-rate-hikes-boosting-december-odds"
+   }
+  ]
+ }
+}

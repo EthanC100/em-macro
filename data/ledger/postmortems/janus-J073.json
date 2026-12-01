@@ -1,0 +1,27 @@
+{
+ "book": "janus",
+ "id": "J073",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-11-30T23:10:27+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "Sterling edged up from 1.3104 on 26 Nov to 1.3122 on 27 Nov, then fell to about 1.305 on the ECB mark on 30 Nov as the dollar reached a 20-month high on Fed hike pricing ahead of payrolls on 4 Dec. The long was closed at a C08 side flip with a small loss.",
+  "assessment": "The BoE-delivery argument (an 80%-priced hike against a fully priced Fed) is still untested: the 17 Dec decision lies far beyond this four-day hold. The small loss came from broad dollar strength, a common factor that the forecast did not address. Neither skill nor its absence shows in a four-day, one-point position.",
+  "do_differently": "Treat GBP as part of the USD-vs-G10 cluster and forecast the common dollar factor once, consistently, across EUR, GBP, JPY and AUD; do not flip side on a single day's move without new information.",
+  "sources": [
+   {
+    "title": "GBP/USD Slips to 1.3016 as US Dollar Hits 20-Month High (FinScans)",
+    "url": "https://finscans.com/news/2026/11/30/gbpusd-slips-to-13016-as-us-dollar-hits-20-month-high"
+   },
+   {
+    "title": "British Pound steadies above 1.3100 as BoE policymakers leave December hike on the table (FXStreet)",
+    "url": "https://www.fxstreet.com/news/british-pound-steadies-above-13100-as-boe-policymakers-leave-december-hike-on-the-table-202611260135"
+   },
+   {
+    "title": "investingLive Americas FX news wrap 30 Nov: AI stocks lift Nasdaq as the dollar and yields rise",
+    "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-30-nov-ai-stocks-lift-nasdaq-as-the-dollar-and-yields-rise/"
+   }
+  ]
+ }
+}
