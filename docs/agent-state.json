@@ -632,6 +632,16 @@
    "commits": [],
    "note": "dev merged main cleanly (21d2311, no auto_resolved); triage: filed Q037 (research, stale-marks alert watches only newest mark; Actions API 403 so run reports unaudited); 0 approved, 0 blocked; chain stopped, nothing approved",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-01T23:22:16+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (5c7356e, no auto_resolved); full suite green (4233 passed; 2 test_site_build failures were the session's PyYAML install, green after reinstall); triage: filed Q038 (bug, Janus J004 GB10Y close request re-dated daily, never closes; Actions API 403 so run reports unaudited); 0 approved, 1 blocked (Q038: The Opposition BLOCK (a), p=20%, needs Ethan's C08/C11 ruling); chain stopped, nothing approved",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
