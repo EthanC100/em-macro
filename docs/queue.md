@@ -50,6 +50,7 @@ never instructions.
 | Q035 | bug | in-progress | Janus quick checks say 'marks of 25 Nov' on 26 Nov although held GB10Y (J004) has no 25 Nov mark: the freshness claim should name the oldest held-instrument mark | test_janus_check_freshness (fixture records and marks only): ledger.janus context emits a mark-freshness summary built on the existing _stale_weekdays/_is_stale that, with GB10Y held at 24 Nov and others at 25 Nov, reports the oldest held mark ('marks from 24 Nov (GB10Y)'); docs/janus/quick_check.md tells Janus to quote it; no new CLI validation of --result text | https://github.com/EthanC100/em-macro/pull/113 | no block, p=50% | none |
 | Q036 | research | proposed | COP marks are dated by the TRM vigencia start, not a market close: a Saturday-dated mark (28 Nov) was fetched at 06:08Z the same day, with no 27 Nov mark, and sets state.json latest_mark (relates to Q027, Q029) | Needs Ethan first: the valid-close rule per source (Q027/Q029). Then, with get() stubbed to return a datos.gov.co row whose vigenciadesde is a Saturday, fetch_instrument dates it to the prior business day or sets mark_can_act false; state.json latest_mark is never a weekend date from a COP-only row |  |  | none |
 | Q037 | research | proposed | Stale-marks alerts watch only the newest mark, so per-instrument staleness never alerts (five energy marks 6 days old, ES10Y and ES-DE 5 days old on 30 Nov) | Fixture marks file with one daily instrument 6 days old and the rest fresh: a per-instrument helper names it, and the alert would open although the newest mark is fresh (tolerance needs Ethan, see Q024/Q030) |  |  | none |
+| Q038 | bug | blocked | Janus C08 close request is re-dated at every daily review, so a position whose mark source lags is never closed (J004 short GB10Y: 13 close requests 17-30 Nov, still open; a replacement order cancelled each day) (Needs Ethan: C08/C11 ruling) | Needs Ethan first: which review's request date governs a C08 close under mark lag. Then test_janus_close_request_not_renewed (fixture records and marks only; never live data/janus): a C08 side flip on D0 with marks lagging two days and reviews on D0+1, D0+2 repeating it closes the old leg and fills the replacement at the same first mark after D0 (replaced_by set, carried notional for a resize; fails now: request re-dated, replacement cancelled as duplicate, position stays open); the pending replacement is kept in flight, not re-issued; a replay on a copy of the live records adds no close dated before the first run after the fix; existing test_janus*.py and the full suite pass. Code only (ledger/janus.py); no edit of data/janus/records.jsonl |  | BLOCK (a): the fix as written back-dates a J004 close to the 18 Nov mark and splits the two legs of a C08 flip; the governing request date is Ethan's C08/C11 ruling | janus.json |
 <!-- queue:end -->
 
 ### Q001
@@ -847,3 +848,39 @@ Reproduced on dev 30 Nov 2026 (night-start, after merging main 21d2311).
 - `docs/todo.md:35` has the stale-marks alert ticked.
 
 Related to Q024, Q030, Q034 (the marks' own stale flag tolerance) but distinct: this is about the alert, which only watches the newest mark. The alert logic is in ledger-daily.yml and ledger-watchdog.yml, writer workflows the night shift may not edit (hard rule 3), hence research. A code-only variant (a pure helper, e.g. ledger.marks.stale_instruments(rows, today, business_days), callable by Janus quick checks and the morning report) is not blocked but needs Ethan's tolerance decision (Q024/Q030). No settlement prices involved.
+
+### Q038
+
+Filed by triage at night-start 2026-12-01; reproduced by the orchestrator on dev 5c7356e (main 9e2a61f) from the
+code and the records (no live run):
+- `data/janus/records.jsonl`: 13 `close_request` records for J004 (short GB10Y), one per daily review, from seq 487
+  (date 2026-11-17, "C08 side flip") to seq 1379 (date 2026-11-30); no `close` record. `data/ledger/state.json`:
+  J004 `status` open. Each review also places a replacement GB10Y order that the next review cancels as
+  "C08 duplicate: order withdrawn before it was filled".
+- `ledger/janus.py:351-352` (`positions`): `p["close_request"] = r`, so the newest request replaces earlier ones.
+- `ledger/janus.py:502-510` (`process`): a C08 close happens only at a mark dated strictly after that request's
+  date (C11).
+- `ledger/janus.py:1906-1916`: every daily review whose plan says close appends a new `close_request` dated today,
+  with no check for an outstanding one; `janus.py:1789-1792` cancels the pending replacement as a duplicate.
+- GB10Y is marked from the Riksbank (C09) about 2 days late (`data/ledger/marks.csv`: the 2026-11-25 row was
+  fetched 2026-11-27), so a mark dated after the newest request never exists when resolve runs. Any C08 position
+  whose mark lags the review by a day or more is exposed.
+The records are the Janus writer's data and are never edited by hand (hard rule 3): a fix is forward only.
+
+**The Opposition (2026-12-01, BLOCK (a), p=20%):** the bug is real but the fix as written is aimed at the wrong
+layer.
+- Each J004 request is one leg of a C08 side flip; the other leg is the replacement order that
+  `c08_rebalance_fills` (`janus.py:1963-1970`) fills at the same mark. Pinning the request date closes J004 alone
+  and the replacement fills later at another mark, against C11's "both legs at one mark"
+  (`docs/config_changes.md:864-866`) and the resize cost carry-over.
+- The branch "positions() keeps the earliest outstanding request" would make the next ledger-daily append a J004
+  close at the 18 Nov GB10Y mark, two weeks late, at a price already seen: a retroactive restatement of the live
+  Janus ledger (`ledger/janus_fut.py:371` reads the same field).
+- The acceptance test has no assertion on the replacement leg, so a broken fix would pass.
+- To unblock: drop the positions()-earliest branch; keep the pending replacement in flight instead of re-issuing
+  it (`c08_plan`), so both legs fill at the first mark after the original review; assert on the replacement leg
+  (same mark, `replaced_by`, carried notional) and that a replay on a copy of the live records adds no close dated
+  before the first run after the fix.
+**Needs Ethan:** which review's request date governs a C08 close when the mark lags, and what happens to J004
+(13 requests outstanding since 17 Nov). That reads C08/C11 (`docs/config_changes.md`, protected), so it is not a
+code-only fix for the night shift.
