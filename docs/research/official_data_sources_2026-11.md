@@ -10,13 +10,26 @@ Labels:
 - **Inference** means it is our reading and no official page states it.
 - "Not stated" means no official page we read says it.
 
+## Binding notes for any data contract
+
+1. **SARB data stays out of the public repository.** The SARB's terms say its content "may not be copied,
+   reproduced, adapted, published or distributed in any form whatsoever without the prior written consent of the
+   South African Reserve Bank". So no SARB series (including the rand per US dollar series, EXCX135D) may be captured
+   into this public repository or published from it. That covers raw values, derived rows and cached API responses.
+   The rand stays on the Federal Reserve H.10 series (DEXSFUS on FRED) unless Ethan obtains the SARB's written consent
+   or a licensed source.
+2. **Inferred release time zones mean next-session availability.** The publishers do not state a release time zone
+   for the MSPD, H.4.1 or H.10. This note infers it from FRED's and Fiscal Data's calendars. Until the publisher
+   confirms the release time and zone, any data contract must treat each of these series as usable only from the next
+   session after its release date, not from the release time on the release date.
+
 ## Summary
 
 | Source | Publisher | Release (local time) | Lag | Revisions / vintages | Licence | History from |
 |---|---|---|---|---|---|---|
 | PTAX | Banco Central do Brasil (Depin) | 4 windows, 10:00–13:10 Brasília; closing rate with the last window | Same day, about 13:00–13:15 Brasília | No policy stated; no vintages | ODbL (dataset); reproduction allowed with source cited | 28 Nov 1984 |
 | Banxico FIX | Banco de México | From 12:00 Mexico City time; in the DOF the next banking day | Same day | No FIX policy; DOF value is binding; no vintages | Use and reproduction allowed with source and URL | 12 Nov 1991 (SF43718) |
-| SARB rand per US dollar | South African Reserve Bank | Rate measured about 10:30 SAST; release time not stated | Same day (observed) | No policy; no vintages | **Prior written consent needed** | 2 Jan 1970 (EXCX135D) |
+| SARB rand per US dollar | South African Reserve Bank | Rate measured about 10:30 SAST; release time not stated | Same day (observed) | No policy; no vintages | **Prior written consent needed; not for this repo** | 2 Jan 1970 (EXCX135D) |
 | CFTC COT (BRL, MXN, ZAR) | CFTC Division of Market Oversight | Fri 3:30 p.m. ET, Tuesday data; twice weekly from end-2026 | 3 days (2 days after the change) | "Not updated once published", but corrections are on record; no vintages | Public domain, acknowledgement requested | Legacy 1986; codes from 1995/1995/1998 |
 | Treasury auctions | Bureau of the Fiscal Service | Announced days ahead, embargoed 11:00 ET; bills close 11:30 ET, coupons 1:00 p.m. ET | Minutes after close (observed) | No policy; Fiscal Data rows overwritten; per-auction PDFs act as vintages | Fiscal Data: commercial reuse allowed | 1979 (Fiscal Data); PDFs from 1997 |
 | MSPD | Bureau of the Fiscal Service | 4th business day of the month; time not stated | About 4 business days | No policy; one PDF per month | Fiscal Data: commercial reuse allowed | Tables 2001; PDFs 1869 |
@@ -119,6 +132,8 @@ again.
   - No vintages are offered.
 - **Licence (restrictive).** Content "may not be copied, reproduced, adapted, published or distributed in any form
   whatsoever without the prior written consent of the South African Reserve Bank".
+  - **Repository rule:** no SARB data may be captured into or published from this public repository. The rand
+    stays on H.10 (DEXSFUS) unless Ethan obtains the SARB's written consent or a licensed source (binding note 1).
 - **History.**
   - *Observed:* the SARB web API returns daily values from 1970-01-02 (0.7152).
   - It does not say whether the method was the same that far back.
@@ -236,6 +251,8 @@ again.
   previous month."
   - The next release is 12/04/2026.
   - The time of day is not stated. *Observed:* the Fiscal Data release-calendar API lists 20:00 with no time zone.
+  - **Data contract:** the release time zone is inferred, so the MSPD is usable only from the next session after
+    its release date until Fiscal Data confirms the time (binding note 2).
 - **Lag.** About 4 business days after month end. "Gifts to Reduce the Public Debt" are reported one month later.
 - **Revisions and vintages.**
   - No policy is stated.
@@ -258,6 +275,8 @@ again.
 - **Schedule.** "These data are released each Thursday, generally at 4:30 p.m." The release moves to the next business
   day when Thursday is a federal holiday; the latest was Friday 27 November 2026.
   - The Board's pages give no time zone. FRED lists the release at 3:30 p.m. US Central, which is 4:30 p.m. ET.
+  - **Data contract:** the release time zone is inferred, so H.4.1 is usable only from the next session after its
+    release date until the Board confirms the time zone (binding note 2).
 - **Lag.** One day. The release shows Wednesday levels and averages for the week ended that Wednesday.
 - **Revisions and vintages.**
   - No policy is stated.
@@ -313,6 +332,8 @@ again.
   previous business week." If Monday is a federal holiday, the release is on the next business day.
   - FRED lists the release at 3:15 p.m. US Central, which is 4:15 p.m. ET. FRED showed the three series updated
     "Nov 23, 2026 3:16 PM CST".
+  - **Data contract:** the release time zone is inferred, so H.10 series (including DEXSFUS for the rand) are usable
+    only from the next session after their release date until the Board confirms the time zone (binding note 2).
   - G.5 (monthly averages) is a separate release.
 - **Lag.** 3–7 calendar days. For example, the 23 November release covered 16–20 November.
 - **Revisions and vintages.**
