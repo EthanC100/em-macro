@@ -1,74 +1,31 @@
 {
- "since": "2026-11-30T17:40:21+00:00",
- "at": "2026-11-30T22:50:55+00:00",
+ "since": "2026-12-02T00:32:54+00:00",
+ "at": "2026-12-02T07:10:10+00:00",
  "items": [
-  {
-   "book": "algorithm",
-   "kind": "pnl",
-   "label": "algorithm v1.0",
-   "change": 0.1216,
-   "text": "algorithm v1.0: +0.12 index points (to 106.15)"
-  },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": -0.0651,
-   "text": "janus: -0.07 index points (to 99.41)"
+   "change": -0.0267,
+   "text": "janus: -0.03 index points (to 99.45)"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J070",
-   "text": "Janus J070 closed (C08 side flip): net +0.00%"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J073",
-   "text": "Janus J073 closed (C08 side flip): net -0.03%"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J074",
-   "text": "Janus J074 closed (C08 side flip): net -0.04%"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J075",
-   "text": "Janus J075 closed (C08 side flip): net +0.01%"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J076",
-   "text": "Janus J076 closed (C08 rebalance): net -0.14%"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
    "link": "#/position/janus/J090",
-   "text": "Janus J090 filled: short GBP"
+   "text": "Janus J090 closed (C08 rebalance): net -0.01%"
   },
   {
    "book": "janus",
    "kind": "trade",
-   "link": "#/position/janus/J091",
-   "text": "Janus J091 filled: short JPY"
+   "link": "#/position/janus/J096",
+   "text": "Janus J096 filled: short DE10Y"
   },
   {
    "book": "janus",
    "kind": "trade",
-   "link": "#/position/janus/J092",
-   "text": "Janus J092 filled: long AUD"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J093",
-   "text": "Janus J093 filled: short BRL"
+   "link": "#/position/janus/J097",
+   "text": "Janus J097 filled: short JP10Y"
   }
  ]
 }
