@@ -652,6 +652,16 @@
    "commits": [],
    "note": "checks failed: 2 tests, site build (yaml missing in env), ledger rebuild diff; PR #73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qcKgm2psw66uhqhbCF"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-02T22:34:49+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (d2e3117, no auto_resolved); triage: 0 filed (all reproducing issues already queued: Q024/Q030/Q034/Q036/Q037/Q038); Actions runs read via gh api: last 100 runs, no failures (only superseded cancellations); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
