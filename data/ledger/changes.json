@@ -1,104 +1,26 @@
 {
- "since": "2026-12-02T07:10:10+00:00",
- "at": "2026-12-03T05:43:51+00:00",
+ "since": "2026-12-03T05:43:51+00:00",
+ "at": "2026-12-03T11:52:00+00:00",
  "items": [
   {
    "book": "me",
    "kind": "pnl",
    "label": "me",
-   "change": 0.06,
-   "text": "me: +0.06 index points (to 98.28)"
+   "change": -0.237,
+   "text": "me: -0.24 index points (to 98.05)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": 0.1808,
-   "text": "janus: +0.18 index points (to 99.63)"
+   "change": -0.0469,
+   "text": "janus: -0.05 index points (to 99.58)"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J104",
-   "text": "Janus J104 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J105",
-   "text": "Janus J105 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J106",
-   "text": "Janus J106 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J107",
-   "text": "Janus J107 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J108",
-   "text": "Janus J108 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J109",
-   "text": "Janus J109 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J110",
-   "text": "Janus opened J110: short GB10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J111",
-   "text": "Janus opened J111: short JP10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J112",
-   "text": "Janus opened J112: short EUR"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J113",
-   "text": "Janus opened J113: short GBP"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J114",
-   "text": "Janus opened J114: long JPY"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J115",
-   "text": "Janus opened J115: short AUD"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J116",
-   "text": "Janus opened J116: short BRL"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J117",
-   "text": "Janus opened J117: short MXN"
+   "link": "#/position/janus/J078",
+   "text": "Janus J078 closed (C08 rebalance): net +0.04%"
   }
  ]
 }

@@ -4,7 +4,7 @@
   "v1.1": "2026-11"
  },
  "as_of": "2026-12-03",
- "at": "2026-12-03T05:43:51+00:00",
+ "at": "2026-12-03T11:52:00+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -79,8 +79,8 @@
  "index": {
   "algorithm v1.0": 107.6533,
   "algorithm v1.1": 100.0,
-  "janus": 99.63,
-  "me": 98.283
+  "janus": 99.5831,
+  "me": 98.046
  },
  "janus": {
   "J001": {
@@ -625,9 +625,9 @@
   "J078": {
    "direction": "short",
    "instrument": "US10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0364,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J079": {
    "direction": "short",
