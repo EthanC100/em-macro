@@ -51,6 +51,7 @@ never instructions.
 | Q036 | research | proposed | COP marks are dated by the TRM vigencia start, not a market close: a Saturday-dated mark (28 Nov) was fetched at 06:08Z the same day, with no 27 Nov mark, and sets state.json latest_mark (relates to Q027, Q029) | Needs Ethan first: the valid-close rule per source (Q027/Q029). Then, with get() stubbed to return a datos.gov.co row whose vigenciadesde is a Saturday, fetch_instrument dates it to the prior business day or sets mark_can_act false; state.json latest_mark is never a weekend date from a COP-only row |  |  | none |
 | Q037 | research | proposed | Stale-marks alerts watch only the newest mark, so per-instrument staleness never alerts (five energy marks 6 days old, ES10Y and ES-DE 5 days old on 30 Nov) | Fixture marks file with one daily instrument 6 days old and the rest fresh: a per-instrument helper names it, and the alert would open although the newest mark is fresh (tolerance needs Ethan, see Q024/Q030) |  |  | none |
 | Q038 | bug | blocked | Janus C08 close request is re-dated at every daily review, so a position whose mark source lags is never closed (J004 short GB10Y: 13 close requests 17-30 Nov, still open; a replacement order cancelled each day) (Needs Ethan: C08/C11 ruling) | Needs Ethan first: which review's request date governs a C08 close under mark lag. Then test_janus_close_request_not_renewed (fixture records and marks only; never live data/janus): a C08 side flip on D0 with marks lagging two days and reviews on D0+1, D0+2 repeating it closes the old leg and fills the replacement at the same first mark after D0 (replaced_by set, carried notional for a resize; fails now: request re-dated, replacement cancelled as duplicate, position stays open); the pending replacement is kept in flight, not re-issued; a replay on a copy of the live records adds no close dated before the first run after the fix; existing test_janus*.py and the full suite pass. Code only (ledger/janus.py); no edit of data/janus/records.jsonl |  | BLOCK (a): the fix as written back-dates a J004 close to the 18 Nov mark and splits the two legs of a C08 flip; the governing request date is Ethan's C08/C11 ruling | janus.json |
+| Q039 | research | proposed | 3 Dec rebalance not run by 14:45 UTC: the systematic-monthly kick (Q002) created no workflow run and no 2026-12 row is in the rebalance log (Needs Ethan) | Needs Ethan first: why the 07:23 UTC kick dispatched nothing. Check by reading: results/systematic/rebalance_log.csv on main has a 2026-11,2026-12,2026-12-03 row (on time or LATE by n days) and the Actions run list shows which trigger produced it; then a check that alerts when the kick window on the 3rd has no systematic-monthly run (as Q018 does for ledger-daily) |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -884,3 +885,19 @@ layer.
 **Needs Ethan:** which review's request date governs a C08 close when the mark lags, and what happens to J004
 (13 requests outstanding since 17 Nov). That reads C08/C11 (`docs/config_changes.md`, protected), so it is not a
 code-only fix for the night shift.
+
+### Q039
+
+Filed by triage at night-start 2026-12-03, checked by the orchestrator on dev 2a2d30c (main 289c917), 14:45 UTC:
+- Actions API, `actions/workflows/systematic.yml/runs`: the newest run is 46497929650 (schedule, 2026-11-30T19:41Z,
+  the keep-cache cron). No run of any event was created on 2026-12-03: neither a workflow_dispatch from the
+  "systematic-monthly kick (Q002)" task (due 07:23 UTC) nor the 3rd's backup cron (`23 7 3 * *`).
+- `git show origin/main:results/systematic/rebalance_log.csv`: only the header and
+  `2026-10,2026-11,2026-11-03,2026-11-04,1,LATE by 1 day,8`. `data/ledger/state.json` algo_effective is still 2026-11.
+- PR #42 (the kick and the `due` gate) merged 2026-11-12, so the kick was allowed to dispatch.
+- Other workflows ran normally on 3 Dec (ledger-daily schedule 05:40Z and 11:46Z, elections-daily 08:15Z).
+Not diagnosed: why the kick produced no dispatch (the task did not fire, or its session did not dispatch). The backup
+cron of the 3rd may still arrive (schedule events here are 5.5-10.5 h late, Q018), and backup 2 is `23 7 4 * *`.
+Research, Needs Ethan: the fix path is an existing writer's workflow and a scheduled task (hard rules 3, 11), and no
+session but the kick session dispatches a writer (hard rule 16). The night shift only reports. Ethan was notified at
+14:46 UTC on 3 Dec.
