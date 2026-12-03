@@ -662,6 +662,16 @@
    "commits": [],
    "note": "dev merged main cleanly (d2e3117, no auto_resolved); triage: 0 filed (all reproducing issues already queued: Q024/Q030/Q034/Q036/Q037/Q038); Actions runs read via gh api: last 100 runs, no failures (only superseded cancellations); 0 approved, 0 blocked; chain stopped, nothing approved",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-03T23:04:18+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "main merged into dev cleanly (2a2d30c, nothing auto-resolved); filed Q039 (research, Needs Ethan: 3 Dec rebalance not run, kick created no run); 0 approved, 0 blocked; chain stopped, approved queue empty. Suite on merged dev: 2 failed (tests/test_site_build.py, same on unmerged dev and main in this container), 4233 passed",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
