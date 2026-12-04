@@ -1,69 +1,69 @@
 {
  "decision": "D004",
- "as_of": "2026-10",
- "month_end": "2026-10-31",
- "evaluated_at": "2026-11-12T08:41:56Z",
- "next_rebalance": "2026-11-03",
+ "as_of": "2026-11",
+ "month_end": "2026-11-30",
+ "evaluated_at": "2026-12-04T07:12:05Z",
+ "next_rebalance": "2026-12-03",
  "live_start": "2026-10-31",
- "live_months": 0,
- "last_booked_month": null,
- "index": 100.0,
- "peak": 100.0,
+ "live_months": 1,
+ "last_booked_month": "2026-11",
+ "index": 103.1558,
+ "peak": 103.1558,
  "drawdown_pct": 0.0,
  "halved": false,
  "sharpe": null,
- "carry_spread_pp": 40.0965,
+ "carry_spread_pp": 26.1514,
  "carry_threshold_pp": 2.7299,
  "carry_below": false,
  "carry_streak": 0,
  "carry_holdings": [
   {
    "instrument": "MX10Y",
-   "weight_pct": 125.85,
-   "carry_pp": 2.825,
-   "contribution_pp": 3.5553
+   "weight_pct": 118.1,
+   "carry_pp": 2.926,
+   "contribution_pp": 3.4556
   },
   {
-   "instrument": "TR10Y",
-   "weight_pct": -45.32,
-   "carry_pp": -1.314,
-   "contribution_pp": 0.5955
+   "instrument": "BR10Y",
+   "weight_pct": -77.53,
+   "carry_pp": 1.419,
+   "contribution_pp": -1.1002
   },
   {
    "instrument": "TRY",
-   "weight_pct": 95.78,
-   "carry_pp": 33.061,
-   "contribution_pp": 31.6658
+   "weight_pct": 64.24,
+   "carry_pp": 32.12,
+   "contribution_pp": 20.6339
   },
   {
    "instrument": "IDR",
-   "weight_pct": 56.31,
-   "carry_pp": 1.87,
-   "contribution_pp": 1.053
+   "weight_pct": 49.72,
+   "carry_pp": 1.977,
+   "contribution_pp": 0.983
   },
   {
    "instrument": "BRL",
-   "weight_pct": 34.81,
+   "weight_pct": 23.29,
    "carry_pp": 9.87,
-   "contribution_pp": 3.4357
+   "contribution_pp": 2.2987
   },
   {
    "instrument": "MXN",
-   "weight_pct": -37.78,
-   "carry_pp": 2.62,
-   "contribution_pp": -0.9898
+   "weight_pct": -32.96,
+   "carry_pp": 2.411,
+   "contribution_pp": -0.7947
   },
   {
    "instrument": "PLN",
-   "weight_pct": -44.38,
+   "weight_pct": -39.69,
    "carry_pp": -0.13,
-   "contribution_pp": 0.0577
+   "contribution_pp": 0.0516
   },
   {
    "instrument": "EUR",
-   "weight_pct": -52.41,
+   "weight_pct": -45.18,
    "carry_pp": -1.38,
-   "contribution_pp": 0.7233
+   "contribution_pp": 0.6235
   }
  ],
  "rule4_hits": [],
@@ -82,21 +82,21 @@
    "rule": 1,
    "name": "halve",
    "status": "ok",
-   "detail": "no live month booked yet (first official month-end: Nov 2026, booked at the 3 Dec 2026 run)",
+   "detail": "index 103.16, live peak 103.16, drawdown 0.00% (halve at -20%)",
    "action": ""
   },
   {
    "rule": 2,
    "name": "stop",
    "status": "ok",
-   "detail": "no live month booked yet (first official month-end: Nov 2026, booked at the 3 Dec 2026 run)",
+   "detail": "index 103.16, live peak 103.16, drawdown 0.00% (stop at -27%)",
    "action": ""
   },
   {
    "rule": 3,
    "name": "time",
    "status": "ok",
-   "detail": "0 of 24 live months; live Sharpe after costs n/a (needs 2 months); evaluated at 24 months",
+   "detail": "1 of 24 live months; live Sharpe after costs n/a (needs 2 months); evaluated at 24 months",
    "action": ""
   },
   {
@@ -110,7 +110,7 @@
    "rule": 5,
    "name": "carry-spread review",
    "status": "ok",
-   "detail": "book carry at constant risk 40.10pp vs threshold 2.73pp (2005-2019 10th percentile) at 2026-10",
+   "detail": "book carry at constant risk 26.15pp vs threshold 2.73pp (2005-2019 10th percentile) at 2026-11",
    "action": ""
   }
  ],
