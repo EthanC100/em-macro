@@ -682,6 +682,16 @@
    "commits": [],
    "note": "refused: tests errors (29), Ledger rebuild differs; PR #73 updated",
    "session": "https://claude.ai/code/session_01Ayx8qbnhwLWCbYXsGodcQ4"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-04T22:34:57+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 93fe191, no auto_resolved files); triage partial (no shell, Actions API 403 for the subagent): 1 filed (Q040 research, Needs Ethan: Dec rebalance ran 4 Dec LATE by 1 day from a late cron, Q002 kick dispatched nothing), 0 approved, 0 blocked; no item needed The Opposition; chain stopped: approved queue empty",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
