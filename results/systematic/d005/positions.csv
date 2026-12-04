@@ -1,0 +1,9 @@
+as_of,effective_from,book,instrument,side,managed,v10_size_pct_of_capital,d005_size_pct_of_capital,change_pct_of_capital,instrument_vol_pct,vol_floor_pct,vol_used_pct,floored,book_scale
+2026-11,2026-12,bond,MX10Y,long,False,118.103,122.376,4.273,5.476,9.245,5.476,False,1.03618
+2026-11,2026-12,bond,BR10Y,short,False,-77.532,-80.337,-2.805,8.341,9.245,8.341,False,1.03618
+2026-11,2026-12,fx,IDR,long,False,49.721,51.52,1.799,6.307,9.245,6.307,False,1.03618
+2026-11,2026-12,fx,TRY,long,True,64.244,26.627,-37.616,3.698,9.245,9.245,True,1.03618
+2026-11,2026-12,fx,BRL,long,False,23.286,24.129,0.842,11.751,9.245,11.751,False,1.03618
+2026-11,2026-12,fx,MXN,short,False,-32.963,-34.156,-1.193,9.514,9.245,9.514,False,1.03618
+2026-11,2026-12,fx,PLN,short,False,-39.693,-41.129,-1.436,7.901,9.245,7.901,False,1.03618
+2026-11,2026-12,fx,EUR,short,False,-45.178,-46.813,-1.635,6.942,9.245,6.942,False,1.03618

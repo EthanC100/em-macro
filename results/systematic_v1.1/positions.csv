@@ -1,15 +1,17 @@
-as_of,effective_from,version,book,instrument,description,side,size_pct_of_capital,risk_share_pct,instrument_vol_pct,carry_z,trend_z,value_z,cost_pct_per_trade,target_pct_of_capital,trade_pct_of_capital
-2026-10,2026-11,v1.1,bond,MX10Y,Mexico 10y local-currency bond (excess over local policy rate),long,80.710,14.200,5.590,1.117,-0.098,-0.274,0.100,125.850,45.140
-2026-10,2026-11,v1.1,bond,GB-DE,"United Kingdom 10y bond spread over the Bund (long United Kingdom, short Bund)",long,37.950,3.100,2.570,,,,0.200,0.000,-37.950
-2026-10,2026-11,v1.1,bond,PL-DE,"Poland 10y bond spread over the Bund (long Poland, short Bund)",long,25.450,3.500,4.320,,,,0.200,0.000,-25.450
-2026-10,2026-11,v1.1,bond,ZA10Y,South Africa 10y local-currency bond (excess over local policy rate),long,13.370,2.800,6.760,0.504,0.348,-0.600,0.100,0.000,-13.370
-2026-10,2026-11,v1.1,bond,BR10Y,Brazil 10y local-currency bond (excess over local policy rate),short,-14.860,3.400,7.380,-0.506,0.918,-0.608,0.100,0.000,14.860
-2026-10,2026-11,v1.1,bond,DE10Y,German 10y Bund (excess over the ECB rate),short,-22.210,3.400,4.860,,,,0.100,0.000,22.210
-2026-10,2026-11,v1.1,bond,TR10Y,Turkey 10y local-currency bond (excess over local policy rate),short,-29.240,14.300,15.510,-1.115,-1.168,1.482,0.300,-45.320,-16.070
-2026-10,2026-11,v1.1,fx,TRY,TRY vs USD (Turkey),long,74.140,9.000,3.850,2.657,1.338,-1.079,0.300,95.780,21.640
-2026-10,2026-11,v1.1,fx,IDR,IDR vs USD (Indonesia),long,42.850,8.800,6.550,-0.385,-0.180,1.532,0.300,56.310,13.460
-2026-10,2026-11,v1.1,fx,BRL,BRL vs USD (Brazil),long,28.720,9.600,10.600,0.395,-0.009,0.371,0.100,34.810,6.090
-2026-10,2026-11,v1.1,fx,GBP,GBP vs USD (United Kingdom),short,-17.630,3.800,6.840,-0.580,0.158,-0.039,0.100,0.000,17.630
-2026-10,2026-11,v1.1,fx,MXN,MXN vs USD (Mexico),short,-18.890,5.800,9.760,-0.311,-0.815,0.328,0.100,-37.780,-18.890
-2026-10,2026-11,v1.1,fx,PLN,PLN vs USD (Poland),short,-34.650,9.100,8.310,-0.580,-0.798,-0.056,0.100,-44.380,-9.730
-2026-10,2026-11,v1.1,fx,EUR,EUR vs USD (euro area),short,-42.240,9.300,7.040,-0.702,-0.543,0.265,0.100,-52.410,-10.170
+as_of,effective_from,version,book,instrument,description,side,size_pct_of_capital,risk_share_pct,instrument_vol_pct,carry_z,trend_z,value_z,cost_pct_per_trade,target_pct_of_capital,trade_pct_of_capital,scheduled_date,run_date
+2026-11,2026-12,v1.1,bond,MX10Y,Mexico 10y local-currency bond (excess over local policy rate),long,76.860,13.800,5.480,1.301,0.685,-0.359,0.100,118.100,41.250,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,GB-DE,"United Kingdom 10y bond spread over the Bund (long United Kingdom, short Bund)",long,38.220,3.300,2.630,,,,0.200,0.000,-38.220,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,PL-DE,"Poland 10y bond spread over the Bund (long Poland, short Bund)",long,25.800,3.700,4.360,,,,0.200,0.000,-25.800,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,ZA10Y,South Africa 10y local-currency bond (excess over local policy rate),long,15.770,3.400,6.560,-0.040,0.934,-0.697,0.100,0.000,-15.770,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,TR10Y,Turkey 10y local-currency bond (excess over local policy rate),short,-6.610,3.300,15.130,-1.135,-1.212,1.484,0.300,0.000,6.610,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,CO10Y,Colombia 10y local-currency bond (excess over local policy rate),short,-6.740,2.400,10.740,,,,0.300,0.000,6.740,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,DE10Y,German 10y Bund (excess over the ECB rate),short,-22.640,3.500,4.730,,,,0.100,0.000,22.640,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,BR10Y,Brazil 10y local-currency bond (excess over local policy rate),short,-46.130,12.600,8.340,-0.125,-0.407,-0.427,0.100,-77.530,-31.400,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,bond,ES-DE,"Spain 10y bond spread over the Bund (long Spain, short Bund)",short,-52.740,2.600,1.530,,,,0.200,0.000,52.740,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,TRY,TRY vs USD (Turkey),long,68.250,8.300,3.700,2.648,1.991,-1.489,0.300,84.810,16.560,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,IDR,IDR vs USD (Indonesia),long,39.980,8.300,6.310,-0.377,0.020,1.406,0.300,49.720,9.740,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,BRL,BRL vs USD (Brazil),long,22.840,8.800,11.750,0.415,-0.570,0.906,0.100,26.690,0.000,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,GBP,GBP vs USD (United Kingdom),short,-8.330,1.800,6.670,-0.567,0.240,-0.160,0.100,0.000,8.330,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,MXN,MXN vs USD (Mexico),short,-22.370,7.000,9.510,-0.333,-0.543,0.166,0.100,-32.960,-10.600,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,PLN,PLN vs USD (Poland),short,-32.560,8.400,7.900,-0.588,-0.743,0.012,0.100,-39.690,-7.140,2026-12-03,2026-12-04
+2026-11,2026-12,v1.1,fx,EUR,EUR vs USD (euro area),short,-39.530,9.000,6.940,-0.713,-0.384,0.134,0.100,-45.180,-5.650,2026-12-03,2026-12-04

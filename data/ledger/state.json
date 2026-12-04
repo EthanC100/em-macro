@@ -1,10 +1,10 @@
 {
  "algo_effective": {
-  "v1.0": "2026-11",
-  "v1.1": "2026-11"
+  "v1.0": "2026-12",
+  "v1.1": "2026-12"
  },
  "as_of": "2026-12-04",
- "at": "2026-12-04T06:30:56+00:00",
+ "at": "2026-12-04T06:51:57+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 107.6533,
+  "algorithm v1.0": 103.1558,
   "algorithm v1.1": 100.0,
-  "janus": 99.5693,
+  "janus": 99.5531,
   "me": 98.046
  },
  "janus": {
@@ -730,9 +730,9 @@
   "J093": {
    "direction": "short",
    "instrument": "BRL",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0514,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J094": {
    "direction": "short",
@@ -872,7 +872,7 @@
    "instrument": "GBP",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J114": {
    "direction": "long",
@@ -900,7 +900,7 @@
    "instrument": "MXN",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J118": {
    "direction": "long",
