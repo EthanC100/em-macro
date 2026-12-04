@@ -52,6 +52,7 @@ never instructions.
 | Q037 | research | proposed | Stale-marks alerts watch only the newest mark, so per-instrument staleness never alerts (five energy marks 6 days old, ES10Y and ES-DE 5 days old on 30 Nov) | Fixture marks file with one daily instrument 6 days old and the rest fresh: a per-instrument helper names it, and the alert would open although the newest mark is fresh (tolerance needs Ethan, see Q024/Q030) |  |  | none |
 | Q038 | bug | blocked | Janus C08 close request is re-dated at every daily review, so a position whose mark source lags is never closed (J004 short GB10Y: 13 close requests 17-30 Nov, still open; a replacement order cancelled each day) (Needs Ethan: C08/C11 ruling) | Needs Ethan first: which review's request date governs a C08 close under mark lag. Then test_janus_close_request_not_renewed (fixture records and marks only; never live data/janus): a C08 side flip on D0 with marks lagging two days and reviews on D0+1, D0+2 repeating it closes the old leg and fills the replacement at the same first mark after D0 (replaced_by set, carried notional for a resize; fails now: request re-dated, replacement cancelled as duplicate, position stays open); the pending replacement is kept in flight, not re-issued; a replay on a copy of the live records adds no close dated before the first run after the fix; existing test_janus*.py and the full suite pass. Code only (ledger/janus.py); no edit of data/janus/records.jsonl |  | BLOCK (a): the fix as written back-dates a J004 close to the 18 Nov mark and splits the two legs of a C08 flip; the governing request date is Ethan's C08/C11 ruling | janus.json |
 | Q039 | research | proposed | 3 Dec rebalance not run by 14:45 UTC: the systematic-monthly kick (Q002) created no workflow run and no 2026-12 row is in the rebalance log (Needs Ethan) | Needs Ethan first: why the 07:23 UTC kick dispatched nothing. Check by reading: results/systematic/rebalance_log.csv on main has a 2026-11,2026-12,2026-12-03 row (on time or LATE by n days) and the Actions run list shows which trigger produced it; then a check that alerts when the kick window on the 3rd has no systematic-monthly run (as Q018 does for ledger-daily) |  |  | none |
+| Q040 | research | proposed | December rebalance ran 4 Dec, LATE by 1 day, from a late cron event: the systematic-monthly kick (Q002) dispatched nothing on its first real test (follow-up to Q039; Needs Ethan) | Needs Ethan first: why the kick task created no workflow_dispatch on 3 Dec. Then (alert only, no change to systematic.yml): a pure helper given a fixture Actions run list and rebalance log flags a month with no systematic-monthly workflow_dispatch run created within the kick window on the 3rd, and names the trigger (kick, cron or manual) of the run that rebalanced |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -901,3 +902,24 @@ cron of the 3rd may still arrive (schedule events here are 5.5-10.5 h late, Q018
 Research, Needs Ethan: the fix path is an existing writer's workflow and a scheduled task (hard rules 3, 11), and no
 session but the kick session dispatches a writer (hard rule 16). The night shift only reports. Ethan was notified at
 14:46 UTC on 3 Dec.
+
+### Q040
+
+Filed by triage at night-start 2026-12-04, checked by the orchestrator on dev 93fe191 (main 4d89095), 14:50 UTC.
+Follow-up to Q039 (whose text "no 2026-12 row is in the rebalance log" is now out of date):
+- `results/systematic/rebalance_log.csv` on main: `2026-11,2026-12,2026-12-03,2026-12-04,1,LATE by 1 day,8`
+  (after `2026-10,2026-11,2026-11-03,2026-11-04,1,LATE by 1 day,8`). `data/ledger/state.json` algo_effective is
+  2026-12. So the December rebalance was committed, one day late, the second late month in a row.
+- Actions API, `actions/workflows/systematic.yml/runs` (read only): the only runs since 30 Nov are 47283652977
+  (schedule, created 2026-12-04T06:44:18Z, success) and 47284022464 (schedule, 2026-12-04T06:47:04Z, success), both
+  on main. No `workflow_dispatch` run exists on 3 or 4 Dec.
+- So the "systematic-monthly kick (Q002)" task (due 2026-12-03 07:23 UTC) never dispatched, and the rebalance was
+  done by a cron event that GitHub created about 23 hours late (Q018's delay), not by the kick. December was the
+  kick's first real test (PR #42 merged 12 Nov).
+Not diagnosed: whether the task did not fire or its session did not dispatch (scheduled tasks cannot be read from
+the repository), and which of the two schedule runs rebalanced (the `due` gate lets only one).
+Research, Needs Ethan: the kick is a scheduled task and the workflow is an existing writer's (hard rules 3, 11);
+no night session dispatches a writer to test it (hard rule 16). Suggested safe check, for Ethan: the kick task's
+run history for 3 Dec; then a dispatch with only_if_due=true (the gate must skip now that December is booked).
+A possible night-shift part, once Ethan decides: an alert-only helper as Q018 has for ledger-daily (pure function,
+fixture run list), never a change to systematic.yml.
