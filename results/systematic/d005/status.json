@@ -1,0 +1,15 @@
+{
+ "decision": "D005",
+ "as_of": "2026-11",
+ "status": "ok",
+ "applied": true,
+ "errors": [],
+ "pnl_source": "recomputed from the booked record (weights.csv)",
+ "booked": "D005 book",
+ "evaluated_at": "2026-12-04T06:51:51Z",
+ "floor_pct": 9.2447,
+ "book_scale": 1.03618,
+ "floored": [
+  "TRY"
+ ]
+}

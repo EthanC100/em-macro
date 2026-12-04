@@ -1,26 +1,48 @@
 {
- "since": "2026-12-03T05:43:51+00:00",
- "at": "2026-12-03T11:52:00+00:00",
+ "since": "2026-12-04T06:30:56+00:00",
+ "at": "2026-12-04T06:51:57+00:00",
  "items": [
   {
-   "book": "me",
+   "book": "algorithm",
    "kind": "pnl",
-   "label": "me",
-   "change": -0.237,
-   "text": "me: -0.24 index points (to 98.05)"
+   "label": "algorithm v1.0",
+   "change": -4.4975,
+   "text": "algorithm v1.0: -4.50 index points (to 103.16)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": -0.0469,
-   "text": "janus: -0.05 index points (to 99.58)"
+   "change": -0.0162,
+   "text": "janus: -0.02 index points (to 99.55)"
+  },
+  {
+   "book": "algorithm",
+   "kind": "trade",
+   "text": "Algorithm v1.0 rebalanced: positions effective 2026-12"
+  },
+  {
+   "book": "algorithm",
+   "kind": "trade",
+   "text": "Algorithm v1.1 rebalanced: positions effective 2026-12"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J078",
-   "text": "Janus J078 closed (C08 rebalance): net +0.04%"
+   "link": "#/position/janus/J093",
+   "text": "Janus J093 closed (C08 rebalance): net +0.05%"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J113",
+   "text": "Janus J113 filled: short GBP"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J117",
+   "text": "Janus J117 filled: short MXN"
   }
  ]
 }

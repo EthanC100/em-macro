@@ -1,43 +1,43 @@
 # Data coverage report
 
-Daily panel: 2005-01-03 to 2026-11-04, 5698 weekdays. Coverage = share of weekdays with an observation (holidays count as missing, so ~96% is complete).
+Daily panel: 2005-01-03 to 2026-12-04, 5720 weekdays. Coverage = share of weekdays with an observation (holidays count as missing, so ~96% is complete).
 
 ## Series
 
 | series | source | first | last | obs | % weekdays since 2005 | % since first obs | max gap (days) |
 |---|---|---|---|---|---|---|---|
-| FX_BR | FRED DEXBZUS | 2005-01-03 | 2026-10-30 | 5470 | 96.0 | 96.0 | 5 |
-| FXCHK_BR | BCB SGS 1 | 2005-01-03 | 2026-11-03 | 5482 | 96.2 | 96.2 | 5 |
-| FX_MX | FRED DEXMXUS | 2005-01-03 | 2026-10-30 | 5470 | 96.0 | 96.0 | 5 |
-| FXCHK_MX | Banxico SIE SF43718 | 2005-01-03 | 2026-11-03 | 5494 | 96.4 | 96.4 | 5 |
-| FX_ZA | FRED DEXSFUS | 2005-01-03 | 2026-10-30 | 5470 | 96.0 | 96.0 | 5 |
-| FXCHK_ZA | SARB EXCX135D | 2005-01-03 | 2026-11-03 | 5459 | 95.8 | 95.8 | 5 |
-| FX_TR | Yahoo Finance TRY=X | 2005-01-03 | 2026-11-04 | 5678 | 99.6 | 99.6 | 5 |
-| FX_ID | Yahoo Finance IDR=X | 2005-01-03 | 2026-11-04 | 5658 | 99.3 | 99.3 | 26 |
-| FX_PL | Yahoo Finance PLN=X | 2005-01-03 | 2026-11-04 | 5664 | 99.4 | 99.4 | 26 |
-| FXCHK_PL | NBP usd | 2005-01-03 | 2026-11-03 | 5516 | 96.8 | 96.8 | 6 |
-| Y10_BR | Tesouro Direto (Tesouro Transparente) NTN-F | 2005-01-03 | 2026-10-30 | 5449 | 95.6 | 95.6 | 7 |
-| Y10MAT_BR | derived | 2005-01-03 | 2026-10-30 | 5449 | 95.6 | 95.6 | 7 |
-| Y10_MX | Banxico SIE CF300 (SF45455/45478/45430) | 2005-01-03 | 2026-11-03 | 5494 | 96.4 | 96.4 | 5 |
-| Y10MAT_MX | derived | 2005-01-03 | 2026-11-03 | 5494 | 96.4 | 96.4 | 5 |
-| Y10_ZA | SARB CMJD004A | 2005-01-03 | 2026-11-02 | 5451 | 95.7 | 95.7 | 6 |
-| Y10_TR | Borsa Istanbul debt market bulletin | 2018-07-02 | 2026-11-03 | 2076 | 36.4 | 95.3 | 7 |
-| Y10_PL | Treasury BondSpot Poland fixing | 2005-01-03 | 2026-11-03 | 5460 | 95.8 | 95.8 | 6 |
-| POL_BR | BIS WS_CBPOL D.BR | 2005-01-01 | 2026-10-27 | 7970 | 99.9 | 99.9 | 1 |
-| POL_MX | BIS WS_CBPOL D.MX | 2005-01-03 | 2026-10-27 | 7528 | 99.3 | 99.3 | 5 |
-| POL_ZA | BIS WS_CBPOL D.ZA | 2005-01-03 | 2026-10-26 | 6571 | 95.7 | 95.7 | 4 |
-| POL_TR | BIS WS_CBPOL D.TR | 2005-01-03 | 2026-10-23 | 5486 | 96.3 | 96.3 | 7 |
-| POL_ID | BIS WS_CBPOL D.ID | 2005-07-05 | 2026-10-19 | 5207 | 91.1 | 93.2 | 12 |
-| POL_PL | BIS WS_CBPOL D.PL | 2005-01-03 | 2026-10-27 | 5511 | 96.7 | 96.7 | 6 |
-| POL_US | BIS WS_CBPOL D.US | 2005-01-01 | 2026-10-27 | 7969 | 99.9 | 99.9 | 2 |
-| STR_BR | BCB SGS 12 | 2005-01-03 | 2026-10-30 | 5481 | 96.2 | 96.2 | 5 |
-| STR_MX | Banxico SF43783 | 2005-01-03 | 2026-11-04 | 5495 | 96.4 | 96.4 | 5 |
-| STR_ZA | SARB MMRD403A | 2008-09-01 | 2026-11-02 | 5034 | 79.7 | 95.8 | 5 |
-| US10Y | FRED DGS10 | 2005-01-03 | 2026-11-02 | 5463 | 95.9 | 95.9 | 4 |
-| VIX | FRED VIXCLS | 2005-01-03 | 2026-11-02 | 5526 | 97.0 | 97.0 | 5 |
-| DXY | Yahoo Finance DX-Y.NYB | 2005-01-03 | 2026-11-03 | 5500 | 96.5 | 96.5 | 5 |
-| USD_BROAD | FRED DTWEXBGS | 2006-01-02 | 2026-10-30 | 5222 | 91.6 | 96.0 | 7 |
-| US_FF | FRED DFF | 2005-01-01 | 2026-11-02 | 7976 | 100.0 | 100.0 | 1 |
+| FX_BR | FRED DEXBZUS | 2005-01-03 | 2026-11-23 | 5485 | 95.9 | 95.9 | 5 |
+| FXCHK_BR | BCB SGS 1 | 2005-01-03 | 2026-12-03 | 5503 | 96.2 | 96.2 | 5 |
+| FX_MX | FRED DEXMXUS | 2005-01-03 | 2026-11-23 | 5485 | 95.9 | 95.9 | 5 |
+| FXCHK_MX | Banxico SIE SF43718 | 2005-01-03 | 2026-12-03 | 5515 | 96.4 | 96.4 | 5 |
+| FX_ZA | FRED DEXSFUS | 2005-01-03 | 2026-11-23 | 5485 | 95.9 | 95.9 | 5 |
+| FXCHK_ZA | SARB EXCX135D | 2005-01-03 | 2026-12-03 | 5480 | 95.8 | 95.8 | 5 |
+| FX_TR | Yahoo Finance TRY=X | 2005-01-03 | 2026-12-04 | 5700 | 99.7 | 99.7 | 5 |
+| FX_ID | Yahoo Finance IDR=X | 2005-01-03 | 2026-12-04 | 5680 | 99.3 | 99.3 | 26 |
+| FX_PL | Yahoo Finance PLN=X | 2005-01-03 | 2026-12-04 | 5686 | 99.4 | 99.4 | 26 |
+| FXCHK_PL | NBP usd | 2005-01-03 | 2026-12-03 | 5537 | 96.8 | 96.8 | 6 |
+| Y10_BR | Tesouro Direto (Tesouro Transparente) NTN-F | 2005-01-03 | 2026-12-02 | 5470 | 95.6 | 95.6 | 7 |
+| Y10MAT_BR | derived | 2005-01-03 | 2026-12-02 | 5470 | 95.6 | 95.6 | 7 |
+| Y10_MX | Banxico SIE CF300 (SF45455/45478/45430) | 2005-01-03 | 2026-12-03 | 5515 | 96.4 | 96.4 | 5 |
+| Y10MAT_MX | derived | 2005-01-03 | 2026-12-03 | 5515 | 96.4 | 96.4 | 5 |
+| Y10_ZA | SARB CMJD004A | 2005-01-03 | 2026-12-02 | 5472 | 95.7 | 95.7 | 6 |
+| Y10_TR | Borsa Istanbul debt market bulletin | 2018-07-02 | 2026-12-03 | 2098 | 36.7 | 95.4 | 7 |
+| Y10_PL | Treasury BondSpot Poland fixing | 2005-01-03 | 2026-12-03 | 5481 | 95.8 | 95.8 | 6 |
+| POL_BR | BIS WS_CBPOL D.BR | 2005-01-01 | 2026-12-01 | 8005 | 99.9 | 99.9 | 1 |
+| POL_MX | BIS WS_CBPOL D.MX | 2005-01-03 | 2026-12-01 | 7563 | 99.4 | 99.4 | 5 |
+| POL_ZA | BIS WS_CBPOL D.ZA | 2005-01-03 | 2026-11-30 | 6600 | 95.7 | 95.7 | 4 |
+| POL_TR | BIS WS_CBPOL D.TR | 2005-01-03 | 2026-11-27 | 5510 | 96.3 | 96.3 | 7 |
+| POL_ID | BIS WS_CBPOL D.ID | 2005-07-05 | 2026-11-30 | 5237 | 91.2 | 93.4 | 12 |
+| POL_PL | BIS WS_CBPOL D.PL | 2005-01-03 | 2026-12-01 | 5535 | 96.8 | 96.8 | 6 |
+| POL_US | BIS WS_CBPOL D.US | 2005-01-01 | 2026-11-30 | 8000 | 99.9 | 99.9 | 4 |
+| STR_BR | BCB SGS 12 | 2005-01-03 | 2026-12-02 | 5502 | 96.2 | 96.2 | 5 |
+| STR_MX | Banxico SF43783 | 2005-01-03 | 2026-12-04 | 5516 | 96.4 | 96.4 | 5 |
+| STR_ZA | SARB MMRD403A | 2008-09-01 | 2026-12-02 | 5055 | 79.8 | 95.8 | 5 |
+| US10Y | FRED DGS10 | 2005-01-03 | 2026-12-02 | 5483 | 95.9 | 95.9 | 4 |
+| VIX | FRED VIXCLS | 2005-01-03 | 2026-12-02 | 5548 | 97.0 | 97.0 | 5 |
+| DXY | Yahoo Finance DX-Y.NYB | 2005-01-03 | 2026-12-04 | 5522 | 96.5 | 96.5 | 5 |
+| USD_BROAD | FRED DTWEXBGS | 2006-01-02 | 2026-11-27 | 5240 | 91.6 | 96.0 | 7 |
+| US_FF | FRED DFF | 2005-01-01 | 2026-12-02 | 8006 | 100.0 | 100.0 | 1 |
 
 ## Cross-checks
 
@@ -45,18 +45,18 @@ FX: correlation of daily log changes, primary vs. second source (timing differs:
 
 | pair | daily corr | 5-day corr | median abs level gap % | n |
 |---|---|---|---|---|
-| BRL | 0.855 | 0.969 | 0.17 | 5697 |
-| MXN | 0.906 | 0.981 | 0.06 | 5697 |
-| ZAR | 0.441 | 0.877 | 0.43 | 5697 |
-| PLN | 0.524 | 0.899 | 0.26 | 5682 |
+| BRL | 0.855 | 0.969 | 0.17 | 5713 |
+| MXN | 0.905 | 0.981 | 0.06 | 5713 |
+| ZAR | 0.441 | 0.877 | 0.43 | 5713 |
+| PLN | 0.524 | 0.899 | 0.26 | 5704 |
 
 10-year yields vs. OECD monthly long-term rate (FRED IRLTLT01..., monthly average of daily):
 
 | country | corr of monthly levels | mean diff (pp) | n months |
 |---|---|---|---|
-| Mexico | 0.992 | -0.04 | 198 |
-| South Africa | 1.000 | -0.00 | 261 |
-| Poland | 1.000 | -0.00 | 261 |
+| Mexico | 0.992 | -0.04 | 199 |
+| South Africa | 1.000 | -0.00 | 262 |
+| Poland | 1.000 | -0.00 | 262 |
 
 ## Gaps and caveats
 
