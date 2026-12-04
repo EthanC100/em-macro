@@ -146,6 +146,16 @@
   "v0": 0.9146,
   "v1": 1.0006
  },
+ "CO10Y|covid": null,
+ "CO10Y|gfc": null,
+ "CO10Y|rates2022": {
+  "d0": "2021-12-31",
+  "d1": "2022-10-31",
+  "monthly": true,
+  "source": "data/processed/country_month_panel.csv y10:COL (monthly)",
+  "v0": 8.46,
+  "v1": 13.93
+ },
  "COPPER|covid": null,
  "COPPER|gfc": null,
  "COPPER|rates2022": null,
@@ -175,6 +185,16 @@
   "source": "Bundesbank BBSIS 10y",
   "v0": -0.24,
   "v1": 2.19
+ },
+ "ES-DE|covid": null,
+ "ES-DE|gfc": null,
+ "ES-DE|rates2022": {
+  "d0": "2021-12-31",
+  "d1": "2022-10-31",
+  "monthly": true,
+  "source": "data/processed/country_month_panel.csv spread_vs_de_bp:ESP (monthly)",
+  "v0": 79.5,
+  "v1": 110.7
  },
  "EUR|covid": {
   "d0": "2020-02-28",

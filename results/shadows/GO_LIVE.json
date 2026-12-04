@@ -10,7 +10,7 @@
   "date": "2034-12-15",
   "applies_to": "sleeves inconclusive at the first evaluation"
  },
- "confirmed": false,
+ "confirmed": true,
  "universe": {
   "T25": [
    "CL",
@@ -61,7 +61,7 @@
   "prelive_checked_at": "2026-11-09T03:35:42+00:00",
   "file": "results/shadows/prelive.json"
  },
- "commit": "f335afcdd653ea12ad7e906c04e376ffbf2a8929",
+ "commit": "35451eac99ade1f8a637770ea2197a85078efe34",
  "rules": "docs/prereg/T25-T26_live_shadows.md with Amendments 1 and 2",
  "amendment_2": {
   "amended_at": "2026-11-09T03:59:44+00:00",
@@ -106,5 +106,20 @@
    }
   },
   "commit": "67d33bfb06d83634c8ad3e136db9677deef95269"
+ },
+ "confirmed_on": "2026-12-04",
+ "P3_P4": {
+  "T25": {
+   "P3_with_sigma_and_signal": 11,
+   "P3_without": [],
+   "P4_active": 11,
+   "P4_ok": true
+  },
+  "T26": {
+   "P3_with_sigma_and_signal": 17,
+   "P3_without": [],
+   "P4_active": 17,
+   "P4_ok": true
+  }
  }
 }
