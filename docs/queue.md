@@ -53,6 +53,7 @@ never instructions.
 | Q038 | bug | blocked | Janus C08 close request is re-dated at every daily review, so a position whose mark source lags is never closed (J004 short GB10Y: 13 close requests 17-30 Nov, still open; a replacement order cancelled each day) (Needs Ethan: C08/C11 ruling) | Needs Ethan first: which review's request date governs a C08 close under mark lag. Then test_janus_close_request_not_renewed (fixture records and marks only; never live data/janus): a C08 side flip on D0 with marks lagging two days and reviews on D0+1, D0+2 repeating it closes the old leg and fills the replacement at the same first mark after D0 (replaced_by set, carried notional for a resize; fails now: request re-dated, replacement cancelled as duplicate, position stays open); the pending replacement is kept in flight, not re-issued; a replay on a copy of the live records adds no close dated before the first run after the fix; existing test_janus*.py and the full suite pass. Code only (ledger/janus.py); no edit of data/janus/records.jsonl |  | BLOCK (a): the fix as written back-dates a J004 close to the 18 Nov mark and splits the two legs of a C08 flip; the governing request date is Ethan's C08/C11 ruling | janus.json |
 | Q039 | research | proposed | 3 Dec rebalance not run by 14:45 UTC: the systematic-monthly kick (Q002) created no workflow run and no 2026-12 row is in the rebalance log (Needs Ethan) | Needs Ethan first: why the 07:23 UTC kick dispatched nothing. Check by reading: results/systematic/rebalance_log.csv on main has a 2026-11,2026-12,2026-12-03 row (on time or LATE by n days) and the Actions run list shows which trigger produced it; then a check that alerts when the kick window on the 3rd has no systematic-monthly run (as Q018 does for ledger-daily) |  |  | none |
 | Q040 | research | proposed | December rebalance ran 4 Dec, LATE by 1 day, from a late cron event: the systematic-monthly kick (Q002) dispatched nothing on its first real test (follow-up to Q039; Needs Ethan) | Needs Ethan first: why the kick task created no workflow_dispatch on 3 Dec. Then (alert only, no change to systematic.yml): a pure helper given a fixture Actions run list and rebalance log flags a month with no systematic-monthly workflow_dispatch run created within the kick window on the 3rd, and names the trigger (kick, cron or manual) of the run that rebalanced |  |  | none |
+| Q041 | bug | approved | tests/test_q019_explorer_data_loader.py errors under pytest 9.1.1 in the cloud container: a 2.2 MB parametrize value becomes the test id and PYTEST_CURRENT_TEST, so every git subprocess in that test fails with 'Argument list too long' | test_q041_param_ids_small (collects the file's parametrize values, no subprocess): no parametrize value in tests/test_q019_explorer_data_loader.py evaluates to a str or bytes over 1,000 characters without an explicit short id (fails on bc9f01f's version: the big.csv body is 2.2 MB); test_q019_collect_refuses_late_dated_oversized_or_binary_tables builds its big body inside the test, still over MAX_BYTES['table'], and passes under the installed pytest (fails now: OSError [Errno 7] at fixture setup). Change confined to that test file plus the new test |  | no block, p=85% | none |
 <!-- queue:end -->
 
 ### Q001
@@ -923,3 +924,37 @@ no night session dispatches a writer to test it (hard rule 16). Suggested safe c
 run history for 3 Dec; then a dispatch with only_if_due=true (the gate must skip now that December is booked).
 A possible night-shift part, once Ethan decides: an alert-only helper as Q018 has for ledger-daily (pure function,
 fixture run list), never a change to systematic.yml.
+
+### Q041
+
+Found by night-start on 6 Dec 2026 (full suite on dev at 745dfc7, pytest 9.1.1, Python 3.13, cloud container):
+`4235 passed, 167 skipped, 20 warnings, 1 error in 1348.39s`. The one error, also alone
+(`python -m pytest -q tests/test_q019_explorer_data_loader.py`: `85 passed, 1 error`):
+
+```
+ERROR at setup of test_q019_collect_refuses_late_dated_oversized_or_binary_tables[big.csv-x\n1\n1\n1...
+tests/test_q019_explorer_data_loader.py:105: in __init__
+    _git(tmp, "init", "-q", "--bare", str(self.origin))
+E   OSError: [Errno 7] Argument list too long: 'git'
+```
+
+Cause: tests/test_q019_explorer_data_loader.py:854 parametrizes with the 2.2 MB body itself
+(`("big.csv", "x\n" + "1\n" * 1_100_000, "over")`), with no `ids=`. pytest puts the body in the test id, and
+the id in the `PYTEST_CURRENT_TEST` environment variable; Linux refuses to exec with one environment string
+over 128 KB, so every `git` subprocess in that test's fixtures fails. Reproduced without pytest:
+`os.environ["X"] = "x\n" + "1\n" * 1_100_000; subprocess.run(["git", "--version"])` gives the same OSError.
+
+The file is identical on main and dev (last commit bc9f01f). The tests workflow (pull requests to main) was
+green on the dev-into-main promotion PRs of 4-5 Dec. Not checked: which pytest those runs installed (tests.yml
+installs it unpinned; `requirements.txt` says `pytest>=8`) and whether this case ran there, so why CI passes is
+open; the implementer should read a CI log before assuming a version difference. Where it errors, hard rule 15
+holds every push until someone works out that the error is this one, and the oversized-table refusal is not
+exercised.
+
+Fix is confined to the test file: build the big body inside the test (or give the parametrize short `ids=`).
+No change to nightshift/ code.
+
+The Opposition (6 Dec): no block, p=85%. Its conditions: the new guard test must measure the evaluated length
+of each parametrize value (the source text `"1\n" * 1_100_000` is about 20 characters), and it must fail on
+bc9f01f's version of the file; the rebuilt body must stay over MAX_BYTES['table'] = 2,000,000
+(nightshift/explore_sandbox.py:79) so the "over" branch stays covered.
