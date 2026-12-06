@@ -699,6 +699,16 @@
    "commits": [],
    "note": "checks (a) tests and (b) Ledger rebuild failed; PR 73 updated, not merged",
    "session": "https://claude.ai/code/session_01Ayx8qaZuUQXA34e1e6oYWx"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-06T22:59:28+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 745dfc7, no auto-resolved files; shallow clone needed a full fetch first). Full suite on merged dev: 4235 passed, 1 error, pre-existing on main and dev, filed as Q041. Triage: 0 filed (Actions runs not audited: WebFetch rate-limited; notes Q039 is superseded by Q040 and Q024/Q037 evidence is stale: energy marks now reach 1 Dec). Filed 1 (Q041), approved 1, blocked 0. night-worker not fired (exit 6, no API trigger): its schedule picks it up",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
