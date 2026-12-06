@@ -15,6 +15,12 @@ hash and the same strategy.
 
 Interfaces stream (``iter_executables``) so that counting and compiling never need every executable in memory at
 once. Nothing here is optimised beyond the first cycle.
+
+**Window kinds** (``manhattan.ops.signal_kinds``): ``scheduled_window`` and ``event_window`` hold a position around
+dates known point in time. They are compiled here like every other kind (the family's sign multiplies their unsigned
+raw weights), but they are kept out of ``KINDS`` on purpose: ``KINDS`` is what the blind request offers the
+generator, and that prompt is unchanged. Their outcome horizon depends on the grid point (``horizon_of``), so each
+variant registers with its own; every other kind uses ``timing.horizon_sessions`` exactly as declared.
 """
 from __future__ import annotations
 
@@ -29,6 +35,9 @@ from manhattan.availability import AvailabilityError, sources_from_spec
 from manhattan.engine import events as EV
 from manhattan.engine.backtest import Instrument, Strategy, View
 from manhattan.engine.pit import PitError
+
+from . import records as RC
+from . import signal_kinds as SK
 
 FREQUENCIES = {"D": "D", "W": "W", "M": "M", "event": "D"}
 # the outcome horizon of one prediction, in sessions, implied by the frequency (a hypothesis may declare a longer one)
@@ -85,6 +94,7 @@ KINDS = {
     "buy_hold": {"scale": _num(0.1, 1.0)},
 }
 KIND_NEEDS = {"carry": "carry", "event": "events"}
+ALL_KINDS = tuple(sorted({*KINDS, *SK.KINDS}))       # KINDS (offered to the blind generator) plus the window kinds
 
 
 def _check_param(kind: str, name: str, value) -> None:
@@ -108,14 +118,19 @@ def _check_param(kind: str, name: str, value) -> None:
 def params_of(hypothesis: dict, point: dict) -> tuple[str, dict]:
     """(kind, full parameter set) of a hypothesis at a grid point, checked against the kind's schema."""
     sig = hypothesis.get("signal")
-    if not isinstance(sig, dict) or sig.get("kind") not in KINDS:
-        raise CompileError(f"signal must be a mapping with a kind from {sorted(KINDS)}")
+    if not isinstance(sig, dict) or sig.get("kind") not in ALL_KINDS:
+        raise CompileError(f"signal must be a mapping with a kind from {list(ALL_KINDS)}")
     kind = sig["kind"]
     fixed = {k: v for k, v in sig.items() if k not in ("kind", "description")}
     overlap = set(fixed) & set(point)
     if overlap:
         raise CompileError(f"parameters both fixed and varied: {sorted(overlap)}")
     params = {**fixed, **point}
+    if kind in SK.KINDS:
+        try:
+            return kind, SK.check_params(kind, params)             # defaults filled in; the spec is not changed
+        except SK.KindError as e:
+            raise CompileError(str(e)) from None
     for k, v in params.items():
         _check_param(kind, k, v)
     missing = set(KINDS[kind]) - set(params)
@@ -146,6 +161,9 @@ def _normalise(scores: dict, sign: float) -> dict:
 def make_signal(kind: str, params: dict, universe: Universe, sign: float):
     """The engine signal for a kind: a function of a ``View`` only (it sees nothing but what was known)."""
     names = [n for n, _ in universe.instruments]
+    if kind in SK.KINDS:
+        raw = SK.make_raw_signal(kind, params, universe)           # unsigned; the family's sign is applied here
+        return lambda view: {k: (sign * v if v else 0.0) for k, v in raw(view).items()}
     if kind == "tsmom":
         L = params["lookback"]
         return lambda view: _normalise({k: float(np.sign(x)) for k, x in _momentum_scores(view, universe, L).items()}, sign)
@@ -207,8 +225,19 @@ def make_signal(kind: str, params: dict, universe: Universe, sign: float):
 def warmup_days(kind: str, params: dict, sizing_id: str) -> int:
     """Calendar days of history a forward window needs before its first observation."""
     look = int(params.get("lookback", 0)) + int(params.get("hold", 0))
+    extra = 0
+    if kind in SK.KINDS:                                    # the window itself, and the publication lead of its records
+        look, extra = SK.horizon_sessions(kind, params), SK.warmup_extra_days(kind, params)
     vol = 90 if SIZING.get(sizing_id) else 0
-    return int((look + vol) * 7 / 5) + 30
+    return int((look + vol) * 7 / 5) + 30 + extra
+
+
+def horizon_of(kind: str, params: dict, timing: dict) -> int:
+    """The outcome horizon of one grid point, in sessions: computed from the parameters for a window kind, and
+    ``timing.horizon_sessions`` exactly as declared for every other kind."""
+    if kind in SK.KINDS:
+        return SK.horizon_sessions(kind, params)
+    return timing["horizon_sessions"]
 
 
 # ---------------------------------------------------------------- executables
@@ -234,6 +263,17 @@ class Executable:
     @property
     def spec_hash(self) -> str:
         return S.spec_hash(self.executable)
+
+    @property
+    def horizon_sessions(self) -> int:
+        return horizon_of(self.kind, self.params, self.hypothesis["timing"])
+
+    @property
+    def timing(self) -> dict:
+        """The timing this executable registers with: the hypothesis's own mapping, unchanged, unless the kind's
+        horizon depends on the grid point; then the same timing with this variant's horizon."""
+        t = self.hypothesis["timing"]
+        return {**t, "horizon_sessions": self.horizon_sessions} if self.kind in SK.KINDS else t
 
     def strategy(self, lag: int = 1) -> Strategy:
         sign = 1.0 if self.family["sign"] == "+" else -1.0
@@ -265,19 +305,46 @@ def check_hypothesis(h: dict) -> list[str]:
         errs.append(f"sizing_id must be one of {sorted(SIZING)}")
     sig = h.get("signal")
     kind = sig.get("kind") if isinstance(sig, dict) else None
-    if kind not in KINDS:
-        errs.append(f"signal must be a mapping with a kind from {sorted(KINDS)}")
+    if kind not in ALL_KINDS:
+        errs.append(f"signal must be a mapping with a kind from {list(ALL_KINDS)}")
     elif u is not None and KIND_NEEDS.get(kind) and not getattr(u, KIND_NEEDS[kind]):
         errs.append(f"signal kind {kind} needs {KIND_NEEDS[kind]} series, which universe {u.id} does not have")
     if (h.get("frequency") == "event") != (kind == "event"):
         errs.append("an event signal has frequency 'event', and only an event signal does")
+    if kind in SK.KINDS and h.get("frequency") != "D":
+        errs.append(f"a {kind} signal decides at the close of every session: frequency must be 'D'")
     if not errs:
         try:
             for p in S.enumerate_grid(h["grid"]):
                 params_of(h, p)
         except (CompileError, S.SpecError) as e:
             errs.append(str(e))
+    if not errs and kind in SK.KINDS:
+        errs += _window_problems(h, u)
     return errs
+
+
+def _window_problems(h: dict, u: Universe) -> list[str]:
+    """What stops a window-kind hypothesis compiling beyond its parameters: instruments outside the universe, a
+    record source that is not declared with its registered contract, a declared horizon that is not the grid's."""
+    errs, horizons = [], []
+    declared = sources_from_spec(h)
+    for p in S.enumerate_grid(h["grid"]):
+        kind, params = params_of(h, p)
+        try:
+            SK.check_universe(kind, params, u)
+        except SK.KindError as e:
+            errs.append(str(e))
+        for src in SK.required_sources(kind, params):
+            if declared.get(src) != RC.contract(src):
+                errs.append(f"signal kind {kind} reads record source {src}: data_sources must declare it with its "
+                            "registered publication contract (manhattan.ops.records.SOURCES)")
+        horizons.append(SK.horizon_sessions(kind, params))
+    timing = h.get("timing")
+    if not isinstance(timing, dict) or timing.get("horizon_sessions") != max(horizons):
+        errs.append(f"timing.horizon_sessions must be the largest outcome horizon of the grid ({max(horizons)} "
+                    "sessions); each variant registers with its own")
+    return list(dict.fromkeys(errs))
 
 
 def variant_count(h: dict) -> int:
