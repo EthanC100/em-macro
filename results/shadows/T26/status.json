@@ -1,0 +1,54 @@
+{
+ "trial": "T26",
+ "name": "T22 diversified trend shadow",
+ "M1": "2026-12",
+ "months_live": 1,
+ "months_in_first_window": 60,
+ "last_rebalance": "2026-12",
+ "first_evaluation": {
+  "months": "2026-12..2031-11",
+  "date": "2031-12-15"
+ },
+ "second_evaluation": {
+  "months": "2026-12..2034-11",
+  "date": "2034-12-15",
+  "applies_to": "sleeves inconclusive at the first evaluation"
+ },
+ "universe": [
+  "CL",
+  "RB",
+  "HO",
+  "NG",
+  "HG",
+  "ZC",
+  "ZS",
+  "ZW",
+  "KE",
+  "ZM",
+  "ZL",
+  "GC",
+  "SI",
+  "PL",
+  "6E",
+  "6B",
+  "6M"
+ ],
+ "N": 17,
+ "sr_pred": 0.3762,
+ "rebalances": {
+  "2026-12": {
+   "computed_on": "2026-12-04",
+   "missing": []
+  }
+ },
+ "dropped": {},
+ "active_markets": {
+  "2026-12": 17
+ },
+ "months_with_fewer_than_6": [],
+ "index": 99.9746,
+ "index_as_of": "2026-12-03",
+ "as_of": "2026-12-05",
+ "label": "zero size, paper; not part of v1.0, v1.1 or the fund",
+ "note": "Evaluated on 2031-12-15 (and, if inconclusive, on 2034-12-15); nothing before then is a result."
+}

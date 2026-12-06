@@ -1,0 +1,31 @@
+{
+ "book": "algorithm",
+ "id": "v1.0-TR10Y-2026-11",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-04T23:14:46+00:00",
+ "postmortem": {
+  "thesis_right": "yes",
+  "skill_or_luck": "mixed",
+  "what_happened": "The v1.0 rule held a short Turkish 10-year bond position of about 45% of capital through November. The 10-year yield rose about 1.8 percentage points over the month, from about 35.8% to 37.6%, as the lira hit record lows near 50 per dollar, a fund-sector crisis forced the liquidation of 131 investment funds, and confidence in long-run disinflation slipped even as the CBRT pledged to defend the lira. The bond sleeve gained about 3.3% gross in November, mostly from this short, and the rule closed or flipped the position at the month-end rebalance.",
+  "assessment": "The mechanical signals (trend and value/carry scores) were on the right side of a persistent move, which is what the rule is built to catch: Turkish long yields kept trending up through the month without a reversal. Part of the gain is luck: the sell-off was driven by idiosyncratic events (the fund liquidations and record-low lira) that no signal foresaw, and a policy surprise from the CBRT could equally have reversed it. A 45% notional in a market with a yield around 37% and thin liquidity is a large concentration for one month.",
+  "do_differently": "1) Check the capacity and liquidity assumptions for TR10Y at this size against the screener figures, since an exit in a disorderly market would cost more than the modelled cost. 2) Report the share of monthly P&L from one EM bond, so concentration risk is visible in the monthly record. 3) Nothing to change in the rule itself from one month: it is frozen, and the result fits its design.",
+  "sources": [
+   {
+    "title": "Trading Economics: Turkish lira holds at record lows",
+    "url": "https://tradingeconomics.com/turkey/currency/news/597666"
+   },
+   {
+    "title": "Anews: Turkish central bank to defend lira, sustain disinflation (23 Nov 2026)",
+    "url": "https://www.anews.com.tr/economy/2026/11/23/turkish-central-bank-to-defend-lira-sustain-disinflation-amid-global-market-turmoil-governor"
+   },
+   {
+    "title": "ING Think: Monitoring Turkey, no room for complacency",
+    "url": "https://think.ing.com/articles/monitoring-turkey-no-room-for-complacency/"
+   },
+   {
+    "title": "Trading Economics: Turkey 10-year government bond yield",
+    "url": "https://tradingeconomics.com/turkey/government-bond-yield"
+   }
+  ]
+ }
+}
