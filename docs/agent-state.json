@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "lock": null,
- "night": "2026-11-14",
- "runs_used": 4,
+ "night": "2026-12-06",
+ "runs_used": 1,
  "last_kind": "worker",
  "chain_stopped": {
-  "reason": "run cap reached (4 of 4); Q017, Q005, Q006, Q001 merged into dev",
-  "at": "2026-11-15T02:28:21+08:00"
+  "reason": "approved queue empty after Q041",
+  "at": "2026-12-07T00:48:07+08:00"
  },
  "log": [
   {
@@ -307,6 +307,426 @@
    "commits": [],
    "note": "all checks ok; PR #70 opened (Q001, Q005, Q006, Q017)",
    "session": "https://claude.ai/code/session_01Ayx8qc2FmkKYT94DvYqDXn"
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-15T23:35:49+08:00",
+   "finished_at": "2026-11-15T23:52:03+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q023"
+   ],
+   "commits": [],
+   "note": "Q023 implemented, PR #71 opened into dev",
+   "session": "https://claude.ai/code/session_01Ayx8qeBK2zF1PdQeR6trk1",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-17T05:40:00+08:00",
+   "finished_at": "2026-11-17T05:57:19+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "check (b) Ledger rebuild differs in data/todo.json; PR #73 opened, not mergeable",
+   "session": "https://claude.ai/code/session_01Ayx8qbUzaLZsq6btSat7w1"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-17T22:36:46+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main (a1d3185), pushed; filed Q028 (data), Q029 and Q030 (research); approved Q028 and unblocked Q012; none blocked; Janus daily review gap sent to Ethan; worker not fired (exit 6)",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-17T23:35:45+08:00",
+   "finished_at": "2026-11-18T00:07:22+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q012"
+   ],
+   "commits": [],
+   "note": "Q012 implemented, PR #81 opened into dev",
+   "session": "https://claude.ai/code/session_01Ayx8qdJ44YwAYqv38najuF",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-18T00:24:10+08:00",
+   "finished_at": "2026-11-18T00:57:11+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q028"
+   ],
+   "commits": [],
+   "note": "Q028 implemented, PR #82 opened into dev",
+   "session": "https://claude.ai/code/session_01Ayx8qdJ44YwAYqv38najuF",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 2
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-18T22:51:03+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged with main (4b66feb, no auto-resolved files); tests 1986 pass after pip PyYAML (2 site_build failures were env: Debian PyYAML lacks RECORD); filed Q031 (todo daily-review line, approved p=78%); Q025 p=72%, Q026 p=85% Opposition logged and set done (fixes already on main/dev via Ethan's PRs #47/#46); 0 blocked; night-worker not fired (no API trigger, exit 6), hourly schedule picks it up",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-18T23:36:02+08:00",
+   "finished_at": "2026-11-18T23:55:15+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q031"
+   ],
+   "commits": [],
+   "note": "PR #88 opened for Q031",
+   "session": "https://claude.ai/code/session_01Ayx8qcCeMH28YW9C3CHvv8",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-19T05:40:17+08:00",
+   "finished_at": "2026-11-19T06:08:38+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) 2 tests failed, (e) site build needs yaml; PR #73 updated",
+   "session": "https://claude.ai/code/session_01Ayx8qahZrK756xjSVWum7N"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-19T22:36:18+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main (cab2edc, no auto_resolved); triage 3 findings: filed Q032 (data, Opposition no block p=50%, auto-approved), dropped 2 (Q024 premise now stale - energy marks current to 17 Nov, needs Ethan to re-scope; ES10Y/ES-DE lag duplicates Q030, still reproduces); triage could not reach Actions API (403) and did not audit code; night-worker fire exit 6 (no API trigger), hourly schedule picks it up",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-19T23:35:52+08:00",
+   "finished_at": "2026-11-20T00:10:08+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q032"
+   ],
+   "commits": [],
+   "note": "PR #101 opened for Q032 (morning report settlements clone failures)",
+   "session": "https://claude.ai/code/session_01Ayx8qcBNDDMjrH6HFArTon",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-21T05:40:04+08:00",
+   "finished_at": "2026-11-21T06:07:24+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) 2 tests failed, (e) site build missing yaml, (b) ledger rebuild differs; PR #73 reused",
+   "session": "https://claude.ai/code/session_01Ayx8qeDF87UPs8wj189N5V"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-21T22:35:19+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main (24b29b3), no auto_resolved; triage: 0 filed (Actions API 403, run reports unaudited); 0 approved/blocked; chain stopped: nothing to do",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-22T05:40:09+08:00",
+   "finished_at": "2026-11-22T05:41:16+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: no pytest/yaml in env, no private store (403), Ledger rebuild differs; PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qbTbF7mijozbs4zsTb"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-22T23:41:16+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main (4da7c55; first merge 66ce146 rejected on push as night-worker 43fde2d landed during the 28-min suite, re-merged), no auto_resolved; full suite 3958 passed after pip PyYAML (Debian PyYAML lacks RECORD, broke test_site_check_sees_only_the_site_requirements in this container); triage: 0 filed (one finding updates Q024 evidence: energy marks now to 17 Nov, 3 business-day lag unflagged; fold into Q030; Actions API 403); 0 approved/blocked; chain already stopped by night-worker 23:35 (nothing approved)",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-23T05:39:59+08:00",
+   "finished_at": "2026-11-23T06:21:37+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) 2 tests failed, (e) site build: no yaml module in env, (b) Ledger rebuild differs (same snapshot); PR #73 reused and left open",
+   "session": "https://claude.ai/code/session_01Ayx8qke61A"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-23T22:59:27+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged with main (264bf31, no auto-resolved files); filed Q033 (data, docs :45 quick check), Opposition no block p=55%, auto-approved; 0 blocked. Needs Ethan: Janus :45 quick checks stopped after 13 Nov 12:49Z (deleted or failing?). Fire: night-worker trigger unset (exit 6), hourly schedule picks it up",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-23T23:36:20+08:00",
+   "finished_at": "2026-11-24T01:31:04+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q033"
+   ],
+   "commits": [],
+   "note": "Q033 PR #109 opened into dev; also reviewed and merged Q032 PR #101 (suite: only 2 env-only test_site_build failures, same on clean dev)",
+   "session": "https://claude.ai/code/session_01Ayx8qe4sLREmiVZWwSpZYb",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-24T05:40:06+08:00",
+   "finished_at": "2026-11-24T05:41:04+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "guard: busy writer (ledger-daily running); no PR touched, no report file written; 06:30 run retries",
+   "session": "https://claude.ai/code/session_01Ayx8qaw5weNmrbTDhTttvb"
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-25T05:40:02+08:00",
+   "finished_at": "2026-11-25T05:40:55+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused on (d): dev conflicts with main in data/ files (criss-cross); PR #73 updated, ok false",
+   "session": "https://claude.ai/code/session_01Ayx8qb5o5BC58U1UqY4hFW"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-25T23:07:09+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main (shallow clone unshallowed first; no auto_resolved files), tests 4228 passed after fixing an env-only PyYAML install; triage 1 finding, not filed (overlaps Q024/Q030: daily mark exactly 7 days old not flagged stale, marks.py:581 uses > not >=; 5 energy marks dated 17 Nov fetched 24 Nov called fresh by Janus quick check); Actions API 403 for triage; 0 filed/approved/blocked; guard next=stop",
+   "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-26T22:36:00+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged with main (14a0f0b, no auto_resolved); filed Q034 (research, BR10Y stale) and Q035 (bug, Janus freshness text; Opposition no block p=50%, approved); not filed: Q024's evidence is stale (energy marks back-filled to 24 Nov on 25-26 Nov), for Ethan; triage partial (Actions API 403); night-worker not fired (no API trigger, exit 6), hourly schedule picks it up",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-11-26T23:35:49+08:00",
+   "finished_at": "2026-11-27T00:35:57+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q035"
+   ],
+   "commits": [],
+   "note": "Q035 PR #113 opened into dev; reviewed and merged Q033 PR #109 (suite: only 2 env-only test_site_build failures, same on clean dev)",
+   "session": "https://claude.ai/code/session_01Ayx8qcV4pLyzVqAnvpShEr",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-27T05:40:23+08:00",
+   "finished_at": "2026-11-27T06:11:23+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "checks failed on dev 5260467: (a) 2 tests failed of 4233, (e) site build ModuleNotFoundError yaml (this cloud env), (b) Ledger rebuild differs from intended files; no private store (em-macro-data clone 403). ledger-daily then running, guard turned promote away; no PR opened, nothing merged",
+   "session": "https://claude.ai/code/session_01Ayx8qaT4TinCFmd7DW3pi1"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-27T23:21:31+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged a394c9d, no auto-resolved files); triage: no new findings (Actions API 403, runs not audited); 0 filed/approved/blocked; nothing fired (stop). Full test suite green after reinstalling PyYAML with RECORD (Debian package broke test_site_build shim)",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-28T05:40:14+08:00",
+   "finished_at": "2026-11-28T06:09:37+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) 2 tests failed, (e) site build missing yaml, (b) ledger rebuild differs (no private store, 403); PR 73 reused",
+   "session": "https://claude.ai/code/session_01Ayx8qbvj94dfhuiqYT3Taj"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-28T23:20:00+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 91a2cfe, no auto_resolved); filed Q036 (research, COP weekend-dated TRM), 0 approved, 0 blocked; chain stopped: nothing to do",
+   "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-29T22:35:30+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (71107d6, no auto_resolved); triage: 0 filed (Q024 evidence stale: energy marks now to 24 Nov, unflagged at 5 days; Actions API 403 so run reports unaudited); Q002, Q022 set done (fixes and tests verified on origin/main); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-11-30T05:40:27+08:00",
+   "finished_at": "2026-11-30T06:24:58+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) 2 tests failed, (e) site build yaml missing in subprocess, (b) ledger rebuild differs; PR #73 reused",
+   "session": "https://claude.ai/code/session_01Ayx8qbzS8PhvebwuPmXEPJ"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-11-30T22:35:45+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (21d2311, no auto_resolved); triage: filed Q037 (research, stale-marks alert watches only newest mark; Actions API 403 so run reports unaudited); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-01T23:22:16+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (5c7356e, no auto_resolved); full suite green (4233 passed; 2 test_site_build failures were the session's PyYAML install, green after reinstall); triage: filed Q038 (bug, Janus J004 GB10Y close request re-dated daily, never closes; Actions API 403 so run reports unaudited); 0 approved, 1 blocked (Q038: The Opposition BLOCK (a), p=20%, needs Ethan's C08/C11 ruling); chain stopped, nothing approved",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-02T05:40:32+08:00",
+   "finished_at": "2026-12-02T06:11:55+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "checks failed: 2 tests, site build (yaml missing in env), ledger rebuild diff; PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qcKgm2psw66uhqhbCF"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-02T22:34:49+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev merged main cleanly (d2e3117, no auto_resolved); triage: 0 filed (all reproducing issues already queued: Q024/Q030/Q034/Q036/Q037/Q038); Actions runs read via gh api: last 100 runs, no failures (only superseded cancellations); 0 approved, 0 blocked; chain stopped, nothing approved",
+   "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-03T23:04:18+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "main merged into dev cleanly (2a2d30c, nothing auto-resolved); filed Q039 (research, Needs Ethan: 3 Dec rebalance not run, kick created no run); 0 approved, 0 blocked; chain stopped, approved queue empty. Suite on merged dev: 2 failed (tests/test_site_build.py, same on unmerged dev and main in this container), 4233 passed",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-04T05:39:56+08:00",
+   "finished_at": "2026-12-04T05:41:27+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: tests errors (29), Ledger rebuild differs; PR #73 updated",
+   "session": "https://claude.ai/code/session_01Ayx8qbnhwLWCbYXsGodcQ4"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-04T22:34:57+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 93fe191, no auto_resolved files); triage partial (no shell, Actions API 403 for the subagent): 1 filed (Q040 research, Needs Ethan: Dec rebalance ran 4 Dec LATE by 1 day from a late cron, Q002 kick dispatched nothing), 0 approved, 0 blocked; no item needed The Opposition; chain stopped: approved queue empty",
+   "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-06T05:39:48+08:00",
+   "finished_at": "2026-12-06T05:40:57+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "checks (a) tests and (b) Ledger rebuild failed; PR 73 updated, not merged",
+   "session": "https://claude.ai/code/session_01Ayx8qaZuUQXA34e1e6oYWx"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-06T22:59:28+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 745dfc7, no auto-resolved files; shallow clone needed a full fetch first). Full suite on merged dev: 4235 passed, 1 error, pre-existing on main and dev, filed as Q041. Triage: 0 filed (Actions runs not audited: WebFetch rate-limited; notes Q039 is superseded by Q040 and Q024/Q037 evidence is stale: energy marks now reach 1 Dec). Filed 1 (Q041), approved 1, blocked 0. night-worker not fired (exit 6, no API trigger): its schedule picks it up",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-12-06T23:36:04+08:00",
+   "finished_at": "2026-12-07T00:46:09+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q041"
+   ],
+   "commits": [],
+   "note": "Q041 PR #117 opened into dev; full suite 4239 passed",
+   "session": "https://claude.ai/code/session_01Ayx8qbEaQnSdByHKDaTXGH",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
