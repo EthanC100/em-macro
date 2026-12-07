@@ -394,6 +394,72 @@ def test_mechanical_questions_still_resolve_in_the_daily_run(root):
     assert row["outcome"] == "yes" and "BIS" in row["result"] and "stats.bis.org" in row["result"]
 
 
+def _no_network(url, **k):
+    raise AssertionError(f"no network in tests: {url}")
+
+
+def test_q042_auto_log_no_duplicate_issue_rows(root):
+    """Q042: ledger-daily runs resolve.run up to four times a day; an open [RESOLVE?] item must be logged once per
+    day per finding, never once per run. Only kind 'issue' rows in resolve.run are deduplicated, on the full row."""
+    led = root / "data/ledger"
+    log_path = led / "automation_log.csv"
+    _write(led / "decisions.csv", [], schema.DECISION_COLUMNS)
+    _write(led / "forecasts.csv", [_forecast(id="F010", question="Republicans keep control of the US Senate",
+                                             resolution_date="2026-12-01", resolution_source="AP race call")],
+           schema.FORECAST_COLUMNS)
+    day, next_day = date(2026, 12, 5), date(2026, 12, 6)
+
+    def issue_rows(d):
+        return [r for r in _rows(log_path) if r["kind"] == "issue" and r["date"] == d.isoformat()]
+
+    # (1) and (2): two runs on the same day, one the next day
+    first = resolve.run(today=day, root=root, get=_no_network)
+    second = resolve.run(today=day, root=root, get=_no_network)
+    assert first["issues"] and second["issues"] == first["issues"]          # the issue itself is never suppressed
+    assert [r["id"] for r in issue_rows(day)] == ["F010"], issue_rows(day)
+    resolve.run(today=next_day, root=root, get=_no_network)
+    assert len(issue_rows(day)) == 1 and len(issue_rows(next_day)) == 1
+
+    # (3) a changed detail within the day is still logged; 'event check' rows are never deduplicated
+    assert _settle(root, [{"id": "F010", "outcome": "unresolved", "summary": "AP has not called it."}],
+                   today=next_day)["ok"]
+    resolve.run(today=next_day, root=root, get=_no_network)
+    resolve.run(today=next_day, root=root, get=_no_network)
+    details = [r["detail"] for r in issue_rows(next_day)]
+    assert len(details) == 2 and "AP has not called it." in details[1], details
+    assert _settle(root, [{"id": "F010", "outcome": "unresolved", "summary": "Still no AP call."}],
+                   today=next_day)["ok"]
+    checks = [r["detail"] for r in _rows(log_path) if r["kind"] == "event check" and r["date"] == next_day.isoformat()]
+    assert len(checks) == 2 and "AP has not called it." in checks[0] and "Still no AP call." in checks[1]
+    resolve.run(today=next_day, root=root, get=_no_network)
+    details = [r["detail"] for r in issue_rows(next_day)]
+    assert len(details) == 3 and "Still no AP call." in details[2], details
+
+    # (4) decision 'closed' and forecast 'resolved' entries are still appended, even when an identical row exists
+    later = date(2026, 12, 20)
+    dec = _decision(horizon="2027-03-01")
+    rate = _forecast(id="F011")
+    fcs = _rows(led / "forecasts.csv")
+    _write(led / "decisions.csv", [dec], schema.DECISION_COLUMNS)
+    _write(led / "forecasts.csv", fcs + [rate], schema.FORECAST_COLUMNS)
+    marks.write_marks([_mark("BRL", "2026-12-19", 5.80)], led / "marks.csv")
+    bis = _bis([("2026-11-30", 2.5), ("2026-12-18", 2.25), ("2026-12-19", 2.25)])
+    res = resolve.run(today=later, root=root, get=bis)
+    assert res["closed"] == ["D010"] and res["resolved"] == ["F011"]
+
+    def kept(kind, rid):
+        return [r for r in _rows(log_path) if r["kind"] == kind and r["id"] == rid and r["date"] == later.isoformat()]
+
+    assert len(kept("decision", "D010")) == 1 and len(kept("forecast", "F011")) == 1
+    # reopen both and run the same day again: the identical rows are appended again (no dedup outside 'issue')
+    _write(led / "decisions.csv", [dec], schema.DECISION_COLUMNS)
+    _write(led / "forecasts.csv", fcs + [rate], schema.FORECAST_COLUMNS)
+    res = resolve.run(today=later, root=root, get=bis)
+    assert res["closed"] == ["D010"] and res["resolved"] == ["F011"]
+    assert len(kept("decision", "D010")) == 2 and len(kept("forecast", "F011")) == 2
+    assert len(kept("issue", "F010")) == 1
+
+
 # ----------------------------------------------------------------------------- Risk Manager
 from ledger import risk  # noqa: E402
 
