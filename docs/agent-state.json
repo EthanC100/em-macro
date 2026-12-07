@@ -727,6 +727,16 @@
    "cap": 4,
    "safe_mode": true,
    "run": 1
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-07T23:08:25+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main 5424aa6 into dev (dda62f2), no auto-resolved files, full suite 4239 passed 167 skipped before the push; filed Q042 (bug, approved, Opposition no block p=85%) and Q043 (research, Needs Ethan: ledger-daily kick silent since 30 Nov 06:08 UTC); triage finding on US10Y/JP10Y 4 Dec marks not filed (source-side lag, loaders correct); 0 blocked; night-worker fire exit 6",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
