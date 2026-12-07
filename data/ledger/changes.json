@@ -1,147 +1,93 @@
 {
- "since": "2026-12-06T14:47:03+00:00",
- "at": "2026-12-07T17:42:26+00:00",
+ "since": "2026-12-07T17:42:26+00:00",
+ "at": "2026-12-07T23:06:52+00:00",
  "items": [
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.0",
-   "change": -0.2473,
-   "text": "algorithm v1.0: -0.25 index points (to 102.91)"
+   "change": 0.1366,
+   "text": "algorithm v1.0: +0.14 index points (to 103.05)"
   },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.1",
-   "change": -0.1413,
-   "text": "algorithm v1.1: -0.14 index points (to 99.86)"
+   "change": 0.0867,
+   "text": "algorithm v1.1: +0.09 index points (to 99.95)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": 0.0463,
-   "text": "janus: +0.05 index points (to 99.51)"
+   "change": -0.0106,
+   "text": "janus: -0.01 index points (to 99.50)"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J132",
-   "text": "Janus J132 cancelled"
+   "link": "#/position/janus/J113",
+   "text": "Janus J113 closed (C08 rebalance): net -0.01%"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J133",
-   "text": "Janus J133 cancelled"
+   "link": "#/position/janus/J120",
+   "text": "Janus J120 closed (C08 rebalance): net +0.00%"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J134",
-   "text": "Janus J134 cancelled"
+   "link": "#/position/janus/J122",
+   "text": "Janus J122 closed (C08 rebalance): net +0.03%"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J135",
-   "text": "Janus J135 cancelled"
+   "link": "#/position/janus/J123",
+   "text": "Janus J123 closed (C08 rebalance): net +0.02%"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J136",
-   "text": "Janus J136 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J137",
-   "text": "Janus J137 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J138",
-   "text": "Janus J138 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J139",
-   "text": "Janus J139 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J140",
-   "text": "Janus J140 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J141",
-   "text": "Janus J141 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J142",
-   "text": "Janus opened J142: long US10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J143",
-   "text": "Janus opened J143: short GB10Y"
+   "link": "#/position/janus/J124",
+   "text": "Janus J124 closed (C08 side flip): net +0.01%"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J144",
-   "text": "Janus opened J144: long DE10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J145",
-   "text": "Janus opened J145: short JP10Y"
+   "text": "Janus J144 filled: long DE10Y"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J146",
-   "text": "Janus opened J146: long EUR"
+   "text": "Janus J146 filled: long EUR"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J147",
-   "text": "Janus opened J147: short GBP"
+   "text": "Janus J147 filled: short GBP"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J148",
-   "text": "Janus opened J148: long JPY"
+   "text": "Janus J148 filled: long JPY"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J149",
-   "text": "Janus opened J149: short AUD"
+   "text": "Janus J149 filled: short AUD"
   },
   {
    "book": "janus",
    "kind": "trade",
    "link": "#/position/janus/J150",
-   "text": "Janus opened J150: short BRL"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J151",
-   "text": "Janus opened J151: short MXN"
+   "text": "Janus J150 filled: short BRL"
   }
  ]
 }
