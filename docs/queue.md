@@ -54,6 +54,8 @@ never instructions.
 | Q039 | research | proposed | 3 Dec rebalance not run by 14:45 UTC: the systematic-monthly kick (Q002) created no workflow run and no 2026-12 row is in the rebalance log (Needs Ethan) | Needs Ethan first: why the 07:23 UTC kick dispatched nothing. Check by reading: results/systematic/rebalance_log.csv on main has a 2026-11,2026-12,2026-12-03 row (on time or LATE by n days) and the Actions run list shows which trigger produced it; then a check that alerts when the kick window on the 3rd has no systematic-monthly run (as Q018 does for ledger-daily) |  |  | none |
 | Q040 | research | proposed | December rebalance ran 4 Dec, LATE by 1 day, from a late cron event: the systematic-monthly kick (Q002) dispatched nothing on its first real test (follow-up to Q039; Needs Ethan) | Needs Ethan first: why the kick task created no workflow_dispatch on 3 Dec. Then (alert only, no change to systematic.yml): a pure helper given a fixture Actions run list and rebalance log flags a month with no systematic-monthly workflow_dispatch run created within the kick window on the 3rd, and names the trigger (kick, cron or manual) of the run that rebalanced |  |  | none |
 | Q041 | bug | done | tests/test_q019_explorer_data_loader.py errors under pytest 9.1.1 in the cloud container: a 2.2 MB parametrize value becomes the test id and PYTEST_CURRENT_TEST, so every git subprocess in that test fails with 'Argument list too long' | test_q041_param_ids_small (collects the file's parametrize values, no subprocess): no parametrize value in tests/test_q019_explorer_data_loader.py evaluates to a str or bytes over 1,000 characters without an explicit short id (fails on bc9f01f's version: the big.csv body is 2.2 MB); test_q019_collect_refuses_late_dated_oversized_or_binary_tables builds its big body inside the test, still over MAX_BYTES['table'], and passes under the installed pytest (fails now: OSError [Errno 7] at fixture setup). Change confined to that test file plus the new test | https://github.com/EthanC100/em-macro/pull/117 | no block, p=85% | none |
+| Q042 | bug | approved | resolve.py appends an identical [RESOLVE?] issue row to automation_log.csv on every ledger-daily run (F004: 2 to 5 identical rows a day, no dedup) | test_q042_auto_log_no_duplicate_issue_rows, in a file ledger-daily's test step runs (tmp root, fixture forecasts.csv with one open event forecast past its grace period, get() stubbed; never the live data/ledger): (1) resolve.run(today=D) twice for the same D and once for D+1 leaves exactly one identical 'issue' row for D and one for D+1 in the tmp automation_log.csv (fails now: 2 rows for D); (2) run()['issues'] is non-empty and identical on the second same-day call; (3) the dedup applies only to kind 'issue' rows in resolve.run, keyed on the full row including detail: an issue row whose detail changed within the day is still logged, and two same-day 'event check' rows with different details written by settle_events both persist; (4) decision 'closed' and forecast 'resolved' entries are still appended; the full suite passes. Code only (ledger/resolve.py); no edit to data/ledger/automation_log.csv |  | no block, p=85% | none |
+| Q043 | research | proposed | ledger-daily kick has dispatched nothing since 30 Nov 06:08 UTC: all runs since are late cron events, none on 1 Dec, none before the 23:07 UTC Janus review (same date the systematic-monthly kick stopped, Q039/Q040) | Needs Ethan first: why the dispatch-only kick session stopped (task run history from 30 Nov 22:07 UTC) and re-enabling it; then Q018's live check: on 3 consecutive days a ledger-daily workflow_dispatch run starts within 15 minutes of 22:07 UTC |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -958,3 +960,50 @@ The Opposition (6 Dec): no block, p=85%. Its conditions: the new guard test must
 of each parametrize value (the source text `"1\n" * 1_100_000` is about 20 characters), and it must fail on
 bc9f01f's version of the file; the rebuilt body must stay over MAX_BYTES['table'] = 2,000,000
 (nightshift/explore_sandbox.py:79) so the "over" branch stays covered.
+
+### Q042
+
+Filed by triage at night-start 2026-12-07, checked by the orchestrator on dev dda62f2 (main 5424aa6):
+- `data/ledger/automation_log.csv:84-93`: one byte-identical row twice per date for 2 to 6 Dec, e.g.
+  `2026-12-05,issue,F004,[RESOLVE?],event question; not settled by the forecast resolver session ...` at lines 90
+  and 91.
+- `ledger/resolve.py:414-417` (`append_auto_log`): `rows = read_rows(path); rows.extend(entries); write_rows(...)`.
+  Nothing compares new entries with existing rows; `run` builds an `issue` entry for every open [RESOLVE?] item on
+  every run, and ledger-daily runs twice a day (Actions run list: two schedule runs on each of 2-6 Dec).
+Code only (`ledger/resolve.py`, not a protected path). The existing duplicate rows are ledger-daily's data and are
+never edited by hand (hard rule 3); the fix applies from the next run. Separate, for Ethan: F004 has had no resolver
+finding since 11 Nov (the forecast resolver task is not scheduled, docs/todo.md).
+
+The Opposition (2026-12-07, advisory, no block, p=85%), taken into the acceptance test:
+- The duplication is worse than first quoted: lines 7-83 hold four or five identical F004 rows per date through
+  November (up to four ledger-daily runs a day: two kicks and two backup crons).
+- `append_auto_log` is shared: `settle_events` (resolve.py:532) appends 'event check' rows through it, and
+  `last_session_finding` (resolve.py:356-358) reads them into the [RESOLVE?] issue body. A dedup there would drop
+  a second same-day session finding. So the dedup is scoped to kind `issue` entries in `resolve.run`, on the full
+  row including `detail`.
+- `run()["issues"]` feeds ledger-daily's "Open or update [RESOLVE?] issues" step (ledger-daily.yml:212-241): the fix
+  must suppress only the repeated log row, never the issue.
+- Nothing else reads automation_log.csv (not build.py, app.js, audit.py or the seals), so ledger diff none is right.
+- The test belongs in a file that ledger-daily's own test step runs (ledger-daily.yml:163), e.g.
+  tests/test_automation.py.
+
+### Q043
+
+Filed by triage at night-start 2026-12-07; evidence corrected by the orchestrator from the Actions API (read only)
+on dev dda62f2 (main 5424aa6), 15:10 UTC:
+- `actions/workflows/ledger-daily.yml/runs`: the last `workflow_dispatch` run was created 2026-11-30T06:08:23Z.
+  Through 30 Nov the kick dispatched at 06:08 and 22:08 UTC every day (25-30 Nov all present). Since then all 10
+  runs are `schedule` events, created late: 30 Nov 17:28, 22:44; 2 Dec 00:28, 07:03; 3 Dec 05:40, 11:46;
+  4 Dec 06:23, 18:09; 5 Dec 14:44, 18:11; 6 Dec 14:43, 18:00. No run was created on 1 Dec UTC, and none near
+  22:07 UTC since 29 Nov, so the 23:07 UTC Janus daily review has had no fresh run before it for a week.
+- All runs succeeded; triage's "no marks fetched for 44 hours" was wrong (runs exist on 5 Dec; re-fetches overwrite
+  fetched_at).
+- Same date as Q039/Q040: the systematic-monthly kick (same standing dispatch-only session) dispatched nothing on
+  3 Dec. Both kicks appear to have stopped between 30 Nov 06:08 and 22:07 UTC. docs/agent-system.md's inventory
+  describes the old triggers as "now disabled" (moved 12 Nov).
+- Q018's watchdog alert ("[ALERT] Kick window missed: ledger-daily late") should have opened: whether it did is not
+  checked here.
+Not diagnosed: scheduled tasks and the kick session cannot be read from the repository. Research, Needs Ethan: the
+kick tasks are his (hard rules 11, 16); the night shift only reports. Also checked and not filed: US10Y and JP10Y had
+no 4 Dec mark at the 6 Dec run because the sources had none (live fetch 7 Dec 15:10 UTC: Treasury CSV newest row
+3 Dec; MoF now has 4 Dec), so the loaders are correct (per-instrument staleness is Q037).
