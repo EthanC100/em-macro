@@ -49,3 +49,4 @@ logged_on,target_type,target_id,p_works,verdict,model,resolved_on,outcome,note
 2026-12-01,queue,Q038,20,BLOCK-a,claude-opus-5-5,,,
 2026-12-06,queue,Q041,85,advisory,claude-opus-5-5,,,
 2026-12-07,queue,Q042,85,advisory,claude-opus-5-5,,,
+2026-12-07,pr,118,88,advisory,claude-opus-5-5,,,
