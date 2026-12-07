@@ -4,7 +4,10 @@
  "night": "2026-12-07",
  "runs_used": 1,
  "last_kind": "worker",
- "chain_stopped": null,
+ "chain_stopped": {
+  "reason": "approved queue empty; Q042 merged (PR #118)",
+  "at": "2026-12-08T00:51:44+08:00"
+ },
  "log": [
   {
    "routine": "night-start",
