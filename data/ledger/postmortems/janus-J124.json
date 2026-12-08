@@ -1,0 +1,27 @@
+{
+ "book": "janus",
+ "id": "J124",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-07T23:11:00+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "The CLI opened the 51% long Australian dollar position at the 4 December mark and closed it at the 7 December mark when the 6 December review flipped the forecast to 49%. The Australian dollar firmed about 0.4% against the US dollar over that single session as US Treasury yields fell after November payrolls showed a 6,000 job loss, giving a net gain of about 0.009% of the account. The RBA decision on 8 December, the event the thesis was about, had not yet happened when the position closed.",
+  "assessment": "A one-session holding period cannot test a 20-trading-day forecast, so the small gain is luck: it came from a US data surprise, not from the RBA-versus-Fed thesis. The real lesson is about process: a forecast one point from 50 flipped side two days later, so the book paid round-trip costs on noise. Under C08 the flip is mechanical, but forecasts that oscillate between 49 and 51 without new evidence turn the book into a cost generator.",
+  "do_differently": "Only move a near-even forecast across 50 when there is new evidence since the previous review, not because a different Opposition argument reads more persuasively. Note in the reasoning which new fact caused a side change. Judge AUD after the RBA decision on 8 December rather than before it.",
+  "sources": [
+   {
+    "title": "CaixaBank Research: Financial Markets Daily Report 07 December 2026",
+    "url": "https://caixabankresearch.com/en/publications/financial-markets-daily-report/07-december-2026"
+   },
+   {
+    "title": "Newsquawk: Week in Focus 7-11 December 2026",
+    "url": "https://www.newsquawk.com/headlines/week-in-focus-december-7-11th-2026---highlights-include-fomc-us-cpi-rba-rbnz-snb-boc-and-uk-gdp"
+   },
+   {
+    "title": "CommBank: RBA pause increasingly likely after November's split vote",
+    "url": "https://www.commbank.com.au/articles/newsroom/2026/11/rba-rate-pause-split-vote-december-2026.html"
+   }
+  ]
+ }
+}
