@@ -4,7 +4,7 @@
   "v1.1": "2026-12"
  },
  "as_of": "2026-12-08",
- "at": "2026-12-08T17:21:25+00:00",
+ "at": "2026-12-08T21:32:32+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 102.794,
-  "algorithm v1.1": 99.647,
-  "janus": 99.5351,
+  "algorithm v1.0": 102.8858,
+  "algorithm v1.1": 99.6823,
+  "janus": 99.5539,
   "me": 98.005
  },
  "janus": {
@@ -1087,9 +1087,9 @@
   "J144": {
    "direction": "long",
    "instrument": "DE10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.004,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J145": {
    "direction": "short",
@@ -1101,37 +1101,37 @@
   "J146": {
    "direction": "long",
    "instrument": "EUR",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0072,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J147": {
    "direction": "short",
    "instrument": "GBP",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0021,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J148": {
    "direction": "long",
    "instrument": "JPY",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0195,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J149": {
    "direction": "short",
    "instrument": "AUD",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.003,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J150": {
    "direction": "short",
    "instrument": "BRL",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0733,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J151": {
    "direction": "short",
@@ -1159,7 +1159,7 @@
    "instrument": "DE10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J155": {
    "direction": "short",
@@ -1173,35 +1173,35 @@
    "instrument": "EUR",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J157": {
    "direction": "short",
    "instrument": "GBP",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J158": {
    "direction": "long",
    "instrument": "JPY",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J159": {
    "direction": "short",
    "instrument": "AUD",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J160": {
    "direction": "short",
    "instrument": "BRL",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J161": {
    "direction": "short",
