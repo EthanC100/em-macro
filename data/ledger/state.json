@@ -3,8 +3,8 @@
   "v1.0": "2026-12",
   "v1.1": "2026-12"
  },
- "as_of": "2026-12-08",
- "at": "2026-12-08T21:32:32+00:00",
+ "as_of": "2026-12-09",
+ "at": "2026-12-09T19:35:09+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,10 +77,10 @@
   }
  },
  "index": {
-  "algorithm v1.0": 102.8858,
-  "algorithm v1.1": 99.6823,
-  "janus": 99.5539,
-  "me": 98.005
+  "algorithm v1.0": 103.6291,
+  "algorithm v1.1": 100.0137,
+  "janus": 99.3744,
+  "me": 98.06
  },
  "janus": {
   "J001": {
@@ -1073,9 +1073,9 @@
   "J142": {
    "direction": "long",
    "instrument": "US10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0082,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J143": {
    "direction": "short",
@@ -1136,23 +1136,23 @@
   "J151": {
    "direction": "short",
    "instrument": "MXN",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0207,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J152": {
    "direction": "long",
    "instrument": "US10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J153": {
    "direction": "short",
    "instrument": "GB10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J154": {
    "direction": "long",
@@ -1166,7 +1166,7 @@
    "instrument": "JP10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J156": {
    "direction": "long",
@@ -1208,9 +1208,79 @@
    "instrument": "MXN",
    "net": null,
    "reason": null,
+   "status": "open"
+  },
+  "J162": {
+   "direction": "long",
+   "instrument": "US10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J163": {
+   "direction": "short",
+   "instrument": "GB10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J164": {
+   "direction": "long",
+   "instrument": "DE10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J165": {
+   "direction": "short",
+   "instrument": "JP10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J166": {
+   "direction": "long",
+   "instrument": "EUR",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J167": {
+   "direction": "short",
+   "instrument": "GBP",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J168": {
+   "direction": "long",
+   "instrument": "JPY",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J169": {
+   "direction": "short",
+   "instrument": "AUD",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J170": {
+   "direction": "short",
+   "instrument": "BRL",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J171": {
+   "direction": "short",
+   "instrument": "MXN",
+   "net": null,
+   "reason": null,
    "status": "pending"
   }
  },
  "janus_no_trades": 8,
- "latest_mark": "2026-12-08"
+ "latest_mark": "2026-12-09"
 }
