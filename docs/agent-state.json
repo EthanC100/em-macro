@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-10T05:39:50+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qavWiPqS7E9gQFca58"
- },
+ "lock": null,
  "night": "2026-12-09",
  "runs_used": 0,
  "last_kind": null,
@@ -786,6 +782,16 @@
    "commits": [],
    "note": "dev synced with main (merged 29 commits, 23dea7b, no auto_resolved files); triage: 0 findings (its Actions read was blocked, checked by hand: last 30 runs green); filed 0, approved 0, blocked 0; nothing fired",
    "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-10T05:39:50+08:00",
+   "finished_at": "2026-12-10T05:40:36+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (a) tests 29 collection errors (statsmodels missing), (b) ledger rebuild differs (no private store, em-macro-data 403); PR #73 reused",
+   "session": "https://claude.ai/code/session_01Ayx8qavWiPqS7E9gQFca58"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
