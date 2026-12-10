@@ -792,6 +792,16 @@
    "commits": [],
    "note": "refused: (a) tests 29 collection errors (statsmodels missing), (b) ledger rebuild differs (no private store, em-macro-data 403); PR #73 reused",
    "session": "https://claude.ai/code/session_01Ayx8qavWiPqS7E9gQFca58"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-10T22:59:05+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "main merged into dev (a20fe47, no auto-resolved files; full suite 4240 passed, 167 skipped, exit 0); triage: 0 findings (no shell or Actions API in the triage agent, so code bugs and workflow runs unchecked); filed 0, approved 0, blocked 0; chain stopped: approved queue empty",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
