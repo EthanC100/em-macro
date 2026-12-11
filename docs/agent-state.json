@@ -802,6 +802,16 @@
    "commits": [],
    "note": "main merged into dev (a20fe47, no auto-resolved files; full suite 4240 passed, 167 skipped, exit 0); triage: 0 findings (no shell or Actions API in the triage agent, so code bugs and workflow runs unchecked); filed 0, approved 0, blocked 0; chain stopped: approved queue empty",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-11T23:01:14+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main 25603c3 into dev (7b1ed5a), no auto-resolved files, full suite 4240 passed/167 skipped; triage: 0 findings (Actions API 403 for triage, runs read by orchestrator via gh: all green; Janus records and code audit not covered); filed 0, approved 0, blocked 0; nothing fired (guard next: stop)",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
