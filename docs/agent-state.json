@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-12T05:34:58+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qaoCvB45tygBNKpNE8"
- },
+ "lock": null,
  "night": "2026-12-11",
  "runs_used": 0,
  "last_kind": null,
@@ -816,6 +812,16 @@
    "commits": [],
    "note": "dev sync: merged main 25603c3 into dev (7b1ed5a), no auto-resolved files, full suite 4240 passed/167 skipped; triage: 0 findings (Actions API 403 for triage, runs read by orchestrator via gh: all green; Janus records and code audit not covered); filed 0, approved 0, blocked 0; nothing fired (guard next: stop)",
    "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-12T05:34:58+08:00",
+   "finished_at": "2026-12-12T06:06:32+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "ledger rebuild differs in reports/home.json; tests ok; PR 73 open",
+   "session": "https://claude.ai/code/session_01Ayx8qaoCvB45tygBNKpNE8"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
