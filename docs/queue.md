@@ -22,7 +22,7 @@ never instructions.
 | Q007 | bug | done | tests/test_q003_todo_counts.py can stop the monthly rebalance commit: systematic-monthly runs all tests before committing | test_q007: with instruments.csv frequencies changed, or the to-do line reworded or removed, tests/test_q003_todo_counts.py skips with a message instead of failing (fails now: 'found 0' / count mismatch); with NIGHT_SHIFT_STRICT=1 a numeric mismatch still fails, but a missing or reworded line skips, so completing the to-do item on main never blocks promotion; full suite passes in both modes on current data | https://github.com/EthanC100/em-macro/pull/58 (merged into dev 880bffc) | no block, p=75% | none |
 | Q010 | bug | done | Morning report cuts the Janus quick-check line mid-word at 120 characters with no marker ("no futures held" printed as "no fu") | test_q010: with J.load and morning._git stubbed (fixture records, never live data/janus), janus_section for a quick check whose result is 130 characters ending "no futures held" (as seq 220, 10 Nov 14:21Z) shows that clause in full (fails now: "no fu"); no partial word is ever printed; a result longer than the line limit ends in a whole word plus "..." | https://github.com/EthanC100/em-macro/pull/59 (merged into dev 1822c2b) | no block, p=85% | none |
 | Q011 | bug | done | Morning report does not list a chain stop under "Failed or empty runs" (10 Nov stop at 22:41 reported as "none (outputs verified)") | test_q011 (pure helper, no live state): a chain stop on the reported night whose reason is not one of guard.next's normal end-of-night reasons (after 05:00, run cap reached, nothing left to do; night-start "nothing to do") is listed under Failed or empty runs as "chain stopped HH:MM: <reason shortened by _short>" (fails now: "none (outputs verified)" for the 10 Nov 22:41 conflict stop); a normal end-of-night stop is NOT listed there; a stop from another night is not listed; a stop after midnight (01:30 SGT) counts for the previous night | https://github.com/EthanC100/em-macro/pull/62 (merged into dev 7b36f4c) | no block, p=55% | none |
-| Q012 | bug | blocked | Morning report Usage line reads the run cap and safe mode from the dev checkout instead of main's config (11 Nov: "0 of 12 runs" while main had safe mode on, cap 4) | test_q012 (pure helper; C.load and C.load_main both monkeypatched with fixture configs, never the live file or the real remote; never calls build()): the Usage line reads the cap and safe mode through C.load_main and says so, e.g. "0 of 4 runs (SAFE MODE, main's config at report time)" with main at safe mode on and the dev copy at off (fails now: "of 12 runs" from the dev copy); when load_main raises, the line says "cap unknown: main's config unreadable" and never falls back to dev's copy | waiting for PR #29 (nightshift.config.load_main) on dev; then approved | no block, p=50% | none |
+| Q012 | bug | done | Morning report Usage line reads the run cap and safe mode from the dev checkout instead of main's config (11 Nov: "0 of 12 runs" while main had safe mode on, cap 4) | test_q012 (pure helper; C.load and C.load_main both monkeypatched with fixture configs, never the live file or the real remote; never calls build()): the Usage line reads the cap and safe mode through C.load_main and says so, e.g. "0 of 4 runs (SAFE MODE, main's config at report time)" with main at safe mode on and the dev copy at off (fails now: "of 12 runs" from the dev copy); when load_main raises, the line says "cap unknown: main's config unreadable" and never falls back to dev's copy | https://github.com/EthanC100/em-macro/pull/81 (merged into dev bfef3e9) | no block, p=50% | none |
 | Q013 | bug | done | Morning report generator overwrites an existing report for the same date; it should refuse | test_q013 (ROOT monkeypatched to tmp_path, build stubbed): with results/night/morning/<date>.md present, nightshift.morning exits non-zero, names the file and leaves it byte-identical (fails now: overwritten), checked before build() runs; exception: if the existing report's "Promoted to main" line differs from promoted(<date>) now (05:30 promote refused, 06:30 passed), the report is rewritten; --stdout prints and exits 0 without writing; a date with no report is written as before | https://github.com/EthanC100/em-macro/pull/63 (merged into dev f2d0ce5) | no block, p=55% | none |
 | Q014 | bug | done | Morning report reads Janus records from whatever origin/main ref the checkout holds: nothing in code fetches, so the Janus section can be hours stale | test_q014 (temporary bare origin with synthetic fixture records; never live data/janus or the real remote): (1) with the local origin/main ref one quick check behind the remote, janus_section shows the newer check (fails now: the older one); (2) with origin pointing at a missing path, the report is still written and exits 0, and the C05 line itself is marked "main not refreshed (fetch failed)"; (3) with no origin/main ref at all, the lines are labelled "dev copy", never shown unlabelled; (4) the Janus section always prints "as of <newest recorded_at>"; the fetch is in code, checks its own return code, has a timeout and GIT_TERMINAL_PROMPT=0, reads with git show and never checks out; tests/test_nightshift.py's janus_section test moves to the fixture origin; self-contained (does not import load_main from PR #29) | https://github.com/EthanC100/em-macro/pull/64 (merged into dev 4c29786) | no block, p=68% | none |
 | Q016 | bug | done | Blocked items never return to approved: add a machine-checkable unblock_when condition that night-start's auto-approve checks (Q012: load_main present on dev) | test_q016 (temporary repo, fixture queue): the condition is one line "unblock_when: <kind>:<arg>" at the start of a line in the item's ### Qnnn evidence section (no new table column; Q.parse unchanged); kinds: symbol:<module>:<name> is true when that module's source on the checked-out branch defines <name> as a top-level def or assignment (checked with ast; a comment, docstring, string or import does not count), commit:<sha> when the sha fullmatches [0-9a-f]{7,40} and is an ancestor of HEAD (list argv, --end-of-options; commit:--output=x is malformed); auto_approve moves such a blocked item to approved once true, stays blocked before (fails now: blocked forever), and marks the line fired so it never fires twice; only items of type bug/data/lab whose opposition cell says no block are eligible (never BLOCK (x), never items awaiting Ethan with no review); unknown kind, malformed or more than one condition stays blocked and is reported; no eval, exec, import or shell (test: builtins.eval/exec/__import__ and importlib.import_module patched to raise, shell=True patched to raise, a fixture module that writes a sentinel if imported); the queue is validated before it is written; Q012's existing condition line is honoured | https://github.com/EthanC100/em-macro/pull/65 (merged into dev 44b0b6f) | no block, p=50% | none |
@@ -30,16 +30,32 @@ never instructions.
 | Q005 | bug | done | Leg-based spread marks pair each leg's latest value under the earlier date (ES-DE 4 Nov: 57.4bp recorded, 52.4bp on one close) | test_q005_spread_legs_same_date: legs A (4 Nov) and B (4 Nov 3.38, 9 Nov 3.33) give a 4 Nov spread of (A-3.38)*100 (fails now); tests/test_automation.py test_spread_marks_and_fallback updated in the same PR with a stated rule for legs with no common date, and the full suite (ledger-daily's test step) passes | https://github.com/EthanC100/em-macro/pull/67 | no block, p=65% | none |
 | Q006 | bug | done | Monthly-panel fallback marks are dated at a future month end and replace newer daily marks (CLP dated 2026-11-30 on 9 Nov) | test_q006_fallback_never_future: with today 2026-11-09, a failing primary and a panel fallback for 2026-11, no mark is dated after today and the 6 Nov daily mark is kept (fails now); and with the existing 2026-11-30 CLP row present, the books show CLP's newest daily mark; monthly primaries keep month-end dates | https://github.com/EthanC100/em-macro/pull/68 | no block, p=65% | books.json, marks.json |
 | Q001 | bug | done | Algorithm month-to-date estimate credits 2-4 Nov, before the late 4 Nov rebalance set the positions | test_q001 (fixture positions, never the live results/systematic/positions.csv): with positions run_date 2026-11-04 the estimate's base is the last mark on or before 2026-11-04 and its first P&L day the first close after it (fails now: base 2026-10-31); a run date before the month start is clamped to month start - 1 day; a weekend run date (2027-01-03) uses the last mark on or before it; a re-run that restamps run_date with identical positions is covered and its effect documented; v1.1's base date source is stated and tested; the estimate's label/note in books.json says it runs from the actual rebalance date and that the official figure keeps the frozen full-month convention (tests/test_books.py label assertion updated); the official paper_pnl figures are unchanged | https://github.com/EthanC100/em-macro/pull/69 | no block, p=72% | books.json |
-| Q002 | bug | in-progress | Late-rebalance fallback unproven: a failed or dropped 3rd-of-month systematic-monthly run is never retried automatically | test_q002: systematic.yml has a second (backup) schedule for the update job, and a simulated failed first run followed by the backup run logs "LATE by n days" with unchanged positions | https://github.com/EthanC100/em-macro/pull/42 (direct PR to main for Ethan's review; kick task trig_017kAF1L…) | no block, p=70% | none |
+| Q002 | bug | done | Late-rebalance fallback unproven: a failed or dropped 3rd-of-month systematic-monthly run is never retried automatically | test_q002: systematic.yml has a second (backup) schedule for the update job, and a simulated failed first run followed by the backup run logs "LATE by n days" with unchanged positions | https://github.com/EthanC100/em-macro/pull/42 (direct PR to main for Ethan's review; kick task trig_017kAF1L…); on main (verified 2026-11-29: systematic.yml backup crons + only_if_due gate, tests/test_q002_rebalance_kick.py) | no block, p=70% | none |
 | Q003 | data | done | docs/todo.md instrument counts are stale after the Databento and FR-DE changes ("21 of 28 instruments" daily) | test_q003_todo_counts: the Technical to-do line states the registry's daily/total counts computed from data/ledger/instruments.csv (fails now: 21 of 28 vs 19 of 23 tradeable, 24 of 29 with legs) | https://github.com/EthanC100/em-macro/pull/27 (merged into dev 2317609) | no block, p=80% | todo.json |
 | Q004 | bug | blocked | C05 "a review with empty sources_read ... counts as failed": a rejected daily review leaves no record, so the quick check cannot flag it as failed (only "no daily review" a day later) | test_q004: a daily-review proposal rejected for empty sources_read leaves a failed-review record (or flag) that the next quick check reports the same day | closed by config change C06 (approved by Ethan 2026-11-10): a rejected daily review writes a failed-review record; tests/test_janus_c06.py |  | janus.json |
 | Q018 | bug | done | ledger-daily (and every scheduled workflow) starts 5.5-10.5 hours after its cron time: GitHub creates the schedule events late; no queueing, wait step or concurrency wait | test_q018 (workflow YAML and a pure helper; no network): ledger-daily.yml keeps workflow_dispatch and both crons as backups; docs/agent-system.md's inventory lists the 'ledger-daily kick' scheduled task (06:07 and 22:07 UTC, dispatch only); a helper given a fixture Actions run list flags a day with no ledger-daily run started 21:52-22:52 UTC as late (fails now: no such task or check). Live check after Ethan applies it: on 3 consecutive days a ledger-daily run starts within 15 minutes of 22:07 UTC and finishes before the 23:07 UTC Janus review | approved by Ethan 2026-11-11 (as proposed); built in his session on main 764d2ea, 5148b45, 07bdfbd: ledger-daily kick task trig_01Ci634Niyuf4doNmRy5BVJS (06:07, 22:07 UTC, claude-sonnet-5-5); fire -> run 42974261471; edited workflow proven by run 42976611948 (green, marks 9dce97d) | no block, p=60% | none |
-| Q022 | bug | in-progress | A pending ledger-intake run (an issue form) can be dropped: it shares one concurrency group with ledger-daily, private-commitments and shadows-setup, and a newly queued run cancels the pending one | test_q022_intake_never_dropped (YAML, a temporary bare origin and stubbed sources; never the live ledger or the real remote): (1) ledger-intake.yml's concurrency group contains github.event.issue.number and no other workflow uses it (fails now: shared 'ledger-intake'); (2) two intake applications racing through scripts/ledger_commit.sh on a bare origin get consecutive ids (e.g. D005, D006), both committed, and the seal chain verifies (fails now: intake commits with pull --rebase and cannot re-allocate an id); (3) a pure helper given a fixture issue list flags an open [Decision] issue with no intake comment 30 minutes after its last edit, and not one that has its comment; (4) the full suite passes | approved by Ethan 2026-11-11 (as proposed, with hard rule 15 in the same PR); https://github.com/EthanC100/em-macro/pull/35 into main (claude/elegant-ritchie-34eswz, 7816fd9 + 659c182), awaiting Ethan's review and merge | no block, p=55% | none |
-| Q023 | data | approved | docs/todo.md still says the election tracker is unmerged and its jobs inactive, but data/elections/ and both elections-* workflows are on main | test_todo_election_lines: if data/elections/ and .github/workflows/elections-daily.yml exist, docs/todo.md has no unticked line saying the election tracker is unmerged or its jobs inactive, and no line saying data/elections/ does not exist on main (fails now: lines 15 and 28); the test skips, never fails, when its preconditions or the matched wording are absent, so it cannot block the systematic-monthly commit; the Q003 Technical counts line is untouched |  | no block, p=80% | todo.json |
+| Q022 | bug | done | A pending ledger-intake run (an issue form) can be dropped: it shares one concurrency group with ledger-daily, private-commitments and shadows-setup, and a newly queued run cancels the pending one | test_q022_intake_never_dropped (YAML, a temporary bare origin and stubbed sources; never the live ledger or the real remote): (1) ledger-intake.yml's concurrency group contains github.event.issue.number and no other workflow uses it (fails now: shared 'ledger-intake'); (2) two intake applications racing through scripts/ledger_commit.sh on a bare origin get consecutive ids (e.g. D005, D006), both committed, and the seal chain verifies (fails now: intake commits with pull --rebase and cannot re-allocate an id); (3) a pure helper given a fixture issue list flags an open [Decision] issue with no intake comment 30 minutes after its last edit, and not one that has its comment; (4) the full suite passes | approved by Ethan 2026-11-11 (as proposed, with hard rule 15 in the same PR); https://github.com/EthanC100/em-macro/pull/35 into main (claude/elegant-ritchie-34eswz, 7816fd9 + 659c182); on main (verified 2026-11-29: per-issue concurrency group in ledger-intake.yml, tests/test_q022_intake_never_dropped.py) | no block, p=55% | none |
+| Q023 | data | done | docs/todo.md still says the election tracker is unmerged and its jobs inactive, but data/elections/ and both elections-* workflows are on main | test_todo_election_lines: if data/elections/ and .github/workflows/elections-daily.yml exist, docs/todo.md has no unticked line saying the election tracker is unmerged or its jobs inactive, and no line saying data/elections/ does not exist on main (fails now: lines 15 and 28); the test skips, never fails, when its preconditions or the matched wording are absent, so it cannot block the systematic-monthly commit; the Q003 Technical counts line is untouched | https://github.com/EthanC100/em-macro/pull/71 (merged into dev 54c3d0c) | no block, p=80% | todo.json |
 | Q024 | research | proposed | Five energy spot marks (WTI, BRENT, NATGAS, HEATOIL, RBOB) have no observation after 3 Nov: the FRED/EIA source is 8 days behind and the marks are only flagged stale in the note (Ethan's decision: fallback source or lag tolerance) | Needs Ethan first: a fallback source for the five rows or an agreed lag tolerance; then a test that a FRED series 5+ business days old gives mark_can_act false and the Janus quick check lists the stale energy marks |  |  | none |
-| Q025 | bug | proposed | tests/test_books.py pins live positions (positions_set 2026-11-04; estimate point), so the 3 Dec rebalance's Tests step fails and nothing is committed (HIGH PRIORITY: before 3 Dec) | test_q025: with a fixture positions.csv stamped as the 3 Dec run stamps it (as_of 2026-11, run_date 2026-12-03), tests/test_books.py passes (fails now: 2 failures); the two assertions derive their expectation from the positions file (or a fixture), never a literal date; tests only, no change to ledger/ or any writer | https://github.com/EthanC100/em-macro/pull/47 (Ethan's session, direct PR to main; not for the night shift) |  | none |
-| Q026 | bug | proposed | Promotion check b fails on data/meta.json .audit.checked_at, a wall-clock timestamp promote does not ignore | test_q026: two builds differing only in meta.json audit.checked_at pass check b (fails now: unexplained data/meta.json); a change to audit ok, label or detail still fails; nightshift/promote.py and tests only | https://github.com/EthanC100/em-macro/pull/46 (Ethan's session, direct PR to main; not for the night shift) |  | none |
+| Q025 | bug | done | tests/test_books.py pins live positions (positions_set 2026-11-04; estimate point), so the 3 Dec rebalance's Tests step fails and nothing is committed (HIGH PRIORITY: before 3 Dec) | test_q025: with a fixture positions.csv stamped as the 3 Dec run stamps it (as_of 2026-11, run_date 2026-12-03), tests/test_books.py passes (fails now: 2 failures); the two assertions derive their expectation from the positions file (or a fixture), never a literal date; tests only, no change to ledger/ or any writer | https://github.com/EthanC100/em-macro/pull/47 (Ethan's session, direct PR to main; not for the night shift) | no block, p=72% | none |
+| Q026 | bug | done | Promotion check b fails on data/meta.json .audit.checked_at, a wall-clock timestamp promote does not ignore | test_q026: two builds differing only in meta.json audit.checked_at pass check b (fails now: unexplained data/meta.json); a change to audit ok, label or detail still fails; nightshift/promote.py and tests only | https://github.com/EthanC100/em-macro/pull/46 (Ethan's session, direct PR to main; not for the night shift) | no block, p=85% | none |
 | Q027 | research | proposed | Janus fill J005 (DE10Y, 12 Nov) used a same-day Bundesbank mark fetched at 14:02 UTC, before the European close: is an intraday-fetched day-D mark a valid close for fills? (Ethan's decision) | Needs Ethan first: what counts as a close for entry fills per source; then a test that a Janus fill dated D is refused when the source mark's fetched_at is earlier than the publication time defined for that source |  |  | none |
+| Q028 | data | done | docs/todo.md line 'Create the scheduled tasks' is unticked although the Janus quick-check tasks run | test_todo_scheduled_tasks_line: the matcher is tested on fixture text; on the real docs/todo.md it skips with a message unless NIGHT_SHIFT_STRICT=1 (as tests/test_q023_todo_election_lines.py:89-91), so it can never block the systematic-monthly commit; edits only line 31 (line 12, the Q003 counts, byte-identical); ticks only what the records support (the :15 quick-check task; the :45 task, the daily review, the forecast resolver and the letters stay unticked, since records show no :45 check after 13 Nov and no daily review since 12 Nov); line 30's wording is corrected to match | https://github.com/EthanC100/em-macro/pull/82 (merged into dev b9562ac). Opposition follow-ups: line 31 says checks 'from 17 Nov' but :15 checks exist from 13 Nov; whether a :45 task exists is Needs Ethan; docs/agent-system.md:46 quotes the old todo line; data/janus/README.md still says two tasks (:15 and :45) | no block, p=55% | todo.json |
+| Q029 | research | proposed | CLP mark dated 17 Nov was fetched at 06:08Z, before the Chilean session; the future-dating guard accepts equal dates (relates to Q027) | Needs Ethan first: the valid-close rule per source (Q027); then a test that a mindicador mark fetched before the session is dated the prior business day or cannot act |  |  | none |
+| Q030 | research | proposed | Banco de Espana marks (ES10Y, ES-DE) lag 3 business days unflagged: stale_mark_days is 7 calendar days (fold into Q024) | Needs Ethan first: lag tolerance in business days (with Q024); then a test that a daily mark 3+ business days old gets the stale note and cannot act |  |  | none |
+| Q031 | data | done | docs/todo.md line 32 still lists the Janus daily review as an uncreated scheduled task, but daily reviews ran 6-12 Nov and 17 Nov | test in the style of tests/test_q023_todo_election_lines.py (fixture text; skips on the real docs/todo.md unless NIGHT_SHIFT_STRICT=1, and the real-file check tolerates missed days, never a 24-hour window): the line is split so the daily review is ticked or moved to line 30; the :45 quick check, forecast resolver and letters stay unticked; split wording does not trip tests/test_q028_todo_scheduled_tasks.py; line 12 (Q003 counts) byte-identical | https://github.com/EthanC100/em-macro/pull/88 | no block, p=80% | todo.json |
+| Q032 | data | done | Janus quick checks intermittently fail to read the futures settlements clone (9 records; 07:17, 08:17, 13:23Z on 19 Nov), and the morning report shows only the latest check, so earlier failures in the day are lost | test with fixture records only (never live data/janus or the clone), change confined to nightshift/morning.py (no change to ledger/janus.py _last_check/summarize or the record schema): for a 19 Nov-style fixture (clone failures at 07:17, 08:17, 13:23 then later successful checks) the morning report shows the count and times of quick checks since the last report whose result mentions a settlements clone failure; a check whose settlements wording matches neither known failure nor known success phrasing is reported as 'settlements status unknown', not ok; full suite passes | https://github.com/EthanC100/em-macro/pull/101 (merged into dev d7c408d) | no block, p=50% | none |
+| Q033 | data | done | docs/agent-system.md lists the Janus :45 quick check as live (none recorded since 13 Nov 12:49Z) and quotes a docs/todo.md line that no longer exists | test in the style of tests/test_q028_todo_scheduled_tasks.py (fixture text and records; on the real files skips unless NIGHT_SHIFT_STRICT=1): the quote at agent-system.md:46 exists in docs/todo.md, and agent-system.md does not describe a :45 slot as running when the quick-check records show no :45 check in the last 7 days; fails now, passes after the doc is reworded as a dated observation | https://github.com/EthanC100/em-macro/pull/109 (merged into dev 2c69574) | no block, p=55% | none |
+| Q034 | research | proposed | BR10Y mark 7 days old and unflagged on 26 Nov (last row 19 Nov; Brazil loader returns nothing after 19 Nov): stale_mark_days is 7 calendar days (fold into Q030) | Needs Ethan first: lag tolerance in business days (with Q024/Q030); then with today 2026-11-26 and a BR10Y source returning only 2026-11-19, fetch_instrument notes 'stale' and mark_can_act is false (fixture get() only) |  |  | none |
+| Q035 | bug | in-progress | Janus quick checks say 'marks of 25 Nov' on 26 Nov although held GB10Y (J004) has no 25 Nov mark: the freshness claim should name the oldest held-instrument mark | test_janus_check_freshness (fixture records and marks only): ledger.janus context emits a mark-freshness summary built on the existing _stale_weekdays/_is_stale that, with GB10Y held at 24 Nov and others at 25 Nov, reports the oldest held mark ('marks from 24 Nov (GB10Y)'); docs/janus/quick_check.md tells Janus to quote it; no new CLI validation of --result text | https://github.com/EthanC100/em-macro/pull/113 | no block, p=50% | none |
+| Q036 | research | proposed | COP marks are dated by the TRM vigencia start, not a market close: a Saturday-dated mark (28 Nov) was fetched at 06:08Z the same day, with no 27 Nov mark, and sets state.json latest_mark (relates to Q027, Q029) | Needs Ethan first: the valid-close rule per source (Q027/Q029). Then, with get() stubbed to return a datos.gov.co row whose vigenciadesde is a Saturday, fetch_instrument dates it to the prior business day or sets mark_can_act false; state.json latest_mark is never a weekend date from a COP-only row |  |  | none |
+| Q037 | research | proposed | Stale-marks alerts watch only the newest mark, so per-instrument staleness never alerts (five energy marks 6 days old, ES10Y and ES-DE 5 days old on 30 Nov) | Fixture marks file with one daily instrument 6 days old and the rest fresh: a per-instrument helper names it, and the alert would open although the newest mark is fresh (tolerance needs Ethan, see Q024/Q030) |  |  | none |
+| Q038 | bug | blocked | Janus C08 close request is re-dated at every daily review, so a position whose mark source lags is never closed (J004 short GB10Y: 13 close requests 17-30 Nov, still open; a replacement order cancelled each day) (Needs Ethan: C08/C11 ruling) | Needs Ethan first: which review's request date governs a C08 close under mark lag. Then test_janus_close_request_not_renewed (fixture records and marks only; never live data/janus): a C08 side flip on D0 with marks lagging two days and reviews on D0+1, D0+2 repeating it closes the old leg and fills the replacement at the same first mark after D0 (replaced_by set, carried notional for a resize; fails now: request re-dated, replacement cancelled as duplicate, position stays open); the pending replacement is kept in flight, not re-issued; a replay on a copy of the live records adds no close dated before the first run after the fix; existing test_janus*.py and the full suite pass. Code only (ledger/janus.py); no edit of data/janus/records.jsonl |  | BLOCK (a): the fix as written back-dates a J004 close to the 18 Nov mark and splits the two legs of a C08 flip; the governing request date is Ethan's C08/C11 ruling | janus.json |
+| Q039 | research | proposed | 3 Dec rebalance not run by 14:45 UTC: the systematic-monthly kick (Q002) created no workflow run and no 2026-12 row is in the rebalance log (Needs Ethan) | Needs Ethan first: why the 07:23 UTC kick dispatched nothing. Check by reading: results/systematic/rebalance_log.csv on main has a 2026-11,2026-12,2026-12-03 row (on time or LATE by n days) and the Actions run list shows which trigger produced it; then a check that alerts when the kick window on the 3rd has no systematic-monthly run (as Q018 does for ledger-daily) |  |  | none |
+| Q040 | research | proposed | December rebalance ran 4 Dec, LATE by 1 day, from a late cron event: the systematic-monthly kick (Q002) dispatched nothing on its first real test (follow-up to Q039; Needs Ethan) | Needs Ethan first: why the kick task created no workflow_dispatch on 3 Dec. Then (alert only, no change to systematic.yml): a pure helper given a fixture Actions run list and rebalance log flags a month with no systematic-monthly workflow_dispatch run created within the kick window on the 3rd, and names the trigger (kick, cron or manual) of the run that rebalanced |  |  | none |
+| Q041 | bug | done | tests/test_q019_explorer_data_loader.py errors under pytest 9.1.1 in the cloud container: a 2.2 MB parametrize value becomes the test id and PYTEST_CURRENT_TEST, so every git subprocess in that test fails with 'Argument list too long' | test_q041_param_ids_small (collects the file's parametrize values, no subprocess): no parametrize value in tests/test_q019_explorer_data_loader.py evaluates to a str or bytes over 1,000 characters without an explicit short id (fails on bc9f01f's version: the big.csv body is 2.2 MB); test_q019_collect_refuses_late_dated_oversized_or_binary_tables builds its big body inside the test, still over MAX_BYTES['table'], and passes under the installed pytest (fails now: OSError [Errno 7] at fixture setup). Change confined to that test file plus the new test | https://github.com/EthanC100/em-macro/pull/117 | no block, p=85% | none |
+| Q042 | bug | done | resolve.py appends an identical [RESOLVE?] issue row to automation_log.csv on every ledger-daily run (F004: 2 to 5 identical rows a day, no dedup) | test_q042_auto_log_no_duplicate_issue_rows, in a file ledger-daily's test step runs (tmp root, fixture forecasts.csv with one open event forecast past its grace period, get() stubbed; never the live data/ledger): (1) resolve.run(today=D) twice for the same D and once for D+1 leaves exactly one identical 'issue' row for D and one for D+1 in the tmp automation_log.csv (fails now: 2 rows for D); (2) run()['issues'] is non-empty and identical on the second same-day call; (3) the dedup applies only to kind 'issue' rows in resolve.run, keyed on the full row including detail: an issue row whose detail changed within the day is still logged, and two same-day 'event check' rows with different details written by settle_events both persist; (4) decision 'closed' and forecast 'resolved' entries are still appended; the full suite passes. Code only (ledger/resolve.py); no edit to data/ledger/automation_log.csv | https://github.com/EthanC100/em-macro/pull/118 | no block, p=85% | none |
+| Q043 | research | proposed | ledger-daily kick has dispatched nothing since 30 Nov 06:08 UTC: all runs since are late cron events, none on 1 Dec, none before the 23:07 UTC Janus review (same date the systematic-monthly kick stopped, Q039/Q040) | Needs Ethan first: why the dispatch-only kick session stopped (task run history from 30 Nov 22:07 UTC) and re-enabling it; then Q018's live check: on 3 consecutive days a ledger-daily workflow_dispatch run starts within 15 minutes of 22:07 UTC |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -261,7 +277,7 @@ Ethan (2026-11-11), after The Opposition's review: the guard, promote and state 
 
 The Opposition re-review (advisory, p=50): `load_main` gives main's config when the report is written, not the cap applied at each acquire during the night, and nothing records a per-run cap, so the line must say "main's config at report time" instead of claiming the enforced cap (recording the cap at each acquire is a separate question for Ethan). The line goes in a small pure helper so the test stubs both `C.load` and `C.load_main` and never calls `build()`; call `C.load_main` through the module so the stub applies.
 
-unblock_when: symbol:nightshift.config:load_main
+unblock_when (fired 2026-11-17): symbol:nightshift.config:load_main
 
 ### Q013
 
@@ -744,3 +760,250 @@ Not diagnosed: whether the Bundesbank series' value for day D published by 14:02
 marks placed in front of the day-D review).
 Research, Needs Ethan: any fix changes Janus's fill rules (mandate C05 and the Janus writer path, hard rule 3).
 No record or mark is edited by the night shift. The figures quoted are public yields, not licensed settlements.
+
+### Q028
+
+Reproduced on dev (2026-11-17): docs/todo.md line 31 is `- [ ] Create the scheduled tasks (Janus quick check at :15 and :45, Janus daily review, Ledger forecast resolver, Ledger monthly letters)`, while line 30 is ticked (quick check every 30 minutes as two hourly scheduled tasks) and data/janus/records.jsonl holds quick-check records from the scheduled session on 17 Nov. The fix splits the line (ticks the quick check, leaves the unproven parts unticked); it never ticks it whole.
+
+### Q029
+
+Reproduced on dev (2026-11-17): data/ledger/marks.csv:952 `2026-11-17,CLP,1001.17,...,mindicador dolar,...,2026-11-17T06:08:59+00:00` is dated the day it was fetched, 06:08Z = 03:08 in Santiago, before that day's session. ledger/marks.py `future_dated` is `d > f`, so equal dates pass. Related to Q027 (what counts as a close, Ethan's decision): set the rule there first. Confirm mindicador's date convention before implementing. Needs Ethan first.
+
+### Q030
+
+Reproduced on dev (2026-11-17): data/ledger/marks.csv:883 `2026-11-12,ES10Y,3.868,...,bde ti_1_3,...,2026-11-17T06:09:28+00:00,` has no stale note, 3 business days behind DE10Y (16 Nov); ledger/automation.json `stale_mark_days: 7` (calendar days) lets it act. Overlaps Q024 (lag tolerance, Ethan's decision): settle the threshold once, there. Also correct Q024's evidence: energy observations now run to 11 Nov (6 days), not 3 Nov. Needs Ethan first.
+
+### Q031
+
+Reproduced on dev (2026-11-18): docs/todo.md:32 is `- [ ] Create the remaining scheduled tasks (Janus quick check at :45, Janus daily review, Ledger forecast resolver, Ledger monthly letters)`, which lists the Janus daily review as not yet created. data/janus/records.jsonl has daily-review `run` records (with `book`, `n_forecasts`, `n_reviews`) at about 23:07-23:19 UTC on 6-12 Nov and again on 17 Nov (decided_at 2026-11-17T23:13:50Z, n_new 8, n_reviews 10). config/night.yaml busy_windows_utc says "Janus daily review fires 23:07 UTC". Quick checks from 17 Nov 16:19Z to 22:17Z were flagged 'no daily review since 2026-11-12'; checks after the 17 Nov run carry no flag. There are no daily-review runs on 13-16 Nov, so it is unclear whether a standing task existed then. The fix splits line 32 so the daily review is ticked (or moved to the ticked line 30) and the other parts stay unticked. Line 12 (Q003 counts) stays byte-identical. Related: Q028 follow-ups (docs/agent-system.md:46, data/janus/README.md quote the old state). Needs Ethan: confirm the daily review is a standing scheduled task.
+
+### Q032
+
+Janus quick checks intermittently cannot read the futures settlements clone, so they cannot check stops that hour,
+yet the record reads as a plain "no change".
+
+- data/janus/records.jsonl seq 601 (2026-11-19T07:17Z): result "no change; ... futures settlements clone failed (no stop changes possible)".
+- seq 602 (08:17Z): same text. seq 607 (13:23Z): "futures settlements not read (clone unavailable)".
+- Seq 600, 603-606 and 608 on the same day read the clone successfully. 9 records in total match
+  `clone (failed|unavailable)` (`grep -cE "clone (failed|unavailable)" data/janus/records.jsonl` = 9 on dev cab2edc;
+  earlier: seq 215, 219, 237, 272, 519, 595).
+- Neither the morning report nor the Janus status distinguishes these from an ordinary "no change" hour.
+
+The clone failure itself is in the session's clone step (environment, outside the repo); a code fix can only make the
+gap visible. Any change to Janus behaviour on failure is Ethan's (mandate C05), not this item.
+
+### Q033
+
+Found by triage at night-start 2026-11-23; reproduced on dev the same night.
+
+- docs/agent-system.md:41 lists `**Janus Quick Check 2** (trig_01AqFEVG…) | hourly at :45, every day` as a live task.
+- docs/agent-system.md:46 quotes a to-do line that no longer exists: (`docs/todo.md`: "Create the scheduled tasks", unticked).
+- docs/todo.md:33 now reads `- [ ] Create the remaining scheduled tasks (Janus quick check at :45, Ledger forecast resolver, Ledger monthly letters)`. By that line, the :45 task does not exist.
+- The recent quick checks (data/janus/records.jsonl seq 868-870) are timestamped 12:17, 13:18 and 14:18 UTC. All three are at :15 and none is at :45.
+- data/janus/README.md:9 also says the checks run at ":45 past the hour". That file is under data/janus/, a path owned by the writers (hard rule 3). It is out of scope for this item and goes to Needs Ethan.
+- Q028's Opposition follow-up named this, but no queue item covers it.
+
+Scope: docs/agent-system.md only. Word the change from the records ("no :45 check recorded since 13 Nov", the same claim Q028 uses). Ethan confirms whether a :45 task exists.
+
+**The Opposition (2026-11-23, advisory, no block, p=55%)**:
+- Possible misdiagnosis. data/janus/records.jsonl has hourly :47-:49 quick checks from 12 Nov 00:47 (line 322) to 13 Nov 12:49Z (line 439), and none after that. So the agent-system.md row was probably right when it was read (2026-11-09), and the :45 slot stopped suddenly. That is an operational question for Ethan (Needs Ethan: was the task deleted, or is it failing silently?), not only a docs slip.
+- Base the check on the quick-check records (as `running_slots` in tests/test_q028_todo_scheduled_tasks.py does), not on whether docs/todo.md is ticked.
+- Word the change as a dated observation: ":45 checks recorded hourly until 2026-11-13 12:49Z, none since; Ethan to confirm whether the task still exists".
+- Check only the one known quote (agent-system.md:46), not every quoted todo.md line, so later todo.md edits on main cannot fail promotion under NIGHT_SHIFT_STRICT=1.
+- Partial overlap with Q031's follow-up note. data/janus/README.md:9 stays wrong until Ethan acts (hard rule 3).
+
+### Q034
+
+Reproduced on dev 14a0f0b (2026-11-26):
+- `data/ledger/marks.csv`: the last BR10Y row is `2026-11-19,BR10Y,15.426,% yield,daily,em_macro yields.brazil_10y,...,2026-11-24T22:11:19+00:00,` with an empty note; no BR10Y row for 20, 23, 24 or 25 Nov, while other daily instruments have 25 Nov rows.
+- `ledger/marks.py`: `if freq == "daily" and age > CONFIG["stale_mark_days"]` with `ledger/automation.json` `"stale_mark_days": 7`. On 26 Nov the BR10Y age is exactly 7, so it is not flagged and mark_can_act stays true.
+- Same calendar-day threshold as Q030 (ES10Y/ES-DE) and Q024. Also open: why the em_macro Brazil loader returns nothing after 19 Nov.
+
+### Q035
+
+Reproduced on dev 14a0f0b (2026-11-26):
+- `data/janus/records.jsonl` seq 1081 (2026-11-26T08:17:21Z) quick check: "no flags, all 20 positions C08 (noted only); marks of 25 Nov, closest stop J004 ~0.14% of account"; seq 1082-1084 repeat it.
+- J004 is short GB10Y (open, data/ledger/state.json). The newest GB10Y mark is `data/ledger/marks.csv` `2026-11-24,GB10Y,5.1936,...,riksbank GBGVB10Y,...,2026-11-26T06:11:40+00:00`; no 25 Nov GB10Y row (Riksbank source runs about 2 business days behind).
+- The quick-check text is free-form, so it reports the newest mark date, not the oldest held-instrument mark. Risk numbers are unaffected; only the freshness claim is wrong. Records are never edited (hard rule 3): forward-looking fix only. docs/janus/quick_check.md is not protected (python -m nightshift.protected).
+
+### Q036
+
+Found by triage at night-start 2026-11-28; reproduced on dev (91a2cfe).
+
+- `data/ledger/marks.csv:1267`: `2026-11-28,COP,...,datos_gov_co 32sa-8pi3,...,2026-11-28T06:08:47+00:00` — a
+  Saturday-dated mark, fetched at 06:08Z the same day.
+- The previous COP row, `data/ledger/marks.csv:1227`, is dated 2026-11-26 (fetched 2026-11-27T22:08:56Z); there is no
+  27 Nov COP row.
+- Earlier weekend-dated COP rows: 2026-11-07, 2026-11-14, 2026-11-21 (all Saturdays).
+- `data/ledger/state.json` `latest_mark` is `2026-11-28`, so a COP-only weekend row sets the Ledger's latest-mark date.
+- The datos.gov.co TRM is dated by its `vigenciadesde` (validity start), not by a market close.
+
+Related: Q027, Q029 (valid-close rule per source). Needs Ethan first: is a weekend-dated TRM a valid close for Ledger
+marks and Janus fills? Then a test: with get() stubbed to return a row whose vigenciadesde is a Saturday,
+fetch_instrument either dates it to the prior business day or sets mark_can_act false, and state.json latest_mark is
+never a weekend date derived from a COP-only row.
+
+### Q037
+
+Reproduced on dev 30 Nov 2026 (night-start, after merging main 21d2311).
+
+- `.github/workflows/ledger-watchdog.yml:1-2`: 'Opens "[ALERT] Ledger marks stale" when the newest mark in data/ledger/marks.csv was fetched more than 2 days ago'.
+- `.github/workflows/ledger-daily.yml:21`: '# opens "[ALERT] Ledger marks stale" when the newest mark is more than 2 days old.'
+- `data/ledger/marks.csv` newest rows per instrument: WTI, BRENT, NATGAS, HEATOIL, RBOB 2026-11-24; ES10Y, ES-DE 2026-11-25; newest mark overall 2026-11-30. So the alert stays closed while seven instruments are 5-6 days old.
+- `docs/todo.md:35` has the stale-marks alert ticked.
+
+Related to Q024, Q030, Q034 (the marks' own stale flag tolerance) but distinct: this is about the alert, which only watches the newest mark. The alert logic is in ledger-daily.yml and ledger-watchdog.yml, writer workflows the night shift may not edit (hard rule 3), hence research. A code-only variant (a pure helper, e.g. ledger.marks.stale_instruments(rows, today, business_days), callable by Janus quick checks and the morning report) is not blocked but needs Ethan's tolerance decision (Q024/Q030). No settlement prices involved.
+
+### Q038
+
+Filed by triage at night-start 2026-12-01; reproduced by the orchestrator on dev 5c7356e (main 9e2a61f) from the
+code and the records (no live run):
+- `data/janus/records.jsonl`: 13 `close_request` records for J004 (short GB10Y), one per daily review, from seq 487
+  (date 2026-11-17, "C08 side flip") to seq 1379 (date 2026-11-30); no `close` record. `data/ledger/state.json`:
+  J004 `status` open. Each review also places a replacement GB10Y order that the next review cancels as
+  "C08 duplicate: order withdrawn before it was filled".
+- `ledger/janus.py:351-352` (`positions`): `p["close_request"] = r`, so the newest request replaces earlier ones.
+- `ledger/janus.py:502-510` (`process`): a C08 close happens only at a mark dated strictly after that request's
+  date (C11).
+- `ledger/janus.py:1906-1916`: every daily review whose plan says close appends a new `close_request` dated today,
+  with no check for an outstanding one; `janus.py:1789-1792` cancels the pending replacement as a duplicate.
+- GB10Y is marked from the Riksbank (C09) about 2 days late (`data/ledger/marks.csv`: the 2026-11-25 row was
+  fetched 2026-11-27), so a mark dated after the newest request never exists when resolve runs. Any C08 position
+  whose mark lags the review by a day or more is exposed.
+The records are the Janus writer's data and are never edited by hand (hard rule 3): a fix is forward only.
+
+**The Opposition (2026-12-01, BLOCK (a), p=20%):** the bug is real but the fix as written is aimed at the wrong
+layer.
+- Each J004 request is one leg of a C08 side flip; the other leg is the replacement order that
+  `c08_rebalance_fills` (`janus.py:1963-1970`) fills at the same mark. Pinning the request date closes J004 alone
+  and the replacement fills later at another mark, against C11's "both legs at one mark"
+  (`docs/config_changes.md:864-866`) and the resize cost carry-over.
+- The branch "positions() keeps the earliest outstanding request" would make the next ledger-daily append a J004
+  close at the 18 Nov GB10Y mark, two weeks late, at a price already seen: a retroactive restatement of the live
+  Janus ledger (`ledger/janus_fut.py:371` reads the same field).
+- The acceptance test has no assertion on the replacement leg, so a broken fix would pass.
+- To unblock: drop the positions()-earliest branch; keep the pending replacement in flight instead of re-issuing
+  it (`c08_plan`), so both legs fill at the first mark after the original review; assert on the replacement leg
+  (same mark, `replaced_by`, carried notional) and that a replay on a copy of the live records adds no close dated
+  before the first run after the fix.
+**Needs Ethan:** which review's request date governs a C08 close when the mark lags, and what happens to J004
+(13 requests outstanding since 17 Nov). That reads C08/C11 (`docs/config_changes.md`, protected), so it is not a
+code-only fix for the night shift.
+
+### Q039
+
+Filed by triage at night-start 2026-12-03, checked by the orchestrator on dev 2a2d30c (main 289c917), 14:45 UTC:
+- Actions API, `actions/workflows/systematic.yml/runs`: the newest run is 46497929650 (schedule, 2026-11-30T19:41Z,
+  the keep-cache cron). No run of any event was created on 2026-12-03: neither a workflow_dispatch from the
+  "systematic-monthly kick (Q002)" task (due 07:23 UTC) nor the 3rd's backup cron (`23 7 3 * *`).
+- `git show origin/main:results/systematic/rebalance_log.csv`: only the header and
+  `2026-10,2026-11,2026-11-03,2026-11-04,1,LATE by 1 day,8`. `data/ledger/state.json` algo_effective is still 2026-11.
+- PR #42 (the kick and the `due` gate) merged 2026-11-12, so the kick was allowed to dispatch.
+- Other workflows ran normally on 3 Dec (ledger-daily schedule 05:40Z and 11:46Z, elections-daily 08:15Z).
+Not diagnosed: why the kick produced no dispatch (the task did not fire, or its session did not dispatch). The backup
+cron of the 3rd may still arrive (schedule events here are 5.5-10.5 h late, Q018), and backup 2 is `23 7 4 * *`.
+Research, Needs Ethan: the fix path is an existing writer's workflow and a scheduled task (hard rules 3, 11), and no
+session but the kick session dispatches a writer (hard rule 16). The night shift only reports. Ethan was notified at
+14:46 UTC on 3 Dec.
+
+### Q040
+
+Filed by triage at night-start 2026-12-04, checked by the orchestrator on dev 93fe191 (main 4d89095), 14:50 UTC.
+Follow-up to Q039 (whose text "no 2026-12 row is in the rebalance log" is now out of date):
+- `results/systematic/rebalance_log.csv` on main: `2026-11,2026-12,2026-12-03,2026-12-04,1,LATE by 1 day,8`
+  (after `2026-10,2026-11,2026-11-03,2026-11-04,1,LATE by 1 day,8`). `data/ledger/state.json` algo_effective is
+  2026-12. So the December rebalance was committed, one day late, the second late month in a row.
+- Actions API, `actions/workflows/systematic.yml/runs` (read only): the only runs since 30 Nov are 47283652977
+  (schedule, created 2026-12-04T06:44:18Z, success) and 47284022464 (schedule, 2026-12-04T06:47:04Z, success), both
+  on main. No `workflow_dispatch` run exists on 3 or 4 Dec.
+- So the "systematic-monthly kick (Q002)" task (due 2026-12-03 07:23 UTC) never dispatched, and the rebalance was
+  done by a cron event that GitHub created about 23 hours late (Q018's delay), not by the kick. December was the
+  kick's first real test (PR #42 merged 12 Nov).
+Not diagnosed: whether the task did not fire or its session did not dispatch (scheduled tasks cannot be read from
+the repository), and which of the two schedule runs rebalanced (the `due` gate lets only one).
+Research, Needs Ethan: the kick is a scheduled task and the workflow is an existing writer's (hard rules 3, 11);
+no night session dispatches a writer to test it (hard rule 16). Suggested safe check, for Ethan: the kick task's
+run history for 3 Dec; then a dispatch with only_if_due=true (the gate must skip now that December is booked).
+A possible night-shift part, once Ethan decides: an alert-only helper as Q018 has for ledger-daily (pure function,
+fixture run list), never a change to systematic.yml.
+
+### Q041
+
+Found by night-start on 6 Dec 2026 (full suite on dev at 745dfc7, pytest 9.1.1, Python 3.13, cloud container):
+`4235 passed, 167 skipped, 20 warnings, 1 error in 1348.39s`. The one error, also alone
+(`python -m pytest -q tests/test_q019_explorer_data_loader.py`: `85 passed, 1 error`):
+
+```
+ERROR at setup of test_q019_collect_refuses_late_dated_oversized_or_binary_tables[big.csv-x\n1\n1\n1...
+tests/test_q019_explorer_data_loader.py:105: in __init__
+    _git(tmp, "init", "-q", "--bare", str(self.origin))
+E   OSError: [Errno 7] Argument list too long: 'git'
+```
+
+Cause: tests/test_q019_explorer_data_loader.py:854 parametrizes with the 2.2 MB body itself
+(`("big.csv", "x\n" + "1\n" * 1_100_000, "over")`), with no `ids=`. pytest puts the body in the test id, and
+the id in the `PYTEST_CURRENT_TEST` environment variable; Linux refuses to exec with one environment string
+over 128 KB, so every `git` subprocess in that test's fixtures fails. Reproduced without pytest:
+`os.environ["X"] = "x\n" + "1\n" * 1_100_000; subprocess.run(["git", "--version"])` gives the same OSError.
+
+The file is identical on main and dev (last commit bc9f01f). The tests workflow (pull requests to main) was
+green on the dev-into-main promotion PRs of 4-5 Dec. Not checked: which pytest those runs installed (tests.yml
+installs it unpinned; `requirements.txt` says `pytest>=8`) and whether this case ran there, so why CI passes is
+open; the implementer should read a CI log before assuming a version difference. Where it errors, hard rule 15
+holds every push until someone works out that the error is this one, and the oversized-table refusal is not
+exercised.
+
+Fix is confined to the test file: build the big body inside the test (or give the parametrize short `ids=`).
+No change to nightshift/ code.
+
+The Opposition (6 Dec): no block, p=85%. Its conditions: the new guard test must measure the evaluated length
+of each parametrize value (the source text `"1\n" * 1_100_000` is about 20 characters), and it must fail on
+bc9f01f's version of the file; the rebuilt body must stay over MAX_BYTES['table'] = 2,000,000
+(nightshift/explore_sandbox.py:79) so the "over" branch stays covered.
+
+### Q042
+
+Filed by triage at night-start 2026-12-07, checked by the orchestrator on dev dda62f2 (main 5424aa6):
+- `data/ledger/automation_log.csv:84-93`: one byte-identical row twice per date for 2 to 6 Dec, e.g.
+  `2026-12-05,issue,F004,[RESOLVE?],event question; not settled by the forecast resolver session ...` at lines 90
+  and 91.
+- `ledger/resolve.py:414-417` (`append_auto_log`): `rows = read_rows(path); rows.extend(entries); write_rows(...)`.
+  Nothing compares new entries with existing rows; `run` builds an `issue` entry for every open [RESOLVE?] item on
+  every run, and ledger-daily runs twice a day (Actions run list: two schedule runs on each of 2-6 Dec).
+Code only (`ledger/resolve.py`, not a protected path). The existing duplicate rows are ledger-daily's data and are
+never edited by hand (hard rule 3); the fix applies from the next run. Separate, for Ethan: F004 has had no resolver
+finding since 11 Nov (the forecast resolver task is not scheduled, docs/todo.md).
+
+The Opposition (2026-12-07, advisory, no block, p=85%), taken into the acceptance test:
+- The duplication is worse than first quoted: lines 7-83 hold four or five identical F004 rows per date through
+  November (up to four ledger-daily runs a day: two kicks and two backup crons).
+- `append_auto_log` is shared: `settle_events` (resolve.py:532) appends 'event check' rows through it, and
+  `last_session_finding` (resolve.py:356-358) reads them into the [RESOLVE?] issue body. A dedup there would drop
+  a second same-day session finding. So the dedup is scoped to kind `issue` entries in `resolve.run`, on the full
+  row including `detail`.
+- `run()["issues"]` feeds ledger-daily's "Open or update [RESOLVE?] issues" step (ledger-daily.yml:212-241): the fix
+  must suppress only the repeated log row, never the issue.
+- Nothing else reads automation_log.csv (not build.py, app.js, audit.py or the seals), so ledger diff none is right.
+- The test belongs in a file that ledger-daily's own test step runs (ledger-daily.yml:163), e.g.
+  tests/test_automation.py.
+
+### Q043
+
+Filed by triage at night-start 2026-12-07; evidence corrected by the orchestrator from the Actions API (read only)
+on dev dda62f2 (main 5424aa6), 15:10 UTC:
+- `actions/workflows/ledger-daily.yml/runs`: the last `workflow_dispatch` run was created 2026-11-30T06:08:23Z.
+  Through 30 Nov the kick dispatched at 06:08 and 22:08 UTC every day (25-30 Nov all present). Since then all 10
+  runs are `schedule` events, created late: 30 Nov 17:28, 22:44; 2 Dec 00:28, 07:03; 3 Dec 05:40, 11:46;
+  4 Dec 06:23, 18:09; 5 Dec 14:44, 18:11; 6 Dec 14:43, 18:00. No run was created on 1 Dec UTC, and none near
+  22:07 UTC since 29 Nov, so the 23:07 UTC Janus daily review has had no fresh run before it for a week.
+- All runs succeeded; triage's "no marks fetched for 44 hours" was wrong (runs exist on 5 Dec; re-fetches overwrite
+  fetched_at).
+- Same date as Q039/Q040: the systematic-monthly kick (same standing dispatch-only session) dispatched nothing on
+  3 Dec. Both kicks appear to have stopped between 30 Nov 06:08 and 22:07 UTC. docs/agent-system.md's inventory
+  describes the old triggers as "now disabled" (moved 12 Nov).
+- Q018's watchdog alert ("[ALERT] Kick window missed: ledger-daily late") should have opened: whether it did is not
+  checked here.
+Not diagnosed: scheduled tasks and the kick session cannot be read from the repository. Research, Needs Ethan: the
+kick tasks are his (hard rules 11, 16); the night shift only reports. Also checked and not filed: US10Y and JP10Y had
+no 4 Dec mark at the 6 Dec run because the sources had none (live fetch 7 Dec 15:10 UTC: Treasury CSV newest row
+3 Dec; MoF now has 4 Dec), so the loaders are correct (per-instrument staleness is Q037).
