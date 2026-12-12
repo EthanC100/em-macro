@@ -93,6 +93,20 @@ class View:
         """(periods, values, day each became available), for signals that act when something becomes known."""
         return self._window.as_of_with_availability(series, self.t)
 
+    def has(self, series: str) -> bool:
+        """Whether the data hold a series of this name at all (a name, never a value or a date)."""
+        return self._window.has(series)
+
+    def at(self, day) -> "View | None":
+        """The view of an earlier decision day of the same run (or this one), or ``None`` when ``day`` is not a
+        day of the run's calendar. A view can look back, never ahead: a later day is refused."""
+        j = int(np.searchsorted(self.calendar, np.datetime64(day)))
+        if j >= self.calendar.size or self.calendar[j] != np.datetime64(day):
+            return None
+        if j > self.index:
+            raise ValueError("a view cannot be moved to a later day")
+        return View(self._window, self.calendar, j, self.instruments)
+
 
 @dataclass
 class Result:
