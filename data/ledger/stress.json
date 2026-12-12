@@ -304,7 +304,7 @@
      "book": "janus",
      "id": "J193",
      "instrument": "GB10Y",
-     "pnl_pct": -0.044,
+     "pnl_pct": -0.039,
      "move": "4.5611 -> 4.6467 (2008-08-29 to 2008-10-31)",
      "source": "Bank of England IUDMNPY",
      "monthly": false
@@ -367,7 +367,7 @@
      "book": "janus",
      "id": "J200",
      "instrument": "BRL",
-     "pnl_pct": 0.793,
+     "pnl_pct": 0.788,
      "move": "1.6349 -> 2.123 (2008-08-29 to 2008-10-31)",
      "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
@@ -420,7 +420,7 @@
    "by_book": {
     "algorithm v1.0": -0.032,
     "algorithm v1.1": -5.352,
-    "janus": 3.66,
+    "janus": 3.651,
     "me": 0.29
    },
    "positions": [
@@ -725,7 +725,7 @@
      "book": "janus",
      "id": "J193",
      "instrument": "GB10Y",
-     "pnl_pct": 0.053,
+     "pnl_pct": 0.047,
      "move": "0.5035 -> 0.419 (2020-02-28 to 2020-03-31)",
      "source": "Bank of England IUDMNPY",
      "monthly": false
@@ -788,7 +788,7 @@
      "book": "janus",
      "id": "J200",
      "instrument": "BRL",
-     "pnl_pct": 0.462,
+     "pnl_pct": 0.459,
      "move": "4.4906 -> 5.1855 (2020-02-28 to 2020-03-31)",
      "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
@@ -835,7 +835,7 @@
    "by_book": {
     "algorithm v1.0": -11.998,
     "algorithm v1.1": -21.886,
-    "janus": -7.208,
+    "janus": -7.009,
     "me": 0.317
    },
    "positions": [
@@ -1158,7 +1158,7 @@
      "book": "janus",
      "id": "J193",
      "instrument": "GB10Y",
-     "pnl_pct": -1.641,
+     "pnl_pct": -1.443,
      "move": "1.013 -> 3.6952 (2021-12-31 to 2022-10-31)",
      "source": "Bank of England IUDMNPY",
      "monthly": false
@@ -1221,7 +1221,7 @@
      "book": "janus",
      "id": "J200",
      "instrument": "BRL",
-     "pnl_pct": -0.216,
+     "pnl_pct": -0.215,
      "move": "5.5749 -> 5.2464 (2021-12-30 to 2022-10-31)",
      "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
