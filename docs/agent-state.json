@@ -842,6 +842,16 @@
    "commits": [],
    "note": "tests: 29 collection errors (statsmodels missing in this environment); ledger rebuild differs (no em-macro-data clone, 403); PR 73 reused",
    "session": "https://claude.ai/code/session_01Ayx8qeL8MjaBL73uMVQ8vY"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-13T22:34:28+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main e702dcc into dev (7c53f21), no auto-resolved files, pushed; full suite not run by this session; triage: 0 new findings (triage had no shell and the Actions API gave it 403: runs read by the orchestrator via gh, all recent ledger-daily, systematic, tests, pages, elections, watchdog runs green; code audit not covered; stale marks and late ledger-daily reproduce but are already Q024/Q030/Q036/Q037/Q043); filed 0, approved 0, blocked 0; nothing fired (guard next: stop)",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
