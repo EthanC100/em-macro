@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-14T05:35:02+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qe9h43S3nWbXgwuZok"
- },
+ "lock": null,
  "night": "2026-12-13",
  "runs_used": 0,
  "last_kind": null,
@@ -856,6 +852,16 @@
    "commits": [],
    "note": "dev sync: merged main e702dcc into dev (7c53f21), no auto-resolved files, pushed; full suite not run by this session; triage: 0 new findings (triage had no shell and the Actions API gave it 403: runs read by the orchestrator via gh, all recent ledger-daily, systematic, tests, pages, elections, watchdog runs green; code audit not covered; stale marks and late ledger-daily reproduce but are already Q024/Q030/Q036/Q037/Q043); filed 0, approved 0, blocked 0; nothing fired (guard next: stop)",
    "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-14T05:35:02+08:00",
+   "finished_at": "2026-12-14T05:36:12+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "tests (statsmodels missing in env) and Ledger rebuild failed; PR #73 updated, not mergeable",
+   "session": "https://claude.ai/code/session_01Ayx8qe9h43S3nWbXgwuZok"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
