@@ -1,34 +1,123 @@
 {
- "since": "2026-12-12T02:41:52+00:00",
- "at": "2026-12-12T21:10:04+00:00",
+ "since": "2026-12-12T21:10:04+00:00",
+ "at": "2026-12-13T01:24:29+00:00",
  "items": [
-  {
-   "book": "me",
-   "kind": "pnl",
-   "label": "me",
-   "change": -0.056,
-   "text": "me: -0.06 index points (to 98.09)"
-  },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.0",
-   "change": -0.2252,
-   "text": "algorithm v1.0: -0.23 index points (to 103.58)"
+   "change": -0.0145,
+   "text": "algorithm v1.0: -0.01 index points (to 103.57)"
   },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.1",
-   "change": -0.0113,
-   "text": "algorithm v1.1: -0.01 index points (to 100.16)"
+   "change": -0.0132,
+   "text": "algorithm v1.1: -0.01 index points (to 100.15)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": -0.0196,
-   "text": "janus: -0.02 index points (to 99.52)"
+   "change": 0.0015,
+   "text": "janus: +0.00 index points (to 99.52)"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J192",
+   "text": "Janus J192 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J193",
+   "text": "Janus J193 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J194",
+   "text": "Janus J194 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J195",
+   "text": "Janus J195 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J196",
+   "text": "Janus J196 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J197",
+   "text": "Janus J197 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J198",
+   "text": "Janus J198 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J199",
+   "text": "Janus J199 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J200",
+   "text": "Janus J200 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J201",
+   "text": "Janus J201 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J202",
+   "text": "Janus opened J202: short US10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J203",
+   "text": "Janus opened J203: short GB10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J204",
+   "text": "Janus opened J204: short DE10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J205",
+   "text": "Janus opened J205: long GBP"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J206",
+   "text": "Janus opened J206: long BRL"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J207",
+   "text": "Janus opened J207: long MXN"
   }
  ]
 }
