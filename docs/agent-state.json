@@ -862,6 +862,16 @@
    "commits": [],
    "note": "tests (statsmodels missing in env) and Ledger rebuild failed; PR #73 updated, not mergeable",
    "session": "https://claude.ai/code/session_01Ayx8qe9h43S3nWbXgwuZok"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-14T22:34:47+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main into dev (18e68d6), no auto-resolved files; triage: 0 new findings (Actions API 403 for triage, run reports unchecked); filed 0, approved 0, blocked 0; chain stopped: approved queue empty",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
