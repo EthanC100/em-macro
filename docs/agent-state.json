@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-16T05:34:49+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qZusV2o3sgvbnBp2Nr"
- },
+ "lock": null,
  "night": "2026-12-15",
  "runs_used": 0,
  "last_kind": null,
@@ -886,6 +882,16 @@
    "commits": [],
    "note": "dev sync: merged main into dev (98e6901), no auto-resolved files, pushed; triage: 0 new findings (run reports and marks audited, code review not covered; ledger-daily kick still not dispatching = Q043; stale energy/ES marks = Q024/Q030/Q037); filed 0, approved 0, blocked 0; chain stopped: approved queue empty, explorer off",
    "session": null
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-16T05:34:49+08:00",
+   "finished_at": "2026-12-16T05:35:39+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: tests 29 errors; Ledger rebuild differs (reports); PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qZusV2o3sgvbnBp2Nr"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
