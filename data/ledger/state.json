@@ -3,8 +3,8 @@
   "v1.0": "2026-12",
   "v1.1": "2026-12"
  },
- "as_of": "2026-12-14",
- "at": "2026-12-14T23:39:21+00:00",
+ "as_of": "2026-12-15",
+ "at": "2026-12-15T06:54:40+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 103.8314,
-  "algorithm v1.1": 100.4386,
-  "janus": 99.4467,
+  "algorithm v1.0": 104.1997,
+  "algorithm v1.1": 100.8278,
+  "janus": 99.4308,
   "me": 98.086
  },
  "janus": {
@@ -1339,9 +1339,9 @@
   "J180": {
    "direction": "short",
    "instrument": "BRL",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0123,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J181": {
    "direction": "short",
@@ -1353,9 +1353,9 @@
   "J182": {
    "direction": "long",
    "instrument": "US10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0019,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J183": {
    "direction": "short",
@@ -1388,9 +1388,9 @@
   "J187": {
    "direction": "short",
    "instrument": "GBP",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0322,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J188": {
    "direction": "long",
@@ -1416,9 +1416,9 @@
   "J191": {
    "direction": "short",
    "instrument": "MXN",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0139,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J192": {
    "direction": "long",
@@ -1590,5 +1590,5 @@
   }
  },
  "janus_no_trades": 8,
- "latest_mark": "2026-12-14"
+ "latest_mark": "2026-12-15"
 }
