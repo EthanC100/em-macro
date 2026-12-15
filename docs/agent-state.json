@@ -872,6 +872,16 @@
    "commits": [],
    "note": "dev sync: merged main into dev (18e68d6), no auto-resolved files; triage: 0 new findings (Actions API 403 for triage, run reports unchecked); filed 0, approved 0, blocked 0; chain stopped: approved queue empty",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-15T22:34:35+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main into dev (98e6901), no auto-resolved files, pushed; triage: 0 new findings (run reports and marks audited, code review not covered; ledger-daily kick still not dispatching = Q043; stale energy/ES marks = Q024/Q030/Q037); filed 0, approved 0, blocked 0; chain stopped: approved queue empty, explorer off",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
