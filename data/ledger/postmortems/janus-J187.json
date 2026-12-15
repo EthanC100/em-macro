@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J187",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-15T23:16:16+00:00",
+ "postmortem": {
+  "thesis_right": "partly",
+  "skill_or_luck": "mixed",
+  "what_happened": "The short-sterling position (49% forecast) filled at the 11 Dec mark and closed at the 14 Dec mark on a C08 change, with GBP/USD about 0.6% lower, a net gain of about 0.03% of the account. Sterling slid to a 20-month low as the dollar rose and, on 15 Dec, UK unemployment rose to 4.7%, trimming BoE hike odds.",
+  "assessment": "The thesis that a largely priced BoE hike left risk skewed to disappointment was borne out in direction over a few days, and the weak jobs data fit it. But the holding period was too short to judge the 20-day call, and most of the move was broad dollar strength rather than a UK-specific repricing.",
+  "do_differently": "Separate the dollar leg from the UK leg in the reasoning (compare with EUR/GBP); keep a forecast stable when the thesis is playing out rather than letting small updates trigger a close.",
+  "sources": [
+   {
+    "title": "Soft UK jobs data pares BoE hike odds",
+    "url": "https://www.fxstreet.com/analysis/soft-uk-jobs-data-pares-boe-hike-odds-202612151103"
+   },
+   {
+    "title": "GBP/USD slides to an eight-month low",
+    "url": "https://www.tradingnews.com/news/gbp-usd-slides-to-12880-an-eight-month-low-boe-hike-to-425-could-lift-sterling-to-13050-usd"
+   }
+  ]
+ }
+}
