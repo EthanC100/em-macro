@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J186",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-16T23:13:32+00:00",
+ "postmortem": {
+  "thesis_right": "no",
+  "skill_or_luck": "unclear",
+  "what_happened": "The long EUR/USD position filled at the 11 December ECB reference rate and the euro fell about 0.8% over two sessions as the dollar firmed on Fed January hike pricing (about 77% by 13 December) and global risk-off. The 15 December forecast flipped to 49 when the 51 lean lost its support, closing the position at a small loss.",
+  "assessment": "The thesis relied on ECB hike support, short covering and a softer US core CPI, but the ECB hike was fully priced while the market kept adding to Fed hike odds, so the rate-gap argument The Opposition raised dominated. With a 51% forecast, a loss over two days is consistent with chance; the error was treating priced events (the ECB hike) as directional support.",
+  "do_differently": "Treat a fully priced central-bank move as neutral, not supportive, and focus on the change in relative pricing (Fed vs ECB) over the horizon. Check the trend in Fed pricing before leaning against the dollar. Avoid flipping a near-even forecast within two sessions unless pricing has moved materially.",
+  "sources": [
+   {
+    "title": "Week ahead: November PPI, retail sales, Fed hike odds (Unusual Whales, 13 Dec 2026)",
+    "url": "https://unusualwhales.com/news/week-ahead-november-ppi-retail-sales-fed-hike-odds-oracle-micron-2026-12-13"
+   },
+   {
+    "title": "ECB set to raise rates in December (MarketPulse)",
+    "url": "https://marketpulse.com/markets/ecb-set-to-raise-rates-in-december-as-higher-energy-prices-keep-a-march-hike-in-play"
+   }
+  ]
+ }
+}
