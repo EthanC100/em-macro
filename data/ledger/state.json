@@ -4,7 +4,7 @@
   "v1.1": "2026-12"
  },
  "as_of": "2026-12-16",
- "at": "2026-12-16T01:43:43+00:00",
+ "at": "2026-12-16T04:30:00+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -79,7 +79,7 @@
  "index": {
   "algorithm v1.0": 104.1377,
   "algorithm v1.1": 100.9605,
-  "janus": 99.4254,
+  "janus": 99.417,
   "me": 98.148
  },
  "janus": {
@@ -1381,9 +1381,9 @@
   "J186": {
    "direction": "long",
    "instrument": "EUR",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0753,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J187": {
    "direction": "short",
