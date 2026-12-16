@@ -1,34 +1,75 @@
 {
- "since": "2026-12-16T04:30:00+00:00",
- "at": "2026-12-16T16:25:59+00:00",
+ "since": "2026-12-16T16:25:59+00:00",
+ "at": "2026-12-16T19:36:13+00:00",
  "items": [
-  {
-   "book": "me",
-   "kind": "pnl",
-   "label": "me",
-   "change": -0.042,
-   "text": "me: -0.04 index points (to 98.11)"
-  },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.0",
-   "change": -0.0736,
-   "text": "algorithm v1.0: -0.07 index points (to 104.06)"
+   "change": 0.1618,
+   "text": "algorithm v1.0: +0.16 index points (to 104.23)"
   },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.1",
-   "change": 0.1787,
-   "text": "algorithm v1.1: +0.18 index points (to 101.14)"
+   "change": 0.1027,
+   "text": "algorithm v1.1: +0.10 index points (to 101.24)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": 0.0155,
-   "text": "janus: +0.02 index points (to 99.43)"
+   "change": -0.0398,
+   "text": "janus: -0.04 index points (to 99.39)"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J184",
+   "text": "Janus J184 closed (C08 side flip): net +0.01%"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J188",
+   "text": "Janus J188 closed (C08 side flip): net -0.04%"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J189",
+   "text": "Janus J189 closed (C08 rebalance): net +0.08%"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J218",
+   "text": "Janus J218 filled: short DE10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J220",
+   "text": "Janus J220 filled: short GBP"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J221",
+   "text": "Janus J221 filled: short JPY"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J222",
+   "text": "Janus J222 filled: short AUD"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J223",
+   "text": "Janus J223 filled: short BRL"
   }
  ]
 }

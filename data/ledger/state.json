@@ -4,7 +4,7 @@
   "v1.1": "2026-12"
  },
  "as_of": "2026-12-16",
- "at": "2026-12-16T16:25:59+00:00",
+ "at": "2026-12-16T19:36:13+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 104.0641,
-  "algorithm v1.1": 101.1392,
-  "janus": 99.4325,
+  "algorithm v1.0": 104.2259,
+  "algorithm v1.1": 101.2419,
+  "janus": 99.3927,
   "me": 98.106
  },
  "janus": {
@@ -1367,9 +1367,9 @@
   "J184": {
    "direction": "long",
    "instrument": "DE10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0098,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J185": {
    "direction": "short",
@@ -1395,16 +1395,16 @@
   "J188": {
    "direction": "long",
    "instrument": "JPY",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0382,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J189": {
    "direction": "short",
    "instrument": "AUD",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0842,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J190": {
    "direction": "short",
@@ -1607,7 +1607,7 @@
    "instrument": "DE10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J219": {
    "direction": "short",
@@ -1621,28 +1621,28 @@
    "instrument": "GBP",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J221": {
    "direction": "short",
    "instrument": "JPY",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J222": {
    "direction": "short",
    "instrument": "AUD",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J223": {
    "direction": "short",
    "instrument": "BRL",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J224": {
    "direction": "short",
