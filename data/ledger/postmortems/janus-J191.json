@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J191",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-15T23:16:21+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "The short-peso position (49% forecast) filled at the 11 Dec FIX and closed at the 14 Dec FIX on a C08 change, with the peso about 0.2% stronger, a loss of about 0.01% of the account. The peso stabilised just under 20 per dollar after the 10 Dec selloff, with Mexico's president backing the currency and Banxico priced to hold on 17 Dec.",
+  "assessment": "The Opposition's mean-reversion case after a fast fall played out in the very short run, but the position lived one session and the 20-day question was never tested. The loss is noise against a near-even forecast.",
+  "do_differently": "Give more weight to mean reversion after a large, fast move into a round level such as 20; avoid near-even flips that create round-trip costs.",
+  "sources": [
+   {
+    "title": "Mexico Stocks Edge Up as Peso Holds (14 Dec 2026)",
+    "url": "https://riotimesonline.com/mexico-markets-ipc-peso-monday-december-14-2026"
+   },
+   {
+    "title": "USD/MXN Forecast: Peso Nears 20 as Fed Hike Narrows Yield Advantage",
+    "url": "https://www.investingcube.com/forex/usd-mxn-forecast-mexican-peso-nears-20-as-fed-hike-narrows-yield-advantage/"
+   }
+  ]
+ }
+}

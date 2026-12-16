@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J180",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-15T23:16:07+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "The short-real position (49% forecast) filled at the 10 Dec PTAX and was closed at the 14 Dec mark by a C08 side change, with the real about 0.6% weaker, for a net gain of about 0.01% of the account. The real fell on 10 Dec after the Fed hike on 9 Dec and drifted weaker into 14 Dec as US-led risk-off hit EM FX.",
+  "assessment": "The 20-day question was never tested: the position lived two sessions because the forecast hovered either side of 50 and the CLI flipped and resized it. The small gain came from a broad dollar move, not from the remittance or fiscal thesis. A 49-51 forecast carries almost no information, so the outcome says nothing about skill.",
+  "do_differently": "Avoid flipping a near-even forecast day to day without new information, since each flip costs a round trip; state what would move the forecast more than one or two points; track remittance-season flows explicitly in late December.",
+  "sources": [
+   {
+    "title": "Brazil real weakens after US rate rise (10 Dec 2026)",
+    "url": "https://www.riotimesonline.com/brazil-real-weakens-us-rate-rise-10-december-2026/"
+   },
+   {
+    "title": "Ibovespa wavers as dollar hits R$5.78; Copom signals extended tight policy",
+    "url": "https://www.newsminimalist.com/articles/ibovespa-wavers-near-163600-as-dollar-hits-rdollar578-copom-signals-extended-tight-policy-6e2d8e76"
+   }
+  ]
+ }
+}

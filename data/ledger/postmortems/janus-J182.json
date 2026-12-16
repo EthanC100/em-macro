@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J182",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-15T23:16:11+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "The long-Treasury position (51% forecast) filled at the 11 Dec mark and closed at the 14 Dec mark on a C08 side change, with the 10-year yield 2bp lower, a gain of about 0.002% of the account. Yields kept easing as AI-led equity weakness bid duration, and fell further on 15 Dec after a soft headline PPI.",
+  "assessment": "The direction was right over the short life of the position, but the forecast was one point from even and the trade was closed after one session by a side flip, so the 20-day thesis (soft CPI leans long yields lower) was not tested. The flip itself looks like noise: the next review's forecast was again 51.",
+  "do_differently": "Require a named new piece of evidence before moving a forecast across 50; record the expected effect of known events (retail sales, January supply) up front so changes are traceable.",
+  "sources": [
+   {
+    "title": "Treasury Yields Snapshot: December 11, 2026",
+    "url": "https://www.advisorperspectives.com/dshort/updates/2026/12/11/treasury-yields-snapshot-december-11-2026"
+   },
+   {
+    "title": "investingLive Americas FX news wrap 15 Dec",
+    "url": "https://investinglive.com/news/investinglive-americas-fx-news-wrap-15-dec-dow-and-nasdaq-erase-their-2026-gains/"
+   }
+  ]
+ }
+}
