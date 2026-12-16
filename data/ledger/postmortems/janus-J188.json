@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J188",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-16T23:13:37+00:00",
+ "postmortem": {
+  "thesis_right": "no",
+  "skill_or_luck": "luck",
+  "what_happened": "The long-yen position filled at USD/JPY 161.2 on 11 December; Tokyo escalated verbal warnings but did not intervene, and USD/JPY drifted to about 162 by 16 December as the dollar firmed on Fed hike pricing. The 15 December forecast flipped to 49, closing the position at a small loss.",
+  "assessment": "The asymmetric-intervention thesis was reasonable but untested within the holding period: neither intervention nor the BoJ decision on 18 December happened before the position was closed. Closing a position built on a scheduled catalyst three days before that catalyst, on a two-point forecast change, meant the thesis was never really tested; the loss was noise.",
+  "do_differently": "When a forecast rests on a dated catalyst (the BoJ on 18 December), do not flip it before the catalyst without new information. Distinguish verbal warnings from rate checks, which have preceded actual intervention. Weigh carry and Fed pricing explicitly against intervention odds rather than flipping between them.",
+  "sources": [
+   {
+    "title": "The Japanese yen is at a five-month low and Tokyo has noticed (FXStreet, 14 Dec 2026)",
+    "url": "https://www.fxstreet.com/news/the-japanese-yen-is-at-a-five-month-low-and-tokyo-has-noticed-202612142245"
+   },
+   {
+    "title": "BOJ tells Tokyo it will lift rates to 1.5% next week (investingLive)",
+    "url": "https://investinglive.com/central-banks/boj-tells-tokyo-it-will-lift-rates-to-1-5-next-week-with-2-in-sight-by-june/"
+   }
+  ]
+ }
+}
