@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-18T05:35:05+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qdmSbQTkmixaj1sAJv"
- },
+ "lock": null,
  "night": "2026-12-17",
  "runs_used": 2,
  "last_kind": "worker",
@@ -953,6 +949,16 @@
    "cap": 4,
    "safe_mode": true,
    "run": 2
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-18T05:35:05+08:00",
+   "finished_at": "2026-12-18T05:35:56+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "checks failed: (a) tests 29 errors, (b) Ledger rebuild differs; PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qdmSbQTkmixaj1sAJv"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
