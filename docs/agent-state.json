@@ -912,6 +912,16 @@
    "commits": [],
    "note": "refused: tests (29 errors) and Ledger rebuild differ; private store clone unavailable; PR #73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qdpzAxodLcFKunQmkY"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-17T22:38:11+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev sync: merged main f5b1085 into dev (1b6a3ca), no auto-resolved files; filed Q044, Q045 (bugs, approved; Opposition no block p=72%, p=80%) and Q046 (research, Needs Ethan); 0 blocked; triage finding 'daily review missing' did not reproduce (became Q045); night-worker fire exit 6",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
