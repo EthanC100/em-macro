@@ -8,7 +8,7 @@
    "by_book": {
     "algorithm v1.0": 13.799,
     "algorithm v1.1": -5.72,
-    "janus": 2.235,
+    "janus": 2.247,
     "me": 0.526
    },
    "positions": [
@@ -295,7 +295,7 @@
      "book": "janus",
      "id": "J228",
      "instrument": "EUR",
-     "pnl_pct": -0.781,
+     "pnl_pct": -0.769,
      "move": "1.4669 -> 1.2682 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -673,7 +673,7 @@
    "by_book": {
     "algorithm v1.0": -11.998,
     "algorithm v1.1": -21.886,
-    "janus": 2.956,
+    "janus": 2.967,
     "me": 0.317
    },
    "positions": [
@@ -987,7 +987,7 @@
      "book": "janus",
      "id": "J228",
      "instrument": "EUR",
-     "pnl_pct": -0.73,
+     "pnl_pct": -0.719,
      "move": "1.1318 -> 0.9885 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
