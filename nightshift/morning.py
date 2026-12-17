@@ -24,7 +24,9 @@ one is marked FAILING / STALE / LATE and also goes to Needs Ethan; an unreadable
 The Janus checks line also gives the count and times of the quick checks since the last report (from 05:00 SGT on
 its date) whose result says the futures settlements clone failed, and of those whose settlements wording is neither
 known failure nor known success ("settlements status unknown", never ok) (Q032: only the latest check was shown, so
-the 19 Nov 07:17, 08:17 and 13:23Z failures were lost). Shown, not escalated: Janus's response is C05's.
+the 19 Nov 07:17, 08:17 and 13:23Z failures were lost). A check that says nothing about the settlements counts as
+unknown only when a futures position was pending or open at its time (Q044: with none held there is nothing to read);
+such checks are never counted as read. Shown, not escalated: Janus's response is C05's.
 
 Usage (Q012) shows the run cap and safe mode of main's config/night.yaml, read through config.load_main (the guard's
 loader) when the report is written and labelled "main's config at report time"; if it cannot be read the cap is
@@ -326,7 +328,8 @@ def last_report_at(day: date) -> datetime:
 # How a quick check's result says it read the futures settlements clone (Q032, wording as written by the Janus
 # sessions, data/janus/records.jsonl). A clause (split on ; and ,) is about the settlements when it mentions them,
 # a clone or em-macro-data. Failure wording wins; a check whose wording matches neither (or that says nothing about
-# the settlements) is "unknown", never ok.
+# the settlements) is "unknown", never ok. settlements_clause only counts a check that says nothing about the
+# settlements as unknown when futures were held at its time (Q044, futures_held); settlements_status is unchanged.
 SETTLEMENTS_CLAUSE = re.compile(r"settlements|\bclone\b|em-macro-data", re.I)
 SETTLEMENTS_FAILED = re.compile(r"\b(fail(ed|s|ing|ure)?|unavailable|not (read|available|reachable)|could ?not|"
                                 r"couldn't|cannot|can't|errors?)\b", re.I)
@@ -352,16 +355,44 @@ def _times(ts: list[datetime]) -> str:
     return ", ".join(out) + (f" (+{len(ts) - SHOWN_TIMES} more)" if len(ts) > SHOWN_TIMES else "")
 
 
+def futures_held(records: list[dict], at: datetime) -> bool:
+    """Whether a futures position (ledger.janus.is_future; futures options included) was pending or open at `at`,
+    from ledger.janus.positions over the records recorded up to then (Q044). A close request still counts as held, a
+    cancelled or closed position does not. Fails toward noise: a malformed record, an unreadable recorded_at or an
+    import failure gives True, so the check stays 'unknown' as before."""
+    try:
+        from ledger import janus as J
+        upto = []
+        for r in records:
+            t = _ts(r.get("recorded_at"))
+            if t is None:
+                return True
+            if t <= at:
+                upto.append(r)
+        return any(J.is_future(p["open"]["instrument"]) for p in J.positions(upto).values()
+                   if p["status"] in ("pending", "open"))
+    except Exception:
+        return True
+
+
 def settlements_clause(records: list[dict], since: datetime) -> str:
     """The quick checks since the last report that could not read the settlements clone, or whose wording says
-    neither (Q032); '' when there was no quick check since then. Only makes the gap visible: it changes nothing."""
+    neither (Q032); '' when there was no quick check since then. Only makes the gap visible: it changes nothing.
+    A check that says nothing about the settlements is 'unknown' only if futures were held at its time (Q044); with
+    none held there was nothing to read, and such checks are counted apart, never as 'read'."""
     checks = sorted(((t, r) for t, r in ((_ts(r.get("recorded_at")), r) for r in records if r.get("type") == "check")
                      if t and t >= since), key=lambda x: x[0])
     if not checks:
         return ""
     n = len(checks)
     window = f"quick check{'s' if n != 1 else ''} since {since.astimezone(C.SGT):%d %b %H:%M} SGT (last report)"
-    status = [(t, settlements_status(str(r.get("result") or ""))) for t, r in checks]
+    status = []
+    for t, r in checks:
+        result = str(r.get("result") or "")
+        s = settlements_status(result)
+        if s == "unknown" and not SETTLEMENTS_CLAUSE.search(result) and not futures_held(records, t):
+            s = "not needed"
+        status.append((t, s))
     failed = [t for t, s in status if s == "failed"]
     unknown = [t for t, s in status if s == "unknown"]
     parts = [f"settlements clone FAILED in {len(failed)} of {n} {window}: {_times(failed)}"] if failed else []
@@ -369,7 +400,12 @@ def settlements_clause(records: list[dict], since: datetime) -> str:
         parts.append(f"settlements status unknown in {len(unknown)} quick check{'s' if len(unknown) != 1 else ''}: "
                      f"{_times(unknown)}" if failed else
                      f"settlements status unknown in {len(unknown)} of {n} {window}: {_times(unknown)}")
-    return "; ".join(parts) or f"settlements clone read in all {n} {window}"
+    if parts:
+        return "; ".join(parts)
+    read = sum(1 for _, s in status if s == "ok")
+    if read == n:
+        return f"settlements clone read in all {n} {window}"
+    return f"settlements clone read in {read} of {n} {window}, no futures held at the other {n - read}"
 
 
 def janus_checks_line(records: list[dict], label: str, today: date, now: datetime,
