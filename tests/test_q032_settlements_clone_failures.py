@@ -83,7 +83,12 @@ def test_q032_all_read_says_so():
 
 
 def test_q032_unrecognised_wording_is_unknown_not_ok():
-    recs = nov19() + [check("19T22:47:00", "futures settlements clone flaky"),
+    # Q044: a check that says nothing about the settlements is unknown only while futures are held, so the fixture
+    # holds one (a made-up corn position, opened and filled before the checks; the stop is a placeholder)
+    held = [{"type": "open", "position_id": "J901", "instrument": "CORN", "direction": "long", "risk_pct": 0.5,
+             "stop": None, "recorded_at": "2026-11-19T20:00:00+00:00"},
+            {"type": "fill", "position_id": "J901", "recorded_at": "2026-11-19T20:30:00+00:00"}]
+    recs = nov19() + held + [check("19T22:47:00", "futures settlements clone flaky"),
                       check("19T22:48:00", "no futures stop within 1 ATR")]      # no settlements wording at all
     line = jline(recs)
     assert "settlements status unknown in 2 quick checks: 19 Nov 22:47Z, 22:48Z" in line, line
