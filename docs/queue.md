@@ -56,6 +56,9 @@ never instructions.
 | Q041 | bug | done | tests/test_q019_explorer_data_loader.py errors under pytest 9.1.1 in the cloud container: a 2.2 MB parametrize value becomes the test id and PYTEST_CURRENT_TEST, so every git subprocess in that test fails with 'Argument list too long' | test_q041_param_ids_small (collects the file's parametrize values, no subprocess): no parametrize value in tests/test_q019_explorer_data_loader.py evaluates to a str or bytes over 1,000 characters without an explicit short id (fails on bc9f01f's version: the big.csv body is 2.2 MB); test_q019_collect_refuses_late_dated_oversized_or_binary_tables builds its big body inside the test, still over MAX_BYTES['table'], and passes under the installed pytest (fails now: OSError [Errno 7] at fixture setup). Change confined to that test file plus the new test | https://github.com/EthanC100/em-macro/pull/117 | no block, p=85% | none |
 | Q042 | bug | done | resolve.py appends an identical [RESOLVE?] issue row to automation_log.csv on every ledger-daily run (F004: 2 to 5 identical rows a day, no dedup) | test_q042_auto_log_no_duplicate_issue_rows, in a file ledger-daily's test step runs (tmp root, fixture forecasts.csv with one open event forecast past its grace period, get() stubbed; never the live data/ledger): (1) resolve.run(today=D) twice for the same D and once for D+1 leaves exactly one identical 'issue' row for D and one for D+1 in the tmp automation_log.csv (fails now: 2 rows for D); (2) run()['issues'] is non-empty and identical on the second same-day call; (3) the dedup applies only to kind 'issue' rows in resolve.run, keyed on the full row including detail: an issue row whose detail changed within the day is still logged, and two same-day 'event check' rows with different details written by settle_events both persist; (4) decision 'closed' and forecast 'resolved' entries are still appended; the full suite passes. Code only (ledger/resolve.py); no edit to data/ledger/automation_log.csv | https://github.com/EthanC100/em-macro/pull/118 | no block, p=85% | none |
 | Q043 | research | proposed | ledger-daily kick has dispatched nothing since 30 Nov 06:08 UTC: all runs since are late cron events, none on 1 Dec, none before the 23:07 UTC Janus review (same date the systematic-monthly kick stopped, Q039/Q040) | Needs Ethan first: why the dispatch-only kick session stopped (task run history from 30 Nov 22:07 UTC) and re-enabling it; then Q018's live check: on 3 consecutive days a ledger-daily workflow_dispatch run starts within 15 minutes of 22:07 UTC |  |  | none |
+| Q044 | bug | approved | Morning report prints 'settlements status unknown' for every quick check that says nothing about settlements, so the line is false noise when no futures are held (22 of 26 checks on 17 Dec) | test_q044_settlements_unknown_only_when_futures_held (fixture records only, never live data/janus): (1) with no pending or open futures position at a check's time (ledger.janus.is_future, positions over the records up to that check), a check with no settlements or clone wording adds no 'unknown' to the Janus checks line (fails now: 'settlements status unknown in N of M'), and the line never claims 'clone read in all N' for checks that did not say so; (2) with a futures position pending or open at the check's time, a silent check still counts as unknown, including when the position closes later in the window; (3) failure wording is reported FAILED whether or not futures are held, and the Q032 tests pass with settlements_status unchanged (the Q032 unknown test gets a futures position in its fixture, its assertion is not loosened); (4) a malformed record falls back to 'unknown', never a crash; nightshift/morning.py and tests only |  | no block, p=72% | none |
+| Q045 | bug | approved | Morning report calls the latest Janus daily review MISSING every morning: it passes the Singapore report date to review_status, which counts UTC days (reviews ran every day 13-16 Dec) | test_q045_review_status_uses_utc_day (fixture records with recorded_at <= now, a fixed clock passed in; never live data/janus or the real remote): (1) with a daily_review run dated 2026-12-15 (recorded 23:15Z), a book inside 3-10% and the report built at 2026-12-16T22:51Z (06:51 SGT 17 Dec), the Janus checks line says the review is ok and the C05 line has no 'no daily review since' flag (fails now: MISSING); (2) the same with a book below 3% still says 'does NOT comply' for the budget flag, review ok; (3) built at 2026-12-17T22:51Z with no 16 Dec review, MISSING; (4) a failed or empty-sources review is still reported failed; (5) the Q032 settlements window (last_report_at) stays on the Singapore date; (6) the date budget_status receives is pinned by a test and stated; janus_section takes the UTC date as an explicit parameter, never the wall clock; nightshift/morning.py and tests only, ledger/janus.py unchanged |  | no block, p=80% | none |
+| Q046 | research | proposed | Promotion PR #73 refused: 29 test errors are missing scipy/statsmodels in the promote container (requirements.txt not installed); check b also differs with the private store clone unavailable (Needs Ethan: environment or routine setup) | Needs Ethan first: an install step for requirements.txt in the cloud environment or the promote routine (.claude/, protected). Then: python -m nightshift.promote --check-only reports 0 errors for check (a), and the check (b) differences are re-read to see whether they came from the missing packages or the missing private store clone |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -1007,3 +1010,79 @@ Not diagnosed: scheduled tasks and the kick session cannot be read from the repo
 kick tasks are his (hard rules 11, 16); the night shift only reports. Also checked and not filed: US10Y and JP10Y had
 no 4 Dec mark at the 6 Dec run because the sources had none (live fetch 7 Dec 15:10 UTC: Treasury CSV newest row
 3 Dec; MoF now has 4 Dec), so the loaders are correct (per-instrument staleness is Q037).
+
+### Q044
+
+Filed by triage at night-start 2026-12-17, checked by the orchestrator on dev 1b6a3ca (main f5b1085):
+- `results/night/morning/2026-12-17.md:8`: "settlements status unknown in 22 of 26 quick checks since 16 Dec 05:00 SGT
+  (last report): 15 Dec 21:16Z, 23:16Z, 16 Dec 00:16Z ... (+16 more)".
+- The checks say nothing about settlements, e.g. `data/janus/records.jsonl` check 2026-12-17T14:22:05Z: "no change;
+  all 11 positions C08 mechanical, noted only; J004 closest to stop (0.09% of account), no flags; market news not
+  searched". Re-run on dev: of the 24 checks since 16 Dec 14:30Z, `nightshift.morning.settlements_status` gives
+  unknown 21, ok 3.
+- No futures are held: `ledger.janus.is_future(p["open"]["instrument"])` is False for every position without a close
+  (GB10Y, JP10Y, BRL, US10Y, DE10Y, GBP, AUD ...), so there is no settlement to read.
+- `nightshift/morning.py` (comment above `SETTLEMENTS_CLAUSE`, and `settlements_status`): a check "that says nothing
+  about the settlements" is "unknown, never ok". That rule (Q032) was written when futures were held; it now fires on
+  most checks every day and crowds the "Janus checks" line.
+Fix confined to `nightshift/morning.py` and its tests; no Janus record or writer path is touched (hard rule 3).
+
+The Opposition (2026-12-17, advisory, no block, p=72%), for the implementer:
+- No false OK: with the unknowns dropped and no failures, the clause must not fall through to "settlements clone read
+  in all N" (morning.py:372). Say nothing, or "no futures held; clone read in K of N".
+- Judge "held" at each check's time: positions() over the records up to that check's recorded_at; held means status
+  pending or open (close requests and futures options count, cancelled positions do not). Not "has no close", and
+  not futures_needs().
+- Keep settlements_status() pure (the parametrised Q032 tests stay unchanged); filter in settlements_clause.
+- test_q032_unrecognised_wording_is_unknown_not_ok will fail as written (its fixture holds no futures): add a futures
+  open and fill to its fixture, never loosen its "unknown" assertion; say so in the PR.
+- Fail toward noise: a malformed record or import failure falls back to today's "unknown", never silence or a crash.
+- No settlement values in tests or the report (hard rule 7).
+
+### Q045
+
+Found by the orchestrator at night-start 2026-12-17 while checking a triage finding ("Janus daily review missing
+since 15 Dec"), which did NOT reproduce: `data/janus/records.jsonl` has a `run` record, session `daily_review`,
+status ok, for every day 13-16 Dec (seq 2389, 2453, 2519, 2607; recorded 23:15-23:17Z).
+- `results/night/morning/2026-12-17.md:8,18-19` (written 2026-12-16 22:51Z = 06:51 SGT on 17 Dec): "last daily review
+  2026-12-15 (MISSING)", "C05: does NOT comply", "Flags: no daily review since 2026-12-15". The reports of 13, 14 and
+  16 Dec say the same about the review of two days earlier (2026-12-11, -12, -14 "MISSING"), and "Needs Ethan" carries
+  "Janus daily review missing since 15 Dec" by hand.
+- `ledger/janus.py:2136-2156` (`review_status(records, today)`): "missing if none since yesterday (UTC)":
+  `d < today - timedelta(days=1)`.
+- `nightshift/morning.py:229` and `:385` pass the report's `today`, which is the Singapore report date. At 06:50 SGT
+  the UTC date is still the day before, and that day's review (23:07Z) is not due yet.
+- Reproduction on dev 1b6a3ca with records cut at 2026-12-16T22:51Z: `J.review_status(cut, date(2026,12,17))` gives
+  status "missing", flags ["no daily review since 2026-12-15"]; `J.review_status(cut, date(2026,12,16))` (the UTC
+  date at that moment) gives status "ok", no flags.
+So the morning report raises a false "daily review MISSING / C05 does NOT comply" every morning. Fix in
+`nightshift/morning.py` and tests only; `ledger/janus.py` (the Janus writer path) is unchanged. `budget_status` gets
+the same `today` on line 229 and should be checked for the same date mix-up.
+
+The Opposition (2026-12-17, advisory, no block, p=80%), for the implementer:
+- Take the UTC date from the same `now` status_section gets (C.now_utc()) and pass it into janus_section as an
+  explicit parameter; never hardcode day - 1, never read the clock inside janus_section by default (existing tests
+  call janus_section(TODAY) and must stay deterministic).
+- In janus_checks_line only the review_status call changes: last_report_at(today), the Q032 settlements window,
+  stays on the Singapore date; assert that window is unchanged.
+- The real budget flag stays: on 17 Dec C05 still correctly "does NOT comply" (2.90% at risk, below 3%). Test (1)
+  needs a book inside 3-10%; add a case where a below-budget book gives "does NOT comply" with the review ok.
+- Pin one budget_status behaviour and test it (in the C08 path `today` is unused; pre-C08, a UTC date loosens
+  `until >= today` and the 3-day deferred window by a day).
+- Every fixture record has recorded_at <= now (tests/test_morning_status_section.py:32-35 records the review after
+  NOW, which hid this).
+- Note in the module docstring that a --date backfill checks the review against the current clock.
+
+### Q046
+
+Filed by triage at night-start 2026-12-17, checked by the orchestrator on dev 1b6a3ca:
+- `results/night/morning/2026-12-17.md:3`: "NOT MERGED - https://github.com/EthanC100/em-macro/pull/73 left open; (a)
+  test suite: 1 warning, 29 errors in 5.77s; (b) Ledger rebuild differs: data/home.json, data/reports.json (+20 more)";
+  line 15: "private store clone unavailable"; Needs Ethan: "29 test errors are missing scipy/statsmodels imports in
+  the promote container".
+- `requirements.txt` lists `scipy>=1.11` and `statsmodels>=0.14`; in tonight's night-start container
+  `import scipy, statsmodels` raises ModuleNotFoundError (no setup step installed the requirements).
+- PR #73 is still open (head 1b6a3ca after tonight's sync).
+Research, Needs Ethan: the fix is an install step in the cloud environment's setup or the promote routine (`.claude/`,
+protected, hard rule 2; environment settings, hard rule 11). Not diagnosed: whether the 22 differing rebuild files in
+check (b) come from the missing packages or from the unavailable private store clone.
