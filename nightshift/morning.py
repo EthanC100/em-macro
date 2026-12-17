@@ -15,6 +15,10 @@ ledger.janus (review_status, budget_status, open positions), against mandate C05
 section fetches origin main itself (Q014; timeout, no prompt, git show, never a checkout) and prints "records as of
 <newest recorded_at>". A failed fetch still reports, every line marked "[main not refreshed (fetch failed)]"; with no
 origin/main copy the working tree's records are read and every line is marked "[dev copy]".
+The review and the budget are judged on the UTC date of the report's clock (Q045): review_status counts UTC days, and
+at 06:50 SGT the UTC date is still the day before, so the Singapore report date called that day's review MISSING.
+budget_status gets the same UTC date, as in Janus's own sessions. A --date backfill still checks the review against
+the current clock (the records are current too); the settlements window below stays on the Singapore report date.
 
 Site and writers on main (2026-11-17, after ledger-pages failed for six days with nobody told): the latest run on main
 of ledger-pages (with the published site's own build time, read from its data/meta.json) and of ledger-daily, from
@@ -225,10 +229,14 @@ def _as_of(recs: list[dict]) -> str:
     return f"{max(ts):%Y-%m-%dT%H:%M}Z" if ts else "no records"
 
 
-def janus_section(today: date, records: tuple[list[dict], str] | None = None) -> list[str]:
+def janus_section(today: date, records: tuple[list[dict], str] | None = None,
+                  utc_day: date | None = None) -> list[str]:
+    """`utc_day` (Q045) is the UTC date of the report's clock; review and budget are judged on it. Without it they are
+    judged on `today`; the clock is never read here."""
     from ledger import janus as J
     recs, label = records if records is not None else janus_records()
-    rs, bs = J.review_status(recs, today), J.budget_status(recs, today)
+    jday = utc_day if utc_day is not None else today
+    rs, bs = J.review_status(recs, jday), J.budget_status(recs, jday)
     pos = J.positions(recs)
     open_pos = [k for k, v in pos.items() if (v.get("status") or "") in ("open", "pending")]
     checks = [r for r in recs if r.get("type") == "check"]
@@ -418,7 +426,7 @@ def janus_checks_line(records: list[dict], label: str, today: date, now: datetim
           if r.get("type") == "check" or (r.get("type") == "run" and r.get("session") == "quick_check")]
     last = max((t for t in qc if t), default=None)
     late = not last or (now - last).total_seconds() > QUICK_CHECK_LATE_HOURS * 3600
-    rs = J.review_status(records, today)
+    rs = J.review_status(records, now.astimezone(timezone.utc).date())     # Q045: UTC days, as review_status counts
     line = (f"Janus checks: last quick check {_when(last)} ({_ago(last, now)}"
             + (", LATE: due every 30 min" if late else "") + f"); last daily review {rs['last_date'] or 'none'} "
             f"({rs['status'].upper() if rs['status'] != 'ok' else 'ok'})")
@@ -513,7 +521,8 @@ def build(day: date, dev: str, needs: list[str]) -> str:
         jr = janus_records()
     except Exception:  # noqa: BLE001 - an unreadable record file is reported, never a crash
         jr = None
-    status, status_needs = status_section(day, C.now_utc(), jr)
+    now = C.now_utc()
+    status, status_needs = status_section(day, now, jr)
     L = [f"# Night shift, {night} -> {day.isoformat()}", "",
          f"**Promoted to main:** {promoted(day)}", "", "**Site and writers on main:**"]
     L += [f"- {x}" for x in status]
@@ -522,7 +531,7 @@ def build(day: date, dev: str, needs: list[str]) -> str:
     stop = chain_stop_line(st, night)
     bad = ([stop] if stop else []) + verify_runs(runs, dev, rows, nd)
     L += ["", "**Failed or empty runs:**"] + ([f"- {b}" for b in bad] or ["- none (outputs verified)"])
-    L += ["", "**Janus:**"] + [f"- {x}" for x in janus_section(day, jr)]
+    L += ["", "**Janus:**"] + [f"- {x}" for x in janus_section(day, jr, utc_day=now.astimezone(timezone.utc).date())]
     v1 = v1_rules_state()
     L += ["", "**v1.0 rules (D004):**"] + [f"- {x}" for x in v1_rules_section(v1)]
     L += ["", "**Lab sleeves:**"] + [f"- {x}" for x in lab_section(day)]
