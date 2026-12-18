@@ -3,8 +3,8 @@
   "v1.0": "2026-12",
   "v1.1": "2026-12"
  },
- "as_of": "2026-12-17",
- "at": "2026-12-17T12:05:43+00:00",
+ "as_of": "2026-12-18",
+ "at": "2026-12-18T11:43:50+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,10 +77,10 @@
   }
  },
  "index": {
-  "algorithm v1.0": 104.0984,
-  "algorithm v1.1": 101.2462,
-  "janus": 99.4121,
-  "me": 98.239
+  "algorithm v1.0": 103.434,
+  "algorithm v1.1": 100.7782,
+  "janus": 99.3445,
+  "me": 98.19
  },
  "janus": {
   "J001": {
@@ -1656,30 +1656,100 @@
    "instrument": "US10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J226": {
    "direction": "long",
    "instrument": "GB10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J227": {
    "direction": "short",
    "instrument": "JP10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J228": {
    "direction": "long",
    "instrument": "EUR",
    "net": null,
    "reason": null,
+   "status": "open"
+  },
+  "J229": {
+   "direction": "short",
+   "instrument": "US10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J230": {
+   "direction": "long",
+   "instrument": "GB10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J231": {
+   "direction": "short",
+   "instrument": "DE10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J232": {
+   "direction": "short",
+   "instrument": "JP10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J233": {
+   "direction": "long",
+   "instrument": "EUR",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J234": {
+   "direction": "short",
+   "instrument": "GBP",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J235": {
+   "direction": "short",
+   "instrument": "JPY",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J236": {
+   "direction": "short",
+   "instrument": "AUD",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J237": {
+   "direction": "long",
+   "instrument": "BRL",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J238": {
+   "direction": "short",
+   "instrument": "MXN",
+   "net": null,
+   "reason": null,
    "status": "pending"
   }
  },
  "janus_no_trades": 8,
- "latest_mark": "2026-12-17"
+ "latest_mark": "2026-12-18"
 }
