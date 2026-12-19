@@ -982,6 +982,16 @@
    "commits": [],
    "note": "checks a (tests: statsmodels missing in env) and b (ledger rebuild differs) failed; PR 73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qabUiwANHZqjkdYWMa"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-19T22:34:31+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 4abdabf, no auto-resolved files); triage: 0 findings (no shell, Actions API 403, run reports not audited); filed 0, approved 0, blocked 0; chain stopped: approved queue empty",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
