@@ -8,7 +8,7 @@
    "by_book": {
     "algorithm v1.0": 13.799,
     "algorithm v1.1": -5.72,
-    "janus": 3.17,
+    "janus": 2.527,
     "me": 0.526
    },
    "positions": [
@@ -221,15 +221,6 @@
     },
     {
      "book": "janus",
-     "id": "J224",
-     "instrument": "MXN",
-     "pnl_pct": 0.644,
-     "move": "10.297 -> 12.705 (2008-08-29 to 2008-10-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J229",
      "instrument": "US10Y",
      "pnl_pct": 0.091,
@@ -375,7 +366,7 @@
    "by_book": {
     "algorithm v1.0": -0.032,
     "algorithm v1.1": -5.352,
-    "janus": 0.515,
+    "janus": -0.023,
     "me": 0.29
    },
    "positions": [
@@ -597,15 +588,6 @@
     },
     {
      "book": "janus",
-     "id": "J224",
-     "instrument": "MXN",
-     "pnl_pct": 0.539,
-     "move": "19.73 -> 23.448 (2020-02-28 to 2020-03-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J229",
      "instrument": "US10Y",
      "pnl_pct": -0.248,
@@ -745,7 +727,7 @@
    "by_book": {
     "algorithm v1.0": -11.998,
     "algorithm v1.1": -21.886,
-    "janus": 3.792,
+    "janus": 3.906,
     "me": 0.317
    },
    "positions": [
@@ -981,15 +963,6 @@
      "pnl_pct": -0.196,
      "move": "5.5749 -> 5.2464 (2021-12-30 to 2022-10-31)",
      "source": "data/processed/daily_panel.csv FX_BR",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J224",
-     "instrument": "MXN",
-     "pnl_pct": -0.114,
-     "move": "20.514 -> 19.848 (2021-12-30 to 2022-10-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
      "monthly": false
     },
     {

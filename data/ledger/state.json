@@ -4,7 +4,7 @@
   "v1.1": "2026-12"
  },
  "as_of": "2026-12-19",
- "at": "2026-12-19T11:12:03+00:00",
+ "at": "2026-12-19T15:10:31+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -79,7 +79,7 @@
  "index": {
   "algorithm v1.0": 103.0523,
   "algorithm v1.1": 100.8648,
-  "janus": 99.3018,
+  "janus": 99.2915,
   "me": 98.199
  },
  "janus": {
@@ -1647,9 +1647,9 @@
   "J224": {
    "direction": "short",
    "instrument": "MXN",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0136,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J225": {
    "direction": "short",
@@ -1684,7 +1684,7 @@
    "instrument": "US10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J230": {
    "direction": "long",
