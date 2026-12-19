@@ -1,0 +1,610 @@
+{
+ "_note": "Computed on main at dac99bd, before scheduled_window and event_window existed. Never regenerate: see tests/test_manhattan_spec_hash_pins.py.",
+ "capacity": [
+  "403a1cc7f70bb42580ee169709e077e889f87df402b2f4f1d6a0c2e53e7f351f",
+  "3e8ef747c6aea116c5be4ab4befb63899e324837e83d5f016e62e1066b9de547",
+  "9f4ff4bbcc541f2816f3a4ab17b9a73ef85f12ea25913e4a1457f3172f2c4f4a",
+  "ed9bcfc6cfad304b3dea783adc077b5147d4a445eb7086bccd3086b0c5b7ab17",
+  "2730bd0c1797a864952f95e660498dd66de1378a759335d9cc4efe1fcdae0278",
+  "859fe0ddab9d052d00591d632e67f02881545d22ec29929794f822327d598b45",
+  "45a6a399e665b8e791c94af160d665b1d83a795a6146cb5bed05bd741c01c485",
+  "d1a6f6b391fc4ec24a2745aff4ba45b79ff4b261d42fd3a52c411acd71e33aee",
+  "19e0d29d005217c7df92229023dc5ac61d7e9be26550fe97698d9a65dbebeec7",
+  "95c7a5fa1f590bd0d94de556a683903f86500178575176821f008a1d1d6d2033",
+  "fd5b847e9b9bb884c839462fe7e122300cb505562269a3e923f4f747f29c5706",
+  "c61b2a6a383f7b685a7df47d40a8a80dfcc451a6721e22e7423b6ee51e204d9f",
+  "efd705ba4a971abb69fd056bc0cc3e757186fd2bfe78da65588d54734b974a97",
+  "31110ee93508e0109fb79779806dff2392abee7ee3f1ea017ba5220eca4b8e22",
+  "37ed317c74a3c665e2b597e3a9775a3728b3f476eb6bb11d2285fa007961f73e",
+  "a894129ee1cc7f737b544bac5bb774df7d0344fdf2a15b79a2994fb8289fadd2",
+  "c155005e2546ab8fcb4ddf757d6abfbf97a85341268f95123380c19c78f82f2c",
+  "df0dca22b3db0097e8d6cefc4378b25c08bc016ce4627ba9c1d69ea51cf68318",
+  "9af77fd6c501d1e097d27d4badd06cebbb35acc762ef5d2fd45a3a5297bdeb2f",
+  "7e9d5306c779796af2a051d0870b18a183fb639b8a1d080ac57b1057801e6c58",
+  "be07140170c9bb3963f0e969ee9b74a60110a9048ed262303edd9d3bbaaa02ff",
+  "3b28d978a637b1e3e03ffea9d69ac40e77fc6416f64ae33830c1bfabe8004e95",
+  "d8dd14e64a400c62f8256202b64c1f7c27f88e477968d0a1f35c1d29c9feef0e",
+  "5b19c70bc695c5ad6f9323e6cfb1468aa8b3e49fba7c126ec0bf8eb8f3f6a89d",
+  "e34965139a8ed69478a46f59af005f1e9625afc0914814453658278b09667b14",
+  "618de7cc1a3617660e02fe58c0304bef1a123b063275caca48f89495ca71f014",
+  "e6541f53fa6db9a1d66ccf9f80aea364339e7b65e92aeccf466db3b63c72d406",
+  "165ed251ac35e6a302ef8258a7e5ba095b55022c5352b11d9be1be5d5e2b503d",
+  "ae279dd7e6faeada96b854018a4b364f86696c55bd4bc6c96c3a3cbe7598eb22",
+  "80590b86209fe444f3ecdfb42c825c24247e7b6612086d6e2d13ad67b5c96409",
+  "96e4f5383dc20db1bd9707f978ffd8acbbd7d2bb6431607459678187b6f009cb",
+  "ad259656d0441c274a2fcee2e702368f2158d81183839da2f0901b945cdd517d",
+  "e6acd3b3ba78db967563194da1393eae05b402266ceebeb4737b8c683923de27",
+  "77ec10d256bfe82862c8a34f75bd1ed2c0ad59a3e7e38438f689eae867804166",
+  "d4d1431626d32538f75b3d9423fa028f2f3e0ac76da68595ddd8d58252334a47",
+  "d226064dc4f8a5dd1ec205e2af7f35a40c1f0f2badbecae49abac10192f551cb",
+  "a545b1ef2fec1d81124a3b14555862730da6821953ea553bec44c8dd3ce8e77b",
+  "47fb81b9848b44df1298180ce56e5eb4bbb6660887e337d4a35dcf7945231565",
+  "8d274b5c1d387f65f9d12eeb5ae4390a1cbbf7ba471148eb22909c90f6a3c49a",
+  "1d1c14445636bad3082c5175d5fe6a2434a6f22eeebaf9e2ebcab49c2d9c93e1",
+  "9b88a60a0287b051b344d681c8ace031ea388bd81a033111163289ea88659814",
+  "7480dc0dd54f8d533b82b9711258dae00030090a5c956b1dc17c6eafe2177888",
+  "67c6e092ed96f46bc53ed8448f0e8bb21f244568f54e835a6d5d92e12341d363",
+  "b0ce224f79bcb1a4cf86c20f7406088d5b7213b652076810f19d6ebbdfcccf11",
+  "8131ca824c20c03e03e06ff9733ea60f6326b28b8fd7a0593db957b0a527a72e",
+  "7b4c5d5c5ece936f289675aa2b8374d3efdabf452b1059f48da37a95d04225e1",
+  "a8eecd44b778968ba2e95b40dad29bd149dcde5b891718fcaab4e6e6ba959d81",
+  "28f5696410170bf05b0bfbe685f588b066b79b3281da0754e8a5791bbf7223b2",
+  "c4212acfbe13b3286d7b5f00147df182f8f0d0c183d4b1a3bee0dc919cc25383",
+  "a1a13db0e32e48aa7952646f454cd1506b1e1a4db41be0f27bf75bddc32105f2",
+  "ed762d50fed7d4d450a4d24bc022dd39ac001b3063af22c33a8144f41092a894",
+  "83e9e09fc22edb20c29eb82f1c2ce69261492ccdb2a9193e3dd2769f7afb3755",
+  "37ba2cc9e7674f2baa57c07d3cf5782bde7d02a564465afc96fe3dcf664b701b",
+  "3fd352f14d7af4215f4d6ff002f08716e6e2ba9460faff0b78d3b1764fbb10c7",
+  "5046ec2ac5ffde5f5ccaf3eabbae57c942cabe93a3edf9b2949746ef07393134",
+  "01fd8cbef61941daf8bb271d2ea066880720c9fd8c647ab9dc1fee436578992f",
+  "65b5f822162c1168ba6c8ed9d13dbc66805101f3474f331d741b650d40089bdf",
+  "1fb9e4398022820d7c37191b16b5e9ae18bc51590a6a60593623c7fcc3c1a8ef",
+  "717b3a4e0500fce81f22c8029700e733a739ab883efeca2d4ebb61d2504191f5",
+  "168606d4a206e952d2cf524a5e6eaa38cbf43367c5a9c67d58a7e6a86badfd44",
+  "682aff37e7d7276110ad995f3bcfb72df72f69af1b942b62239f7ff6048a42c2",
+  "5c73334d0a8b24c0cb2381994f1b5efd33356c2d5461e8184a8fe3442f3fa31d",
+  "f185144b5b3cab27ea7846bb9afa2c26407de24ecb0161371ed4379d58ddbafd",
+  "e6343ba2a1514e33459d5137b6ea36ac7c8d1b86c06c190c85b30e6ca76b0688",
+  "31b587db28d5dcdfb5d455c8716ff3d637e6bc85d065658d4f4286113c68b5fd",
+  "12d15e2b5e0fc74ecc59f5ed0236a83ffb3f406912c720e22e5e6a2fe7adfe56",
+  "7a7514cf143fa36e28271eabd7fd55f5b6bdbd29bd1435290c42edda545f05a1",
+  "9c0b827e124a06692c96b6d5931ed9979b0a9a8607a0e2732b03bcf6b7a6d878",
+  "aaae35b461cf51800cbff1c2af3d21c59d1bd7aac57d1f57e9719042ef8c1344",
+  "24ab31887b24c0e4b5ad60050cd2ab1ea7026949d39034cc5475890f83f9c36f",
+  "aec3f1758e57054bf56b9023279bf8bf7644551a34ac133a966272d2556d0132",
+  "7e16dd3ba98181a21222abc487b4f629c301eba30bf4b4c1d138f403a18bae25",
+  "c0fdda8ab6330af46e1ced597fd36142e6be2c197e59bcfd2a9d576e994edc1d",
+  "cc74196d400e509fd7c85f4747912f250a177044e8da3df54e8176b777fa1db0",
+  "fc876082b725a8899ee50cea70965351514bc09faaf23ef8c4127f8b3031ae74",
+  "9d9ae8df6063e0594ec24050373db35bb6eafff7b762ccea455843c1433219a0",
+  "74a4489408a05be58ce648bdfd171a5c9f2035d3dd012295b9c53ff64bd704fd",
+  "ceaa6c27e37690cce477d221ceed37ff14a39e59a56d489e30ff262a6158afba",
+  "f9f66a357ea92ceece9b4d6edfe48f909030eb674917ccc9a13624e18aca8672",
+  "b0afcd6264355aff03e941b8e625f527d61c2f3d571e7607dc0a1f4bf2ffe5d3",
+  "5fc3abe950276bf7e16f5294860b42beae86a13bfb1861677986c4c9c1d878ae",
+  "310633471e03026ce231587fa2a5d90a5bb4a7beee0317a6efa7f05d9018e617",
+  "e2a32dbe75a9a80beb28166babd1d8378797ebd7296f2f092f68dec6ca6d905c",
+  "d2c61fa3b168b01dcbb60d578bdb5078c5e6d68f4913e964474bad765f342ece",
+  "4b1a7911a9270e1deeb9a7bcee7e3b2be7e262834fcb820311e9d69963b64c9d",
+  "174eda793a4334893f89f910f0c2a862679a12064f56839e7dc888065740714a",
+  "a3475ef5247d4862ea588cbd64bee9e540650d512ada63831f729482285d8472",
+  "9c5aa32ceee721868a8a0d06b138aaaddcfb8f325ed4970d688553b45ab3d5dd",
+  "e573078272ccdd479fa10a7e069617e61bbacbc32028188738c560639a8bcbd0",
+  "d1a00457d099e1b5accadd9865d46445210ac0e6f28b7a01a63309bdfb762d78",
+  "a9cc7f1c3578ec08ac384b409f178511a2bcec77839003c41187b3b487d27ff5",
+  "5d076687ed108c5d2ae8d6953c3a4a8e5099e4cdd615f4ac8ea6f208a8ed26ea",
+  "c952bd24cdc3f5dcb922a824950d9e5f22fae2a4562431688b3d9bf8d5966220",
+  "50529a0a310f955b2284d2a3de5c8c5a51ec471e03e72bc1b95e4a011a38d70f",
+  "35d84adfb4c2d895e6b9af395a79eaef753d6a2258cedd45cafcf02ca29bbb0f",
+  "3977b36fce1dcd0ffa283d56fbe22fe3a5ca957c6d2617729ccfdfad8e78793a"
+ ],
+ "ledger": [
+  "d07e70684ec942eeff973ee74f9f3dc57758bd8fbb9a0810c3d937997bc21296",
+  "2f35156ef0601db8d864b2fa86426405fc2ece5a4ac99175da9cc82ba156c81b",
+  "66483ea508ea1f4658cfd2f4dd15f44c6cdfc8a5722b511c712351f5a89258a6",
+  "a64432f08d11e6ce1b38fc3a8d25a79855d0e577bff2e8a1ed643983a131eaf8",
+  "90625fe95e31b94e3193724b2e5152a3674efb0e8e3fcfd65c70c48081c19ee1",
+  "967ee6afa23793c75c2beb5c9516b6803df6bd9aed302d6ec54868760e621e86",
+  "6d7b540694d54314d2db0e2af73558a6d2629881f4ebdd8e779ca2bbc562e382",
+  "fa3d9a2d9b982ca22ec3dd7041a32d24336d7a87dbed089111177e3b66d044b9"
+ ],
+ "mock": {
+  "executables": [
+   {
+    "executable": "3a8687ad82f0ad9a9f183139176fed075c082839089115e1c9d05808853d15bb",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "b123dc13ea206ef6f681839bb3f1c92e42a27cb5b020d8d95509e69df28ada3c",
+    "variant": "4474e2fb82fb378412b54af060f7bece0415ca0d93c99ef70ecc14f268026604"
+   },
+   {
+    "executable": "7757f784e5d72c0fb5013083fd569ff168b55a58b461149ed492e73e04bf0158",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "b123dc13ea206ef6f681839bb3f1c92e42a27cb5b020d8d95509e69df28ada3c",
+    "variant": "60a7dc8baba1d9f7d76c7b835acaeca93d06c67963565311652ececbc008f706"
+   },
+   {
+    "executable": "adc965c11d390eba45115082fe2aaf3fa0b1ef127cf54df38f829fe17fefa00a",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "b123dc13ea206ef6f681839bb3f1c92e42a27cb5b020d8d95509e69df28ada3c",
+    "variant": "e382c75efdf6382104a08f60d10e5ca5a79c15d9e3fc44899e121d32e7a93171"
+   },
+   {
+    "executable": "47e38a53b396617dfebeaa035cd0c88ed64646552804ff1a52ec3e3bab8b4be4",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "f011ff34fadba6b7774e43e4c949427b5291a5e4b1ed6d596425fae970be6861",
+    "variant": "9110fccf4c876311d2eb18227be7aedba61d517418090e455c7f97168ae61031"
+   },
+   {
+    "executable": "d2b5e642786ff6bbb8a9781972e3e666a40c17f3e1c89c3ab9ae6e99fcb9df2d",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "f011ff34fadba6b7774e43e4c949427b5291a5e4b1ed6d596425fae970be6861",
+    "variant": "59cf4f387f21fec71ad7a9414beecbad6d4bebd0026997b591695742c9c1285e"
+   },
+   {
+    "executable": "b12646ebbbd04506ec543bcae70e978554bcd71b8da5e15119142f565a7037a3",
+    "family": "c6dbd2f12673db4addc07cf1670eb71653fde2742402046fe1e868baedb5e6f0",
+    "hypothesis": "f011ff34fadba6b7774e43e4c949427b5291a5e4b1ed6d596425fae970be6861",
+    "variant": "3d6fba33cca0e5e4371d04e4ad1a2be5228a6f8ca26cdbd18b8ab9a485ae8c9e"
+   },
+   {
+    "executable": "a8984fe5d3facf63376acddbfd67e63a73d9202e7dd2dec31792f943b660ba30",
+    "family": "1766e7700b28fa5dc24d8daacc033ed6d9cbe7a1e0492607001c3d275db087e6",
+    "hypothesis": "29880b870d0ba4f6ba3cf5d35eb0a198267f73ec8067567e9ed0c2cd0db36f06",
+    "variant": "21be0a7dbdd5acba98acb129d8a3ee88846cdbb31f1eb742449806c6f941fd70"
+   },
+   {
+    "executable": "504102640fb58baf68e282539f51db7c81b4d415c9a399664f816fcaf92a143e",
+    "family": "1766e7700b28fa5dc24d8daacc033ed6d9cbe7a1e0492607001c3d275db087e6",
+    "hypothesis": "29880b870d0ba4f6ba3cf5d35eb0a198267f73ec8067567e9ed0c2cd0db36f06",
+    "variant": "0e015a39a65b0d8b56ae7f92464f65a42b22802a0122199ef91c445a2e0aea50"
+   },
+   {
+    "executable": "c62f6fc741e7aca381f100a09078a2a1405e6b60cdf506d2388af4c05fcde302",
+    "family": "066df73665cf4c243dcb0a569dcb77f3ac62435ab90bfb4ccf34120c2f3ad3db",
+    "hypothesis": "1616994e47c211d344e0840ace4cf11a4ba56d92fe8c472a32b8072adf9aa2a6",
+    "variant": "9191d83fbb17c4fe5e556f0a776e10a5f5994f4be28e18e466b9f0d9b95445e4"
+   },
+   {
+    "executable": "c939698be0089447c391a9ada4a45bafb7483d6e6f035640fea3cc105f2d6ebd",
+    "family": "066df73665cf4c243dcb0a569dcb77f3ac62435ab90bfb4ccf34120c2f3ad3db",
+    "hypothesis": "1616994e47c211d344e0840ace4cf11a4ba56d92fe8c472a32b8072adf9aa2a6",
+    "variant": "5a11491d3ec4c5a0be110bd95569a16afaf55e59ccefbea38e364dd5f4a1e1b1"
+   },
+   {
+    "executable": "211a2664ab25d09985ef9acc57eace75b5d848a739fd5f2bc7541aa9074af239",
+    "family": "066df73665cf4c243dcb0a569dcb77f3ac62435ab90bfb4ccf34120c2f3ad3db",
+    "hypothesis": "1616994e47c211d344e0840ace4cf11a4ba56d92fe8c472a32b8072adf9aa2a6",
+    "variant": "64bfdd361bb4d3ec3eb06220a1dc2853aa71b3f2745e10de60a8466e1ac195ff"
+   },
+   {
+    "executable": "e992d4f3cca49c14da669c54ea4d594500a93ad5d890b2599eab8c11b7161c76",
+    "family": "e2ae3017c8a767664752512cc6a665971db51367fc7fbbbbd0dfdd1dc9f30edf",
+    "hypothesis": "9ccd5f123e96e4fe4cf7639f747dfc6724eb9910b92927f725fe393b8437bc8c",
+    "variant": "5df23ed4b78befd20f94fd97af2b7f2150ada05c717c14248877ac7fed4b39e6"
+   },
+   {
+    "executable": "4b03b6bb38b5f9d7a878c375f655485db138dc82d231c00d793ddc9fd215e185",
+    "family": "e2ae3017c8a767664752512cc6a665971db51367fc7fbbbbd0dfdd1dc9f30edf",
+    "hypothesis": "9ccd5f123e96e4fe4cf7639f747dfc6724eb9910b92927f725fe393b8437bc8c",
+    "variant": "0e301556fa156977c8f58111aad1b8be53c9ce174efe03f6a5f5bc50db0064f9"
+   },
+   {
+    "executable": "4686bc1e3858055e4d9a1bded402dd7ad5d415c134bb04d5a41511993d89ab03",
+    "family": "e2ae3017c8a767664752512cc6a665971db51367fc7fbbbbd0dfdd1dc9f30edf",
+    "hypothesis": "50b9719cf5e071036b0c56e4ad439c9c098faf4ec5347b390f151b85642fd5d5",
+    "variant": "fa5b56ced4e5c89ce906d3d6455fc77f3c7413979144dc6364b2923e19e2fd4a"
+   },
+   {
+    "executable": "1021ae9355093efac7c5ce4d120c3f9c1ea5166c5f4aed52ecf6e505275e7257",
+    "family": "e2ae3017c8a767664752512cc6a665971db51367fc7fbbbbd0dfdd1dc9f30edf",
+    "hypothesis": "50b9719cf5e071036b0c56e4ad439c9c098faf4ec5347b390f151b85642fd5d5",
+    "variant": "86e36ea93035e54f8fde161296dd26090a46bdac5d4f6217adb84a96accd8bb7"
+   },
+   {
+    "executable": "98e084b638f00269f8cbf2bbd8fdbcfe910022db2803811d9f63e7dfe5328cc6",
+    "family": "c4daf149b0fd4a46d83e0ee14e88d0c0ea7205dd170b6eace2060b6c7d147e5f",
+    "hypothesis": "5aaf6c2e4e6dc1b1417682a6c3682c29c716ecc9600511d316282d7226780e18",
+    "variant": "529a3bb15fc729e7114301fe17fbe56f3aefcada52f8bcfde5486e6d9edff28e"
+   },
+   {
+    "executable": "73b19894e32058a21d15fc701664104eef09838f2ebc9f5d6aad47ccf5fd4693",
+    "family": "c4daf149b0fd4a46d83e0ee14e88d0c0ea7205dd170b6eace2060b6c7d147e5f",
+    "hypothesis": "5aaf6c2e4e6dc1b1417682a6c3682c29c716ecc9600511d316282d7226780e18",
+    "variant": "6a6cf0539cb464e1997260c19a5ab450508f20eae8ae0bbb99890b6288284838"
+   },
+   {
+    "executable": "65d5789cc70f912574c0229561cc3787a1266b58b2ab2f6d00be93163b90e74c",
+    "family": "903bce79408abf8a382f4f05120ac7cf5ed1e655161f6761a39bd6fc392b2798",
+    "hypothesis": "788ca8565759814ad5130d3aab6990c28a42217bc6b6649df9c445091ab96243",
+    "variant": "bf38363573082821ab3f482102930285a8e87354dd6b9eeafab513f0581cfc33"
+   },
+   {
+    "executable": "93d389ca9253cfde0a12a10d9b5527df9f5e8a285e9f8423edd08d5b48ff18de",
+    "family": "903bce79408abf8a382f4f05120ac7cf5ed1e655161f6761a39bd6fc392b2798",
+    "hypothesis": "788ca8565759814ad5130d3aab6990c28a42217bc6b6649df9c445091ab96243",
+    "variant": "f8f2886bf6432b5a00f1364393021aae8125ca8463111e2416d072177cb9cbb9"
+   },
+   {
+    "executable": "d69a1ea50cc7c336a0b54a6de4d9765486fe90ea41f0550b294ab142f71a572a",
+    "family": "0b587869aebe76b7d4294f6525ea204e81e340f6d25b9cbfc66556c504644897",
+    "hypothesis": "0740538485df0db0452e8627bcf0c667c8b475deab99bc273ce4596dd4e2459e",
+    "variant": "cfec48fef392cbff42fecd1a9489163605960668ed5612fb164a8fa9b60b6f52"
+   },
+   {
+    "executable": "54079291f7f52601ff084578caaac31c9fae0d9bed576476c8c658bf4c9838b9",
+    "family": "0b587869aebe76b7d4294f6525ea204e81e340f6d25b9cbfc66556c504644897",
+    "hypothesis": "cefd7852df66aa3359ce2718c60eb61df681da5cbe1e8525530996a7e0373378",
+    "variant": "e5ca64e059b35dff7a46cd382a7c17a3f9c3c91c6bb4b96eebd36b833516c58f"
+   },
+   {
+    "executable": "935d4f3d30f28166db89ec52006f1a7fecce99667e2015a808b94b0ba95b5d70",
+    "family": "8b6111a4a63cec3b10a445dcb3e45c54f6f6009ac74150273b3e49bb01bf2148",
+    "hypothesis": "9f7104e20675f19a5966015351ac441d5b0907293a4b8f41ab57c0859137959d",
+    "variant": "dd9e2af59435332e481f0460dc47bad848bd09af714d70f1148893d1dcabdd22"
+   },
+   {
+    "executable": "40c234565211df5a6b38d8f840690806a0d352a32ef5e35e7df1e0bb1e5909c0",
+    "family": "8b6111a4a63cec3b10a445dcb3e45c54f6f6009ac74150273b3e49bb01bf2148",
+    "hypothesis": "9f7104e20675f19a5966015351ac441d5b0907293a4b8f41ab57c0859137959d",
+    "variant": "07b8686d8a49405b451c94812f4301b9bd6c85c5d3ef4d6804efcd34093ab317"
+   },
+   {
+    "executable": "2a29332fa3975cb6a4ed7066aa5f94a54b20b37e2d7963466361169fe4382a3c",
+    "family": "9f6cfe458f7926312c248f569c944af84a6fb842ea354defee1ec1bdfabe794b",
+    "hypothesis": "7781d67844c9919800ba0ebc516806586b71963063bacdb10f1151327b7852fc",
+    "variant": "78d535dd5406e153df8ccf222d9064fca4ac7101f0afa6edcf4b816be3766546"
+   },
+   {
+    "executable": "a057c4504ca0ed72cf83d3464379dadaf9eb3316d03c2e7edb6a5c62aafc4414",
+    "family": "9f6cfe458f7926312c248f569c944af84a6fb842ea354defee1ec1bdfabe794b",
+    "hypothesis": "7781d67844c9919800ba0ebc516806586b71963063bacdb10f1151327b7852fc",
+    "variant": "24db5ab3b2709bd575017e1fd12f1954222e8ddd4b45f23bdeec3810a6bc0b45"
+   },
+   {
+    "executable": "0fb4f9d0dbdf350461972d43e3f5bec82f411eb600327bc109a3fea3126568d6",
+    "family": "531797cf2c0477b520e24a4ca19431f371262ae497840e130071c4b093f4e2e7",
+    "hypothesis": "1c5823f0fb16bac14adb4ec09cdd01eaaf09b89ea26b942cb1407f4fb0473339",
+    "variant": "cb0701c7249b59df37a0e4511c62f0a5237503da1128a06e63317951d3ed376b"
+   },
+   {
+    "executable": "261a3114354f8bc1d5160727c750df4322f4c74a84950aab88d8046d7ae52022",
+    "family": "531797cf2c0477b520e24a4ca19431f371262ae497840e130071c4b093f4e2e7",
+    "hypothesis": "bee091283507d7982fc35b17d4954e65e977d0eb8bf823e55b8908668c2800ee",
+    "variant": "87e0f5deef72d5eedbddd6200471e2c91686ed845199f52c812a1a3353a03beb"
+   }
+  ],
+  "prompt_hash": "13d5753ab482fe8afb5b43cad53be8fc72df19993f82b8bf86f7c97059064ca5",
+  "reply": "{\"families\": [{\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 01: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 01: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 01: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"risk_premium\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"D\", \"grid\": {\"lookback\": [20, 60, 120]}, \"grid_justification\": {\"lookback\": {\"mechanism_range\": [20, 120], \"reason\": \"SYNTHETIC TEST FAMILY 01: synthetic reason; the mechanism's timescale for lookback is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 01: synthetic tsmom signal\", \"kind\": \"tsmom\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 1}}, {\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"D\", \"grid\": {\"lookback\": [20, 60, 120]}, \"grid_justification\": {\"lookback\": {\"mechanism_range\": [20, 120], \"reason\": \"SYNTHETIC TEST FAMILY 01: synthetic reason; the mechanism's timescale for lookback is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"VT10\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 01: synthetic tsmom signal\", \"kind\": \"tsmom\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 1}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 02: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 02: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 02: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"flow\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"W\", \"grid\": {\"lookback\": [20, 60]}, \"grid_justification\": {\"lookback\": {\"mechanism_range\": [20, 60], \"reason\": \"SYNTHETIC TEST FAMILY 02: synthetic reason; the mechanism's timescale for lookback is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 02: synthetic xs_momentum signal\", \"kind\": \"xs_momentum\", \"n_long\": 2}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 5}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 03: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 03: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 03: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"behavioural\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"D\", \"grid\": {\"lookback\": [2, 5, 10]}, \"grid_justification\": {\"lookback\": {\"mechanism_range\": [1, 10], \"reason\": \"SYNTHETIC TEST FAMILY 03: synthetic reason; the mechanism's timescale for lookback is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 03: synthetic reversal signal\", \"kind\": \"reversal\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 1}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 04: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 04: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 04: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"structural\", \"sign\": \"-\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"M\", \"grid\": {\"threshold\": [0.0, 0.01]}, \"grid_justification\": {\"threshold\": {\"mechanism_range\": [0, 0.02], \"reason\": \"SYNTHETIC TEST FAMILY 04: synthetic reason; the mechanism's timescale for threshold is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 04: synthetic carry signal\", \"kind\": \"carry\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 21}}, {\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"M\", \"grid\": {\"threshold\": [0.0, 0.01]}, \"grid_justification\": {\"threshold\": {\"mechanism_range\": [0, 0.02], \"reason\": \"SYNTHETIC TEST FAMILY 04: synthetic reason; the mechanism's timescale for threshold is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"VT10\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 04: synthetic carry signal\", \"kind\": \"carry\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 21}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 05: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 05: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 05: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"informational\", \"sign\": \"-\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"D\", \"grid\": {\"start_day\": [20, 24]}, \"grid_justification\": {\"start_day\": {\"mechanism_range\": [18, 26], \"reason\": \"SYNTHETIC TEST FAMILY 05: synthetic reason; the mechanism's timescale for start_day is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 05: synthetic calendar signal\", \"end_day\": 28, \"kind\": \"calendar\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 1}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 06: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 06: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 06: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"other\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"event\", \"grid\": {\"hold\": [3, 5]}, \"grid_justification\": {\"hold\": {\"mechanism_range\": [2, 6], \"reason\": \"SYNTHETIC TEST FAMILY 06: synthetic reason; the mechanism's timescale for hold is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 06: synthetic event signal\", \"kind\": \"event\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 1}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 07: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 07: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 07: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"risk_premium\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"M\", \"grid\": {\"scale\": [1.0]}, \"grid_justification\": {}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 07: synthetic buy_hold signal\", \"kind\": \"buy_hold\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 21}}, {\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"M\", \"grid\": {\"scale\": [1.0]}, \"grid_justification\": {}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"VT10\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 07: synthetic buy_hold signal\", \"kind\": \"buy_hold\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 21}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 08: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 08: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 08: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"flow\", \"sign\": \"-\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"W\", \"grid\": {\"lookback\": [60, 120]}, \"grid_justification\": {\"lookback\": {\"mechanism_range\": [40, 160], \"reason\": \"SYNTHETIC TEST FAMILY 08: synthetic reason; the mechanism's timescale for lookback is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 08: synthetic tsmom signal\", \"kind\": \"tsmom\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 5}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 09: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 09: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 09: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"behavioural\", \"sign\": \"-\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"M\", \"grid\": {\"n_long\": [1, 2]}, \"grid_justification\": {\"n_long\": {\"mechanism_range\": [1, 2], \"reason\": \"SYNTHETIC TEST FAMILY 09: synthetic reason; the mechanism's timescale for n_long is uncertain\"}}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 09: synthetic xs_momentum signal\", \"kind\": \"xs_momentum\", \"lookback\": 120}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 21}}]}, {\"family\": {\"counterparty\": \"SYNTHETIC TEST FAMILY 10: synthetic counterparty\", \"kill_condition\": \"SYNTHETIC TEST FAMILY 10: synthetic kill condition\", \"mechanism\": \"SYNTHETIC TEST FAMILY 10: placeholder mechanism for pipeline tests; not a research hypothesis\", \"mechanism_class\": \"structural\", \"sign\": \"+\", \"tail_exposure\": \"none declared (synthetic)\"}, \"hypotheses\": [{\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"W\", \"grid\": {\"threshold\": [0.005]}, \"grid_justification\": {}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"EW\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 10: synthetic carry signal\", \"kind\": \"carry\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 5}}, {\"data_sources\": [{\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_prices\", \"period_label\": \"observation_date\", \"publication_lag_days\": 0}, {\"availability\": {\"day_mapping\": \"fixture calendar day\", \"kind\": \"daily_lag\", \"reference\": \"synthetic fixture only\"}, \"frequency\": \"daily\", \"name\": \"synthetic_carry\", \"period_label\": \"observation_date\", \"publication_lag_days\": 1}], \"domain\": \"syn_daily\", \"frequency\": \"W\", \"grid\": {\"threshold\": [0.005]}, \"grid_justification\": {}, \"primary_binding\": {\"cost_model_id\": \"C2BP\", \"sizing_id\": \"VT10\", \"universe_id\": \"U_SYN6\"}, \"signal\": {\"description\": \"SYNTHETIC TEST FAMILY 10: synthetic carry signal\", \"kind\": \"carry\"}, \"timing\": {\"calendar\": \"synthetic\", \"data_cutoff\": \"2019-12-31\", \"execution_lag\": {\"minutes\": 0, \"sessions\": 0}, \"horizon_sessions\": 5}}]}]}",
+  "template_hash": "2fa5cbe2eb8c05d475f97818b71951a15693096bba33b3de9f86dbcbfd8287a9"
+ },
+ "per_kind": {
+  "fx/buy_hold": [
+   {
+    "executable": "9fcf3be9a4b253e3b672fe1f63713ac05f55fc0f3347e2bf7f0f35b77f04c207",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "8464dbd528e4622c8303de7f0cacc5f00b7673975bef04ad73c75b8f9f9a1192",
+    "variant": "7fe32e1fde4684f5337b762e3117eaa10a0a239b2c81fbf1065436f4b095b853"
+   }
+  ],
+  "fx/calendar_from_day_1": [
+   {
+    "executable": "fc95f50227e90ed8b7e721afbd34b3c544694c31995cfefbf27e04b015d5705b",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "472832d1a1ba31bb98cd960e028a5a49d476adaaee5888ef757f6b6956cfee9a",
+    "variant": "6f16349ddc8a39dbc56246104cb79bd5b64fff6177bc084f7fd42b122c58eeaf"
+   },
+   {
+    "executable": "4e485640b5bd78657c3ae67b2d44baa185f8ffce4729ff6288b232b264b37a3c",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "472832d1a1ba31bb98cd960e028a5a49d476adaaee5888ef757f6b6956cfee9a",
+    "variant": "6f4b869248eba5e8ed4b048021c5edf95a0496fec6294f1806cc310d06ca8aa1"
+   },
+   {
+    "executable": "e343a7e52eefb7a33e0f3b58b249511aad9dae3ea35b83232fa137432ac680ec",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "472832d1a1ba31bb98cd960e028a5a49d476adaaee5888ef757f6b6956cfee9a",
+    "variant": "1e33c777faf52ad11e0cc64fd7c4316396585c1dc8e1e75f0db7842b4fd29319"
+   }
+  ],
+  "fx/calendar_to_month_end": [
+   {
+    "executable": "d1348a742af1e9035c05c80a26acf9da4aaced78c02cd257c7b5af13d225c812",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "5746bbf09f5c6948d7f5253c8e9e2fcc53544f73ba6e4fef1044cc369af7becf",
+    "variant": "ed2fd4203d2ac00ffc6011c34f56060328471880a8742f505dcb4009c2b01ddf"
+   },
+   {
+    "executable": "fd0e790b215eb275b10f8314dc3342d4491d14ba7616634e7ca4c12c6133db0a",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "5746bbf09f5c6948d7f5253c8e9e2fcc53544f73ba6e4fef1044cc369af7becf",
+    "variant": "96565d203990b2012f3f566fb9c37806abfb5871a28e791de1f51c172ea1e919"
+   },
+   {
+    "executable": "41572b9fe0153c9794bb2680d706a6f13fa4ba3976dd9e212e2a472ba252d929",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "5746bbf09f5c6948d7f5253c8e9e2fcc53544f73ba6e4fef1044cc369af7becf",
+    "variant": "d686dfb496833e447f644d72746d5f54e82a71fd680525a6a178e82e6b9cf710"
+   }
+  ],
+  "fx/reversal": [
+   {
+    "executable": "c06bc22ee70f9acc5d947630bcbcf76e47e4b2bfc136cd363362dc929964502f",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "f666a2fef00a9d8926360daa5bd8935800bb506491c587324ee353a3da654359",
+    "variant": "2ad426d251ed1ea3b75b8712e428a8d58f93826773bcc4a91f7e9ad7dcd637c2"
+   }
+  ],
+  "fx/tsmom": [
+   {
+    "executable": "2b2e89b08951924c316cbd5953afb18a147049ce7dae0a80a177dde9d12c6ee9",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "628b7b30969d20fcac5853e816999f0e1cc495e88252df389ef6dc051c28109a",
+    "variant": "0202d6d00ea7c404d152835b09919ec73bd1c603fa3181f9b3127b7ac281d805"
+   },
+   {
+    "executable": "affa75e595db15e9322b975935889794f34a380515b1df5dba5edde0a5bd2884",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "628b7b30969d20fcac5853e816999f0e1cc495e88252df389ef6dc051c28109a",
+    "variant": "d4741a8a95924989dd0268e53ddee5d4bd5b014d5ac216db64b22a46781a4c19"
+   }
+  ],
+  "fx/xs_momentum": [
+   {
+    "executable": "91aa3324843f1bfd31644d98e448af8df97a21b5de728c119d38ca2140e31a9d",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "754c68c2ae7cd4085788400c8a80970f818a71a93d6176488aed864b735adb4a",
+    "variant": "e3b709bd120645d94d91175ddc2564bfb4d9f2d313767a0617a38794f6a205a8"
+   },
+   {
+    "executable": "df13c6854e7a402c7b27e09041315692cb9406920d69eb63b5afce690f8bfc99",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "754c68c2ae7cd4085788400c8a80970f818a71a93d6176488aed864b735adb4a",
+    "variant": "20ea2b4ece8262cad7c6de029ea7948e3c8a35d36a6721169f85ffb5dcaf3423"
+   }
+  ],
+  "syn/buy_hold": [
+   {
+    "executable": "4149c9e4ebba079ef754a408e8e742fcc986b89eacf389ddcd311e070c3fad30",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "28b419d0a326d7f1ab6bd8f99bb19e95e03e9f2eb608929153eaf8ce6424a6d9",
+    "variant": "5dd040deb68f454ec6e9480ba25211ac496f463f611cc04ee8d9f43a07238f23"
+   },
+   {
+    "executable": "71ee830b1bf18563513a50bcd911b451009f69ca3f986f01bca0c6234446b995",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "28b419d0a326d7f1ab6bd8f99bb19e95e03e9f2eb608929153eaf8ce6424a6d9",
+    "variant": "78b50e7e576497c8ba2047a30ac3dbf4e8ba417afa91c8aa50a93e2737e2005c"
+   }
+  ],
+  "syn/calendar": [
+   {
+    "executable": "80460c39299e5270e654b4c871b438556b502b8d0665b9e6a427d9a10d8d0987",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "4286ebdb359e3e6f5323b721d6bc4ba6a439c4a708f138f6cf96f07a975afc6a",
+    "variant": "494b984c64affe390c833c3232022df22dd82e24d7bdce5829548dd7de9106d8"
+   },
+   {
+    "executable": "56e000ec3c64214d91260c05446928a821504a53877637d92b4dc1128524b9f8",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "4286ebdb359e3e6f5323b721d6bc4ba6a439c4a708f138f6cf96f07a975afc6a",
+    "variant": "7c4967ef6b5349f42a2a88273a42be924a6941fd7c28460e1deac67717346a74"
+   }
+  ],
+  "syn/carry": [
+   {
+    "executable": "7eca01cb8bc5110b596f1c28c6b91cac9f56aca16cdf48a862ad78f5862bf45c",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "9a58176e62c078d93a90ceee2bfd340b19da4f7a320a972dbb3a2d079099af0a",
+    "variant": "c6f0391d09b36d3dfc2f0b16d03a104c67ab79f52714e1d74be3ac8490fe230f"
+   },
+   {
+    "executable": "d49e0d4f77c9c84c3c3d0c90fe605d0cf7f1155790fc811e6dad23c5fce49c1f",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "9a58176e62c078d93a90ceee2bfd340b19da4f7a320a972dbb3a2d079099af0a",
+    "variant": "7c8331e7f64ab2733d5d1d84a2a9afd199e04118077180fd112e4e620be911f5"
+   }
+  ],
+  "syn/event": [
+   {
+    "executable": "1d36647f40ff205195f5b25392194dc0ed01b7c761ed8b9f5077795fbf69ebfe",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "b7660b838c1844bcdea14a8160ec64d6011aa9e726826d041f7271eb29585e20",
+    "variant": "1c98c5ceb6553f1cde355d367b8e57b6220b827643746735599dc63561004568"
+   },
+   {
+    "executable": "b139b72fc23d08b2d28c2f18a8ef949644f8cd55e50370232a90675d27b167f4",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "b7660b838c1844bcdea14a8160ec64d6011aa9e726826d041f7271eb29585e20",
+    "variant": "4c8efb22d2fd4f69d944324964bd2dedefa355f0c95498f5ff6d743d12870aa1"
+   }
+  ],
+  "syn/reversal": [
+   {
+    "executable": "ec16f2c265dfc516d61c79ada963b259d93cd3a541093e5dd4ab37e4dc833261",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "949ab1d87f1778ac4c728fc7cfe1dce43cbd49cda978ecbb4f59348f981012e7",
+    "variant": "89f1a6504e2778ca85d3d227b838bf28f8f38fa1ec3c22d8cfd9d33c71a7b1c0"
+   },
+   {
+    "executable": "dfa9c40d2936448a33c6e68741840ae41e90f68f450ec8cc7b2435ec20bf4394",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "949ab1d87f1778ac4c728fc7cfe1dce43cbd49cda978ecbb4f59348f981012e7",
+    "variant": "868d7eb23acad65ecb00dd0d45c0eaaa53ca7761e8f1a9b6ddd47f97395d3b6d"
+   }
+  ],
+  "syn/tsmom": [
+   {
+    "executable": "2357a392d1a5e14aa14b596bf4af4092b46195d6a39a08d0a2b075ae6c35856a",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "3231bc740ae502f8dc7f43e4c08635436c1a4df04095158d0c31f4aa14d0e30f",
+    "variant": "70750c50172d9d822a80815747ad1334da2376d31903a5d75a2cf984d3baad05"
+   },
+   {
+    "executable": "ca96c858de7297afb178654b9a7504dc756b84bbec1cfd87bca004ec500481fe",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "3231bc740ae502f8dc7f43e4c08635436c1a4df04095158d0c31f4aa14d0e30f",
+    "variant": "a7fb17ca5f6fab77668901ab2228fb91f91631c3f299fafedaf6f44325b78a05"
+   },
+   {
+    "executable": "53a597ad46f3e5e16d050db61e06ae206676273c1bee13986ffebdbcec69b91c",
+    "family": "98d847c71202d06310d99463f12fe4e9f9768d5d8be7562979f01b4794638e75",
+    "hypothesis": "3231bc740ae502f8dc7f43e4c08635436c1a4df04095158d0c31f4aa14d0e30f",
+    "variant": "db29f162711008d794a443bac6f95f2c57e3db3cb6a8fb7a41e026c9bed671f6"
+   }
+  ],
+  "syn/xs_momentum": [
+   {
+    "executable": "f4efd9ff91576072abca3bcbc0272abf7263eb59644b3bf4447b11977c9f74ca",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "0389dd91b881517067b487526b1a6f1844f22c4faaed614f43fdc1074be6b4d9",
+    "variant": "48cf3ccb05b8ff361159569c33d46dd06b384f38061b3a1b22405297d3f1a030"
+   },
+   {
+    "executable": "b22208c722cd11a48a62aaa343869ade228a056d3b1295e9f5b94da392bf9ece",
+    "family": "3ed6bf398875f83920b15296c896e7a7c9361a0896da7221b0f9408b2175baa9",
+    "hypothesis": "0389dd91b881517067b487526b1a6f1844f22c4faaed614f43fdc1074be6b4d9",
+    "variant": "39d0b16afec070c25a4fa0d1cd1054f870c34e19534c732c2b4b35dc72e0423b"
+   }
+  ]
+ },
+ "registration": {
+  "horizons": [
+   [
+    "0fb4f9d0dbdf350461972d43e3f5bec82f411eb600327bc109a3fea3126568d6",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "1021ae9355093efac7c5ce4d120c3f9c1ea5166c5f4aed52ecf6e505275e7257",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "211a2664ab25d09985ef9acc57eace75b5d848a739fd5f2bc7541aa9074af239",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "261a3114354f8bc1d5160727c750df4322f4c74a84950aab88d8046d7ae52022",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "2a29332fa3975cb6a4ed7066aa5f94a54b20b37e2d7963466361169fe4382a3c",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "3a8687ad82f0ad9a9f183139176fed075c082839089115e1c9d05808853d15bb",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "40c234565211df5a6b38d8f840690806a0d352a32ef5e35e7df1e0bb1e5909c0",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "4686bc1e3858055e4d9a1bded402dd7ad5d415c134bb04d5a41511993d89ab03",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "47e38a53b396617dfebeaa035cd0c88ed64646552804ff1a52ec3e3bab8b4be4",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "4b03b6bb38b5f9d7a878c375f655485db138dc82d231c00d793ddc9fd215e185",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "504102640fb58baf68e282539f51db7c81b4d415c9a399664f816fcaf92a143e",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "54079291f7f52601ff084578caaac31c9fae0d9bed576476c8c658bf4c9838b9",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "65d5789cc70f912574c0229561cc3787a1266b58b2ab2f6d00be93163b90e74c",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "73b19894e32058a21d15fc701664104eef09838f2ebc9f5d6aad47ccf5fd4693",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "7757f784e5d72c0fb5013083fd569ff168b55a58b461149ed492e73e04bf0158",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "935d4f3d30f28166db89ec52006f1a7fecce99667e2015a808b94b0ba95b5d70",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "93d389ca9253cfde0a12a10d9b5527df9f5e8a285e9f8423edd08d5b48ff18de",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "98e084b638f00269f8cbf2bbd8fdbcfe910022db2803811d9f63e7dfe5328cc6",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "a057c4504ca0ed72cf83d3464379dadaf9eb3316d03c2e7edb6a5c62aafc4414",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "a8984fe5d3facf63376acddbfd67e63a73d9202e7dd2dec31792f943b660ba30",
+    5,
+    "2026-11-20"
+   ],
+   [
+    "adc965c11d390eba45115082fe2aaf3fa0b1ef127cf54df38f829fe17fefa00a",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "b12646ebbbd04506ec543bcae70e978554bcd71b8da5e15119142f565a7037a3",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "c62f6fc741e7aca381f100a09078a2a1405e6b60cdf506d2388af4c05fcde302",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "c939698be0089447c391a9ada4a45bafb7483d6e6f035640fea3cc105f2d6ebd",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "d2b5e642786ff6bbb8a9781972e3e666a40c17f3e1c89c3ab9ae6e99fcb9df2d",
+    1,
+    "2026-11-16"
+   ],
+   [
+    "d69a1ea50cc7c336a0b54a6de4d9765486fe90ea41f0550b294ab142f71a572a",
+    21,
+    "2026-12-15"
+   ],
+   [
+    "e992d4f3cca49c14da669c54ea4d594500a93ad5d890b2599eab8c11b7161c76",
+    21,
+    "2026-12-15"
+   ]
+  ],
+  "sha256": "ec08aa7faca80fc00911fb539ec12046d4a0cd558665ea579c2e23f315a5850f"
+ }
+}
