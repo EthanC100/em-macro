@@ -8,7 +8,7 @@
    "by_book": {
     "algorithm v1.0": 13.799,
     "algorithm v1.1": -5.72,
-    "janus": 2.268,
+    "janus": 3.17,
     "me": 0.526
    },
    "positions": [
@@ -212,42 +212,6 @@
     },
     {
      "book": "janus",
-     "id": "J218",
-     "instrument": "DE10Y",
-     "pnl_pct": -0.112,
-     "move": "4.27 -> 4.08 (2008-08-29 to 2008-10-31)",
-     "source": "Bundesbank BBSIS 10y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J220",
-     "instrument": "GBP",
-     "pnl_pct": 0.56,
-     "move": "1.819 -> 1.6165 (2008-08-29 to 2008-10-31)",
-     "source": "FRED DEXUSUK",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J221",
-     "instrument": "JPY",
-     "pnl_pct": -0.539,
-     "move": "108.69 -> 98.28 (2008-08-29 to 2008-10-31)",
-     "source": "FRED DEXJPUS",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J222",
-     "instrument": "AUD",
-     "pnl_pct": 1.628,
-     "move": "1.16782 -> 1.52114 (2008-08-29 to 2008-10-31)",
-     "source": "FRED DEXUSAL",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J223",
      "instrument": "BRL",
      "pnl_pct": 0.72,
@@ -266,29 +230,11 @@
     },
     {
      "book": "janus",
-     "id": "J228",
-     "instrument": "EUR",
-     "pnl_pct": -0.769,
-     "move": "1.4669 -> 1.2682 (2008-08-29 to 2008-10-31)",
-     "source": "FRED DEXUSEU",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J229",
      "instrument": "US10Y",
-     "pnl_pct": 0.089,
+     "pnl_pct": 0.091,
      "move": "3.83 -> 4.01 (2008-08-29 to 2008-10-31)",
      "source": "FRED DGS10",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J230",
-     "instrument": "GB10Y",
-     "pnl_pct": -0.05,
-     "move": "4.5611 -> 4.6467 (2008-08-29 to 2008-10-31)",
-     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
@@ -302,18 +248,9 @@
     },
     {
      "book": "janus",
-     "id": "J232",
-     "instrument": "JP10Y",
-     "pnl_pct": 0.043,
-     "move": "1.421 -> 1.473 (2008-08-29 to 2008-10-31)",
-     "source": "Japan MoF jgbcme_all.csv 10Y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J233",
      "instrument": "EUR",
-     "pnl_pct": -1.016,
+     "pnl_pct": -1.032,
      "move": "1.4669 -> 1.2682 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -322,7 +259,7 @@
      "book": "janus",
      "id": "J234",
      "instrument": "GBP",
-     "pnl_pct": 0.742,
+     "pnl_pct": 0.773,
      "move": "1.819 -> 1.6165 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSUK",
      "monthly": false
@@ -331,7 +268,7 @@
      "book": "janus",
      "id": "J235",
      "instrument": "JPY",
-     "pnl_pct": -0.604,
+     "pnl_pct": -0.581,
      "move": "108.69 -> 98.28 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXJPUS",
      "monthly": false
@@ -340,27 +277,63 @@
      "book": "janus",
      "id": "J236",
      "instrument": "AUD",
-     "pnl_pct": 1.092,
+     "pnl_pct": 1.177,
      "move": "1.16782 -> 1.52114 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J237",
-     "instrument": "BRL",
-     "pnl_pct": -0.851,
-     "move": "1.6349 -> 2.123 (2008-08-29 to 2008-10-31)",
-     "source": "data/processed/daily_panel.csv FX_BR",
+     "id": "J239",
+     "instrument": "GB10Y",
+     "pnl_pct": 0.041,
+     "move": "4.5611 -> 4.6467 (2008-08-29 to 2008-10-31)",
+     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J238",
-     "instrument": "MXN",
-     "pnl_pct": 0.778,
-     "move": "10.297 -> 12.705 (2008-08-29 to 2008-10-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
+     "id": "J240",
+     "instrument": "DE10Y",
+     "pnl_pct": 0.11,
+     "move": "4.27 -> 4.08 (2008-08-29 to 2008-10-31)",
+     "source": "Bundesbank BBSIS 10y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J241",
+     "instrument": "JP10Y",
+     "pnl_pct": -0.05,
+     "move": "1.421 -> 1.473 (2008-08-29 to 2008-10-31)",
+     "source": "Japan MoF jgbcme_all.csv 10Y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J242",
+     "instrument": "EUR",
+     "pnl_pct": 0.924,
+     "move": "1.4669 -> 1.2682 (2008-08-29 to 2008-10-31)",
+     "source": "FRED DEXUSEU",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J243",
+     "instrument": "JPY",
+     "pnl_pct": 1.213,
+     "move": "108.69 -> 98.28 (2008-08-29 to 2008-10-31)",
+     "source": "FRED DEXJPUS",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J244",
+     "instrument": "BRL",
+     "pnl_pct": -0.771,
+     "move": "1.6349 -> 2.123 (2008-08-29 to 2008-10-31)",
+     "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
     },
     {
@@ -402,7 +375,7 @@
    "by_book": {
     "algorithm v1.0": -0.032,
     "algorithm v1.1": -5.352,
-    "janus": 2.099,
+    "janus": 0.515,
     "me": 0.29
    },
    "positions": [
@@ -615,42 +588,6 @@
     },
     {
      "book": "janus",
-     "id": "J218",
-     "instrument": "DE10Y",
-     "pnl_pct": 0.083,
-     "move": "-0.61 -> -0.47 (2020-02-28 to 2020-03-31)",
-     "source": "Bundesbank BBSIS 10y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J220",
-     "instrument": "GBP",
-     "pnl_pct": 0.127,
-     "move": "1.2778 -> 1.2454 (2020-02-28 to 2020-03-31)",
-     "source": "FRED DEXUSUK",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J221",
-     "instrument": "JPY",
-     "pnl_pct": -0.028,
-     "move": "108.12 -> 107.53 (2020-02-28 to 2020-03-31)",
-     "source": "FRED DEXJPUS",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J222",
-     "instrument": "AUD",
-     "pnl_pct": 0.384,
-     "move": "1.53965 -> 1.62893 (2020-02-28 to 2020-03-31)",
-     "source": "FRED DEXUSAL",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J223",
      "instrument": "BRL",
      "pnl_pct": 0.42,
@@ -669,29 +606,11 @@
     },
     {
      "book": "janus",
-     "id": "J228",
-     "instrument": "EUR",
-     "pnl_pct": 0.008,
-     "move": "1.1001 -> 1.1016 (2020-02-28 to 2020-03-31)",
-     "source": "FRED DEXUSEU",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J229",
      "instrument": "US10Y",
-     "pnl_pct": -0.244,
+     "pnl_pct": -0.248,
      "move": "1.13 -> 0.7 (2020-02-28 to 2020-03-31)",
      "source": "FRED DGS10",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J230",
-     "instrument": "GB10Y",
-     "pnl_pct": 0.06,
-     "move": "0.5035 -> 0.419 (2020-02-28 to 2020-03-31)",
-     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
@@ -701,15 +620,6 @@
      "pnl_pct": 0.083,
      "move": "-0.61 -> -0.47 (2020-02-28 to 2020-03-31)",
      "source": "Bundesbank BBSIS 10y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J232",
-     "instrument": "JP10Y",
-     "pnl_pct": 0.134,
-     "move": "-0.153 -> 0.031 (2020-02-28 to 2020-03-31)",
-     "source": "Japan MoF jgbcme_all.csv 10Y",
      "monthly": false
     },
     {
@@ -725,7 +635,7 @@
      "book": "janus",
      "id": "J234",
      "instrument": "GBP",
-     "pnl_pct": 0.169,
+     "pnl_pct": 0.176,
      "move": "1.2778 -> 1.2454 (2020-02-28 to 2020-03-31)",
      "source": "FRED DEXUSUK",
      "monthly": false
@@ -734,7 +644,7 @@
      "book": "janus",
      "id": "J235",
      "instrument": "JPY",
-     "pnl_pct": -0.031,
+     "pnl_pct": -0.03,
      "move": "108.12 -> 107.53 (2020-02-28 to 2020-03-31)",
      "source": "FRED DEXJPUS",
      "monthly": false
@@ -743,27 +653,63 @@
      "book": "janus",
      "id": "J236",
      "instrument": "AUD",
-     "pnl_pct": 0.258,
+     "pnl_pct": 0.278,
      "move": "1.53965 -> 1.62893 (2020-02-28 to 2020-03-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J237",
-     "instrument": "BRL",
-     "pnl_pct": -0.496,
-     "move": "4.4906 -> 5.1855 (2020-02-28 to 2020-03-31)",
-     "source": "data/processed/daily_panel.csv FX_BR",
+     "id": "J239",
+     "instrument": "GB10Y",
+     "pnl_pct": -0.05,
+     "move": "0.5035 -> 0.419 (2020-02-28 to 2020-03-31)",
+     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J238",
-     "instrument": "MXN",
-     "pnl_pct": 0.651,
-     "move": "19.73 -> 23.448 (2020-02-28 to 2020-03-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
+     "id": "J240",
+     "instrument": "DE10Y",
+     "pnl_pct": -0.082,
+     "move": "-0.61 -> -0.47 (2020-02-28 to 2020-03-31)",
+     "source": "Bundesbank BBSIS 10y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J241",
+     "instrument": "JP10Y",
+     "pnl_pct": -0.157,
+     "move": "-0.153 -> 0.031 (2020-02-28 to 2020-03-31)",
+     "source": "Japan MoF jgbcme_all.csv 10Y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J242",
+     "instrument": "EUR",
+     "pnl_pct": -0.009,
+     "move": "1.1001 -> 1.1016 (2020-02-28 to 2020-03-31)",
+     "source": "FRED DEXUSEU",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J243",
+     "instrument": "JPY",
+     "pnl_pct": 0.063,
+     "move": "108.12 -> 107.53 (2020-02-28 to 2020-03-31)",
+     "source": "FRED DEXJPUS",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J244",
+     "instrument": "BRL",
+     "pnl_pct": -0.449,
+     "move": "4.4906 -> 5.1855 (2020-02-28 to 2020-03-31)",
+     "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
     },
     {
@@ -799,7 +745,7 @@
    "by_book": {
     "algorithm v1.0": -11.998,
     "algorithm v1.1": -21.886,
-    "janus": 7.126,
+    "janus": 3.792,
     "me": 0.317
    },
    "positions": [
@@ -1030,42 +976,6 @@
     },
     {
      "book": "janus",
-     "id": "J218",
-     "instrument": "DE10Y",
-     "pnl_pct": 1.447,
-     "move": "-0.24 -> 2.19 (2021-12-30 to 2022-10-31)",
-     "source": "Bundesbank BBSIS 10y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J220",
-     "instrument": "GBP",
-     "pnl_pct": 0.739,
-     "move": "1.35 -> 1.1515 (2021-12-30 to 2022-10-31)",
-     "source": "FRED DEXUSUK",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J221",
-     "instrument": "JPY",
-     "pnl_pct": 1.145,
-     "move": "115.17 -> 148.63 (2021-12-30 to 2022-10-31)",
-     "source": "FRED DEXJPUS",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J222",
-     "instrument": "AUD",
-     "pnl_pct": 0.836,
-     "move": "1.37741 -> 1.56397 (2021-12-30 to 2022-10-31)",
-     "source": "FRED DEXUSAL",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J223",
      "instrument": "BRL",
      "pnl_pct": -0.196,
@@ -1084,29 +994,11 @@
     },
     {
      "book": "janus",
-     "id": "J228",
-     "instrument": "EUR",
-     "pnl_pct": -0.719,
-     "move": "1.1318 -> 0.9885 (2021-12-30 to 2022-10-31)",
-     "source": "FRED DEXUSEU",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J229",
      "instrument": "US10Y",
-     "pnl_pct": 1.434,
+     "pnl_pct": 1.456,
      "move": "1.52 -> 4.1 (2021-12-31 to 2022-10-31)",
      "source": "FRED DGS10",
-     "monthly": false
-    },
-    {
-     "book": "janus",
-     "id": "J230",
-     "instrument": "GB10Y",
-     "pnl_pct": -1.86,
-     "move": "1.013 -> 3.6952 (2021-12-31 to 2022-10-31)",
-     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
@@ -1120,18 +1012,9 @@
     },
     {
      "book": "janus",
-     "id": "J232",
-     "instrument": "JP10Y",
-     "pnl_pct": 0.145,
-     "move": "0.089 -> 0.253 (2021-12-30 to 2022-10-31)",
-     "source": "Japan MoF jgbcme_all.csv 10Y",
-     "monthly": false
-    },
-    {
-     "book": "janus",
      "id": "J233",
      "instrument": "EUR",
-     "pnl_pct": -0.95,
+     "pnl_pct": -0.965,
      "move": "1.1318 -> 0.9885 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -1140,7 +1023,7 @@
      "book": "janus",
      "id": "J234",
      "instrument": "GBP",
-     "pnl_pct": 0.98,
+     "pnl_pct": 1.021,
      "move": "1.35 -> 1.1515 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSUK",
      "monthly": false
@@ -1149,7 +1032,7 @@
      "book": "janus",
      "id": "J235",
      "instrument": "JPY",
-     "pnl_pct": 1.283,
+     "pnl_pct": 1.236,
      "move": "115.17 -> 148.63 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXJPUS",
      "monthly": false
@@ -1158,27 +1041,63 @@
      "book": "janus",
      "id": "J236",
      "instrument": "AUD",
-     "pnl_pct": 0.561,
+     "pnl_pct": 0.604,
      "move": "1.37741 -> 1.56397 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J237",
-     "instrument": "BRL",
-     "pnl_pct": 0.232,
-     "move": "5.5749 -> 5.2464 (2021-12-30 to 2022-10-31)",
-     "source": "data/processed/daily_panel.csv FX_BR",
+     "id": "J239",
+     "instrument": "GB10Y",
+     "pnl_pct": 1.545,
+     "move": "1.013 -> 3.6952 (2021-12-31 to 2022-10-31)",
+     "source": "Bank of England IUDMNPY",
      "monthly": false
     },
     {
      "book": "janus",
-     "id": "J238",
-     "instrument": "MXN",
-     "pnl_pct": -0.138,
-     "move": "20.514 -> 19.848 (2021-12-30 to 2022-10-31)",
-     "source": "data/processed/daily_panel.csv FX_MX",
+     "id": "J240",
+     "instrument": "DE10Y",
+     "pnl_pct": -1.42,
+     "move": "-0.24 -> 2.19 (2021-12-30 to 2022-10-31)",
+     "source": "Bundesbank BBSIS 10y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J241",
+     "instrument": "JP10Y",
+     "pnl_pct": -0.17,
+     "move": "0.089 -> 0.253 (2021-12-30 to 2022-10-31)",
+     "source": "Japan MoF jgbcme_all.csv 10Y",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J242",
+     "instrument": "EUR",
+     "pnl_pct": 0.863,
+     "move": "1.1318 -> 0.9885 (2021-12-30 to 2022-10-31)",
+     "source": "FRED DEXUSEU",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J243",
+     "instrument": "JPY",
+     "pnl_pct": -2.579,
+     "move": "115.17 -> 148.63 (2021-12-30 to 2022-10-31)",
+     "source": "FRED DEXJPUS",
+     "monthly": false
+    },
+    {
+     "book": "janus",
+     "id": "J244",
+     "instrument": "BRL",
+     "pnl_pct": 0.21,
+     "move": "5.5749 -> 5.2464 (2021-12-30 to 2022-10-31)",
+     "source": "data/processed/daily_panel.csv FX_BR",
      "monthly": false
     },
     {
@@ -1195,5 +1114,5 @@
   }
  ],
  "method": "Stress tests: each book's current positions replayed through three historical episodes.\n\n    python -m ledger.stress           # fetch any missing history, then write data/ledger/stress.json\n\nEach position is held unchanged from the episode's start to its end, and the instrument moves as it did then:\n  * FX and commodities by the relative price change; yields and spreads by the absolute change in % or bp;\n  * the algorithm: weight x long return (bonds and spreads through the 10-year duration at the start level, no carry);\n  * Janus: notional x position return (filled positions; pending orders at their requested risk);\n  * my decisions: size x level change x direction / |entry - stop| (the P&L formula of ledger/scoring.py), the change\n    applied to the current mark (relative for prices, absolute for yields and spreads).\nInstruments without history over an episode are listed, not guessed. Monthly-average history (marked) is used only\nwhere no daily series exists, and the result says so.",
- "as_of": "2026-12-18"
+ "as_of": "2026-12-19"
 }
