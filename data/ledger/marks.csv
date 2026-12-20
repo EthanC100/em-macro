@@ -1,5 +1,5 @@
 date,instrument,value,unit,frequency,source,source_url,fetched_at,note
-2024-12-31,ID10Y,7.01,% yield,monthly,panel_monthly y10:IDN,data/processed/country_month_panel.csv,2026-12-19T11:05:27+00:00,
+2024-12-31,ID10Y,7.01,% yield,monthly,panel_monthly y10:IDN,data/processed/country_month_panel.csv,2026-12-20T11:29:47+00:00,
 2026-09-30,CL10Y,6.01,% yield,monthly,panel_monthly y10:CHL,data/processed/country_month_panel.csv,2026-12-04T06:25:20+00:00,
 2026-09-30,CO10Y,12.73,% yield,monthly,panel_monthly y10:COL,data/processed/country_month_panel.csv,2026-12-04T06:25:20+00:00,
 2026-09-30,FR-DE,96.7,bp,monthly,panel_monthly spread_vs_de_bp:FRA,data/processed/country_month_panel.csv,2026-11-04T10:10:11+00:00,
@@ -596,11 +596,11 @@ date,instrument,value,unit,frequency,source,source_url,fetched_at,note
 2026-10-30,WTI,107.56,USD per bbl,daily,fred DCOILWTICO,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO,2026-11-06T04:11:02+00:00,recent history returned by the source
 2026-10-30,ZA10Y,8.74,% yield,daily,sarb CMJD004A,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/CMJD004A/2026-09-07/2026-11-07,2026-11-06T04:10:50+00:00,recent history returned by the source
 2026-10-30,ZAR,16.6444,ZAR per USD,daily,sarb EXCX135D,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/EXCX135D/2026-09-07/2026-11-07,2026-11-06T04:09:27+00:00,recent history returned by the source
-2026-10-31,CL10Y,6.05,% yield,monthly,panel_monthly y10:CHL,data/processed/country_month_panel.csv,2026-12-19T11:05:27+00:00,
-2026-10-31,CO10Y,13.25,% yield,monthly,panel_monthly y10:COL,data/processed/country_month_panel.csv,2026-12-19T11:05:27+00:00,
+2026-10-31,CL10Y,6.05,% yield,monthly,panel_monthly y10:CHL,data/processed/country_month_panel.csv,2026-12-20T11:29:47+00:00,
+2026-10-31,CO10Y,13.25,% yield,monthly,panel_monthly y10:COL,data/processed/country_month_panel.csv,2026-12-20T11:29:47+00:00,
 2026-10-31,COP,3182.99,COP per USD,daily,datos_gov_co 32sa-8pi3,https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=15&$order=vigenciadesde%20DESC,2026-11-06T04:09:31+00:00,recent history returned by the source
-2026-10-31,IT-DE,126.4,bp,monthly,panel_monthly spread_vs_de_bp:ITA,data/processed/country_month_panel.csv,2026-12-19T11:05:36+00:00,
-2026-10-31,IT10Y,4.68,% yield,monthly,panel_monthly y10:ITA,data/processed/country_month_panel.csv,2026-12-19T11:05:28+00:00,
+2026-10-31,IT-DE,126.4,bp,monthly,panel_monthly spread_vs_de_bp:ITA,data/processed/country_month_panel.csv,2026-12-20T11:29:54+00:00,
+2026-10-31,IT10Y,4.68,% yield,monthly,panel_monthly y10:ITA,data/processed/country_month_panel.csv,2026-12-20T11:29:48+00:00,
 2026-11-02,AUD,1.42689,AUD per USD,daily,ecb_exr AUD,https://data-api.ecb.europa.eu/service/data/EXR/D.AUD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-11-06T04:11:01+00:00,recent history returned by the source
 2026-11-02,BRENT,107.39,USD per bbl,daily,fred DCOILBRENTEU,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU,2026-11-06T04:11:03+00:00,recent history returned by the source
 2026-11-02,CAD,1.39738,CAD per USD,daily,ecb_exr CAD,https://data-api.ecb.europa.eu/service/data/EXR/D.CAD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-11-06T04:11:02+00:00,recent history returned by the source
@@ -1719,7 +1719,7 @@ date,instrument,value,unit,frequency,source,source_url,fetched_at,note
 2026-12-15,TRY,51.2504,TRY per USD,daily,ecb_exr TRY,https://data-api.ecb.europa.eu/service/data/EXR/D.TRY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-16T04:26:16+00:00,
 2026-12-15,US10Y,4.84,% yield,daily,ustreasury 10 Yr,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv,2026-12-16T19:34:16+00:00,
 2026-12-15,USDCASH,4.28,% yield,daily,fred DTB3,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3,2026-12-17T16:00:39+00:00,
-2026-12-15,WTI,77.73,USD per bbl,daily,fred DCOILWTICO,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO,2026-12-18T15:56:30+00:00,
+2026-12-15,WTI,77.73,USD per bbl,daily,fred DCOILWTICO,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO,2026-12-19T15:05:52+00:00,
 2026-12-15,ZA10Y,8.67,% yield,daily,sarb CMJD004A,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/CMJD004A/2026-10-18/2026-12-18,2026-12-17T15:58:56+00:00,
 2026-12-15,ZAR,17.5563,ZAR per USD,daily,sarb EXCX135D,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/EXCX135D/2026-10-17/2026-12-17,2026-12-16T19:31:37+00:00,
 2026-12-16,AUD,1.56231,AUD per USD,daily,ecb_exr AUD,https://data-api.ecb.europa.eu/service/data/EXR/D.AUD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-17T12:02:32+00:00,
@@ -1731,8 +1731,8 @@ date,instrument,value,unit,frequency,source,source_url,fetched_at,note
 2026-12-16,COP,3505.18,COP per USD,daily,datos_gov_co 32sa-8pi3,https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=15&$order=vigenciadesde%20DESC,2026-12-16T19:31:43+00:00,
 2026-12-16,DE10Y,3.17,% yield,daily,bundesbank D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-01,2026-12-16T19:34:16+00:00,
 2026-12-16,DE10YBM,3.1079,% yield,daily,riksbank DEGVB10Y,https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-26/2026-12-18,2026-12-17T15:59:01+00:00,
-2026-12-16,ES-DE,47.1,bp,daily,spread ES10Y-DE10Y,https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ti_1_3.csv ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-04,2026-12-19T11:09:07+00:00,ES10Y 3.641 (2026-12-16) minus DE10Y 3.17 (2026-12-16)
-2026-12-16,ES10Y,3.641,% yield,daily,bde ti_1_3:TI_1_3.11,https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ti_1_3.csv,2026-12-19T11:05:31+00:00,
+2026-12-16,ES-DE,47.1,bp,daily,spread ES10Y-DE10Y,https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ti_1_3.csv ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-05,2026-12-20T11:34:17+00:00,ES10Y 3.641 (2026-12-16) minus DE10Y 3.17 (2026-12-16)
+2026-12-16,ES10Y,3.641,% yield,daily,bde ti_1_3:TI_1_3.11,https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ti_1_3.csv,2026-12-20T11:29:52+00:00,
 2026-12-16,EUR,1.0704,USD per EUR,daily,ecb_exr USD,https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-17T11:59:50+00:00,
 2026-12-16,FR-DE,136.78,bp,daily,spread FR10Y-DE10YBM,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-26/2026-12-18 ; https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-26/2026-12-18,2026-12-17T16:00:39+00:00,FR10Y 4.4757 (2026-12-16) minus DE10YBM 3.1079 (2026-12-16)
 2026-12-16,FR10Y,4.4757,% yield,daily,riksbank FRGVB10Y,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-26/2026-12-18,2026-12-17T15:58:57+00:00,
@@ -1767,7 +1767,7 @@ date,instrument,value,unit,frequency,source,source_url,fetched_at,note
 2026-12-17,GB10Y,5.0396,% yield,daily,riksbank GBGVB10Y,https://api.riksbank.se/swea/v1/Observations/GBGVB10Y/2026-11-27/2026-12-19,2026-12-18T15:56:07+00:00,
 2026-12-17,GBP,1.27743,USD per GBP,daily,ecb_exr GBP/USD,https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-18T11:39:38+00:00,
 2026-12-17,IDR,18447.5,IDR per USD,daily,ecb_exr IDR,https://data-api.ecb.europa.eu/service/data/EXR/D.IDR.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-18T11:39:35+00:00,
-2026-12-17,JP10Y,2.701,% yield,daily,mof_jgb 10Y,https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv,2026-12-19T11:05:36+00:00,
+2026-12-17,JP10Y,2.701,% yield,daily,mof_jgb 10Y,https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv,2026-12-20T11:29:55+00:00,
 2026-12-17,JPY,161.189,JPY per USD,daily,ecb_exr JPY,https://data-api.ecb.europa.eu/service/data/EXR/D.JPY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-18T11:40:21+00:00,
 2026-12-17,MX10Y,9.17,% yield,daily,em_macro yields.mexico_10y,em_macro.yields.mexico_10y,2026-12-18T15:56:01+00:00,
 2026-12-17,MXN,19.9257,MXN per USD,daily,banxico SF43718,"https://www.banxico.org.mx/SieInternet/consultaSerieGrafica.do?s=SF43718,CF300,1&versionSerie=LA-MAS-RECIENTE&l=es",2026-12-18T15:52:07+00:00,
@@ -1777,32 +1777,32 @@ date,instrument,value,unit,frequency,source,source_url,fetched_at,note
 2026-12-17,TR10Y,37.65,% yield,daily,em_macro extra_yields.turkey_10y,em_macro.extra_yields.turkey_10y,2026-12-18T15:56:02+00:00,
 2026-12-17,TRY,51.3073,TRY per USD,daily,ecb_exr TRY,https://data-api.ecb.europa.eu/service/data/EXR/D.TRY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-18T11:39:31+00:00,
 2026-12-17,US10Y,4.99,% yield,daily,ustreasury 10 Yr,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv,2026-12-18T15:56:09+00:00,
-2026-12-17,ZA10Y,8.68,% yield,daily,sarb CMJD004A,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/CMJD004A/2026-10-20/2026-12-20,2026-12-19T11:05:26+00:00,
+2026-12-17,ZA10Y,8.68,% yield,daily,sarb CMJD004A,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/CMJD004A/2026-10-21/2026-12-21,2026-12-20T11:29:47+00:00,
 2026-12-17,ZAR,17.6844,ZAR per USD,daily,sarb EXCX135D,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/EXCX135D/2026-10-18/2026-12-18,2026-12-17T15:54:08+00:00,
-2026-12-18,AUD,1.54596,AUD per USD,daily,ecb_exr AUD,https://data-api.ecb.europa.eu/service/data/EXR/D.AUD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:05:48+00:00,
-2026-12-18,BR10Y,14.1904,% yield,daily,em_macro yields.brazil_10y,em_macro.yields.brazil_10y,2026-12-19T11:05:23+00:00,
-2026-12-18,BRL,5.6807,BRL per USD,daily,bcb_sgs 1,https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/15?formato=json,2026-12-19T11:04:40+00:00,
-2026-12-18,CAD,1.44367,CAD per USD,daily,ecb_exr CAD,https://data-api.ecb.europa.eu/service/data/EXR/D.CAD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:05:50+00:00,
-2026-12-18,CHF,0.86818,CHF per USD,daily,ecb_exr CHF,https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:05:44+00:00,
-2026-12-18,CLP,1012.7,CLP per USD,daily,mindicador dolar,https://mindicador.cl/api/dolar,2026-12-19T11:04:54+00:00,
+2026-12-18,AUD,1.54596,AUD per USD,daily,ecb_exr AUD,https://data-api.ecb.europa.eu/service/data/EXR/D.AUD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:30:55+00:00,
+2026-12-18,BR10Y,14.1904,% yield,daily,em_macro yields.brazil_10y,em_macro.yields.brazil_10y,2026-12-19T15:05:16+00:00,
+2026-12-18,BRL,5.6807,BRL per USD,daily,bcb_sgs 1,https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/15?formato=json,2026-12-20T11:14:51+00:00,
+2026-12-18,CAD,1.44367,CAD per USD,daily,ecb_exr CAD,https://data-api.ecb.europa.eu/service/data/EXR/D.CAD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:31:00+00:00,
+2026-12-18,CHF,0.86818,CHF per USD,daily,ecb_exr CHF,https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:30:02+00:00,
+2026-12-18,CLP,1012.7,CLP per USD,daily,mindicador dolar,https://mindicador.cl/api/dolar,2026-12-20T11:15:09+00:00,
 2026-12-18,COP,3459.43,COP per USD,daily,datos_gov_co 32sa-8pi3,https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=15&$order=vigenciadesde%20DESC,2026-12-18T15:52:23+00:00,
-2026-12-18,DE10Y,3.25,% yield,daily,bundesbank D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-04,2026-12-19T11:05:35+00:00,
-2026-12-18,DE10YBM,3.1782,% yield,daily,riksbank DEGVB10Y,https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-28/2026-12-20,2026-12-19T11:05:36+00:00,
-2026-12-18,EUR,1.0704,USD per EUR,daily,ecb_exr USD,https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:04:55+00:00,
-2026-12-18,FR-DE,134.72,bp,daily,spread FR10Y-DE10YBM,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-28/2026-12-20 ; https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-28/2026-12-20,2026-12-19T11:09:07+00:00,FR10Y 4.5254 (2026-12-18) minus DE10YBM 3.1782 (2026-12-18)
-2026-12-18,FR10Y,4.5254,% yield,daily,riksbank FRGVB10Y,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-28/2026-12-20,2026-12-19T11:05:28+00:00,
-2026-12-18,GB-DE,176.65,bp,daily,spread GB10Y-DE10Y,https://api.riksbank.se/swea/v1/Observations/GBGVB10Y/2026-11-28/2026-12-20 ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-04,2026-12-19T11:09:07+00:00,GB10Y 5.0165 (2026-12-18) minus DE10Y 3.25 (2026-12-18)
-2026-12-18,GB10Y,5.0165,% yield,daily,riksbank GBGVB10Y,https://api.riksbank.se/swea/v1/Observations/GBGVB10Y/2026-11-28/2026-12-20,2026-12-19T11:05:32+00:00,
-2026-12-18,GBP,1.27965,USD per GBP,daily,ecb_exr GBP/USD,https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:04:53+00:00,
-2026-12-18,IDR,18420.6,IDR per USD,daily,ecb_exr IDR,https://data-api.ecb.europa.eu/service/data/EXR/D.IDR.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:04:49+00:00,
-2026-12-18,JPY,161.5,JPY per USD,daily,ecb_exr JPY,https://data-api.ecb.europa.eu/service/data/EXR/D.JPY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:05:41+00:00,
-2026-12-18,MX10Y,9.22,% yield,daily,em_macro yields.mexico_10y,em_macro.yields.mexico_10y,2026-12-19T11:05:25+00:00,
-2026-12-18,MXN,20.0927,MXN per USD,daily,banxico SF43718,"https://www.banxico.org.mx/SieInternet/consultaSerieGrafica.do?s=SF43718,CF300,1&versionSerie=LA-MAS-RECIENTE&l=es",2026-12-19T11:04:41+00:00,
-2026-12-18,PL-DE,277,bp,daily,spread PL10Y-DE10Y,em_macro.extra_yields.poland_10y ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-04,2026-12-19T11:09:07+00:00,PL10Y 6.02 (2026-12-18) minus DE10Y 3.25 (2026-12-18)
-2026-12-18,PL10Y,6.02,% yield,daily,em_macro extra_yields.poland_10y,em_macro.extra_yields.poland_10y,2026-12-19T11:05:34+00:00,
-2026-12-18,PLN,4.1458,PLN per USD,daily,nbp usd,https://api.nbp.pl/api/exchangerates/rates/a/usd/last/15/?format=json,2026-12-19T11:04:50+00:00,
-2026-12-18,TR10Y,38.04,% yield,daily,em_macro extra_yields.turkey_10y,em_macro.extra_yields.turkey_10y,2026-12-19T11:05:27+00:00,
-2026-12-18,TRY,51.4174,TRY per USD,daily,ecb_exr TRY,https://data-api.ecb.europa.eu/service/data/EXR/D.TRY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-19T11:04:46+00:00,
-2026-12-18,US10Y,4.98,% yield,daily,ustreasury 10 Yr,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv,2026-12-19T11:05:36+00:00,
-2026-12-18,ZAR,17.7141,ZAR per USD,daily,sarb EXCX135D,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/EXCX135D/2026-10-20/2026-12-20,2026-12-19T11:04:42+00:00,
-2026-12-19,COP,3445.69,COP per USD,daily,datos_gov_co 32sa-8pi3,https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=15&$order=vigenciadesde%20DESC,2026-12-19T11:04:54+00:00,
+2026-12-18,DE10Y,3.25,% yield,daily,bundesbank D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-05,2026-12-20T11:29:53+00:00,
+2026-12-18,DE10YBM,3.1782,% yield,daily,riksbank DEGVB10Y,https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-29/2026-12-21,2026-12-20T11:29:54+00:00,
+2026-12-18,EUR,1.0704,USD per EUR,daily,ecb_exr USD,https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:15:10+00:00,
+2026-12-18,FR-DE,134.72,bp,daily,spread FR10Y-DE10YBM,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-29/2026-12-21 ; https://api.riksbank.se/swea/v1/Observations/DEGVB10Y/2026-11-29/2026-12-21,2026-12-20T11:34:17+00:00,FR10Y 4.5254 (2026-12-18) minus DE10YBM 3.1782 (2026-12-18)
+2026-12-18,FR10Y,4.5254,% yield,daily,riksbank FRGVB10Y,https://api.riksbank.se/swea/v1/Observations/FRGVB10Y/2026-11-29/2026-12-21,2026-12-20T11:29:48+00:00,
+2026-12-18,GB-DE,176.65,bp,daily,spread GB10Y-DE10Y,https://api.riksbank.se/swea/v1/Observations/GBGVB10Y/2026-11-29/2026-12-21 ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-05,2026-12-20T11:34:17+00:00,GB10Y 5.0165 (2026-12-18) minus DE10Y 3.25 (2026-12-18)
+2026-12-18,GB10Y,5.0165,% yield,daily,riksbank GBGVB10Y,https://api.riksbank.se/swea/v1/Observations/GBGVB10Y/2026-11-29/2026-12-21,2026-12-20T11:29:52+00:00,
+2026-12-18,GBP,1.27965,USD per GBP,daily,ecb_exr GBP/USD,https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:15:04+00:00,
+2026-12-18,IDR,18420.6,IDR per USD,daily,ecb_exr IDR,https://data-api.ecb.europa.eu/service/data/EXR/D.IDR.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:14:59+00:00,
+2026-12-18,JPY,161.5,JPY per USD,daily,ecb_exr JPY,https://data-api.ecb.europa.eu/service/data/EXR/D.JPY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:29:59+00:00,
+2026-12-18,MX10Y,9.22,% yield,daily,em_macro yields.mexico_10y,em_macro.yields.mexico_10y,2026-12-20T11:29:45+00:00,
+2026-12-18,MXN,20.0927,MXN per USD,daily,banxico SF43718,"https://www.banxico.org.mx/SieInternet/consultaSerieGrafica.do?s=SF43718,CF300,1&versionSerie=LA-MAS-RECIENTE&l=es",2026-12-20T11:14:52+00:00,
+2026-12-18,PL-DE,277,bp,daily,spread PL10Y-DE10Y,em_macro.extra_yields.poland_10y ; https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod=2026-11-05,2026-12-20T11:34:17+00:00,PL10Y 6.02 (2026-12-18) minus DE10Y 3.25 (2026-12-18)
+2026-12-18,PL10Y,6.02,% yield,daily,em_macro extra_yields.poland_10y,em_macro.extra_yields.poland_10y,2026-12-20T11:29:53+00:00,
+2026-12-18,PLN,4.1458,PLN per USD,daily,nbp usd,https://api.nbp.pl/api/exchangerates/rates/a/usd/last/15/?format=json,2026-12-20T11:15:00+00:00,
+2026-12-18,TR10Y,38.04,% yield,daily,em_macro extra_yields.turkey_10y,em_macro.extra_yields.turkey_10y,2026-12-20T11:29:47+00:00,
+2026-12-18,TRY,51.4174,TRY per USD,daily,ecb_exr TRY,https://data-api.ecb.europa.eu/service/data/EXR/D.TRY.EUR.SP00.A?format=csvdata&lastNObservations=15,2026-12-20T11:14:57+00:00,
+2026-12-18,US10Y,4.98,% yield,daily,ustreasury 10 Yr,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv,2026-12-20T11:29:54+00:00,
+2026-12-18,ZAR,17.7141,ZAR per USD,daily,sarb EXCX135D,https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/EXCX135D/2026-10-21/2026-12-21,2026-12-20T11:14:53+00:00,
+2026-12-19,COP,3445.69,COP per USD,daily,datos_gov_co 32sa-8pi3,https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=15&$order=vigenciadesde%20DESC,2026-12-20T11:15:04+00:00,
