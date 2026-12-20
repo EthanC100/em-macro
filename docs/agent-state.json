@@ -1002,6 +1002,16 @@
    "commits": [],
    "note": "checks failed: (a) tests 29 errors, (b) ledger rebuild differs; PR 73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qbkJq9bi3kv4kGdFCV"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-20T22:56:33+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "main merged into dev (af71868, no auto-resolved files; full suite 4261 passed, 167 skipped, exit 0); triage (no Bash, Actions API 403) filed 0; approved 0, blocked 0; no proposed bug/data/lab awaiting Opposition; unverified triage note: JP10Y and ZA10Y newest marks 17 Dec vs 18 Dec elsewhere; chain stopped, nothing fired",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
