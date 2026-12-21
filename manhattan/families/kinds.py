@@ -216,7 +216,7 @@ def _known(view, series: str, as_of: date | None = None, need: int = 1):
     return p, v
 
 
-def _value(view, series: str, p: dict, as_of: date | None = None) -> float:
+def _transformed(view, series: str, p: dict, as_of: date | None = None) -> float:
     """The transform of ``series`` as known at ``as_of``; NaN when it is stale or too short (fail closed)."""
     per, val = _known(view, series, as_of)
     if val.size == 0:
@@ -254,7 +254,7 @@ def make(kind: str, params: dict, instruments: tuple, *, series: dict | None = N
         thr = float(params["threshold"])
 
         def sig(view):
-            return {k: _gate(_value(view, series[k], params), thr) / N for k in names}
+            return {k: _gate(_transformed(view, series[k], params), thr) / N for k in names}
         return sig
 
     if kind == "series_xs":
@@ -263,7 +263,7 @@ def make(kind: str, params: dict, instruments: tuple, *, series: dict | None = N
             raise KindError(f"series_xs: 2 * n_long = {2 * n} exceeds the {N} instruments")
 
         def xs(view):
-            x = {k: _value(view, series[k], params) for k in names}
+            x = {k: _transformed(view, series[k], params) for k in names}
             if not all(math.isfinite(v) for v in x.values()):
                 return {k: 0.0 for k in names}               # fail closed: rank only a complete cross-section
             order = sorted(names, key=lambda k: (x[k], k))
@@ -290,7 +290,7 @@ def make(kind: str, params: dict, instruments: tuple, *, series: dict | None = N
         thr = float(params["threshold"])
 
         def spread(view):
-            d = _gate(_value(view, driver, params), thr)
+            d = _gate(_transformed(view, driver, params), thr)
             return {k: d * unit[k] + 0.0 for k in names}
         return spread
 
@@ -307,7 +307,7 @@ def make(kind: str, params: dict, instruments: tuple, *, series: dict | None = N
                 e, x = back(cal, a, ent), cal.advance(a, ex)
                 if e <= s <= x:
                     first = cal.prev_session(e)              # the close at which the window is decided
-                    d = _gate(_value(view, driver, params, as_of=first), thr)
+                    d = _gate(_transformed(view, driver, params, as_of=first), thr)
                     return {k: d / N + 0.0 for k in names}
             return {k: 0.0 for k in names}
         return window
