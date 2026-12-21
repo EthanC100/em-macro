@@ -123,9 +123,12 @@ class FencedPanel:
         upd = np.arange(n) % step == 0
         val = np.cumsum(np.where(upd, rng.normal(0.0, 1.0, n), 0.0))
         last = np.maximum.accumulate(np.where(upd, np.arange(n), 0))
+        if name.startswith("calendar:"):
+            val = (rng.random(n) < 0.03).astype(float)
         out = {"value": val, "age_days": (np.arange(n) - last) * 1.4, "period": last.astype(float),
                "rows_since": (np.arange(n) % 21).astype(float),
-               "rows_to_next": np.where(np.arange(n) % 21 >= 11, 21 - np.arange(n) % 21, np.nan).astype(float)}
+               "rows_to_next": np.where(np.arange(n) % 21 >= 11, 21 - np.arange(n) % 21, np.nan).astype(float),
+               "rows_since_known": ((np.arange(n) - 1) % 21).astype(float), "value_known": val.copy()}
         if self._declared_probe:
             tau, seed = self._declared_probe
             r2 = np.random.default_rng(seed + h % 1000)

@@ -26,7 +26,11 @@ reaches an earlier row. An event is known from its ``EventTable`` known day (ann
   - ``age_days`` is the number of days since that event's date;
   - ``rows_since`` is the number of panel rows since that event;
   - ``rows_to_next`` is the number of panel rows to the next event dated after the row and **already known** at it
-    (a scheduled auction, a WASDE date). NaN when none is known.
+    (a scheduled auction, a WASDE date). NaN when none is known;
+  - ``rows_since_known`` and ``value_known`` anchor on **availability**: the panel rows since the most recently
+    known event became known (its ``EventTable`` known day: the session after an announcement without a time), and
+    that event's value. Families with ``anchor_rule: availability`` read these. ``rows_since`` (from the event's
+    own date) serves windows around scheduled dates.
 
 Nothing here reads prices. Synthetic stores in tests only.
 """
@@ -91,8 +95,11 @@ def _days(dates) -> list:
     return [np.datetime64(d, "D").astype(object) for d in np.asarray(dates)]
 
 
-def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "session", fence=None) -> Declared:
-    """Declared arrays aligned to ``panel``'s rows (see the module docstring)."""
+def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "session", fence=None,
+          calendars: dict | None = None) -> Declared:
+    """Declared arrays aligned to ``panel``'s rows (see the module docstring). ``calendars``: {name: date -> bool}
+    from published holiday lists (``ops.rule_calendars``), served as ``{"value": 1.0 on a holiday row, else 0.0}``
+    (for example ``calendar:holidays:UK+JP`` for ``holiday_ret``); lists are published ahead, so known at each row."""
     from manhattan.engine.pit import Reader
     from manhattan.marketdata.fence import default_fence
     fence = fence or default_fence()
@@ -126,6 +133,7 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
             wk, _, wv = (where or "").partition("=")
             val, age = np.full(n, np.nan), np.full(n, np.nan)
             since, to_next = np.full(n, np.nan), np.full(n, np.nan)
+            since_known, val_known = np.full(n, np.nan), np.full(n, np.nan)
             for t, d in enumerate(days):
                 known = events.as_of(d, typ, src)
                 if where:
@@ -140,11 +148,25 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
                     since[t] = float(t - int(np.searchsorted(rows_of, np.datetime64(e.event_date, "D"), "left")))
                 if fut:
                     to_next[t] = float(int(np.searchsorted(rows_of, np.datetime64(fut[0], "D"), "left")) - t)
+                if known:                                   # availability anchoring: the latest event to become known
+                    kd = {e.event_id: events.known_day(src, typ, e.event_id) for e in known}
+                    e = max(known, key=lambda x: (kd[x.event_id], x.event_date, x.event_id))
+                    a = dict(e.attributes).get(attr) if attr else 1.0
+                    val_known[t] = float(a) if a is not None and _number(a) else math.nan
+                    since_known[t] = float(t - int(np.searchsorted(rows_of, np.datetime64(kd[e.event_id], "D"),
+                                                                   "left")))
             out[event_name(src, typ, attr, where)] = {"value": val, "age_days": age, "rows_since": since,
-                                                      "rows_to_next": to_next}
+                                                      "rows_to_next": to_next, "rows_since_known": since_known,
+                                                      "value_known": val_known}
             ev_used.append([src, typ, attr, where, sorted((k[2], str(v[0][0])) for k, v in events.versions.items()
                                                           if k[0] == src and k[1] == typ)])
+    cal_used = {}
+    for cname, fn in sorted((calendars or {}).items()):
+        flags = np.array([1.0 if fn(d) else 0.0 for d in days])
+        out[cname] = {"value": flags}
+        cal_used[cname] = hashlib.sha256(flags.tobytes()).hexdigest()
     identity = {"spec": spec.as_dict(), "panel": panel.data_hash, "pit_store_sha256": store_hash,
+                "calendars": cal_used,
                 "events_known": hashlib.sha256(json.dumps(ev_used, sort_keys=True).encode()).hexdigest(),
                 "reconstructed": bool(getattr(store, "_reconstructed", False)), "reads": reads}
     h = hashlib.sha256(json.dumps(identity, sort_keys=True).encode())
@@ -278,6 +300,11 @@ def synthetic(panel, names, seed: int = 0) -> Declared:
         h = int.from_bytes(hashlib.sha256(f"{seed}:{name}".encode()).digest()[:8], "big")
         rng = np.random.default_rng(h)
         idx = np.arange(n)
+        if name.startswith("calendar:"):
+            out[name] = {"value": (rng.random(n) < 0.03).astype(float)}
+            for a in out[name].values():
+                a.setflags(write=False)
+            continue
         if name.startswith("event:"):
             every = 5 + h % 40
             last = (idx // every) * every
@@ -285,6 +312,8 @@ def synthetic(panel, names, seed: int = 0) -> Declared:
             out[name] = {"value": val, "age_days": np.where(idx >= every, (idx - last) * 1.4, np.nan),
                          "rows_since": np.where(idx >= every, (idx - last).astype(float), np.nan),
                          "rows_to_next": np.where(idx % every >= every // 2, every - idx % every, np.nan).astype(float)}
+            out[name]["rows_since_known"] = np.where(idx >= every + 1, (idx - last - 1) % every * 1.0, np.nan)
+            out[name]["value_known"] = np.where(idx >= every + 1, val, np.nan)
         else:
             step = 1 + h % 21
             upd = idx % step == 0

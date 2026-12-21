@@ -6,14 +6,18 @@ of it waiting.
 
 **Why.** The November export holds 28 of the instrument draft's futures and no US curve. The screen needs these:
 
-| group | roots |
+| group | roots (Norgate symbol) |
 |---|---|
-| rates | ZT, ZF, ZN, ZB, ZQ (CBOT); FGBS (Eurex Schatz); CGB (Montreal); JB (OSE JGB); XT, YT (ASX) |
-| commodity | ZO, DC, OJ, ALI, LBS (to 2023), LBR (from 2022); London cocoa C, white sugar W, robusta RC (ICE Europe) |
+| rates | ZT, ZF, ZN, ZB, ZQ (CBOT); FGBS (Eurex Schatz); CGB (Montreal); XT (`YXT`) and YT (`YYT`) (ASX) |
+| commodity | ZO, DC, OJ, LBR (from September 2022); London cocoa C (`LCC`), white sugar W (`LSU`), robusta RC (`LRC`) (ICE Europe) |
 | other | ES (E-mini S&P 500) |
-| LME aluminium | AH, expected MISSING: Norgate carries no LME feed |
 
-The export script (`scripts/norgate_export.py`) now has these codes as the group `additions`. A market Norgate
+**Not in the subscription, skipped.** Norgate's futures list does not carry these, and nothing replaces them: JB (OSE
+10-year JGB; SGX's mini JGB is a different contract), ALI (COMEX aluminum), AH (LME aluminium, a cash series
+only) and LBS (random-length lumber, before LBR). Norgate sells one Futures Package with no coverage tiers
+(norgatedata.com, futures package and data content tables, read 21 December 2026).
+
+The export script (`scripts/norgate_export.py`) now has these codes as the group `additions`, under Norgate's own symbols. A market Norgate
 doesn't carry is written as MISSING in `coverage.csv`. It is never replaced by another market.
 
 **Licence clock.** The Norgate subscription was bought in November 2026 for 6 months, so it ends about **5 May
@@ -36,7 +40,7 @@ folder names. The server costs its normal hourly rate while it is on, so stop it
    ```
 3. **Copy the current script** from main to `C:\horizons-norgate\norgate_export.py`, as in the November run (for
    example, base64 inside an SSM command).
-4. **Export the additions**, about 20–40 minutes for about 21 markets. This is an estimate: the November runs
+4. **Export the additions**, about 20–40 minutes for 17 markets. This is an estimate: the November runs
    were not timed. Output: `C:\norgate-export\2026-12_additions\`.
    ```powershell
    $py = 'C:\Program Files\Python312\python.exe'

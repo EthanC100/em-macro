@@ -196,7 +196,8 @@ def test_rehearsal_attaches_synthetic_declared_arrays_and_checks_activity(tmp_pa
     m.attach_declared(a, rep)
     p2 = m.load_panel(root)                                     # re-hashed and re-verified
     assert set(p2.declared_names()) == set(names) and p2.data_hash != panel.data_hash
-    assert set(p2.declared(names[1])) == {"value", "age_days", "rows_since", "rows_to_next"}
+    assert set(p2.declared(names[1])) == {"value", "age_days", "rows_since", "rows_to_next", "rows_since_known",
+                                          "value_known"}
     assert set(p2.declared(names[0])) == {"value", "age_days", "period"}
     assert rep.data["steps"]["4b_declared"]["activity_domains"] == ["commodity"]
     m.attach_declared(a, rep)                                   # idempotent on a rerun

@@ -388,7 +388,7 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 03-D20 | concrete, conservative, outcome-blind defaults filled in (`EVENT_COLLECTION_RULES_DRAFT.md`, rule version 1), each cited and dated; Ethan may revise before freeze |
 | 03-D21 | passed to chat 02 to define |
 | 03-D22 | built: real mode reads the reviewed instrument file, both Norgate folders and the metadata file (tested on synthetic layouts; the switch stays off) |
-| 03-D23 | (a), decided by master under Ethan's delegation, 2026-12-21: `scripts/norgate_export.py` targets every draft future (group `additions`); Ethan runs [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) before the licence ends (about 5 May 2027); real mode takes the third folder and its metadata |
+| 03-D23 | (a), decided by master under Ethan's delegation, 2026-12-21: `scripts/norgate_export.py` targets every draft future Norgate carries (group `additions`, Norgate's symbols; JB, ALI, AH and LBS not in the subscription, skipped); Ethan runs [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) before the licence ends (about 5 May 2027); real mode takes the third folder and its metadata |
 | 03-D24 | both conservative delays accepted, decided by master under Ethan's delegation, 2026-12-21: H.10 11,520 minutes; CBRT 960 minutes after 15:30 Istanbul |
 | 03-D25 | keep `public_from` 2015-01-01 for the Cleveland nowcast as a conservative placeholder; the launch date is a line in [ETHAN_CHECKLIST_03.md](ETHAN_CHECKLIST_03.md) section E (decided by master under Ethan's delegation, 2026-12-21) |
 

@@ -178,6 +178,14 @@ class FeatureCache:
         self.mem[k] = arr
         return arr
 
+    def _levels(self, dom: str) -> dict:
+        """root -> feature-view level (the held contract's settlement as known at each decision)."""
+        pn = self.panel
+        if hasattr(pn, "market") and hasattr(pn, "meta"):
+            lv = pn.market(dom)["known_level"]
+            return {m.root: lv[:, j] for j, m in enumerate(pn.meta[dom])}
+        return _synthetic_levels(pn, dom)
+
     def _compute(self, dom: str, name: str, **p) -> np.ndarray:
         pn = self.panel
         if name == "cum":
@@ -204,11 +212,30 @@ class FeatureCache:
         if name in ("volume", "oi", "open_interest", "dollar_volume"):   # feature view: known at each decision
             key = {"oi": "open_interest"}.get(name, name)
             return np.array(pn.activity(dom)[key], dtype=float)
+        if name == "derived":                    # runner-side named columns (hte.derived.NAMED) on feature views
+            from . import derived as DV
+            return np.asarray(DV.named(p["col"], self._levels(dom))[0], dtype=float)
+        if name == "holiday_ret":                # returns on the calendar's holidays, else 0 (a declared calendar)
+            flags = np.asarray(pn.declared(p.get("calendar", HOLIDAY_CALENDAR))["value"], dtype=float)
+            r = pn.returns(dom)
+            return np.where(np.nan_to_num(flags)[: r.shape[0], None] > 0, r, 0.0)
         if name == "turnover":
             v, o = self.get(dom, "volume"), self.get(dom, "oi")
             with np.errstate(invalid="ignore", divide="ignore"):
                 return np.where(o > 0, v / o, np.nan)
         raise KeyError(f"unknown feature {name!r}")
+
+
+HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"     # chat 02's holiday_ret centres (families/columns.py)
+
+
+def _synthetic_levels(panel, dom) -> dict:
+    """Probe and synthetic panels: deterministic levels for every root a named column may ask for."""
+    from . import derived as DV
+    r = panel.returns(dom)
+    cum = np.exp(np.cumsum(np.nan_to_num(r), axis=0)) * 100.0
+    roots = sorted({x for _, rs, _ in DV.NAMED.values() for x in rs})
+    return {root: cum[:, k % cum.shape[1]] for k, root in enumerate(roots)}
 
 
 def assert_panel(panel) -> None:

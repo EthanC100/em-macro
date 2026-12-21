@@ -18,7 +18,8 @@ from manhattan.ops import vintages as V
 
 REFS = json.loads((Path(__file__).parent / "data" / "declared_series_refs_6075adb.json").read_text())["refs"]
 KINDS = {"series", "event", "derived", "panel", "runner_derived", "unserved"}
-REASONS = {"manual_capture", "licensed", "not_captured", "needs_definition", "no_free_fixing", "no_adapter"}
+REASONS = {"manual_capture", "licensed", "not_captured", "needs_definition", "no_free_fixing", "no_adapter",
+           "no_panel_domain"}
 FENCE = roles.Fence(date(2019, 12, 31), {}, False)
 
 
@@ -45,6 +46,9 @@ def test_every_reference_resolves_to_exactly_one_typed_answer():
                 assert x["domain"] == "fx" and x["root"] in fx_ids and x["view"] in ("cum", "holiday_ret"), ref
             elif x["kind"] == "unserved":
                 assert x["reason"] in REASONS and x["detail"], ref
+            elif x["kind"] == "runner_derived":
+                from manhattan.hte import derived as DV
+                assert x["feature"]["name"] == "derived" and x["feature"]["col"] in DV.NAMED, ref
     assert n == 354
     assert SC.panel_name("cb_policy_rate:AU")["name"] == "event:cb_decisions:policy_rate:rate@country=AU"
     assert SC.panel_name("cp_spread")["derivation"] == {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]}

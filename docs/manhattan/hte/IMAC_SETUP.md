@@ -162,7 +162,7 @@ OPENBLAS_NUM_THREADS=1 caffeinate -i python scripts/manhattan_real_screen.py \
 - Bring back only `report/report.md`. Never bring back the store, the snapshot, the workspace or the contract
   results.
 
-**The December additions (03-D23).** The November export lacks the US curve (ZT, ZF, ZN, ZB, ZQ) and 16 other roots. Run
+**The December additions (03-D23).** The November export lacks the US curve (ZT, ZF, ZN, ZB, ZQ) and 12 other roots that Norgate carries (four draft roots are not in the subscription: JB, ALI, AH, LBS). Run
 [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) first (about 1–1.5 hours on the Norgate server). Without the
 `2026-12_additions` lines, the rates domain has only four European bonds. Spot FX (H.10, CBRT) is a separate,
 captured source: step 6b and `--spot`.

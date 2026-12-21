@@ -62,5 +62,12 @@ def test_norgate_export_targets_every_future_of_the_instrument_draft():
     spec.loader.exec_module(ne)
     groups = ne.COMMODITY_CODES + ne.FINANCIAL_CODES + ne.ADDITION_CODES
     assert sorted(groups) == sorted(ne.TARGETS) and len(groups) == len(set(groups))
-    assert {r["root"] for r in REF.records("future")} <= set(ne.TARGETS)
+    roots = {r["root"] for r in REF.records("future")}
+    assert roots <= set(ne.TARGETS) | set(ne.NOT_IN_SUBSCRIPTION)              # every root: exported or skipped
+    assert not set(ne.TARGETS) & set(ne.NOT_IN_SUBSCRIPTION)
     assert ne.TARGETS["R"] == ["LLG"] and ne.TARGETS["G"] == ["G", "GAS"]       # gilt and gasoil never confused
+    # Norgate's own symbols (data content tables, 21 December 2026), pinned
+    pinned = {"C": ["LCC"], "W": ["LSU"], "RC": ["LRC"], "XT": ["YXT"], "YT": ["YYT"], "ZO": ["ZO"], "DC": ["DC"],
+              "OJ": ["OJ"], "LBR": ["LBR"], "CGB": ["CGB"], "FGBS": ["FGBS"], "ZQ": ["ZQ"]}
+    assert {k: ne.TARGETS[k] for k in pinned} == pinned
+    assert set(ne.NOT_IN_SUBSCRIPTION) == {"JB", "ALI", "AH", "LBS"}

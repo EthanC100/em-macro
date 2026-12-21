@@ -449,9 +449,8 @@ _UNSERVED = {
     "cb_balance_sheets": ("not_captured", "GDP first releases per economy are not captured (the assets are: "
                                           "fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)"),
 }
-_RUNNER = {"crack_margin": "derived.named('crack_321')", "crush_margin": "derived.named('crush')",
-           "pgm_ratio": "derived.named('pgm')", "fx_risk_betas": "derived.downside_beta (H.10 on ES); volbeta "
-                                                                 "needs a definition (03-D21)"}
+_RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
+           "pgm_ratio": ("commodity", "pgm")}
 
 
 def panel_name(ref: str) -> dict:
@@ -490,13 +489,20 @@ def panel_name(ref: str) -> dict:
         r, why = _UNSERVED[key]
         return {**base, "kind": "unserved", "reason": r, "detail": why}
     if key in _RUNNER:
-        return {**base, "kind": "runner_derived", "function": _RUNNER[key]}
+        dom, col = _RUNNER[key]
+        return {**base, "kind": "runner_derived", "domain": dom, "feature": {"name": "derived", "col": col},
+                "function": f"hte.derived.named('{col}')"}
+    if key == "fx_risk_betas":
+        return {**base, "kind": "unserved", "reason": "no_panel_domain",
+                "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs "
+                          "chat 02's definition of the FX-volatility innovation"}
     if key == "h10_logfx":
         if sub.startswith("partners"):
             return {**base, "kind": "unserved", "reason": "not_captured",
                     "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured"}
         if sub.startswith("holiday_ret:"):
             return {**base, "kind": "panel", "domain": "fx", "root": sub.split(":", 1)[1], "view": "holiday_ret",
+                    "feature": {"name": "holiday_ret", "calendar": "calendar:holidays:UK+JP"},
                     "function": "derived.holiday_ret", "centres": ["UK", "JP"]}
         return {**base, "kind": "panel", "domain": "fx", "root": sub, "view": "cum"}
     if status == "capture":

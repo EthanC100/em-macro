@@ -87,6 +87,9 @@ def test_events_are_known_from_their_announcement(world):
     assert np.isnan(a["rows_to_next"][ann])        # announced on 5 June at an unknown time: not yet usable
     assert a["rows_to_next"][nxt] == day - nxt     # usable from the next session (ops.vintages.event_table)
     assert a["value"][day] == 30 and a["rows_since"][day] == 0 and np.isnan(a["value"][day - 1])
+    # availability anchoring: the latest event to become KNOWN (announced 5 June, usable from 6 June)
+    assert a["rows_since_known"][nxt] == 0 and a["value_known"][nxt] == 30 and np.isnan(a["rows_since_known"][ann])
+    assert a["rows_since_known"][day] == day - nxt
 
 
 def test_with_declared_is_a_new_panel_inside_the_hash(world):
@@ -183,3 +186,39 @@ def test_volume_and_open_interest_features_are_served_as_known(world, tmp_path):
     reg.freeze()
     out = Runner(ws, panel, Policy(capital=1e6), chunk_size=4).run()
     assert reconcile(ws, out["run_id"])["state"] == "closed"
+
+
+
+def _derived_lead(cache, dom, p):
+    x = cache.get(dom, "derived", col=p["col"])
+    h = cache.get(dom, "holiday_ret")
+    T, A = cache.get(dom, "cum").shape
+    s = np.zeros(T)
+    s[5:] = np.sign(np.nan_to_num(x[5:T] - x[: T - 5])) + np.sign(np.nan_to_num(h[5:T, 0]))
+    return np.repeat(np.clip(s, -1, 1)[:, None], A, axis=1)
+
+
+def test_runner_derived_and_holiday_views(world, monkeypatch):
+    from datetime import date as D
+    from manhattan.hte import derived as DV
+    from manhattan.hte import features as F
+    from manhattan.hte import pit
+    panel, store, ev, _ = world
+    monkeypatch.setitem(DV.NAMED, "xa_xb", ("log_ratio", ("XA", "XB"), {}))
+    hol = {D(2019, 12, 26), D(2018, 12, 26), D(2019, 5, 6)}
+    dec = DC.build(panel, store, DC.DeclaredSpec(series=("us_cpi",)), events=ev, fence=FENCE,
+                   calendars={F.HOLIDAY_CALENDAR: lambda d: d in hol})
+    p2 = panel.with_declared(dec)
+    c = F.FeatureCache(p2)
+    kl = p2.market("commodity")["known_level"]
+    assert np.allclose(c.get("commodity", "derived", col="xa_xb"), np.log(kl[:, 0] / kl[:, 1]), equal_nan=True)
+    h = c.get("commodity", "holiday_ret")
+    rows = [int(np.searchsorted(p2.dates, np.datetime64(d, "D"))) for d in sorted(hol)]
+    r = p2.returns("commodity")
+    assert np.array_equal(h[rows], r[rows]) and np.count_nonzero(np.delete(h, rows, axis=0)) == 0
+    name = "test_derived_lead"
+    if name not in TP.TEMPLATES:
+        TP.register(TP.Template(name, 1, {"name": "derived lead (test)", "mechanism": "crack spread change",
+                                          "sign": "+", "density": "dense"}, {"col": ("choice", ("crack_321",))},
+                                lambda p: 6, _derived_lead, lambda p: [("cum", {})]))
+    assert pit.probe(name)["passed"]                      # synthetic levels and holiday flags, perturbed after tau
