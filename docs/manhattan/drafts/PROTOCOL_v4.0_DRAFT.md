@@ -155,6 +155,33 @@ Set 2 should not wait for it.
 
 ---
 
+### C8. §6.3–§6.4, daily test periods (proposed: decision 01-D14, not yet decided)
+
+**Proposed, for master's decision under delegation; adopt only before route A runs.** The forward e-process bets on
+**daily** standardised returns instead of weekly ones, with the **three largest** fractions of 3.1's grid:
+
+- test period: one trading day. `Z_d = P_d / s_d`, with `s_d` the EWMA scale of §6.3 from days before `d`;
+  `Y_d = max(Z_d, −c)`, `c = 6`;
+- fractions `Λ = {0.15, 0.075, 0.0375}` (3.1's `0.9/c · 2^(−j)`, `j = 0, 1, 2`);
+- the VR rule is decided before each day over the 252 standardised daily returns before it (limit 1.25, unchanged);
+- the guard of §6.3 runs on the daily `Z`, with start `m = 252` days;
+- e-LOND (§6.8) is still evaluated once a week, on the wealth at the week's end. Checking less often keeps validity.
+
+Unchanged: the components (hypothesis portfolios plus the family portfolio), the scale, the truncation, the guard's
+form, the tail-risk check, `α_F = 0.05`, `N_F = 300` and the equal split.
+
+**Why.** At Sharpe 2 the optimal weekly fraction (about 0.28) is above 3.1's largest (0.15), so weekly betting
+underbets. A day's optimal fraction (about 0.13) is inside the grid. On the million-screen harness
+([../FORWARD_POWER.md](../FORWARD_POWER.md)), the median time to "Formally supported" at Sharpe 2 falls from about
+7.1 to about 5.0 years (4.8 with varying volatility and t(4) shocks); the limit for any valid design at this bar is
+about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to about 23%. False rejections stayed at
+0–2 per about 7,000 null-family enrolments.
+
+**What it requires: route A's checks must be run with it.** It changes component F. Route A's development checks
+(V2 and V5 in D01, D04, D07a, D12 and D13) and held-out set 1 must use it, with D07a (serial correlation) the one to
+watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
+records.
+
 ## Change-log row (to add to §10 on adoption)
 
 | version | date | change |

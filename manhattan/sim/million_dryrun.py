@@ -103,7 +103,7 @@ class Hyp:
 
 
 def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: int, bpv: int,
-                    grid_corr: tuple[float, float] = GRID_CORR) -> Hyp:
+                    grid_corr: tuple[float, float] = GRID_CORR, hetero: bool = False) -> Hyp:
     phi = float(rng.uniform(0.9, 0.995) if rng.random() < 0.6 else rng.uniform(0.0, 0.9))
     a = float(rng.uniform(*grid_corr))
     z = lfilter([math.sqrt(1 - phi * phi)], [1.0, -phi], rng.standard_normal((m, T)), axis=1)
@@ -121,6 +121,10 @@ def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: 
     r = np.empty(T)
     r[0] = SIGMA * eps[0]
     r[1:] = SIGMA * (c * driver[:-1] + math.sqrt(1 - c * c) * eps[1:])
+    if hetero:     # research only: slowly varying volatility (log-vol AR(1), about x0.4 to x2.5) and t(4) shocks
+        lv = lfilter([math.sqrt(1 - 0.995**2)], [1.0, -0.995], rng.standard_normal(T)) * 0.45
+        shock = rng.standard_t(4, T) / math.sqrt(2.0)
+        r = np.exp(lv - 0.5 * 0.45**2) * (r - SIGMA * math.sqrt(1 - c * c) * eps + SIGMA * math.sqrt(1 - c * c) * shock)
     x = np.zeros((m, T))
     x[:, 1:] = s[:, :-1] * r[1:]
     missing = (rng.random(m) < P_MISSING) & ~never
@@ -214,7 +218,8 @@ class FamOut:
 
 
 def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa: bool, timers: dict,
-               grid_corr: tuple[float, float] = GRID_CORR, keep: bool = False) -> FamOut:
+               grid_corr: tuple[float, float] = GRID_CORR, keep: bool = False, skill_first_only: bool = False,
+               hetero: bool = False) -> FamOut:
     rng = np.random.default_rng([seed, i])
     T = T_X + T_R + T_F
     H = len(fam["hypotheses"])
@@ -224,8 +229,11 @@ def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa:
     counts = {"a": 0, "b": 0, "c": 0, "a_reasons": {}}
     rob = {"bindings_computed": 0, "over_cost_cap": 0}
     t0 = time.process_time()
-    hyps = [make_hypothesis(rng, h["variants"], h["domain"], c, T, h["bindings_per_variant"], grid_corr)
-            for h in fam["hypotheses"]]
+    cs = [c] * H
+    if skill_first_only and S:                 # research only: the whole edge sits in the first hypothesis
+        cs = [S / math.sqrt(YEAR)] + [0.0] * (H - 1)
+    hyps = [make_hypothesis(rng, h["variants"], h["domain"], cs[k], T, h["bindings_per_variant"], grid_corr, hetero)
+            for k, h in enumerate(fam["hypotheses"])]
     timers["generate"] += time.process_time() - t0
     t0 = time.process_time()
     execs, series, where = [], {}, {}
