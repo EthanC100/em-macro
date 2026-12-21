@@ -242,6 +242,25 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
 - **Approximations.** `max_age_days` is dropped: a daily price panel is never stale. Look-backs beyond HTE's warm-up
   are dropped. Windows use the panel's weekday calendar.
 
+**Rehearsal at scale, 21 December 2026, evening.** Chat 03's `--rehearsal --bundles` was run on PR #124 at
+f84f875 plus this branch, with 3 workers. The bundles were the dense conversion on the rehearsal layout, without
+the three declared-reading templates: chat 03's rehearsal does not yet attach declared arrays.
+- 46 specs, **8,676 candidates** (fam_window 25, fam_spread 8, fam_lead 7, fam_own 5, fam_signed 1).
+- The screen was SIGKILLed and resumed; reconcile **closed, 0 violations**.
+- The contract stage ran on **8,596 representatives** at 0.28 CPU-s each. Total 1,041 s, run `HR-1a85d4bd769601e5`.
+- Peak memory: 3.35 GB in the panel build (chat 03's step 4); the screen and contract processes used about 280 MB
+  each.
+- Build time per call on the 2,607-row panel:
+
+  | template | mean | max | note |
+  |---|---|---|---|
+  | fam_lead, fam_spread | under 1 ms | | |
+  | fam_window, fam_own, fam_series | 1-3 ms | | |
+  | fam_signed | 58 ms | 89 ms | its period-to-date loop |
+  | fam_xs | | 68 ms (cgo), 86 ms (beta252) | the slowest characteristics |
+
+  Peak allocation is at most 1.5 MB per build. No template is a problem at scale.
+
 **Rehearsal after the review fixes, 21 December 2026.** Chat 03's own one-command screen,
 `scripts/manhattan_real_screen.py --rehearsal --bundles`, was run on PR #124 at `54f16c1` plus this branch, with
 synthetic vendor-layout data and 3 workers.

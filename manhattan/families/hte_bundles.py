@@ -495,7 +495,8 @@ def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
             if W >= 2:                                                  # NaN if any row of the window is missing
                 out[W - 1:] = win.std(axis=-1, ddof=1) * math.sqrt(252.0)
             return out
-        mkt = np.nanmean(np.where(np.isfinite(r).all(axis=1, keepdims=True), r, np.nan), axis=1, keepdims=True)
+        full = np.isfinite(r).all(axis=1, keepdims=True)
+        mkt = np.where(full, np.where(full, r, 0.0).mean(axis=1, keepdims=True), np.nan)
         mw = sliding_window_view(mkt, W, axis=0)                       # (T-W+1, 1, W)
         xm = mw - mw.mean(axis=-1, keepdims=True)
         ym = win - win.mean(axis=-1, keepdims=True)
