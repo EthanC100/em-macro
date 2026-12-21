@@ -306,16 +306,31 @@ def status(out: Path = OUT, stale_minutes: float = 90.0, prereg_version: str = "
 
 
 def compact(out: Path = OUT, prereg_version: str = "v1") -> list[str]:
-    """Gzip the replication files of runs that have reached their pre-registered count (they are a few MB each)."""
+    """Gzip the replication files of runs that have reached their pre-registered count (they are a few MB each).
+
+    "Reached" is counted for the code now checked out. **Every record is kept**, of whatever code: a file can hold
+    several records of one replication number made by different code (pilots of earlier drafts beside the full
+    run), and ``load_reps`` without a code keeps only the first of them. Compacting through it dropped the current
+    code's records of the pilot replications (found by chat 01 on run 43467828524, 2026-12-21). The lines of an
+    existing ``.jsonl.gz`` are kept too, ahead of the plain file's."""
     done = []
     for scenario, size in development_plan(prereg_version):
         version = route(scenario, size, prereg_version)
         path = reps_path(scenario, size, seeds.DEVELOPMENT, out, version)
-        reps = load_reps(scenario, size, seeds.DEVELOPMENT, out, version=version)
+        code = code_hash(size, version=version)
+        reps = load_reps(scenario, size, seeds.DEVELOPMENT, out, code, version)
         if path.exists() and len(reps) >= criteria_v2.replications(scenario, size):
-            with gzip.open(path.with_suffix(".jsonl.gz"), "wt", encoding="utf-8") as f:
-                for r in reps:
-                    f.write(json.dumps(r, sort_keys=True, separators=(",", ":"), default=float) + "\n")
+            gz = path.with_suffix(".jsonl.gz")
+            lines = []
+            for p, opener in ((gz, gzip.open), (path, open)):
+                if p.exists():
+                    with opener(p, "rt", encoding="utf-8") as f:
+                        lines += [line.rstrip("\n") for line in f if line.strip()]
+            tmp = gz.with_suffix(".gz.tmp")
+            with gzip.open(tmp, "wt", encoding="utf-8") as f:
+                for line in lines:
+                    f.write(line + "\n")
+            os.replace(tmp, gz)
             path.unlink()
             done.append(path.name)
     return done
