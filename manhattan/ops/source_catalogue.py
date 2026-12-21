@@ -214,6 +214,8 @@ V._reg(V.ReleaseSource("atl_gdpnow", "Federal Reserve Bank of Atlanta", "canonic
                                  "with its date. Public from 10 July 2014 (Atlanta Fed macroblog, 'Introducing the "
                                  "Atlanta Fed's GDPNow forecasting model'); the 2011Q3-2014Q1 'TrackingDeepArchives' "
                                  "were real-time but unpublished and are dropped (public_from)"))
+_fred("fred_dtwexbgs", "DTWEXBGS", "usd_broad", ("h10_logfx",), "H.10 broad trade-weighted dollar index (goods and "
+      "services)")
 _fred("alfred_unrate", "UNRATE", "unrate", ("sahm_realtime",), "BLS unemployment rate, every vintage (the input of "
       "vintages.sahm_realtime)", "monthly")
 V._reg(V.ReleaseSource("nyfed_pd", "Federal Reserve Bank of New York", "wide_table", "weekly", "period_end",
@@ -244,6 +246,10 @@ V._reg(V.ReleaseSource("fed_sep", "Federal Reserve Board", "canonical_vintage", 
                        "us_fed_fx", ET, time(14, 0), 3, public_from=date(2012, 1, 25), families=("sep_dots_gap",),
                        reference="Summary of Economic Projections, median federal funds dot per year-end, released "
                                  "14:00 ET with the statement at SEP meetings (dot plot from 25 January 2012)"))
+V._reg(V.ReleaseSource("gacc_imports", "China GACC (customs)", "canonical_vintage", "monthly", "period_start",
+                       "us_fed_fx", "Asia/Shanghai", LATE, 7, families=("china_imports",),
+                       reference="GACC monthly imports of unwrought copper and soybeans, year-on-year, first release, "
+                                 "release date per row (china_events 'customs_release' as the index). UNVERIFIED"))
 V._reg(V.ReleaseSource("usda_wasde", "USDA WAOB", "canonical_vintage", "monthly", "period_start", "us_fed_fx", ET,
                        time(12, 0), 3, revisions="versioned", families=("wasde_stocks_revision",),
                        reference="WASDE reports (one per month, 12:00 ET; dates from commodity_calendar 'wasde'): US "
@@ -280,8 +286,8 @@ CATALOGUE = {
     "rating_actions": ("capture", "agency_ratings"), "rating_upgrades_ig": ("capture", "agency_ratings"),
     "index_inclusion_dates": ("capture", "index_events"), "equity_index_review_dates": ("capture", "index_events"),
     "em_eurobond_dates": ("capture", "issuance_events"), "jp_lifer_plan_dates": ("capture", "issuance_events"),
-    "cn_cotton_auctions": ("capture", "china_events"), "china_imports": ("capture", "china_events + cpi-style "
-                                                                                   "canonical_vintage values"),
+    "cn_cotton_auctions": ("capture", "china_events"), "china_imports": ("capture", "gacc_imports (release date "
+                                                                                   "per row)"),
     "fx_risk_betas": ("derived_runner", "derived.downside_beta (H.10 on ES) and volbeta (definition needed)"),
     "acm_term_premium": ("capture", "nyfed_acm"), "fred_macro_daily": ("capture", "fred_t10yie fred_sofr fred_iorb"),
     "us_surveys": ("capture", "fred_payems fred_philly fred_empire fred_sloos"),
@@ -402,3 +408,105 @@ def serving(key: str) -> dict:
         named = [t for t in src.event_types if t in words]
         out["events"] += [(sid, t) for t in (named or src.event_types)]
     return out
+
+
+
+# ---------------------------------------------------------------- chat 02's declared-series references -> panel names
+
+# The capture contract: a captured series that no FRED identifier names is emitted under its reference
+# ("cot_disagg:mm:CL"), as chat 02's declared_series.json defines it. FRED-backed references map to the FRED source's
+# series name, and the rest are derivations computed in the serving layer (``hte.declared.derive``).
+_FRED_NAMES = {"tips10_yield": "tips_10y", "h15_curve:tips10": "tips_10y", "fred_macro_daily:t10yie": "breakeven_10y",
+               "wti_spot": "wti_spot", "h41:reserves": "h41_reserves", "h41:swaps": "h41_swaps",
+               "h41:custody": "h41_custody", "h41:soma": "h41_soma_treasuries"}
+_DERIVED = {
+    "cp_spread": {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]},
+    "h15_curve:slope_10y_2y": {"op": "diff", "inputs": ["ust_10y", "ust_2y"]},
+    "fred_macro_daily:sofr_iorb_pos": {"op": "pos_diff", "inputs": ["sofr", "iorb"]},
+    "cpi_yoy:US": {"op": "yoy", "inputs": ["us_cpi"]},
+    "fomc_2y_change": {"op": "event_change", "inputs": ["ust_2y"], "event": ["us_release_calendar", "fomc"]},
+    "h10_logfx:usd_broad": {"op": "log", "inputs": ["usd_broad"]},
+}
+# event references: (source, type, attribute, where key or None); the attribute names are the capture contract of
+# the event rows (EVENT_COLLECTION_RULES_DRAFT.md for the judgement-based ones)
+_EVENTS = {
+    "cb_policy_rate": ("cb_decisions", "policy_rate", "rate", "country"),
+    "fx_intervention": ("cb_decisions", "fx_intervention", "amount", "country"),
+    "cme_margin_changes": ("cme_margins", "margin_change", "pct_change", "root"),
+    "ci_farmgate": ("commodity_policy_events", "farmgate_price", "change_pct", None),
+    "india_gold_duty": ("commodity_policy_events", "import_duty_change", "change_pp", None),
+    "opec_quota_change": ("commodity_policy_events", "production_target", "change_kbd", None),
+    "cn_cotton_auctions": ("china_events", "cotton_auction", "tonnes_offered", None),
+    "spr_sales": ("energy_events", "spr_sale", "net_bpd", None),
+    "gulf_shutins": ("energy_events", "gulf_shutin_report", "share", "product"),
+}
+_UNSERVED = {
+    "rate_diff_2y": ("not_captured", "foreign 2-year government yields are not captured (only H.15 and the Bundesbank "
+                                     "10-year are declared)"),
+    "tot_index": ("not_captured", "public commodity prices and lagged Comtrade export weights are not captured"),
+    "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
+    "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
+    "cb_balance_sheets": ("not_captured", "GDP first releases per economy are not captured (the assets are: "
+                                          "fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)"),
+}
+_RUNNER = {"crack_margin": "derived.named('crack_321')", "crush_margin": "derived.named('crush')",
+           "pgm_ratio": "derived.named('pgm')", "fx_risk_betas": "derived.downside_beta (H.10 on ES); volbeta "
+                                                                 "needs a definition (03-D21)"}
+
+
+def panel_name(ref: str) -> dict:
+    """How one reference of chat 02's ``declared_series.json`` reaches an HTE panel. Exactly one of:
+
+    - ``{"kind": "series", "name": ...}``: a ``panel.declared`` series name, with ``sources``;
+    - ``{"kind": "event", "name": "event:<source>:<type>:<attr>[@k=v]"}``: a ``panel.declared`` event name;
+    - ``{"kind": "derived", "name": ref, "derivation": {...}}``: computed by ``hte.declared.derive`` from served
+      names, then served under ``name``;
+    - ``{"kind": "panel", "domain", "root"}``: a vendor-panel column (spot FX);
+    - ``{"kind": "runner_derived", "function"}``: computed from licensed settlements by ``hte.derived``;
+    - ``{"kind": "unserved", "reason": <type>, "detail"}``: manual_capture, licensed, not_captured,
+      needs_definition, no_free_fixing or no_adapter.
+    """
+    key, _, sub = ref.partition(":")
+    if key not in CATALOGUE:
+        return {"ref": ref, "kind": "unserved", "reason": "unknown_key", "detail": f"{key} is not in the catalogue"}
+    status, _ = CATALOGUE[key]
+    base = {"ref": ref, "key": key}
+    if status == "manual_capture":
+        return {**base, "kind": "unserved", "reason": "manual_capture", "detail": CATALOGUE[key][1]}
+    if status == "licensed_deferred":
+        return {**base, "kind": "unserved", "reason": "licensed", "detail": CATALOGUE[key][1]}
+    if ref in _FRED_NAMES:
+        nm = _FRED_NAMES[ref]
+        return {**base, "kind": "series", "name": nm,
+                "sources": sorted(s for s, x in V.SOURCES.items() if nm in [n for _, n in x.series_map])}
+    if ref in _DERIVED:
+        return {**base, "kind": "derived", "name": ref, "derivation": dict(_DERIVED[ref])}
+    if key in _EVENTS:
+        src, typ, attr, wk = _EVENTS[key]
+        from manhattan.hte.declared import event_name
+        return {**base, "kind": "event", "name": event_name(src, typ, attr, f"{wk}={sub}" if wk and sub else None),
+                "sources": [src]}
+    if key in _UNSERVED:
+        r, why = _UNSERVED[key]
+        return {**base, "kind": "unserved", "reason": r, "detail": why}
+    if key in _RUNNER:
+        return {**base, "kind": "runner_derived", "function": _RUNNER[key]}
+    if key == "h10_logfx":
+        if sub.startswith("partners"):
+            return {**base, "kind": "unserved", "reason": "not_captured",
+                    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured"}
+        if sub.startswith("holiday_ret:"):
+            return {**base, "kind": "panel", "domain": "fx", "root": sub.split(":", 1)[1], "view": "holiday_ret",
+                    "function": "derived.holiday_ret", "centres": ["UK", "JP"]}
+        return {**base, "kind": "panel", "domain": "fx", "root": sub, "view": "cum"}
+    if status == "capture":
+        srv = serving(key)
+        if srv["series"]:
+            return {**base, "kind": "series", "name": ref,
+                    "sources": sorted({x.split(":")[0] for x in srv["series"] if x.endswith(":*")} or
+                                      {s for s, x in V.SOURCES.items()
+                                       if set(n for _, n in x.series_map) & set(srv["series"])})}
+        if srv["events"]:
+            return {**base, "kind": "unserved", "reason": "needs_definition",
+                    "detail": f"event source {srv['events']} has no reference mapping yet"}
+    return {**base, "kind": "unserved", "reason": "needs_definition", "detail": f"status {status}"}

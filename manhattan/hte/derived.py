@@ -293,6 +293,15 @@ def cover_ret(r: np.ndarray, oi: np.ndarray, rolled: np.ndarray | None = None) -
     return out
 
 
+def holiday_ret(r: np.ndarray, dates, is_holiday) -> np.ndarray:
+    """``holiday_ret`` (chat 02's ``families/columns.py``): the row's return if its date is a public holiday of
+    any listed centre (UK and Japan: ``ops.rule_calendars.ListedDays`` through ``ops_holidays``), else 0.
+    ``is_holiday``: date -> bool. Holiday lists are published in advance, so the column is known at each row."""
+    r = np.asarray(r, float)
+    h = np.array([bool(is_holiday(np.datetime64(d, "D").astype(object))) for d in np.asarray(dates)])
+    return np.where(h.reshape((-1,) + (1,) * (r.ndim - 1)), r, 0.0)
+
+
 def rolling_corr(a: np.ndarray, b: np.ndarray, L: int = 63) -> np.ndarray:
     a, b = np.asarray(a, float).reshape(-1), np.asarray(b, float).reshape(-1)
     out = np.full(a.shape[0], np.nan)
@@ -352,6 +361,8 @@ COLUMN_RULES = (
                             "roll of the held contract", "built (chat 02 confirmed, families/columns.py)"),
     ("volbeta (fx_risk_betas)", "rolling_beta of H.10 returns on innovations in global FX volatility",
      "needs chat 02's definition of the innovation series"),
+    ("holiday_ret (h10_logfx)", "holiday_ret: the fx return on UK or Japanese public holidays, else 0",
+     "built (holiday lists: rule_calendars.ListedDays)"),
     ("ZQ2, oilshare, cattle_feeding_margin, CC_minus_LCC_usd, partners, holiday_ret, usd_broad", "named "
      "constructions", "need definitions (second-month level, weights, partner weights, holiday rule); usd_broad is "
                       "DTWEXBGS (H.10)"),

@@ -46,13 +46,16 @@ LOOKBACK_DAYS = 3 * 366          # periods read before the panel's first date (a
 @dataclass(frozen=True)
 class DeclaredSpec:
     series: tuple = ()           # PitStore series names
-    events: tuple = ()           # (source, event_type, attribute or None)
+    events: tuple = ()           # (source, event_type, attribute or None[, "key=value" filter])
     domain: str = "declared"     # the fence domain the Reader is asked for
 
     def __post_init__(self):
         object.__setattr__(self, "series", tuple(self.series))
         object.__setattr__(self, "events", tuple(tuple(x) for x in self.events))
         names = list(self.series) + [event_name(*e) for e in self.events]
+        for e in self.events:
+            if len(e) not in (3, 4):
+                raise ValueError(f"an event is (source, type, attribute[, 'key=value']): {e}")
         if len(set(names)) != len(names):
             raise ValueError("declared names are unique")
 
@@ -60,8 +63,21 @@ class DeclaredSpec:
         return {"series": list(self.series), "events": [list(e) for e in self.events], "domain": self.domain}
 
 
-def event_name(source: str, event_type: str, attribute: str | None = None) -> str:
-    return f"event:{source}:{event_type}" + (f":{attribute}" if attribute else "")
+def event_name(source: str, event_type: str, attribute: str | None = None, where: str | None = None) -> str:
+    """``event:<source>:<type>[:<attribute>][@<key>=<value>]``; ``where`` keeps the events whose attribute ``key``
+    equals ``value`` (one country's policy rate, one root's margin change)."""
+    return f"event:{source}:{event_type}" + (f":{attribute}" if attribute else "") + (f"@{where}" if where else "")
+
+
+def parse_event_name(name: str) -> tuple:
+    """(source, type, attribute or None, where or None) of an ``event_name``."""
+    if not name.startswith("event:"):
+        raise ValueError(f"{name!r} is not an event name")
+    body, _, where = name[6:].partition("@")
+    parts = body.split(":")
+    if len(parts) not in (2, 3):
+        raise ValueError(f"{name!r}: event:<source>:<type>[:<attribute>][@key=value]")
+    return parts[0], parts[1], parts[2] if len(parts) == 3 else None, where or None
 
 
 @dataclass(frozen=True)
@@ -104,11 +120,16 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
         if events is None:
             raise ValueError("declared events need the EventTable (ops.vintages.event_table)")
         rows_of = np.array(days, dtype="datetime64[D]")
-        for src, typ, attr in spec.events:
+        for ev in spec.events:
+            src, typ, attr = ev[:3]
+            where = ev[3] if len(ev) > 3 else None
+            wk, _, wv = (where or "").partition("=")
             val, age = np.full(n, np.nan), np.full(n, np.nan)
             since, to_next = np.full(n, np.nan), np.full(n, np.nan)
             for t, d in enumerate(days):
                 known = events.as_of(d, typ, src)
+                if where:
+                    known = [e for e in known if str(dict(e.attributes).get(wk)) == wv]
                 past = sorted((e for e in known if e.event_date <= d), key=lambda e: (e.event_date, e.event_id))
                 fut = sorted(e.event_date for e in known if e.event_date > d)
                 if past:
@@ -119,10 +140,10 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
                     since[t] = float(t - int(np.searchsorted(rows_of, np.datetime64(e.event_date, "D"), "left")))
                 if fut:
                     to_next[t] = float(int(np.searchsorted(rows_of, np.datetime64(fut[0], "D"), "left")) - t)
-            out[event_name(src, typ, attr)] = {"value": val, "age_days": age, "rows_since": since,
-                                               "rows_to_next": to_next}
-            ev_used.append([src, typ, attr, sorted((k[2], str(v[0][0])) for k, v in events.versions.items()
-                                                   if k[0] == src and k[1] == typ)])
+            out[event_name(src, typ, attr, where)] = {"value": val, "age_days": age, "rows_since": since,
+                                                      "rows_to_next": to_next}
+            ev_used.append([src, typ, attr, where, sorted((k[2], str(v[0][0])) for k, v in events.versions.items()
+                                                          if k[0] == src and k[1] == typ)])
     identity = {"spec": spec.as_dict(), "panel": panel.data_hash, "pit_store_sha256": store_hash,
                 "events_known": hashlib.sha256(json.dumps(ev_used, sort_keys=True).encode()).hexdigest(),
                 "reconstructed": bool(getattr(store, "_reconstructed", False)), "reads": reads}
@@ -143,3 +164,106 @@ def _number(x) -> bool:
         return True
     except (TypeError, ValueError):
         return False
+
+
+# ---------------------------------------------------------------- derived series in the serving layer
+
+def _versions(store, name: str) -> list:
+    """(period, available, value) of every vintage of a PIT series, in period then availability order."""
+    p, a, v = store._period[name], store._available[name], store._value[name]
+    return [(p[i].astype("datetime64[D]").astype(object), a[i].astype("datetime64[D]").astype(object), float(v[i]))
+            for i in range(len(p))]
+
+
+def _shift_months(d: date, k: int) -> date:
+    m = d.year * 12 + d.month - 1 + k
+    return date(m // 12, m % 12 + 1, min(d.day, 28) if d.day > 28 else d.day)
+
+
+OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change")
+
+
+def derive(store, derived: dict, *, events=None):
+    """A new PitStore holding ``store``'s series plus ``derived``: {name: {"op": ..., "inputs": [...], ...}}.
+
+    Every derived vintage is available on the latest availability of the input vintages it uses, so a derived
+    value is never known before its inputs (the serving layer computes it, never a template):
+    - ``diff`` a - b, ``pos_diff`` max(a - b, 0), ``ratio`` a / b: per period, at every vintage change of either;
+    - ``log`` log(a);
+    - ``yoy`` a(p) / a(p - 12 months) - 1, both as known in the same vintage timeline;
+    - ``event_change`` a(E) - a(previous period) for each event E of ``(source, type)`` (``events``), known from
+      the event's known day at the earliest: the as-published first values."""
+    from manhattan.engine.pit import PitStore
+    out = PitStore()
+    for name in store.names():
+        vs = _versions(store, name)
+        out.add(name, [x[0] for x in vs], [x[2] for x in vs], available=[x[1] for x in vs],
+                reconstructed=bool(store._reconstructed))
+    for name, d in derived.items():
+        op, ins = d["op"], list(d["inputs"])
+        if op not in OPS:
+            raise ValueError(f"{name}: unknown derivation {op!r}")
+        rows = []                                                   # (period, available, value)
+        if op in ("diff", "pos_diff", "ratio", "yoy", "log"):
+            a = _versions(store, ins[0])
+            if op == "log":
+                rows = [(p, av, math.log(v)) for p, av, v in a if v > 0]
+            else:
+                if op == "yoy":
+                    b = [(_shift_months(p, 12), av, v) for p, av, v in a]
+                else:
+                    b = _versions(store, ins[1])
+                bya, byb = {}, {}
+                for p, av, v in a:
+                    bya.setdefault(p, []).append((av, v))
+                for p, av, v in b:
+                    byb.setdefault(p, []).append((av, v))
+                for p in sorted(set(bya) & set(byb)):
+                    times = sorted({t for t, _ in bya[p]} | {t for t, _ in byb[p]})
+                    last = None
+                    for t in times:
+                        va = [v for av, v in bya[p] if av <= t]
+                        vb = [v for av, v in byb[p] if av <= t]
+                        if not va or not vb:
+                            continue
+                        x, y = va[-1], vb[-1]
+                        if op == "diff":
+                            val = x - y
+                        elif op == "pos_diff":
+                            val = max(x - y, 0.0)
+                        elif op in ("ratio",):
+                            if y == 0:
+                                continue
+                            val = x / y
+                        else:                                       # yoy: this period over the same month before
+                            if y == 0:
+                                continue
+                            val = x / y - 1.0
+                        if val != last:
+                            rows.append((p, t, val))
+                            last = val
+        else:                                                       # event_change
+            if events is None:
+                raise ValueError(f"{name}: event_change needs the EventTable")
+            src, typ = d["event"]
+            a = _versions(store, ins[0])
+            first = {}
+            for p, av, v in a:
+                first.setdefault(p, (av, v))                        # the as-published first value per period
+            periods = sorted(first)
+            for (s_, t_, _), vs in sorted(events.versions.items()):
+                if s_ != src or t_ != typ:
+                    continue
+                known_day, e, _ = vs[-1]
+                E = e.event_date
+                i = periods.index(E) if E in first else None
+                if i is None or i == 0:
+                    continue
+                prev = periods[i - 1]
+                avail = max(first[E][0], first[prev][0], vs[0][0])
+                rows.append((E, avail, first[E][1] - first[prev][1]))
+        rows.sort()
+        if rows:
+            out.add(name, [r[0] for r in rows], [r[2] for r in rows], available=[r[1] for r in rows],
+                    reconstructed=bool(store._reconstructed))
+    return out

@@ -1,0 +1,116 @@
+"""Every reference of chat 02's declared_series.json resolves to exactly one typed answer (source_catalogue.panel_name),
+and the serving layer computes the derivations point in time (hte.declared.derive) and filters events per instrument.
+Synthetic data only."""
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+
+from manhattan import roles
+from manhattan.engine.pit import PitStore, Reader
+from manhattan.hte import declared as DC
+from manhattan.marketdata import reference as REF
+from manhattan.ops import source_catalogue as SC
+from manhattan.ops import vintages as V
+
+REFS = json.loads((Path(__file__).parent / "data" / "declared_series_refs_6075adb.json").read_text())["refs"]
+KINDS = {"series", "event", "derived", "panel", "runner_derived", "unserved"}
+REASONS = {"manual_capture", "licensed", "not_captured", "needs_definition", "no_free_fixing", "no_adapter"}
+FENCE = roles.Fence(date(2019, 12, 31), {}, False)
+
+
+def test_every_reference_resolves_to_exactly_one_typed_answer():
+    served_names = {n for s in V.SOURCES.values() for _, n in s.series_map}
+    fx_ids = {r["id"] for r in REF.records("fx_spot")}
+    n = 0
+    for key, refs in REFS.items():
+        for ref in refs:
+            n += 1
+            x = SC.panel_name(ref)
+            assert x["kind"] in KINDS, ref
+            if x["kind"] == "series":
+                assert x["name"] and x["sources"] and set(x["sources"]) <= set(V.SOURCES), ref
+            elif x["kind"] == "event":
+                src, typ, attr, where = DC.parse_event_name(x["name"])
+                assert typ in V.EVENT_SOURCES[src].event_types and attr, ref
+            elif x["kind"] == "derived":
+                d = x["derivation"]
+                assert d["op"] in DC.OPS and set(d["inputs"]) <= served_names, ref
+                if d["op"] == "event_change":
+                    assert d["event"][1] in V.EVENT_SOURCES[d["event"][0]].event_types
+            elif x["kind"] == "panel":
+                assert x["domain"] == "fx" and x["root"] in fx_ids and x["view"] in ("cum", "holiday_ret"), ref
+            elif x["kind"] == "unserved":
+                assert x["reason"] in REASONS and x["detail"], ref
+    assert n == 354
+    assert SC.panel_name("cb_policy_rate:AU")["name"] == "event:cb_decisions:policy_rate:rate@country=AU"
+    assert SC.panel_name("cp_spread")["derivation"] == {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]}
+
+
+def _store():
+    st = PitStore()
+    d = [date(2019, 1, k) for k in range(2, 12)]
+    st.add("cp_fin_3m", d, [2.0 + 0.1 * k for k in range(10)], available=[x for x in d])
+    st.add("tbill_3m", d, [1.0] * 10, available=[date(2019, 1, k + 3) for k in range(2, 12)])   # three days later
+    months = [date(2018, m, 1) for m in range(1, 13)] + [date(2019, 1, 1), date(2019, 2, 1)]
+    st.add("us_cpi", months, [100.0] * 12 + [102.0, 103.0],
+           available=[date(m.year + (m.month == 12), m.month % 12 + 1, 15) for m in months])
+    return st
+
+
+def test_derivations_are_known_only_when_all_their_inputs_are():
+    st = DC.derive(_store(), {"cp_spread": {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]},
+                              "cpi_yoy:US": {"op": "yoy", "inputs": ["us_cpi"]},
+                              "pos": {"op": "pos_diff", "inputs": ["tbill_3m", "cp_fin_3m"]}})
+    w = Reader(st, caller="session", domain="declared", fence=FENCE).window(date(2017, 1, 1), date(2019, 12, 31))
+    p, v, a = w.as_of_with_availability("cp_spread", date(2019, 1, 4))
+    assert p.size == 0                                     # cp known, the bill not yet: no spread
+    p, v, a = w.as_of_with_availability("cp_spread", date(2019, 1, 5))
+    assert p[-1] == np.datetime64("2019-01-02") and np.isclose(v[-1], 1.0) and a[-1] == np.datetime64("2019-01-05")
+    p, v, _ = w.as_of_with_availability("cpi_yoy:US", date(2019, 3, 20))
+    assert np.allclose(v, [0.02, 0.03])                     # January and February over the year before
+    assert w.as_of("pos", date(2019, 1, 20))[1].max() == 0.0
+
+
+def test_event_names_filter_per_instrument_and_event_change_is_as_published(tmp_path):
+    import subprocess
+    from datetime import datetime, timezone
+    from manhattan.ops import store as ST
+    remote = tmp_path / "r.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    cb = V.EVENT_SOURCES["cb_decisions"]
+    raw = V.synthetic_events([("policy_rate", "au1", date(2019, 6, 4), date(2019, 6, 4), {"country": "AU", "rate": 1.25}),
+                              ("policy_rate", "us1", date(2019, 7, 31), date(2019, 7, 31), {"country": "US", "rate": 2.0})])
+    it, files = V.capture_event_intent(cb, raw, datetime(2019, 1, 2, tzinfo=timezone.utc))
+    led.write([it], "capture", files)
+    cal = V.EVENT_SOURCES["us_release_calendar"]
+    raw2 = V.synthetic_events([("fomc", "f1", date(2019, 1, 8), date(2018, 12, 1), {})])
+    it2, files2 = V.capture_event_intent(cal, raw2, datetime(2019, 1, 2, tzinfo=timezone.utc))
+    led.write([it2], "capture", files2)
+    ev = V.event_table(led, {cb.id: cb, cal.id: cal})
+    au = [e for e in ev.as_of(date(2019, 12, 31), "policy_rate", "cb_decisions")
+          if dict(e.attributes).get("country") == "AU"]
+    assert len(au) == 1
+    st = PitStore()
+    d = [date(2019, 1, k) for k in range(2, 12)]
+    st.add("ust_2y", d, [2.0 + 0.01 * k for k in range(10)], available=[date(2019, 1, k + 1) for k in range(2, 12)])
+    out = DC.derive(st, {"fomc_2y_change": {"op": "event_change", "inputs": ["ust_2y"],
+                                            "event": ["us_release_calendar", "fomc"]}}, events=ev)
+    w = Reader(out, caller="session", domain="declared", fence=FENCE).window(date(2018, 1, 1), date(2019, 12, 31))
+    p, v, a = w.as_of_with_availability("fomc_2y_change", date(2019, 1, 31))
+    assert p.tolist() == [np.datetime64("2019-01-08")] and np.isclose(v[0], 0.01)
+    assert a[0] == np.datetime64("2019-01-09")              # the day's yield is known the next day
+    assert DC.parse_event_name("event:cb_decisions:policy_rate:rate@country=AU") == \
+        ("cb_decisions", "policy_rate", "rate", "country=AU")
+
+
+def test_holiday_ret_keeps_holiday_rows_only():
+    from manhattan.hte import derived as DV
+    r = np.array([[0.01], [0.02], [-0.01]])
+    dates = np.array(["2019-12-24", "2019-12-26", "2019-12-27"], dtype="datetime64[D]")
+    out = DV.holiday_ret(r, dates, lambda d: d == date(2019, 12, 26))            # Boxing Day (UK)
+    assert out[:, 0].tolist() == [0.0, 0.02, 0.0]

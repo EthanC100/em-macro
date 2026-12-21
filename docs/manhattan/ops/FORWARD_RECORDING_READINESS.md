@@ -47,7 +47,7 @@ The agent side of recording is ready on synthetic data. What remains is custody,
 
 ## 4. Ethan's checklist (plain language; about 2.5 hours in total, spread over a week)
 
-1. **Review and merge N1's branch** (`claude/manhattan-runner-n1-continuation-6it28z`), then this branch's forward-recording files. About 45 minutes; reviewers can be agents, the merge is yours.
+1. **Review and merge N1's branch** (`claude/manhattan-runner-n1-continuation-6it28z`) **before or together with** this branch's forward-recording files (03-D27, decided by master under Ethan's delegation, 2026-12-21: the only shared file is `manhattan/ops/runner.py`, two lines in `_run_cli`). About 45 minutes; reviewers can be agents, the merge is yours.
 2. **Create the private ledger** `EthanC100/manhattan-ledger`, its deploy keys and the `manhattan-ledger` environment (main only), exactly as `ETHAN_OPS_ACTIONS.md` steps 1-4. About 30 minutes. Keep the Claude GitHub App off that repository.
 3. **Choose the outcome custodian** and generate the key on a machine they control, not an agent session. About 15 minutes:
    ```

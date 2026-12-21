@@ -1,0 +1,527 @@
+{
+ "refs": {
+  "afp_forwards": [
+   "afp_forwards"
+  ],
+  "ars_official": [
+   "ars_official"
+  ],
+  "bcom_weight_change": [
+   "bcom_weight_change:B",
+   "bcom_weight_change:CC",
+   "bcom_weight_change:CL",
+   "bcom_weight_change:CT",
+   "bcom_weight_change:HE",
+   "bcom_weight_change:HG",
+   "bcom_weight_change:HO",
+   "bcom_weight_change:KC",
+   "bcom_weight_change:LE",
+   "bcom_weight_change:NG",
+   "bcom_weight_change:RB",
+   "bcom_weight_change:SB",
+   "bcom_weight_change:SI",
+   "bcom_weight_change:ZC",
+   "bcom_weight_change:ZS",
+   "bcom_weight_change:ZW"
+  ],
+  "brl_usd": [
+   "brl_usd"
+  ],
+  "cattle_on_feed": [
+   "cattle_on_feed"
+  ],
+  "cb_balance_sheets": [
+   "cb_balance_sheets:boe_rel",
+   "cb_balance_sheets:boj_rel",
+   "cb_balance_sheets:ecb_rel",
+   "cb_balance_sheets:fed",
+   "cb_balance_sheets:riks_rel",
+   "cb_balance_sheets:snb_rel"
+  ],
+  "cb_gold_holdings": [
+   "cb_gold_holdings"
+  ],
+  "cb_policy_rate": [
+   "cb_policy_rate:AU",
+   "cb_policy_rate:CA",
+   "cb_policy_rate:CH",
+   "cb_policy_rate:EA",
+   "cb_policy_rate:GB",
+   "cb_policy_rate:JP",
+   "cb_policy_rate:NO",
+   "cb_policy_rate:NZ",
+   "cb_policy_rate:SE",
+   "cb_policy_rate:US"
+  ],
+  "certified_stocks": [
+   "certified_stocks:CC",
+   "certified_stocks:KC",
+   "certified_stocks:SB"
+  ],
+  "china_imports": [
+   "china_imports:copper",
+   "china_imports:soybeans"
+  ],
+  "china_tsf": [
+   "china_tsf"
+  ],
+  "ci_farmgate": [
+   "ci_farmgate"
+  ],
+  "cme_margin_changes": [
+   "cme_margin_changes:CL",
+   "cme_margin_changes:GC",
+   "cme_margin_changes:NG",
+   "cme_margin_changes:SI"
+  ],
+  "cn_cotton_auctions": [
+   "cn_cotton_auctions"
+  ],
+  "cny_fix_gap": [
+   "cny_fix_gap"
+  ],
+  "cocoa_arrivals": [
+   "cocoa_arrivals"
+  ],
+  "cot_disagg": [
+   "cot_disagg:mm:B",
+   "cot_disagg:mm:CC",
+   "cot_disagg:mm:CL",
+   "cot_disagg:mm:CT",
+   "cot_disagg:mm:HE",
+   "cot_disagg:mm:HG",
+   "cot_disagg:mm:HO",
+   "cot_disagg:mm:KC",
+   "cot_disagg:mm:LE",
+   "cot_disagg:mm:NG",
+   "cot_disagg:mm:RB",
+   "cot_disagg:mm:SB",
+   "cot_disagg:mm:SI",
+   "cot_disagg:mm:ZC",
+   "cot_disagg:mm:ZS",
+   "cot_disagg:mm:ZW",
+   "cot_disagg:pm:B",
+   "cot_disagg:pm:CC",
+   "cot_disagg:pm:CL",
+   "cot_disagg:pm:CT",
+   "cot_disagg:pm:HE",
+   "cot_disagg:pm:HG",
+   "cot_disagg:pm:HO",
+   "cot_disagg:pm:KC",
+   "cot_disagg:pm:LE",
+   "cot_disagg:pm:NG",
+   "cot_disagg:pm:RB",
+   "cot_disagg:pm:SB",
+   "cot_disagg:pm:SI",
+   "cot_disagg:pm:ZC",
+   "cot_disagg:pm:ZS",
+   "cot_disagg:pm:ZW"
+  ],
+  "cot_tff": [
+   "cot_tff:FX_AUDUSD",
+   "cot_tff:FX_EURUSD",
+   "cot_tff:FX_GBPUSD",
+   "cot_tff:FX_NZDUSD",
+   "cot_tff:FX_USDCAD",
+   "cot_tff:FX_USDCHF",
+   "cot_tff:FX_USDJPY",
+   "cot_tff:FX_USDNOK",
+   "cot_tff:FX_USDSEK"
+  ],
+  "cp_spread": [
+   "cp_spread"
+  ],
+  "cpi_yoy": [
+   "cpi_yoy:BR",
+   "cpi_yoy:CL",
+   "cpi_yoy:CO",
+   "cpi_yoy:CZ",
+   "cpi_yoy:HU",
+   "cpi_yoy:KR",
+   "cpi_yoy:MX",
+   "cpi_yoy:PL",
+   "cpi_yoy:TH",
+   "cpi_yoy:US",
+   "cpi_yoy:ZA"
+  ],
+  "crack_margin": [
+   "crack_margin"
+  ],
+  "crop_condition": [
+   "crop_condition:corn",
+   "crop_condition:soybeans",
+   "crop_condition:spring_wheat"
+  ],
+  "crush_margin": [
+   "crush_margin"
+  ],
+  "current_account": [
+   "current_account:AU",
+   "current_account:BR",
+   "current_account:CA",
+   "current_account:CH",
+   "current_account:CL",
+   "current_account:CO",
+   "current_account:CZ",
+   "current_account:EA",
+   "current_account:GB",
+   "current_account:HU",
+   "current_account:JP",
+   "current_account:KR",
+   "current_account:MX",
+   "current_account:NO",
+   "current_account:NZ",
+   "current_account:PL",
+   "current_account:SE",
+   "current_account:TH",
+   "current_account:ZA"
+  ],
+  "dividend_calendar": [
+   "dividend_calendar:ID",
+   "dividend_calendar:IN",
+   "dividend_calendar:KR",
+   "dividend_calendar:PH",
+   "dividend_calendar:TH",
+   "dividend_calendar:TW"
+  ],
+  "drought_monitor": [
+   "drought_monitor:corn",
+   "drought_monitor:soybeans",
+   "drought_monitor:wheat"
+  ],
+  "eia_gas_storage_level": [
+   "eia_gas_storage_level"
+  ],
+  "eia_storage": [
+   "eia_storage:crude",
+   "eia_storage:gas"
+  ],
+  "eia_weekly": [
+   "eia_weekly:cushing",
+   "eia_weekly:ethanol",
+   "eia_weekly:gasoline_supplied",
+   "eia_weekly:refinery_util"
+  ],
+  "eq_bond_qtd": [
+   "eq_bond_qtd:GB"
+  ],
+  "eq_index_ret": [
+   "eq_index_ret"
+  ],
+  "eq_us_vs_world_mtd": [
+   "eq_us_vs_world_mtd"
+  ],
+  "exchange_stocks": [
+   "exchange_stocks:GC",
+   "exchange_stocks:HG",
+   "exchange_stocks:SI"
+  ],
+  "ext_debt_service": [
+   "ext_debt_service:BR",
+   "ext_debt_service:ID",
+   "ext_debt_service:TR",
+   "ext_debt_service:ZA"
+  ],
+  "fomc_2y_change": [
+   "fomc_2y_change"
+  ],
+  "foreign_bond_holdings": [
+   "foreign_bond_holdings:BR",
+   "foreign_bond_holdings:CO",
+   "foreign_bond_holdings:HU",
+   "foreign_bond_holdings:ID",
+   "foreign_bond_holdings:MX",
+   "foreign_bond_holdings:PL",
+   "foreign_bond_holdings:TH",
+   "foreign_bond_holdings:ZA"
+  ],
+  "foreign_equity_netbuy": [
+   "foreign_equity_netbuy:ID",
+   "foreign_equity_netbuy:IN",
+   "foreign_equity_netbuy:KR",
+   "foreign_equity_netbuy:PH",
+   "foreign_equity_netbuy:TH",
+   "foreign_equity_netbuy:TW"
+  ],
+  "fred_macro_daily": [
+   "fred_macro_daily:t10yie"
+  ],
+  "fx_exporter_basket": [
+   "fx_exporter_basket"
+  ],
+  "fx_intervention": [
+   "fx_intervention:BR",
+   "fx_intervention:CO",
+   "fx_intervention:ID",
+   "fx_intervention:IN",
+   "fx_intervention:TR"
+  ],
+  "fx_reserves": [
+   "fx_reserves:BR",
+   "fx_reserves:CL",
+   "fx_reserves:CO",
+   "fx_reserves:ID",
+   "fx_reserves:IN",
+   "fx_reserves:KR",
+   "fx_reserves:MX",
+   "fx_reserves:PE",
+   "fx_reserves:PH",
+   "fx_reserves:TH",
+   "fx_reserves:TW"
+  ],
+  "fx_risk_betas": [
+   "fx_risk_betas:downbeta:FX_AUDUSD",
+   "fx_risk_betas:downbeta:FX_EURUSD",
+   "fx_risk_betas:downbeta:FX_GBPUSD",
+   "fx_risk_betas:downbeta:FX_NZDUSD",
+   "fx_risk_betas:downbeta:FX_USDBRL",
+   "fx_risk_betas:downbeta:FX_USDCAD",
+   "fx_risk_betas:downbeta:FX_USDCHF",
+   "fx_risk_betas:downbeta:FX_USDINR",
+   "fx_risk_betas:downbeta:FX_USDJPY",
+   "fx_risk_betas:downbeta:FX_USDKRW",
+   "fx_risk_betas:downbeta:FX_USDMXN",
+   "fx_risk_betas:downbeta:FX_USDNOK",
+   "fx_risk_betas:downbeta:FX_USDSEK",
+   "fx_risk_betas:downbeta:FX_USDZAR",
+   "fx_risk_betas:volbeta:FX_AUDUSD",
+   "fx_risk_betas:volbeta:FX_EURUSD",
+   "fx_risk_betas:volbeta:FX_GBPUSD",
+   "fx_risk_betas:volbeta:FX_NZDUSD",
+   "fx_risk_betas:volbeta:FX_USDBRL",
+   "fx_risk_betas:volbeta:FX_USDCAD",
+   "fx_risk_betas:volbeta:FX_USDCHF",
+   "fx_risk_betas:volbeta:FX_USDINR",
+   "fx_risk_betas:volbeta:FX_USDJPY",
+   "fx_risk_betas:volbeta:FX_USDKRW",
+   "fx_risk_betas:volbeta:FX_USDMXN",
+   "fx_risk_betas:volbeta:FX_USDNOK",
+   "fx_risk_betas:volbeta:FX_USDSEK",
+   "fx_risk_betas:volbeta:FX_USDZAR"
+  ],
+  "gold_etf_holdings": [
+   "gold_etf_holdings"
+  ],
+  "gpr_index": [
+   "gpr_index"
+  ],
+  "gulf_shutins": [
+   "gulf_shutins:gas",
+   "gulf_shutins:oil"
+  ],
+  "h10_logfx": [
+   "h10_logfx:FX_USDINR",
+   "h10_logfx:FX_USDKRW",
+   "h10_logfx:FX_USDMYR",
+   "h10_logfx:FX_USDSGD",
+   "h10_logfx:FX_USDTHB",
+   "h10_logfx:FX_USDTWD",
+   "h10_logfx:holiday_ret:FX_AUDUSD",
+   "h10_logfx:holiday_ret:FX_EURUSD",
+   "h10_logfx:holiday_ret:FX_GBPUSD",
+   "h10_logfx:holiday_ret:FX_NZDUSD",
+   "h10_logfx:holiday_ret:FX_USDCAD",
+   "h10_logfx:holiday_ret:FX_USDCHF",
+   "h10_logfx:holiday_ret:FX_USDJPY",
+   "h10_logfx:holiday_ret:FX_USDNOK",
+   "h10_logfx:holiday_ret:FX_USDSEK",
+   "h10_logfx:partners:FX_AUDUSD",
+   "h10_logfx:partners:FX_EURUSD",
+   "h10_logfx:partners:FX_GBPUSD",
+   "h10_logfx:partners:FX_NZDUSD",
+   "h10_logfx:partners:FX_USDBRL",
+   "h10_logfx:partners:FX_USDCAD",
+   "h10_logfx:partners:FX_USDCHF",
+   "h10_logfx:partners:FX_USDINR",
+   "h10_logfx:partners:FX_USDJPY",
+   "h10_logfx:partners:FX_USDKRW",
+   "h10_logfx:partners:FX_USDMXN",
+   "h10_logfx:partners:FX_USDNOK",
+   "h10_logfx:partners:FX_USDSEK",
+   "h10_logfx:partners:FX_USDZAR"
+  ],
+  "h15_curve": [
+   "h15_curve:tips10"
+  ],
+  "h41": [
+   "h41:custody",
+   "h41:reserves",
+   "h41:swaps"
+  ],
+  "harvest_active": [
+   "harvest_active:corn",
+   "harvest_active:cotton",
+   "harvest_active:soybeans",
+   "harvest_active:winter_wheat"
+  ],
+  "hdd_anomaly": [
+   "hdd_anomaly"
+  ],
+  "hogs_pigs": [
+   "hogs_pigs"
+  ],
+  "imd_monsoon": [
+   "imd_monsoon"
+  ],
+  "india_gold_duty": [
+   "india_gold_duty"
+  ],
+  "industrial_production": [
+   "industrial_production:BR",
+   "industrial_production:CL",
+   "industrial_production:CO",
+   "industrial_production:CZ",
+   "industrial_production:HU",
+   "industrial_production:KR",
+   "industrial_production:MX",
+   "industrial_production:PL",
+   "industrial_production:TH",
+   "industrial_production:ZA"
+  ],
+  "jp_intervention": [
+   "jp_intervention"
+  ],
+  "jp_mof_flows": [
+   "jp_mof_flows"
+  ],
+  "levetf_rebalance": [
+   "levetf_rebalance:CL",
+   "levetf_rebalance:GC",
+   "levetf_rebalance:NG"
+  ],
+  "loadshedding": [
+   "loadshedding"
+  ],
+  "nbs_pmi": [
+   "nbs_pmi"
+  ],
+  "nfa_gdp": [
+   "nfa_gdp:AU",
+   "nfa_gdp:BR",
+   "nfa_gdp:CA",
+   "nfa_gdp:CH",
+   "nfa_gdp:EA",
+   "nfa_gdp:GB",
+   "nfa_gdp:IN",
+   "nfa_gdp:JP",
+   "nfa_gdp:KR",
+   "nfa_gdp:MX",
+   "nfa_gdp:NO",
+   "nfa_gdp:NZ",
+   "nfa_gdp:SE",
+   "nfa_gdp:ZA"
+  ],
+  "norges_fx": [
+   "norges_fx"
+  ],
+  "oni_index": [
+   "oni_index"
+  ],
+  "opec_quota_change": [
+   "opec_quota_change"
+  ],
+  "pboc_gold": [
+   "pboc_gold"
+  ],
+  "pgm_ratio": [
+   "pgm_ratio"
+  ],
+  "planting_progress": [
+   "planting_progress"
+  ],
+  "rate_diff_2y": [
+   "rate_diff_2y:AU",
+   "rate_diff_2y:BR",
+   "rate_diff_2y:CA",
+   "rate_diff_2y:CH",
+   "rate_diff_2y:CL",
+   "rate_diff_2y:CO",
+   "rate_diff_2y:CZ",
+   "rate_diff_2y:EU",
+   "rate_diff_2y:GB",
+   "rate_diff_2y:HU",
+   "rate_diff_2y:JP",
+   "rate_diff_2y:KR",
+   "rate_diff_2y:MX",
+   "rate_diff_2y:NO",
+   "rate_diff_2y:NZ",
+   "rate_diff_2y:PL",
+   "rate_diff_2y:SE",
+   "rate_diff_2y:TH",
+   "rate_diff_2y:ZA"
+  ],
+  "rig_counts": [
+   "rig_counts:gas",
+   "rig_counts:oil"
+  ],
+  "sge_premium": [
+   "sge_premium"
+  ],
+  "snb_sight_deposits": [
+   "snb_sight_deposits"
+  ],
+  "snowpack": [
+   "snowpack"
+  ],
+  "south_harvest": [
+   "south_harvest"
+  ],
+  "spr_sales": [
+   "spr_sales"
+  ],
+  "tfx_retail_fx": [
+   "tfx_retail_fx:FX_AUDUSD",
+   "tfx_retail_fx:FX_NZDUSD",
+   "tfx_retail_fx:FX_USDMXN",
+   "tfx_retail_fx:FX_USDZAR"
+  ],
+  "tips10_yield": [
+   "tips10_yield"
+  ],
+  "tot_index": [
+   "tot_index:AU",
+   "tot_index:BR",
+   "tot_index:CA",
+   "tot_index:CL",
+   "tot_index:NO",
+   "tot_index:NZ",
+   "tot_index:ZA"
+  ],
+  "unica_mix": [
+   "unica_mix"
+  ],
+  "us_mint_sales": [
+   "us_mint_sales"
+  ],
+  "usda_cash_basis": [
+   "usda_cash_basis:corn",
+   "usda_cash_basis:soybeans",
+   "usda_cash_basis:wheat"
+  ],
+  "usda_exports": [
+   "usda_exports:corn",
+   "usda_exports:cotton",
+   "usda_exports:soybeans",
+   "usda_exports:wheat"
+  ],
+  "usda_flash_sales": [
+   "usda_flash_sales:corn",
+   "usda_flash_sales:cotton",
+   "usda_flash_sales:soybeans",
+   "usda_flash_sales:wheat"
+  ],
+  "usda_meat_cutout": [
+   "usda_meat_cutout:beef",
+   "usda_meat_cutout:pork"
+  ],
+  "wasde_stocks_revision": [
+   "wasde_stocks_revision:corn",
+   "wasde_stocks_revision:soybeans",
+   "wasde_stocks_revision:wheat"
+  ],
+  "wti_spot": [
+   "wti_spot"
+  ]
+ },
+ "source": "chat 02, manhattan/families/declared_series.json on claude/m02-families at 6075adb (references only)"
+}
