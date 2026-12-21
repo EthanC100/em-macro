@@ -350,7 +350,9 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 03-D18 | sent to chat 02 as a fix |
 | 03-D19 | `derived.py` accepted as a draft |
 | 02-D14 | TRY from the CBRT: built (`marketdata.adapters.cbrt`) |
-| 03-D20, 03-D21, 03-D22 | open |
+| 03-D20 | concrete, conservative, outcome-blind defaults filled in (`EVENT_COLLECTION_RULES_DRAFT.md`, rule version 1), each cited and dated; Ethan may revise before freeze |
+| 03-D21 | passed to chat 02 to define |
+| 03-D22 | open |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 
@@ -479,7 +481,7 @@ Full table, most families first:
 | em_auction_dates | 1 | capture | dmo_calendars |
 | em_eurobond_dates | 1 | capture | issuance_events |
 | equity_index_review_dates | 1 | capture | index_events |
-| export_bans | 1 | capture | commodity_policy_events (collection rule [ETHAN]) |
+| export_bans | 1 | capture | commodity_policy_events (collection rule v1, 03-D20 defaults) |
 | fred_stress | 1 | capture | fred_stlfsi4 fred_baa10y |
 | fx_intervention | 1 | capture | cb_decisions |
 | gpr_index | 1 | capture | gpr_daily |
@@ -490,7 +492,7 @@ Full table, most families first:
 | jobless_claims | 1 | capture | fred_icsa |
 | jp_lifer_plan_dates | 1 | capture | issuance_events |
 | jp_mof_flows | 1 | capture | jp_mof_flows + jp_mof_release |
-| mine_disruptions | 1 | capture | commodity_policy_events (collection rule [ETHAN]) |
+| mine_disruptions | 1 | capture | commodity_policy_events (collection rule v1, 03-D20 defaults) |
 | nbs_pmi | 1 | capture | nbs_pmi |
 | norges_fx | 1 | capture | norges_fx |
 | opec_dates | 1 | capture | commodity_calendar |

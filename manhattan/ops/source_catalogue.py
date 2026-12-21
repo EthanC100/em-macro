@@ -229,8 +229,8 @@ CATALOGUE = {
     "eia_gas_storage_level": ("capture", "eia_storage + eia_storage_release"),
     "unscheduled_cb_moves": ("capture", "cb_decisions (vintages.unscheduled_moves flags policy_rate events not on the "
                                         "meeting calendar known the day before)"),
-    "export_bans": ("capture", "commodity_policy_events (collection rule [ETHAN])"),
-    "mine_disruptions": ("capture", "commodity_policy_events (collection rule [ETHAN])"),
+    "export_bans": ("capture", "commodity_policy_events (collection rule v1, 03-D20 defaults)"),
+    "mine_disruptions": ("capture", "commodity_policy_events (collection rule v1, 03-D20 defaults)"),
     "norgate_logpx": ("panel", "vendor panel feature view: cumulative same-contract log returns as known at each "
                                "decision (a PIT back-adjustment). A back-adjusted series computed once over the full "
                                "sample would be look-ahead (marketdata DESIGN 2.4): 03-D18"),
