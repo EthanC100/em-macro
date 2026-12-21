@@ -1,0 +1,220 @@
+"""Exact point-in-time formulas for the derived columns chat 03's resolver cannot build from a generic rule (03-D21).
+
+Each entry is part of the data contract of every hypothesis that reads the column: ``catalogue.hypothesis_spec``
+records ``derived_columns`` (name, version, SHA-256 of the entry), so a changed formula is a new hypothesis identity.
+The resolver (chat 03's ``manhattan.hte.derived``, ``COLUMN_RULES``) implements them; the reference functions below
+are the executable statement of each formula, tested here for causality on synthetic arrays only.
+
+Notation (every array is indexed by panel row ``t``; row ``t`` is used only from its decision on):
+
+    c_X(t)    norgate_cumret:X, the PIT cumulative same-contract log return of root X (03-D18, feature view)
+    h_k(t)    h10_logfx:k, ln(USD per unit of currency k) for the H.10 observation date of row t
+    dh_k(t)   h_k(t) - h_k(t-1) between consecutive H.10 rows (NaN where either is missing; never filled)
+
+Every window ends at row ``t`` and includes it. Missing inputs give NaN (never filled); a NaN signal is flat.
+Nothing here reads data: synthetic arrays in tests only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+
+import numpy as np
+
+VERSION = "m02-cols/1"
+G9 = ("EUR", "JPY", "GBP", "CHF", "AUD", "CAD", "NZD", "SEK", "NOK")
+
+COLUMNS = {
+    "volbeta": {
+        "used_as": "fx_risk_betas:volbeta:<ccy> (series_xs, level)",
+        "formula": [
+            "v(t) = mean over k in G9 of |dh_k(t)|; NaN unless all nine are present",
+            "u(t) = v(t) - mean(v(t-21) .. v(t-1)); NaN unless all 21 are present (the innovation in global FX vol)",
+            "volbeta_k(t) = cov(dh_k, u) / var(u) over rows t-251 .. t where both are present; NaN if fewer than 200",
+        ],
+        "params": {"basket": list(G9), "innovation_window": 21, "beta_window": 252, "min_pairs": 200},
+        "inputs": ["h10_logfx"], "licence": "public (H.10)", "decision": "keep",
+        "note": "Menkhoff, Sarno, Schmeling and Schrimpf (2012) use the AR(1) residual of monthly global FX vol; "
+                "this is the daily analogue with a 21-row mean as the expectation.",
+    },
+    "oilshare": {
+        "used_as": "norgate_cumret:oilshare (spread_ts, zscore; legs ZL +1, ZM -1)",
+        "formula": [
+            "oil's share of the crush value s = 0.11 ZL / (0.11 ZL + 0.022 ZM) (ZL cents/lb, ZM USD/short ton)",
+            "the column is logit(s) = ln(0.11 ZL) - ln(0.022 ZM); on the PIT panel oilshare(t) = c_ZL(t) - c_ZM(t)",
+            "(the constants and any level offset of c are removed by the z-score)",
+        ],
+        "params": {"legs": {"ZL": 1.0, "ZM": -1.0}},
+        "inputs": ["norgate_cumret:ZL", "norgate_cumret:ZM"], "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Resolves to chat 03's built rule ZL_minus_ZM.",
+    },
+    "cattle_feeding_margin": {
+        "used_as": "norgate_cumret:cattle_feeding_margin (spread_ts, zscore; legs LE +1, GF -0.6, ZC -0.4)",
+        "formula": [
+            "cattle_feeding_margin(t) = c_LE(t) - 0.6 c_GF(t) - 0.4 c_ZC(t)",
+            "(a log index of output against inputs with fixed value shares, not a dollar margin per head)",
+        ],
+        "params": {"legs": {"LE": 1.0, "GF": -0.6, "ZC": -0.4}},
+        "inputs": ["norgate_cumret:LE", "norgate_cumret:GF", "norgate_cumret:ZC"],
+        "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Shares 0.6/0.4 approximate feeder cattle and corn in a steer's input cost (UNVERIFIED).",
+    },
+    "CC_minus_LCC_usd": {
+        "used_as": "norgate_cumret:CC_minus_LCC_usd (spread_ts, zscore; legs CC +1, LCC -1)",
+        "formula": [
+            "CC_minus_LCC_usd(t) = c_CC(t) - c_C(t) - h_GBP(g(t))",
+            "g(t) = the latest H.10 observation date whose publication (next business day, manhattan.ops.timing "
+            "us_fed_fx) is at or before row t's decision time (Vintages.pit_store / EventTable.as_of)",
+        ],
+        "params": {"legs": {"CC": 1.0, "LCC": -1.0}, "fx": "GBP", "london_cocoa_root": "C"},
+        "inputs": ["norgate_cumret:CC", "norgate_cumret:C", "h10_logfx:GBP"],
+        "licence": "runner-side (02-D9); H.10 public", "decision": "keep",
+        "note": "The GBP leg converts London cocoa to USD; its value can be a day older than the settlements.",
+    },
+    "partners": {
+        "used_as": "h10_logfx:partners:<ccy> (series_ts, change)",
+        "formula": [
+            "w_kj(y) = share of country k's goods trade (exports + imports) with currency area j in calendar year y-2, "
+            "over the partners in the H.10 set and the US (UN Comtrade; the euro area is one partner, and for EUR "
+            "itself the weights are extra-euro-area trade)",
+            "partners_k(t) = sum over rows s <= t of sum over j != k of w_kj(year(s)) dh_j(s)  (dh_USD = 0)",
+            "a missing dh_j(s) counts as 0 in that row and the row's weights are not renormalised",
+        ],
+        "params": {"weights_lag_years": 2, "source": "UN Comtrade (public)"},
+        "inputs": ["h10_logfx", "un_comtrade_annual"], "licence": "public", "decision": "keep",
+        "note": "Two-year lag, not one: year y-1's trade is incomplete in January of year y (supersedes the "
+                "data note's 'one-year-lagged').",
+    },
+    "holiday_ret": {
+        "used_as": "h10_logfx:holiday_ret:<ccy> (series_ts, level)",
+        "formula": [
+            "H(t) = 1 if row t's H.10 date is a UK (England and Wales) or Japanese public holiday "
+            "(manhattan.ops.rule_calendars HolidayList / ops_holidays), else 0",
+            "holiday_ret_k(t) = dh_k(t) if H(t) = 1 else 0",
+        ],
+        "params": {"centres": ["UK", "JP"]},
+        "inputs": ["h10_logfx", "rule_calendars"], "licence": "public", "decision": "keep",
+        "note": "US holidays are dropped: H.10 publishes no rate on them, so there is no thin-day US move to fade.",
+    },
+    "ZQ2": {
+        "used_as": "instrument ZQ2 (U_ZQ1) and driver norgate_cumret:ZQ2",
+        "formula": [
+            "ZQ2 on row t = the 30-day fed funds contract for the calendar month after the month of row t's session",
+            "c_ZQ2(t) = sum over rows s <= t of [ln P_m(s)(s) - ln P_m(s)(s-1)], m(s) = ZQ2's contract on row s "
+            "(same contract in each difference; the month change adds nothing)",
+        ],
+        "params": {"nth_contract": 2, "roll": "first session of each calendar month"},
+        "inputs": ["norgate ZQ per-contract settlements"], "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Not the panel's front ZQ (a different series: 03 review). Needs a second-contract series from "
+                "chat 03 and ZQ in the re-export.",
+    },
+    "TY_vs_world_mtd": {
+        "used_as": "norgate_cumret:TY_vs_world_mtd (signed_window, level)",
+        "formula": [
+            "mtd_X(t) = c_X(t) - c_X(t0), t0 = the last row of the calendar month before row t's",
+            "TY_vs_world_mtd(t) = mtd_TY(t) - mean(mtd_RX(t), mtd_G(t), mtd_JB(t)); NaN if any leg is NaN",
+        ],
+        "params": {"world": ["RX", "G", "JB"], "weights": "equal", "period": "M"},
+        "inputs": ["norgate_cumret:ZN", "norgate_cumret:FGBL", "norgate_cumret:R", "norgate_cumret:JB"],
+        "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Local-currency bond returns (hedged holders). Traded in the fx domain: read with the rates "
+                "domain's feature shift, as fam_lead's driver.",
+    },
+    "cmdty_vs_ty_qtd": {
+        "used_as": "norgate_cumret:cmdty_vs_ty_qtd (signed_window, level)",
+        "formula": [
+            "qtd_X(t) = c_X(t) - c_X(t0), t0 = the last row of the calendar quarter before row t's",
+            "cmdty_vs_ty_qtd(t) = mean over X in {CL, CO, NG, ZC, ZW, ZS, HG, SB} of qtd_X(t) - qtd_TY(t); "
+            "NaN if any leg is NaN",
+        ],
+        "params": {"cmdty": ["CL", "CO", "NG", "ZC", "ZW", "ZS", "HG", "SB"], "weights": "equal", "period": "Q"},
+        "inputs": ["norgate_cumret (the eight roots)", "norgate_cumret:ZN"],
+        "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "The basket is the hypothesis's own universe (U_COMMODQ8), equally weighted.",
+    },
+    "ES_vs_TY_mtd": {
+        "used_as": "norgate_cumret:ES_vs_TY_mtd (signed_window, level)",
+        "formula": ["ES_vs_TY_mtd(t) = mtd_ES(t) - mtd_TY(t), mtd as in TY_vs_world_mtd"],
+        "params": {"period": "M"},
+        "inputs": ["norgate_cumret:ES (runner-side, as downbeta)", "norgate_cumret:ZN"],
+        "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "ES is not an HTE domain: the runner reads it as it does for downbeta.",
+    },
+}
+
+
+def entry_sha256(name: str) -> str:
+    return hashlib.sha256(json.dumps({"version": VERSION, "name": name, **COLUMNS[name]}, sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def _tokens(h: dict) -> set:
+    sig = h["signal"]
+    refs = list((sig.get("series") or {}).values()) + [sig.get("driver") or ""]
+    out = set()
+    for ref in refs:
+        out.update(str(ref).split(":"))
+    return out
+
+
+def used_by(h: dict, instruments=()) -> list[str]:
+    """The derived columns a hypothesis reads (its signal references and its universe's instruments)."""
+    return sorted(set(COLUMNS) & (_tokens(h) | set(instruments)))
+
+
+def contract_block(h: dict, instruments=()) -> list[dict]:
+    return [{"name": n, "version": VERSION, "sha256": entry_sha256(n)} for n in used_by(h, instruments)]
+
+
+# ---------------------------------------------------------------- reference implementations (synthetic tests only)
+
+def volbeta(dh: np.ndarray, k: int, innovation_window: int = 21, beta_window: int = 252,
+            min_pairs: int = 200) -> np.ndarray:
+    """``dh``: (T, 9) H.10 log changes in G9 order; ``k``: the column whose beta is returned."""
+    T = dh.shape[0]
+    v = np.abs(dh).mean(axis=1)                              # NaN if any of the nine is missing
+    u = np.full(T, np.nan)
+    for t in range(innovation_window, T):
+        w = v[t - innovation_window: t]
+        if not np.isnan(w).any() and not np.isnan(v[t]):
+            u[t] = v[t] - w.mean()
+    out = np.full(T, np.nan)
+    y = dh[:, k]
+    for t in range(T):
+        lo = max(0, t - beta_window + 1)
+        a, b = y[lo: t + 1], u[lo: t + 1]
+        ok = ~np.isnan(a) & ~np.isnan(b)
+        if ok.sum() < min_pairs:
+            continue
+        a, b = a[ok], b[ok]
+        vb = b.var()
+        if vb > 0:
+            out[t] = ((a - a.mean()) * (b - b.mean())).mean() / vb
+    return out
+
+
+def log_index(c: dict, legs: dict) -> np.ndarray:
+    """``sum w_X c_X`` (oilshare, cattle_feeding_margin)."""
+    return sum(float(w) * np.asarray(c[x], float) for x, w in legs.items())
+
+
+def period_to_date(c: np.ndarray, periods: np.ndarray) -> np.ndarray:
+    """``c(t) - c(t0)``, ``t0`` the last row of the previous period (``periods``: one label per row)."""
+    out = np.full(len(c), np.nan)
+    last = None
+    for t in range(len(c)):
+        if t > 0 and periods[t] != periods[t - 1]:
+            last = t - 1
+        if last is not None:
+            out[t] = c[t] - c[last]
+    return out
+
+
+def partners(dh: np.ndarray, weights_by_row: np.ndarray) -> np.ndarray:
+    """``dh``: (T, J) partner log changes; ``weights_by_row``: (T, J) the weights in force on each row."""
+    step = np.nansum(np.nan_to_num(dh, nan=0.0) * weights_by_row, axis=1)
+    return np.cumsum(step)
+
+
+def holiday_ret(dh: np.ndarray, holiday: np.ndarray) -> np.ndarray:
+    return np.where(np.asarray(holiday, bool)[:, None] if dh.ndim == 2 else np.asarray(holiday, bool), dh, 0.0)

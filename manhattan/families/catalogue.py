@@ -41,6 +41,7 @@ from manhattan import spec as S
 from manhattan.availability import AvailabilityError, validate_source
 from manhattan.ops import compiler as OC
 
+from . import columns as DC
 from . import kinds as K
 
 MAPPING_VERSION = "m02-map/1"
@@ -340,7 +341,8 @@ def hypothesis_spec(fam: dict, h: dict, doc: dict) -> dict:
         primary_binding={"universe_id": h["universe"], "cost_model_id": h["cost_model"], "sizing_id": "VT10"},
         bindings={"universe_id": sorted([h["universe"], *(h.get("alt_universes") or [])]),
                   "cost_model_id": list(COST_MODELS), "sizing_id": list(SIZINGS)},
-        grid=h["grid"])
+        grid=h["grid"],
+        **({"derived_columns": cols} if (cols := DC.contract_block(h, u["instruments"])) else {}))
 
 
 def variant_specs(hyp: dict) -> list[dict]:

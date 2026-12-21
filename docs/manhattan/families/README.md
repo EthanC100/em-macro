@@ -222,9 +222,8 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
   PIT probe like every template. They are not in `manhattan.ops.compiler` or `KINDS` (02-D7).
 - **Identity.** The HTE family name carries the catalogue key and `AF-` id. The manifest maps every HTE spec hash to
   the catalogue's `AH-` id.
-- **What is not converted.** Every hypothesis the panel cannot serve yet is listed in the manifest with its reason:
+- **What is not converted.** Every hypothesis the panel cannot serve yet is listed in the manifest with its reason (counts below):
   - declared non-price series;
-  - H.10 spot (the FX domain is FX futures);
   - record calendars;
   - spread instruments;
   - holidays;
@@ -247,12 +246,60 @@ a scratch worktree; synthetic vendor-layout data; 4 vCPU, 4 workers). The run us
 
 No value, return or statistic was opened; the report holds counts, hashes, states and timings.
 
-**For chat 03's review:**
-- the three templates (`_window`, `_lead`, `_spread`);
-- the root map (`DRAFT_NORGATE_ROOTS`, UNVERIFIED: the real run needs the 03-D2 file);
-- a `--bundles` flag in `manhattan_real_screen.py` that imports `manhattan.families.hte_bundles` in the screen child
-  (this branch's driver does it for the rehearsal);
-- HTE records still carry `synthetic: true` (the registry requires it), which a real run will need to change.
+**Chat 03's review of PR #122 (fixed).**
+1. *Look-ahead in `fam_lead`.* The driver from another domain is now read `max(0, a_driver - a_traded)` rows back
+   (`driver_shift`, from `panel.timing[dom].feature_shift`). A vendor panel without timing is refused. Tested by
+   perturbation on a stub panel with shifts 4 and 1.
+2. *No index wrapping.* A column or mask bit outside a vendor panel raises `PanelIndexError`. On HTE's synthetic
+   panel (the PIT probe's corner points) it is flat, never another column.
+3. *Manifest.* It records `layout`, `template_modules` (`["manhattan.families.hte_bundles"]`), `root_map` and
+   `root_map_sha256`. `write()` refuses a manifest without them.
+4. *Root map* (`DRAFT_NORGATE_ROOTS`):
+   - corrected roots: gilt R, gasoil G, Brent B, JGB JB, ASX 10-year XT, London cocoa C, white sugar W, Canada CGB;
+   - FX on the 28 spot ids, in instrument-file order. Chat 03's fx_spot domain already returns the non-USD
+     currency's value, so no sign is inverted;
+   - ZQ2, LBS and ES are in `UNMAPPED` with the reason;
+   - ZT ZF ZN ZB ZQ CGB FGBS count as **awaiting re-export**.
+5. Records keep `synthetic: true`. 7: the panel calendar is cached per panel, and the z-score window includes row
+   t (documented).
+
+**Derived columns (03-D21).** `manhattan/families/columns.py` gives the exact point-in-time formula of volbeta,
+oilshare, cattle_feeding_margin, CC_minus_LCC_usd, partners, holiday_ret, ZQ2 and the TY_vs_world_mtd,
+cmdty_vs_ty_qtd and ES_vs_TY_mtd baskets. Each comes with reference code and tests. Every hypothesis that reads a
+column records `derived_columns` (name, version, SHA-256), so a changed formula is a new `AH-` id. Twelve
+hypotheses changed identity; batch 1's did not. None was dropped. Changes against the data notes:
+- partners uses trade weights lagged two years, not one;
+- holiday_ret leaves out US holidays (H.10 has no rate on them).
+
+**Converter coverage today** (`HB.coverage()`, dense, campaign executables under `m02-bind/1`). It is counted on the
+panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R, FOAT and FBTP, and 28 FX spot ids.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 37 | 11.7% |
+| variants | 17,205 | 2,819 | 16.4% |
+| executables | 1,000,080 | 143,088 | 14.3% |
+
+32 families, 41 HTE specs, 7,916 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| declared non-price series (capture/vintages: chat 03) | 150 | 325,248 |
+| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 82 | 202,320 |
+| signal kind without a template (series_xs, signed_window, event_window) | 45 | 106,080 |
+| root in the instrument draft, not in the export | 23 | 68,544 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| record calendar or holiday anchor | 20 | 43,344 |
+| derived column, spread instrument or unmapped label | 11 | 40,608 |
+| LBS (delisted) | 2 | 5,280 |
+| ES (equity) | 1 | 4,320 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+
+**Binding sets (02-D16).** See [AX_EXECUTION_LAG.md](AX_EXECUTION_LAG.md), the draft AX schema change for execution
+lag. At dense:
+- `m02-bind/1` gives 1,000,080 executables;
+- master's 64-set (EW, VT5, VT10, VT15 × lags 1-2) on the declared universes gives 666,720;
+- the 64-set with two universes on every hypothesis would give 1,101,120.
 
 ## 2. Relation to earlier drafts
 

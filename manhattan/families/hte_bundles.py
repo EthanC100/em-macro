@@ -71,16 +71,57 @@ REHEARSAL_ROOT_MAP = {
     **dict(zip(("CL", "CO", "HO", "RB", "NG", "ZC", "ZW", "ZS", "HG", "GC", "SI", "KC"), REHEARSAL_LAYOUT["commodity"])),
     **dict(zip(("EUR", "JPY", "GBP", "CHF", "AUD", "CAD", "NZD", "MXN", "BRL", "ZAR"), REHEARSAL_LAYOUT["fx"])),
 }
-# DRAFT for chat 03 (03-D2): catalogue label -> Norgate root symbol. UNVERIFIED; FX labels map to CME FX futures,
-# quoted in USD per unit of the currency, which is the catalogue's sign convention.
+# DRAFT for chat 03 (03-D2): catalogue label -> root (as the vendor panel names it: a Norgate root symbol for futures,
+# the instrument id for FX spot), checked against chat 03's instruments_draft.json (PR #124) and corrected after its
+# review of PR #122. FX labels are the currency's value in USD (batch 1's sign convention), which is what chat 03's
+# fx_spot domain returns for every pair, FX_USDxxx included ("the return of holding one unit of the non-USD
+# currency", manhattan.hte.vendor_panel), so no sign is inverted here. Labels left out are listed in UNMAPPED with
+# the reason; they stay unconverted.
 DRAFT_NORGATE_ROOTS = {
-    "TU": "ZT", "FV": "ZF", "TY": "ZN", "US": "ZB", "RX": "FGBL", "DU": "FGBS", "G": "FLG", "JB": "JGB", "XM": "YM",
-    "CGB": "CGB", "BTP": "FBTP", "CL": "CL", "CO": "BRN", "HO": "HO", "RB": "RB", "NG": "NG", "ZC": "ZC", "ZW": "ZW",
-    "KE": "KE", "ZS": "ZS", "ZM": "ZM", "ZL": "ZL", "ZO": "ZO", "KC": "KC", "SB": "SB", "CC": "CC", "CT": "CT",
-    "OJ": "OJ", "LE": "LE", "GF": "GF", "HE": "HE", "DC": "DC", "LBS": "LBS", "HG": "HG", "GC": "GC", "SI": "SI",
-    "PL": "PL", "PA": "PA", "ES": "ES", "ZQ2": "ZQ", "EUR": "6E", "JPY": "6J", "GBP": "6B", "CHF": "6S", "AUD": "6A",
-    "CAD": "6C", "NZD": "6N", "MXN": "6M", "BRL": "6L", "ZAR": "6Z",
+    # rates: US curve, Bund/Schatz/OAT/BTP, gilt (R; G is gasoil), JGB (JB), ASX 10-year (XT; YM is the mini Dow),
+    # Canada 10-year
+    "TU": "ZT", "FV": "ZF", "TY": "ZN", "US": "ZB", "RX": "FGBL", "DU": "FGBS", "OAT": "FOAT", "BTP": "FBTP",
+    "G": "R", "JB": "JB", "XM": "XT", "CGB": "CGB", "CN": "CGB",
+    # commodities: Brent is B; ICE gasoil G, London cocoa C, white sugar W, robusta RC
+    "CL": "CL", "CO": "B", "HO": "HO", "RB": "RB", "NG": "NG", "LGO": "G", "ZC": "ZC", "ZW": "ZW", "KE": "KE",
+    "ZS": "ZS", "ZM": "ZM", "ZL": "ZL", "ZO": "ZO", "KC": "KC", "RC": "RC", "SB": "SB", "LSU": "W", "CC": "CC",
+    "LCC": "C", "CT": "CT", "OJ": "OJ", "LE": "LE", "GF": "GF", "HE": "HE", "DC": "DC", "HG": "HG", "ALI": "ALI",
+    "GC": "GC", "SI": "SI", "PL": "PL", "PA": "PA",
+    # FX spot (fx_spot domain, root = instrument id), in instruments_draft.json order
+    "EUR": "FX_EURUSD", "JPY": "FX_USDJPY", "GBP": "FX_GBPUSD", "CHF": "FX_USDCHF", "AUD": "FX_AUDUSD",
+    "NZD": "FX_NZDUSD", "CAD": "FX_USDCAD", "SEK": "FX_USDSEK", "NOK": "FX_USDNOK", "BRL": "FX_USDBRL",
+    "MXN": "FX_USDMXN", "CLP": "FX_USDCLP", "COP": "FX_USDCOP", "PEN": "FX_USDPEN", "KRW": "FX_USDKRW",
+    "TWD": "FX_USDTWD", "INR": "FX_USDINR", "IDR": "FX_USDIDR", "PHP": "FX_USDPHP", "THB": "FX_USDTHB",
+    "ZAR": "FX_USDZAR", "TRY": "FX_USDTRY", "PLN": "FX_USDPLN", "HUF": "FX_USDHUF", "CZK": "FX_USDCZK",
+    "SGD": "FX_USDSGD", "MYR": "FX_USDMYR", "CNY": "FX_USDCNY",
 }
+UNMAPPED = {
+    "ZQ2": "the second Fed funds contract: the panel's ZQ is a front-contract series, another meaning (03 review)",
+    "LBS": "random-length lumber is delisted; LBR is a different contract, not spliced (03 review)",
+    "ES": "equity is not an HTE domain",
+}
+# Roots in instruments_draft.json that the 2026-11 Norgate export does not hold: a hypothesis on them waits for the
+# re-export (chat 03), which is not the same as unconvertible.
+AWAITING_REEXPORT = frozenset({"ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS"})
+TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
+
+# The panel the real run would build today, for the coverage count only (the screen checks the real panel's layout
+# itself): the 2026-11 Norgate export's 24 commodity roots and 4 European bond roots (scripts/norgate_export.py,
+# PR #124; its 6E/6B/6M FX futures are replaced by spot), and the 28 fx_spot ids of instruments_draft.json, in that
+# file's order. DRAFT: chat 03 owns the panel.
+EXPORT_2026_11_LAYOUT = {
+    "commodity": ("ZC", "ZW", "KE", "ZS", "ZM", "ZL", "CL", "HO", "RB", "NG", "HG", "SI", "GC", "LE", "HE", "B", "KC",
+                  "SB", "CC", "CT", "PL", "PA", "GF", "G"),
+    "rates": ("FGBL", "R", "FOAT", "FBTP"),
+    "fx": tuple(DRAFT_NORGATE_ROOTS[k] for k in ("EUR", "JPY", "GBP", "CHF", "AUD", "NZD", "CAD", "SEK", "NOK", "BRL",
+                                                 "MXN", "CLP", "COP", "PEN", "KRW", "TWD", "INR", "IDR", "PHP", "THB",
+                                                 "ZAR", "TRY", "PLN", "HUF", "CZK", "SGD", "MYR", "CNY")),
+}
+
+
+def root_map_sha256(root_map: dict) -> str:
+    import hashlib
+    return hashlib.sha256(json.dumps(root_map, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 class ConvertError(ValueError):
@@ -125,16 +166,74 @@ class PanelCalendar:
 
 # ---------------------------------------------------------------- templates (the "+" direction; HTE applies the sign)
 
-def _cols(mask: int, A: int) -> np.ndarray:
-    return np.array([(int(mask) >> j) & 1 for j in range(A)], dtype=bool)
+class PanelIndexError(ValueError):
+    """A bundle addresses a column (or mask bit) the panel does not have: refused, never wrapped onto another root."""
+
+
+def _vendor(cache) -> bool:
+    """A chat-03 vendor panel (``meta``/``timing``), as opposed to HTE's synthetic panels (the PIT probe's)."""
+    return bool(getattr(cache.panel, "meta", None))
+
+
+def _cols(cache, mask: int, A: int) -> np.ndarray:
+    """Columns selected by ``mask``. On a vendor panel a bit at or above ``A`` is refused; on HTE's synthetic panel
+    (whose width is not the real one, and where the probe tries the schema's corners) it selects nothing."""
+    mask = int(mask)
+    if mask >> A and _vendor(cache):
+        raise PanelIndexError(f"mask {mask} addresses columns beyond the panel's {A}")
+    return np.array([(mask >> j) & 1 for j in range(A)], dtype=bool)
+
+
+def _column(cache, i: int, A: int):
+    """Column ``i``, or None (flat) past the edge of a synthetic panel. Raises on a vendor panel."""
+    i = int(i)
+    if 0 <= i < A:
+        return i
+    if _vendor(cache):
+        raise PanelIndexError(f"column {i} is outside the panel's {A} columns")
+    return None
+
+
+def _signs(cache, assets: int, A: int) -> np.ndarray:
+    return _cols(cache, assets, A).astype(float)
+
+
+_CALENDARS: dict = {}
+
+
+def _calendar(cache, T: int):
+    """The panel's session calendar, built once per panel (dates) and kept for the process."""
+    raw = np.asarray(cache.panel.dates)[:T]
+    key = (getattr(cache.panel, "data_hash", None), T, str(raw[0]), str(raw[-1]))
+    hit = _CALENDARS.get(key)
+    if hit is None:
+        if len(_CALENDARS) > 64:
+            _CALENDARS.clear()
+        days = [np.datetime64(x, "D").astype(object) for x in raw]
+        hit = _CALENDARS[key] = (days, PanelCalendar(days), {d: i for i, d in enumerate(days)})
+    return hit
+
+
+def driver_shift(cache, driver_domain: str, traded_domain: str) -> int:
+    """Rows a driver from ``driver_domain`` is moved later before it drives ``traded_domain``: the engine executes a
+    position computed from row ``t`` ``a_traded`` rows after it, so a driver whose row ``t`` is only known
+    ``a_driver`` rows later is read ``max(0, a_driver - a_traded)`` rows back. 0 on a panel without timing (HTE's
+    synthetic panels: every value of a row is known at its own decision). A vendor panel without timing for either
+    domain is refused."""
+    timing = getattr(cache.panel, "timing", None) or {}
+    if not timing:
+        if _vendor(cache):
+            raise PanelIndexError("a vendor panel without timing: the cross-domain lead cannot be aligned")
+        return 0
+    if driver_domain not in timing or traded_domain not in timing:
+        raise PanelIndexError(f"no timing for domain {driver_domain if driver_domain not in timing else traded_domain}")
+    return max(0, int(timing[driver_domain].feature_shift) - int(timing[traded_domain].feature_shift))
 
 
 def _window(cache, dom, p):
     cum = cache.get(dom, "cum")
     T, A = cum.shape
-    days = [np.datetime64(x, "D").astype(object) for x in np.asarray(cache.panel.dates)[:T]]
-    cal = PanelCalendar(days)
-    at = {d: i for i, d in enumerate(days)}
+    days, cal, at = _calendar(cache, T)
     rows = np.zeros(T)
     ent, ex, rev = p["entry_sessions"], p["exit_offset"], p["reversal_sessions"]
     for a in K.anchors(p["anchor"], cal, days[0], days[-1]):
@@ -147,34 +246,41 @@ def _window(cache, dom, p):
         for j in range(i + ex + 1, min(i + ex + rev, T - 1) + 1):
             if rows[j] == 0.0:
                 rows[j] = -1.0
-    out = np.zeros((T, A))
-    out[:, _cols(p["assets"], A)] = rows[:, None]
-    return out
+    return rows[:, None] * _signs(cache, p["assets"], A)[None, :]
 
 
 def _lead(cache, dom, p):
     cum = cache.get(dom, "cum")
     T, A = cum.shape
     drv = cache.get(p["driver_domain"], "cum")
-    x = drv[:, int(p["driver"]) % drv.shape[1]]
+    out = np.zeros((T, A))
+    j = _column(cache, p["driver"], drv.shape[1])
+    if j is None:
+        return out
+    if drv.shape[0] != T:
+        raise PanelIndexError(f"driver domain {p['driver_domain']} has {drv.shape[0]} rows, {dom} has {T}")
+    x = np.full(T, np.nan)
+    d = driver_shift(cache, p["driver_domain"], dom)
+    x[d:] = drv[: T - d, j]
     L = int(p["lookback"])
     ch = np.full(T, np.nan)
     ch[L:] = x[L:] - x[:-L]
     with np.errstate(invalid="ignore"):
         s = np.where(np.abs(ch) > float(p["threshold"]), np.sign(ch), 0.0)
     s = np.nan_to_num(s, nan=0.0)
-    out = np.zeros((T, A))
-    out[:, _cols(p["assets"], A)] = s[:, None]
-    return out
+    return s[:, None] * _signs(cache, p["assets"], A)[None, :]
 
 
 def _spread(cache, dom, p):
+    """Z-score of the two-leg log spread ``cum[a] - cum[b]`` over the trailing ``lookback`` rows *including row t*:
+    point-in-time on the feature view (row t is known at its decision; the engine's execution offset then
+    applies)."""
     cum = cache.get(dom, "cum")
     T, A = cum.shape
-    ia, ib = int(p["a"]) % A, int(p["b"]) % A
     out = np.zeros((T, A))
+    ia, ib = _column(cache, p["a"], A), _column(cache, p["b"], A)
     wa, wb = float(p["wa"]), float(p["wb"])
-    if ia == ib or (wa == 0.0 and wb == 0.0):
+    if ia is None or ib is None or ia == ib or (wa == 0.0 and wb == 0.0):
         return out
     y = cum[:, ia] - cum[:, ib]
     L = int(p["lookback"])
@@ -201,19 +307,19 @@ def _spread(cache, dom, p):
 _LB = TP.MAX_LOOKBACK - 1
 TEMPLATES = {
     "fam_window": TP.Template(
-        "fam_window", 1, {"name": "chat-02 calendar window", "mechanism": "a family's dated window (catalogue)",
+        "fam_window", 2, {"name": "chat-02 calendar window", "mechanism": "a family's dated window (catalogue)",
                           "sign": "+", "density": "sparse"},
         {"anchor": ("choice", WINDOW_ANCHORS), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
          "reversal_sessions": ("int", 0, 60), "assets": ("int", 1, MASK_MAX)},
         lambda p: 1, _window, lambda p: [("cum", {})]),
     "fam_lead": TP.Template(
-        "fam_lead", 1, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
+        "fam_lead", 2, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
                         "sign": "+", "density": "dense"},
         {"driver_domain": ("choice", D.DOMAINS), "driver": ("int", 0, 63), "lookback": ("int", 1, _LB),
          "threshold": ("float", 0.0, 1.0), "assets": ("int", 1, MASK_MAX)},
         lambda p: p["lookback"] + 1, _lead, lambda p: [("cum", {})]),
     "fam_spread": TP.Template(
-        "fam_spread", 1, {"name": "chat-02 log-spread reversion", "mechanism": "a family's two-leg spread (catalogue)",
+        "fam_spread", 2, {"name": "chat-02 log-spread reversion", "mechanism": "a family's two-leg spread (catalogue)",
                           "sign": "+", "density": "dense"},
         {"a": ("int", 0, 63), "b": ("int", 0, 63), "wa": ("float", -20.0, 20.0), "wb": ("float", -20.0, 20.0),
          "lookback": ("int", 3, _LB), "threshold": ("float", 0.0, 5.0)},
@@ -225,24 +331,32 @@ for _t in TEMPLATES.values():
 
 # ---------------------------------------------------------------- the converter
 
-def _root_position(layout: dict, root_map: dict, label: str):
+def _locate(layout: dict, root_map: dict, label: str):
+    """(domain, column) of a catalogue label on the panel, or (None, reason)."""
+    if label in UNMAPPED:
+        return None, f"{label}: {UNMAPPED[label]}"
     root = root_map.get(label)
     if root is None:
-        return None
+        return None, f"instrument {label} has no root in the map (derived column, spread instrument or unmapped)"
     for dom, roots in layout.items():
         if root in roots:
-            return dom, roots.index(root)
-    return None
+            return (dom, list(roots).index(root)), None
+    if root in AWAITING_REEXPORT:
+        return None, f"awaiting re-export: root {root} is not in the 2026-11 export"
+    return None, f"root {root} ({label}) is not in the panel"
 
 
 def _mask(layout, root_map, instruments, dom):
+    """The assets mask of a universe in ``dom``, or (None, reason)."""
     m = 0
     for ins in instruments:
-        hit = _root_position(layout, root_map, ins)
+        hit, why = _locate(layout, root_map, ins)
         if hit is None:
-            return None, f"instrument {ins} has no root in the panel"
+            return None, why
         if hit[0] != dom:
             return None, f"instrument {ins} is in panel domain {hit[0]}, not {dom}"
+        if hit[1] > 30:
+            return None, f"instrument {ins} is column {hit[1]}, past the 31-bit mask"
         m |= 1 << hit[1]
     return m, None
 
@@ -265,9 +379,9 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         if sig.get("transform") != "change" or len(drivers) != 1 or not next(iter(drivers)).startswith(DRIVER):
             return None, "series_ts on a declared series other than one futures driver (needs capture: chat 03)"
         lab = next(iter(drivers))[len(DRIVER):]
-        hit = _root_position(layout, root_map, lab)
+        hit, why = _locate(layout, root_map, lab)
         if hit is None:
-            return None, f"driver {lab} is not a panel root (derived column or unmapped)"
+            return None, f"driver: {why}"
         lbs = [v for v in grid["lookback"] if 1 <= v <= _LB]
         if not lbs:
             return None, "every look-back exceeds the warm-up limit"
@@ -281,9 +395,11 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         legs = sig["legs"]
         if set(legs) != {x, y}:
             return None, "spread legs are not the driver's two roots (three-leg or converted spreads)"
-        hx, hy = _root_position(layout, root_map, x), _root_position(layout, root_map, y)
-        if hx is None or hy is None or hx[0] != dom or hy[0] != dom:
-            return None, "a spread leg has no root in the hypothesis's panel domain"
+        (hx, wx), (hy, wy) = _locate(layout, root_map, x), _locate(layout, root_map, y)
+        if hx is None or hy is None:
+            return None, f"spread leg: {wx or wy}"
+        if hx[0] != dom or hy[0] != dom:
+            return None, "a spread leg is not in the hypothesis's panel domain"
         lbs = [v for v in grid["lookback"] if 3 <= v <= _LB]
         if not lbs:
             return None, "every look-back exceeds the warm-up limit"
@@ -337,11 +453,89 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
         if not r["converted"]:
             reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
     manifest = {"source": str(path.name), "density": density, "rows": rows,
+                "layout": {d: list(r) for d, r in layout.items()}, "template_modules": list(TEMPLATE_MODULES),
+                "root_map": dict(sorted(root_map.items())), "root_map_sha256": root_map_sha256(root_map),
                 "converted_specs": sum(r["converted"] for r in rows),
                 "families_converted": len({r["key"] for r in rows if r["converted"]}),
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     return bundles, manifest
+
+
+_BUCKETS = (
+    ("awaiting re-export", "awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS)"),
+    ("is not in the panel", "root in the instrument draft, not in the export"),
+    ("no HTE panel domain", "EM swaps: no HTE domain (03-D9)"),
+    ("needs a record calendar", "record calendar or holiday anchor"),
+    ("declared series", "declared non-price series (capture/vintages: chat 03)"),
+    ("has no root in the map", "derived column, spread instrument or unmapped label"),
+    ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
+    ("LBS:", "LBS (delisted)"), ("ES:", "ES (equity)"),
+    ("spread legs are not", "three-leg or converted spread"),
+    ("has no HTE template", "signal kind without a template (series_xs, signed_window, event_window)"),
+    ("warm-up", "look-back above the warm-up limit"),
+)
+
+
+def bucket(reason: str) -> str:
+    for key, label in _BUCKETS:
+        if key in reason:
+            return label
+    return reason
+
+
+def coverage(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS, *,
+             density: str = "dense") -> dict:
+    """Hypotheses, variants and campaign executables (``m02-bind/1``) the converter serves on ``layout``, against
+    the catalogue's totals, with the unconverted ones by reason. A hypothesis counts once per universe: its
+    variants and executables are split over its universes as the binding policy splits them."""
+    from . import census as N
+    _, man = convert(path, layout, root_map, density=density)
+    doc = C.with_density(N.merged(C.load(path)), density)
+    per = {}
+    for b in C.build(doc):
+        for hyp, vs in b.hypotheses:
+            unis = hyp["bindings"]["universe_id"]
+            n_exec = len(C.bindings_of(hyp, vs[0])) * len(vs) if vs else 0
+            per[S.spec_id(hyp)] = (len(vs), n_exec // max(len(unis), 1), len(unis))
+    tot = {"hypotheses": len(per), "variants": sum(v[0] for v in per.values()),
+           "executables": sum(v[1] * v[2] for v in per.values())}
+    ok = {"hypotheses": set(), "variants": 0, "executables": 0}
+    by = {}
+    for r in man["rows"]:
+        v, e, U = per[r["hypothesis"]]
+        if r["hte_domain"] is None:          # one row stands for all of the hypothesis's universes
+            e *= U
+        if r["converted"]:
+            ok["hypotheses"].add(r["hypothesis"])
+            ok["executables"] += e
+            continue
+        k = bucket(r["reason"])
+        x = by.setdefault(k, {"hypothesis_universes": 0, "executables": 0})
+        x["hypothesis_universes"] += 1
+        x["executables"] += e
+    # a hypothesis's variants count as converted when any of its universes converts
+    ok["variants"] = sum(per[h][0] for h in ok["hypotheses"])
+    conv = {"hypotheses": len(ok["hypotheses"]), "variants": ok["variants"], "executables": ok["executables"]}
+    if conv["executables"] + sum(x["executables"] for x in by.values()) != tot["executables"]:
+        raise ConvertError("coverage does not add up to the catalogue's executables")
+    return {"density": density, "layout": {d: list(r) for d, r in layout.items()}, "total": tot, "converted": conv,
+            "share": {k: conv[k] / tot[k] for k in tot}, "families_converted": man["families_converted"],
+            "hte_candidates": man["candidates"], "hte_specs": man["converted_specs"],
+            "not_converted": dict(sorted(by.items(), key=lambda kv: -kv[1]["executables"]))}
+
+
+def coverage_markdown(cov: dict) -> str:
+    t, c, s = cov["total"], cov["converted"], cov["share"]
+    out = [f"| | total | convertible today | share |", "|---|---|---|---|"]
+    for k in ("hypotheses", "variants", "executables"):
+        out.append(f"| {k} | {t[k]:,} | {c[k]:,} | {s[k]:.1%} |")
+    out += ["", f"{cov['families_converted']} families, {cov['hte_specs']} HTE specs, {cov['hte_candidates']:,} HTE "
+            "candidates (HTE's own bindings: c1/c2 x equal/unit_risk).", "",
+            "| not convertible: reason | hypothesis-universes | executables |", "|---|---|---|"]
+    for k, x in cov["not_converted"].items():
+        out.append(f"| {k} | {x['hypothesis_universes']} | {x['executables']:,} |")
+    return "\n".join(out) + "\n"
 
 
 def layout_of(panel) -> dict:
@@ -350,7 +544,19 @@ def layout_of(panel) -> dict:
 
 
 def write(bundles, manifest, out: Path) -> Path:
-    """``bundles.json`` (records) and ``manifest.json`` in ``out``: what ``--bundles`` would read."""
+    """``bundles.json`` (records, ``synthetic: true`` as HTE requires) and ``manifest.json`` in ``out``: what
+    chat 03's ``--bundles`` reads. The manifest must carry the ``layout`` the bundles address (the screen refuses
+    another panel's), the ``template_modules`` that register the templates, and the ``root_map`` with its SHA-256."""
+    need = ("layout", "template_modules", "root_map", "root_map_sha256")
+    missing = [k for k in need if not manifest.get(k)]
+    if missing:
+        raise ConvertError(f"manifest lacks {missing}")
+    if manifest["root_map_sha256"] != root_map_sha256(manifest["root_map"]):
+        raise ConvertError("manifest root_map_sha256 does not match its root_map")
+    for b in bundles:
+        for rec in (b.family, b.hypothesis):
+            if rec.get("synthetic") is not True:
+                raise ConvertError("HTE registers synthetic research records only (synthetic: true)")
     out.mkdir(parents=True, exist_ok=True)
     (out / "bundles.json").write_text(json.dumps([{"family": b.family, "hypothesis": b.hypothesis, "spec": b.spec}
                                                   for b in bundles], sort_keys=True) + "\n")

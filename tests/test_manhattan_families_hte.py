@@ -73,6 +73,121 @@ def test_spread_and_lead_use_only_past_rows(panel):
     assert (L[:21] == 0).all() and set(np.unique(L[:, 2])) <= {-1.0, 0.0, 1.0}
 
 
+# ---------------------------------------------------------------- chat 03's review of PR #122 (vendor-panel safety)
+
+class _Timing:
+    def __init__(self, a):
+        self.feature_shift = a
+
+
+class _VendorStub:
+    """The two things the templates read from a chat-03 vendor panel: ``meta`` (it is a vendor panel) and
+    ``timing`` (feature shifts per domain). Synthetic random-walk columns only."""
+
+    def __init__(self, shifts, T=300, A=3, seed=3):
+        rng = np.random.default_rng(seed)
+        self.cum = {d: np.cumsum(rng.normal(0, 0.01, (T, A)), axis=0) for d in shifts}
+        self.meta = {d: tuple(range(A)) for d in shifts}
+        self.timing = {d: _Timing(a) for d, a in shifts.items()}
+        self.dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2001-01-01") + np.timedelta64(T, "D"))
+        self.data_hash = f"stub-{seed}-{T}"
+
+
+class _StubCache:
+    def __init__(self, panel):
+        self.panel = panel
+
+    def get(self, dom, name):
+        assert name == "cum"
+        return self.panel.cum[dom]
+
+
+def _lead(cache, **kw):
+    p = {"driver_domain": "commodity", "driver": 1, "lookback": 5, "threshold": 0.0, "assets": 0b1, **kw}
+    return HB.TEMPLATES["fam_lead"].build(cache, "rates", p)
+
+
+def test_lead_shifts_a_slower_drivers_rows_by_the_feature_shift_difference():
+    """03 review (1): a driver known 3 rows later than the traded domain's rows is read 3 rows back."""
+    fast = _StubCache(_VendorStub({"rates": 0, "commodity": 0}))
+    slow = _StubCache(_VendorStub({"rates": 1, "commodity": 4}))
+    assert HB.driver_shift(slow, "commodity", "rates") == 3 and HB.driver_shift(slow, "rates", "commodity") == 0
+    a, b = _lead(fast), _lead(slow)
+    assert np.array_equal(b[3:], a[:-3]) and (b[:3] == 0).all()
+    # point in time: changing the driver at row t changes no position before row t + 3
+    t = 150
+    bumped = _VendorStub({"rates": 1, "commodity": 4})
+    bumped.cum["commodity"][t:, 1] += 1.0
+    c = _lead(_StubCache(bumped))
+    assert np.array_equal(c[: t + 3], b[: t + 3]) and not np.array_equal(c, b)
+    # a faster driver is not moved earlier
+    assert np.array_equal(_lead(_StubCache(_VendorStub({"rates": 4, "commodity": 1}))), a)
+
+
+def test_vendor_panel_without_timing_is_refused():
+    stub = _VendorStub({"rates": 0, "commodity": 0})
+    stub.timing = {}
+    with pytest.raises(HB.PanelIndexError, match="timing"):
+        _lead(_StubCache(stub))
+
+
+def test_out_of_range_columns_raise_on_a_vendor_panel_and_never_wrap(panel):
+    """03 review (2): ``% A`` traded another root; a bundle addressing a missing column is refused."""
+    v = _StubCache(_VendorStub({"rates": 0, "commodity": 0}))
+    with pytest.raises(HB.PanelIndexError):
+        _lead(v, driver=3)
+    with pytest.raises(HB.PanelIndexError):
+        _lead(v, assets=0b1000)
+    with pytest.raises(HB.PanelIndexError):
+        HB.TEMPLATES["fam_spread"].build(v, "rates", {"a": 0, "b": 5, "wa": 1.0, "wb": -1.0, "lookback": 20,
+                                                      "threshold": 0.5})
+    # HTE's synthetic panel (the PIT probe's corner points): flat, not another column
+    cache = F.FeatureCache(panel, enabled=False)
+    A = cache.get("commodity", "cum").shape[1]
+    S = HB.TEMPLATES["fam_spread"].build(cache, "commodity", {"a": A, "b": 0, "wa": 1.0, "wb": -1.0,
+                                                              "lookback": 20, "threshold": 0.0})
+    assert (S == 0).all()
+
+
+def test_fx_spot_ids_are_not_inverted():
+    """chat 03's fx_spot domain already returns the non-USD currency's value for every pair (FX_USDJPY included),
+    which is the catalogue's convention: masks carry no sign."""
+    layout = {"fx": ("FX_EURUSD", "FX_USDJPY")}
+    mask, why = HB._mask(layout, HB.DRAFT_NORGATE_ROOTS, ["EUR", "JPY"], "fx")
+    assert why is None and mask == 0b11
+
+
+def test_root_map_follows_chat_03s_instrument_file():
+    """03 review (4): the gilt is R (G is gasoil), Brent B, JGB JB, ASX 10-year XT; FX on spot ids; ZQ2, LBS and ES
+    are not converted."""
+    M = HB.DRAFT_NORGATE_ROOTS
+    assert (M["G"], M["CO"], M["JB"], M["XM"], M["LGO"]) == ("R", "B", "JB", "XT", "G")
+    for k in ("ZQ2", "LBS", "ES"):
+        assert k not in M and k in HB.UNMAPPED
+    fx = [k for k, v in M.items() if v.startswith("FX_")]
+    assert all(M[k] in (f"FX_{k}USD", f"FX_USD{k}") for k in fx) and len(fx) == 28
+    assert not set(M.values()) & {"6J", "6S", "6A", "6C", "6N", "BRN", "FLG", "JGB", "YM", "LBS", "ES"}
+    layout = {"rates": ("FGBL", "R"), "commodity": ("CL", "B")}
+    _, why = HB._mask(layout, M, ["TY"], "rates")
+    assert why.startswith("awaiting re-export")
+    _, why = HB._mask(layout, M, ["ZQ2"], "rates")
+    assert "ZQ2" in why
+
+
+def test_manifest_records_layout_modules_and_the_root_map(tmp_path):
+    """03 review (3) and (5): what chat 03's --bundles requires; records stay synthetic."""
+    bundles, manifest = HB.convert(density="coarse", keys={"B1-F16"})
+    assert manifest["layout"] == {d: list(r) for d, r in HB.REHEARSAL_LAYOUT.items()}
+    assert manifest["template_modules"] == ["manhattan.families.hte_bundles"]
+    assert manifest["root_map_sha256"] == HB.root_map_sha256(HB.REHEARSAL_ROOT_MAP)
+    assert all(b.family["synthetic"] is True and b.hypothesis["synthetic"] is True for b in bundles)
+    HB.write(bundles, manifest, tmp_path)
+    with pytest.raises(HB.ConvertError, match="layout"):
+        HB.write(bundles, {**manifest, "layout": {}}, tmp_path / "x")
+    with pytest.raises(HB.ConvertError, match="sha256"):
+        HB.write(bundles, {**manifest, "root_map_sha256": "0" * 64}, tmp_path / "y")
+
+
 def test_converted_families_register_run_and_reconcile_on_a_synthetic_panel(tmp_path, panel):
     bundles, manifest = HB.convert(density="coarse")
     ws = Workspace(tmp_path)
@@ -104,3 +219,11 @@ def test_the_rehearsal_driver_needs_chat_03s_screen_and_says_so():
         pytest.skip("chat 03's screen is present: the rehearsal itself is run by hand (README, HTE bundles)")
     with pytest.raises(SystemExit, match="PR #124"):
         m._rs()
+
+
+def test_coverage_adds_up_and_counts_awaiting_reexport_separately():
+    cov = HB.coverage(density="coarse")
+    assert cov["converted"]["executables"] + sum(x["executables"] for x in cov["not_converted"].values()) \
+        == cov["total"]["executables"]
+    assert 0 < cov["share"]["executables"] < 1
+    assert any(k.startswith("awaiting re-export") for k in cov["not_converted"])
