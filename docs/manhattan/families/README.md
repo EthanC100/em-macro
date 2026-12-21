@@ -114,6 +114,9 @@ never a count of tests. At contract-level cost that is 50 to 500 vCPU-hours, und
 | 02-D13 | Norgate-derived columns (realised volatility, abnormal-volume return, open-interest growth, limit-move indicator, named log spreads and ratios) are computed runner-side. Where are their definitions fixed? | **In chat 03's loader, as declared, tested derivations whose code hash enters each hypothesis's data contract before freeze** | 22 batch-3 families | yes. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D14 | The Turkish lira is not on H.10 (B3-F174; B2-F52, F57, F58 and F67 also use TRY) | **Source TRY from the CBRT's public rates, or drop the TRY legs before freeze** | the TRY legs of five families | source TRY from the CBRT (daily indicative rates at 15:30 Istanbul time, found by chat 03); the TRY legs stay. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D15 | The scale of the campaign: which levers reach about 1,000,000 executables (section 1, "The path to the million") | **About 300 families at `dense` grids (about 20,000 variants), and about 50 compute-only bindings per variant (costs to C20, sizings VT5 and VT15, and execution lag if allowed as a binding axis)**. Not 2,000 families, and no raise of the grid cap | the campaign plan, the cost and sizing registries, and whether execution lag joins the executable schema | **Ethan, 2026-12-21**: aim for about 1,000,000 executables with the largest number of good families across a broad range of techniques, then fill with variants and bindings. No pre-cutting: the ten flagged families stay; weak ideas drop out at the pre-registered tests and the minimum-correlation stage (chat 01's staged screen) |
+| 02-D16 | Binding set: `m02-bind/1` (EW/VT10 + VT5/VT20, C2/C5/C10 + C20, lags 1-3) or the master's 64-set (EW/VT5/VT10/VT15, lags 1-2) | **Keep `m02-bind/1`**: it reaches the million (1,000,080 against 666,720) | the binding policy and the AX schema | keep `m02-bind/1`; the AX execution-lag draft ([AX_EXECUTION_LAG.md](AX_EXECUTION_LAG.md)) is for Ethan at freeze. decided by master under Ethan's delegation, 2026-12-21 |
+| 02-D17 | The 40 TE/NT equity families: map them, or author new ones | **(a) Map them, not re-authored** | the equity row of the census | (a). decided by master under Ethan's delegation, 2026-12-21. Done: [EQUITIES_MAP.md](EQUITIES_MAP.md), 44 entries, 26 evidence units |
+| 02-D18 | The equity entries hold their variants as prose (`grouped_variants`), so they add 26 families but no variants or executables. Who writes their grids? | **The equities track**, at freeze of each family (chat 02 does not re-author them) | equity executables in the million | open |
 
 **Batch 2 and grid density.** Batch 2's grids are *ladders*: every value an axis may take. `catalogue.with_density`
 turns them into grids of about 26 (`coarse`) or about 100 (`dense`) points, so either answer to 02-D1 fills them
@@ -291,6 +294,11 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
   - `fam_own` (rvol20, streak).
   The streak and beta252 formulas are now in `columns.py`.
 
+- Step 2: `fam_signed` (signed_window on the period-to-date baskets of `columns.py`). All three of its
+  hypotheses need ZN or ES, so they now count as awaiting re-export rather than lacking a template.
+  `event_window` waits for events on the panel. The declared series (the largest block) wait for chat 03's panel
+  shape. Chat 02's proposal and the full key list are in [DECLARED_SERIES.md](DECLARED_SERIES.md).
+
 | | total | convertible today | share |
 |---|---|---|---|
 | hypotheses | 316 | 53 | 16.8% |
@@ -301,14 +309,14 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| declared non-price series (capture/vintages: chat 03) | 145 | 303,120 |
-| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 82 | 202,320 |
+| declared non-price series (capture/vintages: chat 03) | 150 | 311,184 |
+| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 85 | 215,280 |
 | root in the instrument draft, not in the export | 23 | 68,544 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| signal kind without a template (series_xs, signed_window, event_window) | 17 | 45,024 |
 | derived column, spread instrument or unmapped label | 12 | 44,640 |
 | record calendar or holiday anchor | 20 | 43,344 |
 | series_xs on a characteristic needing volume, open interest or an outside factor | 12 | 26,496 |
+| event_window (needs EventTable on the panel: DECLARED_SERIES.md, DS/1) | 9 | 24,000 |
 | LBS (delisted) | 2 | 5,280 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |

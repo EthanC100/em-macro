@@ -69,3 +69,24 @@ def test_reference_formulas_are_point_in_time():
     assert _causal(lambda z: DC.period_to_date(z, months), c, 150)
     li = DC.log_index({"LE": c, "GF": 2 * c, "ZC": c}, DC.COLUMNS["cattle_feeding_margin"]["params"]["legs"])
     assert np.allclose(li, c - 1.2 * c - 0.4 * c)
+
+
+def test_equity_catalogues_are_mapped_with_the_equities_tracks_own_identity():
+    from manhattan.equities import catalogue as EC
+    from manhattan.families import equities_map as EM
+    import json
+    m = EM.mapping()
+    assert m["entries"] == 44 and m["evidence_units"] == 26 and m["executables"] == 0
+    r = next(x for x in m["rows"] if x["catalogue_id"] == "NT-V01")
+    f = next(x for x in EM.yaml.safe_load(EM.SOURCES[1][1].read_text())["families"] if x["id"] == "NT-V01")
+    assert r["family"] == S.spec_id(EC.family_draft(f, programme="non_technology_equities"))
+    assert json.loads(EM.OUT_JSON.read_text()) == json.loads(json.dumps(m))
+    assert EM.OUT_MD.read_text() == EM.markdown(m)
+
+
+def test_declared_series_request_is_current():
+    import json
+    req = HB.declared_request()
+    assert json.loads(HB.DECLARED_JSON.read_text()) == json.loads(json.dumps(req))
+    assert HB.declared_markdown(req) in HB.DECLARED_MD.read_text()
+    assert all(k.split(":")[0] == src for src, v in req.items() for k in v["keys"])

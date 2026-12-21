@@ -63,6 +63,11 @@ H10 = "h10_logfx:"
 SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", "ZC"), "oilshare": ("ZL", "ZM")}
 # series_xs characteristics a futures or spot panel serves: column name -> (char, window)
 XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252)}
+# signed_window drivers that are period-to-date basket differences of panel roots (columns.py, 03-D21):
+# name -> (plus basket labels, minus basket labels, period)
+SIGNED_BASKETS = {"TY_vs_world_mtd": (("TY",), ("RX", "G", "JB"), "M"),
+                  "cmdty_vs_ty_qtd": (("CL", "CO", "NG", "ZC", "ZW", "ZS", "HG", "SB"), ("TY",), "Q"),
+                  "ES_vs_TY_mtd": (("ES",), ("TY",), "M")}
 # series_ts on each root's own characteristic (fam_own): column name -> (char, window)
 OWN_CHARS = {"rvol20": ("rvol", 20), "streak": ("streak", 1)}
 WINDOW_ANCHORS = tuple(sorted(a for a in K.ANCHORS if a != "holiday_eve"))
@@ -431,6 +436,65 @@ TEMPLATES = {
          "lookback": ("int", 3, _LB), "threshold": ("float", 0.0, 5.0)},
         lambda p: p["lookback"] + 1, _spread, lambda p: [("cum", {})]),
 }
+def _ptd_basket(cache, dom_traded, dom, mask, period, T):
+    """Equal-weight period-to-date log return of the ``mask`` roots of ``dom`` (columns.py: mtd/qtd), aligned to
+    the traded domain's rows (driver_shift). NaN if any root is NaN or the mask is empty."""
+    cum = cache.get(dom, "cum")
+    A = cum.shape[1]
+    on = _cols(cache, mask, A)
+    out = np.full(T, np.nan)
+    if not on.any():
+        return out
+    if cum.shape[0] != T:
+        raise PanelIndexError(f"domain {dom} has {cum.shape[0]} rows, {dom_traded} has {T}")
+    days, _, _ = _calendar(cache, T)
+    lab = np.array([(d.year, (d.month - 1) // 3 if period == "Q" else d.month - 1) for d in days])
+    lab = lab[:, 0] * 12 + lab[:, 1]
+    x = cum[:, on]
+    ptd = np.full(x.shape, np.nan)
+    last = None
+    for t in range(T):
+        if t > 0 and lab[t] != lab[t - 1]:
+            last = t - 1
+        if last is not None:
+            ptd[t] = x[t] - x[last]
+    b = ptd.mean(axis=1)                                   # NaN if any root is NaN
+    d = driver_shift(cache, dom, dom_traded)
+    out[d:] = b[: T - d]
+    return out
+
+
+def _signed(cache, dom, p):
+    """signed_window (manhattan.families.kinds): in each window around a rule anchor, hold the sign of the driver
+    as known at the close before the window's first session. Driver: the mean over ``lookback`` rows of
+    plus-basket minus minus-basket period-to-date log returns."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    days, cal, at = _calendar(cache, T)
+    drv = (_ptd_basket(cache, dom, p["plus_domain"], p["plus_mask"], p["period"], T)
+           - _ptd_basket(cache, dom, p["minus_domain"], p["minus_mask"], p["period"], T))
+    L = int(p["lookback"])
+    lvl = np.full(T, np.nan)
+    if T >= L:
+        from numpy.lib.stride_tricks import sliding_window_view
+        lvl[L - 1:] = sliding_window_view(drv, L).mean(axis=-1)
+    rows = np.zeros(T)
+    ent, ex, thr = int(p["entry_sessions"]), int(p["exit_offset"]), float(p["threshold"])
+    for a in K.anchors(p["anchor"], cal, days[0], days[-1]):
+        i = at.get(a)
+        if i is None:
+            continue
+        lo, hi = i - ent, min(i + ex, T - 1)
+        first = lo - 1
+        if first < 0:
+            continue
+        v = lvl[first]
+        if not np.isfinite(v) or abs(v) <= thr:
+            continue
+        rows[lo:hi + 1] = np.sign(v)
+    return rows[:, None] * _signs(cache, p["assets"], A)[None, :]
+
+
 def _own(cache, dom, p):
     """series_ts on each root's own characteristic: +1/-1 where the transform's magnitude exceeds the threshold."""
     cum = cache.get(dom, "cum")
@@ -462,6 +526,14 @@ TEMPLATES["fam_own"] = TP.Template(
     {"char": ("choice", ("rvol", "streak")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "threshold": ("float", 0.0, 100.0), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"] + 1, _own, lambda p: [("cum", {})])
+TEMPLATES["fam_signed"] = TP.Template(
+    "fam_signed", 1, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
+                      "period-to-date basket difference (catalogue)", "sign": "+", "density": "sparse"},
+    {"anchor": ("choice", WINDOW_ANCHORS), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
+     "lookback": ("int", 1, 60), "threshold": ("float", 0.0, 1.0), "period": ("choice", ("M", "Q")),
+     "plus_domain": ("choice", D.DOMAINS), "plus_mask": ("int", 0, MASK_MAX),
+     "minus_domain": ("choice", D.DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
+    lambda p: 70 + p["lookback"], _signed, lambda p: [("cum", {})])
 TEMPLATES["fam_xs"] = TP.Template(
     "fam_xs", 1, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
                   "(catalogue)", "sign": "+", "density": "dense"},
@@ -564,6 +636,34 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, "every look-back exceeds the warm-up limit"
         return "fam_spread", {"a": [hx[1]], "b": [hy[1]], "wa": [float(legs[x])], "wb": [float(legs[y])],
                               "lookback": lbs, "threshold": [float(v) for v in grid["threshold"]]}
+    if kind == "signed_window":
+        a = sig.get("anchor", "")
+        name = (sig.get("driver") or "")[len(DRIVER):] if (sig.get("driver") or "").startswith(DRIVER) else ""
+        if name not in SIGNED_BASKETS:
+            return None, "signed_window on a declared series (needs capture: chat 03)"
+        if a not in WINDOW_ANCHORS:
+            return None, f"anchor {a} needs a record calendar or holidays (chat 03 / 02-D12)"
+        plus, minus, period = SIGNED_BASKETS[name]
+        legs = {}
+        for side, labs in (("plus", plus), ("minus", minus)):
+            doms = set()
+            m = 0
+            for lab in labs:
+                hit, why = _locate(layout, root_map, lab)
+                if hit is None:
+                    return None, f"driver leg: {why}"
+                doms.add(hit[0])
+                m |= 1 << hit[1]
+            if len(doms) != 1:
+                return None, "a driver basket spans two panel domains"
+            legs[side] = (doms.pop(), m)
+        lbs = [v for v in grid["lookback"] if 1 <= v <= 60]
+        return "fam_signed", {"anchor": [a], "entry_sessions": grid["entry_sessions"],
+                              "exit_offset": grid["exit_offset"], "lookback": lbs,
+                              "threshold": [float(v) for v in grid["threshold"]], "period": [period],
+                              "plus_domain": [legs["plus"][0]], "plus_mask": [legs["plus"][1]],
+                              "minus_domain": [legs["minus"][0]], "minus_mask": [legs["minus"][1]],
+                              "assets": [mask]}
     if kind == "series_xs":
         cols = set()
         for ins, ref in sig["series"].items():
@@ -649,7 +749,7 @@ _BUCKETS = (
     ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
     ("LBS:", "LBS (delisted)"), ("ES:", "ES (equity)"),
     ("spread legs are not", "three-leg or converted spread"),
-    ("has no HTE template", "signal kind without a template (series_xs, signed_window, event_window)"),
+    ("has no HTE template", "event_window (needs EventTable on the panel: DECLARED_SERIES.md, DS/1)"),
     ("warm-up", "look-back above the warm-up limit"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
@@ -744,3 +844,83 @@ def write(bundles, manifest, out: Path) -> Path:
 
 def read(path: Path) -> list:
     return [R.Bundle(x["family"], x["hypothesis"], x["spec"]) for x in json.loads((Path(path) / "bundles.json").read_text())]
+
+
+# ---------------------------------------------------------------- the declared-series request to chat 03
+
+def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS,
+                     *, density: str = "dense") -> dict:
+    """Every declared (non-price) series key the unconverted hypotheses read, by data source, with the catalogue's
+    publication contract and what each source blocks. A key's last part is renamed to the panel root where it names
+    an instrument the panel holds (``<source>:<column>:<root>``), which is the naming the declared-series domain is
+    asked to use."""
+    from . import census as N
+    _, man = convert(path, layout, root_map, density=density)
+    doc = C.with_density(N.merged(C.load(path)), density)
+    hyps, per = {}, {}
+    for f in doc["families"]:
+        fs = C.family_spec(f, f.get("_batch", doc["batch"]), doc.get("_parents"))
+        for h in f["hypotheses"]:
+            hs = C.hypothesis_spec(fs, h, doc)
+            vs = C.variant_specs(hs)
+            U = len(hs["bindings"]["universe_id"])
+            hyps[S.spec_id(hs)] = (f["key"], h, len(C.bindings_of(hs, vs[0])) * len(vs) // U, U)
+    out = {}
+    for r in man["rows"]:
+        if r["converted"] or "declared" not in r["reason"]:
+            continue
+        key, h, e, U = hyps[r["hypothesis"]]
+        sig = h["signal"]
+        refs = list((sig.get("series") or {}).values()) + ([sig["driver"]] if sig.get("driver") else [])
+        for src in sorted({x.split(":")[0] for x in refs} - {"norgate_cumret"}):
+            d = doc["data"][src]
+            o = out.setdefault(src, {"frequency": d.get("frequency"), "period_label": d.get("period_label"),
+                                     "availability": d.get("availability"),
+                                     "publication_lag_days": d.get("publication_lag_days"),
+                                     "licence": d.get("licence"), "description": " ".join(str(d.get("description",
+                                                                                                    "")).split()),
+                                     "keys": set(), "families": set(), "hypothesis_universes": 0, "executables": 0})
+            o["families"].add(key)
+            o["hypothesis_universes"] += 1
+            o["executables"] += e
+            for x in refs:
+                if x.split(":")[0] != src:
+                    continue
+                parts = x.split(":")
+                inst = {i for u in [h["universe"], *(h.get("alt_universes") or [])]
+                        for i in doc["universes"][u]["instruments"]}
+                hit, _ = _locate(layout, root_map, parts[-1]) if len(parts) > 1 and parts[-1] in inst \
+                    else (None, None)
+                if hit is not None:
+                    parts[-1] = layout[hit[0]][hit[1]]
+                o["keys"].add(":".join(parts))
+    for o in out.values():
+        o["keys"], o["families"] = sorted(o["keys"]), sorted(o["families"])
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]["executables"]))
+
+
+DECLARED_JSON = C.HERE / "declared_series.json"
+DECLARED_MD = C.HERE.parents[1] / "docs" / "manhattan" / "families" / "DECLARED_SERIES.md"
+
+
+def declared_markdown(req: dict) -> str:
+    out = ["<!-- declared:begin (generated by hte_bundles.declared_request; do not edit by hand) -->", "",
+           f"{len(req)} sources, {sum(len(v['keys']) for v in req.values())} keys. A hypothesis that needs several "
+           "sources is counted under each, so the executables column does not add up to the block's total.", "",
+           "| source | keys | frequency | availability (lag days or release rule) | licence | hypothesis-universes | executables | "
+           "families |", "|---|---|---|---|---|---|---|---|"]
+    for src, v in req.items():
+        fams = ", ".join(v["families"][:4]) + (" ..." if len(v["families"]) > 4 else "")
+        lag = v["publication_lag_days"]
+        lag = f"{lag} d" if lag is not None else (v["availability"] or {}).get("kind")
+        out.append(f"| `{src}` | {len(v['keys'])} | {v['frequency']} | {lag} | {v['licence']} "
+                   f"| {v['hypothesis_universes']} | {v['executables']:,} | {fams} |")
+    return "\n".join(out + ["", "<!-- declared:end -->"]) + "\n"
+
+
+def write_declared_request() -> None:
+    req = declared_request()
+    DECLARED_JSON.write_text(json.dumps(req, indent=1, sort_keys=True) + "\n")
+    text = DECLARED_MD.read_text()
+    a, b = text.index("<!-- declared:begin"), text.index("<!-- declared:end -->") + len("<!-- declared:end -->\n")
+    DECLARED_MD.write_text(text[:a] + declared_markdown(req) + text[b:])

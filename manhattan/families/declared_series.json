@@ -1,0 +1,1968 @@
+{
+ "afp_forwards": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: SP publication schedule"
+  },
+  "description": "Chilean pension funds' net forward USD sales (hedge position), weekly, Superintendencia de Pensiones",
+  "executables": 2400,
+  "families": [
+   "B2-F66"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "afp_forwards"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "ars_official": {
+  "availability": {
+   "day_mapping": "usable from the close of the same session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: BCRA publication"
+  },
+  "description": "Argentine peso official wholesale rate (BCRA Com. A 3500), inverted to USD per ARS",
+  "executables": 2400,
+  "families": [
+   "B2-F90"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ars_official"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "bcom_weight_change": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: index provider announcement, usually October/November"
+  },
+  "description": "announced target-weight change per commodity at the Bloomberg Commodity Index annual reweighting (percentage points), held until its January effective dates",
+  "executables": 2400,
+  "families": [
+   "B2-F112"
+  ],
+  "frequency": "annual",
+  "hypothesis_universes": 2,
+  "keys": [
+   "bcom_weight_change:B",
+   "bcom_weight_change:CC",
+   "bcom_weight_change:CL",
+   "bcom_weight_change:CT",
+   "bcom_weight_change:HE",
+   "bcom_weight_change:HG",
+   "bcom_weight_change:HO",
+   "bcom_weight_change:KC",
+   "bcom_weight_change:LE",
+   "bcom_weight_change:NG",
+   "bcom_weight_change:RB",
+   "bcom_weight_change:SB",
+   "bcom_weight_change:SI",
+   "bcom_weight_change:ZC",
+   "bcom_weight_change:ZS",
+   "bcom_weight_change:ZW"
+  ],
+  "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "brl_usd": {
+  "availability": {
+   "day_mapping": "usable from the close of the same session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: BCB PTAX published around 13:00 BRT"
+  },
+  "description": "BRL per USD fixing (PTAX), inverted to USD per BRL",
+  "executables": 960,
+  "families": [
+   "B1-F47"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "brl_usd"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "cattle_on_feed": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA NASS monthly release"
+  },
+  "description": "USDA Cattle on Feed placements, year-on-year, first release",
+  "executables": 2880,
+  "families": [
+   "B2-F92"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cattle_on_feed"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "cb_balance_sheets": {
+  "availability": {
+   "day_mapping": "usable from the first close after the latest of the releases used",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: H.4.1, ECB weekly financial statement, BoJ accounts, BoE and SNB monthly data; GDP as first released before each observation"
+  },
+  "description": "total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP as first released before the observation (point-in-time, never revised GDP); columns per central bank and relative to the Fed",
+  "executables": 4800,
+  "families": [
+   "B4-F216",
+   "B4-F217"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "cb_balance_sheets:boe_rel",
+   "cb_balance_sheets:boj_rel",
+   "cb_balance_sheets:ecb_rel",
+   "cb_balance_sheets:fed",
+   "cb_balance_sheets:riks_rel",
+   "cb_balance_sheets:snb_rel"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "cb_gold_holdings": {
+  "availability": {
+   "day_mapping": "usable from the first close after the IFS update",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: IMF IFS monthly updates, about two months' lag"
+  },
+  "description": "sum of official gold holdings reported to the IMF (IFS), tonnes",
+  "executables": 1152,
+  "families": [
+   "B1-F38"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cb_gold_holdings"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "cb_policy_rate": {
+  "availability": {
+   "day_mapping": "usable from the first close after the statement time",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: central bank decision statements"
+  },
+  "description": "central bank policy-rate decisions per country (rate and decision time)",
+  "executables": 6048,
+  "families": [
+   "B3-F176",
+   "B3-F179"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 3,
+  "keys": [
+   "cb_policy_rate:AU",
+   "cb_policy_rate:CA",
+   "cb_policy_rate:CH",
+   "cb_policy_rate:EA",
+   "cb_policy_rate:GB",
+   "cb_policy_rate:JP",
+   "cb_policy_rate:NO",
+   "cb_policy_rate:NZ",
+   "cb_policy_rate:SE",
+   "cb_policy_rate:US"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "certified_stocks": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: ICE daily reports"
+  },
+  "description": "ICE certified stocks of arabica coffee, cocoa and sugar No. 11 deliverable warehouses",
+  "executables": 4320,
+  "families": [
+   "B2-F118"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "certified_stocks:CC",
+   "certified_stocks:KC",
+   "certified_stocks:SB"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "china_imports": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: GACC preliminary releases"
+  },
+  "description": "China customs imports of unwrought copper and of soybeans, year-on-year, first release",
+  "executables": 2880,
+  "families": [
+   "B2-F115"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "china_imports:copper",
+   "china_imports:soybeans"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "china_tsf": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: PBoC monthly release, irregular day"
+  },
+  "description": "China total social financing stock, year-on-year growth, first release",
+  "executables": 2304,
+  "families": [
+   "B4-F229"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "china_tsf"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "ci_farmgate": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Conseil du Cafe-Cacao announcements (October and April)"
+  },
+  "description": "change in Ivory Coast's official cocoa farmgate price for the coming season (per cent), dated on the announcement",
+  "executables": 960,
+  "families": [
+   "B6-F255"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ci_farmgate"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "cme_margin_changes": {
+  "availability": {
+   "day_mapping": "usable from the first close after the advisory",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: CME Clearing advisories, published a day or more before the effective date"
+  },
+  "description": "percentage change of CME initial margin per contract, dated at the effective date (zero otherwise)",
+  "executables": 1200,
+  "families": [
+   "B3-F181"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cme_margin_changes:CL",
+   "cme_margin_changes:GC",
+   "cme_margin_changes:NG",
+   "cme_margin_changes:SI"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "cn_cotton_auctions": {
+  "availability": {
+   "day_mapping": "usable from the first close after the notice",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: China National Cotton Reserves notices"
+  },
+  "description": "scheduled daily volume of China state cotton reserve auctions (tonnes offered), zero outside auction periods",
+  "executables": 3072,
+  "families": [
+   "B2-F119"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cn_cotton_auctions"
+  ],
+  "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "cny_fix_gap": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session (Asian afternoon)",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: CFETS publishes the parity at 09:15 Beijing"
+  },
+  "description": "value of the CNY implied by the PBoC central parity minus its value at the previous day's 16:30 onshore close, in per cent (positive: the parity is stronger)",
+  "executables": 2400,
+  "families": [
+   "B2-F62"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cny_fix_gap"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "cocoa_arrivals": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: exporter estimates reported by news agencies"
+  },
+  "description": "Ivory Coast cumulative cocoa port arrivals, season-to-date, versus the previous season (per cent)",
+  "executables": 2160,
+  "families": [
+   "B2-F101"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cocoa_arrivals"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "cot_disagg": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release time",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: CFTC release schedule as cot_tff"
+  },
+  "description": "CFTC Disaggregated COT, managed-money and producer/merchant net positions by contract as a share of open interest (first release)",
+  "executables": 6912,
+  "families": [
+   "B1-F09",
+   "B1-F33"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 6,
+  "keys": [
+   "cot_disagg:mm:B",
+   "cot_disagg:mm:CC",
+   "cot_disagg:mm:CL",
+   "cot_disagg:mm:CT",
+   "cot_disagg:mm:HE",
+   "cot_disagg:mm:HG",
+   "cot_disagg:mm:HO",
+   "cot_disagg:mm:KC",
+   "cot_disagg:mm:LE",
+   "cot_disagg:mm:NG",
+   "cot_disagg:mm:RB",
+   "cot_disagg:mm:SB",
+   "cot_disagg:mm:SI",
+   "cot_disagg:mm:ZC",
+   "cot_disagg:mm:ZS",
+   "cot_disagg:mm:ZW",
+   "cot_disagg:pm:B",
+   "cot_disagg:pm:CC",
+   "cot_disagg:pm:CL",
+   "cot_disagg:pm:CT",
+   "cot_disagg:pm:HE",
+   "cot_disagg:pm:HG",
+   "cot_disagg:pm:HO",
+   "cot_disagg:pm:KC",
+   "cot_disagg:pm:LE",
+   "cot_disagg:pm:NG",
+   "cot_disagg:pm:RB",
+   "cot_disagg:pm:SB",
+   "cot_disagg:pm:SI",
+   "cot_disagg:pm:ZC",
+   "cot_disagg:pm:ZS",
+   "cot_disagg:pm:ZW"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": null
+ },
+ "cot_tff": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release time",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: CFTC release schedule, Tuesday positions released Friday 15:30 ET; shutdown delays per vintage"
+  },
+  "description": "CFTC Traders in Financial Futures, leveraged-fund net position by contract as a share of open interest (first release)",
+  "executables": 2304,
+  "families": [
+   "B1-F09"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "cot_tff:FX_AUDUSD",
+   "cot_tff:FX_EURUSD",
+   "cot_tff:FX_GBPUSD",
+   "cot_tff:FX_NZDUSD",
+   "cot_tff:FX_USDCAD",
+   "cot_tff:FX_USDCHF",
+   "cot_tff:FX_USDJPY",
+   "cot_tff:FX_USDNOK",
+   "cot_tff:FX_USDSEK"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": null
+ },
+ "cp_spread": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: Fed CP release timing"
+  },
+  "description": "3-month AA financial commercial paper rate minus the 3-month Treasury bill rate (Federal Reserve)",
+  "executables": 3840,
+  "families": [
+   "B2-F60"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "cp_spread"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "cpi_yoy": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release time",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: national statistics offices' release calendars; first-release vintages"
+  },
+  "description": "headline CPI, year-on-year, first release per country, with release dates",
+  "executables": 5760,
+  "families": [
+   "B1-F04",
+   "B3-F178"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 3,
+  "keys": [
+   "cpi_yoy:BR",
+   "cpi_yoy:CL",
+   "cpi_yoy:CO",
+   "cpi_yoy:CZ",
+   "cpi_yoy:HU",
+   "cpi_yoy:KR",
+   "cpi_yoy:MX",
+   "cpi_yoy:PL",
+   "cpi_yoy:TH",
+   "cpi_yoy:US",
+   "cpi_yoy:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "crack_margin": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session",
+   "kind": "daily_lag",
+   "reference": "constructed from settlements (licensed); unit conversion UNVERIFIED"
+  },
+  "description": "3-2-1 crack spread (2 RB + 1 HO - 3 CL, per barrel) from settlements",
+  "executables": 5088,
+  "families": [
+   "B1-F35",
+   "B2-F117"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "crack_margin"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "crop_condition": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA NASS Monday 16:00 ET"
+  },
+  "description": "USDA Crop Progress share of the crop rated good or excellent, change on the week",
+  "executables": 2880,
+  "families": [
+   "B2-F94"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "crop_condition:corn",
+   "crop_condition:soybeans",
+   "crop_condition:spring_wheat"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "crush_margin": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session",
+   "kind": "daily_lag",
+   "reference": "constructed from settlements (licensed); contract units UNVERIFIED"
+  },
+  "description": "board crush margin (meal and oil value minus beans, per bushel) from settlements",
+  "executables": 768,
+  "families": [
+   "B1-F35"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "crush_margin"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "current_account": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: national release calendars; vintages needed"
+  },
+  "description": "rolling four-quarter current account balance as a share of GDP, first release",
+  "executables": 11520,
+  "families": [
+   "B2-F53"
+  ],
+  "frequency": "quarterly",
+  "hypothesis_universes": 4,
+  "keys": [
+   "current_account:AU",
+   "current_account:BR",
+   "current_account:CA",
+   "current_account:CH",
+   "current_account:CL",
+   "current_account:CO",
+   "current_account:CZ",
+   "current_account:EA",
+   "current_account:GB",
+   "current_account:HU",
+   "current_account:JP",
+   "current_account:KR",
+   "current_account:MX",
+   "current_account:NO",
+   "current_account:NZ",
+   "current_account:PL",
+   "current_account:SE",
+   "current_account:TH",
+   "current_account:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "dividend_calendar": {
+  "availability": {
+   "day_mapping": "an amount is usable from the first close after its declaration",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: exchange dividend announcements; foreign-holding shares from exchange statistics"
+  },
+  "description": "scheduled aggregate dividend payments to foreign holders per market (declared amounts and payment dates), scaled by market cap",
+  "executables": 1152,
+  "families": [
+   "B1-F07"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 2,
+  "keys": [
+   "dividend_calendar:ID",
+   "dividend_calendar:IN",
+   "dividend_calendar:KR",
+   "dividend_calendar:PH",
+   "dividend_calendar:TH",
+   "dividend_calendar:TW"
+  ],
+  "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "drought_monitor": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDM Thursday 08:30 ET release"
+  },
+  "description": "US Drought Monitor share of corn, soybean and wheat area in drought (columns), change on the week",
+  "executables": 1728,
+  "families": [
+   "B3-F184"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "drought_monitor:corn",
+   "drought_monitor:soybeans",
+   "drought_monitor:wheat"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "eia_gas_storage_level": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: EIA WNGSR Thursday 10:30 ET"
+  },
+  "description": "working gas in storage minus its 5-year same-week average, per cent",
+  "executables": 1440,
+  "families": [
+   "B4-F232"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "eia_gas_storage_level"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "eia_storage": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: EIA release schedule (Wed 10:30 / Thu 10:30 ET; holiday shifts)"
+  },
+  "description": "EIA weekly crude oil (WPSR) and natural gas (WNGSR) storage change minus its 5-year same-week average",
+  "executables": 2304,
+  "families": [
+   "B1-F34"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "eia_storage:crude",
+   "eia_storage:gas"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "eia_weekly": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: EIA Wednesday 10:30 ET; holiday shifts"
+  },
+  "description": "EIA Weekly Petroleum Status Report items: refinery utilisation, Cushing stocks, gasoline and distillate product supplied, fuel ethanol production (columns), each minus its 5-year same-week average",
+  "executables": 17280,
+  "families": [
+   "B2-F104",
+   "B2-F105",
+   "B2-F116",
+   "B2-F97"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 4,
+  "keys": [
+   "eia_weekly:cushing",
+   "eia_weekly:ethanol",
+   "eia_weekly:gasoline_supplied",
+   "eia_weekly:refinery_util"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "eq_bond_qtd": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: index closes"
+  },
+  "description": "quarter-to-date return of a domestic equity index minus a domestic long-bond index (US, UK)",
+  "executables": 1920,
+  "families": [
+   "B1-F23"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "eq_bond_qtd:GB"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "eq_index_ret": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: index close"
+  },
+  "description": "daily close of a broad US equity index (for its own past returns)",
+  "executables": 4320,
+  "families": [
+   "B1-F25",
+   "B2-F120"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 3,
+  "keys": [
+   "eq_index_ret"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "eq_us_vs_world_mtd": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: index closes; licensed or public index levels"
+  },
+  "description": "month-to-date total return of a US equity index minus a non-US developed index, in USD (index levels)",
+  "executables": 6144,
+  "families": [
+   "B1-F01"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 4,
+  "keys": [
+   "eq_us_vs_world_mtd"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "exchange_stocks": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: CME daily stock reports; LME data licensed"
+  },
+  "description": "COMEX registered warehouse stocks (copper, silver, gold) and LME on-warrant aluminium stocks",
+  "executables": 1152,
+  "families": [
+   "B1-F43"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "exchange_stocks:GC",
+   "exchange_stocks:HG",
+   "exchange_stocks:SI"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "ext_debt_service": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: central bank external-debt-service schedules (CBRT, BI, SARB, BCB)"
+  },
+  "description": "scheduled external debt amortisation of the private and public sector in the next month as a share of reserves",
+  "executables": 960,
+  "families": [
+   "B2-F57"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ext_debt_service:BR",
+   "ext_debt_service:ID",
+   "ext_debt_service:TR",
+   "ext_debt_service:ZA"
+  ],
+  "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "fomc_2y_change": {
+  "availability": {
+   "day_mapping": "usable at the close of the statement day",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: constructed from daily yields and the FOMC calendar"
+  },
+  "description": "change of the 2-year Treasury yield from the close before to the close of each FOMC statement day, dated on the statement day",
+  "executables": 1920,
+  "families": [
+   "B5-F236"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 2,
+  "keys": [
+   "fomc_2y_change"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "foreign_bond_holdings": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: per-country publication schedules"
+  },
+  "description": "foreign holdings of local-currency government bonds, published by finance ministries or central banks (BR, MX, CO, ID, ZA, PL, HU, TH)",
+  "executables": 2304,
+  "families": [
+   "B1-F08"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "foreign_bond_holdings:BR",
+   "foreign_bond_holdings:CO",
+   "foreign_bond_holdings:HU",
+   "foreign_bond_holdings:ID",
+   "foreign_bond_holdings:MX",
+   "foreign_bond_holdings:PL",
+   "foreign_bond_holdings:TH",
+   "foreign_bond_holdings:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "foreign_equity_netbuy": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: exchange statistics after the local close"
+  },
+  "description": "daily net purchases of listed equities by foreign investors (KRX, TWSE, NSDL/India, IDX, PSE, SET)",
+  "executables": 2880,
+  "families": [
+   "B1-F08"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "foreign_equity_netbuy:ID",
+   "foreign_equity_netbuy:IN",
+   "foreign_equity_netbuy:KR",
+   "foreign_equity_netbuy:PH",
+   "foreign_equity_netbuy:TH",
+   "foreign_equity_netbuy:TW"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "fred_macro_daily": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: FRED publication timing"
+  },
+  "description": "FRED daily series: 10-year breakeven inflation (T10YIE), and SOFR minus the interest rate on reserve balances floored at zero, max(SOFR - IORB, 0), so that only repo spikes register (columns t10yie and sofr_iorb_pos)",
+  "executables": 2880,
+  "families": [
+   "B5-F239"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "fred_macro_daily:t10yie"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "fx_exporter_basket": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: public fixings (H.10 where available)"
+  },
+  "description": "equal-weight USD value of AUD, CAD, NOK, NZD, CLP, ZAR (daily fixings)",
+  "executables": 1536,
+  "families": [
+   "B1-F14"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "fx_exporter_basket"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "fx_intervention": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: publication lags differ by country, from same day to months"
+  },
+  "description": "official net FX intervention amounts (purchases of local currency positive) where published (BCB, BanRep, BI, RBI, CBRT)",
+  "executables": 4800,
+  "families": [
+   "B2-F52"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "fx_intervention:BR",
+   "fx_intervention:CO",
+   "fx_intervention:ID",
+   "fx_intervention:IN",
+   "fx_intervention:TR"
+  ],
+  "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "fx_reserves": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: central bank releases and IMF SDDS templates; valuation adjustment point-in-time with currency shares as published before each observation"
+  },
+  "description": "official FX reserves per country, valuation-adjusted point-in-time with the currency shares as published (IMF COFER or the central bank) before each observation, never shares estimated over the full sample",
+  "executables": 3072,
+  "families": [
+   "B1-F13"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 4,
+  "keys": [
+   "fx_reserves:BR",
+   "fx_reserves:CL",
+   "fx_reserves:CO",
+   "fx_reserves:ID",
+   "fx_reserves:IN",
+   "fx_reserves:KR",
+   "fx_reserves:MX",
+   "fx_reserves:PE",
+   "fx_reserves:PH",
+   "fx_reserves:TH",
+   "fx_reserves:TW"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "fx_risk_betas": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: derived from H.10 and Norgate settlements by a declared derivation (02-D13)"
+  },
+  "description": "per currency, rolling statistics of daily H.10 returns: downside beta to the S&P 500 e-mini on days it falls (needs Norgate ES, so computed runner-side) and beta to innovations in global FX volatility (H.10 only), columns downbeta:<ccy> and volbeta:<ccy>",
+  "executables": 9216,
+  "families": [
+   "B4-F201",
+   "B4-F202"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 4,
+  "keys": [
+   "fx_risk_betas:downbeta:FX_AUDUSD",
+   "fx_risk_betas:downbeta:FX_EURUSD",
+   "fx_risk_betas:downbeta:FX_GBPUSD",
+   "fx_risk_betas:downbeta:FX_NZDUSD",
+   "fx_risk_betas:downbeta:FX_USDBRL",
+   "fx_risk_betas:downbeta:FX_USDCAD",
+   "fx_risk_betas:downbeta:FX_USDCHF",
+   "fx_risk_betas:downbeta:FX_USDINR",
+   "fx_risk_betas:downbeta:FX_USDJPY",
+   "fx_risk_betas:downbeta:FX_USDKRW",
+   "fx_risk_betas:downbeta:FX_USDMXN",
+   "fx_risk_betas:downbeta:FX_USDNOK",
+   "fx_risk_betas:downbeta:FX_USDSEK",
+   "fx_risk_betas:downbeta:FX_USDZAR",
+   "fx_risk_betas:volbeta:FX_AUDUSD",
+   "fx_risk_betas:volbeta:FX_EURUSD",
+   "fx_risk_betas:volbeta:FX_GBPUSD",
+   "fx_risk_betas:volbeta:FX_NZDUSD",
+   "fx_risk_betas:volbeta:FX_USDBRL",
+   "fx_risk_betas:volbeta:FX_USDCAD",
+   "fx_risk_betas:volbeta:FX_USDCHF",
+   "fx_risk_betas:volbeta:FX_USDINR",
+   "fx_risk_betas:volbeta:FX_USDJPY",
+   "fx_risk_betas:volbeta:FX_USDKRW",
+   "fx_risk_betas:volbeta:FX_USDMXN",
+   "fx_risk_betas:volbeta:FX_USDNOK",
+   "fx_risk_betas:volbeta:FX_USDSEK",
+   "fx_risk_betas:volbeta:FX_USDZAR"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "gold_etf_holdings": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: sponsor websites; history availability unverified"
+  },
+  "description": "tonnes of gold held by the largest physically backed gold ETFs, as published by their sponsors",
+  "executables": 1920,
+  "families": [
+   "B1-F41"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "gold_etf_holdings"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "gpr_index": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: authors' website; revised when the method changes (vintages)"
+  },
+  "description": "Caldara-Iacoviello daily geopolitical risk index",
+  "executables": 4320,
+  "families": [
+   "B2-F109"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "gpr_index"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "gulf_shutins": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: BSEE storm reports"
+  },
+  "description": "BSEE share of Gulf of Mexico oil and gas production shut in, during tropical-storm events (0 otherwise)",
+  "executables": 2880,
+  "families": [
+   "B2-F98"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "gulf_shutins:gas",
+   "gulf_shutins:oil"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "h10_logfx": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.10 is published the next business day in the afternoon (manhattan.ops.timing us_fed_fx)"
+  },
+  "description": "log of the USD value of one unit of each currency, Federal Reserve H.10 noon buying rates (FRED DEX*), plus the broad trade-weighted dollar index (DTWEXBGS) as column usd_broad",
+  "executables": 11712,
+  "families": [
+   "B3-F170",
+   "B4-F218",
+   "B4-F233"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 5,
+  "keys": [
+   "h10_logfx:FX_USDINR",
+   "h10_logfx:FX_USDKRW",
+   "h10_logfx:FX_USDMYR",
+   "h10_logfx:FX_USDSGD",
+   "h10_logfx:FX_USDTHB",
+   "h10_logfx:FX_USDTWD",
+   "h10_logfx:holiday_ret:FX_AUDUSD",
+   "h10_logfx:holiday_ret:FX_EURUSD",
+   "h10_logfx:holiday_ret:FX_GBPUSD",
+   "h10_logfx:holiday_ret:FX_NZDUSD",
+   "h10_logfx:holiday_ret:FX_USDCAD",
+   "h10_logfx:holiday_ret:FX_USDCHF",
+   "h10_logfx:holiday_ret:FX_USDJPY",
+   "h10_logfx:holiday_ret:FX_USDNOK",
+   "h10_logfx:holiday_ret:FX_USDSEK",
+   "h10_logfx:partners:FX_AUDUSD",
+   "h10_logfx:partners:FX_EURUSD",
+   "h10_logfx:partners:FX_GBPUSD",
+   "h10_logfx:partners:FX_NZDUSD",
+   "h10_logfx:partners:FX_USDBRL",
+   "h10_logfx:partners:FX_USDCAD",
+   "h10_logfx:partners:FX_USDCHF",
+   "h10_logfx:partners:FX_USDINR",
+   "h10_logfx:partners:FX_USDJPY",
+   "h10_logfx:partners:FX_USDKRW",
+   "h10_logfx:partners:FX_USDMXN",
+   "h10_logfx:partners:FX_USDNOK",
+   "h10_logfx:partners:FX_USDSEK",
+   "h10_logfx:partners:FX_USDZAR"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "h15_curve": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.15 / FRED DGS10, DGS2, DFII10; release timing UNVERIFIED"
+  },
+  "description": "H.15 constant-maturity yields, columns slope_10y_2y (10-year minus 2-year) and tips10 (10-year TIPS), daily",
+  "executables": 2880,
+  "families": [
+   "B5-F237"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "h15_curve:tips10"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "h41": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: H.4.1 Thursday 16:30 ET; holiday shifts"
+  },
+  "description": "Federal Reserve H.4.1 weekly items: reserve balances, central bank liquidity swaps, securities held in custody for foreign official accounts, SOMA holdings (columns)",
+  "executables": 15840,
+  "families": [
+   "B2-F59",
+   "B2-F60",
+   "B3-F198"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 7,
+  "keys": [
+   "h41:custody",
+   "h41:reserves",
+   "h41:swaps"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "harvest_active": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA NASS Monday 16:00 ET releases, April to November"
+  },
+  "description": "indicator built from USDA Crop Progress, +1 while 10% to 90% of a crop is harvested, else 0",
+  "executables": 576,
+  "families": [
+   "B1-F36"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "harvest_active:corn",
+   "harvest_active:cotton",
+   "harvest_active:soybeans",
+   "harvest_active:winter_wheat"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "hdd_anomaly": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: NOAA CPC weekly degree-day reports"
+  },
+  "description": "US population-weighted heating plus cooling degree days of the past week minus their 30-year normal",
+  "executables": 3888,
+  "families": [
+   "B1-F44",
+   "B2-F106"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "hdd_anomaly"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "hogs_pigs": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA NASS quarterly release"
+  },
+  "description": "USDA Quarterly Hogs and Pigs, total inventory year-on-year, first release",
+  "executables": 1920,
+  "families": [
+   "B2-F93"
+  ],
+  "frequency": "quarterly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "hogs_pigs"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "imd_monsoon": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: IMD weekly reports"
+  },
+  "description": "India Meteorological Department cumulative all-India monsoon rainfall departure from normal, per cent (June to September; zero outside)",
+  "executables": 2160,
+  "families": [
+   "B3-F183"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "imd_monsoon"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "india_gold_duty": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Union Budget and CBIC notifications"
+  },
+  "description": "change in India's effective gold import duty (percentage points), dated on the announcement, zero otherwise",
+  "executables": 960,
+  "families": [
+   "B6-F254"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "india_gold_duty"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "industrial_production": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: national release calendars; vintages needed"
+  },
+  "description": "industrial production, year-on-year, first release per country",
+  "executables": 7680,
+  "families": [
+   "B2-F54"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "industrial_production:BR",
+   "industrial_production:CL",
+   "industrial_production:CO",
+   "industrial_production:CZ",
+   "industrial_production:HU",
+   "industrial_production:KR",
+   "industrial_production:MX",
+   "industrial_production:PL",
+   "industrial_production:TH",
+   "industrial_production:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "jp_intervention": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release; daily detail only when published",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: MoF monthly totals at month end, daily detail quarterly"
+  },
+  "description": "Japan MoF foreign-exchange intervention amounts, by day (positive = yen purchases), monthly and quarterly releases",
+  "executables": 2880,
+  "families": [
+   "B5-F242"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "jp_intervention"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "jp_mof_flows": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: MoF Thursday 08:50 JST release"
+  },
+  "description": "Japan MoF weekly international transactions in securities, residents' net purchases of foreign bonds (JPY)",
+  "executables": 2400,
+  "families": [
+   "B2-F61"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "jp_mof_flows"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "levetf_rebalance": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: ETF sponsors' daily holdings files; history availability unverified"
+  },
+  "description": "estimated end-of-day rebalancing demand of leveraged and inverse commodity ETFs per future (gamma times AUM times the day's return), as a share of open interest; derived from published ETF holdings and Norgate settlements (runner-side)",
+  "executables": 720,
+  "families": [
+   "B6-F253"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "levetf_rebalance:CL",
+   "levetf_rebalance:GC",
+   "levetf_rebalance:NG"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "loadshedding": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: Eskom announcements; history reconstructed from press"
+  },
+  "description": "Eskom load-shedding stage in force (0 to 8), daily",
+  "executables": 2400,
+  "families": [
+   "B2-F100"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "loadshedding"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "nbs_pmi": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: NBS last day of the month 09:30 Beijing"
+  },
+  "description": "China NBS official manufacturing PMI, first release",
+  "executables": 3840,
+  "families": [
+   "B3-F175"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "nbs_pmi"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "nfa_gdp": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: IMF IIP release calendar; values as first published, never later revisions"
+  },
+  "description": "net foreign asset position as a share of GDP per country (IMF IIP or Lane-Milesi-Ferretti), as published before each observation (first release, annual or quarterly)",
+  "executables": 4608,
+  "families": [
+   "B6-F250"
+  ],
+  "frequency": "quarterly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "nfa_gdp:AU",
+   "nfa_gdp:BR",
+   "nfa_gdp:CA",
+   "nfa_gdp:CH",
+   "nfa_gdp:EA",
+   "nfa_gdp:GB",
+   "nfa_gdp:IN",
+   "nfa_gdp:JP",
+   "nfa_gdp:KR",
+   "nfa_gdp:MX",
+   "nfa_gdp:NO",
+   "nfa_gdp:NZ",
+   "nfa_gdp:SE",
+   "nfa_gdp:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "norges_fx": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: announced on the last business day of the previous month"
+  },
+  "description": "Norges Bank's announced daily NOK purchase (+) or sale (-) amount for the coming month on behalf of the government (NOK millions)",
+  "executables": 1728,
+  "families": [
+   "B2-F63"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "norges_fx"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "oni_index": {
+  "availability": {
+   "day_mapping": "usable from the first close after the update",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: NOAA CPC monthly ENSO update; later revisions"
+  },
+  "description": "NOAA Oceanic Nino Index (3-month running SST anomaly), first release",
+  "executables": 2592,
+  "families": [
+   "B1-F48",
+   "B3-F182"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "oni_index"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "opec_quota_change": {
+  "availability": {
+   "day_mapping": "usable from the first close after the press release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: OPEC press releases"
+  },
+  "description": "change in the OPEC+ aggregate production target (thousand barrels per day), dated on the decision",
+  "executables": 1200,
+  "families": [
+   "B6-F256"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "opec_quota_change"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "pboc_gold": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: PBoC reserve data release on about the 7th"
+  },
+  "description": "PBoC official gold holdings (tonnes), monthly",
+  "executables": 2304,
+  "families": [
+   "B4-F215"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "pboc_gold"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "pgm_ratio": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session",
+   "kind": "daily_lag",
+   "reference": "constructed from settlements (licensed)"
+  },
+  "description": "log ratio of palladium to platinum settlement prices",
+  "executables": 4320,
+  "families": [
+   "B2-F110"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "pgm_ratio"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "planting_progress": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA NASS Monday 16:00 ET, April to June"
+  },
+  "description": "USDA Crop Progress share of corn planted minus its 5-year average for the week",
+  "executables": 2880,
+  "families": [
+   "B2-F96"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "planting_progress"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "rate_diff_2y": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: central bank and Treasury yield curves"
+  },
+  "description": "2-year government yield of each country minus the 2-year US Treasury yield (daily closes)",
+  "executables": 3840,
+  "families": [
+   "B1-F11"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 4,
+  "keys": [
+   "rate_diff_2y:AU",
+   "rate_diff_2y:BR",
+   "rate_diff_2y:CA",
+   "rate_diff_2y:CH",
+   "rate_diff_2y:CL",
+   "rate_diff_2y:CO",
+   "rate_diff_2y:CZ",
+   "rate_diff_2y:EU",
+   "rate_diff_2y:GB",
+   "rate_diff_2y:HU",
+   "rate_diff_2y:JP",
+   "rate_diff_2y:KR",
+   "rate_diff_2y:MX",
+   "rate_diff_2y:NO",
+   "rate_diff_2y:NZ",
+   "rate_diff_2y:PL",
+   "rate_diff_2y:SE",
+   "rate_diff_2y:TH",
+   "rate_diff_2y:ZA"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "rig_counts": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Friday 13:00 ET; licence of history unknown"
+  },
+  "description": "Baker Hughes US oil and gas rotary rig counts (columns), weekly",
+  "executables": 5760,
+  "families": [
+   "B2-F107"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "rig_counts:gas",
+   "rig_counts:oil"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "sge_premium": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: SGE and LBMA publication; LBMA licence"
+  },
+  "description": "Shanghai Gold Exchange Au9999 price minus London PM fix converted at USD/CNY, per cent",
+  "executables": 2400,
+  "families": [
+   "B2-F108"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "sge_premium"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "snb_sight_deposits": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: SNB Monday release"
+  },
+  "description": "SNB weekly total sight deposits (CHF)",
+  "executables": 2400,
+  "families": [
+   "B2-F64"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "snb_sight_deposits"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "snowpack": {
+  "availability": {
+   "day_mapping": "usable from the first close after the report",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: NRCS SNOTEL daily reports, sampled weekly"
+  },
+  "description": "western US snow water equivalent as a share of the median on the date, minus 100 (NRCS SNOTEL basin index; negative means below median), weekly",
+  "executables": 2160,
+  "families": [
+   "B5-F248"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "snowpack"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "south_harvest": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: weekly harvest-progress reports"
+  },
+  "description": "indicator, +1 while 10% to 90% of the Brazilian or Argentine soybean crop is harvested (CONAB, Buenos Aires Grain Exchange)",
+  "executables": 720,
+  "families": [
+   "B2-F95"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "south_harvest"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "spr_sales": {
+  "availability": {
+   "day_mapping": "usable from the first close after the notice",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: DOE notices of sale and solicitations"
+  },
+  "description": "DOE Strategic Petroleum Reserve scheduled sales minus purchases for the coming month (barrels per day)",
+  "executables": 960,
+  "families": [
+   "B2-F113"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "spr_sales"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "tfx_retail_fx": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: TFX public statistics; history availability and licence unverified"
+  },
+  "description": "Tokyo Financial Exchange Click 365 retail open positions per currency against the yen (net long share), weekly",
+  "executables": 1536,
+  "families": [
+   "B5-F241"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "tfx_retail_fx:FX_AUDUSD",
+   "tfx_retail_fx:FX_NZDUSD",
+   "tfx_retail_fx:FX_USDMXN",
+   "tfx_retail_fx:FX_USDZAR"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "tips10_yield": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.15 / FRED DFII10; release timing UNVERIFIED"
+  },
+  "description": "10-year TIPS real yield (H.15)",
+  "executables": 2304,
+  "families": [
+   "B1-F37"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "tips10_yield"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "tot_index": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: constructed; weights from UN Comtrade one year lagged"
+  },
+  "description": "country export-weighted commodity price index built from public commodity prices and fixed lagged export weights (no revisions; weights from the year before)",
+  "executables": 1920,
+  "families": [
+   "B1-F05"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "tot_index:AU",
+   "tot_index:BR",
+   "tot_index:CA",
+   "tot_index:CL",
+   "tot_index:NO",
+   "tot_index:NZ",
+   "tot_index:ZA"
+  ],
+  "licence": "unknown",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "unica_mix": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: UNICA fortnightly reports"
+  },
+  "description": "UNICA centre-south Brazil sugar mix (share of cane to sugar), change versus the same fortnight a year earlier",
+  "executables": 2880,
+  "families": [
+   "B2-F103"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "unica_mix"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "us_mint_sales": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: US Mint sales reports"
+  },
+  "description": "US Mint American Eagle gold bullion coin sales, ounces, year-on-year",
+  "executables": 2880,
+  "families": [
+   "B2-F114"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "us_mint_sales"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "usda_cash_basis": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: USDA AMS daily state grain reports"
+  },
+  "description": "average interior cash bid minus nearby futures for corn, soybeans and wheat (USDA AMS daily grain reports)",
+  "executables": 1536,
+  "families": [
+   "B4-F231"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "usda_cash_basis:corn",
+   "usda_cash_basis:soybeans",
+   "usda_cash_basis:wheat"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "usda_exports": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA Monday and Thursday releases"
+  },
+  "description": "USDA weekly export inspections (grains) and export sales (cotton), minus the 5-year same-week average",
+  "executables": 4320,
+  "families": [
+   "B2-F91"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "usda_exports:corn",
+   "usda_exports:cotton",
+   "usda_exports:soybeans",
+   "usda_exports:wheat"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "usda_flash_sales": {
+  "availability": {
+   "day_mapping": "usable at the close of the same session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: USDA 09:00 ET announcements"
+  },
+  "description": "USDA daily flash export sales (at least 100,000 t), tonnes per commodity per day",
+  "executables": 3840,
+  "families": [
+   "B2-F91"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "usda_flash_sales:corn",
+   "usda_flash_sales:cotton",
+   "usda_flash_sales:soybeans",
+   "usda_flash_sales:wheat"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
+ "usda_meat_cutout": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: USDA AMS afternoon reports"
+  },
+  "description": "USDA AMS boxed beef (Choice) and pork cutout values, daily, columns beef and pork, log",
+  "executables": 4032,
+  "families": [
+   "B4-F230"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "usda_meat_cutout:beef",
+   "usda_meat_cutout:pork"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "wasde_stocks_revision": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: USDA WASDE reports (first published)"
+  },
+  "description": "revision of the US ending-stocks estimate in each WASDE versus the previous report, as a share of use, for corn, soybeans and wheat",
+  "executables": 1200,
+  "families": [
+   "B6-F258"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "wasde_stocks_revision:corn",
+   "wasde_stocks_revision:soybeans",
+   "wasde_stocks_revision:wheat"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "wti_spot": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: EIA daily spot series publication lag"
+  },
+  "description": "WTI Cushing spot price (EIA)",
+  "executables": 3456,
+  "families": [
+   "B2-F58"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "wti_spot"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ }
+}

@@ -26,14 +26,14 @@ def panel():
 
 
 def test_templates_are_in_hte_and_not_in_the_compiler():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed"):
         assert t in TP.TEMPLATES and not TP.TEMPLATES[t].test_only
         assert t not in OC.KINDS                                     # 02-D7: nothing in the compiler or KINDS
     assert set(TP.PRODUCTION_TEMPLATES) == {"trend", "xsmom", "meanrev", "breakout", "carry"}
 
 
 def test_every_template_passes_the_hte_pit_probe():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed"):
         res = pit.probe(t)
         assert res["passed"] and res["checks"] == res["expected_checks"] > 0, (t, res)
 
@@ -267,3 +267,19 @@ def test_own_characteristics_streak_and_rvol():
     assert (O[:, 2] == 0).all() and (O[:25] == 0).all() and set(np.unique(O)) <= {-1.0, 0.0, 1.0}
     rv = HB._characteristic(stub.cum["commodity"], "rvol", 20)
     assert np.array_equal(O[-1, :2], np.sign(rv[-1, :2] - rv[-6, :2]))
+
+
+def test_signed_window_holds_the_sign_of_the_period_to_date_difference():
+    stub = _VendorStub({"rates": 0, "fx": 0}, T=300, A=3, seed=8)
+    stub.dates = np.array([np.datetime64("2001-01-01") + np.timedelta64(i, "D") for i in range(300)])
+    p = {"anchor": "month_end_last_session", "entry_sessions": 2, "exit_offset": 1, "lookback": 1,
+         "threshold": 0.0, "period": "M", "plus_domain": "rates", "plus_mask": 0b001, "minus_domain": "rates",
+         "minus_mask": 0b110, "assets": 0b011}
+    P = HB.TEMPLATES["fam_signed"].build(_StubCache(stub), "fx", p)
+    days = [np.datetime64(x, "D").astype(object) for x in stub.dates]
+    i = max(k for k, d in enumerate(days) if (d.year, d.month) == (2001, 3))          # last row of March
+    j = max(k for k, d in enumerate(days) if (d.year, d.month) == (2001, 2))          # last row of February
+    c = stub.cum["rates"]
+    v = (c[i - 3, 0] - c[j, 0]) - (c[i - 3, 1:] - c[j, 1:]).mean()                    # known before the window
+    assert list(P[i - 2:i + 2, 0]) == [np.sign(v)] * 4 and P[i - 3, 0] == 0 and P[i + 2, 0] == 0
+    assert (P[:, 2] == 0).all() and (P[:, 0] == P[:, 1]).all()

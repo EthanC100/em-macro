@@ -149,6 +149,22 @@ COLUMNS = {
         "params": {}, "inputs": ["norgate_cumret:<root>"], "licence": "runner-side (02-D9)", "decision": "keep",
         "note": "Signed length of the current run of same-sign daily returns, ending at row t.",
     },
+    "cover_ret": {
+        "used_as": "norgate_cumret:cover_ret:<root> (series_ts, level: the mean over the look-back rows)",
+        "formula": [
+            "r_X(t) = c_X(t) - c_X(t-1); OI_X(t) = open interest at the settlement of session t (all contracts)",
+            "cover_ret_X(t) = r_X(t) if OI_X(t) < OI_X(t-1), else 0; NaN if OI_X(t) or OI_X(t-1) is missing",
+            "a daily column (L = 1): the look-back is the transform's (level = mean over the last L rows), not the "
+            "column's",
+            "row t is usable once both its settlement and OI_X(t) are known: OI arrives a day late, so the column "
+            "carries max(a_price, a_oi) as its feature shift; r(t) is never paired with an older OI",
+        ],
+        "params": {"oi": "aggregate open interest over all listed contracts of the root; if only the held "
+                         "contract's is served, the row where the held contract changes is NaN (a roll is not a fall)"},
+        "inputs": ["norgate_cumret:<root>", "norgate open interest:<root>"], "licence": "runner-side (02-D9)",
+        "decision": "keep",
+        "note": "Confirms chat 03's draft derived.cover_ret at L = 1 (PR #124 f850be7), with the timing above.",
+    },
     "beta252": {
         "used_as": "norgate_cumret:beta252:<root> (series_xs, level)",
         "formula": [
