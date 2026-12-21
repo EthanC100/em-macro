@@ -196,3 +196,42 @@ def test_batch_1_ids_are_unchanged_by_the_batch_2_machinery(cen):
 def test_committed_batch_2_outputs_are_current():
     for path, text in N.outputs(BATCH2).items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+# ---------------------------------------------------------------- batch 3: the data path first
+
+BATCH3 = C.HERE / "batch_03.yaml"
+
+
+@pytest.fixture(scope="module")
+def doc3():
+    return C.load(BATCH3)
+
+
+def test_batch_3_builds_at_both_densities_and_inherits_batches_1_and_2(doc3):
+    assert [f["key"] for f in doc3["families"]] == [f"B3-F{i}" for i in range(121, 200)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc3, d)) == []
+    assert {f["parent"] for f in doc3["families"] if f.get("parent")} <= set(doc3["_parents"])
+    assert any(p.startswith("B2-") for p in (f.get("parent") for f in doc3["families"]) if p)
+
+
+def test_batch_3_needs_no_em_swaps_and_mostly_the_first_data_path(doc3):
+    em = {u for u, x in doc3["universes"].items() if x["domain"] == "em_rates_daily"}
+    hyps = [h for f in doc3["families"] for h in f["hypotheses"]]
+    assert not any(h["universe"] in em for h in hyps)
+    first = {"norgate_logpx", "h10_logfx", "calendar_only"}
+    assert sum(set(h["data"]) <= first for h in hyps) >= 0.7 * len(hyps)
+
+
+def test_no_duplicates_or_mirrors_across_batches_1_to_3(doc3):
+    for d in C.DENSITIES:
+        c = N.census(C.with_density(N.merged(doc3), d))
+        assert c["totals"]["families"] == 199
+        assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+        assert c["totals"]["identity_duplicates"] == 0
+
+
+def test_committed_batch_3_outputs_are_current():
+    for path, text in N.outputs(BATCH3).items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"

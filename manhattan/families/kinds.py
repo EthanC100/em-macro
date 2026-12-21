@@ -88,6 +88,28 @@ ANCHORS = {
     "year_end_last_session": ((12,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "march_end_last_session": ((3,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "june_end_last_session": ((6,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "april_end_last_session": ((4,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "august_end_last_session": ((8,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "september_end_last_session": ((9,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "october_end_last_session": ((10,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "november_end_last_session": ((11,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    # month-ends before the quarterly bond-futures delivery months (rolls happen in late Feb, May, Aug, Nov)
+    "bond_roll_month_end": ((2, 5, 8, 11), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "month_first_session": (tuple(range(1, 13)), lambda c, y, m: _first_session_on_or_after(c, date(y, m, 1))),
+    "month_session_10": (tuple(range(1, 13)), lambda c, y, m: _nth_session(c, y, m, 10)),
+    # the last session of every calendar week (Monday to Sunday)
+    "week_last_session": (tuple(range(1, 13)), lambda c, y, m: sorted(
+        {_last_session_on_or_before(c, min(d + timedelta(days=6 - d.weekday()), _month_end(y, m)))
+         for d in (date(y, m, 1) + timedelta(days=i) for i in range(_month_end(y, m).day))
+         if _last_session_on_or_before(c, min(d + timedelta(days=6 - d.weekday()), _month_end(y, m))).month == m
+         and (d + timedelta(days=6 - d.weekday())).month == m})),
+    # China's Golden Week holidays start on 1 May and 1 October
+    "golden_week_start": ((5, 10), lambda c, y, m: _first_session_on_or_after(c, date(y, m, 1))),
+    # Japanese summer and winter bonuses, paid around 10 June and 10 December
+    "jp_bonus_10": ((6, 12), lambda c, y, m: _first_session_on_or_after(c, date(y, m, 10))),
+    # the last session before Memorial Day (last Monday of May)
+    "memorial_day_eve": ((5,), lambda c, y, m: c.prev_session(
+        _month_end(y, 5) - timedelta(days=_month_end(y, 5).weekday()))),
     # Tokyo "gotobi": the 5th, 10th, 15th, 20th, 25th and the month end, on or before (preceding business day)
     "gotobi": (tuple(range(1, 13)), lambda c, y, m: sorted({_last_session_on_or_before(c, d) for d in
                                                             [date(y, m, x) for x in (5, 10, 15, 20, 25)]

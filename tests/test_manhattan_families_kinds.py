@@ -178,6 +178,18 @@ def test_rule_anchors_by_hand():
     # November 2015 on the Fed calendar: Veterans Day (Wed 11th) and Thanksgiving (Thu 26th)
     assert K.anchors("holiday_eve", CAL, date(2015, 11, 1), date(2015, 11, 30)) == [date(2015, 11, 10), date(2015, 11, 25)]
     assert K.anchors("june_end_last_session", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [date(2015, 6, 30)]
+    # May 2015: weeks end Fri 1, 8, 15, 22 (Memorial Day is Mon 25) and 29; Golden Week from Fri 1 May
+    assert K.anchors("week_last_session", CAL, date(2015, 5, 1), date(2015, 5, 31)) == [
+        date(2015, 5, 1), date(2015, 5, 8), date(2015, 5, 15), date(2015, 5, 22), date(2015, 5, 29)]
+    assert K.anchors("memorial_day_eve", CAL, date(2015, 5, 1), date(2015, 5, 31)) == [date(2015, 5, 22)]
+    assert K.anchors("golden_week_start", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [date(2015, 5, 1), date(2015, 10, 1)]
+    assert K.anchors("jp_bonus_10", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [date(2015, 6, 10), date(2015, 12, 10)]
+    assert K.anchors("bond_roll_month_end", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [
+        date(2015, 2, 27), date(2015, 5, 29), date(2015, 8, 31), date(2015, 11, 30)]
+    # January 2015: the 1st is a holiday, so the first session is Friday 2nd; the 10th session is the 15th
+    # (the 19th is Martin Luther King Day, after it)
+    assert K.anchors("month_first_session", CAL, date(2015, 1, 1), date(2015, 1, 31)) == [date(2015, 1, 2)]
+    assert K.anchors("month_session_10", CAL, date(2015, 1, 1), date(2015, 1, 31)) == [date(2015, 1, 15)]
     with pytest.raises(K.KindError):
         K.anchors("easter", CAL, D0, D0)
 

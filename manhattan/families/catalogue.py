@@ -95,7 +95,8 @@ def load(path: Path) -> dict:
         doc["_base_families"] = base["_base_families"] + [{**f, "_batch": base["batch"]} for f in base["families"]]
         doc["_base_density"] = None
         doc["_parents"] = {**base["_parents"],
-                           **{f["key"]: S.spec_hash(family_spec(f, base["batch"])) for f in base["families"]}}
+                           **{f["key"]: S.spec_hash(family_spec(f, base["batch"], base["_parents"]))
+                              for f in base["families"]}}
     return doc
 
 

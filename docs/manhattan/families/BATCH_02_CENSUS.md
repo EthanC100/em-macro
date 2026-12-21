@@ -19,7 +19,7 @@ Mapping version `m02-map/1`; catalogue SHA-256 `2d954eaf88ce867b43008603a8a34122
 | executables_unique | 13344 | 34812 |
 | identity_duplicates | 0 | 0 |
 
-## Batches 1 and 2 together: duplicates and mirrors across batches
+## Batches 1 to 2 together: duplicates and mirrors across batches
 
 - **coarse**: 120 families, 120 scientific classes, 32226 executables. Economic duplicates: none. Mirror pairs: none.
 - **dense**: 120 families, 120 scientific classes, 53694 executables. Economic duplicates: none. Mirror pairs: none.
@@ -131,7 +131,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | B2-F119 | `AF-6118ec56a5516a18` | - | flow | 1 | 24 / 144 | 64 / 384 | Chinese reserve auctions weigh on cotton |
 | B2-F120 | `AF-77e56f975ad07682` | - | behavioural | 1 | 24 / 144 | 50 / 300 | Equity drawdowns and gold's safe-haven bid |
 
-## Campaign plan with batches 1 and 2 authored (a plan, not a count)
+## Campaign plan with batches 1 to 2 authored (a plan, not a count)
 
 **coarse** (`m02-plan/1`): authored 120 families and 32226 executables of a planned 410 and 985000.
 

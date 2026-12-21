@@ -11,6 +11,8 @@ Freezes are Ethan's (hard rule 4).
 | [BATCH_01_CENSUS.md](BATCH_01_CENSUS.md) | counts per family, domain, kind; the campaign plan (generated) |
 | [BATCH_02.md](BATCH_02.md) | 70 family cards, B2-F51 to B2-F120 (generated from `manhattan/families/batch_02.yaml`) |
 | [BATCH_02_CENSUS.md](BATCH_02_CENSUS.md) | batch-2 counts at both candidate grid densities; duplicates across batches 1 and 2 (generated) |
+| [BATCH_03.md](BATCH_03.md) | 79 family cards, B3-F121 to B3-F199 (generated from `manhattan/families/batch_03.yaml`) |
+| [BATCH_03_CENSUS.md](BATCH_03_CENSUS.md) | batch-3 counts at both densities; duplicates across batches 1 to 3 (generated) |
 | `manhattan/families/kinds.py` | signal kinds `series_ts`, `series_xs`, `spread_ts`, `signed_window`; rule anchors |
 | `manhattan/families/catalogue.py`, `census.py` | schema, identities, mapping, census (`python -m manhattan.families.census`) |
 
@@ -34,6 +36,8 @@ reserve history.** Its forward record after its own freeze carries weight.
 | 02-D10 | Primary sizing of window hypotheses, given `VT10`'s cap on mostly-flat strategies (PR #115 section 8) | **Keep VT10 as primary sizing; EW as the second binding**, so the cap's effect is visible in the robustness set | primary binding of 31 window hypotheses |
 | 02-D11 | Families that take a batch-1 mechanism to a new market or data source (`parent`, 12 in batch 2): separate scientific classes? | **Yes, separate classes with `parent_family`** (ARCHITECTURE section 3); the critic sees the link. Merging them would need M2/M3 evidence on data, which is outcome-blind only on positions | class counts of batch 2 |
 | 02-D12 | Anchors on non-US calendars: `gotobi` (Tokyo), `holiday_eve` and the tax-date anchors read the universe's rule calendar, which only has US calendars today | **Add Tokyo, TARGET and the EM calendars to `manhattan.ops.timing` before those hypotheses compile** (chat 03 / #115) | B2-F51, F78, F83, F89 |
+| 02-D13 | Norgate-derived columns (realised volatility, abnormal-volume return, open-interest growth, limit-move indicator, named log spreads and ratios) are computed runner-side. Where are their definitions fixed? | **In chat 03's loader, as declared, tested derivations whose code hash enters each hypothesis's data contract before freeze** | 22 batch-3 families |
+| 02-D14 | The Turkish lira is not on H.10 (B3-F174; B2-F52, F57, F58 and F67 also use TRY) | **Source TRY from the CBRT's public rates, or drop the TRY legs before freeze** | the TRY legs of five families |
 
 **Batch 2 and grid density.** Batch 2's grids are *ladders*: every value an axis may take. `catalogue.with_density`
 turns them into grids of about 26 (`coarse`) or about 100 (`dense`) points, so either answer to 02-D1 fills them
@@ -45,7 +49,13 @@ data; ARCHITECTURE section 3).
 |---|---|---|---|---|
 | batch 1 | 50 | 74 | 1,962 | 18,882 |
 | batch 2 | 70 | 79 | 1,863 / 5,005 | 13,344 / 34,812 |
-| together | 120 (120 classes; no duplicate or mirror across batches) | 153 | | 32,226 / 53,694 |
+| batch 3 | 79 | 100 | 2,319 / 7,250 | 15,030 / 45,972 |
+| together | 199 (199 classes; no duplicate or mirror across batches) | 253 | | 47,256 / 99,666 |
+
+**Batch 3 follows the data path.** 79 of its 100 hypotheses need only Norgate futures (settlements, volume, open
+interest), H.10 FX spot or rule calendars. The other 21 use public series (FRED, CPI, policy rates, USDA, NOAA,
+CME margin notices, IMD, Drought Monitor) or public record calendars. None needs EM swaps, and none uses licensed data
+beyond Norgate. 27 of its families name a parent in batch 1 or 2.
 
 ## 2. Relation to earlier drafts
 
@@ -85,7 +95,13 @@ data; ARCHITECTURE section 3).
    notices, US Mint sales, China customs, ICE certified stocks, China cotton auctions. New record sources: buybacks,
    syndications, lifer plans, Eurobond pricings, IG upgrades, `mx_tax_deadlines` (PR #115's), remittance peaks, mining
    tax dates, tourism seasons, MSCI reviews, weather windows, EIA gas report dates.
-5. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
+5. **Batch 3 adds** Norgate roots ES, ZQ, BTP, CGB, GF, ZO, DC, LBS, OJ, RC (London robusta), LCC (London cocoa),
+   LSU (white sugar), LGO (gasoil) and ALI. It also adds front-minus-next spreads for TY, FV, US, RX, DU and GC, the
+   HO-RB and RB-CL spreads, and the derived columns of 02-D13. From H.10 it uses SGD, MYR, CNY and the broad dollar
+   index. Public series: STLFSI4, BAA10Y, HOUST, MORTGAGE30US, CME margin advisories, IMD monsoon, US Drought
+   Monitor. Record sources: ECB and BoE meeting dates, refunding dates, EIA petroleum report dates, Eurosystem
+   purchase calendars.
+6. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
    WASDE; OPEC; purchase-operation schedules; pension-contribution dates; index-inclusion dates; rating actions;
    festival and Lunar New Year dates; RVP transition dates; first notice days.
 

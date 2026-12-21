@@ -296,7 +296,8 @@ def ladder_census_markdown(doc: dict, by: dict, allc: dict) -> str:
     keys = ["families", "scientific_classes", "hypotheses", "variants", "primary_executables", "executables",
             "executables_unique", "identity_duplicates"]
     lines += [_md_table(["level"] + list(by), [(k,) + tuple(by[d]["totals"][k] for d in by) for k in keys]), ""]
-    lines += ["## Batches 1 and 2 together: duplicates and mirrors across batches", ""]
+    upto = " to ".join(dict.fromkeys(["1", str(n)]))
+    lines += [f"## Batches {upto} together: duplicates and mirrors across batches", ""]
     for d, c in allc.items():
         lines.append(f"- **{d}**: {c['totals']['families']} families, {c['totals']['scientific_classes']} scientific "
                      f"classes, {c['totals']['executables']} executables. Economic duplicates: "
@@ -318,7 +319,7 @@ def ladder_census_markdown(doc: dict, by: dict, allc: dict) -> str:
                     + (r["title"],))
     lines += [_md_table(["key", "family", "sign", "class", "hyp."] + [f"{d}: variants / executables" for d in by]
                         + ["title"], rows), ""]
-    lines += ["## Campaign plan with batches 1 and 2 authored (a plan, not a count)", ""]
+    lines += [f"## Campaign plan with batches {upto} authored (a plan, not a count)", ""]
     for d, c in allc.items():
         pl = plan(c)
         lines += [f"**{d}** (`{pl['version']}`): authored {pl['totals']['batch1_families']} families and "
