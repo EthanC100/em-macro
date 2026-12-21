@@ -6,6 +6,46 @@ chat 02's structure, production stages (a)–(c), about 190 families enrolled at
 `α_F = 0.05`, ten forward years). Results: `results/manhattan_sim/forward_power/`. Test:
 `tests/test_manhattan_forward_power_script.py`. No adopted or protected file was changed.
 
+## Since 2026-12-21: every design is judged with serial correlation and varying volatility
+
+The first version of this note used a world with **no serial correlation**. In that world the daily design looked
+best, and then failed its pre-check on D07a ([DAILY_EPROCESS_PRECHECK.md](DAILY_EPROCESS_PRECHECK.md)). The harness's
+defaults are now two worlds, and no design is judged without both:
+
+- **stress** (validity): AR(1) +0.2 on every strategy's return noise, as in D07a. On top of that, slowly varying
+  volatility (about ×0.4 to ×2.5) and t(4) shocks. Judged on V5 (null components whose tracking wealth reaches 20
+  and 100; limits 6% and 1.5%) and on false rejections.
+- **main** (power): the same, with the AR(1) coefficient drawn per hypothesis from −0.1 to +0.2.
+
+The tables after this section, under "Designs tested", are from the earlier world **without** serial correlation,
+kept for reference only. 20 replications each, about 182 null families enrolled per replication:
+
+| design | stress: V5 at 20 / at 100 | stress: false rejections (pooled FDR) | main: V5 at 20 | main: Sharpe 2 within 10 y (median years) | main: Sharpe 1 within 10 y |
+|---|---|---|---|---|---|
+| **base (3.1, weekly)** | **0.66% / 0.00%** | 0 | 0.63% | **60% (8.8)** | **5%** |
+| weekly, top 3 fractions | 1.50% / 0.19% (2.3× base) | 0 | 1.64% | 68% (8.2) | 8% |
+| weekly, top fraction | 4.03% / 0.52% (6× base) | 0 | 4.23% | 68% (7.7) | 13% |
+| weekly, plug-in | 1.17% / 0.09% | 0 | 0.97% | 60% (8.5) | 8% |
+| **daily** (01-D14, reversed) | 4.10% / **1.16%** | 0 | 2.43% | 78% (6.6) | 7% |
+| **daily, top 3** | **7.41% / 2.04%: over both limits** | 2 (12.5%) | 4.78% | 82% (6.2) | 17% |
+| weekly, fixed scale | 0.67% / 0.05% | 0 | 0.68% | 42% (over 10) | 2% |
+| family portfolio only / hypotheses only | 0.72% / 0.61% | 0 | 0.58% / 0.68% | 60% (8.8) | 5% |
+| reference, not valid: no guard | 0.66% / 0.00% | 0 | 0.63% | 60% (8.8) | 5% |
+
+**What the realistic world changes.**
+- **The baseline is slower than the protocol's arithmetic.** With serial correlation in some families, the
+  variance-ratio rule rightly stops betting on them. Only 60% of Sharpe-2 families reach formal support within ten
+  years (median 8.8 years), and 5% of Sharpe-1 families.
+- **Every design that gains much power does it by betting through serial correlation**, and that is exactly what
+  inflates V5 in the stress world. The daily designs fail outright.
+- **Weekly with the top three fractions** keeps V5 well inside the limit (1.5%, against 6%), but at 2.3× the
+  baseline in the stress world. Its exploratory D07a/D01 pre-check gave no false rejection in 60 replications each,
+  with V5 at 20 of 0.59% (D07a) and 1.05% (D01): 2.7× and 2.6× the weekly baseline (0.22%, 0.40%). It gains about
+  half a year at Sharpe 2. **It does not meet master's "no worse than about 1.5× base" bar, so it is not drafted as
+  a v4.0 option.** Results: `results/manhattan_sim/exploratory/top3_precheck.json`.
+- **Conclusion: keep 3.1's weekly e-process unchanged.** None of the designs tested here is both valid and
+  meaningfully faster. Results: `results/manhattan_sim/forward_power/forward_power_{main,stress}.json`.
+
 ## The constraint, in one line
 
 An e-process confirms a family once its wealth reaches its bar, here about 5,600. ln(5,600) is 8.6 units of
@@ -15,7 +55,7 @@ grows log-wealth by `S²/2` a year. So **no valid design can do better than abou
 the gap between 3.1's design and the limit. A Sharpe ratio of 1 cannot reach formal support in ten years by any
 valid betting design at this bar.
 
-## Designs tested (each keeps the anytime-valid form)
+## Designs tested in the earlier world without serial correlation (reference only)
 
 Every design keeps three things:
 - a non-negative wealth process built from bets that depend only on earlier periods;
