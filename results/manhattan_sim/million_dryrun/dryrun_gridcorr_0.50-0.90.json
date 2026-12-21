@@ -1,0 +1,680 @@
+{
+ "note": "synthetic data only; structure from chat 02's census; see the module docstring for every assumption",
+ "reps": [
+  {
+   "seed": 20261221,
+   "grid_corr": [
+    0.5,
+    0.9
+   ],
+   "families": 259,
+   "variants": 17205,
+   "executables": 1000080,
+   "stage_a": 1695,
+   "stage_a_reasons": {
+    "exact alias": 1327,
+    "missing > 5%": 196,
+    "cost cap": 107,
+    "never holds a position": 65
+   },
+   "stage_b": 12055,
+   "stage_c": 0,
+   "survivors": 3455,
+   "families_with_survivor": 251,
+   "survivors_per_family_median": 11.0,
+   "survivors_per_family_min": 0,
+   "planted_survivors": {
+    "B1-F08": 26,
+    "B1-F42": 8,
+    "B2-F77": 37,
+    "B2-F112": 22,
+    "B3-F147": 38,
+    "B3-F182": 19,
+    "B4-F217": 42,
+    "B6-F252": 62
+   },
+   "planted_realised_sharpe_fwd": {
+    "B1-F08": 0.38,
+    "B1-F42": 0.28,
+    "B2-F77": 0.44,
+    "B2-F112": 0.71,
+    "B3-F147": 0.74,
+    "B3-F182": 1.13,
+    "B4-F217": 1.95,
+    "B6-F252": 2.37
+   },
+   "forward_one_enrolment": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 6198.3,
+    "bar_max": 6198.3,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       6.17,
+       6.17
+      ]
+     }
+    }
+   },
+   "forward_staged_15_then_rest": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 2489.4,
+    "bar_max": 6699.5,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       7.8,
+       7.1
+      ]
+     }
+    }
+   },
+   "candidates_as_if_blind": {
+    "i": {
+     "rejected": 2,
+     "false": 2
+    },
+    "ii": {
+     "rejected": 0,
+     "false": 0
+    },
+    "flag_p01": 5,
+    "flag_false": 2
+   },
+   "cpu_seconds": {
+    "generate": 3.0,
+    "stage_ab": 0.0,
+    "stage_c": 0.1,
+    "robustness": 0.0,
+    "eprocess": 0.9,
+    "spa": 14.8,
+    "forward": 0.1
+   },
+   "wall_seconds": 19.9
+  },
+  {
+   "seed": 20261222,
+   "grid_corr": [
+    0.5,
+    0.9
+   ],
+   "families": 259,
+   "variants": 17205,
+   "executables": 1000080,
+   "stage_a": 1658,
+   "stage_a_reasons": {
+    "exact alias": 1298,
+    "missing > 5%": 174,
+    "never holds a position": 91,
+    "cost cap": 95
+   },
+   "stage_b": 11917,
+   "stage_c": 0,
+   "survivors": 3630,
+   "families_with_survivor": 251,
+   "survivors_per_family_median": 11.0,
+   "survivors_per_family_min": 0,
+   "planted_survivors": {
+    "B1-F08": 24,
+    "B1-F42": 14,
+    "B2-F77": 39,
+    "B2-F112": 20,
+    "B3-F147": 34,
+    "B3-F182": 34,
+    "B4-F217": 43,
+    "B6-F252": 64
+   },
+   "planted_realised_sharpe_fwd": {
+    "B1-F08": 0.3,
+    "B1-F42": 0.67,
+    "B2-F77": 0.51,
+    "B2-F112": 0.67,
+    "B3-F147": 0.67,
+    "B3-F182": 0.91,
+    "B4-F217": 1.6,
+    "B6-F252": 2.03
+   },
+   "forward_one_enrolment": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 6198.3,
+    "bar_max": 6198.3,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       9.68,
+       6.83
+      ]
+     }
+    }
+   },
+   "forward_staged_15_then_rest": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 2557.3,
+    "bar_max": 6767.4,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       9.9,
+       8.59
+      ]
+     }
+    }
+   },
+   "candidates_as_if_blind": {
+    "i": {
+     "rejected": 0,
+     "false": 0
+    },
+    "ii": {
+     "rejected": 0,
+     "false": 0
+    },
+    "flag_p01": 1,
+    "flag_false": 1
+   },
+   "cpu_seconds": {
+    "generate": 2.8,
+    "stage_ab": 0.0,
+    "stage_c": 0.1,
+    "robustness": 0.0,
+    "eprocess": 0.8,
+    "spa": 11.2,
+    "forward": 0.1
+   },
+   "wall_seconds": 15.2
+  },
+  {
+   "seed": 20261223,
+   "grid_corr": [
+    0.5,
+    0.9
+   ],
+   "families": 259,
+   "variants": 17205,
+   "executables": 1000080,
+   "stage_a": 1745,
+   "stage_a_reasons": {
+    "exact alias": 1357,
+    "missing > 5%": 151,
+    "never holds a position": 87,
+    "cost cap": 150
+   },
+   "stage_b": 12023,
+   "stage_c": 0,
+   "survivors": 3437,
+   "families_with_survivor": 242,
+   "survivors_per_family_median": 11.0,
+   "survivors_per_family_min": 0,
+   "planted_survivors": {
+    "B1-F08": 29,
+    "B1-F42": 4,
+    "B2-F77": 20,
+    "B2-F112": 22,
+    "B3-F147": 53,
+    "B3-F182": 22,
+    "B4-F217": 42,
+    "B6-F252": 61
+   },
+   "planted_realised_sharpe_fwd": {
+    "B1-F08": 0.6,
+    "B1-F42": 0.59,
+    "B2-F77": 0.59,
+    "B2-F112": 0.87,
+    "B3-F147": 0.98,
+    "B3-F182": 0.94,
+    "B4-F217": 1.72,
+    "B6-F252": 1.6
+   },
+   "forward_one_enrolment": {
+    "enrolled": 242,
+    "gamma_spent": 0.7925,
+    "bar_min": 6107.6,
+    "bar_max": 6107.6,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       8.97,
+       8.97
+      ]
+     }
+    }
+   },
+   "forward_staged_15_then_rest": {
+    "enrolled": 242,
+    "gamma_spent": 0.7925,
+    "bar_min": 2557.3,
+    "bar_max": 6676.8,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       9.62,
+       8.97
+      ]
+     }
+    }
+   },
+   "candidates_as_if_blind": {
+    "i": {
+     "rejected": 0,
+     "false": 0
+    },
+    "ii": {
+     "rejected": 0,
+     "false": 0
+    },
+    "flag_p01": 2,
+    "flag_false": 1
+   },
+   "cpu_seconds": {
+    "generate": 2.8,
+    "stage_ab": 0.0,
+    "stage_c": 0.1,
+    "robustness": 0.0,
+    "eprocess": 0.7,
+    "spa": 11.5,
+    "forward": 0.1
+   },
+   "wall_seconds": 15.7
+  },
+  {
+   "seed": 20261224,
+   "grid_corr": [
+    0.5,
+    0.9
+   ],
+   "families": 259,
+   "variants": 17205,
+   "executables": 1000080,
+   "stage_a": 1741,
+   "stage_a_reasons": {
+    "exact alias": 1267,
+    "missing > 5%": 178,
+    "cost cap": 204,
+    "never holds a position": 92
+   },
+   "stage_b": 12025,
+   "stage_c": 0,
+   "survivors": 3439,
+   "families_with_survivor": 251,
+   "survivors_per_family_median": 12.0,
+   "survivors_per_family_min": 0,
+   "planted_survivors": {
+    "B1-F08": 21,
+    "B1-F42": 6,
+    "B2-F77": 20,
+    "B2-F112": 18,
+    "B3-F147": 49,
+    "B3-F182": 15,
+    "B4-F217": 41,
+    "B6-F252": 59
+   },
+   "planted_realised_sharpe_fwd": {
+    "B1-F08": -0.15,
+    "B1-F42": 0.54,
+    "B2-F77": 0.42,
+    "B2-F112": 0.83,
+    "B3-F147": 1.01,
+    "B3-F182": 0.71,
+    "B4-F217": 1.18,
+    "B6-F252": 1.89
+   },
+   "forward_one_enrolment": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 6198.3,
+    "bar_max": 6198.3,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 1,
+      "years": [
+       null,
+       9.54
+      ]
+     }
+    }
+   },
+   "forward_staged_15_then_rest": {
+    "enrolled": 251,
+    "gamma_spent": 0.8099,
+    "bar_min": 2590.2,
+    "bar_max": 6800.4,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 1,
+      "years": [
+       null,
+       9.92
+      ]
+     }
+    }
+   },
+   "candidates_as_if_blind": {
+    "i": {
+     "rejected": 0,
+     "false": 0
+    },
+    "ii": {
+     "rejected": 0,
+     "false": 0
+    },
+    "flag_p01": 4,
+    "flag_false": 4
+   },
+   "cpu_seconds": {
+    "generate": 3.0,
+    "stage_ab": 0.0,
+    "stage_c": 0.2,
+    "robustness": 0.0,
+    "eprocess": 0.8,
+    "spa": 11.1,
+    "forward": 0.1
+   },
+   "wall_seconds": 16.4
+  },
+  {
+   "seed": 20261225,
+   "grid_corr": [
+    0.5,
+    0.9
+   ],
+   "families": 259,
+   "variants": 17205,
+   "executables": 1000080,
+   "stage_a": 1857,
+   "stage_a_reasons": {
+    "exact alias": 1347,
+    "missing > 5%": 189,
+    "never holds a position": 80,
+    "cost cap": 241
+   },
+   "stage_b": 11872,
+   "stage_c": 0,
+   "survivors": 3476,
+   "families_with_survivor": 244,
+   "survivors_per_family_median": 11.0,
+   "survivors_per_family_min": 0,
+   "planted_survivors": {
+    "B1-F08": 8,
+    "B1-F42": 8,
+    "B2-F77": 42,
+    "B2-F112": 21,
+    "B3-F147": 65,
+    "B3-F182": 25,
+    "B4-F217": 46,
+    "B6-F252": 59
+   },
+   "planted_realised_sharpe_fwd": {
+    "B1-F08": -0.26,
+    "B1-F42": 0.13,
+    "B2-F77": 0.86,
+    "B2-F112": 1.1,
+    "B3-F147": 0.75,
+    "B3-F182": 1.43,
+    "B4-F217": 2.71,
+    "B6-F252": 1.64
+   },
+   "forward_one_enrolment": {
+    "enrolled": 244,
+    "gamma_spent": 0.7964,
+    "bar_min": 6127.9,
+    "bar_max": 6127.9,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       8.08,
+       9.46
+      ]
+     }
+    }
+   },
+   "forward_staged_15_then_rest": {
+    "enrolled": 244,
+    "gamma_spent": 0.7964,
+    "bar_min": 2523.7,
+    "bar_max": 6663.4,
+    "false_rejections_10y": 0,
+    "planted": {
+     "0.5": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "1.0": {
+      "families": 3,
+      "rejected_10y": 0,
+      "years": [
+       null,
+       null,
+       null
+      ]
+     },
+     "2.0": {
+      "families": 2,
+      "rejected_10y": 2,
+      "years": [
+       8.08,
+       9.31
+      ]
+     }
+    }
+   },
+   "candidates_as_if_blind": {
+    "i": {
+     "rejected": 1,
+     "false": 0
+    },
+    "ii": {
+     "rejected": 1,
+     "false": 0
+    },
+    "flag_p01": 5,
+    "flag_false": 4
+   },
+   "cpu_seconds": {
+    "generate": 3.1,
+    "stage_ab": 0.0,
+    "stage_c": 0.2,
+    "robustness": 0.0,
+    "eprocess": 0.9,
+    "spa": 13.9,
+    "forward": 0.1
+   },
+   "wall_seconds": 19.2
+  }
+ ]
+}

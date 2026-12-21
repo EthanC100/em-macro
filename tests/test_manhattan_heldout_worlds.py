@@ -392,3 +392,66 @@ def test_the_route_a_held_out_report(tmp_path, monkeypatch):
     assert "### H08m at STD (2 of 2000 replications)" in text and "M10" in text and "SPA size" not in text
     assert summary["components"]["forward test, E-ALL"].get("pilot", 0) >= 3
     assert summary["components"]["within-family SPA test"] == {}
+
+
+# ------------------------------------------------------------------ route B of simulation pre-registration v3 (set 2)
+
+def test_route_b_held_out_runs_use_the_prewhitened_spa_of_record():
+    out = ph.run_replication("H01", "STD", 0, dict(HAND["H01"], mirror_share=0.5), branch=seeds.DEVELOPMENT, sha=FAKE1,
+                             size=SMALL, route_b=True)
+    assert out["kind"] == "heldout-b" and out["n_families"] == 8
+    assert "m3_p0.05_num" in out and "m1_i_b4" in out and "m2_ii_y10" in out and 0.0 <= out["mean_phi"] <= 0.95
+    h12 = ph.run_replication("H12", "STD", 0, HAND["H12"], branch=seeds.DEVELOPMENT, sha=FAKE1, size=SMALL, route_b=True)
+    assert h12["kind"] == "heldout-b" and "pw_p0.05_num" in h12 and "oracle_p0.05_num" in h12
+    assert h12["pw_p0.05_num"] == h12["m3_p0.05_num"]                 # the hedge-aware prewhitened test is the one of record
+    assert not [k for k in h12 if k.startswith("v31_")]
+    with pytest.raises(ValueError, match="not both"):
+        ph.run_replication("H01", "STD", 0, HAND["H01"], branch=0, sha=FAKE1, size=SMALL, route_a=True, route_b=True)
+
+
+def test_route_b_held_out_routing_code_and_adoption_gate(tmp_path, monkeypatch):
+    assert run.route("H01", "STD", "v3b") == run.route("H12", "STD", "v3b") == "heldout-b"
+    for f in ("manhattan/stats/spa_prewhiten.py", "manhattan/sim/pipeline_v3.py", "manhattan/sim/pipeline_heldout.py"):
+        assert f in run.CODE_FILES_HELDOUT_B
+    hashes = {run.code_hash("STD", version=v) for v in ("heldout", "heldout-a", "heldout-b")}
+    assert len(hashes) == 3
+    assert run.reps_path("H01", "STD", 2, version="heldout-b").parent.parent.name == "heldout-b"
+    monkeypatch.setattr(runlog, "check_heldout", lambda *a, **k: None)          # as if on the tagged commit
+    with pytest.raises(SystemExit, match="adopted"):
+        run.run_scenario("H01", "STD", 2000, confirm=2, prereg_version="v3b", out=tmp_path, quiet=True)
+
+
+def test_confirmation_planning_covers_the_held_out_runs_on_branch_k(tmp_path):
+    from manhattan.sim import collect
+    runs, branch = collect.plan_and_branch("v3b", 2)
+    assert branch == seeds.confirmation_branch(2) != seeds.DEVELOPMENT
+    assert runs and all(p in ph.READY for p in runs) and ("H12", "STD") in runs
+    assert all(z in ("STD", "LONG") for _, z in runs)
+    left = collect.missing(tmp_path, "v3b", confirm=2)
+    assert set(left) == set(runs) and all(len(v) == run.replications(s, z) for (s, z), v in left.items())
+    p = collect.plan(tmp_path, "v3b", confirm=2, max_jobs=500)
+    assert p["include"] and {(i["scenario"], i["size"]) for i in p["include"]} <= set(runs)
+    assert collect.kind("H01", "STD", "v3") == "v3-A" and collect.kind("H12", "STD", "v3b") == "v3b-D11"
+    text, n_left = collect.status(tmp_path, "v3b", confirm=2)
+    assert n_left > 0
+    assert collect.plan_and_branch("v3b", None) == (run.development_plan("v3b"), seeds.DEVELOPMENT)
+
+
+def test_the_route_b_held_out_report(tmp_path, monkeypatch):
+    import json as _json
+    from manhattan.sim import report_heldout as rh
+    monkeypatch.setitem(world.SIZES, "STD", SMALL)
+    for sid in ("H01", "H12"):
+        p = dict(HAND["H01"], mirror_share=0.5) if sid == "H01" else HAND[sid]
+        path = run.reps_path(sid, "STD", seeds.confirmation_branch(2), tmp_path, "heldout-b")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w") as f:
+            for r in range(2):
+                rec = ph.run_replication(sid, "STD", r, p, branch=2, sha=FAKE1, route_b=True)
+                rec["code"] = run.code_hash("STD", version="heldout-b")
+                f.write(_json.dumps(rec, default=float) + "\n")
+    text, summary = rh.build(2, tmp_path, route_b=True)
+    assert "### H12 at STD (2 of 2000 replications)" in text and "prewhitened hedge-aware test" in text
+    assert "mean prewhitening coefficient" in text and summary["code"] == run.code_hash("STD", version="heldout-b")
+    with pytest.raises(ValueError, match="not both"):
+        rh.build(2, tmp_path, route_a=True, route_b=True)

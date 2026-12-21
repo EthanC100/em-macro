@@ -84,8 +84,10 @@ git tag manhattan-sim-confirm-1 && git push origin manhattan-sim-confirm-1
 
 Until this tag exists, the runner refuses every held-out scenario (`runlog.check_heldout`).
 
-**8. Run confirmation run 1** (about 15 minutes of your time; about 5 to 6 hours on a 4-core machine). The workflow
-plans development runs only, so this runs on the iMac or any machine, from a **clean** checkout of the tag:
+**8. Run confirmation run 1** (about 15 minutes of your time; about 5 to 6 hours on a 4-core machine). Either on the
+runners: **Run workflow** from `main` with **sizes** `STD,LONG`, **prereg** `v3`, **confirm** `1` (every job then
+checks out the tag; download **manhattan-sim-results** and commit its `heldout-a/` folder and `runs.jsonl`). Or on
+the iMac or any machine, from a **clean** checkout of the tag:
 
 ```bash
 git checkout manhattan-sim-confirm-1

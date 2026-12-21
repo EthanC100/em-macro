@@ -66,6 +66,28 @@ def rows_for(scenario: str, size: str, reps: list[dict]) -> list[Row]:
     return rows
 
 
+def rows_route_b(scenario: str, size: str, reps: list[dict]) -> list[Row]:
+    """Route B's rows on set 2: version 1's rows with the prewhitened SPA as the test of record (its keys are the
+    ``m3_`` keys), and in H12 V3 decided on the prewhitened hedge-aware test (``report_v3.rows_spa_b``), the 3.0
+    test on the true hedged returns reported beside it."""
+    from . import report_v3
+    rows = metrics.summarise(reps, scenario, size)
+    if scenario == "H12":
+        rows = [r for r in rows if r.metric != "M3"] + report_v3.rows_spa_b(reps, scenario)
+    else:
+        rows.append(Row("info", "mean prewhitening coefficient φ⁺", float(col(reps, "mean_phi").mean()), None, None,
+                        len(reps), "mean"))
+    if "m10_den" in reps[0]:
+        den = col(reps, "m10_den")
+        for key, name in (("i", "candidate (i)"), ("ii", "candidate (ii)"), ("all", "E-ALL")):
+            if f"m10_num_{key}" in reps[0]:
+                e, lo, hi = ratio_ci(col(reps, f"m10_num_{key}"), den)
+                rows.append(Row("M10", f"rare-event null families formally supported by the end, enrolment by {name}",
+                                e, lo, hi, int(den.sum()), "ratio", "V9", "", False,
+                                "reported (SIM_PREREG §5, V9: no threshold)"))
+    return rows
+
+
 def rows_route_a(scenario: str, size: str, reps: list[dict]) -> list[Row]:
     """Route A's rows (``report_v3.rows_for``), with V2 required where version 1 requires it in a held-out scenario
     (every STD and LONG run but H08x), plus M10. Every V2 and V5 row decides the component F/E."""
@@ -108,14 +130,18 @@ def collect(k: int, out: Path = run.OUT, version: str = "heldout") -> dict:
     return found
 
 
-def build(k: int, out: Path = run.OUT, route_a: bool = False) -> tuple[str, dict]:
+def build(k: int, out: Path = run.OUT, route_a: bool = False, route_b: bool = False) -> tuple[str, dict]:
     """``route_a``: SIM_PREREG_v3's set 1. Only component F/E is decided (V2 on E-ALL enrolment, V5, V9's M10
-    reported); candidate (ii) is reported; nothing of the SPA exists to report."""
-    found = collect(k, out, "heldout-a" if route_a else "heldout")
+    reported); candidate (ii) is reported; nothing of the SPA exists to report. ``route_b``: set 2, every
+    component, with the prewhitened SPA of record; its §7 eligibility table is the input of the selection report."""
+    if route_a and route_b:
+        raise ValueError("a held-out report is of route A or route B, not both")
+    version = "heldout-a" if route_a else ("heldout-b" if route_b else "heldout")
+    found = collect(k, out, version)
     tally = {c: Counter() for c in COMPONENTS}
     failures: list[str] = []
     elig = {"i": Counter(), "ii": Counter()}
-    sections, summary = [], {"set": k, "code": run.code_hash("STD", version="heldout"), "runs": {}}
+    sections, summary = [], {"set": k, "code": run.code_hash("STD", version=version), "runs": {}}
     for scenario, size in pipeline_heldout.plan():
         need = cr.REPLICATIONS[size]
         head = f"### {scenario} at {size}"
@@ -127,7 +153,7 @@ def build(k: int, out: Path = run.OUT, route_a: bool = False) -> tuple[str, dict
         if not reps:
             sections += [head, "", f"No records on file (0 of {need}).", ""]
             continue
-        rows = rows_route_a(scenario, size, reps) if route_a else rows_for(scenario, size, reps)
+        rows = (rows_route_a if route_a else rows_route_b if route_b else rows_for)(scenario, size, reps)
         req = pipeline_heldout.required_criteria(scenario, size)
         sections += [f"{head} ({len(reps)} of {need} replications)", "",
                      f"Criteria required here: {', '.join(req) or 'none'}.", "", table(rows), ""]
@@ -180,11 +206,14 @@ def main(argv=None) -> int:
     ap.add_argument("--set", type=int, choices=[1, 2, 3], required=True, dest="k")
     ap.add_argument("--out", type=Path, default=run.OUT)
     ap.add_argument("--route-a", action="store_true", help="SIM_PREREG_v3's route A records (set 1, no SPA)")
+    ap.add_argument("--route-b", action="store_true", help="SIM_PREREG_v3's route B records (set 2, prewhitened SPA)")
     a = ap.parse_args(argv)
-    text, summary = build(a.k, a.out, a.route_a)
+    if a.route_a and a.route_b:
+        ap.error("--route-a and --route-b exclude each other")
+    text, summary = build(a.k, a.out, a.route_a, a.route_b)
     folder = a.out / "heldout"
     folder.mkdir(parents=True, exist_ok=True)
-    tag = "_route_A" if a.route_a else ""
+    tag = "_route_A" if a.route_a else ("_route_B" if a.route_b else "")
     (folder / f"REPORT_set{a.k}{tag}.md").write_text(text, encoding="utf-8")
     (folder / f"summary_set{a.k}{tag}.json").write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
     print(f"wrote {folder / f'REPORT_set{a.k}{tag}.md'}")

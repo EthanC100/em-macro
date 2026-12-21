@@ -20,8 +20,12 @@ at LONG). D13 uses production's ``N_F = 300``, the campaign's schedule.
 **The campaign scenarios** (SIM_PREREG_v3 §5), on the defaults of version 1 §2.3:
 
 - **D12**, *campaign batches*: 3 batches of 300 to 400 families (frozen at days 0, 840, 1,680), ``N_S = 4``. It is
-  route B's scenario: candidate (i) and the SPA are computed. Until Protocol v4.0 C6 (the SPA repair) is specified it
-  runs with 3.1's test, and its records then name that code. It is **not** in route A's plan.
+  route B's scenario (``plan_b``), run with the one-sided prewhitened SPA (``spa_prewhiten``), both candidates, and
+  E-ALL as a comparison arm. It is **not** in route A's plan.
+
+**Route B** (``plan_b``, ``run_replication_b``; runner version ``v3b``): every STD and LONG scenario of version 1 and
+D11 with the prewhitened SPA as the test of record, the nine hedged twins (SPA only: the prewhitened hedge-aware
+test, with the 3.0 test on the true hedged returns beside it), and D12.
 - **D13**, *campaign enrolment*: one batch of 300 families frozen at day 0, all enrolled at freeze, ``N_F = 300``;
   and **D13null**, the same with no family having an edge. Route A.
 
@@ -41,10 +45,10 @@ from pathlib import Path
 import numpy as np
 
 from manhattan import prereg
-from manhattan.stats import elond, eprocess, screening
+from manhattan.stats import elond, eprocess, screening, spa, spa_prewhiten
 from manhattan.stats.schedule import gamma
 
-from . import pipeline, seeds, world
+from . import pipeline, pipeline_v2, seeds, world
 
 RECORD = "docs/manhattan/sim_prereg_v3.sha256"            # written by Ethan on adoption, with the two files below
 FILES = ("docs/manhattan/SIM_PREREG_v3.md", "docs/manhattan/PROTOCOL_v4.0.md")
@@ -60,6 +64,7 @@ SCENARIOS = {
 }
 ROUTE_A_CAMPAIGN = (("D13", "CAMP1"), ("D13null", "CAMP1"))
 ROUTE_B_CAMPAIGN = (("D12", "CAMP"),)
+SPA_METHODS_B = ("pw", "oracle")      # route B's SPA-only runs: the prewhitened hedge-aware test, and 3.0 on the truth
 DROP_PREFIXES = ("m3_", "m4_", "rw_adm_any_", "m1_i_", "scr_rej_i_", "scr_false_i_", "m6_scr_num_i", "m11_")
 
 
@@ -78,6 +83,14 @@ def size_of(size_name: str) -> world.Size:
 
 def scenario_of(scenario_id: str) -> world.Scenario:
     return SCENARIOS.get(scenario_id) or world.SCENARIOS[scenario_id]
+
+
+def plan_b() -> list[tuple[str, str]]:
+    """Route B's development plan (SIM_PREREG_v3 §4, route B), the model excepted: every STD and LONG scenario of
+    version 1 and D11 with the prewhitened SPA (Protocol v4.0 draft C6), the nine hedged twins (SPA only), and D12."""
+    v1 = [(s.id, z) for s in world.SCENARIOS.values() for z in s.sizes if z in ("STD", "LONG")]
+    order = {"STD": 0, "LONG": 1}
+    return sorted(v1, key=lambda p: order[p[1]]) + [(t, "STD") for t in pipeline_v2.TWINS] + list(ROUTE_B_CAMPAIGN)
 
 
 def plan() -> list[tuple[str, str]]:
@@ -156,6 +169,8 @@ def e_all_n_f(size_name: str, size: world.Size) -> int:
 def run_replication(scenario_id: str, size_name: str, rep: int, *, branch: int = seeds.DEVELOPMENT,
                     sha: str | None = None) -> dict:
     """One replication of route A (any scenario of ``plan()``), or of D12 (route B, with the SPA)."""
+    if (scenario_id, size_name) in ROUTE_B_CAMPAIGN:
+        return run_replication_b(scenario_id, size_name, rep, branch=branch, sha=sha)
     t0 = time.time()
     scn, size = scenario_of(scenario_id), size_of(size_name)
     # version 1's streams for version 1's scenarios; the campaign sizes use the STD size key (their ids are new)
@@ -184,6 +199,105 @@ def run_replication(scenario_id: str, size_name: str, rep: int, *, branch: int =
         out = {k: v for k, v in out.items() if not k.startswith(DROP_PREFIXES)}
     out.update(scenario=scenario_id, size=size_name, rep=rep, branch=branch, route="B" if route_b else "A",
                enrolment_gamma="equal-split", seconds=round(time.time() - t0, 2))
+    return out
+
+
+def evaluate_family_b(fam: world.Family, streams: seeds.Streams, cm: world.Common | None = None,
+                      adaptive_spa: bool = False) -> tuple[pipeline.FamilyEval, dict | None]:
+    """Route B's designated evaluation: route A's (e-value, forward record) plus the SPA test of record,
+    one-sided prewhitened (``spa_prewhiten``). Where the hedge is estimated (``cm`` given: D11) the prewhitened
+    hedge-aware test is the test of record, and the 3.0 test on the true hedged returns is reported beside it."""
+    ev = evaluate_family(fam)
+    w0, n = pipeline_v2.WINDOW
+    boot = lambda: streams.rng(seeds.BOOTSTRAP, fam.idx)
+    extra = None
+    if cm is not None:
+        r, C = pipeline_v2.unhedged(fam, streams, cm)
+        res = spa_prewhiten.spa_test_hedged(r, boot(), factors=C, window=pipeline_v2.WINDOW)
+        H, m, _ = fam.X.shape
+        oracle = spa.spa_test(fam.extra["true_X"][:, :, w0 : w0 + n].reshape(H * m, n), boot())
+        extra = {"pw": res, "oracle": oracle}
+    else:
+        res = spa_prewhiten.spa_test(fam.X[:, :, w0 : w0 + n].reshape(-1, n), boot())
+    ev.p_c, ev.p_l, ev.p_u, ev.B, ev.L, ev.spa = res.p_c, res.p_l, res.p_u, res.B, res.L, res
+    ev.rw05 = spa.romano_wolf(res.tstat, res.tstar, 0.05)
+    ev.extra["phi"] = res.phi
+    if adaptive_spa and fam.X_adaptive is not None:
+        full = np.concatenate([fam.X, fam.X_adaptive], axis=1)[:, :, w0 : w0 + n]
+        ev.p_adaptive = spa_prewhiten.spa_test(full.reshape(-1, n), streams.rng(seeds.ADAPTIVE_BOOT, fam.idx)).p_c
+        ev.adaptive_null = bool(fam.reserve_null and np.all(fam.theta_adaptive <= 0))
+    return ev, extra
+
+
+def _spa_row(fam: world.Family, res: dict) -> dict:
+    no_edge = (fam.theta <= 0).ravel()
+    row = {"null": bool(fam.reserve_null), "has_null_variant": bool(no_edge.any())}
+    for k, r in res.items():
+        row[k] = (r.p_c, r.p_l, r.p_u, r.B, bool((spa.romano_wolf(r.tstat, r.tstar, 0.05) & no_edge).any()))
+    row["phi"] = float(res["pw"].phi)
+    return row
+
+
+def _spa_counts(rows: list[dict]) -> dict:
+    """``pipeline_v2._spa_counts`` for route B's two tests."""
+    null = np.array([r["null"] for r in rows])
+    out = {"n_reserve_null": int(null.sum()), "m3_rw_den": int(sum(r["has_null_variant"] for r in rows)),
+           "mean_phi": float(np.mean([r["phi"] for r in rows])) if rows else 0.0}
+    for k in SPA_METHODS_B:
+        v = np.array([r[k] for r in rows], dtype=float).reshape(-1, 5)
+        for a in pipeline.P_LEVELS:
+            out[f"{k}_p{a}_num"] = int((v[null, 0] <= a).sum())
+        out[f"{k}_pl05_num"] = int((v[null, 1] <= 0.05).sum())
+        out[f"{k}_pu05_num"] = int((v[null, 2] <= 0.05).sum())
+        out[f"{k}_rw_num"] = int(v[:, 4].sum())
+        out[f"{k}_mean_B"] = float(v[:, 3].mean()) if len(v) else 0.0
+    return out
+
+
+def run_replication_b(scenario_id: str, size_name: str, rep: int, *, branch: int = seeds.DEVELOPMENT,
+                      sha: str | None = None) -> dict:
+    """One replication of route B's plan (``plan_b()``)."""
+    t0 = time.time()
+    sha = sha or seeds.prereg_hash()
+    twin = scenario_id in pipeline_v2.TWINS
+    hedged = twin or scenario_id == "D11"
+    scn = pipeline_v2.scenario(scenario_id) if hedged else scenario_of(scenario_id)
+    size = size_of(size_name)
+    stream_id = pipeline_v2.stream_id(scenario_id)
+    streams = seeds.Streams(sha, branch, stream_id, size_name if size_name in seeds.SIZE_KEY else "STD", rep)
+    cm = world.common(scn, streams) if hedged else None
+    if twin:
+        rows = []
+        for _, _, fams in world.batches(scn, size, streams):
+            for fam in fams:
+                _, extra = evaluate_family_b(fam, streams, cm)
+                rows.append(_spa_row(fam, extra))
+        out = {"n_families": len(rows), **_spa_counts(rows)}
+        out.update(scenario=scenario_id, size=size_name, rep=rep, branch=branch, kind="spa_only", route="B",
+                   seconds=round(time.time() - t0, 2))
+        return out
+    procs = {"i": screening.BatchBH(size.N), "ii": screening.EbhElond(size.N)}
+    evals, rows = [], []
+    for _, _, fams in world.batches(scn, size, streams):
+        batch = []
+        for fam in fams:
+            ev, extra = evaluate_family_b(fam, streams, cm, adaptive_spa=scn.adaptive == "reserve")
+            if extra is not None:
+                rows.append(_spa_row(fam, extra))
+            batch.append(ev)
+        pipeline.decide_batch(batch, procs)
+        evals.extend(batch)
+    forward = {c: pipeline.forward_test(evals, c, size.N_F) for c in pipeline.CANDIDATES}
+    if size_name in scn.e_all:
+        forward["all"] = pipeline.forward_test(evals, None, size.N_F_all)
+    if size_name in SIZES:                     # D12: E-ALL as a comparison arm, reported only (equal γ split)
+        forward["all"] = forward_test(evals, None, e_all_n_f(size_name, size))
+    out = pipeline.summarise(evals, scn, size, forward)
+    if rows:
+        out.update({k: v for k, v in _spa_counts(rows).items() if k not in out})
+    out["mean_phi"] = float(np.mean([e.extra.get("phi", 0.0) for e in evals])) if evals else 0.0
+    out.update(scenario=scenario_id, size=size_name, rep=rep, branch=branch, kind="full", route="B",
+               seconds=round(time.time() - t0, 2))
     return out
 
 

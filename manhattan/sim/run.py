@@ -71,7 +71,11 @@ CODE_FILES_HELDOUT = CODE_FILES_V2 + ("manhattan/sim/world_heldout.py", "manhatt
 # by a new file; version 1's hashed files are untouched (manhattan/sim/pipeline_v3.py)
 CODE_FILES_V3 = CODE_FILES + ("manhattan/sim/pipeline_v3.py",)
 CODE_FILES_HELDOUT_A = CODE_FILES_HELDOUT + ("manhattan/sim/pipeline_v3.py",)    # route A on set 1 (v3)
-PREREGS = ("v1", "v2", "v3")
+# route B of simulation pre-registration v3: the one-sided prewhitened SPA (Protocol v4.0 draft C6) everywhere V3
+# is required, by new files (manhattan/stats/spa_prewhiten.py, pipeline_v3.run_replication_b)
+CODE_FILES_V3B = CODE_FILES_V2 + ("manhattan/stats/spa_prewhiten.py", "manhattan/sim/pipeline_v3.py")
+CODE_FILES_HELDOUT_B = CODE_FILES_HELDOUT + ("manhattan/stats/spa_prewhiten.py", "manhattan/sim/pipeline_v3.py")
+PREREGS = ("v1", "v2", "v3", "v3b")
 SHORT_OF_COUNT = ("pilot", "test", "part")      # labels under which fewer replications than pre-registered may be run
 EXIT_BUDGET = 75                                # EX_TEMPFAIL: the time budget ended the call; call again to continue
 
@@ -87,9 +91,9 @@ def route(scenario: str, size: str, prereg_version: str = "v1") -> str:
     if prereg_version not in PREREGS:
         raise ValueError(f"unknown pre-registration version {prereg_version}")
     if is_heldout(scenario):
-        return "heldout-a" if prereg_version == "v3" else "heldout"
-    if prereg_version == "v3":
-        return "v3"
+        return {"v3": "heldout-a", "v3b": "heldout-b"}.get(prereg_version, "heldout")
+    if prereg_version in ("v3", "v3b"):
+        return prereg_version
     if prereg_version == "v2" and (criteria_v2.is_twin(scenario) or size == "HB" or scenario in criteria_v2.HEDGED_FULL):
         return "v2"
     return "v1"
@@ -103,7 +107,9 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
              ("v2", False): CODE_FILES_V2, ("v2", True): CODE_FILES_V2_HB,
              ("heldout", False): CODE_FILES_HELDOUT, ("heldout", True): CODE_FILES_HELDOUT,
              ("v3", False): CODE_FILES_V3, ("v3", True): CODE_FILES_V3,
-             ("heldout-a", False): CODE_FILES_HELDOUT_A, ("heldout-a", True): CODE_FILES_HELDOUT_A}[(version, size == "HB")]
+             ("v3b", False): CODE_FILES_V3B, ("v3b", True): CODE_FILES_V3B,
+             ("heldout-a", False): CODE_FILES_HELDOUT_A, ("heldout-a", True): CODE_FILES_HELDOUT_A,
+             ("heldout-b", False): CODE_FILES_HELDOUT_B, ("heldout-b", True): CODE_FILES_HELDOUT_B}[(version, size == "HB")]
     for rel in files:
         p = root / rel
         h.update(rel.encode())
@@ -112,7 +118,7 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
 
 
 def reps_path(scenario: str, size: str, branch: int, out: Path = OUT, version: str = "v1") -> Path:
-    base = out / version if version in ("v2", "heldout", "heldout-a", "v3") else out
+    base = out / version if version in ("v2", "heldout", "heldout-a", "heldout-b", "v3", "v3b") else out
     return base / "reps" / f"{scenario}_{size}_b{branch}.jsonl"
 
 
@@ -144,10 +150,13 @@ def _one(args):
     if version == "v3":
         from . import pipeline_v3
         return pipeline_v3.run_replication(scenario, size, rep, branch=branch, sha=sha)
-    if version in ("heldout", "heldout-a"):
+    if version == "v3b":
+        from . import pipeline_v3
+        return pipeline_v3.run_replication_b(scenario, size, rep, branch=branch, sha=sha)
+    if version in ("heldout", "heldout-a", "heldout-b"):
         from . import pipeline_heldout
         return pipeline_heldout.run_replication(scenario, size, rep, args[6], branch=branch, sha=sha,
-                                                route_a=version == "heldout-a")
+                                                route_a=version == "heldout-a", route_b=version == "heldout-b")
     if version == "v2":
         if size == "HB":
             from . import hb_v2
@@ -174,23 +183,25 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
     ``outcome``: a dictionary that receives ``status`` (the run log's end status), ``reason``, ``completed`` and
     ``left`` (replications asked for and not on file when the call returns)."""
     twin = criteria_v2.is_twin(scenario)
-    if twin and prereg_version != "v2":
+    if twin and prereg_version not in ("v2", "v3b"):
         raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
     if twin and size != "STD":
         raise SystemExit(f"{scenario} is pre-registered at size STD only (SIM_PREREG_v2 section 3)")
     held = is_heldout(scenario)
-    if not twin and scenario not in world.SCENARIOS and not held and prereg_version != "v3":
+    if not twin and scenario not in world.SCENARIOS and not held and prereg_version not in ("v3", "v3b"):
         raise SystemExit(f"unknown scenario {scenario}")
-    if held and prereg_version == "v3":
+    if held and prereg_version in ("v3", "v3b"):
         from . import pipeline_v3
         if not pipeline_v3.adopted():
-            raise SystemExit("route A's confirmation run needs simulation pre-registration v3 and Protocol v4.0 adopted")
+            raise SystemExit("a confirmation run of route A or B needs simulation pre-registration v3 and Protocol v4.0 "
+                             "adopted")
     elif held and scenario in criteria_v2.HEDGED_HELD_OUT and prereg_version != "v2":
         raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
-    v3 = prereg_version == "v3" and not held
+    v3 = prereg_version in ("v3", "v3b") and not held
     if v3:
         from . import pipeline_v3
-        if (scenario, size) not in pipeline_v3.plan() + list(pipeline_v3.ROUTE_B_CAMPAIGN):
+        allowed = pipeline_v3.plan_b() if prereg_version == "v3b" else pipeline_v3.plan()
+        if (scenario, size) not in allowed:
             raise SystemExit(f"{scenario} at {size} is not a run of simulation pre-registration v3")
         if not pipeline_v3.adopted() and (label or "") != "test":
             raise SystemExit("simulation pre-registration v3 and Protocol v4.0 are not adopted (no verifying "
@@ -224,9 +235,9 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         options["first"] = first
     if deadline is not None:
         options["time_budget_seconds"] = round(max(0.0, deadline - time.time()), 1)
-    if version == "v3":
-        options.update(prereg_version="v3", route=("B" if size == "CAMP" else "A"))
-    if version in ("v2", "heldout", "heldout-a"):    # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
+    if version in ("v3", "v3b"):
+        options.update(prereg_version="v3", route="B" if version == "v3b" else "A")
+    if version in ("v2", "heldout", "heldout-a", "heldout-b"):    # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
         options.update(prereg_version="v2", prereg_v2_sha256=prereg_v2.prereg_v2_hash(),
                        protocol_v31_sha256=prereg_v2.protocol_v31_hash())
     params = None
@@ -426,9 +437,9 @@ def replications(scenario: str, size: str) -> int:
 def development_plan(prereg_version: str = "v1") -> list[tuple[str, str]]:
     """Every (scenario, size) of SIM_PREREG section 3.1, STD and LONG first; with ``"v2"``, also the hedged
     twins of SIM_PREREG_v2 section 3 (after the STD runs, before the HB ones)."""
-    if prereg_version == "v3":
+    if prereg_version in ("v3", "v3b"):
         from . import pipeline_v3
-        return pipeline_v3.plan()
+        return pipeline_v3.plan_b() if prereg_version == "v3b" else pipeline_v3.plan()
     order = {"STD": 0, "LONG": 1, "HB": 3}
     plan = [(s.id, z, order[z]) for s in world.SCENARIOS.values() for z in s.sizes]
     if prereg_version == "v2":
