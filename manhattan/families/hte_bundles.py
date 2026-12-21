@@ -124,6 +124,9 @@ def panel_ref(ref: str, label: str) -> str:
 
 
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
+# Panel roots each runner-side named column reads (chat 03's hte.derived.NAMED): a panel without them cannot serve
+# the column (the rehearsal layout's fictitious roots, for one), so the converter does not register it there.
+NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "pgm": ("PA", "PL")}
 
 
 def feature_name(x) -> str | None:
@@ -1065,6 +1068,10 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 return None, why
             if hit[0] != dom:
                 return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
+        held = {r for roots in layout.values() for r in roots}
+        for col, need in NAMED_INPUTS.items():
+            if f"feat:derived:{col}@" in entries and not set(need) <= held:
+                return None, f"named column {col} reads roots {sorted(set(need) - held)} the panel does not hold"
         if entries not in SERIES_SETS:
             raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
         if kind == "series_xs":
@@ -1342,6 +1349,7 @@ _BUCKETS = (
     ("spread legs are not", "three-leg or converted spread"),
     ("no served event name", "event_window without a served event name yet (chat 03 mapping)"),
     ("warm-up", "look-back above the warm-up limit"),
+    ("named column", "runner-side named column whose input roots the panel lacks"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
 

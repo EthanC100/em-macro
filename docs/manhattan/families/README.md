@@ -343,7 +343,7 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
   - Served series, derived names and event-array names convert through `fam_series`. Event arrays have no
     `period`, so an observation is an event (row − `rows_since`).
   - `fam_xsd` ranks a cross-section of declared series (series_xs).
-- Step 5, on chat 03's items 2-10 (PR #124 at f151a9e): 45.5%.
+- Step 5, on chat 03's items 2-10 (PR #124 at f151a9e): 45.5%. A runner-side named column (crack, crush, pgm) is registered only where the panel holds its input roots; the rehearsal layout's fictitious roots do not.
   - Event names come from `source_catalogue.event_window_name`. `fam_event` reads `rows_since_known` and
     `value_known` (anchor_rule availability).
   - New characteristics and views:

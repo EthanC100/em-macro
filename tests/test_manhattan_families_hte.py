@@ -403,3 +403,11 @@ def test_manifest_pins_every_formula_the_bundles_read(monkeypatch):
     _, again = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                           keys={"B3-F158", "B5-F247"})
     assert again["formulas_sha256"] != before
+
+
+def test_named_columns_are_registered_only_where_the_panel_holds_their_roots():
+    _, reh = HB.convert(density="coarse", keys={"B1-F35"})
+    assert all(not r["converted"] for r in reh["rows"]) and any("named column" in r["reason"] for r in reh["rows"])
+    _, real = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                         keys={"B1-F35"})
+    assert all(r["converted"] and r["template"] == "fam_series" for r in real["rows"])
