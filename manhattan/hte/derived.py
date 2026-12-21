@@ -264,8 +264,8 @@ def streak(r: np.ndarray) -> np.ndarray:
 
 def cover_ret(r: np.ndarray, oi: np.ndarray, L: int = 1) -> np.ndarray:
     """``cover_ret`` (B5-F246): the return over the last L rows when open interest fell over the same rows (short
-    covering on a rally, long liquidation on a fall), else 0. ``oi`` must be the feature view: Norgate's latest
-    open interest is reported a day late (docs/infra/norgate_pipeline.md), and the panel's feature view only shows
+    covering on a rally, long liquidation on a fall), else 0. ``oi`` must be the feature view: the vendor's latest
+    open interest is reported a day late (the vendor's pipeline notes), and the panel's feature view only shows
     a value once it is known. DRAFT definition for chat 02 to confirm."""
     r, o = np.asarray(r, float), np.asarray(oi, float)
     cum = np.vstack([np.zeros((1,) + r.shape[1:]), np.cumsum(np.nan_to_num(r), axis=0)])
