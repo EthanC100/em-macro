@@ -159,3 +159,76 @@ class ExecutionContext:
             k = ex.imp[W - 1 - ex.offset: fence - 1 - ex.offset] * mult
         rollw = None if ex.rolls is None else ex.rolls[W - 1: fence - 1]
         return Pw, Rw, c, k, rollw, ex.scale_shift
+
+
+# -- one candidate at a chosen lag (sensitivity rows, the S16 acceptance driver) ------------------------------------
+
+def _policy_at(policy, lag: int, allow_same_close: bool):
+    from dataclasses import replace
+    from manhattan.execution_realism.timing import ExecutionTiming
+    ExecutionTiming(lag, allow_same_close=allow_same_close)   # lag 0 without the allowance: OptimisticExecutionError
+    return replace(policy, execution_lag=lag, benchmark_only=policy.benchmark_only or lag == 0)
+
+
+def evaluate_candidate(runner, i: int, *, lag: int, cost_multiplier: float = 1.0, allow_same_close: bool = False,
+                       returns=None, kernel: str = "reference") -> dict:
+    """Candidate ``i`` of a runner's frozen view under execution lag ``lag`` (the run's other settings unchanged):
+    its stage-3 net series, scale and label. ``lag = 0`` needs ``allow_same_close`` and is labelled same-close.
+
+    ``returns``: an object with ``returns(domain)`` replacing the realised returns the positions earn (positions
+    still come from the run's own panel): a causality probe. ``kernel``: ``reference`` (the per-candidate loops of
+    ``kernels.ref_stage3_series``, exact operation order) or ``vectorised`` (the runner's ``stage3_series``; equal
+    to rounding). Reads nothing the run could not; writes nothing."""
+    from .runner import signed_positions
+    if kernel not in ("reference", "vectorised"):
+        raise ValueError("kernel is 'reference' or 'vectorised'")
+    pol = _policy_at(runner.policy, lag, allow_same_close)
+    ctx = ExecutionContext(runner.panel, pol, runner.exec.costs)
+    d = runner.view.describe(int(i))
+    F = runner.panel.fence
+    P = signed_positions(runner.cache, d)
+    Pw, Rw, c, k, rollw, shift = ctx.inputs(P, d, F)
+    if returns is not None:
+        Rw = kernels.align(P, returns.returns(d["domain"]), pol.warmup, F, ctx.domain(d["domain"]).offset)[1]
+    c, k = c * cost_multiplier, k * cost_multiplier
+    if kernel == "reference":
+        net = kernels.ref_stage3_series(Pw, Rw, c, k, pol, rollw=rollw, scale_shift=shift)
+    else:
+        net = kernels.stage3_series([Pw], [Rw], [c], [k], pol, rolls=[rollw], scale_shift=shift)["net"][0]
+    return {"net": net, "lag": lag, "label": timing_label(lag), "offset": ctx.domain(d["domain"]).offset,
+            "scale_shift": int(shift), "policy": pol}
+
+
+def candidate_binding_spec(runner, i: int, *, lag: int, cost_multiplier: float = 1.0,
+                           allow_same_close: bool = False) -> dict:
+    """HTE's evaluation spec (``adapters.evaluation_spec``) under ``lag`` and a cost multiplier: the same content as
+    the run's own when the settings are the run's (then it is the same executable: a PR #86 rerun, not a new
+    look), different otherwise."""
+    from . import adapters
+    pol = _policy_at(runner.policy, lag, allow_same_close)
+    spec = adapters.evaluation_spec(runner.view, i, policy=pol, fence=runner.panel.fence)
+    if cost_multiplier != 1.0:
+        spec["costs"] = {**spec["costs"], "linear": spec["costs"]["linear"] * cost_multiplier,
+                         "impact": spec["costs"]["impact"] * cost_multiplier, "multiplier": cost_multiplier}
+    if runner.exec.costs is not None:
+        spec["contract_cost_model"] = runner.exec.costs.model_id()
+    return spec
+
+
+def candidate_identity(runner, i: int, *, lag: int, cost_multiplier: float = 1.0, allow_same_close: bool = False,
+                       code: dict | None = None, window: dict | None = None) -> dict:
+    """The PR #86 schema-2 identity of that evaluation (``adapters.to_pr86_identity`` with this binding's
+    executable), plus ``binding`` and ``lag``."""
+    from . import adapters, ids
+    code = code or runner.code
+    binding = ids.full_hash(candidate_binding_spec(runner, i, lag=lag, cost_multiplier=cost_multiplier,
+                                                   allow_same_close=allow_same_close))
+    exe = ids.full_hash(adapters.executable_spec(binding, code))
+    if window is None:
+        dts = runner.panel.dates
+        window = {"id": f"{runner.run_id}:eval", "start": str(dts[runner.policy.warmup]),
+                  "end": str(dts[runner.panel.fence - 1]), "frequency": "daily"}
+    base = adapters.to_pr86_identity(runner.view, i, run_id=runner.run_id, data_hash=runner.data_hash, code=code,
+                                     window=window, policy=_policy_at(runner.policy, lag, allow_same_close),
+                                     fence=runner.panel.fence)
+    return {**base, "executable": exe, "spec_hash": exe, "binding": binding, "lag": lag}

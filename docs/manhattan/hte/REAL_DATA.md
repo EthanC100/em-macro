@@ -261,7 +261,7 @@ packages of a real-data run, or files from the private directories.
 
 ## 9. Tests
 
-`python -m pytest -q tests/test_manhattan_hte_realdata.py` (18 tests, about 40 s): panel identity and tamper
+`python -m pytest -q tests/test_manhattan_hte_realdata.py` (19 tests, about 40 s): panel identity and tamper
 detection; same-contract returns and roll marks; feature shift from the declared delay; preliminary-then-final
 receipt times; nothing after `T` changes anything before `T` (arrays and net series); the fence refuses 2020;
 a missing roll price stops the build; the guard (fixtures accepted, non-regenerating values refused, switch off
@@ -272,3 +272,12 @@ with contract costs (reconciled, labelled), deterministic across workers and chu
 and cost model; the contract stage in whole contracts, deterministic, `screening_net`; both roll legs charged.
 The existing HTE suites were updated where they encoded same-close as the default (`test_f8_*`, the policy field
 list, the alias recomputation).
+
+**S16 acceptance (DEX93).** The delayed-execution adapter of the S16 suite is now bound to HTE's real API
+(`execution.evaluate_candidate` and `execution.candidate_identity`, in `tests/acceptance/s16_drivers.py`), and
+DEX93-01 to 06 pass for the adapter as well as the oracle: lag 0 reproduces HTE's same-close reference kernel bit for
+bit, lag 1 reproduces HTE's (now lagged) run of record within 1e-12, lag and costs are in the executable identity,
+results never see the future, the planted effect survives the lag, delayed evaluations are separate looks that
+retry only identically. Two assertions whose premise was "HTE's run of record is same-close" now state the
+same-close executable explicitly (DEX93-01, DEX93-02), and HARNESS-03 still proves that an unbound adapter fails.
+`tests/test_manhattan_execution_realism.py` names the four HTE files allowed to import the adapter.
