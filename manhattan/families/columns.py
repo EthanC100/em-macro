@@ -140,6 +140,25 @@ COLUMNS = {
         "licence": "runner-side (02-D9)", "decision": "keep",
         "note": "ES is not an HTE domain: the runner reads it as it does for downbeta.",
     },
+    "streak": {
+        "used_as": "norgate_cumret:streak:<root> (series_ts, level)",
+        "formula": [
+            "r_X(t) = c_X(t) - c_X(t-1); g(t) = sign(r_X(t)), 0 when r_X(t) is 0 or missing",
+            "streak_X(t) = g(t) * k(t), k(t) = k(t-1) + 1 if g(t) = g(t-1) != 0, else 1 (0 when g(t) = 0)",
+        ],
+        "params": {}, "inputs": ["norgate_cumret:<root>"], "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Signed length of the current run of same-sign daily returns, ending at row t.",
+    },
+    "beta252": {
+        "used_as": "norgate_cumret:beta252:<root> (series_xs, level)",
+        "formula": [
+            "m(t) = mean of r_X(t) over the hypothesis's universe roots; NaN unless every root has a return",
+            "beta252_X(t) = OLS slope of r_X on m over rows t-251 .. t; NaN if any row of the window is missing",
+        ],
+        "params": {"window": 252, "basket": "the universe's roots, equal weight"},
+        "inputs": ["norgate_cumret (the universe's roots)"], "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "Frazzini-Pedersen betting against beta inside the commodity universe.",
+    },
 }
 
 

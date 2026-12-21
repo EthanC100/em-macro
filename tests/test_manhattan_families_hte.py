@@ -26,14 +26,14 @@ def panel():
 
 
 def test_templates_are_in_hte_and_not_in_the_compiler():
-    for t in ("fam_window", "fam_lead", "fam_spread"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own"):
         assert t in TP.TEMPLATES and not TP.TEMPLATES[t].test_only
         assert t not in OC.KINDS                                     # 02-D7: nothing in the compiler or KINDS
     assert set(TP.PRODUCTION_TEMPLATES) == {"trend", "xsmom", "meanrev", "breakout", "carry"}
 
 
 def test_every_template_passes_the_hte_pit_probe():
-    for t in ("fam_window", "fam_lead", "fam_spread"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own"):
         res = pit.probe(t)
         assert res["passed"] and res["checks"] == res["expected_checks"] > 0, (t, res)
 
@@ -227,3 +227,43 @@ def test_coverage_adds_up_and_counts_awaiting_reexport_separately():
         == cov["total"]["executables"]
     assert 0 < cov["share"]["executables"] < 1
     assert any(k.startswith("awaiting re-export") for k in cov["not_converted"])
+
+
+def test_xs_ranks_a_complete_cross_section_and_is_point_in_time():
+    stub = _VendorStub({"commodity": 0}, T=400, A=6, seed=11)
+    p = {"char": "skew", "window": 60, "transform": "level", "lookback": 5, "n_long": 2, "assets": 0b111111}
+    X = HB.TEMPLATES["fam_xs"].build(_StubCache(stub), "commodity", p)
+    live = np.abs(X).sum(axis=1) > 0
+    assert not live[:64].any() and live[64:].all()                  # 60-row window + 5-row mean
+    assert np.allclose(X[live].sum(axis=1), 0.0) and set(np.unique(X)) <= {-0.25, 0.0, 0.25}
+    # the top two by the characteristic are long
+    c = HB._characteristic(stub.cum["commodity"], "skew", 60)
+    lvl = c[-5:].mean(axis=0)
+    assert set(np.flatnonzero(X[-1] > 0)) == set(np.argsort(lvl)[-2:])
+    t = 250
+    bumped = _VendorStub({"commodity": 0}, T=400, A=6, seed=11)
+    bumped.cum["commodity"][t + 1:] += np.random.default_rng(1).normal(0, 0.05, (400 - t - 1, 6)).cumsum(axis=0)
+    Y = HB.TEMPLATES["fam_xs"].build(_StubCache(bumped), "commodity", p)
+    assert np.array_equal(X[: t + 1], Y[: t + 1])
+    w = HB._characteristic(stub.cum["commodity"], "w52", 30)
+    assert (w[29:] <= 0).all() and np.isnan(w[:29]).all()
+
+
+def test_ratio_aliases_and_h10_drivers_convert_on_the_export_layout():
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F40", "B1-F49", "B3-F158", "B3-F134", "B4-F208"})
+    got = {r["key"]: r.get("template") for r in man["rows"] if r["converted"]}
+    assert got == {"B1-F40": "fam_spread", "B1-F49": "fam_spread", "B3-F158": "fam_spread", "B3-F134": "fam_lead",
+                   "B4-F208": "fam_xs"}
+
+
+def test_own_characteristics_streak_and_rvol():
+    cum = np.cumsum(np.array([[0.0], [0.01], [0.02], [-0.01], [-0.01], [0.0], [0.03]]), axis=0)
+    st = HB._characteristic(cum, "streak", 1)[:, 0]
+    assert np.isnan(st[0]) and list(st[1:]) == [1.0, 2.0, -1.0, -2.0, 0.0, 1.0]
+    stub = _VendorStub({"commodity": 0}, T=200, A=3, seed=4)
+    p = {"char": "rvol", "window": 20, "transform": "change", "lookback": 5, "threshold": 0.0, "assets": 0b11}
+    O = HB.TEMPLATES["fam_own"].build(_StubCache(stub), "commodity", p)
+    assert (O[:, 2] == 0).all() and (O[:25] == 0).all() and set(np.unique(O)) <= {-1.0, 0.0, 1.0}
+    rv = HB._characteristic(stub.cum["commodity"], "rvol", 20)
+    assert np.array_equal(O[-1, :2], np.sign(rv[-1, :2] - rv[-6, :2]))

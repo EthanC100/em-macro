@@ -57,6 +57,14 @@ HTE_DOMAIN = {"dm_rates_daily": "rates", "commodities_daily": "commodity", "gold
               "fx_daily": "fx"}
 MASK_MAX = 2 ** 31 - 1
 DRIVER = "norgate_cumret:"
+H10 = "h10_logfx:"
+# Declared ratio series and derived columns that are a two-root log spread of the PIT panel (03-D18, 03-D21). Batch
+# 1's ratios were declared on front settlements; on the panel they are same-contract log prices (no roll jumps).
+SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", "ZC"), "oilshare": ("ZL", "ZM")}
+# series_xs characteristics a futures or spot panel serves: column name -> (char, window)
+XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252)}
+# series_ts on each root's own characteristic (fam_own): column name -> (char, window)
+OWN_CHARS = {"rvol20": ("rvol", 20), "streak": ("streak", 1)}
 WINDOW_ANCHORS = tuple(sorted(a for a in K.ANCHORS if a != "holiday_eve"))
 COST_MODELS, SIZINGS = ("c1", "c2"), ("equal", "unit_risk")
 
@@ -304,6 +312,104 @@ def _spread(cache, dom, p):
     return out
 
 
+def _characteristic(cum: np.ndarray, char: str, W: int) -> np.ndarray:
+    """A per-root characteristic on rows ``t - W + 1 .. t`` of the panel's feature view (chat 03's
+    ``manhattan.hte.derived`` definitions where it has one): ``skew`` the population skewness of daily log returns
+    (all W present, else NaN); ``w52`` the log distance below the trailing W-row high of the cumulative log return
+    (<= 0); ``rvol`` the annualised standard deviation of daily log returns (ddof 1); ``beta`` the OLS beta of daily
+    log returns on the equal-weight mean of the given roots' returns (a row counts only when every root has one);
+    ``streak`` the signed length of the current run of same-sign daily returns (0 after a zero or missing return;
+    ``W`` unused). Columns: the roots given, so a basket is the mask's roots."""
+    T, A = cum.shape
+    out = np.full((T, A), np.nan)
+    if char == "streak":
+        r = np.full((T, A), np.nan)
+        r[1:] = cum[1:] - cum[:-1]
+        sg = np.where(np.isfinite(r), np.sign(r), 0.0)
+        run = np.zeros(A)
+        for t in range(T):
+            same = (sg[t] != 0) & (t > 0) & (sg[t] == sg[t - 1] if t > 0 else False)
+            run = np.where(sg[t] == 0, 0.0, np.where(same, run + 1.0, 1.0))
+            out[t] = run * sg[t]
+        out[0] = np.nan
+        return out
+    if char in ("rvol", "beta"):
+        from numpy.lib.stride_tricks import sliding_window_view
+        r = np.full((T, A), np.nan)
+        r[1:] = cum[1:] - cum[:-1]
+        if T < W:
+            return out
+        win = sliding_window_view(r, W, axis=0)                        # (T-W+1, A, W), rows t-W+1 .. t
+        if char == "rvol":
+            if W >= 2:                                                  # NaN if any row of the window is missing
+                out[W - 1:] = win.std(axis=-1, ddof=1) * math.sqrt(252.0)
+            return out
+        mkt = np.nanmean(np.where(np.isfinite(r).all(axis=1, keepdims=True), r, np.nan), axis=1, keepdims=True)
+        mw = sliding_window_view(mkt, W, axis=0)                       # (T-W+1, 1, W)
+        xm = mw - mw.mean(axis=-1, keepdims=True)
+        ym = win - win.mean(axis=-1, keepdims=True)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[W - 1:] = (xm * ym).sum(axis=-1) / (xm * xm).sum(axis=-1)
+        return out
+    if char == "w52":
+        if T >= W:
+            from numpy.lib.stride_tricks import sliding_window_view
+            out[W - 1:] = cum[W - 1:] - sliding_window_view(cum, W, axis=0).max(axis=-1)
+        return out
+    r = np.full((T, A), np.nan)
+    r[1:] = cum[1:] - cum[:-1]
+    ok = np.isfinite(r)
+    z = np.where(ok, r, 0.0)
+    pad = lambda x: np.concatenate([np.zeros((1, A)), np.cumsum(x, axis=0)])
+    n, s1, s2, s3 = pad(ok.astype(float)), pad(z), pad(z * z), pad(z ** 3)
+    t = np.arange(W - 1, T)
+    win = lambda c: c[t + 1] - c[t + 1 - W]
+    cnt, m = win(n), win(s1) / W
+    m2 = win(s2) / W - m * m
+    m3 = win(s3) / W - 3 * m * win(s2) / W + 2 * m ** 3
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sk = np.where((cnt == W) & (m2 > 1e-18), m3 / np.maximum(m2, 1e-300) ** 1.5, np.nan)
+    out[t] = sk
+    return out
+
+
+def _xs(cache, dom, p):
+    """series_xs: rank the selected roots on the transform of a characteristic; long the top ``n_long`` and short
+    the bottom ``n_long`` (0.5/n each side), flat unless the whole cross-section is known and the legs differ (the
+    catalogue's series_xs, manhattan.families.kinds). Ties keep column order."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    on = _cols(cache, p["assets"], A)
+    idx = np.flatnonzero(on)
+    n = int(p["n_long"])
+    out = np.zeros((T, A))
+    if 2 * n > idx.size:
+        if _vendor(cache):
+            raise PanelIndexError(f"n_long {n} needs {2 * n} roots, the mask selects {idx.size}")
+        return out
+    c = _characteristic(cum[:, idx], p["char"], int(p["window"]))
+    L = int(p["lookback"])
+    x = np.full_like(c, np.nan)
+    if p["transform"] == "level":
+        cs = np.concatenate([np.zeros((1, idx.size)), np.cumsum(np.nan_to_num(c), axis=0)])
+        bad = np.concatenate([np.zeros((1, idx.size)), np.cumsum(~np.isfinite(c), axis=0)])
+        t = np.arange(L - 1, T)
+        mean = (cs[t + 1] - cs[t + 1 - L]) / L
+        x[t] = np.where(bad[t + 1] - bad[t + 1 - L] == 0, mean, np.nan)
+    else:
+        x[L:] = c[L:] - c[:-L]
+    full = np.isfinite(x).all(axis=1)
+    order = np.argsort(np.where(np.isfinite(x), x, 0.0), axis=1, kind="stable")
+    xs = np.take_along_axis(x, order, axis=1)
+    live = full & (xs[:, n - 1] != xs[:, -n])
+    w = np.zeros_like(x)
+    rows = np.arange(T)[:, None]
+    w[rows, order[:, :n]] = -0.5 / n
+    w[rows, order[:, -n:]] = 0.5 / n
+    out[:, idx] = np.where(live[:, None], w, 0.0)
+    return out
+
+
 _LB = TP.MAX_LOOKBACK - 1
 TEMPLATES = {
     "fam_window": TP.Template(
@@ -325,6 +431,43 @@ TEMPLATES = {
          "lookback": ("int", 3, _LB), "threshold": ("float", 0.0, 5.0)},
         lambda p: p["lookback"] + 1, _spread, lambda p: [("cum", {})]),
 }
+def _own(cache, dom, p):
+    """series_ts on each root's own characteristic: +1/-1 where the transform's magnitude exceeds the threshold."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    on = _cols(cache, p["assets"], A)
+    idx = np.flatnonzero(on)
+    out = np.zeros((T, A))
+    if idx.size == 0:
+        return out
+    c = _characteristic(cum[:, idx], p["char"], int(p["window"]))
+    L = int(p["lookback"])
+    x = np.full_like(c, np.nan)
+    if p["transform"] == "level":
+        cs = np.concatenate([np.zeros((1, idx.size)), np.cumsum(np.nan_to_num(c), axis=0)])
+        bad = np.concatenate([np.zeros((1, idx.size)), np.cumsum(~np.isfinite(c), axis=0)])
+        t = np.arange(L - 1, T)
+        x[t] = np.where(bad[t + 1] - bad[t + 1 - L] == 0, (cs[t + 1] - cs[t + 1 - L]) / L, np.nan)
+    else:
+        x[L:] = c[L:] - c[:-L]
+    with np.errstate(invalid="ignore"):
+        g = np.where(np.isfinite(x) & (np.abs(x) > float(p["threshold"])), np.sign(x), 0.0)
+    out[:, idx] = g
+    return out
+
+
+TEMPLATES["fam_own"] = TP.Template(
+    "fam_own", 1, {"name": "chat-02 own-characteristic signal", "mechanism": "a family's per-root characteristic "
+                   "(catalogue)", "sign": "+", "density": "dense"},
+    {"char": ("choice", ("rvol", "streak")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+     "lookback": ("int", 1, _LB), "threshold": ("float", 0.0, 100.0), "assets": ("int", 1, MASK_MAX)},
+    lambda p: p["window"] + p["lookback"] + 1, _own, lambda p: [("cum", {})])
+TEMPLATES["fam_xs"] = TP.Template(
+    "fam_xs", 1, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
+                  "(catalogue)", "sign": "+", "density": "dense"},
+    {"char": ("choice", ("skew", "w52", "beta")), "window": ("int", 3, _LB), "transform": ("choice", ("level", "change")),
+     "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
+    lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
 for _t in TEMPLATES.values():
     TP.register(_t)
 
@@ -375,10 +518,21 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         return "fam_window", {"anchor": [a], "assets": [mask], "entry_sessions": grid["entry_sessions"],
                               "exit_offset": grid["exit_offset"], "reversal_sessions": grid["reversal_sessions"]}
     if kind == "series_ts":
+        own = {ref.split(":")[1] if ref.count(":") == 2 and ref.split(":")[2] == ins else None
+               for ins, ref in sig["series"].items() if ref.startswith(DRIVER)}
+        if len(own) == 1 and len(sig["series"]) > 0 and next(iter(own)) in OWN_CHARS \
+                and all(r.startswith(DRIVER) for r in sig["series"].values()):
+            char, W = OWN_CHARS[next(iter(own))]
+            lbs = [v for v in grid["lookback"] if 1 <= v and W + v + 1 <= _LB + 1]
+            if not lbs:
+                return None, "every look-back exceeds the warm-up limit"
+            return "fam_own", {"char": [char], "window": [W], "transform": [sig["transform"]], "lookback": lbs,
+                               "threshold": [float(v) for v in grid["threshold"]], "assets": [mask]}
         drivers = set(sig["series"].values())
-        if sig.get("transform") != "change" or len(drivers) != 1 or not next(iter(drivers)).startswith(DRIVER):
+        one = next(iter(drivers))
+        if sig.get("transform") != "change" or len(drivers) != 1 or not one.startswith((DRIVER, H10)):
             return None, "series_ts on a declared series other than one futures driver (needs capture: chat 03)"
-        lab = next(iter(drivers))[len(DRIVER):]
+        lab = one.split(":", 1)[1]          # h10_logfx:<ccy> is served by the panel's fx_spot series of <ccy>
         hit, why = _locate(layout, root_map, lab)
         if hit is None:
             return None, f"driver: {why}"
@@ -389,9 +543,14 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                             "threshold": [float(x) for x in grid["threshold"]], "assets": [mask]}
     if kind == "spread_ts":
         drv = sig.get("driver", "")
-        if sig.get("transform") != "zscore" or not drv.startswith(DRIVER) or "_minus_" not in drv:
+        name = drv[len(DRIVER):] if drv.startswith(DRIVER) else drv
+        if name in SPREAD_ALIASES:
+            name = "_minus_".join(SPREAD_ALIASES[name])
+        elif not drv.startswith(DRIVER):
+            name = ""
+        if sig.get("transform") != "zscore" or "_minus_" not in name:
             return None, "spread_ts on a declared series (needs capture: chat 03)"
-        x, y = drv[len(DRIVER):].split("_minus_", 1)
+        x, y = name.split("_minus_", 1)
         legs = sig["legs"]
         if set(legs) != {x, y}:
             return None, "spread legs are not the driver's two roots (three-leg or converted spreads)"
@@ -405,6 +564,24 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, "every look-back exceeds the warm-up limit"
         return "fam_spread", {"a": [hx[1]], "b": [hy[1]], "wa": [float(legs[x])], "wb": [float(legs[y])],
                               "lookback": lbs, "threshold": [float(v) for v in grid["threshold"]]}
+    if kind == "series_xs":
+        cols = set()
+        for ins, ref in sig["series"].items():
+            parts = ref.split(":")
+            if len(parts) != 3 or parts[0] + ":" not in (DRIVER, H10) or parts[2] != ins:
+                return None, "series_xs on a declared series (needs capture: chat 03)"
+            cols.add(parts[1])
+        if len(cols) != 1 or next(iter(cols)) not in XS_CHARS:
+            return None, f"series_xs characteristic {sorted(cols)} needs volume, open interest or another input " \
+                         "the panel template does not read yet"
+        char, W = XS_CHARS[next(iter(cols))]
+        N = len(sig["series"])
+        lbs = [v for v in grid["lookback"] if 1 <= v and W + v <= _LB + 1]
+        ns = [v for v in grid["n_long"] if 2 * v <= N]
+        if not lbs or not ns:
+            return None, "every look-back exceeds the warm-up limit"
+        return "fam_xs", {"char": [char], "window": [W], "transform": [sig["transform"]], "lookback": lbs,
+                          "n_long": ns, "assets": [mask]}
     return None, f"signal kind {kind} has no HTE template yet"
 
 
@@ -474,6 +651,7 @@ _BUCKETS = (
     ("spread legs are not", "three-leg or converted spread"),
     ("has no HTE template", "signal kind without a template (series_xs, signed_window, event_window)"),
     ("warm-up", "look-back above the warm-up limit"),
+    ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
 
 

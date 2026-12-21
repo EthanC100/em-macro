@@ -232,6 +232,15 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
 - **Approximations.** `max_age_days` is dropped: a daily price panel is never stale. Look-backs beyond HTE's warm-up
   are dropped. Windows use the panel's weekday calendar.
 
+**Rehearsal after the review fixes, 21 December 2026.** Chat 03's own one-command screen,
+`scripts/manhattan_real_screen.py --rehearsal --bundles`, was run on PR #124 at `54f16c1` plus this branch, with
+synthetic vendor-layout data and 3 workers.
+- The manifest's layout and template modules were accepted.
+- 30 families, 7,772 candidates.
+- The screen was SIGKILLed after 15 attempts and resumed. `reconcile` reported **closed, 0 violations**.
+- The contract stage ran on all **7,716 representatives** at 0.37 CPU-s each. Total 1,210 s, run
+  `HR-36e68bfd213e4814`.
+
 **Rehearsal, 21 December 2026** (`scripts/manhattan_families_rehearsal.py`; PR #124 at `0507e8d` plus this branch, in
 a scratch worktree; synthetic vendor-layout data; 4 vCPU, 4 workers). The run used chat 03's 30 fixture roots and
 `REHEARSAL_ROOT_MAP`.
@@ -273,24 +282,33 @@ hypotheses changed identity; batch 1's did not. None was dropped. Changes agains
 
 **Converter coverage today** (`HB.coverage()`, dense, campaign executables under `m02-bind/1`). It is counted on the
 panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R, FOAT and FBTP, and 28 FX spot ids.
+- Step 0, after the review fixes: 14.3% of executables (37 hypotheses).
+- Step 1, panel-derivable signals: 19.6%. This step added:
+  - ratio aliases into `fam_spread`: gold_silver_ratio, wheat_corn_ratio, oilshare. Batch 1's front-price ratios
+    become same-contract PIT log prices (03-D18);
+  - `h10_logfx:<ccy>` drivers, served by the panel's fx_spot series;
+  - `fam_xs` (series_xs on skew126, skew252, w52, beta252);
+  - `fam_own` (rvol20, streak).
+  The streak and beta252 formulas are now in `columns.py`.
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 37 | 11.7% |
-| variants | 17,205 | 2,819 | 16.4% |
-| executables | 1,000,080 | 143,088 | 14.3% |
+| hypotheses | 316 | 53 | 16.8% |
+| variants | 17,205 | 3,724 | 21.6% |
+| executables | 1,000,080 | 195,744 | 19.6% |
 
-32 families, 41 HTE specs, 7,916 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+48 families, 61 HTE specs, 9,588 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| declared non-price series (capture/vintages: chat 03) | 150 | 325,248 |
+| declared non-price series (capture/vintages: chat 03) | 145 | 303,120 |
 | awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 82 | 202,320 |
-| signal kind without a template (series_xs, signed_window, event_window) | 45 | 106,080 |
 | root in the instrument draft, not in the export | 23 | 68,544 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| signal kind without a template (series_xs, signed_window, event_window) | 17 | 45,024 |
+| derived column, spread instrument or unmapped label | 12 | 44,640 |
 | record calendar or holiday anchor | 20 | 43,344 |
-| derived column, spread instrument or unmapped label | 11 | 40,608 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 12 | 26,496 |
 | LBS (delisted) | 2 | 5,280 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
