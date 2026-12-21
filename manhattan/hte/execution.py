@@ -109,9 +109,13 @@ def domain_execution(panel, domain: str, policy, contract_costs=None) -> DomainE
     if _vendor(panel):
         tm = panel.timing[domain]
         off, sh = tm.execution_offset(lag), tm.scale_shift(lag)
-        if contract_costs is not None:
+        spot = any(m.asset_class == "fx_spot" for m in panel.meta[domain])
+        if contract_costs is not None and not spot:
             c, k = contract_coefficients(panel, domain, contract_costs, policy.capital)
             basis = "contract_model"
+        elif spot:                       # spot FX: no contracts; the domain constants until a spot cost source exists
+            c, k = kernels.COSTS[domain]
+            basis = "domain_constants_spot"
         else:
             c, k = kernels.COSTS[domain]
             basis = "domain_constants"

@@ -75,6 +75,8 @@ def builder_code_sha256() -> str:
 class DomainSpec:
     name: str                        # HTE domain: commodity | rates | fx
     instruments: tuple               # marketdata instrument ids, column order
+    source_id: str | None = None     # this domain's source when it differs from the panel's (spot FX from H.10)
+    field: str | None = None         # spot domains: the observation field (default "fixing")
 
     def __post_init__(self):
         if self.name not in HTE_DOMAINS:
@@ -112,7 +114,8 @@ class VendorPanelSpec:
                 raise MarketDataError(f"{k} is a positive whole number")
 
     def as_dict(self) -> dict:
-        return {"source_id": self.source_id, "domains": [[d.name, list(d.instruments)] for d in self.domains],
+        return {"source_id": self.source_id,
+                "domains": [[d.name, list(d.instruments), d.source_id, d.field] for d in self.domains],
                 "start": self.start.isoformat(), "end": self.end.isoformat(), "roll_sessions": self.roll_sessions,
                 "max_gap": self.max_gap, "max_feature_shift": self.max_feature_shift,
                 "ewm_halflife": self.ewm_halflife, "fx": [list(x) for x in self.fx],
@@ -355,14 +358,70 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
 
     rets, pnl, carry, rolls, market, timing, meta, checks = {}, {}, {}, {}, {}, {}, {}, {}
     rows_all = np.arange(n)
+    def spot_domain(ds):
+        """An ``fx_spot`` domain: the return of holding one unit of the non-USD currency, from its own fixings
+        (spot change only: interest carry is not in a spot series). No contracts, no rolls."""
+        src_id, fld = ds.source_id or spec.source_id, ds.field or "fixing"
+        A = len(ds.instruments)
+        R, P = np.zeros((n, A)), np.zeros((n, A))
+        LV, KL = np.full((n, A), np.nan), np.full((n, A), np.nan)
+        known, a, mshift, chk, metas = [], 0, 0, [], []
+        for iid in ds.instruments:
+            inst = insts[iid]
+            if inst.asset_class != "fx_spot":
+                raise MarketDataError(f"{ds.name}: a domain holds futures roots or fx_spot pairs, not both")
+            if "USD" not in (inst.base, inst.quote):
+                raise MarketDataError(f"{iid}: spot domains hold pairs against USD")
+            kn = _Known(window_for(inst), series_name(src_id, iid, None, fld), days64, 0, n)
+            if not np.isfinite(kn.mark).any():
+                raise MarketDataError(f"{iid}: no {fld} values in the window")
+            f = np.flatnonzero(kn.first >= 0)
+            a = max(a, int((kn.first[f] - f).max()))
+            ok = np.isfinite(kn.mark)
+            mshift = max(mshift, int((kn.mark_row[ok] - np.flatnonzero(ok)).max()))
+            known.append((inst, kn))
+        if a > spec.max_feature_shift:
+            raise MarketDataError(f"{ds.name}: values become known {a} rows after their session, above "
+                                  f"max_feature_shift {spec.max_feature_shift}")
+        any_before = any(inst.close_utc(days[t]) <= decision[t] for inst, _ in known for t in range(n))
+        for j, (inst, kn) in enumerate(known):
+            fv = kn.values_at_shift(a, rows_all)
+            usd_quote = inst.quote == "USD"            # price = USD per foreign unit; else foreign per USD
+            for view, out in ((fv, R), (kn.mark, P)):
+                last = math.nan
+                for t in range(n):
+                    px = view[t]
+                    if math.isfinite(px):
+                        if px <= 0:
+                            raise MarketDataError(f"{inst.instrument_id}: a non-positive fixing")
+                        if math.isfinite(last):
+                            out[t, j] = px / last - 1.0 if usd_quote else last / px - 1.0
+                        last = px
+            LV[:, j], KL[:, j] = kn.mark, fv
+            ok = np.isfinite(fv)
+            chk.append((inst.instrument_id, inst.instrument_id, None, np.flatnonzero(ok), fv[ok]))
+            metas.append(InstrumentMeta(inst.instrument_id, inst.instrument_id, inst.currency, 0.0, 1.0,
+                                        inst.exchange, inst.asset_class))
+        nan = np.full((n, A), np.nan)
+        mk = {"level": LV, "exit_level": LV.copy(), "known_level": KL, "adv": nan, "vol_points": nan.copy(),
+              "held": np.full((n, A), "-", dtype=object)}
+        return R, P, nan.copy(), np.zeros((n, A), bool), mk, DomainTiming(a, mshift, 1 if any_before else 0), \
+            tuple(metas), chk
+
     for ds in spec.domains:
+        if all(insts.get(i) is not None and insts[i].asset_class == "fx_spot" for i in ds.instruments):
+            (rets[ds.name], pnl[ds.name], carry[ds.name], rolls[ds.name], market[ds.name], timing[ds.name],
+             meta[ds.name], checks[ds.name]) = spot_domain(ds)
+            if timing[ds.name].exec_after_decision == 0 and timing[ds.name].feature_shift == 0:
+                raise MarketDataError(f"{ds.name}: a fixing known before its own close: inconsistent clock")
+            continue
         cols = []
         for iid in ds.instruments:
             inst = insts.get(iid)
             if inst is None:
                 raise MarketDataError(f"unknown instrument {iid}")
             if inst.asset_class != "future":
-                raise MarketDataError(f"{iid}: HTE domains hold futures roots (spot FX enters as an FX series)")
+                raise MarketDataError(f"{iid}: a domain holds futures roots or fx_spot pairs, not both")
             cs = sorted(by_root.get(iid, []), key=lambda c: (c.notice, c.contract_id))
             if not cs:
                 raise MarketDataError(f"{iid}: no contract reference data")

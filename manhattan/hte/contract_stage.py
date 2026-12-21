@@ -59,6 +59,8 @@ def settlement_panel(panel: VendorPanel, domain: str, *, lag: int = 1, base_curr
     """The adapter's ``SettlementPanel`` for one domain of a vendor panel, cut at the panel's fence."""
     from manhattan.execution_realism.panel import SettlementPanel
     from .realdata import fixture_verified
+    if any(m.asset_class != "future" for m in panel.meta[domain]):
+        raise ValueError(f"{domain}: the contract stage executes futures roots only (spot FX has no contracts)")
     mk = panel.market(domain)
     tm = panel.timing[domain]
     insts = tuple(_instrument(m) for m in panel.meta[domain])

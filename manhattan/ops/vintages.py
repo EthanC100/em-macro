@@ -1,0 +1,534 @@
+"""First-seen capture of release-dated (non-daily, per-vintage) series and of event/calendar records.
+
+``manhattan.ops.data`` captures daily sources whose availability is a fixed lag (``daily_lag``), and it refuses
+anything else (``validate_capture_source``). This module covers what that refuses: weekly, monthly and irregular
+releases whose availability is **per vintage** (``release_dates``), and date lists (auctions, release calendars,
+WASDE, OPEC meetings, index inclusions, rating actions...). It follows the same first-seen rules and the same
+private ledger (``manhattan.ops.store``). Design: docs/manhattan/hte/REAL_DATA.md section 9.
+
+**First seen, before evaluated.** A capture stores the raw bytes (``raw/<sha256>.bin``) and a record of type
+``capture_vintage`` or ``capture_event`` (source, SHA-256, size, rows, coverage, retrieval time, the source
+definition) before any value is used. Identical bytes give the same key. Replays read only the ledger.
+
+**Availability of a released value** (the day at whose close it may be used), for source calendar ``cal``:
+
+    release     the vintage's release time: the row's own release date (FRED real-time ``realtime_start``, a
+                canonical ``release_date`` column) or the date a captured **release calendar** gives for the period
+                (CFTC, EIA), at the source's declared local release time; mapped to a day by the calendar's close
+                (released after the close: the next session)
+    seen        the retrieval time mapped the same way
+    backfill    released before the source's first capture: available on its release day, ``reconstructed``
+    otherwise   available = max(release, seen); ``late`` and ``reconstructed`` when seen > release + grace
+
+A value can never be released before its period ends (``period_end`` labels) or begins (``period_start``): such a row
+refuses the capture. **Revisions.** ``first_seen_only`` sources keep the first value and count later differing
+ones (as ``ops.data``). ``versioned`` sources (FRED real-time vintages) add each later vintage as a PIT revision,
+available from its own release (never before the value it revises, never before it was seen unless backfilled).
+
+**Events.** An event record says that an event of a type happens (happened) on ``event_date``, with an optional
+``announced`` date (when the schedule was public: a release calendar published in advance). Availability is the
+announcement day when the source gives one and it precedes monitoring (backfill, reconstructed), else when first
+seen. A later capture that moves an event (same ``event_id``, a new date) is a reschedule, known from when it was
+seen. ``EventTable.as_of(day)`` answers with what was known at that day's close: no event is known before it was
+announced or seen.
+
+Nothing here fetches: the caller passes bytes and a retrieval time, as ``ops.data.capture_intent``. Layouts:
+
+    canonical_vintage   series, period, value, release_date               (any agency, after a thin adapter)
+    fred_realtime       realtime_start, realtime_end, date, value         (FRED/ALFRED API observations with
+                                                                          real-time periods; one series per file)
+    cftc_cot            Report_Date_as_YYYY-MM-DD, CFTC_Contract_Market_Code, <position columns>  (release dates
+                                                                          from the ``cftc_release`` calendar)
+    weekly_table        week_ending, <one column per series>              (EIA-style weekly tables; release dates
+                                                                          from a calendar source)
+    canonical_event     event_type, event_id, event_date, announced, attributes (JSON)
+
+Column names of the agency layouts are this module's declarations (marked unverified in the source descriptors
+until checked against a real file on the runner); a file that does not match refuses the capture.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import re
+from dataclasses import asdict, dataclass, field
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from manhattan.availability import validate_source
+from manhattan.engine.pit import PitStore
+
+from . import store as ST
+from . import timing as TM
+
+LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table")
+EVENT_LAYOUTS = ("canonical_event",)
+REVISIONS = ("first_seen_only", "versioned")
+
+
+class VintageError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class ReleaseSource:
+    id: str
+    agency: str
+    layout: str
+    frequency: str                  # weekly | monthly | quarterly | annual | irregular | daily
+    period_label: str               # period_end | period_start | observation_date
+    calendar: str                   # ops.timing calendar: maps release and seen times to days
+    release_tz: str
+    release_time: time              # local release time of a vintage
+    grace_days: int
+    revisions: str = "first_seen_only"
+    release_calendar: str | None = None     # event source id giving release dates (cftc_cot, weekly_table)
+    series_map: tuple = ()          # ((column or raw series id, series name), ...); empty: names as given
+    licence: str = "public"
+    reference: str = ""
+    layout_verified: bool = False   # column names checked against a real file
+
+    def __post_init__(self):
+        if self.layout not in LAYOUTS:
+            raise VintageError(f"layout must be one of {LAYOUTS}")
+        if self.revisions not in REVISIONS:
+            raise VintageError(f"revisions must be one of {REVISIONS}")
+        if self.layout in ("cftc_cot", "weekly_table") and not self.release_calendar:
+            raise VintageError(f"{self.id}: layout {self.layout} carries no release date; name a release calendar")
+        if self.licence not in ("public", "licensed"):
+            raise VintageError("licence is public or licensed")
+        object.__setattr__(self, "series_map", tuple(tuple(x) for x in self.series_map))
+        validate_source(self.publication_contract())
+
+    def publication_contract(self) -> dict:
+        return {"name": self.id, "frequency": self.frequency, "period_label": self.period_label,
+                "availability": {"kind": "release_dates", "reference": self.reference or self.agency,
+                                 "day_mapping": f"release at {self.release_time.isoformat()} {self.release_tz}, "
+                                                f"mapped to the {self.calendar} close; seen times likewise"}}
+
+    def definition(self) -> dict:
+        d = asdict(self)
+        d["release_time"] = self.release_time.isoformat()
+        return {"schema_version": 1, "source": d}
+
+
+@dataclass(frozen=True)
+class EventSource:
+    id: str
+    agency: str
+    layout: str
+    calendar: str
+    event_types: tuple
+    licence: str = "public"
+    reference: str = ""
+    layout_verified: bool = False
+
+    def __post_init__(self):
+        if self.layout not in EVENT_LAYOUTS:
+            raise VintageError(f"layout must be one of {EVENT_LAYOUTS}")
+        object.__setattr__(self, "event_types", tuple(self.event_types))
+
+    def definition(self) -> dict:
+        return {"schema_version": 1, "source": asdict(self)}
+
+
+# -- parsing (pure) -----------------------------------------------------------------------------------------------
+
+def _csv(raw: bytes) -> list[dict]:
+    return list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+
+
+def _num(x: str):
+    x = (x or "").strip().replace(",", "")
+    if x in ("", ".", "NA", "N/A"):
+        return None
+    v = float(x)
+    if v != v or v in (float("inf"), float("-inf")):
+        raise VintageError("non-finite value")
+    return v
+
+
+def _name(src: ReleaseSource, raw_id: str) -> str | None:
+    if not src.series_map:
+        return raw_id
+    return dict(src.series_map).get(raw_id)
+
+
+def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
+    """(series, period, value, release_date | None) rows. A missing value is no row."""
+    rows = _csv(raw)
+    out = []
+    if src.layout == "canonical_vintage":
+        need = {"series", "period", "value", "release_date"}
+        if rows and not need <= set(rows[0]):
+            raise VintageError(f"{src.id}: canonical_vintage needs columns {sorted(need)}")
+        for r in rows:
+            v = _num(r["value"])
+            name = _name(src, r["series"])
+            if v is None or name is None:
+                continue
+            out.append((name, date.fromisoformat(r["period"]), v, date.fromisoformat(r["release_date"])))
+    elif src.layout == "fred_realtime":
+        need = {"realtime_start", "realtime_end", "date", "value"}
+        if rows and not need <= set(rows[0]):
+            raise VintageError(f"{src.id}: fred_realtime needs columns {sorted(need)}")
+        if len(src.series_map) != 1:
+            raise VintageError(f"{src.id}: a fred_realtime file holds one series; map it in series_map")
+        name = src.series_map[0][1]
+        for r in rows:
+            v = _num(r["value"])
+            if v is None:
+                continue
+            out.append((name, date.fromisoformat(r["date"]), v, date.fromisoformat(r["realtime_start"])))
+    elif src.layout == "cftc_cot":
+        if rows and not {"Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code"} <= set(rows[0]):
+            raise VintageError(f"{src.id}: not a CFTC report layout")
+        for r in rows:
+            code = r["CFTC_Contract_Market_Code"].strip()
+            p = date.fromisoformat(r["Report_Date_as_YYYY-MM-DD"].strip()[:10])
+            for col, val in r.items():
+                if col in ("Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code", "Market_and_Exchange_Names"):
+                    continue
+                name = _name(src, f"{code}:{col}")
+                v = _num(val)
+                if name is not None and v is not None:
+                    out.append((name, p, v, None))
+    elif src.layout == "weekly_table":
+        if rows and "week_ending" not in rows[0]:
+            raise VintageError(f"{src.id}: weekly_table needs a week_ending column")
+        for r in rows:
+            p = date.fromisoformat(r["week_ending"].strip())
+            for col, val in r.items():
+                if col == "week_ending":
+                    continue
+                name = _name(src, col)
+                v = _num(val)
+                if name is not None and v is not None:
+                    out.append((name, p, v, None))
+    seen = {}
+    for s, p, v, rel in out:
+        k = (s, p, rel)
+        if k in seen and seen[k] != v:
+            raise VintageError(f"{src.id}: conflicting values for one vintage of {s} {p}")
+        seen[k] = v
+        if rel is not None:
+            if src.period_label == "period_end" and rel < p:
+                raise VintageError(f"{src.id}: {s} {p} released {rel}, before its period ended")
+            if src.period_label in ("period_start", "observation_date") and rel < p:
+                raise VintageError(f"{src.id}: {s} {p} released {rel}, before its period")
+    return sorted(set(out), key=lambda x: (x[0], x[1], x[3] or date.min))
+
+
+@dataclass(frozen=True)
+class Event:
+    event_type: str
+    event_id: str
+    event_date: date
+    announced: date | None
+    attributes: tuple               # sorted (key, value) pairs
+
+
+def parse_events(src: EventSource, raw: bytes) -> list[Event]:
+    rows = _csv(raw)
+    need = {"event_type", "event_id", "event_date", "announced", "attributes"}
+    if rows and not need <= set(rows[0]):
+        raise VintageError(f"{src.id}: canonical_event needs columns {sorted(need)}")
+    out, ids = [], {}
+    for r in rows:
+        et = r["event_type"].strip()
+        if et not in src.event_types:
+            raise VintageError(f"{src.id}: event type {et!r} is not declared")
+        ann = date.fromisoformat(r["announced"]) if r["announced"].strip() else None
+        ed = date.fromisoformat(r["event_date"])
+        attrs = json.loads(r["attributes"] or "{}")
+        if not isinstance(attrs, dict):
+            raise VintageError("attributes is a JSON object")
+        e = Event(et, r["event_id"].strip(), ed, ann, tuple(sorted((str(k), attrs[k]) for k in attrs)))
+        if not e.event_id or (e.event_type, e.event_id) in ids and ids[(e.event_type, e.event_id)] != e:
+            raise VintageError(f"{src.id}: event ids must be non-empty and unique within a capture")
+        ids[(e.event_type, e.event_id)] = e
+        out.append(e)
+    return sorted(set(out), key=lambda e: (e.event_type, e.event_id))
+
+
+# -- capture (intent + raw bytes, like ops.data.capture_intent) -----------------------------------------------------
+
+def _check_time(retrieved: datetime) -> None:
+    if not isinstance(retrieved, datetime) or retrieved.tzinfo is None or retrieved.utcoffset() is None:
+        raise VintageError("capture retrieval time requires an explicit time zone")
+
+
+def capture_vintage_intent(src: ReleaseSource, raw: bytes, retrieved: datetime) -> tuple[ST.Intent, dict]:
+    _check_time(retrieved)
+    sha = hashlib.sha256(raw).hexdigest()
+    rows = parse_vintage(src, raw)
+    periods = sorted(r[1] for r in rows)
+    it = ST.Intent("capture_vintage", ("capture_vintage", src.id, sha),
+                   {"source": src.id, "sha256": sha, "bytes": len(raw), "rows": len(rows),
+                    "first_period": periods[0].isoformat() if periods else None,
+                    "last_period": periods[-1].isoformat() if periods else None,
+                    "source_definition": src.definition()},
+                   source=src.id, retrieved_utc=TM.iso(retrieved))
+    return it, {f"raw/{sha}.bin": raw}
+
+
+def capture_event_intent(src: EventSource, raw: bytes, retrieved: datetime) -> tuple[ST.Intent, dict]:
+    _check_time(retrieved)
+    sha = hashlib.sha256(raw).hexdigest()
+    evs = parse_events(src, raw)
+    it = ST.Intent("capture_event", ("capture_event", src.id, sha),
+                   {"source": src.id, "sha256": sha, "bytes": len(raw), "rows": len(evs),
+                    "source_definition": src.definition()},
+                   source=src.id, retrieved_utc=TM.iso(retrieved))
+    return it, {f"raw/{sha}.bin": raw}
+
+
+# -- replay --------------------------------------------------------------------------------------------------------
+
+def _day(cal: TM.Calendar, t: datetime) -> date:
+    """The first session at whose close a time is usable: the same session if before its close, else the next."""
+    local = t.astimezone(ZoneInfo(cal.tz))
+    d = local.date()
+    if cal.is_session(d) and local.timetz().replace(tzinfo=None) < cal.close:
+        return d
+    return cal.next_session(d)
+
+
+def _replay(ledger, rtype: str, sources: dict):
+    """(source, retrieved, raw) for every verified capture of the given sources, in chain order."""
+    for rec in ledger.of_type(rtype):
+        p = rec["payload"]
+        src = sources.get(p["source"])
+        if src is None:
+            continue
+        if tuple(rec["key"]) != (rtype, src.id, p["sha256"]) or rec["provenance"].get("source") != src.id:
+            raise ST.StoreError("capture source identities conflict")
+        if p.get("source_definition") != ST._canon(src.definition()):
+            raise ST.StoreError(f"{src.id}: capture source definition differs from replay configuration")
+        raw = ledger.raw_path(p["sha256"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != p["sha256"] or len(raw) != p["bytes"]:
+            raise ST.StoreError("a raw capture does not match its record")
+        yield src, TM.parse_time(rec["provenance"]["retrieved_utc"]), raw
+
+
+@dataclass
+class EventTable:
+    """Every version of every event, with the day each version became known (the first session at whose close it
+    may be used)."""
+    versions: dict = field(default_factory=dict)      # (source, type, id) -> [(known_day, Event, reconstructed)]
+    captures: int = 0
+
+    def as_of(self, day: date, event_type: str | None = None, source: str | None = None) -> list[Event]:
+        out = []
+        for (src, et, _), vs in sorted(self.versions.items()):
+            if (event_type and et != event_type) or (source and src != source):
+                continue
+            known = [e for d, e, _ in vs if d <= day]
+            if known:
+                out.append(known[-1])
+        return out
+
+    def known_day(self, source: str, event_type: str, event_id: str) -> date | None:
+        vs = self.versions.get((source, event_type, event_id))
+        return vs[0][0] if vs else None
+
+    def reconstructed(self, source: str, event_type: str, event_id: str) -> bool:
+        return any(r for _, _, r in self.versions.get((source, event_type, event_id), []))
+
+    def release_date(self, source: str, period: date) -> date | None:
+        """For a release calendar source: the date of the ``release`` whose ``period`` attribute is ``period`` (the
+        latest version: when the value was actually published)."""
+        for e in self.as_of(date.max, "release", source):
+            if dict(e.attributes).get("period") == period.isoformat():
+                return e.event_date
+        return None
+
+
+def event_table(ledger, sources: dict) -> EventTable:
+    tab = EventTable()
+    first_day: dict = {}
+    for src, retrieved, raw in _replay(ledger, "capture_event", sources):
+        tab.captures += 1
+        cal = TM.calendar(src.calendar)
+        seen = _day(cal, retrieved)
+        start = first_day.setdefault(src.id, seen)
+        for e in parse_events(src, raw):
+            vs = tab.versions.setdefault((src.id, e.event_type, e.event_id), [])
+            if vs and vs[-1][1] == e:
+                continue
+            if vs:                                       # a reschedule or correction: known when seen
+                d, rec = max(seen, vs[-1][0]), False
+            elif e.announced is not None:
+                ann = cal.next_session(e.announced)      # announcement time unknown: usable the session after
+                d, rec = (ann, True) if ann < start else (max(seen, ann), False)
+            else:                                        # no announcement date: known when seen, never earlier
+                d, rec = seen, seen > e.event_date
+            vs.append((d, e, rec))
+    return tab
+
+
+@dataclass
+class Vintages:
+    versions: dict           # (series, period) -> [(available_day, value, reconstructed)]
+    revisions: int
+    late: set
+    backfill: set
+    monitoring_start: dict
+    captures: int
+
+    def pit_store(self) -> PitStore:
+        st = PitStore()
+        by: dict = {}
+        for (s, p), vs in self.versions.items():
+            per_day = {}
+            for d, v, _ in vs:
+                per_day[d] = v
+            for d, v in per_day.items():
+                by.setdefault(s, []).append((p, d, v))
+        for s, rows in sorted(by.items()):
+            rows.sort()
+            st.add(s, [r[0] for r in rows], [r[2] for r in rows], available=[r[1] for r in rows],
+                   reconstructed=any(k[0] == s for k in self.late | self.backfill))
+        return st
+
+
+def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintages:
+    """Replay release-dated captures. ``events``: the event table holding the release calendars the sources name."""
+    versions: dict = {}
+    late, back = set(), set()
+    start_of: dict = {}
+    first_local: dict = {}
+    revisions = n = 0
+    for src, retrieved, raw in _replay(ledger, "capture_vintage", sources):
+        n += 1
+        cal = TM.calendar(src.calendar)
+        seen = _day(cal, retrieved)
+        start = start_of.setdefault(src.id, seen)
+        first_local.setdefault(src.id, retrieved.astimezone(ZoneInfo(cal.tz)).date())
+        for s, p, v, rel in parse_vintage(src, raw):
+            if rel is None:
+                if events is None:
+                    raise VintageError(f"{src.id}: release dates come from {src.release_calendar}; pass the events")
+                rel = events.release_date(src.release_calendar, p)
+                if rel is None:
+                    raise VintageError(f"{src.id}: no release date for period {p} in {src.release_calendar}")
+            nominal = _day(cal, datetime.combine(rel, src.release_time, tzinfo=ZoneInfo(src.release_tz)))
+            k = (s, p)
+            vs = versions.setdefault(k, [])
+            if vs and vs[-1][1] == v:
+                continue
+            if vs and src.revisions == "first_seen_only":
+                revisions += 1
+                continue
+            if nominal < start:
+                avail = nominal if nominal < first_local[src.id] else max(nominal, seen)
+                recon = True
+                back.add(k)
+            else:
+                avail = max(nominal, seen)
+                recon = seen > nominal + timedelta(days=src.grace_days)
+                if recon:
+                    late.add(k)
+            if vs:
+                revisions += 1
+                avail = max(avail, vs[-1][0])
+            vs.append((avail, v, recon))
+    return Vintages(versions, revisions, late, back, start_of, n)
+
+
+# -- declared sources for batch 1 (chat 02, families README section 3) ----------------------------------------------
+
+ET = "America/New_York"
+SOURCES: dict = {}
+EVENT_SOURCES: dict = {}
+
+
+def _reg(x):
+    (EVENT_SOURCES if isinstance(x, EventSource) else SOURCES)[x.id] = x
+    return x
+
+
+_reg(EventSource("cftc_release", "CFTC", "canonical_event", "us_fed_fx", ("release",),
+                 reference="CFTC Commitments of Traders release schedule (cftc.gov); normally Friday 15:30 ET for "
+                           "Tuesday positions, later after federal holidays"))
+_reg(EventSource("eia_storage_release", "EIA", "canonical_event", "us_fed_fx", ("release",),
+                 reference="EIA Weekly Natural Gas Storage Report schedule (ir.eia.gov/ngs/schedule.html); normally "
+                           "Thursday 10:30 ET"))
+_reg(EventSource("us_release_calendar", "BLS/BEA/Census/Fed", "canonical_event", "us_fed_fx",
+                 ("cpi", "employment", "gdp", "fomc", "retail_sales"),
+                 reference="agency release calendars (bls.gov/schedule, bea.gov/news/schedule, federalreserve.gov)"))
+_reg(EventSource("auctions", "US Treasury / UK DMO / EM debt offices", "canonical_event", "us_fed_fx",
+                 ("auction_announced", "auction", "settlement"),
+                 reference="TreasuryDirect auction announcements and results; DMO gilt operations calendar"))
+_reg(EventSource("commodity_calendar", "USDA / OPEC / EPA", "canonical_event", "us_fed_fx",
+                 ("wasde", "crop_progress", "opec_meeting", "rvp_transition"),
+                 reference="USDA WASDE and NASS schedules; OPEC press releases; EPA RVP season dates"))
+_reg(EventSource("market_calendar", "exchanges / index providers / rating agencies", "canonical_event", "us_fed_fx",
+                 ("first_notice", "index_inclusion", "rating_action", "purchase_operation", "pension_date",
+                  "festival"),
+                 reference="exchange contract calendars; index provider announcements; central bank operation "
+                           "schedules; public holiday calendars. Index inclusions and rating actions may be licensed"))
+_reg(ReleaseSource("cftc_tff", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
+                   release_calendar="cftc_release",
+                   reference="CFTC Traders in Financial Futures, futures only (cftc.gov historical compressed files)"))
+_reg(ReleaseSource("cftc_disagg", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
+                   release_calendar="cftc_release",
+                   reference="CFTC Disaggregated Commitments of Traders, futures only"))
+_reg(ReleaseSource("eia_storage", "EIA", "weekly_table", "weekly", "period_end", "us_fed_fx", ET, time(10, 30), 7,
+                   release_calendar="eia_storage_release",
+                   reference="EIA Weekly Natural Gas Storage Report (Lower 48 working gas, Bcf)"))
+_reg(ReleaseSource("alfred_cpi", "BLS via FRED/ALFRED", "fred_realtime", "monthly", "period_start", "us_fed_fx", ET,
+                   time(8, 30), 7, revisions="versioned", series_map=(("CPIAUCSL", "us_cpi"),),
+                   reference="FRED API series/observations with realtime_start/realtime_end (ALFRED vintages)"))
+
+
+# -- synthetic agency-layout fixtures (tests only; no number describes anything) ------------------------------------
+
+def _frac(*parts) -> float:
+    return int.from_bytes(hashlib.sha256(json.dumps(list(map(str, parts))).encode()).digest()[:8], "big") / 2 ** 64
+
+
+def synthetic_cot(periods, codes=("099741", "043602"), cols=("Dealer_Positions_Long_All",
+                                                               "Asset_Mgr_Positions_Long_All")) -> bytes:
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["Market_and_Exchange_Names", "Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code", *cols])
+    for p in periods:
+        for c in codes:
+            w.writerow([f"SYNTHETIC {c}", p.isoformat(), c, *[int(1e5 * _frac("cot", c, col, p)) for col in cols]])
+    return buf.getvalue().encode()
+
+
+def synthetic_weekly(periods, cols=("lower48_bcf",), revise=None) -> bytes:
+    revise = revise or {}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["week_ending", *cols])
+    for p in periods:
+        w.writerow([p.isoformat(), *[revise.get((c, p), round(3000 * _frac("eia", c, p), 1)) for c in cols]])
+    return buf.getvalue().encode()
+
+
+def synthetic_realtime(vintages_: dict) -> bytes:
+    """``vintages_``: {(period, realtime_start): value}."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["realtime_start", "realtime_end", "date", "value"])
+    for (p, rs), v in sorted(vintages_.items()):
+        w.writerow([rs.isoformat(), "9999-12-31", p.isoformat(), v])
+    return buf.getvalue().encode()
+
+
+def synthetic_events(events) -> bytes:
+    """``events``: iterable of (event_type, event_id, event_date, announced | None, attributes dict)."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["event_type", "event_id", "event_date", "announced", "attributes"])
+    for et, eid, ed, ann, attrs in events:
+        w.writerow([et, eid, ed.isoformat(), ann.isoformat() if ann else "", json.dumps(attrs, sort_keys=True)])
+    return buf.getvalue().encode()
+
+
+_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")

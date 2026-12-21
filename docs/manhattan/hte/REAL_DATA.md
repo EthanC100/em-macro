@@ -272,7 +272,38 @@ The table sorts what batch 1's 50 families declare into what this path reads tod
 - EM swaps have no source at all: a new decision (03-D9) is needed before any family that uses them can run.
 - Settlement-derived series stay runner-side, in line with chat 02's 02-D9. Nothing in this path writes them to the repository.
 
-## 9. Limitations and next steps
+## 9. Capturing non-daily and calendar sources (`manhattan/ops/vintages.py`)
+
+`manhattan.ops.data` captures only daily sources with a fixed lag, and it refuses any other availability kind.
+Batch 1 needs weekly and monthly releases and date lists, so a sibling module now captures them under the same
+first-seen rules and into the same private ledger:
+
+| | release-dated series (`capture_vintage`) | events and calendars (`capture_event`) |
+|---|---|---|
+| raw bytes | `raw/<sha256>.bin` before any use; identical bytes add nothing | same |
+| when known | the vintage's release (the row's own release date, or the source's captured release calendar) at the declared local release time, mapped to the calendar's close | the announcement date when given (usable the session after), else when first seen |
+| backfill | released before the source's first capture: available on its release day, reconstructed | announced before monitoring: reconstructed |
+| late | seen more than `grace_days` after release: available when seen, reconstructed | an event first seen after it happened: reconstructed |
+| revisions | `first_seen_only`: counted, never applied (as `ops.data`); `versioned` (FRED real-time vintages): a PIT revision from its own release | a reschedule is a new version, known from when it was seen |
+| refusals | a release before its period; a missing release date; a changed source definition; a tampered raw file; a naive retrieval time | an undeclared event type; duplicate ids with different content |
+
+Layouts with adapters:
+- `canonical_vintage` (series, period, value, release_date);
+- `fred_realtime` (FRED/ALFRED real-time observations);
+- `cftc_cot` (CFTC report columns);
+- `weekly_table` (EIA-style);
+- `canonical_event`.
+
+Declared sources: CFTC TFF and Disaggregated, EIA storage, CPI via ALFRED, plus release and event calendars (CFTC,
+EIA, US agencies, auctions, USDA/OPEC/EPA, market calendars). Their agency column names are this module's
+declarations and stay `layout_verified: false` until checked against a real file. Nothing fetches. A fetcher per
+source, run on the iMac or by an owner-approved capture job, is the next step; every source named here is
+public and free except where the table in section 8 says otherwise.
+
+Tests: `tests/test_manhattan_ops_vintages.py` (8). They use synthetic agency-layout fixtures on a throwaway git
+ledger.
+
+## 10. Limitations and next steps
 
 - **Reconstructed history.** A Norgate snapshot is all backfill: exploration material with evidential weight 0
   (`PitStore.require_historical_evidence` refuses it). The vendor panel records `reconstructed: true`.
@@ -289,7 +320,7 @@ The table sorts what batch 1's 50 families declare into what this path reads tod
 - **The vendor screen is ~2x the synthetic screen's CPU** (roll-aware cost path); fine at 10^6, optimisable.
 - **Fixture prices** are SHA-256 noise on a sinusoid; they test plumbing and timing, never returns.
 
-## 10. Tests
+## 11. Tests
 
 `python -m pytest -q tests/test_manhattan_hte_realdata.py` (19 tests, about 40 s): panel identity and tamper
 detection; same-contract returns and roll marks; feature shift from the declared delay; preliminary-then-final

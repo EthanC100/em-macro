@@ -99,36 +99,41 @@ def _inside_repo(p: Path) -> bool:
 
 
 def fixture_verified(panel) -> bool:
-    """True when every instrument is fictitious and every settlement the panel holds regenerates from the
-    synthetic vendor-layout generator at the spec's seed (feature-view values: the first value known)."""
+    """True when every instrument is fictitious and every value the panel holds regenerates from the synthetic
+    vendor-layout generators at the spec's seed: futures settlements (``synthetic_price``) and spot fixings
+    (``synthetic_fx_value``); feature-view values exactly, marks up to 1% revised finals."""
     from manhattan.marketdata.adapters.fixture import synthetic_price
+    from manhattan.marketdata.fixture_panels import synthetic_fx_value
     from .vendor_panel import VendorPanel
     if not isinstance(panel, VendorPanel) or panel.spec.fixture_seed is None:
         return False
     seed = panel.spec.fixture_seed
     days = panel.dates
+
+    def gen(m, cid, t):
+        d = days[int(t)].astype(object)
+        return synthetic_fx_value(seed, m.instrument_id, d) if m.asset_class == "fx_spot" \
+            else synthetic_price(seed, m.root, cid, d)
+
     for dom, metas in panel.meta.items():
+        by_id = {m.instrument_id: m for m in metas}
         for m in metas:
             if not (m.instrument_id.startswith("SYN_") and m.exchange.startswith("SYN")):
                 return False
         for iid, root, cid, rows, vals in panel._checks[dom]:
-            if not iid.startswith("SYN_"):
+            if iid not in by_id:
                 return False
             for r, v in zip(rows, vals):
-                if synthetic_price(seed, root, cid, days[int(r)].astype(object)) != float(v):
+                if gen(by_id[iid], cid, r) != float(v):
                     return False
-        # every mark of the held month must regenerate too, except where a preliminary was revised (the
-        # synthetic receipt-time delivery's revise_final): those count, and more than 1% refuses
         mkt = panel._market[dom]
-        held = mkt["held"]
-        lv = mkt["level"]
+        held, lv = mkt["held"], mkt["level"]
         bad = tot = 0
         for t in range(lv.shape[0]):
             for j, m in enumerate(metas):
                 if np.isfinite(lv[t, j]):
                     tot += 1
-                    if synthetic_price(seed, m.root, held[t, j], days[t].astype(object)) != float(lv[t, j]):
-                        bad += 1
+                    bad += gen(m, held[t, j], t) != float(lv[t, j])
         if tot == 0 or bad > 0.01 * tot:
             return False
     return True

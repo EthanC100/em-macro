@@ -399,3 +399,61 @@ def test_the_hoelder_screen_stays_exact_with_array_costs_and_roll_legs():
             fired += s["dominated"]
             assert not (s["dominated"] and s["net_mean"] > 0)
     assert fired > 50
+
+
+# -- spot FX from H.10 (03-D10 step 1) ---------------------------------------------------------------------------------
+
+FXIDS = ("SYN_EURUSD", "SYN_USDJPY", "SYN_GBPUSD")
+
+
+@pytest.fixture(scope="module")
+def mixed(tmp_path_factory):
+    root = tmp_path_factory.mktemp("mixed")
+    fs = FP.fx_fixture_store(root / "x", FXIDS, join=_store(root / "s"))
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", IDS),
+                                             VP.DomainSpec("fx", FXIDS, source_id="fred_h10")),
+                              START, END, fixture_seed=0)
+    return fs, VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
+
+
+def test_h10_adapter_parses_fred_layouts_and_refuses_the_rest():
+    from manhattan.marketdata.adapters.fred_h10 import FredH10Adapter, h10_source
+    from manhattan.marketdata.errors import NotAuthorized, SchemaError
+    from manhattan.marketdata.fence import FenceGate
+    insts = FP.fx_instruments()
+    ad = FredH10Adapter({"SYNDEXUSEU": "SYN_EURUSD"}, insts)
+    gate = FenceGate(FP.FENCE, insts, "session", policy="exclude")
+    for header in ("observation_date", "DATE"):
+        raw = FP.synthetic_h10_csv("SYN_EURUSD", date(2019, 1, 1), date(2019, 1, 31), header=header,
+                                   drop={date(2019, 1, 15)})
+        obs = ad.parse({"a.csv": raw}, {}, FP.RETRIEVED, gate).observations
+        assert len(obs) == 22 and all(o.field == "fixing" for o in obs)          # 23 weekdays, one gap
+    assert not h10_source().availability_ready and h10_source().licence == "public"
+    with pytest.raises(SchemaError):
+        ad.parse({"a.csv": b"DATE,SYNDEXJPUS\n2019-01-02,110.0\n"}, {}, FP.RETRIEVED, gate)
+    with pytest.raises(SchemaError):
+        FredH10Adapter({"X": "SYN_XA"}, {**insts, **FP.instruments(("XA",))})
+    with pytest.raises(NotAuthorized):
+        ad.fetch({})
+
+
+def test_spot_fx_domain_returns_timing_and_guard(mixed):
+    fs, p = mixed
+    tm = p.timing["fx"]
+    assert tm.feature_shift >= 5 and tm.execution_offset(1) == tm.feature_shift + 1   # weekly publication
+    assert realdata.fixture_verified(p) and realdata.verify_panel(p) == p.data_hash
+    lv, R = p.market("fx")["level"], p.pnl_returns("fx")
+    t = 400
+    assert R[t, 0] == pytest.approx(lv[t, 0] / lv[t - 1, 0] - 1.0)                 # EURUSD: USD per EUR
+    assert R[t, 1] == pytest.approx(lv[t - 1, 1] / lv[t, 1] - 1.0)                 # USDJPY: long JPY
+    assert not p.rolls("fx").any()
+    pol = Policy(capital=1e6)
+    ex = EX.ExecutionContext(p, pol, COSTS)
+    assert ex.describe()["fx"]["cost_basis"] == "domain_constants_spot"
+    assert ex.describe()["commodity"]["cost_basis"] == "contract_model"
+    d = _cand()
+    d["domain"] = "fx"
+    Pw, Rw, c, k, rollw, shift = RN._candidate_inputs(F.FeatureCache(p, None), d, pol, p.fence, ex)
+    assert np.isfinite(RN._series(pol, [(Pw, Rw, c, k, rollw, shift)])["net"][0]).all()
+    with pytest.raises(ValueError, match="futures roots only"):
+        CS.settlement_panel(p, "fx")

@@ -1,0 +1,173 @@
+"""First-seen capture of release-dated series and event calendars (manhattan/ops/vintages.py).
+
+Synthetic agency-layout fixtures only (no fetch, no real value): release calendars announced in advance, weekly
+reports released on their calendar day, first-seen-only revisions, real-time vintages, events rescheduled or learned
+late, and every refusal (a release before its period, a missing release date, a tampered or reconfigured capture).
+"""
+from __future__ import annotations
+
+import subprocess
+from dataclasses import replace
+from datetime import date, datetime, time, timedelta, timezone
+
+import pytest
+
+from manhattan import roles
+from manhattan.engine.pit import Reader
+from manhattan.ops import store as ST
+from manhattan.ops import vintages as V
+
+UTC = timezone.utc
+FENCE = roles.Fence(date(2019, 12, 31), {}, False)
+
+
+@pytest.fixture
+def ledger(tmp_path):
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    return ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+
+
+def _put(ledger, intent_files, label="capture"):
+    it, files = intent_files
+    ledger.write([it], label, files)
+
+
+def _at(y, m, d, hh=23, mm=0):
+    return datetime(y, m, d, hh, mm, tzinfo=UTC)
+
+
+TUESDAYS = [date(2019, 3, 5) + timedelta(weeks=k) for k in range(6)]
+
+
+def _cftc_calendar(announced=date(2018, 12, 14)):
+    return V.synthetic_events([("release", f"cot-{p}", p + timedelta(days=3), announced, {"period": p.isoformat()})
+                               for p in TUESDAYS])
+
+
+def _view(vs, name, start=date(2019, 1, 1), end=date(2019, 12, 31)):
+    return Reader(vs.pit_store(), caller="session", domain="macro", fence=FENCE).window(start, end)
+
+
+def test_weekly_reports_become_available_on_their_release_day(ledger):
+    cal_src, src = V.EVENT_SOURCES["cftc_release"], V.SOURCES["cftc_tff"]
+    _put(ledger, V.capture_event_intent(cal_src, _cftc_calendar(), _at(2019, 1, 2)))     # calendar seen first
+    # each Friday's report captured after the 15:30 ET release and before the 17:00 ET close
+    for k, p in enumerate(TUESDAYS):
+        fri = p + timedelta(days=3)
+        _put(ledger, V.capture_vintage_intent(src, V.synthetic_cot(TUESDAYS[: k + 1]), _at(fri.year, fri.month,
+                                                                                            fri.day, 20, 45)))
+    ev = V.event_table(ledger, V.EVENT_SOURCES)
+    vs = V.vintages(ledger, {"cftc_tff": src}, ev)
+    assert vs.captures == 6 and not vs.late and not vs.backfill and vs.revisions == 0
+    k = ("099741:Dealer_Positions_Long_All", TUESDAYS[2])
+    (avail, value, recon), = vs.versions[k]
+    assert avail == TUESDAYS[2] + timedelta(days=3) and recon is False         # Friday, never the Tuesday
+    w = _view(vs, k[0])
+    p, _ = w.as_of(k[0], TUESDAYS[2] + timedelta(days=2))
+    assert TUESDAYS[2] not in [x.astype(object) for x in p]                    # not known on Thursday
+
+
+def test_history_captured_later_is_backfill_and_reconstructed(ledger):
+    _put(ledger, V.capture_event_intent(V.EVENT_SOURCES["cftc_release"], _cftc_calendar(), _at(2019, 9, 2)))
+    _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS), _at(2019, 9, 2)))
+    ev = V.event_table(ledger, V.EVENT_SOURCES)
+    assert ev.reconstructed("cftc_release", "release", f"cot-{TUESDAYS[0]}")    # announced before monitoring
+    vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, ev)
+    assert vs.backfill and all(v[0][2] for v in vs.versions.values())
+    k = ("043602:Asset_Mgr_Positions_Long_All", TUESDAYS[0])
+    assert vs.versions[k][0][0] == TUESDAYS[0] + timedelta(days=3)             # its release day, flagged
+    with pytest.raises(Exception):
+        _view(vs, k[0]).require_historical_evidence()
+
+
+def test_a_report_seen_late_is_late_and_never_backdated(ledger):
+    _put(ledger, V.capture_event_intent(V.EVENT_SOURCES["cftc_release"], _cftc_calendar(), _at(2019, 1, 2)))
+    _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS[:1]), _at(2019, 3, 8)))
+    _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS), _at(2019, 5, 1)))
+    vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.event_table(ledger, V.EVENT_SOURCES))
+    k = ("099741:Dealer_Positions_Long_All", TUESDAYS[3])
+    assert k in vs.late and vs.versions[k][0][0] == date(2019, 5, 2)          # seen 1 May after the close
+
+
+def test_first_seen_only_revisions_are_counted_not_applied(ledger):
+    cal = V.synthetic_events([("release", f"s-{p}", p + timedelta(days=6), date(2019, 1, 2), {"period": p.isoformat()})
+                              for p in [date(2019, 3, 1), date(2019, 3, 8)]])
+    _put(ledger, V.capture_event_intent(V.EVENT_SOURCES["eia_storage_release"], cal, _at(2019, 1, 3)))
+    src = V.SOURCES["eia_storage"]
+    weeks = [date(2019, 3, 1), date(2019, 3, 8)]
+    _put(ledger, V.capture_vintage_intent(src, V.synthetic_weekly(weeks), _at(2019, 3, 14, 20)))
+    _put(ledger, V.capture_vintage_intent(src, V.synthetic_weekly(weeks, revise={("lower48_bcf", weeks[0]): 1.5}),
+                                          _at(2019, 3, 21, 20)))
+    vs = V.vintages(ledger, {"eia_storage": src}, V.event_table(ledger, V.EVENT_SOURCES))
+    assert vs.revisions == 1 and len(vs.versions[("lower48_bcf", weeks[0])]) == 1
+    assert vs.versions[("lower48_bcf", weeks[0])][0][1] != 1.5
+
+
+def test_real_time_vintages_are_revisions_available_from_their_own_release(ledger):
+    src = V.SOURCES["alfred_cpi"]
+    p = date(2019, 1, 1)
+    raw = V.synthetic_realtime({(p, date(2019, 2, 13)): 252.0, (p, date(2019, 3, 12)): 252.5})
+    _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 1, 5)))
+    vs = V.vintages(ledger, {"alfred_cpi": src})
+    (d1, v1, _), (d2, v2, _) = vs.versions[("us_cpi", p)]
+    assert (d1, v1, d2, v2) == (date(2019, 2, 13), 252.0, date(2019, 3, 12), 252.5)
+    w = _view(vs, "us_cpi")
+    assert w.as_of("us_cpi", date(2019, 3, 1))[1].tolist() == [252.0]          # the revision is not yet known
+    assert w.as_of("us_cpi", date(2019, 3, 12))[1].tolist() == [252.5]
+    assert w.as_of("us_cpi", date(2019, 2, 12))[1].tolist() == []              # not released yet
+
+
+def test_events_are_known_only_from_announcement_or_sight(ledger):
+    src = V.EVENT_SOURCES["commodity_calendar"]
+    first = V.synthetic_events([("wasde", "w-2019-05", date(2019, 5, 10), date(2018, 12, 1), {}),
+                                ("opec_meeting", "o-1", date(2019, 6, 1), None, {}),
+                                ("opec_meeting", "o-0", date(2019, 1, 15), None, {})])
+    _put(ledger, V.capture_event_intent(src, first, _at(2019, 2, 1)))
+    moved = V.synthetic_events([("wasde", "w-2019-05", date(2019, 5, 10), date(2018, 12, 1), {}),
+                                ("opec_meeting", "o-1", date(2019, 7, 1), None, {}),
+                                ("opec_meeting", "o-0", date(2019, 1, 15), None, {})])
+    _put(ledger, V.capture_event_intent(src, moved, _at(2019, 4, 1)))
+    ev = V.event_table(ledger, {src.id: src})
+    assert ev.known_day(src.id, "wasde", "w-2019-05") == date(2018, 12, 3)     # announced before monitoring
+    assert ev.reconstructed(src.id, "wasde", "w-2019-05")
+    assert [e.event_date for e in ev.as_of(date(2019, 3, 1), "opec_meeting") if e.event_id == "o-1"] == \
+        [date(2019, 6, 1)]
+    assert [e.event_date for e in ev.as_of(date(2019, 4, 2), "opec_meeting") if e.event_id == "o-1"] == \
+        [date(2019, 7, 1)]                                                     # the reschedule, from when seen
+    assert ev.as_of(date(2019, 1, 31), "opec_meeting") == []                   # nothing known before the capture
+    assert ev.reconstructed(src.id, "opec_meeting", "o-0")                     # learned after it happened
+
+
+def test_refusals(ledger):
+    src = V.SOURCES["alfred_cpi"]
+    with pytest.raises(V.VintageError, match="before its period"):
+        V.capture_vintage_intent(src, V.synthetic_realtime({(date(2019, 3, 1), date(2019, 2, 1)): 1.0}),
+                                 _at(2019, 4, 1))
+    with pytest.raises(V.VintageError, match="time zone"):
+        V.capture_vintage_intent(src, V.synthetic_realtime({}), datetime(2019, 4, 1))
+    _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS[:1]), _at(2019, 3, 8)))
+    with pytest.raises(V.VintageError, match="release dates come from"):
+        V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]})
+    with pytest.raises(V.VintageError, match="no release date"):
+        V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.EventTable())
+    changed = replace(V.SOURCES["cftc_tff"], grace_days=3)
+    with pytest.raises(ST.StoreError, match="definition"):
+        V.vintages(ledger, {"cftc_tff": changed}, V.EventTable())
+    rec = ledger.of_type("capture_vintage")[0]
+    ledger.raw_path(rec["payload"]["sha256"]).write_bytes(b"tampered")
+    with pytest.raises(ST.StoreError, match="raw capture"):
+        V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.EventTable())
+    with pytest.raises(V.VintageError, match="not declared"):
+        V.capture_event_intent(V.EVENT_SOURCES["auctions"], V.synthetic_events([("wasde", "x", date(2019, 1, 1),
+                                                                                 None, {})]), _at(2019, 1, 1))
+    with pytest.raises(V.VintageError, match="release calendar"):
+        V.ReleaseSource("x", "a", "cftc_cot", "weekly", "observation_date", "us_fed_fx", "UTC", time(0), 1)
+
+
+def test_declared_sources_are_public_and_release_dated():
+    for s in V.SOURCES.values():
+        assert s.publication_contract()["availability"]["kind"] == "release_dates" and s.licence == "public"
+    for s in V.SOURCES.values():
+        if s.release_calendar:
+            assert s.release_calendar in V.EVENT_SOURCES

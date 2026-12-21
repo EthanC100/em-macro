@@ -119,3 +119,76 @@ def fixture_store(root: Path, roots=("XA", "XB"), *, first_year: int = 2014, las
 
 __all__ = ["fixture_store", "instruments", "production_roots", "FixtureStore", "FENCE", "CLOCK", "RETRIEVED",
            "ROOTS"]
+
+
+# ---------------------------------------------------------------- synthetic H.10 (FRED layout) spot FX
+
+FX_PAIRS = {            # instrument id: (fictitious FRED id, base, quote)
+    "SYN_EURUSD": ("SYNDEXUSEU", "EUR", "USD"),
+    "SYN_USDJPY": ("SYNDEXJPUS", "USD", "JPY"),
+    "SYN_GBPUSD": ("SYNDEXUSUK", "GBP", "USD"),
+}
+
+
+def fx_instruments(ids=tuple(FX_PAIRS)) -> dict:
+    out = {}
+    for iid in ids:
+        _, b, q = FX_PAIRS[iid]
+        out[iid] = Instrument(iid, "fx_spot", "fx_daily", "America/New_York", time(12, 0), q, "SYNFX", base=b,
+                              quote=q)
+    return out
+
+
+def synthetic_fx_value(seed: int, iid: str, d: date) -> float:
+    """A synthetic fixing: a slow sinusoid around a pair-specific level plus seeded noise, 4 decimals."""
+    import math
+    level = {"SYN_EURUSD": 1.2, "SYN_USDJPY": 110.0, "SYN_GBPUSD": 1.5}.get(iid, 1.0)
+    t = (d - date(2000, 1, 3)).days
+    x = 1.0 + 0.08 * math.sin(t / 250.0 + FX._synthetic_fraction(seed, iid) * 6) \
+        + 0.01 * (FX._synthetic_fraction(seed, "fx", iid, d) - 0.5)
+    return round(level * x, 4)
+
+
+def synthetic_h10_csv(iid: str, start: date, end: date, seed: int = 0, *, drop=frozenset(),
+                      header: str = "observation_date") -> bytes:
+    from .schema import session_dates
+    fid = FX_PAIRS[iid][0]
+    lines = [f"{header},{fid}"]
+    for d in session_dates(start, end):
+        lines.append(f"{d.isoformat()},{'.' if d in drop else format(synthetic_fx_value(seed, iid, d), '.4f')}")
+    return ("\n".join(lines) + "\n").encode()
+
+
+def fx_fixture_store(root: Path, ids=("SYN_EURUSD", "SYN_USDJPY"), *, start: date = date(2014, 1, 1),
+                     asof: date = date(2019, 12, 31), seed: int = 0, delay_minutes: int = 8 * 24 * 60,
+                     drop=frozenset(), fence=FENCE, clock: ResearchClock = CLOCK,
+                     join: FixtureStore | None = None) -> FixtureStore:
+    """H.10-layout spot fixings for fictitious pairs, ingested by the real FRED H.10 adapter (public licence).
+    ``join``: a futures fixture store to add them to (one store, one VintageSet over both sources)."""
+    from .adapters.fred_h10 import FredH10Adapter, h10_source
+    insts = fx_instruments(ids)
+    src = h10_source(delay_minutes=delay_minutes, delay_reference="synthetic test assumption",
+                     owner_approval="synthetic test (not an owner decision)")
+    files = {f"{FX_PAIRS[i][0]}.csv": synthetic_h10_csv(i, start, asof, seed, drop=drop) for i in ids}
+    st = join.store if join else DatasetStore(Path(root))
+    res = ingest(FredH10Adapter({FX_PAIRS[i][0]: i for i in ids}, insts, src), files, request={"fred": "synthetic"},
+                 retrieved_utc=RETRIEVED, instruments=insts, store=st, fence=fence, caller="session",
+                 policy="exclude")
+    if join is None:
+        vs = VintageSet(st, [res.dataset_id], insts, {src.source_id: src}, clock)
+        return FixtureStore(st, vs, {}, insts, src.source_id, (res.dataset_id,))
+    all_insts = {**join.instruments, **insts}
+    ids_ = tuple(join.dataset_ids) + (res.dataset_id,)
+    srcs = {**_sources_of(join), src.source_id: src}
+    vs = VintageSet(st, ids_, all_insts, srcs, clock)
+    return FixtureStore(st, vs, join.contracts, all_insts, join.source_id, ids_)
+
+
+def _sources_of(fs: FixtureStore) -> dict:
+    """The source descriptors a fixture store's datasets were ingested with (read back from their manifests)."""
+    from .provenance import SourceDescriptor
+    out = {}
+    for did in fs.dataset_ids:
+        m = fs.store.load(did)["manifest"]
+        out[m["source"]["source_id"]] = SourceDescriptor(**m["source"])
+    return out
