@@ -4,6 +4,11 @@ Written 2026-12-21 by worker chat 01, at the master chat's request. **Analysis o
 pre-registration text: that waits for owner decision 01-D3. Numbers are from
 [SIM_DEV_EVALUATION.md](SIM_DEV_EVALUATION.md) and the two reports it cites.
 
+> **Revised 2026-12-21, same day.** [SCREEN_YIELD_400.md](SCREEN_YIELD_400.md) finds that, for one batch of
+> about 400 families under the protocol as written, candidate (ii) passes essentially no families, and so nothing
+> would enter the forward test. That weakens this note's recommendation to split the gate (01-D6), which is now
+> **keep a single gate**, and adds decision 01-D9. Sections 1 and 2 below stand as written.
+
 ## 1. Which components the screen needs, and which failures block them
 
 The campaign ([FORWARD_RECORDING_CAMPAIGN.md](FORWARD_RECORDING_CAMPAIGN.md) §3) runs the historical executables
@@ -137,5 +142,5 @@ claim, and no simulation gate stops it. Only the evaluation of what was recorded
 
 | # | decision | recommended | blocks |
 |---|---|---|---|
-| 01-D6 | Split the confirmation gate by component, in a version 3 simulation pre-registration written before any held-out run and with option 3(a), confirming S(ii) and F first; **or** keep the single gate and wait for both repairs | **split**, if the screen's timing matters more than having candidate (i)'s power from the start; otherwise keep the single gate | the screen's route to a confirmed screening method and forward test |
+| 01-D6 | Split the confirmation gate by component, in a version 3 simulation pre-registration written before any held-out run and with option 3(a), confirming S(ii) and F first; **or** keep the single gate and wait for both repairs | ~~split~~ **keep a single gate** (revised: see the note at the top) | the screen's route to a confirmed screening method and forward test |
 | 01-D7 | Read "not evaluated" under the small-groups rule as not a failure for §7's eligibility (candidate (ii)'s V4 in D01, D07a, P1, D01 LONG) | **yes** | candidate (ii)'s eligibility on either route |
