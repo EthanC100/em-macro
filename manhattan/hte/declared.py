@@ -204,7 +204,7 @@ def _shift_months(d: date, k: int) -> date:
     return date(m // 12, m % 12 + 1, min(d.day, 28) if d.day > 28 else d.day)
 
 
-OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change", "sum", "ratio_asof")
+OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change", "sum", "ratio_asof", "sahm_rule")
 
 
 def derive(vs, derived: dict, *, events=None):
@@ -219,7 +219,9 @@ def derive(vs, derived: dict, *, events=None):
       the event's known day at the earliest: the as-published first values;
     - ``sum`` a + b per period (as ``diff``);
     - ``ratio_asof`` 100 x scale x a(p) / b, with b the latest value of b known when a(p)'s vintage was released
-      (mixed frequencies: weekly assets over quarterly GDP), available with that vintage of a.
+      (mixed frequencies: weekly assets over quarterly GDP), available with that vintage of a;
+    - ``sahm_rule`` FRED's real-time Sahm rule computed within each vintage of a (``ops.vintages.sahm_realtime``
+      on ``vintage_snapshots``), the first value per month only: what was first published, never a revision.
     An input may be a name derived earlier in the same call (``derived`` is processed in order)."""
     out = vs.pit_store()
     recon = bool(vs.late or vs.backfill)
@@ -235,7 +237,15 @@ def derive(vs, derived: dict, *, events=None):
         if op not in OPS:
             raise ValueError(f"{name}: unknown derivation {op!r}")
         rows = []                                                   # (period, available, value)
-        if op == "ratio_asof":
+        if op == "sahm_rule":
+            from manhattan.ops.vintages import sahm_realtime, vintage_snapshots
+            snaps = vintage_snapshots([(p, v, av) for p, av, v in _versions(vs, ins[0])])
+            seen = set()
+            for vd, p, v in sahm_realtime(snaps):
+                if p not in seen:
+                    seen.add(p)
+                    rows.append((p, vd, v))
+        elif op == "ratio_asof":
             a, b = _versions(vs, ins[0]), sorted(_versions(vs, ins[1]), key=lambda x: (x[1], x[0]))
             scale = float(d.get("scale", 1.0))
             for p, av, v in a:

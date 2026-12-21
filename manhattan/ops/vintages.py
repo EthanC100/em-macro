@@ -65,7 +65,7 @@ from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
-           "riksbank_json")
+           "riksbank_json", "fiscaldata_auctions")
 NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
                      "cpc_oni_ascii", "boc_valet_json", "riksbank_json")
 EVENT_LAYOUTS = ("canonical_event",)
@@ -85,7 +85,8 @@ OECD_ISO2 = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "C
 
 # series names a layout emits itself (no ``series_map``); "<prefix>:*" stands for one name per area
 LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*"),
-                 "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",)}
+                 "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",),
+                 "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes")}
 
 
 def layout_emits(name: str) -> bool:
@@ -97,6 +98,77 @@ def layout_emits(name: str) -> bool:
             if name == pat or (pat.endswith(":*") and name.startswith(pat[:-1])):
                 return True
     return False
+
+
+COUPON_TENORS = ("2-Year", "3-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year")
+
+
+def _fiscaldata_auctions(raw: bytes) -> list:
+    """Treasury auctions from Fiscal Data (``v1/accounting/od/auctions_query``, JSON ``{"data": [...]}`` or a list
+    of pages' rows): announcement fields only, each row released on its announcement day.
+
+    - ``bill_supply`` (USD bn), per announcement day a: the offering amounts of the bills (CMBs included) announced
+      on a, minus the public-held bills maturing on their issue dates (``est_pub_held_mat_by_type_amt``). Each issue
+      date's maturing amount counts once, on the first announcement day that names that issue date in the file, so
+      a 4-week and a 13-week auction settling on the same Thursday do not subtract it twice. A CMB-only issue date
+      (maturing amount null) subtracts nothing.
+    - ``ust_coupon_sizes`` (USD bn), per quarterly refunding day q (the announcement day of a new 10-year note
+      auctioned in February, May, August or November): for each nominal coupon tenor (2, 3, 5, 7, 10, 20 and 30
+      years; TIPS and FRNs excluded), its latest offering size announced by q times its number of auctions in the
+      three months before q. A proxy for "the sizes planned for the coming quarter" (sizes changed only in the
+      refunding statement's text enter at the tenor's next announcement)."""
+    js = json.loads(raw.decode("utf-8"))
+    rows = js["data"] if isinstance(js, dict) else [r for page in js for r in (page["data"] if isinstance(page, dict)
+                                                                                 else [page])]
+    if rows and not {"security_type", "announcemt_date", "issue_date", "offering_amt"} <= set(rows[0]):
+        raise VintageError("not a Fiscal Data auctions_query file")
+
+    def amt(x):
+        x = str(x or "").strip()
+        return None if x.lower() in ("null", "none") else _num(x)
+
+    out = []
+    bills = [r for r in rows if r["security_type"] == "Bill" and amt(r["offering_amt"]) is not None]
+    first_ann: dict = {}
+    mat: dict = {}
+    for r in sorted(bills, key=lambda r: r["announcemt_date"]):
+        d = r["issue_date"]
+        first_ann.setdefault(d, r["announcemt_date"])
+        m = amt(r.get("est_pub_held_mat_by_type_amt"))
+        if m is not None:
+            mat[d] = max(mat.get(d, 0.0), m)
+    offer: dict = {}
+    for r in bills:
+        offer[r["announcemt_date"]] = offer.get(r["announcemt_date"], 0.0) + amt(r["offering_amt"])
+    for a, o in offer.items():
+        m = sum(v for d, v in mat.items() if first_ann[d] == a)
+        da = date.fromisoformat(a[:10])
+        out.append(("bill_supply", da, round((o - m) / 1e9, 6), da))
+    cps = [r for r in rows if r["security_type"] in ("Note", "Bond") and r.get("floating_rate", "No") != "Yes"
+           and r.get("inflation_index_security", "No") != "Yes"
+           and r.get("original_security_term", r.get("security_term")) in COUPON_TENORS
+           and amt(r["offering_amt"]) is not None]
+    refund = sorted({r["announcemt_date"] for r in cps if r.get("original_security_term") == "10-Year"
+                     and r.get("reopening", "No") == "No" and r.get("auction_date")
+                     and int(r["auction_date"][5:7]) in (2, 5, 8, 11)})
+    for q in refund:
+        dq = date.fromisoformat(q[:10])
+        lo = _shift_back_months(dq, 3)
+        total = 0.0
+        for ten in COUPON_TENORS:
+            mine = sorted((r for r in cps if r["original_security_term"] == ten and r["announcemt_date"] <= q),
+                          key=lambda r: (r["announcemt_date"], r.get("auction_date", "")))
+            if not mine:
+                continue
+            k = sum(1 for r in mine if lo.isoformat() < r.get("auction_date", "") <= dq.isoformat())
+            total += amt(mine[-1]["offering_amt"]) * k
+        out.append(("ust_coupon_sizes", dq, round(total / 1e9, 6), dq))
+    return out
+
+
+def _shift_back_months(d: date, k: int) -> date:
+    m = d.year * 12 + d.month - 1 - k
+    return date(m // 12, m % 12 + 1, min(d.day, 28))
 
 
 def _qend(p: date) -> date:
@@ -356,6 +428,8 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
             out.append((name, date.fromisoformat(dd if len(dd) == 10 else dd + "-01"), v, None))
     elif src.layout == "oecd_revisions":
         out += _oecd_revisions(rows)
+    elif src.layout == "fiscaldata_auctions":
+        out += _fiscaldata_auctions(raw)
     elif src.layout == "cpc_degree_days":
         out += _cpc_degree_days(raw)
     elif src.layout == "cpc_oni_ascii":

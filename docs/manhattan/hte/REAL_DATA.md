@@ -851,3 +851,13 @@ Owner checks before a real capture:
   recomputed on read (`LazySeries`).
 - **Tests:** `tests/test_manhattan_hte_screen_stages.py` (synthetic run) and chat 01's
   `tests/test_manhattan_screen_stages.py`.
+
+## 15. Chat 02's column definitions served (master item 12; `columns.py` at b4254ee)
+
+| ref | served as | source and point-in-time rule |
+|---|---|---|
+| `bill_supply` | series | Fiscal Data `auctions_query` (free, no key; `fiscal_auctions`, layout `fiscaldata_auctions`). Per announcement day: bills offered (CMBs included) minus the public-held bills maturing on their issue dates (`est_pub_held_mat_by_type_amt`). Each issue date's maturities count once, on the first announcement that names it, so a 4-week and a 13-week auction settling on the same Thursday do not subtract it twice. Released on the announcement day with a late time, so it is used from the next close: one day conservative, as the announcement times are not checked |
+| `ust_coupon_sizes` | series | same file. On each refunding day (the announcement of a new 10-year note auctioned in Feb, May, Aug or Nov): Σ over 2y, 3y, 5y, 7y, 10y, 20y and 30y nominal coupons (TIPS and FRNs excluded) of the latest announced size × the number of the tenor's auctions in the previous three months. **A proxy** for "the sizes planned for the coming quarter": a size change stated only in the refunding statement's text enters at the tenor's next announcement. The exact version needs the statements captured by hand |
+| `sahm_realtime` | derived (`sahm_rule` on ALFRED `unrate`) | FRED's rule, computed within each UNRATE vintage, keeping the first value per month (never a revision). FRED's own SAHMREALTIME has vintages only from 2019-09-06, so before that date "as first published" is reproduced from UNRATE's vintages. `alfred_sahm` (first-seen) cross-checks from 2019-09-06 |
+| `sep_dots_gap` | runner_derived (rates) | `fed_sep` rows `fed_funds_dot:next_year` (the SEP day, 14:00 ET) and the settlement of ZQ for December of next year. That contract is a new vendor-panel column, `DomainSpec.fixed_months` (`fixed_settle:ZQ_dec_next`, feature view; the script adds it to the rates domain when ZQ is in it). The value applies from the row at which the SEP day's settlement is known, until the next SEP. ZQ is in the re-export (`additions`, ETHAN_NORGATE_REEXPORT) |
+| `ust_ret_since_foreign_close[:X]` | runner_derived (rates) | ZN's same-contract feature-view return on every root of the domain. The screen's decision after the US settlement plus lag 1 applies it at each foreign root's next close. JB is not in the Norgate subscription, so its column cannot trade |

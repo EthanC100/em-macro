@@ -321,6 +321,14 @@ def snapshot_and_ingest(a, rep: Report) -> dict:
             "contracts": contracts, "store": store, "dataset_ids": [out["dataset_id"]], "start": REHEARSAL_START}
 
 
+def _fixed_months(domain: str, iids, insts) -> tuple:
+    """The rates domain's Dec-next-year ZQ column for sep_dots_gap (hte.derived.SEP_FIXED_MONTH), when ZQ is in it."""
+    from manhattan.hte import derived as DV
+    name, root, month, ahead = DV.SEP_FIXED_MONTH
+    zq = [i for i in iids if getattr(insts.get(i), "root", i) == root or i == root]
+    return ((name, zq[0], month, ahead),) if domain == "rates" and zq else ()
+
+
 def build_panel(a, rep: Report, ing: dict):
     from manhattan.hte import realdata
     from manhattan.hte import vendor_panel as VP
@@ -340,7 +348,8 @@ def build_panel(a, rep: Report, ing: dict):
     ds_src, spr = ing.get("domain_sources", {}), ing.get("spreads", {})
     spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(
         d, tuple(iids), *((ds_src[d][0], None, ds_src[d][1]) if d in ds_src else (None, None, ())),
-        spreads=tuple(VP.SpreadSpec(nm, legs) for nm, legs in spr.get(d, ())))
+        spreads=tuple(VP.SpreadSpec(nm, legs) for nm, legs in spr.get(d, ())),
+        fixed_months=_fixed_months(d, iids, ing["insts"]))
         for d, iids in ing["domains"].items()),
                               ing["start"], END, fixture_seed=0 if a.rehearsal else None)
     panel = VP.build(vs, spec, contracts=ing["contracts"], fence=default_fence())

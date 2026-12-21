@@ -245,7 +245,9 @@ V._reg(V.ReleaseSource("imf_iip", "IMF (BOP/IIP)", "canonical_vintage", "quarter
 V._reg(V.ReleaseSource("fed_sep", "Federal Reserve Board", "canonical_vintage", "irregular", "observation_date",
                        "us_fed_fx", ET, time(14, 0), 3, public_from=date(2012, 1, 25), families=("sep_dots_gap",),
                        reference="Summary of Economic Projections, median federal funds dot per year-end, released "
-                                 "14:00 ET with the statement at SEP meetings (dot plot from 25 January 2012)"))
+                                 "14:00 ET with the statement at SEP meetings (dot plot from 25 January 2012). "
+                                 "Captured as canonical_vintage rows named fed_funds_dot:next_year (the median for "
+                                 "the end of the year after the SEP), period and release = the SEP day"))
 # ---- items (9) and (10): free automatable sources for manual_capture and not_captured references (REAL_DATA 13)
 _OECD_DF = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES_REVISIONS@DF_STES_REVISIONS,4.0/"
 V._reg(V.ReleaseSource("oecd_mei_revisions", "OECD (MEI Original Release Data and Revisions)", "oecd_revisions",
@@ -286,6 +288,20 @@ V._reg(V.ReleaseSource("ecb_yc_2y", "European Central Bank (data API)", "sdmx_cs
                        series_map=(("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "y2:EU"),), families=("rate_diff_2y",),
                        reference="data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y "
                                  "(format=csvdata): euro area AAA spot curve, 2 years; next-day lag"))
+# ---- item (12): chat 02's columns.py definitions (b4254ee)
+V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
+                       "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
+                       families=("bill_supply", "ust_coupon_sizes"),
+                       reference="api.fiscaldata.treasury.gov v1/accounting/od/auctions_query (free, no key): "
+                                 "announcement fields (offering_amt, est_pub_held_mat_by_type_amt, terms), each row "
+                                 "released on its announcement day; used from the next close (LATE: announcements "
+                                 "are mid-morning, one day conservative). History is a full-file snapshot "
+                                 "(reconstructed). Layout checked on 21 Dec 2026"))
+V._reg(V.ReleaseSource("alfred_sahm", "FRED/ALFRED", "fred_realtime", "monthly", "period_end", "us_fed_fx", ET, LATE,
+                       7, revisions="first_seen_only", series_map=(("SAHMREALTIME", "sahm_realtime_fred"),),
+                       families=("sahm_realtime",),
+                       reference="FRED SAHMREALTIME, first vintage of each month (vintages from 2019-09-06 only): a "
+                                 "cross-check of the served sahm_realtime"))
 V._reg(V.ReleaseSource("gacc_imports", "China GACC (customs)", "canonical_vintage", "monthly", "period_start",
                        "us_fed_fx", "Asia/Shanghai", LATE, 7, families=("china_imports",),
                        reference="GACC monthly imports of unwrought copper and soybeans, year-on-year, first release, "
@@ -410,7 +426,15 @@ CATALOGUE.update({
     "oni_index": ("capture", "cpc_oni (latest-only; 150-day lag)"),
     "rate_diff_2y": ("derived_public", "fred_dgs2 + boc_2y riksbank_2y ecb_yc_2y (other economies: REAL_DATA 13)"),
     "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets alfred_gdp oecd_mei_revisions "
-                                     "(BoE, SNB, Riksbank: manual)"),    "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
+                                     "(BoE, SNB, Riksbank: manual)"),    "bill_supply": ("capture", "fiscal_auctions (bills offered minus public-held bills maturing, per announcement "
+                               "day)"),
+    "ust_coupon_sizes": ("capture", "fiscal_auctions (nominal coupon sizes per refunding day)"),
+    "sahm_realtime": ("derived_public", "alfred_unrate -> hte.declared.derive op sahm_rule (FRED's rule within each "
+                                        "vintage, first value per month); alfred_sahm (from 2019-09-06) cross-checks"),
+    "sep_dots_gap": ("derived_runner", "fed_sep (fed_funds_dot:next_year) and the Dec-next-year ZQ settlement "
+                                       "(vendor_panel fixed_months ZQ_dec_next; ZQ in the re-export)"),
+    "ust_ret_since_foreign_close": ("derived_runner", "ZN same-contract feature-view return (hte.derived)"),
+    "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
                                       "refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days "
                                       "(REAL_DATA 13)"),
 })
@@ -473,6 +497,7 @@ _FRED_NAMES = {"tips10_yield": "tips_10y", "h15_curve:tips10": "tips_10y", "fred
                "h41:custody": "h41_custody", "h41:soma": "h41_soma_treasuries"}
 _DERIVED = {
     "hdd_anomaly": {"op": "sum", "inputs": ["hdd_dev", "cdd_dev"]},
+    "sahm_realtime": {"op": "sahm_rule", "inputs": ["unrate"]},
     "rate_diff_2y:CA": {"op": "diff", "inputs": ["y2:CA", "ust_2y"]},
     "rate_diff_2y:SE": {"op": "diff", "inputs": ["y2:SE", "ust_2y"]},
     "rate_diff_2y:EU": {"op": "diff", "inputs": ["y2:EU", "ust_2y"]},
@@ -527,7 +552,8 @@ _UNSERVED = {
                                             "manual); the Fed, ECB and BoJ shares are derived"),
 }
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
-           "pgm_ratio": ("commodity", "pgm")}
+           "pgm_ratio": ("commodity", "pgm"), "sep_dots_gap": ("rates", "sep_dots_gap"),
+           "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
 
 
 def panel_name(ref: str) -> dict:

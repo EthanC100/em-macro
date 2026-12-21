@@ -1,0 +1,144 @@
+"""Item (12): chat 02's columns.py definitions (b4254ee) served. bill_supply and ust_coupon_sizes from Fiscal Data
+auction announcements, sahm_realtime from UNRATE vintages, sep_dots_gap (a fixed-month contract column and the SEP
+dots), and ust_ret_since_foreign_close. Synthetic files and fixture panels only."""
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import numpy as np
+import pytest
+
+from manhattan import roles
+from manhattan.engine.pit import Reader
+from manhattan.hte import declared as DC, derived as DV, vendor_panel as VP
+from manhattan.hte.features import FeatureCache
+from manhattan.marketdata import fixture_panels as FP
+from manhattan.marketdata.schema import parse_contract
+from manhattan.ops import source_catalogue as SC
+from manhattan.ops import vintages as V
+
+FENCE = roles.Fence(date(2019, 12, 31), {}, False)
+
+
+def _auction(typ, term, orig, ann, auc, iss, offer, mat, cmb="No", reopen="No", tips="No", frn="No"):
+    return {"security_type": typ, "security_term": term, "original_security_term": orig, "announcemt_date": ann,
+            "auction_date": auc, "issue_date": iss, "offering_amt": str(int(offer * 1e9)),
+            "est_pub_held_mat_by_type_amt": "null" if mat is None else str(int(mat * 1e9)),
+            "cash_management_bill_cmb": cmb, "reopening": reopen, "inflation_index_security": tips,
+            "floating_rate": frn}
+
+
+def test_bill_supply_counts_each_settlement_dates_maturities_once():
+    rows = [_auction("Bill", "13-Week", "13-Week", "2019-01-31", "2019-02-04", "2019-02-07", 45, 90),
+            _auction("Bill", "26-Week", "26-Week", "2019-01-31", "2019-02-04", "2019-02-07", 39, 90),
+            _auction("Bill", "4-Week", "4-Week", "2019-02-04", "2019-02-05", "2019-02-07", 50, 90),   # same Thursday
+            _auction("Bill", "8-Week", "8-Week", "2019-02-04", "2019-02-05", "2019-02-12", 35, 70),
+            _auction("Bill", "18-Day", "18-Day", "2019-01-31", "2019-02-06", "2019-02-11", 50, None, cmb="Yes")]
+    out = {(s, p): (v, r) for s, p, v, r in V.parse_vintage(V.SOURCES["fiscal_auctions"],
+                                                            json.dumps({"data": rows}).encode())}
+    assert out[("bill_supply", date(2019, 1, 31))] == (45 + 39 + 50 - 90, date(2019, 1, 31))
+    assert out[("bill_supply", date(2019, 2, 4))][0] == 50 + 35 - 70        # 7 February's 90 already counted
+
+
+def test_coupon_sizes_on_refunding_days_reprice_the_last_quarters_auctions():
+    rows = []
+    for m, ann in ((11, "2018-10-31"), (12, "2018-12-06"), (1, "2019-01-03")):        # the quarter before q
+        y = 2018 if m > 1 else 2019
+        for ten, size in (("2-Year", 40), ("5-Year", 41)):
+            rows.append(_auction("Note", ten, ten, ann, f"{y}-{m:02d}-20", f"{y}-{m:02d}-28", size, 1))
+    rows.append(_auction("Note", "10-Year", "10-Year", "2019-01-30", "2019-02-06", "2019-02-15", 27, 54))
+    rows.append(_auction("Note", "10-Year", "10-Year", "2018-12-06", "2018-12-11", "2018-12-17", 24, 54,
+                         reopen="Yes"))
+    rows.append(_auction("Note", "5-Year", "5-Year", "2019-01-24", "2019-01-29", "2019-01-31", 43, 1))  # new size
+    rows.append(_auction("Note", "10-Year", "10-Year", "2018-12-06", "2018-12-13", "2018-12-17", 15, 1, tips="Yes"))
+    out = {(s, p): v for s, p, v, _ in V.parse_vintage(V.SOURCES["fiscal_auctions"],
+                                                       json.dumps({"data": rows}).encode())}
+    # 2y: 40 x 3; 5y: latest 43 x 4 auctions in the quarter; 10y: latest 27 x 1 (Dec reopening; TIPS excluded)
+    assert out[("ust_coupon_sizes", date(2019, 1, 30))] == 40 * 3 + 43 * 4 + 27 * 1
+    assert [k for k in out if k[0] == "ust_coupon_sizes"] == [("ust_coupon_sizes", date(2019, 1, 30))]
+
+
+def _vintages(series):
+    versions = {}
+    for name, rows in series.items():
+        for p, a, v in rows:
+            versions.setdefault((name, p), []).append((a, v, False))
+    return V.Vintages(versions, 0, set(), set(), {}, 0)
+
+
+def test_sahm_rule_is_computed_within_each_vintage_and_never_revised():
+    months = [date(2017 + (k // 12), k % 12 + 1, 1) for k in range(20)]
+    rows = []
+    for i in range(15, 20):                       # vintage i publishes months 0..i-1 (rate 4.0, then rising)
+        rel = date(months[i].year, months[i].month, 6)
+        for k in range(i):
+            rows.append((months[k], rel, 4.0 + (0.2 * (k - 14) if k >= 15 else 0.0)))
+    rel_rev = date(2019, 1, 20)                    # a later revision of December 2017's value
+    rows.append((months[11], rel_rev, 9.0))
+    out = DC.derive(_vintages({"unrate": rows}), {"sahm_realtime": SC.panel_name("sahm_realtime")["derivation"]})
+    w = Reader(out, caller="session", domain="declared", fence=FENCE).window(date(2016, 1, 1), date(2019, 12, 31))
+    p, v, a = w.as_of_with_availability("sahm_realtime", date(2019, 12, 31))
+    assert p.size == 5 and np.isclose(v[0], 0.0)
+    assert np.isclose(v[2], (4.0 + 4.2 + 4.4) / 3 - 4.0)                       # month 17 in vintage 18
+    assert all(a[k] == np.datetime64(date(months[15 + k].year, months[15 + k].month, 6)) for k in range(5))
+
+
+@pytest.fixture(scope="module")
+def fixed_panel(tmp_path_factory):
+    fs = FP.fixture_store(tmp_path_factory.mktemp("st") / "store", ("XA", "XB"), first_year=2016, last_year=2020)
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec(
+        "commodity", ("SYN_XA", "SYN_XB"), fixed_months=(("XA_dec_next", "SYN_XA", 12, 1),
+                                                          ("XA_dec_this", "SYN_XA", 12, 0))),),
+        date(2017, 1, 2), date(2019, 12, 31), fixture_seed=0)
+    plain = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA", "SYN_XB")),),
+                               date(2017, 1, 2), date(2019, 12, 31), fixture_seed=0)
+    return (VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE),
+            VP.build(fs.vintages, plain, contracts=fs.contracts, fence=FP.FENCE))
+
+
+def test_a_fixed_month_column_holds_that_contracts_known_settlement(fixed_panel):
+    p, plain = fixed_panel
+    mk = p.market("commodity")
+    nxt, this = mk["fixed_settle:XA_dec_next"], mk["fixed_settle:XA_dec_this"]
+    assert np.isnan(nxt[:, 1]).all() and np.isfinite(nxt[:, 0]).sum() > 200       # only the root's column
+    held, kl = mk["held"][:, 0], mk["known_level"][:, 0]
+    rows = [t for t in range(p.fence) if parse_contract(held[t])[1:] == (int(str(p.dates[t])[:4]), 12)]
+    assert len(rows) > 50
+    assert np.allclose(this[rows, 0], kl[rows], equal_nan=True)                    # same as the held December
+    assert p.data_hash != plain.data_hash and "fixed_months" not in json.dumps(plain.spec.as_dict())
+    assert np.array_equal(p.returns("commodity"), plain.returns("commodity"))
+    with pytest.raises(Exception, match="fixed-month"):
+        VP.DomainSpec("commodity", ("SYN_XA",), fixed_months=(("x", "SYN_ZZ", 12, 1),))
+
+
+def test_ust_ret_since_foreign_close_is_the_us_roots_same_contract_return(fixed_panel, monkeypatch):
+    p, _ = fixed_panel
+    monkeypatch.setitem(DV.NAMED, "ust_ret_since_foreign_close", ("root_return", ("XA",), {}))
+    x = FeatureCache(p, enabled=False).get("commodity", "derived", col="ust_ret_since_foreign_close")
+    assert np.array_equal(np.asarray(x).ravel(), p.returns("commodity")[:, 0])
+
+
+def test_sep_dots_gap_uses_the_sep_days_settlement_once_known():
+    dot = np.array([np.nan, 2.0, 2.0, 2.0, 2.5, 2.5])
+    row = np.array([-1, 1, 1, 1, 4, 4], float)
+    fut = np.array([98.0, 98.2, 98.1, 97.0, 98.4, 99.0])
+    g = DV.sep_dots_gap(dot, row, fut, a=1)
+    assert np.isnan(g[:2]).all() and np.allclose(g[2:4], 2.0 - (100 - 98.2))        # SEP day 1, known at row 2
+    assert np.isnan(g[4]) and np.isclose(g[5], 2.5 - (100 - 98.4))
+
+
+def test_the_seven_refs_resolve_and_zq_is_in_the_reexport():
+    from pathlib import Path
+    kinds = {r: SC.panel_name(r)["kind"] for r in ("sahm_realtime", "bill_supply", "ust_coupon_sizes", "sep_dots_gap",
+                                                    "ust_ret_since_foreign_close", "ust_ret_since_foreign_close:CN",
+                                                    "ust_ret_since_foreign_close:FGBL")}
+    assert kinds == {"sahm_realtime": "derived", "bill_supply": "series", "ust_coupon_sizes": "series",
+                     "sep_dots_gap": "runner_derived", "ust_ret_since_foreign_close": "runner_derived",
+                     "ust_ret_since_foreign_close:CN": "runner_derived",
+                     "ust_ret_since_foreign_close:FGBL": "runner_derived"}
+    assert SC.panel_name("bill_supply")["sources"] == ["fiscal_auctions"]
+    root = Path(__file__).resolve().parents[1]
+    assert '"ZQ": ["ZQ"]' in (root / "scripts" / "norgate_export.py").read_text()
+    assert "ZQ" in (root / "docs" / "manhattan" / "hte" / "ETHAN_NORGATE_REEXPORT.md").read_text()
+    assert DV.SEP_FIXED_MONTH == ("ZQ_dec_next", "ZQ", 12, 1)

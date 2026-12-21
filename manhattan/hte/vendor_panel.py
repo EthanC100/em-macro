@@ -101,6 +101,9 @@ class DomainSpec:
     instrument_sources: tuple = ()   # spot domains: ((instrument id, source id), ...) for pairs from another source
                                      # than the domain's (TRY from the CBRT beside H.10 pairs)
     spreads: tuple = ()              # futures domains: SpreadSpec columns after the roots (M1-M2, inter-commodity)
+    fixed_months: tuple = ()         # futures domains: ((name, root id, month, years ahead), ...): the settlement of
+                                     # one fixed contract per row (``month`` of the row's year + ``years ahead``),
+                                     # feature view, as market array ``fixed_settle:<name>`` in the root's column
 
     def __post_init__(self):
         if self.name not in HTE_DOMAINS:
@@ -119,6 +122,13 @@ class DomainSpec:
         outside = {leg[0] for x in self.spreads for leg in x.legs} - set(self.instruments)
         if outside:
             raise MarketDataError(f"a spread leg's instrument must be a root of the domain: {sorted(outside)}")
+        object.__setattr__(self, "fixed_months", tuple(tuple(x) for x in self.fixed_months))
+        fnames = [x[0] for x in self.fixed_months]
+        if len(set(fnames)) != len(fnames):
+            raise MarketDataError("fixed-month column names are unique")
+        for nm, iid, month, ahead in self.fixed_months:
+            if iid not in self.instruments or not 1 <= int(month) <= 12 or not 0 <= int(ahead) <= 5:
+                raise MarketDataError(f"fixed-month column {nm}: a root of the domain, month 1-12, 0-5 years ahead")
 
     def source_of(self, iid: str, default: str) -> str:
         return dict(self.instrument_sources).get(iid) or self.source_id or default
@@ -156,6 +166,7 @@ class VendorPanelSpec:
                 "domains": [[d.name, list(d.instruments), d.source_id, d.field]
                             + ([[list(x) for x in d.instrument_sources]] if d.instrument_sources else [])
                             + ([[x.as_list() for x in d.spreads]] if d.spreads else [])
+                            + ([{"fixed_months": [list(x) for x in d.fixed_months]}] if d.fixed_months else [])
                             for d in self.domains],
                 "start": self.start.isoformat(), "end": self.end.isoformat(), "roll_sessions": self.roll_sessions,
                 "max_gap": self.max_gap, "max_feature_shift": self.max_feature_shift,
@@ -671,6 +682,20 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
             market[ds.name].update({"level2": LV2, "exit_level2": EX2, "known_level2": KL2,
                                     "adv2": _ewm(VO2, spec.ewm_halflife),
                                     "vol_points2": np.sqrt(_ewm(DV2 * DV2, spec.ewm_halflife)), "held2": HELD2})
+        for nm, iid, month, ahead in ds.fixed_months:
+            j = col_of[iid]
+            inst, cs = cols[j][0], cols[j][1]
+            by_ym = {parse_contract(c.contract_id)[1:]: c.contract_id for c in cs}
+            want = [by_ym.get((int(str(d)[:4]) + int(ahead), int(month))) for d in days64]
+            F = np.full((n, A), np.nan)
+            win = window_for(inst)
+            for cid in sorted({c for c in want if c}):
+                rows = [t for t in range(n) if want[t] == cid]
+                kn = _Known(win, series_name(spec.source_id, iid, cid, "settle"), days64, rows[0],
+                            min(n, rows[-1] + spec.max_feature_shift + 2))
+                fv = kn.values_at_shift(a, np.asarray(rows))
+                F[rows, j] = fv
+            market[ds.name]["fixed_settle:" + nm] = F
         timing[ds.name] = DomainTiming(a, mshift, exec_after)
         meta[ds.name] = tuple(InstrumentMeta(i.instrument_id, i.root, i.currency, float(i.tick),
                                              float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols) \

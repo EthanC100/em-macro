@@ -45,7 +45,15 @@ NAMED = {
     "crush": ("linear", ("ZM", "ZL", "ZS"), {"weights": (0.022, 0.11, -0.01)}),
     # 3-2-1 crack in USD per barrel: 2 x RB (USD/gal) x 42 + HO (USD/gal) x 42 - 3 x CL (USD/bbl), divided by 3
     "crack_321": ("linear", ("RB", "HO", "CL"), {"weights": (28.0, 14.0, -1.0)}),
+    # chat 02's columns.py (b4254ee): the 10-year note's same-contract return, served on every root of the domain;
+    # the screen's own timing applies it at each foreign root's next close (decision after the US settlement)
+    "ust_ret_since_foreign_close": ("root_return", ("ZN",), {}),
+    # median dot for December of next year minus (100 - the Dec-next-year ZQ settlement of the SEP day), from the
+    # SEP day's close (once that settlement is known) until the next SEP
+    "sep_dots_gap": ("sep_gap", ("ZQ",), {"fixed": "ZQ_dec_next", "dot": "fed_funds_dot:next_year"}),
 }
+# the fixed-month column sep_dots_gap reads (vendor_panel.DomainSpec.fixed_months)
+SEP_FIXED_MONTH = ("ZQ_dec_next", "ZQ", 12, 1)
 
 
 def code_sha256() -> str:
@@ -120,9 +128,29 @@ def linear(cols, weights) -> np.ndarray:
     return sum(w * c for w, c in zip(weights, cols))
 
 
-def named(name: str, levels: dict) -> tuple[np.ndarray, dict]:
-    """A named spread from ``levels`` (root -> known-level column) and its contract block."""
+def sep_dots_gap(dot: np.ndarray, sep_row: np.ndarray, fut_settle: np.ndarray, a: int) -> np.ndarray:
+    """``dot[t]``: the latest SEP's median dot for December of next year known at row t; ``sep_row[t]``: that SEP's
+    row (negative when none); ``fut_settle``: the Dec-next-year contract's settlement per session (feature view,
+    known ``a`` rows later). Row t gets ``dot - (100 - fut_settle[s])`` for its SEP row s once ``s + a <= t``."""
+    n = dot.shape[0]
+    out = np.full(n, np.nan)
+    for t in range(n):
+        s = int(sep_row[t]) if np.isfinite(sep_row[t]) else -1
+        if 0 <= s < fut_settle.shape[0] and s + a <= t and np.isfinite(dot[t]):
+            out[t] = dot[t] - (100.0 - fut_settle[s])
+    return out
+
+
+def named(name: str, levels: dict, returns: dict | None = None) -> tuple[np.ndarray, dict]:
+    """A named spread from ``levels`` (root -> known-level column) and its contract block. ``root_return``
+    columns read ``returns`` (root -> feature-view same-contract return column)."""
     kind, roots, params = NAMED[name]
+    if kind == "root_return":
+        if returns is None:
+            raise ValueError(f"{name}: needs the roots' returns")
+        return np.asarray(returns[roots[0]], dtype=float), contract(name, {"kind": kind, **params}, roots)
+    if kind == "sep_gap":
+        raise ValueError(f"{name}: computed by the feature cache (declared dots and a fixed-month column)")
     cols = [levels[r] for r in roots]
     x = log_ratio(*cols) if kind == "log_ratio" else linear(cols, params["weights"])
     return x, contract(name, {"kind": kind, **params}, roots)
@@ -335,6 +363,9 @@ def period_to_date(r: np.ndarray, dates: np.ndarray, period: str = "M") -> np.nd
 COLUMN_RULES = (
     # pattern, derivation, status
     ("<ROOT>", "cum_log_return of the root (PIT back-adjusted log price, 03-D18)", "built"),
+    ("ust_ret_since_foreign_close", "ZN's same-contract feature-view return, on every root of the domain", "built"),
+    ("sep_dots_gap", "SEP median dot (Dec next year) - (100 - Dec-next-year ZQ settlement of the SEP day)",
+     "built (needs ZQ re-exported and fed_sep captured)"),
     ("<A>_minus_<B>", "log spread of the two roots' PIT log prices", "built"),
     ("rvol<L>", "realised_vol over L rows", "built"),
     ("skew<L>", "rolling_skew over L rows", "built"),

@@ -186,6 +186,38 @@ class FeatureCache:
             return {m.root: lv[:, j] for j, m in enumerate(pn.meta[dom])}
         return _synthetic_levels(pn, dom)
 
+    def _root_returns(self, dom: str) -> dict:
+        """root -> feature-view same-contract returns (synthetic panels: a column per root, as ``_levels``)."""
+        pn = self.panel
+        r = pn.returns(dom)
+        if hasattr(pn, "market") and hasattr(pn, "meta"):
+            return {m.root: r[:, j] for j, m in enumerate(pn.meta[dom])}
+        from . import derived as DV
+        roots = sorted({x for _, rs, _ in DV.NAMED.values() for x in rs})
+        return {root: r[:, k % r.shape[1]] for k, root in enumerate(roots)}
+
+    def _sep_gap(self, dom: str, params: dict) -> np.ndarray:
+        """sep_dots_gap on the panel's rows: declared dots (``period`` = the SEP day) and the fixed-month column."""
+        from . import derived as DV
+        pn = self.panel
+        d = pn.declared(params["dot"])
+        n = d["value"].shape[0]
+        if hasattr(pn, "market") and hasattr(pn, "meta"):
+            j = next(k for k, m in enumerate(pn.meta[dom]) if m.root == DV.NAMED["sep_dots_gap"][1][0])
+            fut = pn.market(dom)["fixed_settle:" + params["fixed"]][:, j]
+            days = np.asarray(pn.dates[:n]).astype("datetime64[D]").astype(np.int64)
+            per = np.asarray(d["period"], dtype=float)
+            ok = np.isfinite(per)
+            row = np.full(n, -1.0)
+            idx = np.searchsorted(days, per[ok].astype(np.int64))
+            hit = (idx < days.size) & (days[np.minimum(idx, days.size - 1)] == per[ok].astype(np.int64))
+            row[np.flatnonzero(ok)[hit]] = idx[hit]
+            a = int(pn.timing[dom].feature_shift)
+        else:                                  # synthetic and probe panels: period is the row
+            fut = _synthetic_levels(pn, dom)[DV.NAMED["sep_dots_gap"][1][0]]
+            row, a = np.asarray(d["period"], dtype=float), 1
+        return DV.sep_dots_gap(np.asarray(d["value"], float), row, np.asarray(fut, float)[:n], a)
+
     def _compute(self, dom: str, name: str, **p) -> np.ndarray:
         pn = self.panel
         if name == "cum":
@@ -214,6 +246,11 @@ class FeatureCache:
             return np.array(pn.activity(dom)[key], dtype=float)
         if name == "derived":                    # runner-side named columns (hte.derived.NAMED) on feature views
             from . import derived as DV
+            kind = DV.NAMED[p["col"]][0]
+            if kind == "root_return":
+                return np.asarray(DV.named(p["col"], {}, self._root_returns(dom))[0], dtype=float)
+            if kind == "sep_gap":
+                return self._sep_gap(dom, DV.NAMED[p["col"]][2])
             return np.asarray(DV.named(p["col"], self._levels(dom))[0], dtype=float)
         if name == "holiday_ret":                # returns on the calendar's holidays, else 0 (a declared calendar)
             flags = np.asarray(pn.declared(p.get("calendar", HOLIDAY_CALENDAR))["value"], dtype=float)
