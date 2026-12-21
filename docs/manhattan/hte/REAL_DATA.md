@@ -317,7 +317,40 @@ container's caches.
 | **03-D19** | Runner-side derived columns (02-D13): accept `manhattan/hte/derived.py` (realised vol, abnormal-volume return, OI growth, limit move, named log spreads, crush and crack), with its code hash in each data contract | Accept as drafts. The crush and crack unit weights and the daily limits per root are reviewed with the instrument file | the families using derived columns |
 | **03-D20** | The outcome-blind collection rule for export bans and mine disruptions (`EVENT_COLLECTION_RULES_DRAFT.md`): thresholds, dated reference tables, sources, collectors | Fix the [ETHAN] items before anyone collects. Unscheduled CB moves need no rule: they are flagged from the meeting calendar | export_bans, mine_disruptions |
 | **03-D21** | Derived columns chat 02 named without a definition: volbeta's FX-volatility innovation, oilshare, cattle_feeding_margin, CC_minus_LCC_usd (needs GBPUSD), partners, holiday_ret, ZQ2 (second-month level), and the 'world' and 'cmdty' baskets in the MTD/QTD differentials | Chat 02 writes each as a formula on panel columns. `derived.COLUMN_RULES` lists what is built and what is missing | the families using those columns |
+| **03-D22** | Real mode of `scripts/manhattan_real_screen.py` still uses the rehearsal root set and synthetic contract lists, and one snapshot folder (Norgate is split into `2026-11_futures` and `2026-11_financials`) | Build next: roots and contracts from the reviewed instrument file and the snapshot; two ingests into one panel. Tested on synthetic vendor layouts only | the real run (step 7 of IMAC_SETUP.md) |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
+
+Ethan's two documents: [ETHAN_CHECKLIST_03.md](ETHAN_CHECKLIST_03.md) (03-D13) and [IMAC_SETUP.md](IMAC_SETUP.md) (plain-language §6).
+
+### 7.1 Answers recorded
+
+Unless marked otherwise, each answer was **decided by master under Ethan's delegation, 2026-12-21**. Ethan kept
+four things for himself: flipping the real-data switch (the reviewed commit and the CODEOWNERS line), freezing the
+execution rules, any spending, and reading the documents agents cannot fetch.
+
+| id | answer |
+|---|---|
+| 03-D1 | 960 minutes after the exchange close (the next exchange morning), conservative |
+| 03-D2 | worker 03 drafts; a person verifies the unread fields (03-D13) |
+| 03-D3 | the iMac; an AWS VM as overflow |
+| 03-D4 | no Databento spend for now |
+| 03-D5 | (b) reads through PIT windows, as built |
+| 03-D6 | off until Ethan's reviewed commit (**Ethan**) |
+| 03-D7 | worker 03 drafts; Ethan freezes (**Ethan**) |
+| 03-D8 | yes |
+| 03-D9 | EM swaps deferred |
+| 03-D10 | worker 03's order |
+| 03-D11 | LME monthly if the snapshot has it, else drop aluminium |
+| 03-D12 | licensed non-price series deferred |
+| 03-D13 | Ethan reads the CME fee PDFs, the LME specs and the JGB/ASX settlement times (**Ethan**; checklist: `ETHAN_CHECKLIST_03.md`) |
+| 03-D14 | the declared lags are approved |
+| 03-D15 | the 26 manual-capture families are left out of the first screen and added later |
+| 03-D16 | the contract stage runs on every representative |
+| 03-D17 | chat 02 builds the converter; worker 03 reviews its PR |
+| 03-D18 | sent to chat 02 as a fix |
+| 03-D19 | `derived.py` accepted as a draft |
+| 02-D14 | TRY from the CBRT: built (`marketdata.adapters.cbrt`) |
+| 03-D20, 03-D21, 03-D22 | open |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 

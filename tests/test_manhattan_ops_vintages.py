@@ -223,3 +223,17 @@ def test_h15_series_are_real_time_vintages(ledger):
     _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 6, 6)))
     vs = V.vintages(ledger, {src.id: src})
     assert vs.versions[("ust_10y", date(2019, 6, 3))][0][0] == date(2019, 6, 5)  # published the 4th, 18:00 ET
+
+
+def test_unscheduled_moves_are_computed_from_the_meeting_calendar(ledger):
+    import manhattan.ops.source_catalogue  # noqa: F401
+    src = V.EVENT_SOURCES["cb_decisions"]
+    raw = V.synthetic_events([
+        ("meeting", "fed-2019-07", date(2019, 7, 31), date(2018, 12, 1), {"bank": "Fed"}),
+        ("meeting", "fed-2019-09", date(2019, 9, 18), date(2018, 12, 1), {"bank": "Fed"}),
+        ("policy_rate", "fed-d1", date(2019, 7, 31), date(2019, 7, 31), {"bank": "Fed", "change_bp": -25}),
+        ("policy_rate", "fed-d2", date(2019, 8, 14), date(2019, 8, 14), {"bank": "Fed", "change_bp": -50}),
+        ("policy_rate", "ecb-d1", date(2019, 9, 12), date(2019, 9, 12), {"bank": "ECB", "change_bp": -10})])
+    _put(ledger, V.capture_event_intent(src, raw, _at(2019, 1, 2)))
+    flags = V.unscheduled_moves(V.event_table(ledger, {src.id: src}))
+    assert {(b, d) for b, d, *_ in flags} == {("Fed", date(2019, 8, 14)), ("ECB", date(2019, 9, 12))}

@@ -457,3 +457,44 @@ def test_spot_fx_domain_returns_timing_and_guard(mixed):
     assert np.isfinite(RN._series(pol, [(Pw, Rw, c, k, rollw, shift)])["net"][0]).all()
     with pytest.raises(ValueError, match="futures roots only"):
         CS.settlement_panel(p, "fx")
+
+
+def test_cbrt_adapter_parses_bulletins_and_feeds_a_spot_domain(tmp_path):
+    from datetime import time as dtime
+    from manhattan.marketdata.adapters.cbrt import CbrtAdapter, cbrt_source, synthetic_bulletin
+    from manhattan.marketdata.errors import NotAuthorized, SchemaError
+    from manhattan.marketdata.fence import FenceGate
+    from manhattan.marketdata.ingest import ingest
+    from manhattan.marketdata.schema import Instrument, session_dates
+    from manhattan.marketdata.store import DatasetStore
+    from manhattan.marketdata.vintages import VintageSet
+    inst = {"SYN_USDTRY": Instrument("SYN_USDTRY", "fx_spot", "fx_daily", "Europe/Istanbul", dtime(15, 30), "TRY",
+                                     "SYNFX", base="USD", quote="TRY")}
+    ad = CbrtAdapter({"USD": "SYN_USDTRY"}, inst)
+    gate = FenceGate(FP.FENCE, inst, "session", policy="exclude")
+    raw = synthetic_bulletin(date(2019, 6, 3), {"USD": (1, 5.8000, 5.8100), "EUR": (1, 6.5, 6.6)})
+    (o,) = ad.parse({"a.xml": raw}, {}, FP.RETRIEVED, gate).observations
+    assert o.value == pytest.approx(5.805) and o.field == "fixing" and o.session_date == date(2019, 6, 3)
+    with pytest.raises(SchemaError):
+        ad.parse({"a.xml": b"<x/>"}, {}, FP.RETRIEVED, gate)
+    with pytest.raises(SchemaError):
+        ad.parse({"a.xml": synthetic_bulletin(date(2019, 6, 3), {"USD": (1, 5.9, 5.8)})}, {}, FP.RETRIEVED, gate)
+    with pytest.raises(NotAuthorized):
+        ad.fetch({})
+    assert not cbrt_source().availability_ready
+    src = cbrt_source(delay_minutes=60, delay_reference="CBRT release calendar 15:30",
+                      owner_approval="decided by master under Ethan's delegation, 2026-12-21 (02-D14)")
+    files = {f"{d:%Y%m%d}.xml": synthetic_bulletin(d, {"USD": (1, 5.0 + i * 1e-3, 5.01 + i * 1e-3)})
+             for i, d in enumerate(session_dates(date(2018, 1, 2), date(2019, 12, 31)))}
+    st = DatasetStore(tmp_path / "st")
+    res = ingest(CbrtAdapter({"USD": "SYN_USDTRY"}, inst, src), files, request={"cbrt": "synthetic"},
+                 retrieved_utc=FP.RETRIEVED, instruments=inst, store=st, fence=FP.FENCE, caller="session",
+                 policy="exclude")
+    vs = VintageSet(st, [res.dataset_id], inst, {src.source_id: src}, FP.CLOCK)
+    p = VP.build(vs, VP.VendorPanelSpec(src.source_id, (VP.DomainSpec("fx", ("SYN_USDTRY",)),), date(2018, 1, 2),
+                                        date(2019, 12, 31)), contracts={}, fence=FP.FENCE)
+    assert p.timing["fx"].feature_shift == 0          # 15:30 Istanbul + 60 min is before 17:00 New York
+    R = p.pnl_returns("fx")
+    assert R[10, 0] == pytest.approx(p.market("fx")["level"][9, 0] / p.market("fx")["level"][10, 0] - 1.0)
+    with pytest.raises(realdata.RealDataRefused):     # not a fixture: the real-data guard refuses it
+        realdata.verify_panel(p)

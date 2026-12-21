@@ -33,7 +33,7 @@ E5. **Execution lag:** `L = 1`. The fill is at the settlement of the `L`-th clos
 If any close of the decision row comes at or before the decision time, the whole domain fills one row later.
 Offset: `k = a + L − 1 + e` (REAL_DATA.md section 3). **Same-close fills are not part of the screen.**
 
-E6. **Publication delay** of each end-of-day source: the value answered in 03-D1, stated in minutes after the
+E6. **Publication delay** of each end-of-day source: the value answered in 03-D1 (960 minutes, decided by master under Ethan's delegation, 2026-12-21), stated in minutes after the
 exchange close [ETHAN]. Receipt-time sources use their receipt timestamps.
 
 E7. **Vol scaling:** a 10% annualised target, a 20-day half-life EWMA of the candidate's own net returns over its

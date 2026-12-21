@@ -395,6 +395,21 @@ class EventTable:
         return None
 
 
+def unscheduled_moves(tab: EventTable, source: str = "cb_decisions") -> list[tuple]:
+    """Policy-rate decisions not on the bank's meeting calendar as it was known the day before the decision:
+    [(bank, decision date, event_id, known_day)]. Calendars come from ``meeting`` events with a ``bank`` attribute
+    and decisions from ``policy_rate`` events, both in ``source``. A computed flag: no judgement."""
+    out = []
+    for e in tab.as_of(date.max, "policy_rate", source):
+        bank = dict(e.attributes).get("bank")
+        day_before = e.event_date - timedelta(days=1)
+        meetings = {m.event_date for m in tab.as_of(day_before, "meeting", source)
+                    if dict(m.attributes).get("bank") == bank}
+        if e.event_date not in meetings:
+            out.append((bank, e.event_date, e.event_id, tab.known_day(source, "policy_rate", e.event_id)))
+    return out
+
+
 def event_table(ledger, sources: dict) -> EventTable:
     tab = EventTable()
     first_day: dict = {}
