@@ -89,6 +89,12 @@ t(4) shocks.
 
 ## Recommendation (decision 01-D14)
 
+> **Superseded, 2026-12-21: the daily design failed its pre-check.** In D07a (serial correlation +0.2) the daily
+> test's forward FDP at year 10 averaged 0.092 against V2's 0.06, while the weekly test on the same families gave 0
+> ([DAILY_EPROCESS_PRECHECK.md](DAILY_EPROCESS_PRECHECK.md)). This harness has no serial correlation, so it could
+> not show the failure. **01-D14 is suspended and C8 is not in v4.0.** The weekly candidates below (top three
+> fractions, the stage (b) prior) keep weekly sums. Each would need the same pre-check before being proposed.
+
 | id | question | recommendation | what it blocks |
 |---|---|---|---|
 | 01-D14 | Change the forward e-process (3.1 §6.3–§6.4) to **daily test periods** with the **three largest fractions** (0.15, 0.075, 0.0375): standardised daily returns `Z_d = P_d / s_d`, truncated at `−6`; the VR rule decided before each day over the 252 days before it; the guard's start `m` = 252 days; e-LOND still checked weekly; components, scale, truncation, guard form, `α_F` and `N_F` unchanged | **adopt in v4.0, before route A runs** | route A's simulation runs and the held-out set 1 |

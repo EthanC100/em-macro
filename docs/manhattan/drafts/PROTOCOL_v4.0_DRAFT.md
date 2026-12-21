@@ -155,9 +155,19 @@ Set 2 should not wait for it.
 
 ---
 
-### C8. §6.3–§6.4, daily test periods (proposed: decision 01-D14, not yet decided)
+### C8. §6.3–§6.4, daily test periods (01-D14: adopted by master, then **suspended by its pre-check; not in v4.0**)
 
-**Proposed, for master's decision under delegation; adopt only before route A runs.** The forward e-process bets on
+> **Status, 2026-12-21.** Master adopted 01-D14 under delegation, on the condition that an exploratory pre-check of
+> D07a (serial correlation +0.2) came out clean. **It did not.** Over 20 exploratory replications, the daily forward
+> test's false discovery proportion at year 10 averaged **0.092 (0.005 to 0.179)** against V2's 0.06. The weekly test
+> on the same families gave 0. Null components reaching a tracking wealth of 20 were 4.6% (weekly 0.2%). Daily bets
+> on serially correlated returns are not a supermartingale under the "mean at most zero" null: the conditional mean
+> given yesterday is not zero, and the VR rule stops betting on only 57% of days. Weekly sums dilute the correlation.
+> **C8 is not part of v4.0**: route A keeps 3.1's weekly e-process. See
+> [../DAILY_EPROCESS_PRECHECK.md](../DAILY_EPROCESS_PRECHECK.md). The text below is kept as the record of what was
+> proposed.
+
+**As proposed:** The forward e-process bets on
 **daily** standardised returns instead of weekly ones, with the **three largest** fractions of 3.1's grid:
 
 - test period: one trading day. `Z_d = P_d / s_d`, with `s_d` the EWMA scale of §6.3 from days before `d`;
