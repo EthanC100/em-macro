@@ -47,7 +47,8 @@ A component whose criteria are not met stays off, with everything that depends o
 ### C2. §6.8, enrolment: a staged-screen route, used while no screening candidate is selected
 
 Add to "Enrolment": **Until a screening candidate is selected under SIM_PREREG §7, every family of a frozen batch
-that passes the pre-screen stages (a) to (c) of the staged-screen pre-registration
+that passes the pre-screen stages (a) to (c) (at least one primary executable survives them) of the staged-screen
+pre-registration
 ([MILLION_SCREEN_PREREG_DRAFT.md](MILLION_SCREEN_PREREG_DRAFT.md)) is enrolled at its freeze.** The pre-screen stages
 are fixed before the batch is frozen and do not use reserve or forward returns. Stage (b) uses history the model may
 know: it is a filter, never evidence (C4).
@@ -80,7 +81,10 @@ tracked and kept, and wait for M (route B and later).
 
 ### C3. §4 and §8.1, screening while no candidate is selected
 
-- Both candidates are computed for every batch and **reported**. Until §7 selects one, no screening rejection
+- Both candidates are computed for every batch whose families may be evaluated on the reserve (blind channel,
+  reserve enabled) and **reported**. Adaptive-channel families are not run on the reserve
+  (`reserve.evaluate_adaptive: false`; §5.3): for them neither candidate exists and they go from the pre-screen
+  straight to enrolment (C2). That is the whole present catalogue (chat 02, 02-D4). Until §7 selects one, no screening rejection
   makes a family Promising: route (a) of §8.1 is suspended, and route (b) needs M, which is off.
 - `config/manhattan.yaml` `screening_method` stays `null` until the selection report exists (unchanged).
 

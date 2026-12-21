@@ -49,7 +49,11 @@ confirmed first.
 | held-out sets | **set 1** → route A (forward test). **set 2** → route B (screening, SPA, method choice). **set 3** → model | three sets in all; never re-used once burned |
 | burn rule | a failure on a set **burns it for everything**; the next try uses the next set | set 3 failing ends this pre-registration for that part |
 | stage (b) floor `ρ_min` | **0.25 / √(periods per year)**: 0.0157 daily, 0.0347 weekly, 0.0722 monthly | the correlation a signal needs to imply a Sharpe ratio of 0.25 |
-| stage (c) alias cutoff | **daily-return correlation ≥ 0.98** | near-duplicates; the earliest-registered one is kept |
+| stage (b) window | **exploration dates only, ending 2019-12-31**; start per instrument is yours (2010-01-01 proposed by chat 03) | the same fence `config/manhattan.yaml` already enforces |
+| stage (c) alias cutoff | **daily gross-return correlation ≥ 0.98** within a family | near-duplicates; the earliest-registered one is kept (ties: by identity), never the best |
+| stage (a) cost cap (01-D13) | **average annual cost > 10% of capital** at the 10% volatility target, with chat 03's cost model | drops what needs a Sharpe ratio above 1 just to break even; sign-blind |
+| what is screened | **primary executables** (17,205 in batches 1–6); the other ~98% are robustness runs | robustness runs never enter a portfolio, a test or a count |
+| unit of enrolment | **the family**, with the surviving primary executables fixed as its portfolio at freeze | about 285 planned (259 families + 26 equity units), inside `N_F = 300` |
 | your flag | **p ≤ 0.01**, reported only | shown with the number expected by chance |
 | SPA repair (route B, not yet adopted) | one-sided prewhitening: filter out *positive* day-to-day correlation before the bootstrap | adopted later as v4.1, only if route B's runs pass |
 
@@ -73,8 +77,13 @@ passes that make a family "Promising". *Cannot claim:* model tiers.
   the 7-year history window before it passes a meaningful share.
 - Candidate (i) passes about **1–4** under the old schedule and up to about **8–26** with the budget concentrated (5–10%
   of families with an edge), about 1 in 7 of them false. It is route B's candidate after the SPA repair.
+- **For your present catalogue neither candidate is computed at all.** Every family chat 02 wrote is adaptive (it was
+  written outside the blind environment), and adaptive families are never run on the reserve
+  (`reserve.evaluate_adaptive: false`). They go from stage (c) straight to forward enrolment.
 - So under route A, **survivors come from stages (a)–(c), not from the statistical screen**. Stage (b) lets
-  about **29% of signals with no skill** through, because it is noisy by design. It is a filter, not a verdict.
+  about **22% of signals with no skill** through on ten years of daily history (29% on five), because it is noisy by
+  design. With about 60 variants a family, almost every family keeps at least one, so almost every family is
+  enrolled. It is a filter, not a verdict.
 
 **Forward confirmation, with about 300 families enrolled at once** (protocol arithmetic):
 
