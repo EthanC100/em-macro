@@ -371,22 +371,35 @@ def test_declared_sets_are_current():
     assert d["sets"] == HB.series_sets()
 
 
-TEST_EVENT_NAMES = {"mine_disruptions:copper": "event:test:mine_disruption:direction"}     # test-only placeholder
-
-
-def test_event_window_converts_with_served_event_names_and_holds_the_window(monkeypatch):
-    _, ev = HB.series_sets(with_events=True, names=TEST_EVENT_NAMES)
-    monkeypatch.setattr(HB, "EVENT_NAMES", TEST_EVENT_NAMES)
-    monkeypatch.setattr(HB, "EVENT_SETS", tuple(ev))
+def test_event_window_converts_with_chat_03s_event_names_and_holds_the_window():
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
-                        keys={"B4-F228", "B4-F227"})
-    rows = {r["key"]: r for r in man["rows"]}
-    assert rows["B4-F228"]["template"] == "fam_event" and "no served event name" in rows["B4-F227"]["reason"]
+                        keys={"B4-F228"})
+    row = next(r for r in man["rows"] if r["key"] == "B4-F228")
+    assert row["template"] == "fam_event"
+    assert HB.EVENT_NAMES["mine_disruptions:copper"].startswith("event:")
+    assert set(man["declared_names"]) == {HB.EVENT_NAMES["mine_disruptions:copper"]}
     stub = _VendorStub({"commodity": 0}, T=30, A=2, seed=1)
     stub.meta = {"commodity": tuple(type("M", (), {"root": r})() for r in ("CL", "HG"))}
     rs = np.array([np.nan] * 5 + list(range(25)), float)
     val = np.where(np.arange(30) < 5, np.nan, -1.0)
-    stub.declared = lambda n: {"value": val, "rows_since": rs, "age_days": rs, "rows_to_next": np.full(30, np.nan)}
-    P = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", {
-        "events": "HG=event:test:mine_disruption:direction@1", "entry_delay_sessions": 2, "hold_sessions": 3})
-    assert list(np.flatnonzero(P[:, 1])) == [7, 8, 9] and (P[7:10, 1] == -1).all() and (P[:, 0] == 0).all()
+    known = np.array([np.nan] * 8 + list(range(22)), float)           # known three rows after the event date
+    stub.declared = lambda n: {"value": val, "rows_since": rs, "age_days": rs, "rows_to_next": np.full(30, np.nan),
+                               "value_known": val, "rows_since_known": known}
+    p = {"events": "HG=event:test:mine_disruption:direction@1", "anchor": "availability",
+         "entry_delay_sessions": 2, "hold_sessions": 3}
+    P = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", p)
+    assert list(np.flatnonzero(P[:, 1])) == [10, 11, 12] and (P[10:13, 1] == -1).all() and (P[:, 0] == 0).all()
+    Q = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", {**p, "anchor": "event_date"})
+    assert list(np.flatnonzero(Q[:, 1])) == [7, 8, 9]
+
+
+def test_manifest_pins_every_formula_the_bundles_read(monkeypatch):
+    from manhattan.families import columns as DC
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F158", "B5-F247"})
+    assert set(man["formulas"]) == {"oilshare", "streak"}
+    before = man["formulas_sha256"]
+    monkeypatch.setitem(DC.COLUMNS, "oilshare", {**DC.COLUMNS["oilshare"], "params": {"legs": {"ZL": 1.0, "ZM": -0.9}}})
+    _, again = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                          keys={"B3-F158", "B5-F247"})
+    assert again["formulas_sha256"] != before

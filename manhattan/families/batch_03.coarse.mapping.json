@@ -505,6 +505,9 @@
      "domain": "dm_rates_daily",
      "executables": 1152,
      "executables_sha256": "6b1588321938e8e896ec34173a121c081d97919d97d5a4ca92277410d87e2621",
+     "formulas": {
+      "ZQ2": "49058d7a028891ee8fdefbf39e150b71439e333e32e9c1503df3d35248b6c78f"
+     },
      "id": "AH-47ef9e7cdb048901",
      "kind": "spread_ts",
      "track": "rates",
@@ -693,6 +696,9 @@
      "domain": "commodities_daily",
      "executables": 1152,
      "executables_sha256": "683f001da004f7ab17c5b494268c2f9f26c9d83fa27576ecaebe078b83250d8e",
+     "formulas": {
+      "cattle_feeding_margin": "fe3779c4957534d72342212d556fb89d3409fb707a66ac168eaadc70deeda460"
+     },
      "id": "AH-c17c9a76b4d62cb2",
      "kind": "spread_ts",
      "track": "commodities",
@@ -801,6 +807,9 @@
      "domain": "commodities_daily",
      "executables": 1152,
      "executables_sha256": "486c150a8f26adb8d43032d793ce9f74d225210a1358c4b9695d0b77b2ea146c",
+     "formulas": {
+      "CC_minus_LCC_usd": "397b1af4da0c961317a7d5dd051239c2f84d8f2af86b7409e87700220776dc10"
+     },
      "id": "AH-1fd69fd7b5b2b253",
      "kind": "spread_ts",
      "track": "commodities",
@@ -855,6 +864,9 @@
      "domain": "commodities_daily",
      "executables": 1152,
      "executables_sha256": "5ff9448fb905cfa38f0419b7b6705f797cef1a18cf97f5ff833f476b6f5f08f9",
+     "formulas": {
+      "oilshare": "fa365319263db394fe7c0f0b5b17fe8443e4811d5a4869c18989bb8538f0dce5"
+     },
      "id": "AH-237c6d1f81590a61",
      "kind": "spread_ts",
      "track": "commodities",

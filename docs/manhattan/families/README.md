@@ -221,10 +221,10 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
 | `fam_window` | `scheduled_window` with a rule anchor | the calendar only (no data) |
 | `fam_lead` | `series_ts`, change of one futures driver | the driver root's cumulative same-contract log return (03-D18) |
 | `fam_spread` | `spread_ts`, z-score of a two-leg log spread | the two roots' cumulative same-contract log returns |
-| `fam_xs` | `series_xs` on a characteristic of the panel | skew, w52, beta252, turnover63, logoi or cgo of each root |
+| `fam_xs` | `series_xs` on a characteristic of the panel | skew, w52, beta252, turnover63, logoi, cgo or amihud of each root |
 | `fam_own` | `series_ts` on each root's own characteristic | rvol20, streak, abvol, lowvol or cover_ret of each root |
 | `fam_signed` | `signed_window` on a period-to-date basket difference | the baskets' cumulative log returns (`columns.py`) |
-| `fam_series` | `series_ts` / `spread_ts` on declared series | chat 03's `panel.declared(name)` (`served_refs.json`) |
+| `fam_series` | `series_ts` / `spread_ts` on declared series | chat 03's `panel.declared(name)` (`served_refs.json`), or a panel feature view (`feat:`: derived crack, crush and pgm, holiday_ret, another domain's cum) |
 | `fam_xsd` | `series_xs` on declared series | the same, ranked across roots |
 | `fam_event` | `event_window` | chat 03's declared event arrays (`rows_since`, the direction attribute) |
 
@@ -343,34 +343,75 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
   - Served series, derived names and event-array names convert through `fam_series`. Event arrays have no
     `period`, so an observation is an event (row − `rows_since`).
   - `fam_xsd` ranks a cross-section of declared series (series_xs).
+- Step 5, on chat 03's items 2-10 (PR #124 at f151a9e): 45.5%.
+  - Event names come from `source_catalogue.event_window_name`. `fam_event` reads `rows_since_known` and
+    `value_known` (anchor_rule availability).
+  - New characteristics and views:
+    - `fam_xs` amihud, from `dollar_volume`;
+    - crack, crush and pgm, through `cache.get(dom, "derived", col=...)`;
+    - holiday_ret, through its view; the calendar `calendar:holidays:UK+JP` is in the manifest's `declared_names`;
+    - per-asset H.10 drivers (B3-F170), each its own fx column.
+  - The served snapshot is re-taken at f151a9e: 163 series, 13 derived, 26 event, 36 panel, 3 runner-side and
+    172 unserved. Event names for all 50 event_window entities are served.
+  - Root status:
+    - C, W, RC, XT, ZO, DC and OJ are on Norgate's list, so they count as awaiting re-export;
+    - JB, ALI, AH and LBS are not in the subscription. They are blocked with no substitution; a reduced universe
+      would be a new AH.
+  - Formula pinning:
+    - every columns.py formula a hypothesis reads is pinned by SHA-256 in the census mapping (`formulas`), batch 1
+      included;
+    - the bundle manifest carries `formulas` and `formulas_sha256`;
+    - a test changes a formula and checks that the manifest hash changes.
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 116 | 36.7% |
-| variants | 17,205 | 7,054 | 41.0% |
-| executables | 1,000,080 | 389,088 | 38.9% |
+| hypotheses | 316 | 138 | 43.7% |
+| variants | 17,205 | 8,181 | 47.6% |
+| executables | 1,000,080 | 454,704 | 45.5% |
 
-106 families, 143 HTE specs, 24,428 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+126 families, 170 HTE specs, 29,896 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 87 | 224,496 |
-| declared series unserved: manual capture | 39 | 76,896 |
-| root in the instrument draft, not in the export | 23 | 68,544 |
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 30 | 54,096 |
 | record calendar or holiday anchor | 22 | 46,224 |
-| declared non-price series (capture/vintages: chat 03) | 15 | 36,672 |
-| event_window without a served event name yet (chat 03 mapping) | 9 | 24,000 |
-| declared series served runner-side (crack, crush, pgm, fx_risk_betas): no template yet | 8 | 19,392 |
-| series_xs on a characteristic needing volume, open interest or an outside factor | 6 | 12,672 |
-| declared series unserved: not captured | 8 | 10,560 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| declared series unserved: not captured | 10 | 18,240 |
 | declared series unserved: licensed | 7 | 9,840 |
+| declared series unserved: no panel domain (fx_risk_betas) | 4 | 9,216 |
 | derived column, spread instrument or unmapped label | 2 | 8,352 |
-| LBS (delisted) | 2 | 5,280 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
+
+**Ethan-dependent sources: executables unblocked if each alone were served** (converter rerun with only that source
+marked served):
+
+| source | references | executables unblocked |
+|---|---|---|
+| UN Comtrade key (tot_index, h10 partners) | 21 | 7,680 |
+| rig_counts (manual download) | 2 | 5,760 |
+| BoE, SNB and Riksbank balance sheets | 3 | 2,880 |
+| GLD terms (gold_etf_holdings) | 1 | 1,920 |
+
+**Licensed references: proposals for panel substitutes** (for the master's sign-off; nothing is applied).
+"Unblocked" is the converter rerun with only that source served.
+
+| ref | proposed panel formula | what changes economically | unblocked |
+|---|---|---|---|
+| `eq_index_ret` | ES front-contract same-contract return (`c_ES` change) | futures total return is the price return plus dividends minus financing; the daily difference is small. Needs ES in the export and an equity domain (neither today) | 4,320 |
+| `eq_us_vs_world_mtd` | mtd(ES) − mean of mtd(FESX, NKD, Z) | futures carry; the non-US legs are local-currency (hedged) rather than USD. No non-US equity index futures are in the subscription | 0 now (also needs a declared-driver signed window) |
+| `eq_bond_qtd:US` / `:GB` | qtd(ES) − qtd(ZB) / qtd(Z) − qtd(R) | futures carry; the cheapest-to-deliver bond instead of a long-bond index. Needs ES, Z and the US re-export | 0 now (re-export and the same template) |
+| `bcom_weight_change` | none on the panel; the target weights are published yearly in Bloomberg's announcement | none if hand-captured from the public announcement; it is a manual capture, not a substitute | 2,400 |
+| `sge_premium` | none: needs the SGE gold price (GC × USDCNY gives only the offshore leg) | — | 2,400 |
+| `ig_issuance` | none: primary-market issuance has no panel proxy | — | 0 now |
+| `mba_refi` | none: a survey index | — | 0 now |
+| `levetf_rebalance` | none: needs leveraged-ETF assets | — | 720 |
 
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those

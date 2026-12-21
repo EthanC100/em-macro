@@ -519,6 +519,9 @@
      "domain": "dm_rates_daily",
      "executables": 864,
      "executables_sha256": "5cddfbc223a63214cffa988dd17c8a64ee4b1cc6b5789dda38648cbf2cfcc089",
+     "formulas": {
+      "ust_coupon_sizes": "379be42d6bd3922eff79306ea468bcdb1c538be9840e32b42f0e921cb065e00b"
+     },
      "id": "AH-3d4ee0ded748f29a",
      "kind": "spread_ts",
      "track": "rates",
@@ -555,6 +558,9 @@
      "domain": "dm_rates_daily",
      "executables": 1152,
      "executables_sha256": "3ac939d5d2d4b7f0f3a97651fb0c4c4f2dcafaa88d434f905d3abbc947e816a6",
+     "formulas": {
+      "ust_ret_since_foreign_close": "beb1de5132b02d5affa038893bc97723fb039e8632ed37aa7b02d1cb859ad60f"
+     },
      "id": "AH-4454ab791a50fd73",
      "kind": "series_ts",
      "track": null,

@@ -112,3 +112,12 @@ def test_batch_1_identities_carry_no_derived_columns_and_its_formulas_are_listed
             assert "derived_columns" not in C.hypothesis_spec(fam, h, doc)
     for name, keys in DC.BATCH1_FORMULAS.items():
         assert name in DC.COLUMNS and all(k.startswith("B1-") for k in keys)
+
+
+def test_batch_1_formulas_are_pinned_in_the_committed_mapping():
+    import json
+    m = json.loads((C.HERE / "batch_01.mapping.json").read_text())["mapping"]
+    for name, keys in DC.BATCH1_FORMULAS.items():
+        for k in keys:
+            pinned = [h.get("formulas", {}) for h in m[k]["hypotheses"]]
+            assert any(f.get(name) == DC.entry_sha256(name) for f in pinned), (k, name)

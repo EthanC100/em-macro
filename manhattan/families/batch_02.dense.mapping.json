@@ -759,6 +759,9 @@
      "domain": "dm_rates_daily",
      "executables": 2304,
      "executables_sha256": "cd79c9694e6c4d31e44ed08dcd6fef430322e8576209456cde2f74b4be266ba2",
+     "formulas": {
+      "bill_supply": "a2ebb7e28d1f15130104bd539ff8d812a473c2d17bed1bbdb7e58dfc06671df9"
+     },
      "id": "AH-fb81e00114cdde9a",
      "kind": "series_ts",
      "track": "rates",

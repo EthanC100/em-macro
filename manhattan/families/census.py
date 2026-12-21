@@ -35,6 +35,7 @@ from manhattan import spec as S
 from manhattan.methodology.identity import merge_classes
 
 from . import catalogue as C
+from . import columns as DC
 
 TARGET = 1_000_000
 REPO = C.HERE.parent.parent
@@ -73,7 +74,11 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                          "universe": hyp["primary_binding"]["universe_id"], "kind": hyp["signal"]["kind"],
                          "variants": len(variants), "bindings_per_variant": len(ids) // max(len(variants), 1),
                          "executables": len(ids),
-                         "executables_sha256": hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()})
+                         "executables_sha256": hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest(),
+                         # columns.py formulas the hypothesis reads, pinned by hash (batch 1 included: its AH ids
+                         # stay fixed by 02-D5, so this is where a later formula edit shows)
+                         **({"formulas": f} if (f := {n: DC.entry_sha256(n) for n in DC.used_by(
+                             hyp, hyp["universe_instruments"])}) else {})})
         keys[fid] = fam_keys
         owner_of[fid] = b.key
         mapping[b.key] = {"family": fid, "family_sha256": S.spec_hash(b.family), "sign": b.family["sign"],

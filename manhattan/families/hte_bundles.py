@@ -51,6 +51,7 @@ from manhattan.hte import registry as R
 from manhattan.hte import templates as TP
 
 from . import catalogue as C
+from . import columns as DC
 from . import kinds as K
 
 LATEST = C.HERE / "batch_06.yaml"
@@ -64,7 +65,7 @@ H10 = "h10_logfx:"
 SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", "ZC"), "oilshare": ("ZL", "ZM")}
 # series_xs characteristics a futures or spot panel serves: column name -> (char, window)
 XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252),
-            "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252)}
+            "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252), "amihud": ("amihud", 21)}
 SERVED_PATH = C.HERE / "served_refs.json"
 SERVED = json.loads(SERVED_PATH.read_text())["refs"] if SERVED_PATH.exists() else {}
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
@@ -72,7 +73,9 @@ DECLARED_SETS_PATH = C.HERE / "declared_sets.json"
 DECLARED_NAMES = {**json.loads(DECLARED_NAMES_PATH.read_text())["names"],
                   **{r: x["name"] for r, x in SERVED.items() if x["kind"] in ("series", "derived", "event")}}
 # event_window: "<record source>:<entity>" -> chat 03's declared event name 'event:<source>:<type>[:<attr>]'
-EVENT_NAMES = json.loads(DECLARED_NAMES_PATH.read_text()).get("events", {})
+EVENT_NAMES = {**json.loads(DECLARED_NAMES_PATH.read_text()).get("events", {}),
+               **{k: x["name"] for k, x in (json.loads(SERVED_PATH.read_text()).get("events", {})
+                                            if SERVED_PATH.exists() else {}).items() if x["kind"] == "event"}}
 _SETS = json.loads(DECLARED_SETS_PATH.read_text())["sets"] if DECLARED_SETS_PATH.exists() else []
 SERIES_SETS = tuple(_SETS) or ("X=placeholder@1",)
 _EVSETS = json.loads(DECLARED_SETS_PATH.read_text()).get("event_sets", []) if DECLARED_SETS_PATH.exists() else []
@@ -120,6 +123,23 @@ def panel_ref(ref: str, label: str) -> str:
     return ":".join(parts)
 
 
+HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
+
+
+def feature_name(x) -> str | None:
+    """A served reference read from the panel's own feature views (chat 03, PR #124): runner-side named columns
+    (``cache.get(dom, "derived", col=...)``), the holiday_ret view, or another domain's cumulative return."""
+    if not x:
+        return None
+    if x["kind"] == "runner_derived" and (x.get("feature") or {}).get("name") == "derived":
+        return f"feat:derived:{x['feature']['col']}"
+    if x["kind"] == "panel" and x.get("view") == "holiday_ret":
+        return "feat:holiday_ret"
+    if x["kind"] == "panel" and x.get("view") == "cum":
+        return f"feat:cum:{x['domain']}:{x['root']}"
+    return None
+
+
 def _entries(h: dict, root_map: dict, instruments):
     """The ``series`` string of fam_series for a hypothesis on one universe, or (None, reason)."""
     got = _series_refs(h)
@@ -129,10 +149,10 @@ def _entries(h: dict, root_map: dict, instruments):
     out = []
     for lab in sorted(set(refs) & set(instruments)):
         ref = refs[lab]
-        if ref.startswith((DRIVER, H10)):
+        if ref.startswith(DRIVER):
             return None, "reads a panel or derived column, not a declared series"
         pref = panel_ref(ref, lab)
-        name = DECLARED_NAMES.get(pref)
+        name = DECLARED_NAMES.get(pref) or feature_name(SERVED.get(pref))
         if name is None:
             x = SERVED.get(pref)
             if x is None:
@@ -230,12 +250,17 @@ SPREADS = {"CL_M1M2": ("CL",), "CO_M1M2": ("B",), "NG_M1M2": ("NG",), "HO_M1M2":
 DRAFT_NORGATE_ROOTS.update({k: k for k in SPREADS})
 UNMAPPED = {
     "ZQ2": "the second Fed funds contract: the panel's ZQ is a front-contract series, another meaning (03 review)",
-    "LBS": "random-length lumber is delisted; LBR is a different contract, not spliced (03 review)",
+    "LBS": "not in subscription: random-length lumber is delisted; LBR is a different contract, not spliced",
     "ES": "equity is not an HTE domain",
 }
 # Roots in instruments_draft.json that the 2026-11 Norgate export does not hold: a hypothesis on them waits for the
 # re-export (chat 03), which is not the same as unconvertible.
-AWAITING_REEXPORT = frozenset({"ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS"})
+AWAITING_REEXPORT = frozenset({"ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS",
+                               # chat 03 (11ea6b9): on Norgate's list, requested for the re-export
+                               "C", "W", "RC", "XT", "ZO", "DC", "OJ", "YT"})
+# Roots Norgate does not carry in the subscription (chat 03, 11ea6b9): no substitution; a reduced universe would be
+# a new hypothesis (AH), not a remap.
+NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI", "AH", "LBS"})
 TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
 
 # The panel the real run would build today, for the coverage count only (the screen checks the real panel's layout
@@ -438,7 +463,7 @@ def _spread(cache, dom, p):
     return out
 
 
-ACTIVITY_CHARS = ("abvol", "lowvol", "cover", "turnover", "logoi", "cgo")
+ACTIVITY_CHARS = ("abvol", "lowvol", "cover", "turnover", "logoi", "cgo", "amihud")
 
 
 def _activity(cache, dom, idx):
@@ -553,6 +578,17 @@ def _activity_characteristic(cum, char, W, act):
         out[1:] = np.where(np.isfinite(o[1:]) & np.isfinite(o[:-1]) & np.isfinite(r[1:]),
                            np.where(o[1:] < o[:-1], r[1:], 0.0), np.nan)
         out[1:][rolls[:-1]] = np.nan                         # OI(t) and OI(t-1) are different contracts
+        return out
+    if char == "amihud":                                  # mean |r| / dollar volume over W rows, x 1e6
+        dv = act("dollar_volume")
+        with np.errstate(invalid="ignore", divide="ignore"):
+            x = np.where(dv > 0, np.abs(r) / np.where(dv > 0, dv, 1.0), np.nan) * 1e6
+        if T >= W:
+            from numpy.lib.stride_tricks import sliding_window_view
+            w = sliding_window_view(x, W, axis=0)
+            n = np.isfinite(w).sum(axis=-1)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                out[W - 1:] = np.where(n > 0, np.nansum(w, axis=-1) / np.maximum(n, 1), np.nan)
         return out
     o = act("oi")
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -759,6 +795,36 @@ def _declared(cache, name: str):
     return fn(name)
 
 
+def _series_arrays(cache, dom, name: str, col: int, T: int):
+    """(value, period, age_days) of one entry's series, or None (flat) on an HTE synthetic panel without the view.
+    ``feat:`` names are the panel's own feature views, one observation per row."""
+    if name.startswith("feat:"):
+        try:
+            if name.startswith("feat:derived:"):
+                v = np.asarray(cache.get(dom, "derived", col=name.split(":", 2)[2]), float)
+                v = v if v.ndim == 1 else v[:, 0]
+            elif name == "feat:holiday_ret":
+                v = np.asarray(cache.get(dom, "holiday_ret", calendar=HOLIDAY_CALENDAR), float)[:, col]
+            else:
+                _, _, d2, r2 = name.split(":", 3)
+                c2 = cache.get(d2, "cum")
+                roots = [m.root for m in cache.panel.meta[d2]] if _vendor(cache) else None
+                j = roots.index(r2) if roots is not None else min(col, c2.shape[1] - 1)
+                sh = driver_shift(cache, d2, dom)
+                v = np.full(T, np.nan)
+                v[sh:] = c2[: T - sh, j]
+        except (KeyError, AttributeError, TypeError):
+            if _vendor(cache):
+                raise
+            return None
+        return v[:T], np.arange(T, dtype=float), np.zeros(T)
+    d = _declared(cache, name)
+    if d is None:
+        return None
+    per = d["period"][:T] if "period" in d else np.arange(T) - np.asarray(d["rows_since"], float)[:T]
+    return np.asarray(d["value"], float)[:T], np.asarray(per, float), np.asarray(d["age_days"], float)[:T]
+
+
 def _series(cache, dom, p):
     """series_ts / spread_ts on declared series: for each entry ``ROOT=name@weight`` of ``p["series"]`` the root's
     position is ``weight`` x the sign of the transform where its magnitude passes the threshold (kinds.series_ts /
@@ -780,17 +846,17 @@ def _series(cache, dom, p):
             if j >= A:
                 continue
             col = j
-        if name not in cache_x:
-            d = _declared(cache, name)
-            if d is None:
-                cache_x[name] = None
+        key = (name, col) if name.startswith("feat:") else name
+        if key not in cache_x:
+            arr = _series_arrays(cache, dom, name, col, T)
+            if arr is None:
+                cache_x[key] = None
             else:
-                per = d["period"][:T] if "period" in d else np.arange(T) - np.asarray(d["rows_since"], float)[:T]
-                x = obs_transform(d["value"][:T], per, d["age_days"][:T], p["transform"],
-                                  int(p["lookback"]), float(p["max_age_days"]))
+                x = obs_transform(arr[0], arr[1], arr[2], p["transform"], int(p["lookback"]),
+                                  float(p["max_age_days"]))
                 with np.errstate(invalid="ignore"):
-                    cache_x[name] = np.where(np.isfinite(x) & (np.abs(x) > float(p["threshold"])), np.sign(x), 0.0)
-        g = cache_x[name]
+                    cache_x[key] = np.where(np.isfinite(x) & (np.abs(x) > float(p["threshold"])), np.sign(x), 0.0)
+        g = cache_x[key]
         if g is not None:
             out[:, col] += float(w) * g
     return out
@@ -816,12 +882,11 @@ def _xsd(cache, dom, p):
             col = j
         else:
             continue
-        d = _declared(cache, name)
-        if d is None:
+        arr = _series_arrays(cache, dom, name, col, T)
+        if arr is None:
             return out
-        per = d["period"][:T] if "period" in d else np.arange(T) - np.asarray(d["rows_since"], float)[:T]
         cols.append(col)
-        xs.append(obs_transform(d["value"][:T], per, d["age_days"][:T], p["transform"], int(p["lookback"]),
+        xs.append(obs_transform(arr[0], arr[1], arr[2], p["transform"], int(p["lookback"]),
                                 float(p["max_age_days"])))
     n = int(p["n_long"])
     if 2 * n > len(cols):
@@ -842,8 +907,9 @@ def _xsd(cache, dom, p):
 def _event(cache, dom, p):
     """event_window on chat 03's declared event arrays: for each entry ``ROOT=event name@w`` hold
     ``w x sign(value)`` (the event's direction attribute; 1 without one) on rows with
-    ``entry_delay <= rows_since < entry_delay + hold`` of the latest known event. ``rows_since`` counts from the
-    event's date; chat 03 is asked for a count from the day the event became known (anchor_rule availability)."""
+    ``entry_delay <= rows_since < entry_delay + hold`` of the latest known event. With ``anchor`` availability (every
+    event_window family) the count and the direction are chat 03's ``rows_since_known`` / ``value_known``: from the
+    day the event became known; ``event_date`` reads ``rows_since`` / ``value``."""
     cum = cache.get(dom, "cum")
     T, A = cum.shape
     out = np.zeros((T, A))
@@ -863,7 +929,9 @@ def _event(cache, dom, p):
         d = _declared(cache, name)
         if d is None:
             continue
-        rs, val = np.asarray(d["rows_since"], float)[:T], np.asarray(d["value"], float)[:T]
+        known = p["anchor"] == "availability" and "rows_since_known" in d
+        rs = np.asarray(d["rows_since_known" if known else "rows_since"], float)[:T]
+        val = np.asarray(d["value_known" if known else "value"], float)[:T]
         live = np.isfinite(rs) & np.isfinite(val) & (rs >= e0) & (rs < e0 + hold)
         out[:, col] += float(w) * np.where(live, np.sign(val), 0.0)
     return out
@@ -901,21 +969,22 @@ TEMPLATES["fam_own"] = TP.Template(
      "lookback": ("int", 1, _LB), "threshold": ("float", 0.0, 100.0), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"] + 1, _own, lambda p: [("cum", {})])
 TEMPLATES["fam_series"] = TP.Template(
-    "fam_series", 1, {"name": "chat-02 declared-series signal", "mechanism": "a family's declared series "
+    "fam_series", 2, {"name": "chat-02 declared-series signal", "mechanism": "a family's declared series "
                       "(catalogue)", "sign": "+", "density": "dense"},
     {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
      "lookback": ("int", 1, 520), "threshold": ("float", 0.0, 1e9), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _series, lambda p: [("cum", {})])
 TEMPLATES["fam_xsd"] = TP.Template(
-    "fam_xsd", 1, {"name": "chat-02 declared cross-section", "mechanism": "a family's ranked declared series "
+    "fam_xsd", 2, {"name": "chat-02 declared cross-section", "mechanism": "a family's ranked declared series "
                    "(catalogue)", "sign": "+", "density": "dense"},
     {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
      "lookback": ("int", 1, 520), "n_long": ("int", 1, 15), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _xsd, lambda p: [("cum", {})])
 TEMPLATES["fam_event"] = TP.Template(
-    "fam_event", 1, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
+    "fam_event", 2, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
                      "sign": "+", "density": "sparse"},
-    {"events": ("choice", EVENT_SETS), "entry_delay_sessions": ("int", 0, 60), "hold_sessions": ("int", 1, 250)},
+    {"events": ("choice", EVENT_SETS), "anchor": ("choice", ("availability", "event_date")),
+     "entry_delay_sessions": ("int", 0, 60), "hold_sessions": ("int", 1, 250)},
     lambda p: 1, _event, lambda p: [("cum", {})])
 TEMPLATES["fam_signed"] = TP.Template(
     "fam_signed", 2, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
@@ -926,9 +995,9 @@ TEMPLATES["fam_signed"] = TP.Template(
      "minus_domain": ("choice", D.DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
     lambda p: 70 + p["lookback"], _signed, lambda p: [("cum", {})])
 TEMPLATES["fam_xs"] = TP.Template(
-    "fam_xs", 2, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
+    "fam_xs", 3, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
                   "(catalogue)", "sign": "+", "density": "dense"},
-    {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+    {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo", "amihud")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
 for _t in TEMPLATES.values():
@@ -947,6 +1016,8 @@ def _locate(layout: dict, root_map: dict, label: str):
     for dom, roots in layout.items():
         if root in roots:
             return (dom, list(roots).index(root)), None
+    if root in NOT_IN_SUBSCRIPTION:
+        return None, f"not in subscription: root {root} ({label}) is not carried by Norgate"
     if root in AWAITING_REEXPORT or set(SPREADS.get(root, ())) & AWAITING_REEXPORT:
         return None, f"awaiting re-export: root {root} is not in the 2026-11 export"
     return None, f"root {root} ({label}) is not in the panel"
@@ -980,7 +1051,11 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, f"anchor {a} needs a record calendar or holidays (chat 03 / 02-D12)"
         return "fam_window", {"anchor": [a], "assets": [mask], "entry_sessions": grid["entry_sessions"],
                               "exit_offset": grid["exit_offset"], "reversal_sessions": grid["reversal_sessions"]}
-    if _series_refs(h) is not None and not any(r.startswith((DRIVER, H10)) for r in _series_refs(h)[0].values()):
+    refs0 = _series_refs(h)
+    one_h10_lead = refs0 is not None and sig.get("transform") == "change" and sig["kind"] == "series_ts" \
+        and len(set(refs0[0].values())) == 1 and next(iter(refs0[0].values())).startswith(H10) \
+        and next(iter(refs0[0].values())).count(":") == 1
+    if refs0 is not None and not one_h10_lead and not any(r.startswith(DRIVER) for r in refs0[0].values()):
         entries, why = _entries(h, root_map, unis[uni]["instruments"])
         if entries is None:
             return None, why
@@ -1063,7 +1138,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
         if entries not in EVENT_SETS:
             raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
-        return "fam_event", {"events": [entries], "entry_delay_sessions": grid["entry_delay_sessions"],
+        return "fam_event", {"events": [entries], "anchor": [sig.get("anchor_rule", "availability")],
+                             "entry_delay_sessions": grid["entry_delay_sessions"],
                              "hold_sessions": grid["hold_sessions"]}
     if kind == "signed_window":
         a = sig.get("anchor", "")
@@ -1123,7 +1199,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     doc = N.merged(doc) if include_inherited else doc
     doc = C.with_density(doc, density)
     unis = doc["universes"]
-    bundles, rows, links = [], [], []
+    bundles, rows, links, formulas = [], [], [], set()
     for f in doc["families"]:
         if keys is not None and f["key"] not in keys:
             continue
@@ -1156,6 +1232,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
                              "candidates": R.grid_size(spec)})
                 links.append((spec, hyp_spec, uni))
+                formulas.update(DC.used_by(h, unis[uni]["instruments"]))
     manifest_links = links
     reasons = {}
     for r in rows:
@@ -1164,9 +1241,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     manifest = {"source": str(path.name), "density": density, "rows": rows,
                 "layout": {d: list(r) for d, r in layout.items()}, "template_modules": list(TEMPLATE_MODULES),
                 "root_map": dict(sorted(root_map.items())), "root_map_sha256": root_map_sha256(root_map),
-                "declared_names": sorted({e.rsplit("@", 1)[0].split("=", 1)[1] for b in bundles
-                                          if b.spec["template"] == "fam_series"
-                                          for v in b.spec["grid"]["series"] for e in v.split("|")}),
+                "declared_names": _declared_names(bundles),
                 "needs_activity": any(c in ACTIVITY_CHARS for b in bundles
                                       if b.spec["template"] in ("fam_own", "fam_xs")
                                       for c in b.spec["grid"]["char"]),
@@ -1174,8 +1249,29 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "families_converted": len({r["key"] for r in rows if r["converted"]}),
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
+    manifest["formulas"] = {n: DC.entry_sha256(n) for n in sorted(formulas)}
+    manifest["formulas_sha256"] = hashlib.sha256(json.dumps(manifest["formulas"], sort_keys=True).encode()).hexdigest()
     manifest["candidate_map"] = _candidate_map(manifest_links)
     return bundles, manifest
+
+
+def _declared_names(bundles) -> list:
+    """The names chat 03's screen attaches with ``hte.declared`` (synthetic in rehearsal): series and event names
+    the bundles read, and the holiday calendar behind the holiday_ret view. Feature views are not declared."""
+    out = set()
+    for b in bundles:
+        t = b.spec["template"]
+        key = {"fam_series": "series", "fam_xsd": "series", "fam_event": "events"}.get(t)
+        if not key:
+            continue
+        for v in b.spec["grid"][key]:
+            for e in v.split("|"):
+                name = e.rsplit("@", 1)[0].split("=", 1)[1]
+                if name == "feat:holiday_ret":
+                    out.add(HOLIDAY_CALENDAR)
+                elif not name.startswith("feat:"):
+                    out.add(name)
+    return sorted(out)
 
 
 # HTE's bindings against the campaign's (README, consistency audit R2-R4): cost multiplier c1 is the primary cost
@@ -1224,7 +1320,8 @@ def _candidate_map(links) -> list:
 
 
 _BUCKETS = (
-    ("awaiting re-export", "awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS)"),
+    ("not in subscription", "not in the Norgate subscription (JB, ALI, AH, LBS)"),
+    ("awaiting re-export", "awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ)"),
     ("is not in the panel", "root in the instrument draft, not in the export"),
     ("no HTE panel domain", "EM swaps: no HTE domain (03-D9)"),
     ("needs a record calendar", "record calendar or holiday anchor"),
@@ -1235,12 +1332,13 @@ _BUCKETS = (
     ("unserved: no_free_fixing", "declared series unserved: no free fixing"),
     ("unserved: no_adapter", "declared series unserved: no adapter"),
     ("unserved: needs_definition", "declared series unserved: needs definition"),
+    ("unserved: no_panel_domain", "declared series unserved: no panel domain (fx_risk_betas)"),
     ("served as runner_derived", "declared series served runner-side (crack, crush, pgm, fx_risk_betas): no template yet"),
     ("served as panel", "panel column or view (multi-driver H.10, holiday_ret): no template yet"),
     ("declared series", "declared non-price series (capture/vintages: chat 03)"),
     ("has no root in the map", "derived column, spread instrument or unmapped label"),
     ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
-    ("LBS:", "LBS (delisted)"), ("ES:", "ES (equity)"),
+    ("ES:", "ES (equity)"),
     ("spread legs are not", "three-leg or converted spread"),
     ("no served event name", "event_window without a served event name yet (chat 03 mapping)"),
     ("warm-up", "look-back above the warm-up limit"),
@@ -1430,6 +1528,15 @@ def write_served_snapshot(commit: str) -> None:
     from manhattan.ops import source_catalogue as SCAT
     req = json.loads(DECLARED_JSON.read_text())
     refs = sorted({k for v in req.values() for k in v["keys"]})
-    SERVED_PATH.write_text(json.dumps({"source": "manhattan.ops.source_catalogue.panel_name", "commit": commit,
-                                       "refs": {r: SCAT.panel_name(r) for r in refs}}, indent=1, sort_keys=True)
-                           + "\n")
+    from . import census as N
+    doc = N.merged(C.load(LATEST))
+    ev = {}
+    for f in doc["families"]:
+        for h in f["hypotheses"]:
+            sig = h["signal"]
+            if sig["kind"] == "event_window":
+                for ent in sig["instruments"]:
+                    ev[f"{sig['event_source']}:{ent}"] = SCAT.event_window_name(sig["event_source"], ent)
+    SERVED_PATH.write_text(json.dumps({"source": "manhattan.ops.source_catalogue.panel_name and event_window_name",
+                                       "commit": commit, "refs": {r: SCAT.panel_name(r) for r in refs},
+                                       "events": dict(sorted(ev.items()))}, indent=1, sort_keys=True) + "\n")

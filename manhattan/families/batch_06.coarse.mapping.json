@@ -31,6 +31,9 @@
      "domain": "dm_rates_daily",
      "executables": 2304,
      "executables_sha256": "0a837aefe5425ae0551a0e19062e48b0f3aecf86c195d787bec7427dad586dfb",
+     "formulas": {
+      "sahm_realtime": "87e0bfd1db3cdeae019410151080b19aa07270abf72110d34ed485652f013dc3"
+     },
      "id": "AH-3ab90501c2258dec",
      "kind": "series_ts",
      "track": "rates",
@@ -139,6 +142,10 @@
      "domain": "dm_rates_daily",
      "executables": 768,
      "executables_sha256": "09793b1300c6ccd780830058e93090e9ba0b0c98697b045626381abb2959ce91",
+     "formulas": {
+      "ZQ2": "49058d7a028891ee8fdefbf39e150b71439e333e32e9c1503df3d35248b6c78f",
+      "sep_dots_gap": "b4fa9aee4147b4c9f61c9f9bd8675c832cbe52ef3e34779fd7213e8632712365"
+     },
      "id": "AH-df31e483166e0043",
      "kind": "series_ts",
      "track": null,

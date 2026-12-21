@@ -1,5 +1,507 @@
 {
- "commit": "f84f875",
+ "commit": "f151a9e",
+ "events": {
+  "em_eurobond_dates:COP5Y": {
+   "direction": null,
+   "entity": "COP5Y",
+   "event_source": "em_eurobond_dates",
+   "kind": "event",
+   "name": "event:issuance_events:eurobond_pricing@country=CO",
+   "sources": [
+    "issuance_events"
+   ]
+  },
+  "em_eurobond_dates:HUF5Y": {
+   "direction": null,
+   "entity": "HUF5Y",
+   "event_source": "em_eurobond_dates",
+   "kind": "event",
+   "name": "event:issuance_events:eurobond_pricing@country=HU",
+   "sources": [
+    "issuance_events"
+   ]
+  },
+  "em_eurobond_dates:MXN5Y": {
+   "direction": null,
+   "entity": "MXN5Y",
+   "event_source": "em_eurobond_dates",
+   "kind": "event",
+   "name": "event:issuance_events:eurobond_pricing@country=MX",
+   "sources": [
+    "issuance_events"
+   ]
+  },
+  "em_eurobond_dates:PLN5Y": {
+   "direction": null,
+   "entity": "PLN5Y",
+   "event_source": "em_eurobond_dates",
+   "kind": "event",
+   "name": "event:issuance_events:eurobond_pricing@country=PL",
+   "sources": [
+    "issuance_events"
+   ]
+  },
+  "em_eurobond_dates:ZAR5Y": {
+   "direction": null,
+   "entity": "ZAR5Y",
+   "event_source": "em_eurobond_dates",
+   "kind": "event",
+   "name": "event:issuance_events:eurobond_pricing@country=ZA",
+   "sources": [
+    "issuance_events"
+   ]
+  },
+  "export_bans:corn": {
+   "direction": null,
+   "entity": "corn",
+   "event_source": "export_bans",
+   "kind": "event",
+   "name": "event:commodity_policy_events:export_ban@commodity=corn",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "export_bans:soybeans": {
+   "direction": null,
+   "entity": "soybeans",
+   "event_source": "export_bans",
+   "kind": "event",
+   "name": "event:commodity_policy_events:export_ban@commodity=soybeans",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "export_bans:wheat": {
+   "direction": null,
+   "entity": "wheat",
+   "event_source": "export_bans",
+   "kind": "event",
+   "name": "event:commodity_policy_events:export_ban@commodity=wheat",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "hurricane_landfalls:gulf": {
+   "direction": null,
+   "entity": "gulf",
+   "event_source": "hurricane_landfalls",
+   "kind": "event",
+   "name": "event:nhc_events:landfall:category",
+   "sources": [
+    "nhc_events"
+   ]
+  },
+  "lng_train_starts:lng": {
+   "direction": null,
+   "entity": "lng",
+   "event_source": "lng_train_starts",
+   "kind": "event",
+   "name": "event:commodity_policy_events:lng_train_start",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "mine_disruptions:copper": {
+   "direction": null,
+   "entity": "copper",
+   "event_source": "mine_disruptions",
+   "kind": "event",
+   "name": "event:commodity_policy_events:mine_disruption@commodity=copper",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "rating_actions:BRL": {
+   "direction": "direction",
+   "entity": "BRL",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=BR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:BRL5Y": {
+   "direction": "direction",
+   "entity": "BRL5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=BR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:CLP5Y": {
+   "direction": "direction",
+   "entity": "CLP5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=CL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:COP": {
+   "direction": "direction",
+   "entity": "COP",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=CO",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:COP5Y": {
+   "direction": "direction",
+   "entity": "COP5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=CO",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:CZK5Y": {
+   "direction": "direction",
+   "entity": "CZK5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=CZ",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:HUF": {
+   "direction": "direction",
+   "entity": "HUF",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=HU",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:HUF5Y": {
+   "direction": "direction",
+   "entity": "HUF5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=HU",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:IDR": {
+   "direction": "direction",
+   "entity": "IDR",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=ID",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:KRW5Y": {
+   "direction": "direction",
+   "entity": "KRW5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=KR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:MXN": {
+   "direction": "direction",
+   "entity": "MXN",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=MX",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:MXN5Y": {
+   "direction": "direction",
+   "entity": "MXN5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=MX",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:PLN": {
+   "direction": "direction",
+   "entity": "PLN",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=PL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:PLN5Y": {
+   "direction": "direction",
+   "entity": "PLN5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=PL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:THB": {
+   "direction": "direction",
+   "entity": "THB",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=TH",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:ZAR": {
+   "direction": "direction",
+   "entity": "ZAR",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=ZA",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_actions:ZAR5Y": {
+   "direction": "direction",
+   "entity": "ZAR5Y",
+   "event_source": "rating_actions",
+   "kind": "event",
+   "name": "event:agency_ratings:rating_action:direction@country=ZA",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:BRL": {
+   "direction": null,
+   "entity": "BRL",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=BR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:BRL5Y": {
+   "direction": null,
+   "entity": "BRL5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=BR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:CLP5Y": {
+   "direction": null,
+   "entity": "CLP5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=CL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:COP": {
+   "direction": null,
+   "entity": "COP",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=CO",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:COP5Y": {
+   "direction": null,
+   "entity": "COP5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=CO",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:CZK5Y": {
+   "direction": null,
+   "entity": "CZK5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=CZ",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:HUF": {
+   "direction": null,
+   "entity": "HUF",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=HU",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:HUF5Y": {
+   "direction": null,
+   "entity": "HUF5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=HU",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:IDR": {
+   "direction": null,
+   "entity": "IDR",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=ID",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:KRW5Y": {
+   "direction": null,
+   "entity": "KRW5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=KR",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:MXN": {
+   "direction": null,
+   "entity": "MXN",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=MX",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:MXN5Y": {
+   "direction": null,
+   "entity": "MXN5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=MX",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:PLN": {
+   "direction": null,
+   "entity": "PLN",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=PL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:PLN5Y": {
+   "direction": null,
+   "entity": "PLN5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=PL",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:THB": {
+   "direction": null,
+   "entity": "THB",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=TH",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:ZAR": {
+   "direction": null,
+   "entity": "ZAR",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=ZA",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "rating_upgrades_ig:ZAR5Y": {
+   "direction": null,
+   "entity": "ZAR5Y",
+   "event_source": "rating_upgrades_ig",
+   "kind": "event",
+   "name": "event:agency_ratings:upgrade_to_ig@country=ZA",
+   "sources": [
+    "agency_ratings"
+   ]
+  },
+  "tariff_events:soybeans": {
+   "direction": "direction",
+   "entity": "soybeans",
+   "event_source": "tariff_events",
+   "kind": "event",
+   "name": "event:commodity_policy_events:tariff:direction@commodity=soybeans",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "unscheduled_cb_moves:boc": {
+   "direction": "direction",
+   "entity": "boc",
+   "event_source": "unscheduled_cb_moves",
+   "kind": "event",
+   "name": "event:unscheduled_cb_moves:move:direction@bank=boc",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "unscheduled_cb_moves:boe": {
+   "direction": "direction",
+   "entity": "boe",
+   "event_source": "unscheduled_cb_moves",
+   "kind": "event",
+   "name": "event:unscheduled_cb_moves:move:direction@bank=boe",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "unscheduled_cb_moves:ecb": {
+   "direction": "direction",
+   "entity": "ecb",
+   "event_source": "unscheduled_cb_moves",
+   "kind": "event",
+   "name": "event:unscheduled_cb_moves:move:direction@bank=ecb",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "unscheduled_cb_moves:fed": {
+   "direction": "direction",
+   "entity": "fed",
+   "event_source": "unscheduled_cb_moves",
+   "kind": "event",
+   "name": "event:unscheduled_cb_moves:move:direction@bank=fed",
+   "sources": [
+    "cb_decisions"
+   ]
+  }
+ },
  "refs": {
   "acm_term_premium": {
    "key": "acm_term_premium",
@@ -160,45 +662,112 @@
    ]
   },
   "cb_balance_sheets:boe_rel": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
    "kind": "unserved",
-   "reason": "not_captured",
+   "reason": "manual_capture",
    "ref": "cb_balance_sheets:boe_rel"
   },
   "cb_balance_sheets:boj_rel": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "derivation": {
+    "inputs": [
+     "cb_share:boj",
+     "cb_balance_sheets:fed"
+    ],
+    "op": "diff"
+   },
    "key": "cb_balance_sheets",
-   "kind": "unserved",
-   "reason": "not_captured",
-   "ref": "cb_balance_sheets:boj_rel"
+   "kind": "derived",
+   "name": "cb_balance_sheets:boj_rel",
+   "ref": "cb_balance_sheets:boj_rel",
+   "requires": [
+    [
+     "cb_share:boj",
+     {
+      "inputs": [
+       "boj_assets",
+       "gdp_4q:JP"
+      ],
+      "op": "ratio_asof",
+      "scale": 100000000.0
+     }
+    ],
+    [
+     "cb_balance_sheets:fed",
+     {
+      "inputs": [
+       "fed_assets",
+       "us_gdp"
+      ],
+      "op": "ratio_asof",
+      "scale": 0.001
+     }
+    ]
+   ]
   },
   "cb_balance_sheets:ecb_rel": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "derivation": {
+    "inputs": [
+     "cb_share:ecb",
+     "cb_balance_sheets:fed"
+    ],
+    "op": "diff"
+   },
    "key": "cb_balance_sheets",
-   "kind": "unserved",
-   "reason": "not_captured",
-   "ref": "cb_balance_sheets:ecb_rel"
+   "kind": "derived",
+   "name": "cb_balance_sheets:ecb_rel",
+   "ref": "cb_balance_sheets:ecb_rel",
+   "requires": [
+    [
+     "cb_share:ecb",
+     {
+      "inputs": [
+       "ecb_assets",
+       "gdp_4q:EA"
+      ],
+      "op": "ratio_asof",
+      "scale": 1000000.0
+     }
+    ],
+    [
+     "cb_balance_sheets:fed",
+     {
+      "inputs": [
+       "fed_assets",
+       "us_gdp"
+      ],
+      "op": "ratio_asof",
+      "scale": 0.001
+     }
+    ]
+   ]
   },
   "cb_balance_sheets:fed": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "derivation": {
+    "inputs": [
+     "fed_assets",
+     "us_gdp"
+    ],
+    "op": "ratio_asof",
+    "scale": 0.001
+   },
    "key": "cb_balance_sheets",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "cb_balance_sheets:fed",
    "ref": "cb_balance_sheets:fed"
   },
   "cb_balance_sheets:riks_rel": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
    "kind": "unserved",
-   "reason": "not_captured",
+   "reason": "manual_capture",
    "ref": "cb_balance_sheets:riks_rel"
   },
   "cb_balance_sheets:snb_rel": {
-   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
    "kind": "unserved",
-   "reason": "not_captured",
+   "reason": "manual_capture",
    "ref": "cb_balance_sheets:snb_rel"
   },
   "cb_gold_holdings": {
@@ -942,7 +1511,12 @@
    ]
   },
   "crack_margin": {
-   "function": "derived.named('crack_321')",
+   "domain": "commodity",
+   "feature": {
+    "col": "crack_321",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('crack_321')",
    "key": "crack_margin",
    "kind": "runner_derived",
    "ref": "crack_margin"
@@ -975,143 +1549,182 @@
    ]
   },
   "crush_margin": {
-   "function": "derived.named('crush')",
+   "domain": "commodity",
+   "feature": {
+    "col": "crush",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('crush')",
    "key": "crush_margin",
    "kind": "runner_derived",
    "ref": "crush_margin"
   },
   "current_account:AU": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:AU"
+   "kind": "series",
+   "name": "current_account:AU",
+   "ref": "current_account:AU",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:BR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:BR"
+   "kind": "series",
+   "name": "current_account:BR",
+   "ref": "current_account:BR",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:CA": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:CA"
+   "kind": "series",
+   "name": "current_account:CA",
+   "ref": "current_account:CA",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:CH": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:CH"
+   "kind": "series",
+   "name": "current_account:CH",
+   "ref": "current_account:CH",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:CL": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:CL"
+   "kind": "series",
+   "name": "current_account:CL",
+   "ref": "current_account:CL",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:CO": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "CO is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
    "key": "current_account",
    "kind": "unserved",
-   "reason": "manual_capture",
+   "reason": "not_captured",
    "ref": "current_account:CO"
   },
   "current_account:CZ": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:CZ"
+   "kind": "series",
+   "name": "current_account:CZ",
+   "ref": "current_account:CZ",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:EA": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:EA"
+   "kind": "series",
+   "name": "current_account:EA",
+   "ref": "current_account:EA",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:GB": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:GB"
+   "kind": "series",
+   "name": "current_account:GB",
+   "ref": "current_account:GB",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:HU": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:HU"
+   "kind": "series",
+   "name": "current_account:HU",
+   "ref": "current_account:HU",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:JP": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:JP"
+   "kind": "series",
+   "name": "current_account:JP",
+   "ref": "current_account:JP",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:KR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:KR"
+   "kind": "series",
+   "name": "current_account:KR",
+   "ref": "current_account:KR",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:MX": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:MX"
+   "kind": "series",
+   "name": "current_account:MX",
+   "ref": "current_account:MX",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:NO": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:NO"
+   "kind": "series",
+   "name": "current_account:NO",
+   "ref": "current_account:NO",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:NZ": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:NZ"
+   "kind": "series",
+   "name": "current_account:NZ",
+   "ref": "current_account:NZ",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:PL": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:PL"
+   "kind": "series",
+   "name": "current_account:PL",
+   "ref": "current_account:PL",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:SE": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:SE"
+   "kind": "series",
+   "name": "current_account:SE",
+   "ref": "current_account:SE",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "current_account:TH": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "TH is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
    "key": "current_account",
    "kind": "unserved",
-   "reason": "manual_capture",
+   "reason": "not_captured",
    "ref": "current_account:TH"
   },
   "current_account:ZA": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "current_account:ZA"
+   "kind": "series",
+   "name": "current_account:ZA",
+   "ref": "current_account:ZA",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "dividend_calendar:ID": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
@@ -1558,248 +2171,276 @@
    ]
   },
   "fx_reserves:BR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:BR"
   },
   "fx_reserves:CL": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:CL"
   },
   "fx_reserves:CO": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:CO"
   },
   "fx_reserves:ID": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:ID"
   },
   "fx_reserves:IN": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:IN"
   },
   "fx_reserves:KR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:KR"
   },
   "fx_reserves:MX": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:MX"
   },
   "fx_reserves:PE": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:PE"
   },
   "fx_reserves:PH": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:PH"
   },
   "fx_reserves:TH": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:TH"
   },
   "fx_reserves:TW": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:TW"
   },
   "fx_risk_betas:downbeta:FX_AUDUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_AUDUSD"
   },
   "fx_risk_betas:downbeta:FX_EURUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_EURUSD"
   },
   "fx_risk_betas:downbeta:FX_GBPUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_GBPUSD"
   },
   "fx_risk_betas:downbeta:FX_NZDUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_NZDUSD"
   },
   "fx_risk_betas:downbeta:FX_USDBRL": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDBRL"
   },
   "fx_risk_betas:downbeta:FX_USDCAD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDCAD"
   },
   "fx_risk_betas:downbeta:FX_USDCHF": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDCHF"
   },
   "fx_risk_betas:downbeta:FX_USDINR": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDINR"
   },
   "fx_risk_betas:downbeta:FX_USDJPY": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDJPY"
   },
   "fx_risk_betas:downbeta:FX_USDKRW": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDKRW"
   },
   "fx_risk_betas:downbeta:FX_USDMXN": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDMXN"
   },
   "fx_risk_betas:downbeta:FX_USDNOK": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDNOK"
   },
   "fx_risk_betas:downbeta:FX_USDSEK": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDSEK"
   },
   "fx_risk_betas:downbeta:FX_USDZAR": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:downbeta:FX_USDZAR"
   },
   "fx_risk_betas:volbeta:FX_AUDUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_AUDUSD"
   },
   "fx_risk_betas:volbeta:FX_EURUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_EURUSD"
   },
   "fx_risk_betas:volbeta:FX_GBPUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_GBPUSD"
   },
   "fx_risk_betas:volbeta:FX_NZDUSD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_NZDUSD"
   },
   "fx_risk_betas:volbeta:FX_USDBRL": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDBRL"
   },
   "fx_risk_betas:volbeta:FX_USDCAD": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDCAD"
   },
   "fx_risk_betas:volbeta:FX_USDCHF": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDCHF"
   },
   "fx_risk_betas:volbeta:FX_USDINR": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDINR"
   },
   "fx_risk_betas:volbeta:FX_USDJPY": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDJPY"
   },
   "fx_risk_betas:volbeta:FX_USDKRW": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDKRW"
   },
   "fx_risk_betas:volbeta:FX_USDMXN": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDMXN"
   },
   "fx_risk_betas:volbeta:FX_USDNOK": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDNOK"
   },
   "fx_risk_betas:volbeta:FX_USDSEK": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDSEK"
   },
   "fx_risk_betas:volbeta:FX_USDZAR": {
-   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
    "key": "fx_risk_betas",
-   "kind": "runner_derived",
+   "kind": "unserved",
+   "reason": "no_panel_domain",
    "ref": "fx_risk_betas:volbeta:FX_USDZAR"
   },
   "gdpnow": {
@@ -1955,6 +2596,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -1968,6 +2613,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -1981,6 +2630,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -1994,6 +2647,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2007,6 +2664,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2020,6 +2681,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2033,6 +2698,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2046,6 +2715,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2059,6 +2732,10 @@
     "JP"
    ],
    "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
    "kind": "panel",
@@ -2383,10 +3060,16 @@
    ]
   },
   "hdd_anomaly": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "derivation": {
+    "inputs": [
+     "hdd_dev",
+     "cdd_dev"
+    ],
+    "op": "sum"
+   },
    "key": "hdd_anomaly",
-   "kind": "unserved",
-   "reason": "manual_capture",
+   "kind": "derived",
+   "name": "hdd_anomaly",
    "ref": "hdd_anomaly"
   },
   "hogs_pigs": {
@@ -2422,74 +3105,90 @@
    ]
   },
   "industrial_production:BR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:BR"
+   "kind": "series",
+   "name": "industrial_production:BR",
+   "ref": "industrial_production:BR",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:CL": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:CL"
+   "kind": "series",
+   "name": "industrial_production:CL",
+   "ref": "industrial_production:CL",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:CO": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "CO is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
    "key": "industrial_production",
    "kind": "unserved",
-   "reason": "manual_capture",
+   "reason": "not_captured",
    "ref": "industrial_production:CO"
   },
   "industrial_production:CZ": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:CZ"
+   "kind": "series",
+   "name": "industrial_production:CZ",
+   "ref": "industrial_production:CZ",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:HU": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:HU"
+   "kind": "series",
+   "name": "industrial_production:HU",
+   "ref": "industrial_production:HU",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:KR": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:KR"
+   "kind": "series",
+   "name": "industrial_production:KR",
+   "ref": "industrial_production:KR",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:MX": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:MX"
+   "kind": "series",
+   "name": "industrial_production:MX",
+   "ref": "industrial_production:MX",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:PL": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:PL"
+   "kind": "series",
+   "name": "industrial_production:PL",
+   "ref": "industrial_production:PL",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "industrial_production:TH": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "detail": "TH is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
    "key": "industrial_production",
    "kind": "unserved",
-   "reason": "manual_capture",
+   "reason": "not_captured",
    "ref": "industrial_production:TH"
   },
   "industrial_production:ZA": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "industrial_production",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "industrial_production:ZA"
+   "kind": "series",
+   "name": "industrial_production:ZA",
+   "ref": "industrial_production:ZA",
+   "sources": [
+    "oecd_mei_revisions"
+   ]
   },
   "jobless_claims": {
    "key": "jobless_claims",
@@ -2698,11 +3397,13 @@
    ]
   },
   "oni_index": {
-   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "oni_index",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "oni_index"
+   "kind": "series",
+   "name": "oni_index",
+   "ref": "oni_index",
+   "sources": [
+    "cpc_oni"
+   ]
   },
   "opec_quota_change": {
    "key": "opec_quota_change",
@@ -2721,7 +3422,12 @@
    "ref": "pboc_gold"
   },
   "pgm_ratio": {
-   "function": "derived.named('pgm')",
+   "domain": "commodity",
+   "feature": {
+    "col": "pgm",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('pgm')",
    "key": "pgm_ratio",
    "kind": "runner_derived",
    "ref": "pgm_ratio"
@@ -2745,133 +3451,151 @@
    ]
   },
   "rate_diff_2y:AU": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "RBA table F2 (free xls; adapter not built)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:AU"
   },
   "rate_diff_2y:BR": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:BR"
   },
   "rate_diff_2y:CA": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "derivation": {
+    "inputs": [
+     "y2:CA",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:CA",
    "ref": "rate_diff_2y:CA"
   },
   "rate_diff_2y:CH": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "SNB data portal (free; adapter not built)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CH"
   },
   "rate_diff_2y:CL": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "BCCh API (free registration)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CL"
   },
   "rate_diff_2y:CO": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CO"
   },
   "rate_diff_2y:CZ": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "CNB ARAD (unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CZ"
   },
   "rate_diff_2y:EU": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "derivation": {
+    "inputs": [
+     "y2:EU",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:EU",
    "ref": "rate_diff_2y:EU"
   },
   "rate_diff_2y:GB": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "BoE yield curve files (free; layout unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:GB"
   },
   "rate_diff_2y:HU": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "AKK (unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:HU"
   },
   "rate_diff_2y:JP": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "MoF JGB yields csv (free; adapter not built)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:JP"
   },
   "rate_diff_2y:KR": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "BOK ECOS (free key needed)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:KR"
   },
   "rate_diff_2y:MX": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "Banxico SIE (free token; 2-year tenor unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:MX"
   },
   "rate_diff_2y:NO": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "Norges Bank (2-year tenor unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:NO"
   },
   "rate_diff_2y:NZ": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "RBNZ table B2 (terms and layout unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:NZ"
   },
   "rate_diff_2y:PL": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:PL"
   },
   "rate_diff_2y:SE": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "derivation": {
+    "inputs": [
+     "y2:SE",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:SE",
    "ref": "rate_diff_2y:SE"
   },
   "rate_diff_2y:TH": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "BOT API (unverified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:TH"
   },
   "rate_diff_2y:ZA": {
-   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3324,5 +4048,5 @@
    ]
   }
  },
- "source": "manhattan.ops.source_catalogue.panel_name"
+ "source": "manhattan.ops.source_catalogue.panel_name and event_window_name"
 }

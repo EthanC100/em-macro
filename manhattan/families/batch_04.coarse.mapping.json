@@ -49,6 +49,9 @@
      "domain": "fx_daily",
      "executables": 2304,
      "executables_sha256": "916831cb9cfba3c6b770b0401ac0c115ae679f95170620af0f0057f72414ea57",
+     "formulas": {
+      "volbeta": "310fd3ab4f1f5155a7158597b583e6d91a7d25d218046e3dbb52e846d4d66e87"
+     },
      "id": "AH-bd83097ad8d592cc",
      "kind": "series_xs",
      "track": null,
@@ -139,6 +142,9 @@
      "domain": "dm_rates_daily",
      "executables": 1152,
      "executables_sha256": "33f9f4198b6b111d1b5aca300be75d9148382463c8ec7797fba816762eb80fc8",
+     "formulas": {
+      "ZQ2": "49058d7a028891ee8fdefbf39e150b71439e333e32e9c1503df3d35248b6c78f"
+     },
      "id": "AH-09f2fa7153e949bd",
      "kind": "series_ts",
      "track": null,
@@ -348,6 +354,9 @@
      "domain": "fx_daily",
      "executables": 2304,
      "executables_sha256": "dbe2c31550084e57cf49d7314457d769ef31e1bca4523dd1b9cb145155ad036a",
+     "formulas": {
+      "partners": "91d0ecfbe23427403dd5601a19c14c4cb75fa9fbb9843080c2bc7a13789513ef"
+     },
      "id": "AH-6e05a77bcfba3f85",
      "kind": "series_ts",
      "track": null,
@@ -366,6 +375,9 @@
      "domain": "fx_daily",
      "executables": 2304,
      "executables_sha256": "7a9b34712fb8fed4bb3c78048f19b11fa2047859fe1ba5c56839abd1f78697f1",
+     "formulas": {
+      "TY_vs_world_mtd": "094f2e905c1fc27956eb4c6ea8b598e14f232e82eec885c3021a155832f77fee"
+     },
      "id": "AH-a5baf6f6944e0fce",
      "kind": "signed_window",
      "track": null,
@@ -384,6 +396,9 @@
      "domain": "commodities_daily",
      "executables": 1152,
      "executables_sha256": "1a9ae9af9d082ac1b24a36560226eea1e8c85e87059559d08327468d56e23857",
+     "formulas": {
+      "cmdty_vs_ty_qtd": "917f6364c95196ef37da54db857a3901c8f77157b538fc0120f9b96bd7e3a54d"
+     },
      "id": "AH-1941b4c69efe22de",
      "kind": "signed_window",
      "track": "commodities",
@@ -402,6 +417,9 @@
      "domain": "dm_rates_daily",
      "executables": 2304,
      "executables_sha256": "c3df37ef18ff9cb87fea07141a3bb5234c75de38f83166c1879db1bed192cac0",
+     "formulas": {
+      "ES_vs_TY_mtd": "439a23284ad2789bfaff49dd5243fa0a40e3cea03d4b53cf9679bafa66309957"
+     },
      "id": "AH-c3c8c89ea09155b3",
      "kind": "signed_window",
      "track": "rates",
@@ -629,6 +647,9 @@
      "domain": "fx_daily",
      "executables": 2304,
      "executables_sha256": "20f384635de505315190ca544b03657786710c0aacbbea19378a99c16296af0e",
+     "formulas": {
+      "holiday_ret": "87b8b4122171cf48f3738ff7b131c75e2bd491cf9c302f02961f91d5b0fca5d0"
+     },
      "id": "AH-1a863a4a7e8a9a22",
      "kind": "series_ts",
      "track": null,
