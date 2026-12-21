@@ -98,8 +98,34 @@ def norgate_plan(path: Path, snapshots, *, require_verified: bool = False) -> di
         market_map[market] = inst.instrument_id
         domains.setdefault(dom, []).append(inst.instrument_id)
         by_snapshot[str(where[0])].append(market)
+    spreads = {}
+    by_root = {inst.root: iid for iid, inst in insts.items()}
+    dom_of = {iid: d for d, v in domains.items() for iid in v}
+    for rec in records("spread", path):
+        name = rec["id"][4:] if rec["id"].startswith("SPR_") else rec["id"]
+        legs, why = [], None
+        for k, leg in enumerate(rec.get("legs") or []):
+            ref, _, which = leg.partition(":")
+            root = ref[4:] if ref.startswith("FUT_") else ref
+            if which not in ("front", "second"):
+                why = f"leg {leg}: only front and second contracts"
+            elif root not in by_root:
+                why = f"leg root {root} is not planned (left out or in no snapshot)"
+            else:
+                legs.append((by_root[root], 0 if which == "front" else 1, 1 if k == 0 else -1))
+        if why is None and len(legs) != 2:
+            why = "a spread has two legs"
+        if why is None and len({dom_of[x[0]] for x in legs}) != 1:
+            why = "the legs are in different panel domains"
+        if why is None and rec.get("hte_domain") != dom_of[legs[0][0]]:
+            why = f"hte_domain {rec.get('hte_domain')!r} is not the legs' domain {dom_of[legs[0][0]]!r}"
+        if why:
+            left_out[rec["id"]] = why
+            continue
+        spreads.setdefault(dom_of[legs[0][0]], []).append((name, tuple(legs)))
     return {"instruments": insts, "market_map": market_map,
             "domains": {d: tuple(v) for d, v in domains.items()},
+            "spreads": {d: tuple(v) for d, v in spreads.items()},
             "markets_by_snapshot": {k: sorted(v) for k, v in by_snapshot.items()},
             "left_out": dict(sorted(left_out.items())), "instrument_file_sha256": sha256(path)}
 

@@ -82,13 +82,25 @@ def contract_coefficients(panel, domain: str, costs, capital: float) -> tuple[np
     C = np.full((n, A), np.nan)
     K = np.full((n, A), np.nan)
     for j, m in enumerate(panel.meta[domain]):
-        inst = Instrument(m.root, m.currency, m.tick, m.tick * m.multiplier, m.multiplier)
-        terms = costs.for_root(m.root)
-        for t in range(n):
-            p, a, v = px[t, j], adv[t, j], vol[t, j]
-            if math.isfinite(p) and p != 0 and math.isfinite(a) and a > 0 and math.isfinite(v):
-                C[t, j], K[t, j] = hte_equivalent_coefficients(inst, terms, price=float(p), adv=float(a),
-                                                               vol_points=float(v), capital=capital)
+        # a spread trades both legs: its coefficients are the sum of each leg's, each at that leg's own contract
+        # (price, ADV and volatility of the second contract for an M1-M2 short leg, never the front's)
+        legs = m.legs or ((m.root, 0, 1, m.currency, m.tick, m.multiplier),)
+        for k, (root, _rank, _sign, cur, tick, mult) in enumerate(legs):
+            inst = Instrument(root, cur, tick, tick * mult, mult)
+            terms = costs.for_root(root)
+            sfx = "" if k == 0 else "2"
+            lpx, ladv, lvol = mk["known_level" + sfx], mk["adv" + sfx], mk["vol_points" + sfx]
+            for t in range(n):
+                p, a, v = lpx[t, j], ladv[t, j], lvol[t, j]
+                if math.isfinite(p) and p != 0 and math.isfinite(a) and a > 0 and math.isfinite(v):
+                    c_, k_ = hte_equivalent_coefficients(inst, terms, price=float(p), adv=float(a),
+                                                         vol_points=float(v), capital=capital)
+                    if k == 0:
+                        C[t, j], K[t, j] = c_, k_
+                    elif math.isfinite(C[t, j]):
+                        C[t, j], K[t, j] = C[t, j] + c_, K[t, j] + k_
+                elif k > 0:
+                    C[t, j] = K[t, j] = math.nan                 # a spread row needs both legs' inputs
     for X in (C, K):
         for j in range(A):
             col = X[:, j]

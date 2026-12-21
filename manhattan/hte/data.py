@@ -90,9 +90,34 @@ class FencedPanel:
     _returns: dict = field(repr=False)
     _carry: dict = field(repr=False)
     provenance: dict = field(default_factory=dict)
+    _declared_probe: tuple = ()              # (tau, seed) on a PIT-probe panel: declared rows after tau perturbed
 
     def domains(self) -> tuple:
         return tuple(self._returns)
+
+    def declared(self, name: str) -> dict:
+        """Synthetic declared arrays for any name (the keys a vendor panel's ``declared`` serves: value, age_days,
+        period, rows_since, rows_to_next), deterministic in the panel's seed and the name, so templates that read
+        declared series run and pass the PIT probe on synthetic panels. Never data."""
+        n = len(self.dates)
+        h = int.from_bytes(hashlib.sha256(f"{self.params.seed}:{name}".encode()).digest()[:8], "big")
+        rng = np.random.default_rng(h)
+        step = 1 + h % 7                                      # an update every `step` rows (weekly-like)
+        upd = np.arange(n) % step == 0
+        val = np.cumsum(np.where(upd, rng.normal(0.0, 1.0, n), 0.0))
+        last = np.maximum.accumulate(np.where(upd, np.arange(n), 0))
+        out = {"value": val, "age_days": (np.arange(n) - last) * 1.4, "period": last.astype(float),
+               "rows_since": (np.arange(n) % 21).astype(float),
+               "rows_to_next": np.where(np.arange(n) % 21 >= 11, 21 - np.arange(n) % 21, np.nan).astype(float)}
+        if self._declared_probe:
+            tau, seed = self._declared_probe
+            r2 = np.random.default_rng(seed + h % 1000)
+            for k in out:
+                out[k] = out[k].copy()
+                out[k][tau + 1:] = r2.normal(0.0, 5.0, n - tau - 1)
+        for a in out.values():
+            a.setflags(write=False)
+        return {k: v[: self.fence] for k, v in out.items()}
 
     def returns(self, domain: str) -> np.ndarray:
         """Daily excess returns ``(fence, n_assets)``, read-only. ``r[t]`` is realised over day ``t``."""

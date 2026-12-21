@@ -498,3 +498,53 @@ def test_cbrt_adapter_parses_bulletins_and_feeds_a_spot_domain(tmp_path):
     assert R[10, 0] == pytest.approx(p.market("fx")["level"][9, 0] / p.market("fx")["level"][10, 0] - 1.0)
     with pytest.raises(realdata.RealDataRefused):     # not a fixture: the real-data guard refuses it
         realdata.verify_panel(p)
+
+
+# -- spread columns: M1-M2 calendar spreads and inter-commodity spreads (chat 02's spread instruments) ---------------
+
+def test_spread_columns_are_long_short_legs_with_both_legs_costed(export, tmp_path):
+    from manhattan.hte import execution as EXE
+    spreads = (VP.SpreadSpec("SYN_XA_M1M2", (("SYN_XA", 0, 1), ("SYN_XA", 1, -1))),
+               VP.SpreadSpec("SYN_XA_XB", (("SYN_XA", 0, 1), ("SYN_XB", 0, -1))))
+    spec = VP.VendorPanelSpec(export.source_id, (VP.DomainSpec("commodity", IDS, spreads=spreads),), START, END,
+                              fixture_seed=0)
+    p = VP.build(export.vintages, spec, contracts=export.contracts, fence=FP.FENCE)
+    metas = p.meta["commodity"]
+    assert [m.asset_class for m in metas] == ["future", "future", "spread", "spread"]
+    assert metas[2].legs[1][:3] == ("XA", 1, -1) and realdata.fixture_verified(p)   # legs regenerate exactly
+    R, mk = p.returns("commodity"), p.market("commodity")
+    assert np.array_equal(R[:, 3], R[:, 0] - R[:, 1])                    # inter-commodity: long XA, short XB
+    held, held2 = mk["held"][:, 2], mk["held2"][:, 2]
+    from manhattan.marketdata.schema import parse_contract
+    for t in range(p.fence):                                             # the short leg is the next contract
+        _, y1, m1 = parse_contract(held[t])
+        _, y2, m2 = parse_contract(held2[t])
+        assert (y2 * 12 + m2) > (y1 * 12 + m1)
+    kl, kl2 = mk["known_level"][:, 2], mk["known_level2"][:, 2]
+    rows = [t for t in range(2, p.fence) if held[t] == held[t - 1] and held2[t] == held2[t - 1]
+            and np.isfinite([kl[t], kl[t - 1], kl2[t], kl2[t - 1]]).all()]
+    assert len(rows) > 100
+    want = np.array([(kl[t] / kl[t - 1] - 1) - (kl2[t] / kl2[t - 1] - 1) for t in rows])
+    assert np.allclose(R[rows, 2], want)                                 # front minus second, same contracts
+    assert p.rolls("commodity")[:, 2].sum() >= p.rolls("commodity")[:, 0].sum()
+    C, _ = EXE.contract_coefficients(p, "commodity", COSTS, 1e6)
+    half = slice(p.fence // 2, p.fence)
+    assert np.allclose(C[half, 3], C[half, 0] + C[half, 1])              # both legs' costs, each at its own contract
+    assert (C[half, 2] > C[half, 0]).all()
+
+    ws = _vendor_ws(tmp_path / "ws")
+    r = Runner(ws, p, Policy(capital=1e6), chunk_size=16, contract_costs=COSTS)
+    out = r.run()
+    assert reconcile(ws, out["run_id"])["state"] == "closed"
+    market = CS.settlement_panel(p, "commodity")
+    assert market.roots == ("XA", "XB")                                  # the contract stage executes outrights only
+    from manhattan.hte import store
+    t = store.read_arrays(ws.run_dir(out["run_id"]) / "results.bin", out["results_sha256"])
+    seen = set()
+    for i in np.flatnonzero(t["s3"] == RN.S3["computed"])[:6]:
+        try:
+            CS.evaluate(r, int(i), market, COSTS)
+            seen.add("ok")
+        except CS.SpreadNotExecuted:
+            seen.add("spread")
+    assert "spread" in seen

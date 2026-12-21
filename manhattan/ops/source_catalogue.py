@@ -381,3 +381,24 @@ def summary() -> dict:
         d["keys"] += 1
         d["family_references"] += r["families"]
     return s
+
+
+def serving(key: str) -> dict:
+    """How a captured data key reaches an HTE panel (``manhattan.hte.declared``): the PIT store series names its
+    release sources give (``series_map``; ``"*"`` when the names are the file's columns, as captured) and the
+    (source, event type) pairs of its event sources. Keys of other statuses are served elsewhere (panel, derived,
+    rule calendars) or not yet (manual, licensed)."""
+    status, text = CATALOGUE[key]
+    out = {"key": key, "status": status, "series": [], "events": []}
+    if status != "capture":
+        return out
+    words = set(text.replace("+", " ").replace("-", " ").replace("(", " ").replace(")", " ").replace(";", " ")
+                .replace(",", " ").split())
+    for sid in sorted(words & set(V.SOURCES)):
+        src = V.SOURCES[sid]
+        out["series"] += [name for _, name in src.series_map] or [f"{sid}:*"]
+    for sid in sorted(words & set(V.EVENT_SOURCES)):
+        src = V.EVENT_SOURCES[sid]
+        named = [t for t in src.event_types if t in words]
+        out["events"] += [(sid, t) for t in (named or src.event_types)]
+    return out

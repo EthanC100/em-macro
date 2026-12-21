@@ -55,15 +55,28 @@ def _shift_known(x: np.ndarray, rows: int) -> np.ndarray:
     return np.vstack([np.full((rows, x.shape[1]), np.nan), x[:-rows]])
 
 
+class SpreadNotExecuted(ValueError):
+    """A candidate holds a spread column: the contract stage executes outright roots only, so its costs stay the
+    screen's (the sum of its legs' contract coefficients)."""
+
+
+def settlement_columns(panel: VendorPanel, domain: str) -> list:
+    """The panel columns the contract stage executes: the domain's outright futures roots (spreads are left out)."""
+    metas = panel.meta[domain]
+    if any(m.asset_class == "fx_spot" for m in metas):
+        raise ValueError(f"{domain}: the contract stage executes futures roots only (spot FX has no contracts)")
+    return [j for j, m in enumerate(metas) if m.asset_class == "future"]
+
+
 def settlement_panel(panel: VendorPanel, domain: str, *, lag: int = 1, base_currency: str = "USD"):
-    """The adapter's ``SettlementPanel`` for one domain of a vendor panel, cut at the panel's fence."""
+    """The adapter's ``SettlementPanel`` for one domain of a vendor panel, cut at the panel's fence (outright roots
+    only: ``settlement_columns``)."""
     from manhattan.execution_realism.panel import SettlementPanel
     from .realdata import fixture_verified
-    if any(m.asset_class != "future" for m in panel.meta[domain]):
-        raise ValueError(f"{domain}: the contract stage executes futures roots only (spot FX has no contracts)")
-    mk = panel.market(domain)
+    cols = settlement_columns(panel, domain)
+    mk = {k: v[:, cols] for k, v in panel.market(domain).items()}
     tm = panel.timing[domain]
-    insts = tuple(_instrument(m) for m in panel.meta[domain])
+    insts = tuple(_instrument(panel.meta[domain][j]) for j in cols)
     days = tuple(d.astype(object) for d in panel.dates[: panel.fence])
     # the adapter reads row q as known at decision q; the true decision of a fill at q + lag is at row
     # q + 1 - e, whose known estimates are the feature-view arrays of row q + 1 - e - a
@@ -73,7 +86,7 @@ def settlement_panel(panel: VendorPanel, domain: str, *, lag: int = 1, base_curr
     if missing:
         raise ValueError(f"{domain}: no FX series for {missing} (VendorPanelSpec.fx)")
     return SettlementPanel(days=days, instruments=insts, level=mk["level"], exit_level=mk["exit_level"],
-                           roll=panel.rolls(domain),
+                           roll=panel.rolls(domain)[:, cols],
                            adv=_shift_known(mk["adv"], back), vol_points=_shift_known(mk["vol_points"], back),
                            base_currency=base_currency, fx=fx,
                            data_kind="synthetic" if fixture_verified(panel) else "historical",
@@ -94,9 +107,14 @@ def candidate_contracts(runner, i: int, market) -> tuple[np.ndarray, dict]:
     s = kernels.shift_scales(kernels._scales(g, act, pol.vol_halflife, pol.vol_min_obs,
                                              pol.vol_target_ann / math.sqrt(252.0), pol.leverage_cap), shift)[0]
     w = s[:, None] * Pw                                         # weight filled at row W - 1 + j
+    cols = settlement_columns(panel, dom)
+    spread_cols = [j for j in range(w.shape[1]) if j not in set(cols)]
+    if spread_cols and np.any(w[:, spread_cols] != 0.0):
+        raise SpreadNotExecuted(f"candidate {i} holds spread columns {spread_cols}: screen costs only")
+    w = w[:, cols]
     ex = runner.exec.domain(dom)
     mk = panel.market(dom)
-    px = mk["known_level"][W - 1 - ex.offset: F - 1 - ex.offset]   # known at the decision of each weight
+    px = mk["known_level"][W - 1 - ex.offset: F - 1 - ex.offset][:, cols]   # known at each weight's decision
     n, A = market.shape
     C = np.full((n, A), np.nan)
     rows = np.arange(W - 1, F - 1) - L

@@ -72,6 +72,27 @@ def builder_code_sha256() -> str:
 
 
 @dataclass(frozen=True)
+class SpreadSpec:
+    """A spread column of a futures domain: ``legs`` are (instrument id, contract rank, sign), rank 0 the held front
+    contract and rank 1 the next one (the second contract, rolled with the front). Its return is the equal-notional
+    long-short return of its legs (sign +1 long, -1 short); its cost is the sum of its legs' costs."""
+    name: str
+    legs: tuple
+
+    def __post_init__(self):
+        object.__setattr__(self, "legs", tuple(tuple(x) for x in self.legs))
+        if len(self.legs) != 2 or sorted(int(x[2]) for x in self.legs) != [-1, 1]:
+            raise MarketDataError(f"{self.name}: a spread has one long (+1) and one short (-1) leg")
+        if any(int(x[1]) not in (0, 1) for x in self.legs):
+            raise MarketDataError(f"{self.name}: a leg's contract rank is 0 (front) or 1 (second)")
+        if len({(x[0], int(x[1])) for x in self.legs}) != 2:
+            raise MarketDataError(f"{self.name}: the two legs are the same contract")
+
+    def as_list(self) -> list:
+        return [self.name, [[x[0], int(x[1]), int(x[2])] for x in self.legs]]
+
+
+@dataclass(frozen=True)
 class DomainSpec:
     name: str                        # HTE domain: commodity | rates | fx
     instruments: tuple               # marketdata instrument ids, column order
@@ -79,6 +100,7 @@ class DomainSpec:
     field: str | None = None         # spot domains: the observation field (default "fixing")
     instrument_sources: tuple = ()   # spot domains: ((instrument id, source id), ...) for pairs from another source
                                      # than the domain's (TRY from the CBRT beside H.10 pairs)
+    spreads: tuple = ()              # futures domains: SpreadSpec columns after the roots (M1-M2, inter-commodity)
 
     def __post_init__(self):
         if self.name not in HTE_DOMAINS:
@@ -90,6 +112,13 @@ class DomainSpec:
         extra = {i for i, _ in self.instrument_sources} - set(self.instruments)
         if extra:
             raise MarketDataError(f"instrument_sources names instruments outside the domain: {sorted(extra)}")
+        object.__setattr__(self, "spreads", tuple(self.spreads))
+        names = [x.name for x in self.spreads]
+        if len(set(names)) != len(names) or set(names) & set(self.instruments):
+            raise MarketDataError("spread names are unique and differ from the domain's instruments")
+        outside = {leg[0] for x in self.spreads for leg in x.legs} - set(self.instruments)
+        if outside:
+            raise MarketDataError(f"a spread leg's instrument must be a root of the domain: {sorted(outside)}")
 
     def source_of(self, iid: str, default: str) -> str:
         return dict(self.instrument_sources).get(iid) or self.source_id or default
@@ -126,6 +155,7 @@ class VendorPanelSpec:
         return {"source_id": self.source_id,
                 "domains": [[d.name, list(d.instruments), d.source_id, d.field]
                             + ([[list(x) for x in d.instrument_sources]] if d.instrument_sources else [])
+                            + ([[x.as_list() for x in d.spreads]] if d.spreads else [])
                             for d in self.domains],
                 "start": self.start.isoformat(), "end": self.end.isoformat(), "roll_sessions": self.roll_sessions,
                 "max_gap": self.max_gap, "max_feature_shift": self.max_feature_shift,
@@ -172,11 +202,15 @@ class InstrumentMeta:
     multiplier: float
     exchange: str
     asset_class: str
+    legs: tuple = ()        # spreads: ((root, rank, sign, currency, tick, multiplier), ...), long leg first
 
     def as_dict(self) -> dict:
-        return {"instrument_id": self.instrument_id, "root": self.root, "currency": self.currency,
-                "tick": self.tick, "multiplier": self.multiplier, "exchange": self.exchange,
-                "asset_class": self.asset_class}
+        d = {"instrument_id": self.instrument_id, "root": self.root, "currency": self.currency,
+             "tick": self.tick, "multiplier": self.multiplier, "exchange": self.exchange,
+             "asset_class": self.asset_class}
+        if self.legs:
+            d["legs"] = [list(x) for x in self.legs]
+        return d
 
 
 @dataclass(frozen=True, eq=False)
@@ -196,6 +230,7 @@ class VendorPanel:
     meta: dict = field(default_factory=dict)    # domain -> tuple of InstrumentMeta
     provenance: dict = field(default_factory=dict)
     _checks: dict = field(default_factory=dict, repr=False)    # values the fixture guard regenerates
+    _declared: dict = field(default_factory=dict, repr=False)  # declared series and events (hte.declared)
 
     def domains(self) -> tuple:
         return tuple(self._returns)
@@ -239,12 +274,34 @@ class VendorPanel:
     def n_days(self) -> int:
         return self.fence
 
+    def declared_names(self) -> tuple:
+        return tuple(sorted(self._declared))
+
+    def declared(self, name: str) -> dict:
+        """A declared series or event (``hte.declared``), point in time, cut at the fence."""
+        if name not in self._declared:
+            raise KeyError(f"declared {name!r} is not on this panel (VendorPanel.with_declared)")
+        return {k: v[: self.fence] for k, v in self._declared[name].items()}
+
+    def with_declared(self, dec) -> "VendorPanel":
+        """A new panel with ``dec`` (``hte.declared.build`` on this panel) attached: its identity records the
+        declared identity and its data hash covers the declared arrays."""
+        import dataclasses
+        if dec.identity.get("panel") != self.data_hash:
+            raise MarketDataError("the declared arrays were built on another panel")
+        if self._declared:
+            raise MarketDataError("this panel already carries declared arrays: build them together")
+        ident = dict(self.provenance["identity"], declared=dict(dec.identity, data_hash=dec.data_hash))
+        prov = dict(self.provenance, identity=ident)
+        new = dataclasses.replace(self, provenance=prov, _declared=dict(dec.arrays))
+        return dataclasses.replace(new, data_hash=new.recompute_hash())
+
     def recompute_hash(self) -> str:
         return _hash(self.provenance["identity"], self.dates, self._returns, self._pnl, self._carry, self._rolls,
-                     self._market, self._fx, self.fence)
+                     self._market, self._fx, self.fence, self._declared)
 
 
-def _hash(identity: dict, dates, rets, pnl, carry, rolls, market, fx, fence) -> str:
+def _hash(identity: dict, dates, rets, pnl, carry, rolls, market, fx, fence, declared=None) -> str:
     h = hashlib.sha256(canonical_bytes({"identity": identity, "fence": int(fence)}))
     h.update(np.ascontiguousarray(dates).astype("int64").tobytes())
     for d in sorted(rets):
@@ -257,6 +314,10 @@ def _hash(identity: dict, dates, rets, pnl, carry, rolls, market, fx, fence) -> 
             h.update(np.ascontiguousarray(a).tobytes() if a.dtype != object else canonical_bytes({"v": a.tolist()}))
     for c in sorted(fx):
         h.update(c.encode() + b"\0" + np.ascontiguousarray(fx[c]).tobytes())
+    for name in sorted(declared or {}):                  # absent on panels without declared series: same hashes
+        for k in sorted(declared[name]):
+            h.update(f"declared\0{name}\0{k}\0".encode())
+            h.update(np.ascontiguousarray(declared[name][k]).tobytes())
     return h.hexdigest()
 
 
@@ -443,10 +504,11 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
             held_after = held[1:] + [front_contract(cs, nxt_day, spec.roll_sessions).contract_id]
             order = [c.contract_id for c in cs]
             nxt = {cid: (order[k + 1] if k + 1 < len(order) else None) for k, cid in enumerate(order)}
-            need = sorted(set(held) | set(held_after) | {nxt[c] for c in held if nxt[c]})
+            need = sorted(set(held) | set(held_after) | {nxt[c] for c in held + held_after if nxt[c]})
             known = {}
             for cid in need:
-                rows = [t for t in range(n) if cid in (held[t], held_after[t], nxt.get(held[t]))]
+                rows = [t for t in range(n) if cid in (held[t], held_after[t], nxt.get(held[t]),
+                                                       nxt.get(held_after[t]))]
                 lo = rows[0]
                 hi = min(n, rows[-1] + spec.max_feature_shift + 2)
                 known[cid] = (_Known(win, series_name(spec.source_id, iid, cid, "settle"), days64, lo, hi),
@@ -455,9 +517,13 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
             cols.append((inst, cs, held, held_after, nxt, known))
         # the domain's feature shift: rows from a session to the row its values are all known
         a = 0
+        seconds = {leg[0] for x in ds.spreads for leg in x.legs if int(leg[1]) == 1}
         for inst, cs, held, held_after, nxt, known in cols:
             for t in range(n):
-                for cid in {held[t], held_after[t]}:
+                ids = {held[t], held_after[t]}
+                if inst.instrument_id in seconds:
+                    ids |= {c for c in (nxt.get(held[t]), nxt.get(held_after[t])) if c}
+                for cid in ids:
                     f = known[cid][0].first[t]
                     if f >= 0:
                         a = max(a, int(f) - t)
@@ -471,32 +537,11 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         exec_after = 1 if any_before else 0
         if exec_after == 0 and a == 0:
             raise MarketDataError(f"{ds.name}: a session's values known before its own close: inconsistent clock")
-        A = len(cols)
-        R = np.zeros((n, A))
-        P = np.zeros((n, A))
-        C = np.full((n, A), np.nan)
-        RL = np.zeros((n, A), bool)
-        LV = np.full((n, A), np.nan)          # mark view: settlement of the month held after the close
-        EX = np.full((n, A), np.nan)          # mark view: settlement of the month held before the close
-        KL = np.full((n, A), np.nan)          # feature view: level known for sizing (the month held after)
-        VO = np.full((n, A), np.nan)          # feature view: volume of the held month
-        OI = np.full((n, A), np.nan)          # feature view: open interest of the held month
-        DV = np.full((n, A), np.nan)          # feature view: same-contract settlement change, points
-        HELD = np.empty((n, A), dtype=object)
-        mshift = 0
-        chk = []
-        for j, (inst, cs, held, held_after, nxt, known) in enumerate(cols):
-            fv = {cid: kn[0].values_at_shift(a, rows_all) for cid, kn in known.items()}
-            vv = {cid: kn[1].values_at_shift(a, rows_all) for cid, kn in known.items()}
-            oo = {cid: kn[2].values_at_shift(a, rows_all) for cid, kn in known.items()}
-            mk = {cid: kn[0].mark for cid, kn in known.items()}
-            for cid, kn in known.items():
-                ok = np.isfinite(kn[0].mark)
-                if ok.any():
-                    mshift = max(mshift, int((kn[0].mark_row[ok] - np.flatnonzero(ok)).max()))
-                chk.append((inst.instrument_id, inst.root, cid, np.flatnonzero(np.isfinite(fv[cid])),
-                            fv[cid][np.isfinite(fv[cid])]))
-            for view, out, extra in ((fv, R, True), (mk, P, False)):
+        def leg_series(inst, held, held_after, fv, mk, vv, oo):
+            """One contract schedule's series: same-contract returns (feature and mark views), point changes,
+            rolls and the market arrays of the contract held."""
+            out = {"r": np.zeros(n), "p": np.zeros(n), "dv": np.full(n, np.nan)}
+            for view, key, extra in ((fv, "r", True), (mk, "p", False)):
                 last_px, last_c, gap = math.nan, None, 0
                 for t in range(n):
                     c = held[t]
@@ -512,42 +557,113 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                             if last_px <= 0:
                                 raise MarketDataError(f"{inst.instrument_id} {c}: a non-positive settlement cannot "
                                                       "give a percentage return")
-                            out[t, j] = px / last_px - 1.0
+                            out[key][t] = px / last_px - 1.0
                             if extra:
-                                DV[t, j] = px - last_px
+                                out["dv"][t] = px - last_px
                         last_px, gap = px, 0
                     else:
                         gap += 1
                         if t > 0 and gap > spec.max_gap and (view is mk or t + a < n):
                             raise MarketDataError(f"{inst.instrument_id} {c}: {gap} consecutive sessions without a "
                                                   f"settlement (max_gap {spec.max_gap})")
+            out["rl"] = np.array([held_after[t] != held[t] for t in range(n)])
+            out["lv"] = np.array([mk[held_after[t]][t] for t in range(n)], float)
+            out["ex"] = np.array([mk[held[t]][t] for t in range(n)], float)
+            out["kl"] = np.array([fv[held_after[t]][t] for t in range(n)], float)
+            out["vo"] = np.array([vv[held[t]][t] for t in range(n)], float)
+            out["oi"] = np.array([oo[held[t]][t] for t in range(n)], float)
+            out["hd"] = np.array(list(held_after), dtype=object)
+            for k in ("lv", "ex"):
+                col = out[k]
+                fin = np.isfinite(col)
+                col[fin] = [_on_tick(float(x), inst.tick) for x in col[fin]]
+            return out
+
+        A0 = len(cols)
+        A = A0 + len(ds.spreads)
+        R = np.zeros((n, A))
+        P = np.zeros((n, A))
+        C = np.full((n, A), np.nan)
+        RL = np.zeros((n, A), bool)
+        LV = np.full((n, A), np.nan)          # mark view: settlement of the month held after the close
+        EX = np.full((n, A), np.nan)          # mark view: settlement of the month held before the close
+        KL = np.full((n, A), np.nan)          # feature view: level known for sizing (the month held after)
+        VO = np.full((n, A), np.nan)          # feature view: volume of the held month
+        OI = np.full((n, A), np.nan)          # feature view: open interest of the held month
+        DV = np.full((n, A), np.nan)          # feature view: same-contract settlement change, points
+        HELD = np.empty((n, A), dtype=object)
+        if ds.spreads:                        # a spread's short leg (its long leg uses the arrays above)
+            LV2, EX2, KL2, VO2, DV2 = (np.full((n, A), np.nan) for _ in range(5))
+            HELD2 = np.full((n, A), "-", dtype=object)
+        mshift = 0
+        chk = []
+        views = []
+        for j, (inst, cs, held, held_after, nxt, known) in enumerate(cols):
+            fv = {cid: kn[0].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            vv = {cid: kn[1].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            oo = {cid: kn[2].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            mk = {cid: kn[0].mark for cid, kn in known.items()}
+            views.append((fv, vv, oo, mk))
+            for cid, kn in known.items():
+                ok = np.isfinite(kn[0].mark)
+                if ok.any():
+                    mshift = max(mshift, int((kn[0].mark_row[ok] - np.flatnonzero(ok)).max()))
+                chk.append((inst.instrument_id, inst.root, cid, np.flatnonzero(np.isfinite(fv[cid])),
+                            fv[cid][np.isfinite(fv[cid])]))
+            lg = leg_series(inst, held, held_after, fv, mk, vv, oo)
+            R[:, j], P[:, j], DV[:, j], RL[:, j] = lg["r"], lg["p"], lg["dv"], lg["rl"]
+            LV[:, j], EX[:, j], KL[:, j], VO[:, j], OI[:, j], HELD[:, j] = (lg["lv"], lg["ex"], lg["kl"], lg["vo"],
+                                                                            lg["oi"], lg["hd"])
             for t in range(n):
-                RL[t, j] = held_after[t] != held[t]
-                LV[t, j] = mk[held_after[t]][t]
-                EX[t, j] = mk[held[t]][t]
-                KL[t, j] = fv[held_after[t]][t]
-                VO[t, j] = vv[held[t]][t]
-                OI[t, j] = oo[held[t]][t]
-                HELD[t, j] = held_after[t]
                 f, b = fv[held[t]][t], fv[nxt[held[t]]][t] if nxt.get(held[t]) else math.nan
                 if math.isfinite(f) and math.isfinite(b) and f > 0 and b > 0:
                     C[t, j] = (math.log(f) - math.log(b)) * 12.0 / (_months(nxt[held[t]]) - _months(held[t]))
-            for arr in (LV, EX):
-                col = arr[:, j]
-                fin = np.isfinite(col)
-                col[fin] = [_on_tick(float(x), inst.tick) for x in col[fin]]
+        col_of = {inst.instrument_id: k for k, (inst, *_) in enumerate(cols)}
+        spread_meta = []
+        for sk, sp in enumerate(ds.spreads):
+            j = A0 + sk
+            legs = sorted(sp.legs, key=lambda x: -int(x[2]))            # the long leg first
+            series = []
+            for iid, rank, _sign in legs:
+                inst, cs, held, held_after, nxt, known = cols[col_of[iid]]
+                if int(rank) == 1:
+                    h, ha = [nxt.get(c) for c in held], [nxt.get(c) for c in held_after]
+                    if None in h or None in ha:
+                        raise MarketDataError(f"{sp.name}: {iid} has no second contract after its front on some row")
+                else:
+                    h, ha = held, held_after
+                fv, vv, oo, mk = views[col_of[iid]]
+                series.append((inst, leg_series(inst, h, ha, fv, mk, vv, oo)))
+            (i1, l1), (i2, l2) = series
+            R[:, j], P[:, j] = l1["r"] - l2["r"], l1["p"] - l2["p"]     # equal notional, long minus short
+            DV[:, j], RL[:, j], C[:, j] = l1["dv"], l1["rl"] | l2["rl"], 0.0   # no carry signal for a spread
+            LV[:, j], EX[:, j], KL[:, j], VO[:, j], OI[:, j], HELD[:, j] = (l1["lv"], l1["ex"], l1["kl"], l1["vo"],
+                                                                            l1["oi"], l1["hd"])
+            LV2[:, j], EX2[:, j], KL2[:, j], VO2[:, j], DV2[:, j], HELD2[:, j] = (l2["lv"], l2["ex"], l2["kl"],
+                                                                                  l2["vo"], l2["dv"], l2["hd"])
+            spread_meta.append(InstrumentMeta(
+                sp.name, sp.name, i1.currency, float(i1.tick), float(i1.multiplier), i1.exchange, "spread",
+                legs=tuple((i.root, int(lg_[1]), int(lg_[2]), i.currency, float(i.tick), float(i.multiplier))
+                           for (i, _), lg_ in zip(series, legs))))
         if RL[0].any():                       # a roll at the first close: nothing was held before it
             RL[0] = False
             EX[0] = np.where(np.isfinite(LV[0]), LV[0], EX[0])
+            if ds.spreads:
+                EX2[0] = np.where(np.isfinite(LV2[0]), LV2[0], EX2[0])
         C = _ffill(C)
         vol_pts = np.sqrt(_ewm(DV * DV, spec.ewm_halflife))
         adv = _ewm(VO, spec.ewm_halflife)
         rets[ds.name], pnl[ds.name], carry[ds.name], rolls[ds.name] = R, P, C, RL
         market[ds.name] = {"level": LV, "exit_level": EX, "known_level": KL, "adv": adv, "vol_points": vol_pts,
                            "held": HELD, "volume": VO, "open_interest": OI}
+        if ds.spreads:
+            market[ds.name].update({"level2": LV2, "exit_level2": EX2, "known_level2": KL2,
+                                    "adv2": _ewm(VO2, spec.ewm_halflife),
+                                    "vol_points2": np.sqrt(_ewm(DV2 * DV2, spec.ewm_halflife)), "held2": HELD2})
         timing[ds.name] = DomainTiming(a, mshift, exec_after)
         meta[ds.name] = tuple(InstrumentMeta(i.instrument_id, i.root, i.currency, float(i.tick),
-                                             float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols)
+                                             float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols) \
+            + tuple(spread_meta)
         checks[ds.name] = chk
     # the last markable row: every domain's marks known at the window's end
     fence_row = n

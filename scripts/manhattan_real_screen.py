@@ -237,7 +237,8 @@ def real_snapshot_and_ingest(a, rep: Report) -> dict:
         raise SystemExit("the instrument file plans no instrument that any snapshot delivers")
     inst_file = REF.write_ingest_instruments(plan, a.root / "ingest_instruments.json")
     rep.step("2_plan", _now() - t, instruments=len(plan["instruments"]),
-             domains={d: len(v) for d, v in plan["domains"].items()}, left_out=plan["left_out"],
+             domains={d: len(v) for d, v in plan["domains"].items()},
+             spreads={d: [x[0] for x in v] for d, v in plan["spreads"].items()}, left_out=plan["left_out"],
              markets_by_snapshot=plan["markets_by_snapshot"], instrument_file_sha256=plan["instrument_file_sha256"])
     t = _now()
     store, ids, rows, contracts = a.root / "store", [], 0, {}
@@ -258,7 +259,8 @@ def real_snapshot_and_ingest(a, rep: Report) -> dict:
         raise SystemExit(f"no contract metadata for {missing}: contracts are never guessed")
     rep.step("3_ingest", _now() - t, datasets=list(ids), rows=rows, contracts=len(contracts))
     ing = {"domains": dict(plan["domains"]), "insts": dict(plan["instruments"]), "contracts": contracts,
-           "store": store, "dataset_ids": ids, "start": REHEARSAL_START, "sources": {}, "domain_sources": {}}
+           "store": store, "dataset_ids": ids, "start": REHEARSAL_START, "sources": {}, "domain_sources": {},
+           "spreads": dict(plan.get("spreads", {}))}
     if a.spot:
         ingest_spot(a, rep, ing)
     return ing
@@ -335,10 +337,11 @@ def build_panel(a, rep: Report, ing: dict):
     st = DatasetStore(ing["store"], allow_licensed=True)
     vs = VintageSet(st, list(ing["dataset_ids"]), ing["insts"], {src.source_id: src, **ing.get("sources", {})},
                     ResearchClock("America/New_York", dtime(17, 0)))
-    ds_src = ing.get("domain_sources", {})
-    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(iids), *(
-                                  (ds_src[d][0], None, ds_src[d][1]) if d in ds_src else ()))
-                                                   for d, iids in ing["domains"].items()),
+    ds_src, spr = ing.get("domain_sources", {}), ing.get("spreads", {})
+    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(
+        d, tuple(iids), *((ds_src[d][0], None, ds_src[d][1]) if d in ds_src else (None, None, ())),
+        spreads=tuple(VP.SpreadSpec(nm, legs) for nm, legs in spr.get(d, ())))
+        for d, iids in ing["domains"].items()),
                               ing["start"], END, fixture_seed=0 if a.rehearsal else None)
     panel = VP.build(vs, spec, contracts=ing["contracts"], fence=default_fence())
     with open(a.root / "panel.pkl", "wb") as f:
@@ -551,6 +554,8 @@ def _contract_worker(args):
             res = CS.evaluate(r, int(i), markets[dom], costs)
             out.append((int(i), "ok", res.result_hash, res.summary["label"], time.perf_counter() - t,
                         hashlib.sha256(res.window_net.tobytes()).hexdigest()))
+        except CS.SpreadNotExecuted:                        # a spread candidate: screen costs (both legs) only
+            out.append((int(i), "spread_no_contracts", None, None, 0.0, None))
         except Exception as e:                              # recorded, never hidden
             out.append((int(i), type(e).__name__, None, None, time.perf_counter() - t, None))
     return out
@@ -578,7 +583,7 @@ def contract(a, rep: Report, out: dict) -> None:
     (d / "results.json").write_text(json.dumps([{"i": i, "status": s, "result_hash": h, "label": lab,
                                                  "seconds": round(sec, 4), "net_sha256": nh}
                                                 for i, s, h, lab, sec, nh in res]) + "\n")
-    secs = np.array([x[4] for x in res if x[1] != "spot_no_contracts"] or [0.0])
+    secs = np.array([x[4] for x in res if x[1] not in ("spot_no_contracts", "spread_no_contracts")] or [0.0])
     status = {}
     for x in res:
         status[x[1]] = status.get(x[1], 0) + 1

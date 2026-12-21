@@ -112,8 +112,9 @@ def fixture_verified(panel) -> bool:
 
     def gen(m, cid, t):
         d = days[int(t)].astype(object)
-        return synthetic_fx_value(seed, m.instrument_id, d) if m.asset_class == "fx_spot" \
-            else synthetic_price(seed, m.root, cid, d)
+        if m.asset_class == "fx_spot":
+            return synthetic_fx_value(seed, m.instrument_id, d)
+        return synthetic_price(seed, m.legs[0][0] if m.legs else m.root, cid, d)   # a spread: its long leg's level
 
     for dom, metas in panel.meta.items():
         by_id = {m.instrument_id: m for m in metas}

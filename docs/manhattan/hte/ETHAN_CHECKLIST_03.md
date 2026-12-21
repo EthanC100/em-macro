@@ -75,4 +75,10 @@ Pages:
 | ES daily limit | https://www.cmegroup.com/markets/equities/sp/e-mini-sandp500.contractSpecs.html | Are the limits 7/13/20% down during regular hours, and 7% up/down overnight? |
 | ZQ hours and limit | https://www.cmegroup.com/markets/interest-rates/stirs/30-day-federal-fund/specs | Globex hours; is there a daily price limit? |
 
+## E. Cleveland Fed inflation nowcast launch date (03-D25, 2 minutes)
+
+| item | page | question |
+|---|---|---|
+| public launch of the daily nowcasts | https://doi.org/10.26509/frbc-inflationnowcast (and the "Revisions and special notices" link on https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting) | On what date did the Cleveland Fed first publish the daily inflation nowcasts on its website? Until this is answered, the catalogue uses 2015-01-01 as a conservative placeholder (`public_from` of `cleveland_nowcast`), decided by master under delegation on 2026-12-21. |
+
 Nothing here is licensed data, and every answer can go into the public repository.

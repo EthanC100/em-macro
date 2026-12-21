@@ -390,6 +390,7 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 03-D22 | built: real mode reads the reviewed instrument file, both Norgate folders and the metadata file (tested on synthetic layouts; the switch stays off) |
 | 03-D23 | (a), decided by master under Ethan's delegation, 2026-12-21: `scripts/norgate_export.py` targets every draft future (group `additions`); Ethan runs [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) before the licence ends (about 5 May 2027); real mode takes the third folder and its metadata |
 | 03-D24 | both conservative delays accepted, decided by master under Ethan's delegation, 2026-12-21: H.10 11,520 minutes; CBRT 960 minutes after 15:30 Istanbul |
+| 03-D25 | keep `public_from` 2015-01-01 for the Cleveland nowcast as a conservative placeholder; the launch date is a line in [ETHAN_CHECKLIST_03.md](ETHAN_CHECKLIST_03.md) section E (decided by master under Ethan's delegation, 2026-12-21) |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 
@@ -705,3 +706,57 @@ results never see the future, the planted effect survives the lag, delayed evalu
 retry only identically. Two assertions whose premise was "HTE's run of record is same-close" now state the
 same-close executable explicitly (DEX93-01, DEX93-02), and HARNESS-03 still proves that an unbound adapter fails.
 `tests/test_manhattan_execution_realism.py` names the four HTE files allowed to import the adapter.
+
+## 12. Spread columns and declared series (interfaces for chat 02's converter)
+
+### 12.1 Spread columns: M1-M2 and inter-commodity spreads
+
+- **Declaring a spread:** `vendor_panel.DomainSpec(..., spreads=(SpreadSpec(name, legs), ...))`.
+  - Each leg is `(instrument id, rank, sign)`: rank 0 is the held front contract, rank 1 the next contract (the
+    second, rolled with the front). Sign +1 is the long leg, -1 the short leg.
+  - Spread columns follow the domain's roots, and the panel root is the spread's name.
+  - In real mode the names come from the instrument draft's `spread` records with `SPR_` dropped, so they are
+    chat 02's labels: `CL_M1M2`, `TY_M1M2`, `HO_RB`, `RB_CL` (`reference.norgate_plan`). A spread whose legs are not
+    in the run is left out with its reason.
+- **Return:** the equal-notional long-short return, long-leg same-contract return minus short-leg same-contract
+  return. Both views (feature and mark) are computed this way. A spread rolls when either leg's contract changes,
+  and it has no carry signal (0).
+- **Cost:** the sum of both legs' contract coefficients (`execution.contract_coefficients`). Each leg is priced at
+  its own contract's known level, ADV and volatility; the short leg's are in the market arrays `level2`,
+  `known_level2`, `adv2`, `vol_points2` and `held2`. A thin second contract is therefore never priced as the front.
+  `InstrumentMeta.legs` records each leg's root, rank, sign, currency, tick and multiplier.
+- **Contract stage:** it executes the outright roots of a domain (`contract_stage.settlement_columns`). A
+  representative that holds a spread is recorded as `spread_no_contracts`, so its costs stay the screen's
+  two-leg costs.
+- **Tests:** synthetic vendor-layout data in `tests/test_manhattan_hte_realdata.py`. They check that the short leg
+  is the next contract, that the return is front minus second on the same contracts, that both legs are costed,
+  and that a full runner run closes. Real mode plans spreads in `tests/test_manhattan_real_screen_script.py`.
+
+### 12.2 Declared series and events: `manhattan.hte.declared`
+
+```
+store = ops.vintages.vintages(ledger, sources, events).pit_store()        # or any PitStore
+dec = declared.build(panel, store, declared.DeclaredSpec(series=("us_cpi",),
+                     events=(("treasury_ops", "auction", "size"),)), events=event_table)
+panel = panel.with_declared(dec)        # a new panel: identity["declared"], data hash covers the arrays
+panel.declared("us_cpi")                # {"value", "age_days", "period"}: (fence,) arrays
+panel.declared("event:treasury_ops:auction:size")   # {"value", "age_days", "rows_since", "rows_to_next"}
+```
+
+- **Point in time:**
+  - Row t's decision is 17:00 New York on the panel's date t. The `us_fed_fx` close is also 17:00, so a value is
+    known at row t when its availability day is on or before date t.
+  - Series are read through the sealed, fence-checked PIT `Reader` (exploration dates only), with one `as_of` per
+    row, so a later revision never reaches an earlier row.
+  - An event is known from its `EventTable` known day. An announcement with no time is usable from the next
+    session.
+  - `rows_to_next` counts only events already known at the row (a scheduled auction).
+- **Templates** read declared arrays through `cache.panel.declared(name)`. A synthetic `FencedPanel` serves
+  deterministic declared arrays for any name, and the PIT probe perturbs them after tau like returns and carry. So
+  a declared-reading template gets the same look-ahead check at registration as every other template.
+- **Which names a key gives:** `ops.source_catalogue.serving(key)` maps a captured key to its PIT series names
+  (from `series_map`, or `"<source>:*"` when the names are the file's columns) and its (source, event type) pairs.
+  Every one of the 82 captured keys resolves to series or events.
+- **End-to-end test:** `tests/test_manhattan_hte_declared.py`. It runs synthetic captures in the ops ledger, then
+  vintages and the event table, `declared.build`, `with_declared`, a template that reads a declared series (PIT
+  probe passed), and a runner run that reconciles closed.

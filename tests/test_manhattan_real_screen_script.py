@@ -53,7 +53,11 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     extra = [{"kind": "future", "root": "QX", "hte_domain": "commodity", "exchange": "SYNX", "currency": "USD",
               "exchange_tz": "America/Chicago", "session_close": "13:30", "tick": 0.01, "multiplier": 1000},
              {"kind": "future", "root": "QE", "hte_domain": "equity (not an HTE domain yet)"},
-             {"kind": "future", "root": "QM", "hte_domain": "rates", "tick": None}, *FP.SPOT_RECORDS]
+             {"kind": "future", "root": "QM", "hte_domain": "rates", "tick": None}, *FP.SPOT_RECORDS,
+             {"id": "SPR_QA_M1M2", "kind": "spread", "legs": ["FUT_QA:front", "FUT_QA:second"],
+              "hte_domain": "commodity"},
+             {"id": "SPR_QA_QR", "kind": "spread", "legs": ["FUT_QA:front", "FUT_QR:front"],
+              "hte_domain": "commodity"}]
     inst = FP.draft_instrument_file(tmp_path / "reviewed.json", {"QA": "commodity", "QB": "commodity", "QR": "rates"},
                                     extra)
     root = tmp_path / "screen"
@@ -95,7 +99,8 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     assert list(spot["left_out"]) == ["FX_SYNUSDPLN"] and len(spot["datasets"]) == 2
     plan = rep.data["steps"]["2_plan"]
     assert plan["domains"] == {"commodity": 2, "rates": 1}
-    assert set(plan["left_out"]) == {"QX", "QE", "QM"} and "in no snapshot" in plan["left_out"]["QX"]
+    assert set(plan["left_out"]) == {"QX", "QE", "QM", "SPR_QA_QR"} and "in no snapshot" in plan["left_out"]["QX"]
+    assert "different panel domains" in plan["left_out"]["SPR_QA_QR"] and plan["spreads"] == {"commodity": ["QA_M1M2"]}
     assert plan["markets_by_snapshot"] == {str(snaps["futures"]): ["QA", "QB"], str(snaps["financials"]): ["QR"]}
     assert len(rep.data["steps"]["3_ingest"]["datasets"]) == 2
     assert {c.instrument_id for c in ing["contracts"].values()} == {"REF_QA", "REF_QB", "REF_QR"}
@@ -104,11 +109,13 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     panel = m.build_panel(a, rep, ing)
     assert set(panel.domains()) == {"commodity", "rates", "fx"}
     assert [x.root for x in panel.meta["fx"]] == ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY"]
+    assert [x.root for x in panel.meta["commodity"]] == ["QA", "QB", "QA_M1M2"]
+    assert panel.meta["commodity"][2].asset_class == "spread"
     assert panel.timing["fx"].feature_shift >= 5                # H.10's weekly publication: known days later
     assert rep.data["steps"]["4_panel"]["data_class"] == "vendor_historical_reconstructed"
     assert rep.data["steps"]["4_panel"]["cost_template_roots"] == ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY",
-                                                                   "QA", "QB", "QR"]
-    _write_bundles(bdir, {"commodity": ["QA", "QB"], "rates": ["QR"],
+                                                                   "QA", "QA_M1M2", "QB", "QR"]
+    _write_bundles(bdir, {"commodity": ["QA", "QB", "QA_M1M2"], "rates": ["QR"],
                           "fx": ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY"]})
     m.register(a, rep)
     step = rep.data["steps"]["5_register"]
