@@ -94,3 +94,46 @@ def test_the_route_a_report_reads_v3_records(tmp_path):
     assert rows["forward FDR, enrolment E-ALL (equal γ split), year 10"]["verdict"].startswith("pilot")
     assert report_v3.v2_required("D01", "STD") and report_v3.v2_required("D13", "CAMP1")
     assert not any(r["required"] for r in summary["runs"]["D04_STD"]["rows"] if "candidate (ii)" in r["what"])
+
+
+# ------------------------------------------------------------------ route B
+
+SMALL = world.Size("STD", 4, 2, 2, 2, 6, 6, 12)
+
+
+def test_route_b_plan_and_identity():
+    plan = p3.plan_b()
+    assert len(plan) == 28 and ("D11", "STD") in plan and ("D07ah", "STD") in plan and plan[-1] == ("D12", "CAMP")
+    assert run.development_plan("v3b") == plan and run.route("D07ah", "STD", "v3b") == "v3b"
+    assert "manhattan/stats/spa_prewhiten.py" in run.CODE_FILES_V3B and set(run.CODE_FILES_V2) < set(run.CODE_FILES_V3B)
+    assert run.replications("D07ah", "STD") == 400 and run.replications("D12", "CAMP") == 2000
+    p = collect.plan(run.OUT, "v3b", sizes=("STD", "LONG", "CAMP"))
+    assert len(p["include"]) > 28 and p["left_out"] == 0
+
+
+def test_route_b_replications(monkeypatch):
+    monkeypatch.setitem(world.SIZES, "STD", SMALL)
+    monkeypatch.setitem(p3.SIZES, "CAMP", world.Size("CAMP", 3, 3, 3, 2, 6, 4, 300))
+    sha = seeds.prereg_hash()
+    a = p3.run_replication_b("D07a", "STD", 0, sha=sha)
+    assert a["route"] == "B" and "m3_p0.05_num" in a and "m4_i" in a and 0 <= a["mean_phi"] < 0.95
+    d11 = p3.run_replication_b("D11", "STD", 0, sha=sha)
+    assert "pw_p0.05_num" in d11 and "oracle_p0.05_num" in d11 and d11["pw_p0.05_num"] == d11["m3_p0.05_num"]
+    twin = p3.run_replication_b("D07ah", "STD", 0, sha=sha)
+    assert twin["kind"] == "spa_only" and "pw_p0.001_num" in twin and twin["mean_phi"] > 0
+    d12 = p3.run_replication_b("D12", "CAMP", 0, sha=sha)
+    assert "m2_all_y10" in d12 and "m1_i_b3" in d12 and d12["n_families"] == 9
+
+
+def test_the_route_b_report(tmp_path, monkeypatch):
+    from manhattan.sim import report_v3
+    monkeypatch.setitem(world.SIZES, "STD", SMALL)
+    monkeypatch.setitem(p3.SIZES, "CAMP", world.Size("CAMP", 3, 3, 3, 2, 6, 4, 300))
+    for sid, z in (("D07ah", "STD"), ("D12", "CAMP")):
+        run.run_scenario(sid, z, 2, label="test", prereg_version="v3b", out=tmp_path, quiet=True)
+    text, summary = report_v3.build_b(tmp_path)
+    assert "### D07ah at STD (2 of 400 replications)" in text and "### D12 at CAMP (2 of 2000 replications)" in text
+    assert "prewhitened hedge-aware test (v4.0 C6): SPA size at 0.05" in text and summary["failures"] == []
+    d12 = {r["what"]: r for r in summary["runs"]["D12_CAMP"]["rows"]}
+    assert d12["SPA size at 0.05 (prewhitened)"]["required"] and d12["screening FDR, candidate (i), batch 3"]["required"]
+    assert not d12["forward FDR, enrolment by E-ALL (comparison arm), year 10"]["required"]

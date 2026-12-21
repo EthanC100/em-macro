@@ -95,17 +95,127 @@ def build(out: Path = run.OUT) -> tuple[str, dict]:
     return "\n".join(head + ["## Every run", ""] + sections) + "\n", summary
 
 
+
+
+# ------------------------------------------------------------------ route B (SIM_PREREG_v3 §4, route B)
+
+def rows_spa_b(reps: list[dict], scenario: str) -> list[Row]:
+    """D11 and the twins: V3 decided on the one-sided prewhitened hedge-aware test; the 3.0 test on the true hedged
+    returns (the oracle) reported beside it."""
+    R = len(reps)
+    pilot = R < run.replications(scenario, "STD")
+    null = col(reps, "n_reserve_null")
+    rows = []
+    for k, name in (("pw", "prewhitened hedge-aware test (v4.0 C6)"), ("oracle", "3.0 test on the true hedged returns")):
+        judged = k == "pw"
+        for a in (0.20, 0.05):
+            e, lo, hi = mean_ci(per_rep_share(reps, f"{k}_p{a}_num", "n_reserve_null"))
+            lim = cr.V3_SIZE_MAX[a]
+            rows.append(Row("M3", f"{name}: SPA size at {a}", e, lo, hi, R, "mean", "V3" if judged else "",
+                            f"upper bound ≤ {lim:g}" if judged else "", judged,
+                            metrics._verdict(hi, lim, True, True, pilot) if judged else "reported"))
+        e, lo, hi = ratio_ci(col(reps, f"{k}_p0.001_num"), null)
+        rows.append(Row("M3", f"{name}: SPA size at 0.001 (pooled)", e, lo, hi, int(null.sum()), "ratio",
+                        "V3" if judged else "", "upper bound ≤ 0.0015" if judged else "", judged,
+                        metrics._verdict(hi, cr.V3_SIZE_MAX[0.001], True, True, pilot) if judged else "reported"))
+        e, lo, hi = mean_ci(per_rep_share(reps, f"{k}_rw_num", "m3_rw_den"))
+        rows.append(Row("M3", f"{name}: Romano-Wolf FWER at 0.05", e, lo, hi, R, "mean", "V3" if judged else "",
+                        "upper bound ≤ 0.06" if judged else "", judged,
+                        metrics._verdict(hi, cr.V3_FWER_MAX, True, True, pilot) if judged else "reported"))
+    rows.append(Row("info", "mean prewhitening coefficient φ⁺", float(col(reps, "mean_phi").mean()), None, None, R, "mean"))
+    return rows
+
+
+def rows_d12(reps: list[dict]) -> list[Row]:
+    """D12 (SIM_PREREG_v3 §5): V1, V4 and V3 required; power and the forward test by each enrolment reported,
+    E-ALL among them as the comparison arm."""
+    R = len(reps)
+    pilot = R < run.replications("D12", "CAMP")
+    rows = []
+
+    def add(metric, what, est, kind, n, criterion="", limit=None, required=False, upper=True, evaluated=True):
+        e, lo, hi = est
+        thr = (("upper bound ≤ " if upper else "lower bound ≥ ") + f"{limit:g}") if limit is not None else ""
+        verdict = metrics._verdict(hi if upper else lo, limit, upper, required, pilot, evaluated) if limit is not None else "reported"
+        rows.append(Row(metric, what, e, lo, hi, n, kind, criterion if limit is not None else "", thr, required, verdict))
+
+    checkpoints = sorted({int(k.split("_b")[1]) for k in reps[0] if k.startswith("m1_i_b")})
+    for cand, name in (("i", "candidate (i)"), ("ii", "candidate (ii)")):
+        for k in checkpoints:
+            add("M1", f"screening FDR, {name}, batch {k}", mean_ci(col(reps, f"m1_{cand}_b{k}")), "mean", R, "V1",
+                cr.V1_FDR_MAX, True)
+        n_pass = int(col(reps, f"m4_n_{cand}").sum())
+        add("M4", f"linked average error, {name} ({n_pass} families passed)", mean_ci(col(reps, f"m4_{cand}")), "mean",
+            R, "V4", cr.V4_LINK_MAX, True, evaluated=n_pass >= cr.SMALL_GROUP)
+        add("M6", f"screening power, {name}", ratio_ci(col(reps, f"m6_scr_num_{cand}"), col(reps, "m6_scr_den")),
+            "ratio", int(col(reps, "m6_scr_den").sum()))
+        add("info", f"families passed per replication, {name}", mean_ci(col(reps, f"scr_rej_{cand}_b{checkpoints[-1]}")),
+            "mean", R)
+    for a in (0.20, 0.05):
+        add("M3", f"SPA size at {a} (prewhitened)", mean_ci(per_rep_share(reps, f"m3_p{a}_num", "n_reserve_null")), "mean",
+            R, "V3", cr.V3_SIZE_MAX[a], True)
+    add("M3", "SPA size at 0.001 (pooled, prewhitened)", ratio_ci(col(reps, "m3_p0.001_num"), col(reps, "n_reserve_null")),
+        "ratio", int(col(reps, "n_reserve_null").sum()), "V3", cr.V3_SIZE_MAX[0.001], True)
+    add("M3", "Romano-Wolf FWER at 0.05", mean_ci(per_rep_share(reps, "m3_rw_num", "m3_rw_den")), "mean", R, "V3",
+        cr.V3_FWER_MAX, True)
+    for key, name in (("i", "candidate (i)"), ("ii", "candidate (ii)"), ("all", "E-ALL (comparison arm)")):
+        if f"m2_{key}_y10" in reps[0]:
+            add("M2", f"forward FDR, enrolment by {name}, year 10", mean_ci(col(reps, f"m2_{key}_y10")), "mean", R,
+                "V2", cr.V2_FDR_MAX, False)
+            add("M6", f"forward power by the end, enrolment by {name}",
+                ratio_ci(col(reps, f"m6_fwd_num_{key}"), col(reps, f"m6_fwd_den_{key}")), "ratio",
+                int(col(reps, f"m6_fwd_den_{key}").sum()))
+    rows.append(Row("cost", "seconds per replication", float(col(reps, "seconds").mean()), None, None, R, "mean"))
+    return rows
+
+
+def build_b(out: Path = run.OUT) -> tuple[str, dict]:
+    sections, summary, fails = [], {"runs": {}}, []
+    complete = True
+    from . import pipeline_v2
+    for scenario, size in pipeline_v3.plan_b():
+        reps = run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version="v3b"), "v3b")
+        need = run.replications(scenario, size)
+        if not reps:
+            sections += [f"### {scenario} at {size}", "", f"No records on file (0 of {need}).", ""]
+            complete = False
+            continue
+        complete &= len(reps) >= need
+        if scenario in pipeline_v2.TWINS:
+            rows = rows_spa_b(reps, scenario)
+        elif scenario == "D12":
+            rows = rows_d12(reps)
+        else:
+            rows = metrics.summarise(reps, scenario, size)
+            if scenario == "D11":
+                rows += rows_spa_b(reps, scenario)
+        fails += [f"{scenario} {size}: {r.what}" for r in rows if r.verdict == "FAIL"]
+        sections += [f"### {scenario} at {size} ({len(reps)} of {need} replications)", "", table(rows), ""]
+        summary["runs"][f"{scenario}_{size}"] = {"replications": len(reps), "rows": [r.as_dict() for r in rows]}
+    head = ["# Manhattan simulation, pre-registration v3: route B development report", "",
+            f"Written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by `python -m manhattan.sim.report_v3 --route-b`. "
+            "**Synthetic data only.** The SPA test of record is the one-sided prewhitened test of Protocol v4.0 draft C6.", "",
+            f"- Code `{run.code_hash('STD', version='v3b')}`; SIM_PREREG_v3 and Protocol v4.0 "
+            + ("adopted." if pipeline_v3.adopted() else "**not adopted: nothing here can be decided**."),
+            "- " + ("Every run is at its count." if complete else "**Incomplete: verdicts are pilots or missing.**"),
+            f"- Required checks failed: {len(fails)}." + ("" if not fails else " " + "; ".join(fails)), ""]
+    summary.update(complete=complete, failures=fails, adopted=pipeline_v3.adopted())
+    return "\n".join(head + ["## Every run", ""] + sections) + "\n", summary
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m manhattan.sim.report_v3", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=run.OUT)
+    ap.add_argument("--route-b", action="store_true", help="route B's records (results/manhattan_sim/v3b)")
     a = ap.parse_args(argv)
-    text, summary = build(a.out)
-    folder = a.out / "v3"
+    text, summary = build_b(a.out) if a.route_b else build(a.out)
+    folder = a.out / ("v3b" if a.route_b else "v3")
+    name = "REPORT_route_B" if a.route_b else "REPORT_route_A"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "REPORT_route_A.md").write_text(text, encoding="utf-8")
-    (folder / "summary_route_A.json").write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
-    print(f"wrote {folder / 'REPORT_route_A.md'}")
+    (folder / f"{name}.md").write_text(text, encoding="utf-8")
+    (folder / f"summary_{name[7:]}.json").write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
+    print(f"wrote {folder / (name + '.md')}")
     return 0
 
 

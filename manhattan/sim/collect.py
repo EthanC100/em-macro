@@ -47,7 +47,7 @@ FILL = 0.6                          # a piece is sized to this share of what a j
 # seconds of one core per replication where no record of the run is on file yet (the session's machine, idle:
 # results/manhattan_sim/v2/COMPUTE_OPTIONS.md; HB with quarterly reviews: the pilot of session 10M)
 DEFAULT_SECONDS = {"v1-STD": 110.0, "v1-LONG": 70.0, "D11": 380.0, "twin": 320.0, "HB": 1500.0,
-                   "v3-A": 5.0, "v3-B": 300.0}       # v3 route A has no bootstrap (about 2 s measured); D12 has 1,050 families
+                   "v3-A": 5.0, "v3-B": 300.0, "v3b-twin": 330.0, "v3b-D11": 400.0}       # v3 route A has no bootstrap (about 2 s measured); D12 has 1,050 families
 TIMING_KEYS = ("seconds",)          # any key containing one of these is a timing, not a result
 IDENTITY_KEYS = ("run_id", "commit")
 
@@ -60,7 +60,13 @@ def kind(scenario: str, size: str, prereg_version: str = "v2") -> str:
     if run.route(scenario, size, prereg_version) == "v1":
         return f"v1-{size}"
     if run.route(scenario, size, prereg_version) == "v3":
-        return "v3-B" if size == "CAMP" else "v3-A"
+        return "v3-A"
+    if run.route(scenario, size, prereg_version) == "v3b":
+        if size == "CAMP":
+            return "v3-B"
+        if criteria_v2.is_twin(scenario):
+            return "v3b-twin"
+        return "v3b-D11" if scenario == "D11" else f"v1-{size}"
     return "twin" if criteria_v2.is_twin(scenario) else ("HB" if size == "HB" else "D11")
 
 
@@ -141,9 +147,10 @@ def _read(path: Path) -> list[dict]:
 def find_pieces(root: Path) -> list[Path]:
     """Every directory under ``root`` (itself included) that holds a ``reps`` or ``v2/reps`` directory."""
     root = Path(root)
-    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name not in ("v2", "v3")}
+    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name not in ("v2", "v3", "v3b")}
     found |= {p.parent.parent for p in root.rglob("v2/reps") if p.is_dir()}
     found |= {p.parent.parent for p in root.rglob("v3/reps") if p.is_dir()}
+    found |= {p.parent.parent for p in root.rglob("v3b/reps") if p.is_dir()}
     return sorted(found)
 
 
@@ -157,7 +164,8 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
     logs: list[dict] = []
     pieces = find_pieces(pieces_root)
     for piece in pieces:
-        for version, folder in (("v1", piece / "reps"), ("v2", piece / "v2" / "reps"), ("v3", piece / "v3" / "reps")):
+        for version, folder in (("v1", piece / "reps"), ("v2", piece / "v2" / "reps"), ("v3", piece / "v3" / "reps"),
+                                ("v3b", piece / "v3b" / "reps")):
             if not folder.is_dir():
                 continue
             for path in sorted(folder.glob("*.jsonl*")):

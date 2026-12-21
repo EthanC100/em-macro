@@ -48,10 +48,10 @@ on:
         required: false
         default: ""
       prereg:
-        description: "Simulation pre-registration: v2 (the development programme) or v3 (route A; refused until SIM_PREREG_v3 is adopted)"
+        description: "Simulation pre-registration: v2 (the development programme), v3 (route A) or v3b (route B); v3 and v3b are refused until SIM_PREREG_v3 is adopted"
         required: false
         type: choice
-        options: ["v2", "v3"]
+        options: ["v2", "v3", "v3b"]
         default: "v2"
 
 permissions:
@@ -100,7 +100,7 @@ jobs:
         run: |
           python -m manhattan.prereg verify
           python -m manhattan.prereg_v2 verify
-          case "$PREREG" in v2) ;; v3) python -m manhattan.sim.pipeline_v3 verify ;; *) echo "prereg must be v2 or v3" >&2; exit 1 ;; esac
+          case "$PREREG" in v2) ;; v3|v3b) python -m manhattan.sim.pipeline_v3 verify ;; *) echo "prereg must be v2, v3 or v3b" >&2; exit 1 ;; esac
 
       - name: Records of earlier runs
         env:
@@ -251,6 +251,7 @@ jobs:
             results/manhattan_sim/reps
             results/manhattan_sim/v2/reps
             results/manhattan_sim/v3/reps
+            results/manhattan_sim/v3b/reps
             results/manhattan_sim/runs.jsonl
           overwrite: true
           if-no-files-found: warn
