@@ -600,6 +600,7 @@ AUTHORISED_TEST_DIRS = ("tests/acceptance/",)
 HTE_EXECUTION_FILES = tuple(ROOT / p for p in ("manhattan/hte/execution.py", "manhattan/hte/contract_stage.py",
                                                "manhattan/hte/bench_execution.py",
                                                "manhattan/hte/cost_reference.py", "tests/test_manhattan_reference_drafts.py",
+                                               "scripts/manhattan_real_screen.py",
                                                "tests/test_manhattan_hte_realdata.py"))
 
 

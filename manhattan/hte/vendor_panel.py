@@ -404,6 +404,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                                         inst.exchange, inst.asset_class))
         nan = np.full((n, A), np.nan)
         mk = {"level": LV, "exit_level": LV.copy(), "known_level": KL, "adv": nan, "vol_points": nan.copy(),
+              "volume": nan.copy(), "open_interest": nan.copy(),
               "held": np.full((n, A), "-", dtype=object)}
         return R, P, nan.copy(), np.zeros((n, A), bool), mk, DomainTiming(a, mshift, 1 if any_before else 0), \
             tuple(metas), chk
@@ -438,7 +439,8 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                 lo = rows[0]
                 hi = min(n, rows[-1] + spec.max_feature_shift + 2)
                 known[cid] = (_Known(win, series_name(spec.source_id, iid, cid, "settle"), days64, lo, hi),
-                              _Known(win, series_name(spec.source_id, iid, cid, "volume"), days64, lo, hi))
+                              _Known(win, series_name(spec.source_id, iid, cid, "volume"), days64, lo, hi),
+                              _Known(win, series_name(spec.source_id, iid, cid, "open_interest"), days64, lo, hi))
             cols.append((inst, cs, held, held_after, nxt, known))
         # the domain's feature shift: rows from a session to the row its values are all known
         a = 0
@@ -467,6 +469,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         EX = np.full((n, A), np.nan)          # mark view: settlement of the month held before the close
         KL = np.full((n, A), np.nan)          # feature view: level known for sizing (the month held after)
         VO = np.full((n, A), np.nan)          # feature view: volume of the held month
+        OI = np.full((n, A), np.nan)          # feature view: open interest of the held month
         DV = np.full((n, A), np.nan)          # feature view: same-contract settlement change, points
         HELD = np.empty((n, A), dtype=object)
         mshift = 0
@@ -474,6 +477,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         for j, (inst, cs, held, held_after, nxt, known) in enumerate(cols):
             fv = {cid: kn[0].values_at_shift(a, rows_all) for cid, kn in known.items()}
             vv = {cid: kn[1].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            oo = {cid: kn[2].values_at_shift(a, rows_all) for cid, kn in known.items()}
             mk = {cid: kn[0].mark for cid, kn in known.items()}
             for cid, kn in known.items():
                 ok = np.isfinite(kn[0].mark)
@@ -512,6 +516,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                 EX[t, j] = mk[held[t]][t]
                 KL[t, j] = fv[held_after[t]][t]
                 VO[t, j] = vv[held[t]][t]
+                OI[t, j] = oo[held[t]][t]
                 HELD[t, j] = held_after[t]
                 f, b = fv[held[t]][t], fv[nxt[held[t]]][t] if nxt.get(held[t]) else math.nan
                 if math.isfinite(f) and math.isfinite(b) and f > 0 and b > 0:
@@ -528,7 +533,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         adv = _ewm(VO, spec.ewm_halflife)
         rets[ds.name], pnl[ds.name], carry[ds.name], rolls[ds.name] = R, P, C, RL
         market[ds.name] = {"level": LV, "exit_level": EX, "known_level": KL, "adv": adv, "vol_points": vol_pts,
-                           "held": HELD}
+                           "held": HELD, "volume": VO, "open_interest": OI}
         timing[ds.name] = DomainTiming(a, mshift, exec_after)
         meta[ds.name] = tuple(InstrumentMeta(i.instrument_id, i.root, i.currency, float(i.tick),
                                              float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols)

@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""The historical real-data screen, end to end, as Ethan runs it on the iMac. One command.
+
+    # the dry run: synthetic vendor-layout snapshots, every step of the real run, nothing licensed
+    OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --rehearsal --root ~/manhattan-private/rehearsal \\
+        --target 20000 --workers 6
+
+    # the real run (refused until the owner switch is on and an authorization file is given; REAL_DATA.md section 6)
+    OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhattan-private/screen-2027-01 \\
+        --snapshot ~/data/em-macro-data/norgate/<snapshot> --instruments <instrument file> \\
+        --authorization <authorization.json> --target <N> --workers 6
+
+Steps (each timed; the report holds counts, hashes, states and timings, never a value or a return):
+
+    1 preflight     Python and NumPy, BLAS threads, not GitHub Actions, root outside the repository, free disk,
+                    the owner switch, the instrument and cost drafts, the git commit of this checkout
+    2 snapshot      rehearsal: writes a 30-root synthetic snapshot in the vendor export layout to <root>/snapshot;
+                    real: uses --snapshot as is
+    3 ingest        ``python -m manhattan.marketdata ingest-norgate`` as a subprocess, the command a person would
+                    type, into <root>/store (a licensed-capable store outside the repository)
+    4 panel         ``vendor_panel.build`` through PIT windows; the guard (``realdata.verify_panel``) must accept it
+    5 register      the workload (rehearsal: HTE's synthetic families ``workload.build(target)``; real: the families
+                    Ethan froze, passed as --bundles); submit and freeze in <root>/workspace
+    6 screen        the lagged, contract-cost screen in a child process. Rehearsal: the child is killed with SIGKILL
+                    once a third of pass A's chunks are done, then the run is resumed, as a crash on the iMac would
+                    be; ``reconcile`` must report ``closed`` with no violation
+    7 contract      the whole-contract stage on every computed representative, in ``--workers`` processes; each
+                    result's hash is recorded
+    8 report        <root>/report/report.json and report.md
+
+Nothing here is evidence. In rehearsal mode every number is synthetic. In real mode the screen is exploration
+material with evidential weight 0. Its use needs the pre-registration of 03-D7.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pickle
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+REHEARSAL_START, END = date(2010, 1, 4), date(2019, 12, 31)
+
+
+def _now() -> float:
+    return time.perf_counter()
+
+
+class Report:
+    def __init__(self, root: Path, mode: str):
+        self.root, self.mode = root, mode
+        self.data = {"mode": mode, "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                     "steps": {}, "use_restriction": "counts, hashes, states and timings only; no value, no return"}
+
+    def step(self, name, seconds, **kw):
+        self.data["steps"][name] = {"seconds": round(seconds, 2), **kw}
+        print(json.dumps({"step": name, "seconds": round(seconds, 2), **{k: v for k, v in kw.items()
+                                                                        if not isinstance(v, (dict, list))}}),
+              flush=True)
+
+    def write(self):
+        d = self.root / "report"
+        d.mkdir(parents=True, exist_ok=True)
+        self.data["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.data["total_seconds"] = round(sum(s["seconds"] for s in self.data["steps"].values()), 2)
+        (d / "report.json").write_text(json.dumps(self.data, indent=1, default=str) + "\n")
+        lines = [f"# HTE real-data screen: {self.mode}", "", f"Started {self.data['started_utc']}, finished "
+                 f"{self.data['finished_utc']}; total {self.data['total_seconds']} s.", "",
+                 "| step | seconds | facts |", "|---|---|---|"]
+        for k, v in self.data["steps"].items():
+            facts = "; ".join(f"{a}={b}" for a, b in v.items() if a != "seconds" and not isinstance(b, (dict, list)))
+            lines.append(f"| {k} | {v['seconds']} | {facts} |")
+        (d / "report.md").write_text("\n".join(lines) + "\n")
+        return d
+
+
+# -- step 1 ---------------------------------------------------------------------------------------------------------
+
+def preflight(a, rep: Report) -> dict:
+    import numpy as np
+    from manhattan.hte import realdata
+    from manhattan.marketdata import reference as REF
+    t = _now()
+    problems, facts = [], {}
+    facts["python"] = sys.version.split()[0]
+    facts["numpy"] = np.__version__
+    facts["openblas_threads"] = os.environ.get("OPENBLAS_NUM_THREADS")
+    if facts["openblas_threads"] != "1":
+        problems.append("set OPENBLAS_NUM_THREADS=1 (results are pinned to the numerical environment)")
+    if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
+        problems.append("running inside GitHub Actions: licensed data never goes there")
+    if realdata._inside_repo(a.root):
+        problems.append("--root is inside the repository (hard rule 7)")
+        rep.step("1_preflight", _now() - t, problems=problems, **facts)
+        raise SystemExit("preflight refused:\n- " + "\n- ".join(problems))      # nothing is created there
+    a.root.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(a.root).free / 2 ** 30
+    facts["free_disk_gib"] = round(free, 1)
+    need = 2 + a.target * 2e3 / 2 ** 30 * 3
+    if free < need:
+        problems.append(f"free disk {free:.1f} GiB below the {need:.1f} GiB this target needs")
+    facts["real_data_enabled"] = realdata.REAL_DATA_ENABLED
+    facts["instrument_draft_sha256"] = REF.sha256()
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    facts["commit"], facts["checkout_clean"] = commit, not dirty
+    if not a.rehearsal:
+        if not realdata.REAL_DATA_ENABLED:
+            problems.append("the owner switch is off (realdata.REAL_DATA_ENABLED, 03-D6): real mode refuses")
+        if not (a.snapshot and a.instruments and a.authorization):
+            problems.append("real mode needs --snapshot, --instruments and --authorization")
+        elif a.authorization:
+            auth = realdata.RealDataAuthorization(**json.loads(Path(a.authorization).read_text()))
+            problems += auth.problems()
+    rep.step("1_preflight", _now() - t, problems=problems, **facts)
+    if problems:
+        raise SystemExit("preflight refused:\n- " + "\n- ".join(problems))
+    return facts
+
+
+# -- steps 2-4 ----------------------------------------------------------------------------------------------------
+
+def _instrument_file(roots: dict, insts: dict, path: Path) -> Path:
+    rows = []
+    for dom, rs in roots.items():
+        for r in rs:
+            i = insts[f"SYN_{r}"]
+            d = i.to_dict()
+            d["norgate_market"] = r
+            rows.append(d)
+    path.write_text(json.dumps(rows, indent=1, default=str))
+    return path
+
+
+def snapshot_and_ingest(a, rep: Report) -> dict:
+    from manhattan.marketdata import fixture_panels as FP
+    from manhattan.marketdata.adapters import fixture as FX
+    t = _now()
+    roots = FP.production_roots()
+    allr = [r for rs in roots.values() for r in rs]
+    insts = FP.instruments(allr)
+    contracts = {}
+    for r in allr:
+        contracts.update(FX.synthetic_contracts(r, f"SYN_{r}", 2009, 2020))
+    snap = a.root / "snapshot"
+    if a.rehearsal:
+        if not snap.exists():
+            files = FX.synthetic_norgate_export(contracts, END, 0, generated_utc=FP.RETRIEVED)
+            for rel, data in files.items():
+                p = snap / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+        inst_file = _instrument_file(roots, insts, a.root / "instruments.json")
+    else:
+        snap, inst_file = Path(a.snapshot), Path(a.instruments)
+    rep.step("2_snapshot", _now() - t, files=sum(1 for _ in snap.rglob("*") if _.is_file()), roots=len(allr))
+    t = _now()
+    store = a.root / "store"
+    cmd = [sys.executable, "-m", "manhattan.marketdata", "ingest-norgate", "--snapshot", str(snap), "--store",
+           str(store), "--instruments", str(inst_file), "--retrieved",
+           FP.RETRIEVED.isoformat() if a.rehearsal else a.retrieved,
+           "--delay-minutes", str(600 if a.rehearsal else a.delay_minutes),
+           "--delay-reference", "synthetic test assumption" if a.rehearsal else a.delay_reference,
+           "--owner-approval", "rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval]
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit("ingest failed:\n" + p.stderr[-3000:])
+    out = json.loads(p.stdout)
+    rep.step("3_ingest", _now() - t, dataset_id=out["dataset_id"], rows=out["rows"], created=out["created"])
+    return {"roots": roots, "insts": insts, "contracts": contracts, "store": store, "dataset_id": out["dataset_id"]}
+
+
+def build_panel(a, rep: Report, ing: dict):
+    from manhattan.hte import realdata
+    from manhattan.hte import vendor_panel as VP
+    from manhattan.marketdata.adapters.norgate import norgate_source
+    from manhattan.marketdata.fence import default_fence
+    from manhattan.marketdata.store import DatasetStore
+    from manhattan.marketdata.timing import ResearchClock
+    from manhattan.marketdata.vintages import VintageSet
+    from datetime import time as dtime
+    t = _now()
+    src = norgate_source(delay_minutes=600 if a.rehearsal else a.delay_minutes,
+                         delay_reference="synthetic test assumption" if a.rehearsal else a.delay_reference,
+                         owner_approval="rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval)
+    st = DatasetStore(ing["store"], allow_licensed=True)
+    vs = VintageSet(st, [ing["dataset_id"]], ing["insts"], {src.source_id: src},
+                    ResearchClock("America/New_York", dtime(17, 0)))
+    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(f"SYN_{r}" for r in rs))
+                                                   for d, rs in ing["roots"].items()),
+                              REHEARSAL_START, END, fixture_seed=0 if a.rehearsal else None)
+    panel = VP.build(vs, spec, contracts=ing["contracts"], fence=default_fence())
+    with open(a.root / "panel.pkl", "wb") as f:
+        pickle.dump(panel, f)
+    h = realdata.verify_panel(panel, None if a.rehearsal else _auth(a))
+    rep.step("4_panel", _now() - t, data_hash=h, rows=int(panel.dates.size), fence=panel.fence,
+             data_class=realdata.data_class(panel), reads=panel.provenance["reads"],
+             timing={d: x.as_dict() for d, x in panel.timing.items()},
+             rolls={d: int(panel.rolls(d).sum()) for d in panel.domains()})
+    return panel
+
+
+def _auth(a):
+    from manhattan.hte import realdata
+    return realdata.RealDataAuthorization(**json.loads(Path(a.authorization).read_text()))
+
+
+def load_panel(root: Path):
+    from manhattan.hte import realdata
+    with open(root / "panel.pkl", "rb") as f:
+        panel = pickle.load(f)                      # our own file in the private root; its hash is re-checked
+    if panel.recompute_hash() != panel.data_hash:
+        raise SystemExit("the stored panel does not match its data hash")
+    return panel
+
+
+def cost_model(panel):
+    """The draft cost sources (03-D8): each fictitious root takes the draft terms of a template root of its domain
+    (rates: ZN; commodity: CL; FX futures: ZN, a USD schedule, so fees and prices share a currency). Real mode
+    maps real roots to their own terms."""
+    from manhattan.execution_realism.costs import CostModel
+    from manhattan.hte import cost_reference as CR
+    cm, _ = CR.cost_model()
+    by = dict(cm.terms)
+    tmpl = {"rates": "ZN", "commodity": "CL", "fx": "ZN"}
+    terms = []
+    for dom, metas in panel.meta.items():
+        for m in metas:
+            terms.append((m.root, by[tmpl[dom]] if m.root not in by else by[m.root]))
+    return CostModel("draft costs mapped to rehearsal roots", tuple(terms))
+
+
+# -- steps 5-7 ----------------------------------------------------------------------------------------------------
+
+def register(a, rep: Report) -> None:
+    from manhattan.hte import workload as WL
+    from manhattan.hte.runner import Workspace
+    t = _now()
+    ws = Workspace(a.root / "workspace")
+    reg = ws.registry()
+    if len(reg) == 0:
+        bundles, _ = WL.build(a.target)
+        reg.submit(bundles)
+        fr = reg.freeze()
+        n = fr["n_candidates"]
+    else:
+        n = len(reg.frozen())
+    rep.step("5_register", _now() - t, candidates=n)
+
+
+def _policy():
+    from manhattan.hte.policy import Policy
+    return Policy(capital=1e6)
+
+
+def screen_child(a) -> int:
+    """The screen itself (run as a child process so that it can be killed and resumed)."""
+    from manhattan.hte.runner import Runner, Workspace
+    panel = load_panel(a.root)
+    r = Runner(Workspace(a.root / "workspace"), panel, _policy(), chunk_size=a.chunk, workers=a.workers,
+               contract_costs=cost_model(panel), real_data=None if a.rehearsal else _auth(a))
+    out = r.run()
+    print(json.dumps({"run_id": out["run_id"], "closed": out.get("closed")}), flush=True)
+    return 0
+
+
+def _completed(ws_log: Path) -> int:
+    if not ws_log.exists():
+        return 0
+    return sum(1 for ln in ws_log.read_text(errors="ignore").splitlines() if '"attempt_completed"' in ln)
+
+
+def screen(a, rep: Report) -> dict:
+    from manhattan.hte.runner import Workspace, reconcile
+    child = [sys.executable, str(Path(__file__).resolve()), "--_screen-child", "--root", str(a.root),
+             "--workers", str(a.workers), "--chunk", str(a.chunk), "--target", str(a.target)]
+    if a.rehearsal:
+        child.append("--rehearsal")
+    else:
+        child += ["--authorization", a.authorization]
+    env = dict(os.environ, OPENBLAS_NUM_THREADS="1")
+    ws = Workspace(a.root / "workspace")
+    killed = None
+    t = _now()
+    if a.rehearsal and not a.no_kill:
+        expected_chunks = max(1, a.target // a.chunk)
+        p = subprocess.Popen(child, cwd=ROOT, env=env, start_new_session=True, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True)
+        while p.poll() is None and _completed(ws.log_path) < max(1, expected_chunks // 3):
+            time.sleep(0.5)
+        if p.poll() is None:
+            os.killpg(p.pid, signal.SIGKILL)                     # the parent and its workers, as a power cut
+            p.wait()
+            killed = {"after_completed_attempts": _completed(ws.log_path), "signal": "SIGKILL (process group)"}
+        rep.step("6a_screen_until_killed", _now() - t, **(killed or {"note": "finished before the kill"}))
+        t = _now()
+    p = subprocess.run(child, cwd=ROOT, env=env, capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit("screen failed:\n" + p.stderr[-4000:])
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    rec = reconcile(ws, out["run_id"])
+    log = [json.loads(ln) for ln in ws.log_path.read_text().splitlines() if ln.strip()]
+    types = {}
+    for r in log:
+        types[r["type"]] = types.get(r["type"], 0) + 1
+    rep.step("6_screen" if not killed else "6b_screen_resumed", _now() - t, run_id=out["run_id"], state=rec["state"],
+             violations=len(rec["violations"]), log_records=types,
+             attempts_interrupted=types.get("attempt_interrupted", 0),
+             accounting="HTE hash-chained attempt log + reconcile; PR #86 bridge dormant (D-10, A-1, A-2 open)")
+    if rec["state"] != "closed" or rec["violations"]:
+        raise SystemExit(f"reconcile: {rec['state']} with {len(rec['violations'])} violations")
+    return out
+
+
+def _contract_worker(args):
+    root, rehearsal, idxs = args
+    import hashlib
+    from manhattan.hte import contract_stage as CS
+    from manhattan.hte.runner import Runner, Workspace
+    panel = load_panel(Path(root))
+    costs = cost_model(panel)
+    r = Runner(Workspace(Path(root) / "workspace"), panel, _policy(), contract_costs=costs, disk_cache=False)
+    markets, out = {}, []
+    for i in idxs:
+        dom = r.view.describe(int(i))["domain"]
+        if dom not in markets:
+            markets[dom] = CS.settlement_panel(panel, dom)
+        t = time.perf_counter()
+        try:
+            res = CS.evaluate(r, int(i), markets[dom], costs)
+            out.append((int(i), "ok", res.result_hash, res.summary["label"], time.perf_counter() - t,
+                        hashlib.sha256(res.window_net.tobytes()).hexdigest()))
+        except Exception as e:                              # recorded, never hidden
+            out.append((int(i), type(e).__name__, None, None, time.perf_counter() - t, None))
+    return out
+
+
+def contract(a, rep: Report, out: dict) -> None:
+    import multiprocessing as mp
+    import numpy as np
+    from manhattan.hte import store
+    from manhattan.hte.runner import S3, Workspace
+    t = _now()
+    ws = Workspace(a.root / "workspace")
+    run_dir = ws.run_dir(out["run_id"])
+    rec = [json.loads(ln) for ln in ws.log_path.read_text().splitlines() if '"run_closed"' in ln]
+    tab = store.read_arrays(run_dir / "results.bin", rec[-1]["payload"]["results_sha256"])
+    reps = np.flatnonzero(tab["s3"] == S3["computed"])
+    if a.contract_limit:
+        reps = reps[np.linspace(0, reps.size - 1, min(a.contract_limit, reps.size)).astype(int)]
+    parts = [reps[k::a.workers].tolist() for k in range(a.workers)]
+    with mp.get_context("fork").Pool(a.workers) as pool:
+        res = [x for part in pool.map(_contract_worker, [(str(a.root), a.rehearsal, p) for p in parts]) for x in part]
+    res.sort()
+    d = a.root / "contract"
+    d.mkdir(exist_ok=True)
+    (d / "results.json").write_text(json.dumps([{"i": i, "status": s, "result_hash": h, "label": lab,
+                                                 "seconds": round(sec, 4), "net_sha256": nh}
+                                                for i, s, h, lab, sec, nh in res]) + "\n")
+    secs = np.array([x[4] for x in res])
+    status = {}
+    for x in res:
+        status[x[1]] = status.get(x[1], 0) + 1
+    labels = {}
+    for x in res:
+        if x[3]:
+            labels[x[3]] = labels.get(x[3], 0) + 1
+    rep.step("7_contract_stage", _now() - t, representatives=int(reps.size), status=status, labels=labels,
+             cpu_s_per_candidate_mean=round(float(secs.mean()), 4), workers=a.workers,
+             results_sha256=__import__("hashlib").sha256((d / "results.json").read_bytes()).hexdigest(),
+             note="not yet in the attempt log (REAL_DATA.md section 10)")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, required=True)
+    ap.add_argument("--rehearsal", action="store_true")
+    ap.add_argument("--target", type=int, default=20000)
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--chunk", type=int, default=256)
+    ap.add_argument("--contract-limit", type=int, default=0, help="0: every representative")
+    ap.add_argument("--no-kill", action="store_true", help="rehearsal without the kill-and-resume step")
+    ap.add_argument("--snapshot"), ap.add_argument("--instruments"), ap.add_argument("--authorization")
+    ap.add_argument("--retrieved"), ap.add_argument("--delay-minutes", type=int)
+    ap.add_argument("--delay-reference", default=""), ap.add_argument("--owner-approval", default="")
+    ap.add_argument("--_screen-child", action="store_true", help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    a.root = a.root.expanduser().resolve()
+    if a._screen_child:
+        return screen_child(a)
+    rep = Report(a.root, "rehearsal" if a.rehearsal else "real")
+    t0 = _now()
+    preflight(a, rep)
+    ing = snapshot_and_ingest(a, rep)
+    if not (a.root / "panel.pkl").exists():
+        build_panel(a, rep, ing)
+    register(a, rep)
+    out = screen(a, rep)
+    contract(a, rep, out)
+    rep.data["wall_seconds"] = round(_now() - t0, 1)
+    d = rep.write()
+    print(json.dumps({"report": str(d / "report.md"), "wall_seconds": rep.data["wall_seconds"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

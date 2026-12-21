@@ -171,3 +171,55 @@ def test_declared_sources_are_public_and_release_dated():
     for s in V.SOURCES.values():
         if s.release_calendar:
             assert s.release_calendar in V.EVENT_SOURCES
+
+
+# -- the source catalogue and the added layouts --------------------------------------------------------------------
+
+def test_catalogue_covers_every_declared_key_and_names_real_sources():
+    from manhattan.ops import source_catalogue as SC
+    assert len(SC.FAMILY_COUNTS) == 118 and set(SC.CATALOGUE) == set(SC.FAMILY_COUNTS)
+    declared = set(V.SOURCES) | set(V.EVENT_SOURCES)
+    for k, (status, src) in SC.CATALOGUE.items():
+        assert status in ("capture", "panel", "derived_public", "derived_runner", "rule_calendar", "manual_capture",
+                          "licensed_deferred"), k
+        if status == "capture":
+            named = {w for w in src.replace("+", " ").replace("-", " ").replace("(", " ").split() if w in declared}
+            assert named, (k, src)
+    assert SC.summary()["capture"]["family_references"] >= 40
+    for s in V.SOURCES.values():
+        if s.families:
+            assert set(s.families) <= set(SC.FAMILY_COUNTS), s.id
+
+
+def test_added_layouts_parse_their_synthetic_files():
+    import manhattan.ops.source_catalogue  # noqa: F401  (registers the sources)
+    nass = b"short_desc,year,week_ending,Value,load_time\nCORN - CONDITION GE,2019,2019-06-02,59,2019-06-03 16:00\n"
+    rows = V.parse_vintage(V.SOURCES["nass_crop_progress"], nass)
+    assert rows == [("CORN - CONDITION GE", date(2019, 6, 2), 59.0, date(2019, 6, 3))]
+    sdmx = b"KEY,TIME_PERIOD,OBS_VALUE\nBBSIS.D.10Y,2019-06-03,-0.21\nBBSIS.D.10Y,2019-06-04,\n"
+    assert V.parse_vintage(V.SOURCES["buba_10y"], sdmx) == [("BBSIS.D.10Y", date(2019, 6, 3), -0.21, None)]
+    snb = '"CubeId";"snbgwdzid"\n\n"Date";"D0";"Value"\n"2019-06-03";"GB";"480000"\n'.encode()
+    assert V.parse_vintage(V.SOURCES["snb_sight"], snb) == [("GB", date(2019, 6, 3), 480000.0, None)]
+    gpr = b"date,GPRD,GPRD_THREAT\n2019-06-03,95.1,88\n"
+    assert len(V.parse_vintage(V.SOURCES["gpr_daily"], gpr)) == 2
+    with pytest.raises(V.VintageError):
+        V.parse_vintage(V.SOURCES["buba_10y"], b"date,value\n2019-01-01,1\n")
+
+
+def test_a_declared_release_lag_dates_rows_without_a_release(ledger):
+    import manhattan.ops.source_catalogue  # noqa: F401
+    src = V.SOURCES["buba_10y"]
+    raw = b"KEY,TIME_PERIOD,OBS_VALUE\nX,2019-06-03,-0.21\nX,2019-06-04,-0.22\n"
+    _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 6, 4, 23)))
+    vs = V.vintages(ledger, {src.id: src})
+    assert vs.versions[("X", date(2019, 6, 3))][0][0] == date(2019, 6, 5)     # lag 1 day, 18:00 ET: next session
+    assert vs.versions[("X", date(2019, 6, 4))][0][0] == date(2019, 6, 6)
+
+
+def test_h15_series_are_real_time_vintages(ledger):
+    import manhattan.ops.source_catalogue  # noqa: F401
+    src = V.SOURCES["fred_dgs10"]
+    raw = V.synthetic_realtime({(date(2019, 6, 3), date(2019, 6, 4)): 2.07, (date(2019, 6, 4), date(2019, 6, 5)): 2.12})
+    _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 6, 6)))
+    vs = V.vintages(ledger, {src.id: src})
+    assert vs.versions[("ust_10y", date(2019, 6, 3))][0][0] == date(2019, 6, 5)  # published the 4th, 18:00 ET

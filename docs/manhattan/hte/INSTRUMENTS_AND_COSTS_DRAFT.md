@@ -16,46 +16,59 @@ administrator's own domain or rulebook, including the search-result text of such
 direct reads, so CME values are from that text. Everything else is unverified, and unknown values are **null**:
 nothing was guessed. Every record lists its URLs.
 
-## 1. Futures (36 roots; 11 fully verified)
+## 1. Futures (49 roots; 15 fully verified)
 
-| root | name | exch | ccy | multiplier | tick | settle (local) | zone | roll rule | unverified groups |
+| root | name | exch | ccy | multiplier | tick | settle (local) | zone | batch | unverified groups |
 |---|---|---|---|---|---|---|---|---|---|
-| ZT (TU) | 2-Year T-Note | CBOT | USD | 2000 | 0.00390625 | 14:00 | America/Chicago | first notice − 5wd | trading_hours, fees |
-| ZF (FV) | 5-Year T-Note | CBOT | USD | 1000 | 0.0078125 | 14:00 | America/Chicago | first notice − 5wd | fees |
-| ZN (TY) | 10-Year T-Note | CBOT | USD | 1000 | 0.015625 | 14:00 | America/Chicago | first notice − 5wd | fees |
-| ZB (US) | U.S. Treasury Bond | CBOT | USD | 1000 | 0.03125 | 14:00 | America/Chicago | first notice − 5wd | trading_hours, fees |
-| ZC (ZC) | Corn | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | first notice − 5wd | fees |
-| ZW (ZW) | Chicago SRW Wheat | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | first notice − 5wd | trading_hours, fees |
-| KE (KE) | KC HRW Wheat | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | first notice − 5wd | fees |
-| ZS (ZS) | Soybeans | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | first notice − 5wd | fees |
-| ZM (ZM) | Soybean Meal | CBOT | USD | 100 | 0.1 | 13:15 | America/Chicago | first notice − 5wd | fees |
-| ZL (ZL) | Soybean Oil | CBOT | USD | 600 | 0.01 | 13:15 | America/Chicago | first notice − 5wd | trading_hours, fees |
-| CL (CL) | WTI Light Sweet Crude Oil | NYMEX | USD | 1000 | 0.01 | 14:30 | America/New_York | last trade − 5wd | fees, first_notice |
-| HO (HO) | NY Harbor ULSD | NYMEX | USD | 42000 | 0.0001 | 14:30 | America/New_York | last trade − 5wd | fees, first_notice |
-| RB (RB) | RBOB Gasoline | NYMEX | USD | 42000 | 0.0001 | 14:30 | America/New_York | last trade − 5wd | months, trading_hours, fees, first_notice |
-| NG (NG) | Henry Hub Natural Gas | NYMEX | USD | 10000 | 0.001 | 14:30 | America/New_York | last trade − 5wd | fees, first_notice |
-| HG (HG) | Copper | COMEX | USD | 25000 | 0.0005 | 13:00 | America/New_York | first notice − 5wd | fees |
-| SI (SI) | Silver | COMEX | USD | 5000 | 0.005 | 13:25 | America/New_York | first notice − 5wd | fees |
-| GC (GC) | Gold | COMEX | USD | 100 | 0.1 | 13:30 | America/New_York | first notice − 5wd | fees |
-| LE (LE) | Live Cattle | CME | USD | 400 | 0.025 | 13:00 | America/Chicago | first notice − 5wd | fees |
-| HE (HE) | Lean Hogs | CME | USD | 400 | 0.025 | 13:00 | America/Chicago | last trade − 5wd | fees |
-| FGBL (Bund) | Euro-Bund Futures | Eurex | EUR | 1000 | 0.01 | 17:15 | Europe/Berlin | first notice − 5wd | none |
-| R (Gilt) | Long Gilt Future | ICE Futures Europe | GBP | 1000 | 0.01 | 16:15 | Europe/London | first notice − 5wd | none |
-| JB (JGB) | 10-year JGB Futures | Osaka Exchange | JPY | 1000000 | 0.01 | null | Asia/Tokyo | first notice − 5wd | settlement_time |
-| XT (ACGB 10y) | ASX 10 Year Treasury Bond Futures | ASX 24 | AUD | None | 0.005 | null | Australia/Sydney | last trade − 5wd | settlement_time |
-| YT (ACGB 3y) | ASX 3 Year Treasury Bond Futures | ASX 24 | AUD | None | 0.005 | null | Australia/Sydney | last trade − 5wd | settlement_time |
-| CGB (CGB) | Ten-Year Government of Canada Bond Futures | Montreal Exchange | CAD | 1000 | 0.01 | 15:00 | America/Toronto | first notice − 5wd | none |
-| B (CO (Brent)) | Brent Crude Futures | ICE Futures Europe | USD | 1000 | 0.01 | 19:30 | Europe/London | last trade − 5wd | none |
-| KC (KC) | Coffee "C" Futures | ICE Futures U.S. | USD | 375 | 0.05 | 12:25 | America/New_York | first notice − 5wd | none |
-| SB (SB) | Sugar No. 11 Futures | ICE Futures U.S. | USD | 1120 | 0.01 | 12:55 | America/New_York | first notice − 5wd | none |
-| CC (CC) | Cocoa Futures | ICE Futures U.S. | USD | 10 | 1.0 | 11:50 | America/New_York | first notice − 5wd | none |
-| CT (CT) | Cotton No. 2 Futures | ICE Futures U.S. | USD | 500 | 0.01 | 14:15 | America/New_York | first notice − 5wd | none |
-| AH (aluminium) | LME Aluminium (primary aluminium) | London Metal Exchange | USD | 25 | 0.5 | null | Europe/London | OPEN | contract, tick, months, expiry_rules, settlement_method, settlement_time, trading_hours, fees |
-| FGBS (DU (Schatz)) | Euro-Schatz Futures | Eurex | EUR | 1000.0 | 0.005 | 17:15 | Europe/Berlin | first notice − 5wd | none |
-| FOAT (OAT) | Euro-OAT Futures | Eurex | EUR | 1000.0 | 0.01 | 17:15 | Europe/Berlin | first notice − 5wd | none |
-| FBTP (BTP) | Long-Term Euro-BTP Futures | Eurex | EUR | 1000.0 | 0.01 | 17:15 | Europe/Berlin | first notice − 5wd | none |
-| PL (PL) | Platinum Futures | NYMEX | USD | 50.0 | 0.1 | 13:05 | America/New_York | last trade − 5wd | trading_hours, fees |
-| PA (PA) | Palladium Futures | NYMEX | USD | 100.0 | 0.5 | 13:00 | America/New_York | last trade − 5wd | trading_hours, fees |
+| ZT (TU) | 2-Year T-Note | CBOT | USD | 2000 | 0.00390625 | 14:00 | America/Chicago | 1 | trading_hours, fees |
+| ZF (FV) | 5-Year T-Note | CBOT | USD | 1000 | 0.0078125 | 14:00 | America/Chicago | 1 | fees |
+| ZN (TY) | 10-Year T-Note | CBOT | USD | 1000 | 0.015625 | 14:00 | America/Chicago | 1 | fees |
+| ZB (US) | U.S. Treasury Bond | CBOT | USD | 1000 | 0.03125 | 14:00 | America/Chicago | 1 | trading_hours, fees |
+| ZC (ZC) | Corn | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | 1 | fees |
+| ZW (ZW) | Chicago SRW Wheat | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | 1 | trading_hours, fees |
+| KE (KE) | KC HRW Wheat | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | 1 | fees |
+| ZS (ZS) | Soybeans | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | 1 | fees |
+| ZM (ZM) | Soybean Meal | CBOT | USD | 100 | 0.1 | 13:15 | America/Chicago | 1 | fees |
+| ZL (ZL) | Soybean Oil | CBOT | USD | 600 | 0.01 | 13:15 | America/Chicago | 1 | trading_hours, fees |
+| CL (CL) | WTI Light Sweet Crude Oil | NYMEX | USD | 1000 | 0.01 | 14:30 | America/New_York | 1 | fees, first_notice |
+| HO (HO) | NY Harbor ULSD | NYMEX | USD | 42000 | 0.0001 | 14:30 | America/New_York | 1 | fees, first_notice |
+| RB (RB) | RBOB Gasoline | NYMEX | USD | 42000 | 0.0001 | 14:30 | America/New_York | 1 | months, trading_hours, fees, first_notice |
+| NG (NG) | Henry Hub Natural Gas | NYMEX | USD | 10000 | 0.001 | 14:30 | America/New_York | 1 | fees, first_notice |
+| HG (HG) | Copper | COMEX | USD | 25000 | 0.0005 | 13:00 | America/New_York | 1 | fees |
+| SI (SI) | Silver | COMEX | USD | 5000 | 0.005 | 13:25 | America/New_York | 1 | fees |
+| GC (GC) | Gold | COMEX | USD | 100 | 0.1 | 13:30 | America/New_York | 1 | fees |
+| LE (LE) | Live Cattle | CME | USD | 400 | 0.025 | 13:00 | America/Chicago | 1 | fees |
+| HE (HE) | Lean Hogs | CME | USD | 400 | 0.025 | 13:00 | America/Chicago | 1 | fees |
+| FGBL (Bund) | Euro-Bund Futures | Eurex | EUR | 1000 | 0.01 | 17:15 | Europe/Berlin | 1 | none |
+| R (Gilt) | Long Gilt Future | ICE Futures Europe | GBP | 1000 | 0.01 | 16:15 | Europe/London | 1 | none |
+| JB (JGB) | 10-year JGB Futures | Osaka Exchange | JPY | 1000000 | 0.01 | null | Asia/Tokyo | 1 | settlement_time |
+| XT (ACGB 10y) | ASX 10 Year Treasury Bond Futures | ASX 24 | AUD | None | 0.005 | null | Australia/Sydney | 1 | settlement_time |
+| YT (ACGB 3y) | ASX 3 Year Treasury Bond Futures | ASX 24 | AUD | None | 0.005 | null | Australia/Sydney | 1 | settlement_time |
+| CGB (CGB) | Ten-Year Government of Canada Bond Futures | Montreal Exchange | CAD | 1000 | 0.01 | 15:00 | America/Toronto | 1 | none |
+| B (CO (Brent)) | Brent Crude Futures | ICE Futures Europe | USD | 1000 | 0.01 | 19:30 | Europe/London | 1 | none |
+| KC (KC) | Coffee "C" Futures | ICE Futures U.S. | USD | 375 | 0.05 | 12:25 | America/New_York | 1 | none |
+| SB (SB) | Sugar No. 11 Futures | ICE Futures U.S. | USD | 1120 | 0.01 | 12:55 | America/New_York | 1 | none |
+| CC (CC) | Cocoa Futures | ICE Futures U.S. | USD | 10 | 1.0 | 11:50 | America/New_York | 1 | none |
+| CT (CT) | Cotton No. 2 Futures | ICE Futures U.S. | USD | 500 | 0.01 | 14:15 | America/New_York | 1 | none |
+| AH (aluminium) | LME Aluminium (primary aluminium) | London Metal Exchange | USD | 25 | 0.5 | null | Europe/London | 1 | contract, tick, months, expiry_rules, settlement_method, settlement_time, trading_hours, fees |
+| FGBS (DU (Schatz)) | Euro-Schatz Futures | Eurex | EUR | 1000.0 | 0.005 | 17:15 | Europe/Berlin | 2 | none |
+| FOAT (OAT) | Euro-OAT Futures | Eurex | EUR | 1000.0 | 0.01 | 17:15 | Europe/Berlin | 2 | none |
+| FBTP (BTP) | Long-Term Euro-BTP Futures | Eurex | EUR | 1000.0 | 0.01 | 17:15 | Europe/Berlin | 2 | none |
+| PL (PL) | Platinum Futures | NYMEX | USD | 50.0 | 0.1 | 13:05 | America/New_York | 2 | trading_hours, fees |
+| PA (PA) | Palladium Futures | NYMEX | USD | 100.0 | 0.5 | 13:00 | America/New_York | 2 | trading_hours, fees |
+| ES (ES) | E-mini S&P 500 | CME | USD | 50 | 0.25 | 15:00 | America/Chicago | 3 | daily_limit, fees |
+| ZQ (ZQ) | 30-Day Federal Funds | CBOT | USD | 4167 | 0.005 | 14:00 | America/Chicago | 3 | trading_hours, daily_limit, fees |
+| GF (GF) | Feeder Cattle | CME | USD | 500 | 0.025 | 13:00 | America/Chicago | 3 | fees |
+| ZO (ZO) | Oats | CBOT | USD | 50 | 0.25 | 13:15 | America/Chicago | 3 | first_notice, fees |
+| DC (DC) | Class III Milk | CME | USD | 2000 | 0.01 | 13:10 | America/Chicago | 3 | trading_hours, fees |
+| LBR (lumber (physically delivered, since 2022-08-08)) | Lumber (physically delivered, current) | CME | USD | 27.5 | 0.5 | 15:00 | America/Chicago | 3 | daily_limit, fees |
+| LBS (lumber (Random Length, delisted 2023-05-16)) | Random Length Lumber (DELISTED) | CME | USD | 110 | 0.1 | null | America/Chicago | 3 | contract, months |
+| OJ (OJ) | FCOJ-A (Frozen Concentrated Orange Juice) | ICE Futures U.S. | USD | 150 | 0.05 | 13:30 | America/New_York | 3 | none |
+| RC (robusta) | Robusta Coffee | ICE Futures Europe | USD | 10 | 1.0 | 17:25 | Europe/London | 3 | none |
+| C (LCC (London cocoa)) | London Cocoa (LCC) | ICE Futures Europe | GBP | 10 | 1.0 | 16:50 | Europe/London | 3 | none |
+| W (LSU (white sugar)) | White Sugar No. 5 (LSU) | ICE Futures Europe | USD | 50 | 0.1 | 17:55 | Europe/London | 3 | none |
+| G (LGO (gasoil)) | Low Sulphur Gasoil (LGO) | ICE Futures Europe | USD | 100 | 0.25 | 16:30 | Europe/London | 3 | first_notice, daily_limit |
+| ALI (COMEX aluminium (exchange zone Chicago; daily settlement London 16:30)) | Aluminum | COMEX | USD | 25 | 0.25 | 16:30 | Europe/London | 3 | daily_limit, fees |
 
 Points to check:
 
@@ -74,12 +87,30 @@ Points to check:
 - The per-record `notes` hold the conflicts between older and current CME documents, which mostly concern listing
   windows.
 
-## 2. M1-M2 spreads (8)
+Batch 3 points:
+
+- **Lumber:** LBR (physically delivered, since 8 August 2022) replaced LBS (Random Length, delisted 16 May
+  2023). Use LBS only for history before 2022 and LBR after; the roll between the two is an owner choice.
+- **ICE London fees** (RC, C, W) are charged in GBP although RC and W are priced in USD.
+- **COMEX ALI** settles at 16:30 London time; its exchange zone is Chicago.
+- **Daily limits** are recorded where they are fixed in points: GF, ZO, DC. They are null where the limit is a
+  percentage (ES, ALI, LBR) or was not found (OJ, ZQ, G).
+- **CME fees** for ES, ZQ, GF, ZO, DC, ALI and LBR are unread, like the other CME roots.
+
+## 2. Spreads (16)
+
+- **Original 8:** front minus second contract of CL, Brent, NG, HO, ZC, ZS, ZW and HG.
+- **Batch 3 adds:** TY, FV, US, Bund (RX), Schatz (DU) and GC front minus second, and two inter-commodity spreads,
+  HO − RB and RB × 42 − CL.
+
+All are derived from licensed settlements, so they are runner-side only (02-D9).
+
+## 2b. The original eight (batch 1)
 
 These are derived instruments: front minus second contract of CL, Brent, NG, HO, ZC, ZS, ZW and HG, both legs from
 the held-contract schedule. They are computed from licensed settlements, so they are runner-side only (02-D9).
 
-## 3. Spot FX (25 pairs)
+## 3. Spot FX (28 pairs) and the broad dollar index
 
 | pair | group | quote | H.10 / FRED id | NDF | pip | free fixing |
 |---|---|---|---|---|---|---|
@@ -115,6 +146,13 @@ the held-contract schedule. They are computed from licensed settlements, so they
 - PTAX (BCB) covers BRL: four windows a day, with the closing rate the average of the four bulletins. It is
   verified, but its exact publication time is unknown.
 - The WMR 4pm fix needs an LSEG licence. It is not free.
+- **Batch 3** adds USDSGD (DEXSIUS), USDMYR (DEXMAUS) and USDCNY (DEXCHUS), all units per USD, and the nominal
+  broad dollar index DTWEXBGS (Jan 2006 = 100, from 2006-01-02). The older goods-only DTWEXB ran 1995-2019 and is
+  discontinued.
+- **TRY (02-D14, option only, not built):** TRY is not on H.10. The CBRT publishes indicative rates each business
+  day at 15:30 Turkey time (its data release calendar, www3.tcmb.gov.tr/veriyaytakvim). The USD rate is the average
+  of six hourly interbank snapshots from 10:00 to 15:00. An adapter would follow `fred_h10`'s design with a 15:30
+  Istanbul release. Whether the EVDS API is updated at the same time is UNVERIFIED.
 
 ## 4. EM swaps (20 tenor records): conventions only, no price source (03-D9)
 

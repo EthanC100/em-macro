@@ -13,16 +13,16 @@ def test_instrument_draft_covers_the_universe_and_cites_every_record():
     roots = {r["root"] for r in REF.records("future")}
     for r in ("ZT", "ZF", "ZN", "ZB", "FGBL", "R", "JB", "XT", "CGB", "CL", "B", "HO", "RB", "NG", "ZC", "ZW", "KE",
               "ZS", "ZM", "ZL", "KC", "SB", "CC", "CT", "HG", "SI", "GC", "LE", "HE", "AH", "FGBS", "FOAT", "FBTP",
-              "PL", "PA"):
+              "PL", "PA", "ES", "ZQ", "GF", "ZO", "DC", "LBR", "OJ", "RC", "C", "W", "G", "ALI"):
         assert r in roots, r
-    assert len(REF.records("fx_spot")) == 25 and len(REF.records("spread")) == 8
+    assert len(REF.records("fx_spot")) == 28 and len(REF.records("spread")) == 16
     for rec in doc["instruments"]:
         assert isinstance(rec["verified"], dict)
         if rec["kind"] != "irs":                                          # swaps: conventions only, no source
             assert rec["fully_verified"] == (bool(rec["verified"]) and all(rec["verified"].values()))
         else:
             assert rec["fully_verified"] is False and "03-D9" in rec["status"]
-        if rec["kind"] in ("future", "fx_spot", "irs"):
+        if rec["kind"] in ("future", "fx_spot", "irs", "index"):
             assert rec["sources"], rec["id"]
     assert len(REF.sha256()) == 64
 

@@ -1941,6 +1941,630 @@
     "value": 2.5,
     "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
    }
+  },
+  {
+   "instrument": "FUT_ES",
+   "root": "ES",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZQ",
+   "root": "ZQ",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_GF",
+   "root": "GF",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZO",
+   "root": "ZO",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_DC",
+   "root": "DC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_LBR",
+   "root": "LBR",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_LBS",
+   "root": "LBS",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_OJ",
+   "root": "OJ",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-09",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_RC",
+   "root": "RC",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.55
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_C",
+   "root": "C",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.56
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_W",
+   "root": "W",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.55
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_G",
+   "root": "G",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 0.28,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.6
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ALI",
+   "root": "ALI",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
   }
  ],
  "fx_spot": [
@@ -2354,6 +2978,57 @@
   },
   {
    "instrument": "FX_USDCZK",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDSGD",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDMYR",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCNY",
    "half_spread_bps": {
     "value": 7.5,
     "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",

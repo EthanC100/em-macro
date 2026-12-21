@@ -63,7 +63,9 @@ from manhattan.engine.pit import PitStore
 from . import store as ST
 from . import timing as TM
 
-LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table")
+LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
+           "sdmx_csv", "snb_csv")
+NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv")
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
@@ -89,14 +91,20 @@ class ReleaseSource:
     licence: str = "public"
     reference: str = ""
     layout_verified: bool = False   # column names checked against a real file
+    date_column: str = "week_ending"    # wide_table: the period column
+    release_lag_days: int | None = None  # rows without a release date and no calendar: period + this many days, an
+                                         # owner-approved conservative assumption (marked in ``reference``)
+    families: tuple = ()            # chat 02 data keys this source serves (batch 1-2 declarations)
 
     def __post_init__(self):
         if self.layout not in LAYOUTS:
             raise VintageError(f"layout must be one of {LAYOUTS}")
         if self.revisions not in REVISIONS:
             raise VintageError(f"revisions must be one of {REVISIONS}")
-        if self.layout in ("cftc_cot", "weekly_table") and not self.release_calendar:
-            raise VintageError(f"{self.id}: layout {self.layout} carries no release date; name a release calendar")
+        if self.layout in NO_RELEASE_IN_ROW and not self.release_calendar and self.release_lag_days is None:
+            raise VintageError(f"{self.id}: layout {self.layout} carries no release date; name a release calendar "
+                               "or a declared release lag")
+        object.__setattr__(self, "families", tuple(self.families))
         if self.licence not in ("public", "licensed"):
             raise VintageError("licence is public or licensed")
         object.__setattr__(self, "series_map", tuple(tuple(x) for x in self.series_map))
@@ -195,18 +203,59 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
                 v = _num(val)
                 if name is not None and v is not None:
                     out.append((name, p, v, None))
-    elif src.layout == "weekly_table":
-        if rows and "week_ending" not in rows[0]:
-            raise VintageError(f"{src.id}: weekly_table needs a week_ending column")
+    elif src.layout in ("weekly_table", "wide_table"):
+        dc = "week_ending" if src.layout == "weekly_table" else src.date_column
+        if rows and dc not in rows[0]:
+            raise VintageError(f"{src.id}: {src.layout} needs a {dc} column")
         for r in rows:
-            p = date.fromisoformat(r["week_ending"].strip())
+            p = date.fromisoformat(r[dc].strip()[:10])
             for col, val in r.items():
-                if col == "week_ending":
+                if col == dc:
                     continue
                 name = _name(src, col)
                 v = _num(val)
                 if name is not None and v is not None:
                     out.append((name, p, v, None))
+    elif src.layout == "nass_quickstats":
+        # USDA NASS Quick Stats CSV: one row per (statistic, period); ``load_time`` is when NASS loaded the value
+        # (taken as its release); the period is ``week_ending`` when present, else the end of the reference period
+        need = {"short_desc", "year", "Value", "load_time"}
+        if rows and not need <= set(rows[0]):
+            raise VintageError(f"{src.id}: nass_quickstats needs columns {sorted(need)}")
+        for r in rows:
+            name = _name(src, r["short_desc"].strip())
+            v = _num(r["Value"])
+            if name is None or v is None:
+                continue
+            p = r.get("week_ending", "").strip()
+            p = date.fromisoformat(p[:10]) if p else date(int(r["year"]), 12, 31)
+            out.append((name, p, v, date.fromisoformat(r["load_time"].strip()[:10])))
+    elif src.layout == "sdmx_csv":
+        # SDMX-CSV (Bundesbank, Norges Bank): KEY or SERIES_KEY, TIME_PERIOD, OBS_VALUE (one or many series)
+        if rows and not {"TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
+            raise VintageError(f"{src.id}: not an SDMX-CSV layout")
+        keycol = next((k for k in ("KEY", "SERIES_KEY") if rows and k in rows[0]), None)
+        for r in rows:
+            name = _name(src, r[keycol].strip() if keycol else "value")
+            v = _num(r["OBS_VALUE"])
+            if name is None or v is None:
+                continue
+            tp = r["TIME_PERIOD"].strip()
+            p = date.fromisoformat(tp if len(tp) == 10 else (tp + "-01" if len(tp) == 7 else tp + "-01-01"))
+            out.append((name, p, v, None))
+    elif src.layout == "snb_csv":
+        # SNB data portal CSV: metadata lines, then a header "Date;D0;Value" (semicolon separated)
+        text = raw.decode("utf-8-sig").splitlines()
+        start = next((i for i, ln in enumerate(text) if ln.replace('"', "").startswith("Date;")), None)
+        if start is None:
+            raise VintageError(f"{src.id}: no 'Date;...' header in the SNB file")
+        for r in csv.DictReader(text[start:], delimiter=";"):
+            name = _name(src, (r.get("D0") or "value").strip())
+            v = _num(r.get("Value", ""))
+            if name is None or v is None:
+                continue
+            dd = r["Date"].strip()
+            out.append((name, date.fromisoformat(dd if len(dd) == 10 else dd + "-01"), v, None))
     seen = {}
     for s, p, v, rel in out:
         k = (s, p, rel)
@@ -408,6 +457,8 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
         start = start_of.setdefault(src.id, seen)
         first_local.setdefault(src.id, retrieved.astimezone(ZoneInfo(cal.tz)).date())
         for s, p, v, rel in parse_vintage(src, raw):
+            if rel is None and src.release_calendar is None:
+                rel = p + timedelta(days=src.release_lag_days)      # the declared conservative lag
             if rel is None:
                 if events is None:
                     raise VintageError(f"{src.id}: release dates come from {src.release_calendar}; pass the events")
