@@ -159,8 +159,10 @@ averages its hypotheses"). Retired executables stay in the freeze manifest with 
 forward is allowed for the census, but they never enter `P_f`.
 
 How many: batches 1 to 6 hold 259 families and the equity map adds 26 evidence units, so about **285 enrolments**
-are planned; `N_F = 300` covers them. With no predictive power, each primary executable passes stage (b) with probability about 0.22, so a family of
-about 60 variants almost surely keeps one (the dry run measures it), and stage (b) will retire almost no family. Enrolments at different times split γ
+are planned; `N_F = 300` covers them. With no predictive power, each primary executable passes stage (b) with probability about 0.22. Because a family's
+grid points are correlated, its variants pass or fail together: the synthetic dry run at the catalogue's scale
+([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)) enrols 125 to 250 of the 259 families depending on that correlation
+(193 in its base case), always fewer than `N_F = 300`. The unspent γ waits for later enrolments. Enrolments at different times split γ
 equally within each time (v4.0 C2): a first forward batch of 15 (02-D5) gets a bar of about 2,590 each, and the
 next 270 about 7,130, against 6,667 for one enrolment of 300.
 

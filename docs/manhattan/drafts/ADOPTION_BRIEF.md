@@ -82,8 +82,9 @@ passes that make a family "Promising". *Cannot claim:* model tiers.
   (`reserve.evaluate_adaptive: false`). They go from stage (c) straight to forward enrolment.
 - So under route A, **survivors come from stages (a)–(c), not from the statistical screen**. Stage (b) lets
   about **22% of signals with no skill** through on ten years of daily history (29% on five), because it is noisy by
-  design. With about 60 variants a family, almost every family keeps at least one, so almost every family is
-  enrolled. It is a filter, not a verdict.
+  design. A family's variants are correlated, so they pass or fail together: a synthetic dry run at your catalogue's
+  scale enrolled **about 125–250 of the 259 families** (193 in its base case), keeping almost every family with real
+  skill. It is a filter, not a verdict.
 
 **Forward confirmation, with about 300 families enrolled at once** (protocol arithmetic):
 
@@ -93,7 +94,10 @@ passes that make a family "Promising". *Cannot claim:* model tiers.
 | 1.0 | about 18 | 0–8% of such families by 4 years, 2–34% by 10 |
 | 2.0 | about 5.6 | about a quarter by 4 years, more than half by 7–10 |
 
-Every confirmation lowers the bar for the rest, so these are worst cases at the start.
+Every confirmation lowers the bar for the rest, so these are worst cases at the start. The years are the protocol's
+arithmetic. The synthetic dry run, with the betting process as it really runs, took about **7 years** at Sharpe 2
+(5.3–8.9), confirmed 3 of 60 Sharpe-1 families within 10 years, and made no false confirmation
+([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)).
 
 ## 6. Integrity points, stated openly
 
