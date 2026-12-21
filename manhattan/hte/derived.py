@@ -229,12 +229,24 @@ def downside_beta(y: np.ndarray, x: np.ndarray, L: int = 252) -> np.ndarray:
 
 
 def basket_beta(r: np.ndarray, L: int = 252) -> np.ndarray:
-    """``beta252`` (B5-F243): rolling beta of each column on the equal-weight basket of all columns (the mean of
-    the finite returns per row), trailing L rows."""
+    """``beta252`` (B5-F243; chat 02's ``families/columns.py``): the OLS slope of each column's return on the
+    equal-weight basket m(t) of all columns over rows t-L+1 .. t. m(t) is NaN unless every column has a return, and
+    a beta is NaN if any row of its window is missing."""
     r = np.asarray(r, float)
-    n = np.isfinite(r).sum(axis=1)
-    basket = np.where(n > 0, np.nansum(r, axis=1) / np.maximum(n, 1), np.nan)
-    return rolling_beta(r, basket, L)
+    m = np.where(np.isfinite(r).all(axis=1), r.mean(axis=1, where=np.isfinite(r)) if r.size else np.nan, np.nan)
+    out = np.full_like(r, np.nan)
+    for t in range(L - 1, r.shape[0]):
+        xs = m[t - L + 1: t + 1]
+        if not np.isfinite(xs).all():
+            continue
+        xv = xs - xs.mean()
+        d = (xv * xv).sum()
+        if d <= 0:
+            continue
+        ys = r[t - L + 1: t + 1]
+        ok = np.isfinite(ys).all(axis=0)
+        out[t, ok] = (xv[:, None] * (ys[:, ok] - ys[:, ok].mean(axis=0))).sum(axis=0) / d
+    return out
 
 
 def mean_turnover(volume: np.ndarray, oi: np.ndarray, L: int = 63) -> np.ndarray:
@@ -262,17 +274,22 @@ def streak(r: np.ndarray) -> np.ndarray:
     return out
 
 
-def cover_ret(r: np.ndarray, oi: np.ndarray, L: int = 1) -> np.ndarray:
-    """``cover_ret`` (B5-F246): the return over the last L rows when open interest fell over the same rows (short
-    covering on a rally, long liquidation on a fall), else 0. ``oi`` must be the feature view: the vendor's latest
-    open interest is reported a day late (the vendor's pipeline notes), and the panel's feature view only shows
-    a value once it is known. DRAFT definition for chat 02 to confirm."""
+def cover_ret(r: np.ndarray, oi: np.ndarray, rolled: np.ndarray | None = None) -> np.ndarray:
+    """``cover_ret`` (B5-F246; chat 02's ``families/columns.py``, L = 1): a daily column,
+    cover_ret(t) = r(t) if OI(t) < OI(t-1), else 0; NaN if OI(t) or OI(t-1) is missing (never 0).
+
+    ``r`` and ``oi`` are the panel's feature views of the same session (the domain's feature shift covers both the
+    settlement and the open interest, the vendor's open interest arriving a day late). The panel serves the held
+    contract's open interest, not the root's aggregate, so ``rolled`` (the panel's ``rolls``: the held contract
+    changes at row t's close) makes the row after a roll NaN: a roll is not a fall. The look-back of B5-F246 is
+    the series transform's mean, not this column's."""
     r, o = np.asarray(r, float), np.asarray(oi, float)
-    cum = np.vstack([np.zeros((1,) + r.shape[1:]), np.cumsum(np.nan_to_num(r), axis=0)])
-    out = np.zeros_like(r)
-    for t in range(L, r.shape[0]):
-        fell = o[t] < o[t - L]
-        out[t] = np.where(fell, cum[t + 1] - cum[t + 1 - L], 0.0)
+    out = np.full_like(r, np.nan)
+    prev, cur = o[:-1], o[1:]
+    ok = np.isfinite(prev) & np.isfinite(cur)
+    if rolled is not None:
+        ok &= ~np.asarray(rolled, bool)[:-1]                     # held contract changed between t-1 and t
+    out[1:] = np.where(ok, np.where(cur < prev, r[1:], 0.0), np.nan)
     return out
 
 
@@ -325,13 +342,14 @@ COLUMN_RULES = (
                                                                                        "'world' and 'cmdty' baskets "
                                                                                        "need a definition (chat 02)"),
     ("downbeta (fx_risk_betas)", "downside_beta (252) of H.10 returns on ES returns", "built (runner-side: ES)"),
-    ("beta252 (B5-F243)", "basket_beta: rolling_beta (252) on the equal-weight basket of the universe", "built"),
+    ("beta252 (B5-F243)", "basket_beta: 252-row OLS slope on the equal-weight basket; NaN unless every root has a "
+                          "return and the window is complete", "built (chat 02's columns.py)"),
     ("downbeta (B5-F244)", "downside_beta (252) of root returns on ES returns", "built (runner-side: ES from the "
                                                                                  "December additions, 03-D23)"),
     ("turnover63 (B5-F245)", "mean_turnover: trailing 63-row mean of volume / open interest", "built"),
     ("streak (B5-F247)", "streak: signed run length of same-sign returns", "built"),
-    ("cover_ret (B5-F246)", "cover_ret: L-row return when open interest fell over the same rows, else 0",
-     "built as a DRAFT definition (chat 02 to confirm); open interest is a day late in the vendor feed"),
+    ("cover_ret (B5-F246)", "cover_ret: r(t) if OI(t) < OI(t-1), else 0; NaN on missing OI and on the row after a "
+                            "roll of the held contract", "built (chat 02 confirmed, families/columns.py)"),
     ("volbeta (fx_risk_betas)", "rolling_beta of H.10 returns on innovations in global FX volatility",
      "needs chat 02's definition of the innovation series"),
     ("ZQ2, oilshare, cattle_feeding_margin, CC_minus_LCC_usd, partners, holiday_ret, usd_broad", "named "

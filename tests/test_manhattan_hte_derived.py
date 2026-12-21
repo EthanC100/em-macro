@@ -123,9 +123,14 @@ def test_batch5_runner_columns():
     r = np.array([[0.01, -0.01], [0.02, 0.0], [0.01, -0.02], [-0.01, -0.01], [np.nan, 0.03]])
     s = DV.streak(r)
     assert s[:, 0].tolist() == [1, 2, 3, -1, 0] and s[:, 1].tolist() == [-1, 0, -1, -2, 1]
-    oi = np.array([[10, 5], [9, 6], [8, 6], [9, 5], [7, 4]], float)
-    c = DV.cover_ret(r, oi, 1)
-    assert np.allclose([c[1, 0], c[2, 0], c[3, 0], c[4, 1], c[1, 1]], [0.02, 0.01, 0.0, 0.03, 0.0])
+    oi = np.array([[10, 5], [9, 6], [8, 6], [9, 5], [7, np.nan]], float)
+    c = DV.cover_ret(r, oi)
+    assert np.isnan(c[0]).all() and np.allclose([c[1, 0], c[2, 0], c[3, 0], c[1, 1], c[2, 1]], [0.02, 0.01, 0.0, 0.0, 0.0])
+    assert c[3, 1] == -0.01 and np.isnan(c[4, 1])                       # missing OI is NaN, never 0
+    rolled = np.zeros_like(r, bool)
+    rolled[2, 0] = True                                                # held contract changes at row 2's close
+    c2 = DV.cover_ret(r, oi, rolled)
+    assert np.isnan(c2[3, 0]) and c2[2, 0] == c[2, 0]                  # a roll is not a fall
     vol = np.array([[5, 1], [5, 1], [5, 1], [5, 1], [5, 1]], float)
     t = DV.mean_turnover(vol, np.array([[10, 0], [10, 0], [5, 0], [5, 0], [5, 0]], float), 2)
     assert np.isnan(t[0, 0]) and t[1, 0] == 0.5 and t[2, 0] == 0.75 and np.isnan(t[2, 1])
@@ -134,3 +139,9 @@ def test_batch5_runner_columns():
     rr = np.column_stack([2 * m + 0.01 * rng.normal(size=300), 0.5 * m, -m]) / 100
     b = DV.basket_beta(rr, 252)
     assert b[-1, 0] > b[-1, 1] > b[-1, 2] and np.isnan(b[0]).all()
+    xs = rr[-252:].mean(axis=1)
+    want = np.polyfit(xs, rr[-252:, 0], 1)[0]
+    assert np.isclose(b[-1, 0], want)                                  # OLS slope on the basket
+    rr2 = rr.copy()
+    rr2[-5, 2] = np.nan
+    assert np.isnan(DV.basket_beta(rr2, 252)[-1]).all()               # a missing row voids every window holding it
