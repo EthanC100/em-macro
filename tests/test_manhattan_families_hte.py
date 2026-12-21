@@ -197,6 +197,12 @@ def test_converted_families_register_run_and_reconcile_on_a_synthetic_panel(tmp_
     reg.submit(bundles)
     fr = reg.freeze()
     assert fr["n_candidates"] == manifest["candidates"]
+    # R4: every registered candidate is in the candidate map, with its variants and executables
+    mapped = {r["candidate"]: r for r in manifest["candidate_map"]}
+    fv = ws.registry().frozen()
+    assert {fv.candidate_hash(i) for i in range(len(fv))} == set(mapped)
+    assert all(r["variants"] and len(r["variants"]) == len(r["executables"]) for r in mapped.values())
+    assert sum(r["campaign"] for r in mapped.values()) * 4 == len(mapped)          # c1 x equal of c1/c2 x 2
     out = Runner(ws, panel, Policy(), chunk_size=256, workers=1).run()
     rec = reconcile(ws, out["run_id"])
     assert rec["state"] == "closed" and rec["violations"] == []
@@ -363,3 +369,24 @@ def test_declared_sets_are_current():
     import json
     d = json.loads(HB.DECLARED_SETS_PATH.read_text())
     assert d["sets"] == HB.series_sets()
+
+
+TEST_EVENT_NAMES = {"mine_disruptions:copper": "event:test:mine_disruption:direction"}     # test-only placeholder
+
+
+def test_event_window_converts_with_served_event_names_and_holds_the_window(monkeypatch):
+    _, ev = HB.series_sets(with_events=True, names=TEST_EVENT_NAMES)
+    monkeypatch.setattr(HB, "EVENT_NAMES", TEST_EVENT_NAMES)
+    monkeypatch.setattr(HB, "EVENT_SETS", tuple(ev))
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B4-F228", "B4-F227"})
+    rows = {r["key"]: r for r in man["rows"]}
+    assert rows["B4-F228"]["template"] == "fam_event" and "no served event name" in rows["B4-F227"]["reason"]
+    stub = _VendorStub({"commodity": 0}, T=30, A=2, seed=1)
+    stub.meta = {"commodity": tuple(type("M", (), {"root": r})() for r in ("CL", "HG"))}
+    rs = np.array([np.nan] * 5 + list(range(25)), float)
+    val = np.where(np.arange(30) < 5, np.nan, -1.0)
+    stub.declared = lambda n: {"value": val, "rows_since": rs, "age_days": rs, "rows_to_next": np.full(30, np.nan)}
+    P = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", {
+        "events": "HG=event:test:mine_disruption:direction@1", "entry_delay_sessions": 2, "hold_sessions": 3})
+    assert list(np.flatnonzero(P[:, 1])) == [7, 8, 9] and (P[7:10, 1] == -1).all() and (P[:, 0] == 0).all()

@@ -68,8 +68,30 @@ XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 2
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
 DECLARED_SETS_PATH = C.HERE / "declared_sets.json"
 DECLARED_NAMES = json.loads(DECLARED_NAMES_PATH.read_text())["names"]
+# event_window: "<record source>:<entity>" -> chat 03's declared event name 'event:<source>:<type>[:<attr>]'
+EVENT_NAMES = json.loads(DECLARED_NAMES_PATH.read_text()).get("events", {})
 _SETS = json.loads(DECLARED_SETS_PATH.read_text())["sets"] if DECLARED_SETS_PATH.exists() else []
 SERIES_SETS = tuple(_SETS) or ("X=placeholder@1",)
+_EVSETS = json.loads(DECLARED_SETS_PATH.read_text()).get("event_sets", []) if DECLARED_SETS_PATH.exists() else []
+EVENT_SETS = tuple(_EVSETS) or ("X=event:placeholder:none@1",)
+
+
+def _event_entries(h: dict, root_map: dict, instruments, names: dict | None = None):
+    """The ``events`` string of fam_event (``ROOT=event name@1``), or (None, reason)."""
+    names = EVENT_NAMES if names is None else names
+    sig = h["signal"]
+    out = []
+    for ent, lab in sorted(sig["instruments"].items()):
+        if lab not in instruments:
+            continue
+        name = names.get(f"{sig['event_source']}:{ent}")
+        if name is None:
+            return None, f"event source {sig['event_source']}: no served event name yet (chat 03 mapping)"
+        root = root_map.get(lab)
+        if root is None:
+            return None, f"instrument {lab} has no root in the map"
+        out.append(f"{root}={name}@1")
+    return ("|".join(out), None) if out else (None, "no instrument of the universe has an event entity")
 
 
 def _series_refs(h: dict):
@@ -107,25 +129,32 @@ def _entries(h: dict, root_map: dict, instruments):
     return "|".join(out), None
 
 
-def series_sets(path: Path = LATEST) -> list:
+def series_sets(path: Path = LATEST, *, with_events: bool = False, names: dict | None = None):
     """Every fam_series ``series`` value the catalogue can produce under the rehearsal and draft root maps
     (``declared_sets.json``: the template's choice list)."""
     from . import census as N
     doc = N.merged(C.load(path))
-    out = set()
+    out, ev = set(), set()
     for f in doc["families"]:
         for h in f["hypotheses"]:
             for u in [h["universe"], *(h.get("alt_universes") or [])]:
                 for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS):
-                    e, _ = _entries(h, rm, doc["universes"][u]["instruments"])
+                    ins = doc["universes"][u]["instruments"]
+                    if h["signal"]["kind"] == "event_window":
+                        e, _ = _event_entries(h, rm, ins, names)
+                        if e:
+                            ev.add(e)
+                        continue
+                    e, _ = _entries(h, rm, ins)
                     if e:
                         out.add(e)
-    return sorted(out)
+    return (sorted(out), sorted(ev)) if with_events else sorted(out)
 
 
 def write_series_sets() -> None:
+    sets, ev = series_sets(with_events=True)
     DECLARED_SETS_PATH.write_text(json.dumps({"names_sha256": hashlib.sha256(DECLARED_NAMES_PATH.read_bytes())
-                                              .hexdigest(), "sets": series_sets()}, indent=1) + "\n")
+                                              .hexdigest(), "sets": sets, "event_sets": ev}, indent=1) + "\n")
 
 
 # signed_window drivers that are period-to-date basket differences of panel roots (columns.py, 03-D21):
@@ -747,6 +776,36 @@ def _series(cache, dom, p):
     return out
 
 
+def _event(cache, dom, p):
+    """event_window on chat 03's declared event arrays: for each entry ``ROOT=event name@w`` hold
+    ``w x sign(value)`` (the event's direction attribute; 1 without one) on rows with
+    ``entry_delay <= rows_since < entry_delay + hold`` of the latest known event. ``rows_since`` counts from the
+    event's date; chat 03 is asked for a count from the day the event became known (anchor_rule availability)."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    out = np.zeros((T, A))
+    roots = [m.root for m in cache.panel.meta[dom]] if _vendor(cache) else None
+    e0, hold = int(p["entry_delay_sessions"]), int(p["hold_sessions"])
+    for j, entry in enumerate(p["events"].split("|")):
+        root, rest = entry.split("=", 1)
+        name, w = rest.rsplit("@", 1)
+        if roots is not None:
+            if root not in roots:
+                raise PanelIndexError(f"root {root} is not in domain {dom}")
+            col = roots.index(root)
+        elif j < A:
+            col = j
+        else:
+            continue
+        d = _declared(cache, name)
+        if d is None:
+            continue
+        rs, val = np.asarray(d["rows_since"], float)[:T], np.asarray(d["value"], float)[:T]
+        live = np.isfinite(rs) & np.isfinite(val) & (rs >= e0) & (rs < e0 + hold)
+        out[:, col] += float(w) * np.where(live, np.sign(val), 0.0)
+    return out
+
+
 def _own(cache, dom, p):
     """series_ts on each root's own characteristic: +1/-1 where the transform's magnitude exceeds the threshold."""
     cum = cache.get(dom, "cum")
@@ -784,6 +843,11 @@ TEMPLATES["fam_series"] = TP.Template(
     {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
      "lookback": ("int", 1, 520), "threshold": ("float", 0.0, 1e9), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _series, lambda p: [("cum", {})])
+TEMPLATES["fam_event"] = TP.Template(
+    "fam_event", 1, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
+                     "sign": "+", "density": "sparse"},
+    {"events": ("choice", EVENT_SETS), "entry_delay_sessions": ("int", 0, 60), "hold_sessions": ("int", 1, 250)},
+    lambda p: 1, _event, lambda p: [("cum", {})])
 TEMPLATES["fam_signed"] = TP.Template(
     "fam_signed", 2, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
                       "period-to-date basket difference (catalogue)", "sign": "+", "density": "sparse"},
@@ -910,6 +974,20 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, "every look-back exceeds the warm-up limit"
         return "fam_spread", {"a": [hx[1]], "b": [hy[1]], "wa": [float(legs[x])], "wb": [float(legs[y])],
                               "lookback": lbs, "threshold": [float(v) for v in grid["threshold"]]}
+    if kind == "event_window":
+        entries, why = _event_entries(h, root_map, unis[uni]["instruments"])
+        if entries is None:
+            return None, why
+        for lab in set(sig["instruments"].values()) & set(unis[uni]["instruments"]):
+            hit, why = _locate(layout, root_map, lab)
+            if hit is None:
+                return None, why
+            if hit[0] != dom:
+                return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
+        if entries not in EVENT_SETS:
+            raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
+        return "fam_event", {"events": [entries], "entry_delay_sessions": grid["entry_delay_sessions"],
+                             "hold_sessions": grid["hold_sessions"]}
     if kind == "signed_window":
         a = sig.get("anchor", "")
         name = (sig.get("driver") or "")[len(DRIVER):] if (sig.get("driver") or "").startswith(DRIVER) else ""
@@ -968,7 +1046,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     doc = N.merged(doc) if include_inherited else doc
     doc = C.with_density(doc, density)
     unis = doc["universes"]
-    bundles, rows = [], []
+    bundles, rows, links = [], [], []
     for f in doc["families"]:
         if keys is not None and f["key"] not in keys:
             continue
@@ -977,7 +1055,8 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
         density_label = "sparse" if all(h["signal"]["kind"] == "scheduled_window" for h in f["hypotheses"]) else "dense"
         hfam = R.family(f"{f['key']} {af} {f['title']}", f["mechanism"].strip(), f["sign"], density_label)
         for h in f["hypotheses"]:
-            ah = S.spec_id(C.hypothesis_spec(fam_spec, h, doc))
+            hyp_spec = C.hypothesis_spec(fam_spec, h, doc)
+            ah = S.spec_id(hyp_spec)
             dom = HTE_DOMAIN.get(h["domain"])
             if dom is None:
                 rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": h["universe"],
@@ -999,6 +1078,8 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 bundles.append(b)
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
                              "candidates": R.grid_size(spec)})
+                links.append((spec, hyp_spec, uni))
+    manifest_links = links
     reasons = {}
     for r in rows:
         if not r["converted"]:
@@ -1016,7 +1097,53 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "families_converted": len({r["key"] for r in rows if r["converted"]}),
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
+    manifest["candidate_map"] = _candidate_map(manifest_links)
     return bundles, manifest
+
+
+# HTE's bindings against the campaign's (README, consistency audit R2-R4): cost multiplier c1 is the primary cost
+# slot (chat 03's E11 at multiplier 1), c2 its x2 stress; sizing "equal" is EW. "unit_risk" has no m02-bind/1
+# counterpart (VT10 = E7 is the primary sizing), so its candidates are HTE-only robustness runs.
+HTE_COST = {"c1": "primary", "c2": "E11x2"}
+HTE_SIZING = {"equal": "EW", "unit_risk": "HTE_UNIT_RISK"}
+
+
+def _candidate_map(links) -> list:
+    """Every HTE candidate (spec, grid point, cost, sizing) with its HTE candidate hash, the catalogue variants
+    (``AV-``) it evaluates and their executables (``XB-``), so "register every executable before any read" can be
+    checked (consistency audit R4). A catalogue parameter that HTE drops (``max_age_days`` on a price panel) makes
+    one HTE point stand for several variants. ``campaign`` is true where the XB is one of m02-bind/1's."""
+    out = []
+    for spec, hyp, uni in links:
+        sh = HID.full_hash(spec)
+        grid = spec["grid"]
+        by_point = {}
+        for v in C.variant_specs(hyp):
+            pt = v["point"]
+            hp = {}
+            for k, vals in grid.items():
+                x = pt.get(k, vals[0] if len(vals) == 1 else None)
+                if isinstance(x, int) and not isinstance(x, bool) and any(isinstance(y, float) for y in vals):
+                    x = float(x)
+                if x not in vals:
+                    hp = None
+                    break
+                hp[k] = x
+            if hp is not None:
+                by_point.setdefault(json.dumps(hp, sort_keys=True), []).append(v)
+        for key in sorted(by_point):
+            params = json.loads(key)
+            vh = HID.full_hash(R.variant_record(sh, params))
+            vs = by_point[key]
+            for c in spec["bindings"]["cost_model"]:
+                for z in spec["bindings"]["sizing"]:
+                    cost = hyp["primary_binding"]["cost_model_id"] if HTE_COST[c] == "primary" else HTE_COST[c]
+                    xb = [C.binding_id(C.binding(v, uni, cost, HTE_SIZING[z])) for v in vs]
+                    out.append({"hte_spec": sh, "params": params, "cost": c, "sizing": z,
+                                "candidate": HID.full_hash(R.candidate_record(vh, c, z)),
+                                "variants": [S.spec_id(v) for v in vs], "executables": xb,
+                                "campaign": HTE_COST[c] == "primary" and z == "equal"})
+    return out
 
 
 _BUCKETS = (
@@ -1030,7 +1157,7 @@ _BUCKETS = (
     ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
     ("LBS:", "LBS (delisted)"), ("ES:", "ES (equity)"),
     ("spread legs are not", "three-leg or converted spread"),
-    ("has no HTE template", "event_window (next: fam_event on the declared event arrays)"),
+    ("no served event name", "event_window without a served event name yet (chat 03 mapping)"),
     ("warm-up", "look-back above the warm-up limit"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
@@ -1117,6 +1244,11 @@ def write(bundles, manifest, out: Path) -> Path:
             if rec.get("synthetic") is not True:
                 raise ConvertError("HTE registers synthetic research records only (synthetic: true)")
     out.mkdir(parents=True, exist_ok=True)
+    if "candidate_map" in manifest:                     # its own file: one row per HTE candidate (R4)
+        cm = json.dumps(manifest["candidate_map"], sort_keys=True) + "\n"
+        (out / "candidates.json").write_text(cm)
+        manifest = {k: v for k, v in manifest.items() if k != "candidate_map"}
+        manifest["candidates_sha256"] = hashlib.sha256(cm.encode()).hexdigest()
     (out / "bundles.json").write_text(json.dumps([{"family": b.family, "hypothesis": b.hypothesis, "spec": b.spec}
                                                   for b in bundles], sort_keys=True) + "\n")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")

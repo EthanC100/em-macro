@@ -351,8 +351,11 @@ def variant_specs(hyp: dict) -> list[dict]:
 
 # The campaign's compute-only binding policy (02-D1 dense, 02-D2: bindings close the gap to about 1,000,000). It
 # extends each hypothesis's declared bindings (its universes, C2/C5/C10 bp, EW/VT10) with a cost stress, two more
-# volatility targets and two longer execution lags. Only the primary binding (declared universe and cost, VT10,
+# volatility targets and two longer execution lags. Only the primary binding (declared universe and cost slot, VT10,
 # lag 1) enters a family portfolio. Bindings at lag 1 keep the identity they had before this policy existed.
+# Cost and sizing labels (consistency audit R2-R3): the primary binding's cost slot is evaluated with chat 03's E11
+# cost model at multiplier 1; the flat C-levels (C2/C5/C10/C20 bp) of the other bindings are robustness bindings.
+# VT10 is E7, the primary sizing (02-D10); EW is "equal"; VT5 and VT20 (and HTE's unit_risk) are robustness.
 BINDING_POLICY = {"version": "m02-bind/1", "extra_cost_model_id": ("C20BP",), "extra_sizing_id": ("VT5", "VT20"),
                   "execution_lag": (1, 2, 3)}
 

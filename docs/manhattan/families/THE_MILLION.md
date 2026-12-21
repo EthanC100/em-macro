@@ -12,7 +12,7 @@ are stale). Open decisions: [README.md](README.md).
 
 **The million is a compute target of one million unique executables.** It is not a count of tests, hypotheses or
 discoveries. Evidence is counted per family (screening, forward e-process) and per variant inside a family (SPA,
-Romano-Wolf), exactly as [PROTOCOL_v3.1](../PROTOCOL_v3.1.md) says. Nothing in this document changes a level, a
+Romano-Wolf), exactly as the protocol says: [PROTOCOL_v3.1](../PROTOCOL_v3.1.md) today, v4.0 on adoption. Nothing in this document changes a level, a
 denominator or a correction.
 
 | level | identity | what it is | role in evidence |

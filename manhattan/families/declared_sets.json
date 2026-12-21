@@ -26,5 +26,6 @@
   "ZF=breakeven_10y@1|ZT=breakeven_10y@1|ZN=breakeven_10y@1|ZB=breakeven_10y@1",
   "ZN=h41_custody@1|ZB=h41_custody@1",
   "ZT=wti_spot@1"
- ]
+ ],
+ "event_sets": []
 }

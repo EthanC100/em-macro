@@ -116,7 +116,7 @@ never a count of tests. At contract-level cost that is 50 to 500 vCPU-hours, und
 | 02-D15 | The scale of the campaign: which levers reach about 1,000,000 executables (section 1, "The path to the million") | **About 300 families at `dense` grids (about 20,000 variants), and about 50 compute-only bindings per variant (costs to C20, sizings VT5 and VT15, and execution lag if allowed as a binding axis)**. Not 2,000 families, and no raise of the grid cap | the campaign plan, the cost and sizing registries, and whether execution lag joins the executable schema | **Ethan, 2026-12-21**: aim for about 1,000,000 executables with the largest number of good families across a broad range of techniques, then fill with variants and bindings. No pre-cutting: the ten flagged families stay; weak ideas drop out at the pre-registered tests and the minimum-correlation stage (chat 01's staged screen) |
 | 02-D16 | Binding set: `m02-bind/1` (EW/VT10 + VT5/VT20, C2/C5/C10 + C20, lags 1-3) or the master's 64-set (EW/VT5/VT10/VT15, lags 1-2) | **Keep `m02-bind/1`**: it reaches the million (1,000,080 against 666,720) | the binding policy and the AX schema | keep `m02-bind/1`; the AX execution-lag draft ([AX_EXECUTION_LAG.md](AX_EXECUTION_LAG.md)) is for Ethan at freeze. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D17 | The 40 TE/NT equity families: map them, or author new ones | **(a) Map them, not re-authored** | the equity row of the census | (a). decided by master under Ethan's delegation, 2026-12-21. Done: [EQUITIES_MAP.md](EQUITIES_MAP.md), 44 entries, 26 evidence units |
-| 02-D18 | The equity entries hold their variants as prose (`grouped_variants`), so they add 26 families but no variants or executables. Who writes their grids? | **The equities track**, at freeze of each family (chat 02 does not re-author them) | equity executables in the million | open |
+| 02-D18 | The equity entries hold their variants as prose (`grouped_variants`), so they add 26 families but no variants or executables. Who writes their grids? | **The equities track**, at freeze of each family (chat 02 does not re-author them) | equity executables in the million | the equities track writes its own grids at freeze; chat 02 does not re-author them. decided by master under Ethan's delegation, 2026-12-21 |
 
 **Batch 2 and grid density.** Batch 2's grids are *ladders*: every value an axis may take. `catalogue.with_density`
 turns them into grids of about 26 (`coarse`) or about 100 (`dense`) points, so either answer to 02-D1 fills them
@@ -185,8 +185,9 @@ EM rates stay thin (12 families) because no source exists for EM swaps (03-D9).
 pre-registered statistical tests and the minimum-correlation stage of chat 01's staged screen. The list is kept as a
 record of where the author expected weakness, written before any outcome.
 
-Judged on the economics and the testability of each mechanism only. No outcome was seen. Cutting a family before
-its freeze costs nothing; keeping a weak one costs screening power for every other family in its batch (S13 E4).
+Judged on the economics and the testability of each mechanism only. No outcome was seen. Every family here is
+adaptive, so there is no reserve screen for it. Under route A, keeping a weak family costs forward power: it dilutes
+the forward e-process's γ across more families. It costs no screening power (consistency audit R8).
 
 | family | why it is weak | suggestion |
 |---|---|---|
@@ -331,6 +332,42 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
 | LBS (delisted) | 2 | 5,280 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+
+**Costs and sizings in the campaign's terms** (consistency audit R2-R4, chat 01):
+
+| campaign label | meaning | role |
+|---|---|---|
+| primary cost slot (the hypothesis's `cost_model`) | chat 03's E11 cost model at multiplier 1 | primary |
+| C2 / C5 / C10 / C20 bp (`XB-` cost ids) | flat cost levels | robustness |
+| VT10 | E7 (02-D10) | primary sizing |
+| EW | equal weight | robustness |
+| VT5, VT20 | other volatility targets | robustness |
+| HTE `c1` / `c2` | E11 ×1 (the primary cost slot) / E11 ×2 | primary / robustness |
+| HTE `equal` / `unit_risk` | EW / HTE's unit risk (no `m02-bind/1` counterpart) | robustness |
+
+All families are adaptive. Stages (b) and (c) therefore act on the 17,205 primary executables, and the robustness
+bindings stay compute-only. Each bundle folder's `candidates.json` maps every HTE candidate (by HTE candidate
+hash) to the catalogue variants (`AV-`) and executables (`XB-`) it evaluates. Candidates whose `XB-` is in
+`m02-bind/1` are flagged `campaign` (R4). A test checks the map against the frozen HTE registry.
+
+**Roots not in the 2026-11 export: swap proposals** (for the master's sign-off; nothing is remapped). A swap is
+proposed only where an exported root carries the same economic exposure without changing the hypothesis.
+
+| root (label) | hypotheses | exported near-equivalent? | proposal |
+|---|---|---|---|
+| JB (JGB) | B1-F15, F16, F22, F24; B2-F73; B3-F121 | none: FGBL, R, FOAT and FBTP are other sovereigns, and the mechanisms are Japan-specific (BoJ, lifers) | no swap; add JB to the re-export |
+| XT (XM, ASX 10-year) | B3-F130, F143, F146 | none: no Australian rate in the export | no swap; add XT to the re-export |
+| ALI (COMEX aluminium) | B1-F43, F46, F50; B2-F99; B3-F131, F152; B5-F238 | none: HG is another metal (different supply and inventory cycle) | no swap; add ALI, or an LME source |
+| C (London cocoa, LCC) | B3-F155 | none: the family is the London-New York arbitrage itself | no swap; add C to the re-export |
+| W (white sugar, LSU) | B3-F156 | none: the white premium needs both legs | no swap; add W to the re-export |
+| RC (robusta) | B3-F154 | none: the arabica-robusta spread needs both legs | no swap; add RC to the re-export |
+| ZO (oats) | B3-F159 | none: the oats-corn spread needs both legs | no swap; add ZO to the re-export |
+| DC (Class III milk) | B3-F164 | none | no swap; add DC to the re-export |
+| OJ (orange juice) | B3-F127 | none | no swap; add OJ to the re-export |
+
+None has an exposure-preserving swap. Dropping a leg or a market changes the hypothesis. A reduced universe (for
+example `[RX, G]` without JB) would be a new hypothesis with a new `AH-` id, not a remap. The recommendation is to
+add these nine roots, all in chat 03's instrument draft, to the re-export request (about 7% of executables).
 
 **Binding sets (02-D16).** See [AX_EXECUTION_LAG.md](AX_EXECUTION_LAG.md), the draft AX schema change for execution
 lag. At dense:
