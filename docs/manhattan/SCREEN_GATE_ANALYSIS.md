@@ -115,7 +115,7 @@ of past items (days to two weeks). They are the largest uncertainty.
 | Model repair: a two-group prior in the apparent edge. The retention-spike attempt was "not identified", so this is research. Identification check first, then pilots on all five HB scenarios. A larger grid costs more per fit | 1–3 weeks, and may fail | | 1–2 days of pilots |
 | Draft v3.2 and simulation pre-registration v3 | 2–3 days | adoption: 1–2 weeks | |
 | Rerun development: all V3 scenarios (if `spa.py` changes, every version 1 run: about 1,700 CPU-hours) and five HB runs (520 CPU-hours, possibly 2–3 times more with a bigger grid) | | dispatch | about 1.5–3 days |
-| Held-out runner and criteria (this lane, under way) | 1–2 weeks, in parallel | 01-D5, and an H10 reading | |
+| Held-out runner: STD/LONG built; HB runner and report left (this lane) | about 1 week, in parallel | 01-D5, 01-D8 | |
 | Confirmation run 1, all held-out scenarios (about 2,100 CPU-hours) and evaluation | 1 day | tag and dispatch | about 1.5–2 days |
 | **Total** | | | **about 5–10 weeks if both repairs pass on the first try**. A failed repair adds a cycle of 2–4 weeks |
 
@@ -125,9 +125,9 @@ M and W/S(i) follow on set 2 after their repairs):
 | step | session work | owner | compute (wall) |
 |---|---|---|---|
 | Draft the split (text only, no method change, no development rerun: S(ii) and F already pass at full count on unchanged code) | 1–2 days | adoption: 1–2 weeks | |
-| Held-out runner and criteria at STD and LONG (the HB parts can wait) | 1–2 weeks, in parallel with adoption | 01-D5, an H10 reading | |
+| Held-out runner, criteria and routing at STD and LONG: **built** on this branch. Left: the held-out report (2–3 days) | 2–3 days, in parallel with adoption | 01-D5, 01-D8 | |
 | Confirmation of S(ii) and F: 13 STD runs and H11 LONG (about 950 CPU-hours) and evaluation | 1 day | tag and dispatch | about 1 day |
-| **Total to a confirmed screening route and forward test** | | | **about 2–4 weeks** |
+| **Total to a confirmed screening route and forward test** | | | **about 2–3 weeks**, mostly owner time |
 | Then M and W/S(i), as in the unsplit route, confirmed on set 2 | | | +5–10 weeks, not on the screen's path |
 
 **Not on either path:** forward **recording**. The campaign says not to wait. Recording observations is not a

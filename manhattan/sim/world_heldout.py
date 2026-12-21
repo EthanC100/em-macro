@@ -50,8 +50,9 @@ world's edge or volatility varies in time, the truth labels of SIM_PREREG §2.4 
   time, a gap of the set's length starting at each drawn day; a day whose standardised return is beyond 3 in
   absolute value is drawn 10 times as often), ``revision`` (the amount added after the 7-day lag to revised days,
   noise of 0.5 sd plus 0.1 in the strategy's favour), and ``stop_day`` with the final loss for the executables that
-  stop. ``X`` holds the final, revised values up to a stop and zero after it. **How the pipeline reads them is not
-  built yet** (see ``docs/manhattan/CONFIRMATION_RUN_1.md``).
+  stop (on a forward day: an executable of a frozen grid is live at its freeze). ``X`` holds the final, revised
+  values up to a stop and zero after it. The protocol's view of them (values at the lag, gaps) is
+  ``pipeline_heldout.as_seen``.
 - *H12.* ``K`` factors with daily volatility 1, the set's correlation between every pair and the set's Sharpe
   ratios. Each hypothesis has one ``β`` path per factor: a random walk started uniformly in [−1, 1], or constant
   at its start for the set's share of hypotheses. ``X`` is drawn as the defaults with ``D`` = Student-t(4). The
@@ -305,7 +306,7 @@ def _data_artefacts(q: dict, streams: seeds.Streams, fam: world.Family) -> None:
     revision = np.where(revised, H10_REVISION_SD * rng.standard_normal((H, m, days)) + H10_REVISION_FAVOUR, 0.0)
     stop = np.full((H, m), -1)
     stops = rng.random((H, m)) < q["stopped"]
-    when = rng.integers(0, days, size=(H, m))
+    when = rng.integers(HISTORY, days, size=(H, m))           # a stop happens to a live executable: after the freeze
     X = fam.X + revision
     for h, v in zip(*np.nonzero(stops)):
         s = int(when[h, v])
@@ -328,16 +329,17 @@ def _hedge_k(p: dict, streams: seeds.Streams, cm: HCommon, fam: world.Family, st
     beta = b0[:, :, None] + np.cumsum(steps, axis=2)
     unhedged = fam.X + np.einsum("hkt,kt->ht", beta, C)[:, None, :]
     Xh, _ = hedge_mod.hedged(unhedged.reshape(H * m, days), C)
-    fam.extra.update(true_X=fam.X, beta=beta, constant_beta=const)
+    fam.extra.update(true_X=fam.X, beta=beta, constant_beta=const, unhedged=unhedged.reshape(H * m, days), factors=C)
     fam.X = Xh.reshape(H, m, days)
 
 
-def batches(sid: str, p: dict, size_name: str, streams: seeds.Streams):
-    """Yield ``(batch from 0, freeze day, [families])`` of held-out world ``sid`` with set parameters ``p``."""
+def batches(sid: str, p: dict, size_name: str, streams: seeds.Streams, size: world.Size | None = None):
+    """Yield ``(batch from 0, freeze day, [families])`` of held-out world ``sid`` with set parameters ``p``.
+    ``size`` replaces the pre-registered size's dimensions (tests only: a smaller programme)."""
     if size_name not in SIZES_OF[sid]:
         raise ValueError(f"{sid} is not pre-registered at size {size_name}")
     scn = base_scenario(sid, p)
-    size = world.SIZES[size_name]
+    size = size or world.SIZES[size_name]
     n_b = world.programme(scn, size, streams)
     cm = common(sid, p, scn, streams)
     mirror = p.get("H01") if sid == "H11" else (p if sid == "H01" else None)

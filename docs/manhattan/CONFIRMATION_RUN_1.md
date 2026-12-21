@@ -16,40 +16,40 @@ set has been burned.
 
 | part | file | state |
 |---|---|---|
-| held-out parameter sets 1 to 3, H01 to H12 | `manhattan/sim/heldout_params.py` | done, tested on made-up hashes; its readings are decision 01-D5 |
-| the fifteen held-out worlds, as `world.Family` objects the pipeline reads | `manhattan/sim/world_heldout.py` | done, tested on hand-made parameters (`tests/test_manhattan_heldout_worlds.py`); readings in its docstring, decision 01-D5 |
-| the runner's refusal | `manhattan/sim/runlog.py` (tag guard), `run.py` ("not built yet") | unchanged: every held-out scenario is refused |
+| held-out parameter sets 1 to 3, H01 to H12 | `manhattan/sim/heldout_params.py` | done, tested on made-up hashes; readings: decision 01-D5 |
+| the fifteen held-out worlds, as `world.Family` objects the pipeline reads | `manhattan/sim/world_heldout.py` | done, tested on hand-made parameters; readings in its docstring, decision 01-D5 |
+| the held-out replication runner at **STD and LONG** (14 of the 21 runs: 13 at STD and H11 at LONG) | `manhattan/sim/pipeline_heldout.py` | done. The development pipeline unchanged; H12 with the hedge-aware test on `K` factors; M10 for H08m and H08x; the ledger view of H10 and H11 (values at the 7-day lag, gaps). The gap rule is a reading: decision 01-D8 |
+| which criteria each held-out run decides | `pipeline_heldout.required_criteria`, from `criteria.required` and `criteria_v2` | done, tested against the pre-registrations' tables |
+| routing | `run.py` | done: a held-out run has its own code identity (`CODE_FILES_HELDOUT`), its records go to `results/manhattan_sim/heldout/`, the set is drawn at the start of every call and written into the run log, seeds are on branch `k` |
+| the refusals | `runlog.check_heldout` (tag guard), `run.py` | unchanged: no held-out run starts without `--confirm k` on a clean commit tagged `manhattan-sim-confirm-k`. HB held-out runs are refused as not built |
 
-Both new files are outside every development code hash (`run.CODE_FILES*`; a test checks it), so the
-development records keep their identity.
+The new files are outside every development code hash (a test checks it), so the development records keep their
+identity. No method has been run on any held-out set. The runner tests use hand-made parameters, a made-up hash
+and a programme of eight families.
 
-## 3. What remains before the runner may accept a held-out scenario
+## 3. What remains before the whole confirmation run can start
 
-Each item is code for a later session of this lane, in new files, with tests. None of it changes a development
-file.
-
-1. **A held-out replication runner** (`pipeline_heldout.py`): `pipeline.run_replication`'s loop over
-   `world_heldout.batches` for STD and LONG (`pipeline.evaluate_family` and `pipeline.summarise` are reused as
-   they are); `hb_v2`'s loop for HB with three changes the held-out worlds need:
+1. **The held-out runner at HB** (H03, H05, H06, H07, H09, H10, H11: seven runs). It is `hb_v2.run_replication`'s
+   loop over `world_heldout.batches`, with three changes. That loop is version 2 code, so the held-out version is
+   a copy in a new file, with a test that it equals `hb_v2` on a development world:
    - **H06:** the model receives the real mechanism classes (`extra["mech"]`), not random ones (SIM_PREREG_v2 §2(f)).
    - **H09:** not-cheap families (`extra["cheap"] = False`) are handled as Protocol §9.2 says, and M8 is also read
      for late-starting families (dormant when their edge began, `extra["edge_start"]`, and not reactivated by the
      second of the dates at years 2, 4, 7, 10 after it; bound 0.25, V7).
-   - **H10 and H11:** the protocol's rules for a ledger with missing days at their due time, revisions after the
-     7-day lag, and stopped executables, applied to `extra["missing"]`, `extra["revision"]` and `extra["stop_day"]`.
-     Today `X` holds the final revised values and zeros after a stop. That is the data, not yet the protocol's
-     reading of it. This item needs the protocol's text on missing data, and it is the largest of the three.
-2. **Metrics and criteria for the held-out scenarios**: M10 in H08m and H08x; V2 for H08m on the practical truth;
-   V1 and V4 not required in H05, H11, H08x; V3 in H01, H02a, H03, H04 and H12 (hedge-aware in H12); V5 in H01, H04;
-   V6 to V8 and V12 at HB; V9. They are written in SIM_PREREG §5 and SIM_PREREG_v2 §5. The code has to list
-   them.
-3. **Routing in `run.py`**: a held-out code hash (`CODE_FILES_HELDOUT` = the development files of the route +
-   `world_heldout.py`, `heldout_params.py`, `pipeline_heldout.py`); the set drawn by
-   `heldout_params.heldout_set(k, seeds.prereg_hash(), prereg_v2.prereg_v2_hash())` at the start of every call and
-   written into the run log; seeds on branch `k` (`seeds.confirmation_branch`). The "not built yet" refusal is
-   removed only then. The tag guard of `runlog.py` stays.
-4. **Where it runs.** `manhattan-sim.yml` plans development runs only. A confirmation run is started by Ethan, from
-   the tagged commit, on the iMac or by a workflow input that a reviewed pull request adds. No session dispatches it.
+   - **H10, H11:** the reserve and forward estimates read through `pipeline_heldout.as_seen`.
+   Only the unsplit route needs it before confirmation. Under a split gate (decision 01-D6) the HB runs wait for
+   the model's repair.
+2. **A held-out report**: each run's metrics with their intervals, verdicts on `required_criteria`, and V9's M10.
+   It can reuse `metrics.summarise` and `metrics_v2`. It is needed only once a confirmation run has records.
+3. **Decision 01-D8** on the gap rule: accept the reading above, or have the faithful §6.6 rule built (a gap
+   across a week's end as one period covering `k` weeks at scale `s √k`). The faithful rule can be a new file
+   that only gapped records use, because no development world has gaps: no development record would change.
+   It is code that no development scenario exercises, which is true of the gap rule either way. It also needs a
+   reading §6.6 does not give: the test runs on portfolios of executables, and a gap in some of them is not a gap
+   in the portfolio's price. Recommended: accept the reading for run 1 and record it as a limitation.
+4. **Where it runs.** `manhattan-sim.yml` plans development runs only. Ethan starts a confirmation run from the
+   tagged commit, on the iMac or through a workflow input that a reviewed pull request adds. No session
+   dispatches it.
 
 ## 4. The run, once section 1 and section 3 hold
 

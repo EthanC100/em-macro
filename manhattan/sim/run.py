@@ -63,16 +63,27 @@ CODE_FILES_V2 = CODE_FILES + ("manhattan/stats/spa_hedged.py", "manhattan/sim/pi
 CODE_FILES_V2_HB = CODE_FILES + ("manhattan/stats/tiers.py", "manhattan/sim/hb.py", "manhattan/ledger.py",
                                  "manhattan/stats/hier_analytic.py", "manhattan/stats/dormancy.py",
                                  "manhattan/sim/hb_v2.py")
+# held-out worlds (SIM_PREREG §3.2, SIM_PREREG_v2 §3.2), run only in a tagged confirmation run: the development
+# code of version 2's STD route plus the held-out files, so no development record changes identity
+CODE_FILES_HELDOUT = CODE_FILES_V2 + ("manhattan/sim/world_heldout.py", "manhattan/sim/heldout_params.py",
+                                      "manhattan/sim/pipeline_heldout.py")
 PREREGS = ("v1", "v2")
 SHORT_OF_COUNT = ("pilot", "test", "part")      # labels under which fewer replications than pre-registered may be run
 EXIT_BUDGET = 75                                # EX_TEMPFAIL: the time budget ended the call; call again to continue
 
 
+def is_heldout(scenario: str) -> bool:
+    """H01 to H11 (SIM_PREREG §3.2) and H12 (SIM_PREREG_v2 §3.2)."""
+    return world.is_heldout(scenario) or scenario in criteria_v2.HEDGED_HELD_OUT
+
+
 def route(scenario: str, size: str, prereg_version: str = "v1") -> str:
-    """Which code makes this run: ``"v2"`` for what SIM_PREREG_v2 changed (when that version is asked for),
-    ``"v1"`` for everything else."""
+    """Which code makes this run: ``"heldout"`` for a held-out world, ``"v2"`` for what SIM_PREREG_v2 changed
+    (when that version is asked for), ``"v1"`` for everything else."""
     if prereg_version not in PREREGS:
         raise ValueError(f"unknown pre-registration version {prereg_version}")
+    if is_heldout(scenario):
+        return "heldout"
     if prereg_version == "v2" and (criteria_v2.is_twin(scenario) or size == "HB" or scenario in criteria_v2.HEDGED_FULL):
         return "v2"
     return "v1"
@@ -83,7 +94,8 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
     names the code that made it. Files that only report or log are not part of it."""
     h = hashlib.sha256()
     files = {("v1", False): CODE_FILES, ("v1", True): CODE_FILES_HB,
-             ("v2", False): CODE_FILES_V2, ("v2", True): CODE_FILES_V2_HB}[(version, size == "HB")]
+             ("v2", False): CODE_FILES_V2, ("v2", True): CODE_FILES_V2_HB,
+             ("heldout", False): CODE_FILES_HELDOUT, ("heldout", True): CODE_FILES_HELDOUT}[(version, size == "HB")]
     for rel in files:
         p = root / rel
         h.update(rel.encode())
@@ -92,7 +104,7 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
 
 
 def reps_path(scenario: str, size: str, branch: int, out: Path = OUT, version: str = "v1") -> Path:
-    base = out / "v2" if version == "v2" else out
+    base = out / version if version in ("v2", "heldout") else out
     return base / "reps" / f"{scenario}_{size}_b{branch}.jsonl"
 
 
@@ -120,7 +132,10 @@ def _ignore_sigint():
 
 
 def _one(args):
-    scenario, size, rep, branch, sha, version = args
+    scenario, size, rep, branch, sha, version = args[:6]
+    if version == "heldout":
+        from . import pipeline_heldout
+        return pipeline_heldout.run_replication(scenario, size, rep, args[6], branch=branch, sha=sha)
     if version == "v2":
         if size == "HB":
             from . import hb_v2
@@ -151,11 +166,17 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
     if twin and size != "STD":
         raise SystemExit(f"{scenario} is pre-registered at size STD only (SIM_PREREG_v2 section 3)")
-    if not twin and scenario not in world.SCENARIOS and not world.is_heldout(scenario):
+    held = is_heldout(scenario)
+    if not twin and scenario not in world.SCENARIOS and not held:
         raise SystemExit(f"unknown scenario {scenario}")
-    held = world.is_heldout(scenario)
+    if held and scenario in criteria_v2.HEDGED_HELD_OUT and prereg_version != "v2":
+        raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
     if not held and not twin and size not in world.SCENARIOS[scenario].sizes:
         raise SystemExit(f"{scenario} is not pre-registered at size {size} (SIM_PREREG section 3.1)")
+    if held:
+        from . import world_heldout
+        if size not in world_heldout.SIZES_OF[scenario]:
+            raise SystemExit(f"{scenario} is not pre-registered at size {size} (SIM_PREREG section 3.2)")
     if not 0 <= first <= reps:
         raise SystemExit(f"--first {first} must lie between 0 and --reps {reps}")
     version = route(scenario, size, prereg_version)
@@ -177,20 +198,27 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         options["first"] = first
     if deadline is not None:
         options["time_budget_seconds"] = round(max(0.0, deadline - time.time()), 1)
-    if version == "v2":             # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
+    if version in ("v2", "heldout"):    # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
         options.update(prereg_version="v2", prereg_v2_sha256=prereg_v2.prereg_v2_hash(),
                        protocol_v31_sha256=prereg_v2.protocol_v31_hash())
+    params = None
+    if held and confirm is not None:        # the set's values go into the run log; drawing them runs nothing
+        from . import heldout_params
+        params = heldout_params.heldout_set(confirm, seeds.prereg_hash(), prereg_v2.prereg_v2_hash())[scenario]
+        options["heldout_params"] = params
     rec = runlog.start(scenario=scenario, size=size, is_heldout=held, confirm=confirm, label=label,
                        reps=range(todo[0] if todo else reps, reps), branch=branch, options=options, path=log)
-    if held:
-        runlog.finish(rec, "failed", 0, path=log, extra={"reason": "held-out worlds are not built yet"})
-        raise SystemExit("held-out worlds are not built yet (MANHATTAN_PROGRESS.md, milestone C, remaining)")
+    if held:                        # runlog.start has already refused it unless this is a tagged confirmation run
+        from . import pipeline_heldout
+        if (scenario, size) not in pipeline_heldout.READY:
+            runlog.finish(rec, "failed", 0, path=log, extra={"reason": "held-out runs at HB are not built yet"})
+            raise SystemExit("held-out runs at HB are not built yet (docs/manhattan/CONFIRMATION_RUN_1.md, section 3)")
     path = reps_path(scenario, size, branch, out, version)
     path.parent.mkdir(parents=True, exist_ok=True)
     sha = seeds.prereg_hash()
     completed, status, reason, t0 = 0, "completed", "", time.time()
     spent = lambda: deadline is not None and time.time() >= deadline
-    jobs = [(scenario, size, r, branch, sha, version) for r in todo]
+    jobs = [(scenario, size, r, branch, sha, version) + ((params,) if held else ()) for r in todo]
     try:
         with path.open("a", encoding="utf-8") as f:
             def save(r):

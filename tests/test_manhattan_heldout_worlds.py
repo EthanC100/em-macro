@@ -243,3 +243,74 @@ def test_runner_still_refuses_held_out_scenarios(tmp_path):
 def test_development_code_hashes_do_not_include_the_held_out_files():
     for files in (run.CODE_FILES, run.CODE_FILES_HB, run.CODE_FILES_V2, run.CODE_FILES_V2_HB):
         assert "manhattan/sim/world_heldout.py" not in files and "manhattan/sim/heldout_params.py" not in files
+
+
+# ------------------------------------------------------------------ the held-out runner (STD and LONG)
+# Code checks only: hand-made parameters, a made-up hash, a programme of 4 batches of 2 families, and no metric's
+# value is looked at. No held-out set's draws are used.
+
+from manhattan.sim import pipeline_heldout as ph  # noqa: E402
+
+SMALL = world.Size("SMALL", 4, 2, 2, 2, 3, 6, 12)
+
+
+def test_the_ledger_view_of_gaps_and_revisions():
+    fam, _ = family("H10", pi1=0.0)
+    seen = ph.as_seen(fam)
+    H = world.HISTORY
+    assert np.array_equal(seen.X[:, :, :H], fam.X[:, :, :H])                  # history: final values
+    miss = fam.extra["missing"][:, :, H:].copy()
+    miss[:, :, -1] = False
+    assert np.all(seen.X[:, :, H:][miss] == 0)                                # nothing on a day missing at its due time
+    lagged = fam.X[:, :, H:] - fam.extra["revision"][:, :, H:]                # values stored at the lag
+    assert np.allclose(seen.X[:, :, H:].sum(axis=2), lagged.sum(axis=2))      # every gap's return enters, once
+    assert ph.as_seen(family("H01")[0]).X is not None and "missing" not in family("H01")[0].extra
+
+
+@pytest.mark.parametrize("sid", ["H01", "H08m", "H10", "H12"])
+def test_a_held_out_replication_runs_the_development_pipeline(sid):
+    p = HAND[sid] if sid != "H01" else dict(HAND["H01"], mirror_share=0.5)
+    out = ph.run_replication(sid, "STD", 0, p, branch=seeds.DEVELOPMENT, sha=FAKE1, size=SMALL)
+    assert out["kind"] == "heldout" and out["n_families"] == 8 and out["heldout_params"] == p
+    assert "m1_i_b4" in out and "m2_ii_y10" in out and "m3_p0.05_num" in out
+    if sid in ph.RARE:
+        assert "m10_den" in out and "m10_num_ii" in out and "m10_num_all" in out
+    if sid == "H12":
+        assert out["v31_p0.05_num"] == out["m3_p0.05_num"] and "oracle_p0.05_num" in out
+
+
+def test_held_out_routing_has_its_own_code_identity():
+    assert run.route("H01", "STD", "v1") == run.route("H12", "STD", "v2") == "heldout"
+    assert run.route("D01", "STD", "v2") == "v1" and run.route("D11", "STD", "v2") == "v2"
+    for f in ("manhattan/sim/world_heldout.py", "manhattan/sim/heldout_params.py", "manhattan/sim/pipeline_heldout.py"):
+        assert f in run.CODE_FILES_HELDOUT
+    assert set(run.CODE_FILES_V2) <= set(run.CODE_FILES_HELDOUT)
+    assert run.code_hash("STD", version="heldout") != run.code_hash("STD", version="v2")
+    assert run.reps_path("H01", "STD", 1, version="heldout").parent.parent.name == "heldout"
+    assert run.is_heldout("H12") and run.is_heldout("H01") and not run.is_heldout("D11")
+
+
+def test_hb_held_out_runs_are_refused_as_not_built(tmp_path, monkeypatch):
+    """With the tag guard bypassed (as if on the tagged commit) an HB held-out run still stops before any
+    replication; the set's values are replaced by hand-made ones so no set is drawn."""
+    from manhattan.sim import heldout_params
+    monkeypatch.setattr(runlog, "check_heldout", lambda *a, **k: None)
+    monkeypatch.setattr(heldout_params, "heldout_set", lambda k, a, b: dict(HAND, H12=HAND["H12"]))
+    with pytest.raises(SystemExit, match="HB are not built"):
+        run.run_scenario("H09", "HB", 400, confirm=1, out=tmp_path, quiet=True)
+    end = runlog.read(tmp_path / "runs.jsonl")
+    assert end[0]["options"]["heldout_params"] == HAND["H09"] and end[-1]["status"] == "failed"
+    assert not (tmp_path / "heldout").exists()
+
+
+def test_held_out_criteria_follow_the_pre_registrations():
+    assert ph.required_criteria("H01", "STD") == ["V1", "V2", "V3", "V4", "V5"]
+    assert ph.required_criteria("H05", "STD") == ["V2"]                     # V1 and V4 exempt: contaminated reserve
+    assert ph.required_criteria("H08x", "STD") == ["V9"]
+    assert ph.required_criteria("H08m", "STD") == ["V1", "V2", "V4", "V9"]
+    assert ph.required_criteria("H12", "STD") == ["V1", "V2", "V3", "V4"]
+    assert ph.required_criteria("H09", "HB") == ["V6", "V7", "V8", "V12"]
+    assert ph.required_criteria("H11", "LONG") == ["V2"]
+    p = ph.plan()
+    assert len(p) == 21 and sum(z == "STD" for _, z in p) == 13 and sum(z == "HB" for _, z in p) == 7
+    assert set(ph.READY) == {(s, z) for s, z in p if z != "HB"}
