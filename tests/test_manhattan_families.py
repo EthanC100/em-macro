@@ -285,8 +285,9 @@ def test_the_readme_path_table_is_what_the_census_computes_and_names_the_self_re
 
 def test_path_numbers_are_consistent():
     rows = N.path_numbers()
+    total = len(N.merged(C.load(N.LATEST))["families"])
     for (name, drop), r in rows.items():
-        assert r["families"] == (223 if drop else 233)
+        assert r["families"] == (total - len(N.WEAK) if drop else total)
         assert r["executables"] > r["variants"] > r["hypotheses"] > r["families"]
     assert rows[("coarse", False)]["variants"] < rows[("dense", False)]["variants"] <= rows[("cap 200", False)]["variants"]
 
@@ -321,3 +322,17 @@ def test_futures_drivers_use_point_in_time_cumulative_returns():
         assert "norgate_logpx" not in json.dumps(doc["families"])
     src = C.load(C.HERE / "batch_04.yaml")["data"]["norgate_cumret"]
     assert "point-in-time" in src["availability"]["reference"]
+
+
+# ---------------------------------------------------------------- batch 5: wider techniques
+
+def test_batch_5_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_5():
+    doc5 = C.load(C.HERE / "batch_05.yaml")
+    assert [f["key"] for f in doc5["families"]] == [f"B5-F{i}" for i in range(234, 250)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc5, d)) == []
+    c = N.census(C.with_density(N.merged(doc5), "dense"), None)
+    assert c["totals"]["families"] == 249 and c["totals"]["scientific_classes"] == 249
+    assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+    for path, text in N.outputs(C.HERE / "batch_05.yaml").items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
