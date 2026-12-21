@@ -31,9 +31,9 @@ Reported:   Π_f = Pr(θ_f ≥ θ_min | all data),  θ_min = 0.25              (
 
 | parameter | prior | grid | reading |
 |---|---|---|---|
-| `π` (share of the edge group) | Uniform(0, 1) | 20 midpoints 0.025, 0.075, ..., 0.975, equal weight | how many families stand apart from the base group |
-| `Δ` (distance of the edge group above the base group) | Uniform(0.24, 3.0) | 23 midpoints 0.30, 0.42, ..., 2.94 (step 0.12, a multiple of `μ_A`'s step 0.02), equal weight | the edge group sits at least about `θ_min` above the base group, which orders the groups (no label switching) and keeps them distinct at the scale the tiers read |
-| `τ_E` (spread of the edge group) | half-Normal(0.5), as `τ_A` | 5 equal-probability nodes | edges differ between families |
+| `π` (share of the edge group) | Uniform(0, 1) | 10 midpoints 0.05, 0.15, ..., 0.95, equal weight (the retention spike's nodes) | how many families stand apart from the base group |
+| `Δ` (distance of the edge group above the base group) | Uniform(0.24, 3.0) | 12 midpoints 0.355, 0.585, ..., 2.885 (step 0.23), equal weight | the edge group sits at least about `θ_min` above the base group, which orders the groups (no label switching) and keeps them distinct at the scale the tiers read |
+| `τ_E` (spread of the edge group) | half-Normal(0.5), as `τ_A` | 3 equal-probability nodes (0.105, 0.337, 0.691) | edges differ between families |
 
 - **One link to the future for both groups.** The edge group differs only in where `a_f` sits; `θ_f = ρ a_f + η_f`
   holds in both. This is the repair section 3 of `D08_SPIKE_SLAB.md` asked for: D08's two groups are in `a_f` (two
@@ -62,12 +62,22 @@ each component, so that the algebra checked there is the algebra used here. Chec
 3. on small data and a small grid, the grid posterior (`Π_f`, the share's posterior) equals a brute-force sum
    over every node, retention cell, retention-prior node and common-shock node, with two mechanism classes.
 
-## 3. Cost
+## 3. Cost, and the one change made in step 2 (before any identification run)
 
-The grid grows by `20 × 23 × 5 = 2,300` nodes on the axes that 3.1 prunes. Pruning (the reserve-only posterior,
-e^−18 of the best) and per-component tables keep a fit's cost to a multiple of 3.1's; the multiple is measured in
-step 2 and reported. If it is above the plan's 1.5 to 3, step 4's pilots still run (they are small); the cost
-of the full run is then restated before it is proposed.
+**Grid amendment, step 2, before step 3.** The first grid (20 nodes of `π`, 23 of `Δ`, 5 of `τ_E`: 2,300 new
+nodes) kept 0.8 to 1.7 million apparent-edge nodes after pruning with 40 to 100 families, because the new axes sit
+at their prior until many families are in, and a fit ran out of memory. The new axes were coarsened to the table
+above (10 × 12 × 3 = 360 nodes). The priors are unchanged; only their quadrature is. Measured on synthetic data with
+a third of families in an edge group: 264,000 nodes kept with 40 families, 131,000 with 100, 39,000 with 240.
+With 10 nodes the prior standard deviation of `π` is 0.2872, so half of it is 0.1436: criterion (1)'s **0.144**
+stands as written, and it is now exactly the retention spike's. Nothing else in this file changed, and no fit of
+any development scenario had been made when it was changed.
+
+**Cost.** A fit's work is about (kept nodes) × (families) × 140 retention and shock cells, roughly 1.5 × 10⁹
+evaluations whatever the date: one to three minutes for one model on one core, against seconds for 3.1. That is
+enough for step 3 (the central model at two dates). It is **far above** the plan's 1.5 to 3 times for the full
+run (six models at 40 reviews). If step 3 says GO, the cost is the first problem of step 4, and the full run's
+cost is restated before it is proposed.
 
 ## 4. The identification criterion (go/no-go for step 4), fixed before any run
 
