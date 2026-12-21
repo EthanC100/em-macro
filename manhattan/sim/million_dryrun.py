@@ -36,6 +36,8 @@ from scipy.signal import lfilter
 
 from manhattan.stats import elond, eprocess, screening, spa_prewhiten
 
+from manhattan.screen import stages
+
 from . import pipeline_v3
 
 HERE = Path(__file__).resolve().parents[2] / "results" / "manhattan_sim" / "million_dryrun"
@@ -58,6 +60,9 @@ GRID_CORR = (0.90, 0.995)                 # neighbouring grid points' signal cor
 N_F = 300
 ALPHA_F = 0.05
 SCALE_FLOOR = 0.5                         # the simulation's floor; portfolios are scaled to unit sd first
+RULES = stages.Rules()                    # the production stages (a)-(c): manhattan/screen/stages.py
+KNOWN = np.arange(np.datetime64("2019-12-31", "D") - np.timedelta64(T_X - 1, "D"),
+                  np.datetime64("2019-12-31", "D") + np.timedelta64(1, "D"))      # exploration dates, ending at the fence
 FIRST_FORWARD_BATCH = ("B1-F02", "B1-F09", "B1-F10", "B1-F12", "B1-F14", "B1-F16", "B1-F17", "B1-F26", "B1-F28",
                        "B1-F31", "B1-F33", "B1-F34", "B1-F37", "B1-F44", "B1-F47")      # 02-D5
 PLANTED = ((0.5, 3), (1.0, 3), (2.0, 2))  # (target family Sharpe ratio, number of families)
@@ -95,7 +100,6 @@ class Hyp:
     phi: float
 
 
-REASONS = {1: "never holds a position", 2: "missing > 5%", 3: "exact alias", 4: "cost cap", 5: "fewer than 252 periods"}
 
 
 def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: int, bpv: int,
@@ -148,25 +152,6 @@ def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: 
         rho = (sm @ rc) / (np.sqrt((sm * sm).sum(axis=1)) * math.sqrt(rc @ rc))
     rho = np.nan_to_num(rho)
     return Hyp(x=x, s=s, r=r, rho=rho, status=status, annual_cost=annual_cost, domain=domain, bpv=bpv, phi=phi)
-
-
-def near_alias_groups(X: np.ndarray, order: np.ndarray) -> np.ndarray:
-    """Stage (c): greedy founders in registration order; returns the kept mask over rows of ``X``. A row joins the
-    group of the first earlier founder it correlates with at ``ALIAS`` or more."""
-    n = X.shape[0]
-    keep = np.zeros(n, dtype=bool)
-    if n == 0:
-        return keep
-    Z = X - X.mean(axis=1, keepdims=True)
-    Z /= np.maximum(np.linalg.norm(Z, axis=1, keepdims=True), 1e-300)
-    C = Z @ Z.T
-    founders: list[int] = []
-    for i in order:
-        if founders and (C[i, founders] >= ALIAS).any():
-            continue
-        founders.append(i)
-        keep[i] = True
-    return keep
 
 
 def robustness_pass(h: Hyp) -> dict:
@@ -224,10 +209,12 @@ class FamOut:
     cum_fwd: np.ndarray | None = None
     Z_fwd: np.ndarray | None = None
     realised_sharpe_fwd: float = math.nan
+    comps: np.ndarray | None = None           # kept only with keep=True (forward-power research)
+    rho_mean: float = math.nan                 # mean stage-(b) ρ of the family's surviving primary executables
 
 
 def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa: bool, timers: dict,
-               grid_corr: tuple[float, float] = GRID_CORR) -> FamOut:
+               grid_corr: tuple[float, float] = GRID_CORR, keep: bool = False) -> FamOut:
     rng = np.random.default_rng([seed, i])
     T = T_X + T_R + T_F
     H = len(fam["hypotheses"])
@@ -235,33 +222,35 @@ def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa:
     out = FamOut(key=fam["key"], batch=fam["batch"], S=S, n_variants=sum(h["variants"] for h in fam["hypotheses"]),
                  n_exec=sum(h["variants"] * h["bindings_per_variant"] for h in fam["hypotheses"]))
     counts = {"a": 0, "b": 0, "c": 0, "a_reasons": {}}
-    surv_x, surv_order, rob = [], [], {"bindings_computed": 0, "over_cost_cap": 0}
+    rob = {"bindings_computed": 0, "over_cost_cap": 0}
     t0 = time.process_time()
     hyps = [make_hypothesis(rng, h["variants"], h["domain"], c, T, h["bindings_per_variant"], grid_corr)
             for h in fam["hypotheses"]]
     timers["generate"] += time.process_time() - t0
     t0 = time.process_time()
-    alive_x, reg = [], []
+    execs, series, where = [], {}, {}
+    known = KNOWN[1:]
     for hi, h in enumerate(hyps):
-        for code in np.unique(h.status[h.status > 0]):
-            counts["a_reasons"][REASONS[int(code)]] = counts["a_reasons"].get(REASONS[int(code)], 0) + int((h.status == code).sum())
-        counts["a"] += int((h.status > 0).sum())
-        ok = h.status == 0
-        passb = ok & (h.rho >= RHO_MIN)
-        counts["b"] += int((ok & ~passb).sum())
-        for v in np.flatnonzero(passb):
-            alive_x.append((hi, v))
-            reg.append(len(reg))
-    timers["stage_ab"] += time.process_time() - t0
-    t0 = time.process_time()
-    if alive_x:
-        X = np.vstack([np.nan_to_num(hyps[hi].x[v, :T_X]) for hi, v in alive_x])
-        keep = near_alias_groups(X, np.arange(len(alive_x)))
-        counts["c"] = int((~keep).sum())
-        kept = [alive_x[j] for j in np.flatnonzero(keep)]
-    else:
-        kept = []
-    timers["stage_c"] += time.process_time() - t0
+        for v in range(h.s.shape[0]):
+            xid = f"{fam['key']}-H{hi}-V{v}"
+            sig = h.s[v, : T_X - 1].copy()
+            g = h.x[v, 1:T_X]
+            sig[np.isnan(g)] = np.nan
+            execs.append(stages.Executable(id=xid, family=fam["key"], hypothesis=f"H{hi}", variant=f"H{hi}-V{v}",
+                                           registered=len(execs), primary=True, frequency="daily", predicted_sign=1))
+            series[xid] = stages.Series(known=known, signal=sig, forward_return=h.r[1:T_X], position=h.s[v, : T_X - 1],
+                                        gross_return=g, annual_cost=float(h.annual_cost[v]))
+            where[xid] = (hi, v)
+    recs = stages.run(execs, series, RULES)
+    timers["stage_abc"] += time.process_time() - t0
+    for r in recs:
+        if r.stage in ("a", "b", "c"):
+            counts[r.stage] += 1
+        if r.stage == "a":
+            counts["a_reasons"][r.reason] = counts["a_reasons"].get(r.reason, 0) + 1
+    kept = [where[r.id] for r in recs if r.passed]
+    passed_rho = [r.detail["rho"] for r in recs if r.passed]
+    out.rho_mean = float(np.mean(passed_rho)) if passed_rho else math.nan
     if robustness:
         t0 = time.process_time()
         for h in hyps:
@@ -279,6 +268,8 @@ def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa:
         by_h.setdefault(hi, []).append(v)
     xs = [hyps[hi].x[vs] for hi, vs in sorted(by_h.items())]
     comps = portfolio(xs)
+    if keep:
+        out.comps = comps
     t0 = time.process_time()
     n_w_r = T_R // eprocess.DAYS
     wi = eprocess.weekly_inputs(comps, T_X, (T_R + T_F) // eprocess.DAYS, SCALE_FLOOR)
@@ -339,7 +330,7 @@ def screen_candidates(fams: list[FamOut], n_s: int) -> dict:
 def replication(families: list[dict], seed: int, *, robustness: bool = False, spa: bool = True,
                 n_s: int = 8, grid_corr: tuple[float, float] = GRID_CORR) -> dict:
     S = planted_sharpe(families)
-    timers = {k: 0.0 for k in ("generate", "stage_ab", "stage_c", "robustness", "eprocess", "spa", "forward")}
+    timers = {k: 0.0 for k in ("generate", "stage_abc", "robustness", "eprocess", "spa", "forward")}
     wall = time.time()
     fams = [run_family(i, f, S[i], seed, robustness=robustness, spa=spa, timers=timers, grid_corr=grid_corr)
             for i, f in enumerate(families)]

@@ -65,7 +65,8 @@ Drops an executable for reasons that cannot depend on whether it made money:
   `|r|` only, so it is sign-blind);
 - its cost is above the cap: under the screen's cost model at multiplier 1 (SCREEN_EXECUTION_PREREG E11 and E14)
   and the 10% volatility target (E7), its average annual cost is more than **10% of capital**, so it would need a
-  gross Sharpe ratio above 1 just to break even (proposed default, decision 01-D13). Cost is computed from
+  gross Sharpe ratio above 1 just to break even (decision 01-D13, adopted by master under Ethan's delegation,
+  2026-12-21). Cost is computed from
   positions, prices, volume and volatility, never from the sign of a P&L;
 - it is an **exact alias** of an executable registered earlier (bit-identical position series on the exploration
   window). The earlier-registered one is kept, chosen by registration order, never by results.
@@ -176,7 +177,7 @@ What the forward test can then show, and when (Protocol §6.9, about 300 enrolle
 |---|---|---|
 | data, licence and point-in-time rules; the exploration and reserve windows (campaign §3: data audit) | Ethan | open |
 | cost model, turnover caps, capacity rules (stage (a)'s numbers): the cost model is SCREEN_EXECUTION_PREREG E11–E15 (chat 03); the cost cap is 01-D13 | Ethan, with chat 03 | open |
-| **01-D13**: stage (a)'s cost cap, average annual cost above 10% of capital at the 10% volatility target | master, under delegation | **recommended: adopt** |
+| **01-D13**: stage (a)'s cost cap, average annual cost above 10% of capital at the 10% volatility target | master, under delegation | **adopted, 2026-12-21** |
 | hypothesis families and their predicted signs | chat 02 | in progress elsewhere |
 | executable identity and attempt registration paths (campaign §1) | chat 03 and Ethan | open |
 | **01-D10**: D-1 adopted for this screen as in §2.4 (attempts never a denominator; SPA's `m` = every variant evaluated on the window; `n_b` = every frozen family) | master, under delegation | **recommended: adopt** |

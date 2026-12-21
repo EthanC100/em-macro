@@ -56,7 +56,11 @@ know: it is a filter, never evidence (C4).
 **Families enrolled at the same time share the γ mass of their positions equally.** 3.1 orders ties by family ID. For
 a batch of about 300 that gives the first family a bar of about 2,039 and the 300th one of about 11,364, for no
 reason but its ID. Here each of the `n` families enrolled at one time gets `γ̄ = (1/n) Σ_{i=r+1}^{r+n} γ(i; N_F)`,
-where `r` is the number already enrolled. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
+where `r` is the number already enrolled. **`N_F = 300` is fixed before the first batch is frozen and is never refitted**, whatever the number enrolled turns out
+to be (a small first batch, an undershoot after stage (b), or later batches): the synthetic dry run at the catalogue's
+scale enrols 125–250 families ([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)), and the unspent γ waits for later
+enrolments. Enrolment may be staged (a first forward batch of 15, 02-D5): the equal split applies within each
+enrolment time. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
 the same positions spends the same total (Appendix A.2 goes through with `γ_i` replaced by `γ̄`).
 
 **Why the forward test may be confirmed with this route.** Enrolment by history or by a pre-screen does not harm
