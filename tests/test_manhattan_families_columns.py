@@ -100,3 +100,15 @@ def test_served_snapshot_covers_every_declared_reference():
     assert set(served["refs"]) == refs and served["commit"]
     assert all(x["kind"] in ("series", "event", "derived", "panel", "runner_derived", "unserved")
                for x in served["refs"].values())
+
+
+def test_batch_1_identities_carry_no_derived_columns_and_its_formulas_are_listed():
+    doc = _doc()
+    for f in doc["families"]:
+        if f.get("_batch", 1) != 1:
+            continue
+        fam = C.family_spec(f, 1, doc.get("_parents"))
+        for h in f["hypotheses"]:
+            assert "derived_columns" not in C.hypothesis_spec(fam, h, doc)
+    for name, keys in DC.BATCH1_FORMULAS.items():
+        assert name in DC.COLUMNS and all(k.startswith("B1-") for k in keys)

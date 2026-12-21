@@ -342,7 +342,10 @@ def hypothesis_spec(fam: dict, h: dict, doc: dict) -> dict:
         bindings={"universe_id": sorted([h["universe"], *(h.get("alt_universes") or [])]),
                   "cost_model_id": list(COST_MODELS), "sizing_id": list(SIZINGS)},
         grid=h["grid"],
-        **({"derived_columns": cols} if (cols := DC.contract_block(h, u["instruments"])) else {}))
+        **({"derived_columns": cols} if fam.get("catalogue_batch") != 1
+           and (cols := DC.contract_block(h, u["instruments"])) else {}))
+# Batch 1's identities are fixed (02-D5): its derived columns' formulas are in columns.py (BATCH1_FORMULAS lists
+# them with their hashes) but do not enter its AH ids. Every later batch records them in derived_columns.
 
 
 def variant_specs(hyp: dict) -> list[dict]:

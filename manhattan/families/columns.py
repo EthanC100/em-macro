@@ -165,6 +165,63 @@ COLUMNS = {
         "decision": "keep",
         "note": "Confirms chat 03's draft derived.cover_ret at L = 1 (PR #124 f850be7), with the timing above.",
     },
+    "ust_ret_since_foreign_close": {
+        "used_as": "ust_ret_since_foreign_close:<root> (series_ts, level), traded in the foreign bond <root>",
+        "formula": [
+            "r_TY(t) = c_ZN(t) - c_ZN(t-1): the 10-year note's same-contract return between consecutive settlements",
+            "ust_ret_since_foreign_close_X(t) = r_TY(t), used from the first close of X after the US settlement of t",
+            "(daily data cannot split the US session at X's close; the part of r_TY(t) before X's close on t is "
+            "already in X's price, which biases the signal towards zero and never looks ahead)",
+        ],
+        "params": {"us_root": "ZN"}, "inputs": ["norgate_cumret:ZN"], "licence": "runner-side (02-D9)",
+        "decision": "keep",
+        "note": "Served as the rates domain's cross-domain lead (fam_lead with driver_shift) once ZN is re-exported.",
+    },
+    "sep_dots_gap": {
+        "used_as": "sep_dots_gap (series_ts, level) on ZQ2",
+        "formula": [
+            "dot(s) = the median FOMC participant's projection of the fed funds rate at the end of next year, in the "
+            "SEP released on day s (Federal Reserve, public)",
+            "fut(s) = 100 - settlement of s of the 30-day fed funds contract for December of next year",
+            "sep_dots_gap(s) = dot(s) - fut(s), dated and usable at the close of SEP day s; constant until the next SEP",
+        ],
+        "params": {"horizon": "December of the year after the SEP"},
+        "inputs": ["fed_sep (public)", "norgate ZQ per-contract settlements"], "licence": "runner-side (02-D9)",
+        "decision": "keep",
+        "note": "Needs ZQ in the re-export and the SEP medians captured (chat 03).",
+    },
+    "bill_supply": {
+        "used_as": "bill_supply (series_ts, level) on TU",
+        "formula": [
+            "for each weekly announcement day a: sum of the offering amounts of the Treasury bill auctions announced on "
+            "a, minus the face value of the bills maturing on those auctions' settlement dates",
+            "bill_supply(a) = that net amount (USD bn), usable from the first close after the announcement",
+        ],
+        "params": {"securities": "bills, all tenors incl. CMBs"},
+        "inputs": ["treasury_ops auction_announced (offering amount)", "treasury_ops maturities"],
+        "licence": "public", "decision": "keep",
+        "note": "chat 03's treasury_ops events carry the inputs; this fixes the aggregation.",
+    },
+    "ust_coupon_sizes": {
+        "used_as": "ust_coupon_sizes (spread_ts, change) on TU/TY",
+        "formula": [
+            "for each quarterly refunding statement q: the sum of the announced offering sizes of the 2y, 3y, 5y, 7y, "
+            "10y, 20y and 30y nominal coupon auctions planned for the coming quarter (USD bn)",
+            "ust_coupon_sizes(q) = that sum, usable from the first close after the statement; change = quarter on quarter",
+        ],
+        "params": {"tenors": ["2y", "3y", "5y", "7y", "10y", "20y", "30y"], "excludes": "TIPS, FRNs"},
+        "inputs": ["treasury_ops refunding"], "licence": "public", "decision": "keep",
+        "note": "Maps chat 03's refunding event onto one number per quarter.",
+    },
+    "sahm_realtime": {
+        "used_as": "sahm_realtime (series_ts, level)",
+        "formula": [
+            "FRED SAHMREALTIME as first published (ALFRED vintage of each release), no later revision",
+        ],
+        "params": {"fred_id": "SAHMREALTIME"}, "inputs": ["fred (ALFRED vintages)"], "licence": "public",
+        "decision": "keep",
+        "note": "A public FRED series: chat 03 captures it as a FRED release, nothing is derived.",
+    },
     "beta252": {
         "used_as": "norgate_cumret:beta252:<root> (series_xs, level)",
         "formula": [
@@ -176,6 +233,11 @@ COLUMNS = {
         "note": "Frazzini-Pedersen betting against beta inside the commodity universe.",
     },
 }
+
+
+# Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
+# bound to them by this list (name -> family keys) and its hashes, not by their identity.
+BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",)}
 
 
 def entry_sha256(name: str) -> str:
