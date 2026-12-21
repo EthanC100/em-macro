@@ -49,6 +49,57 @@ covers four things:
 
 The agent side of recording is ready on synthetic data. What remains is custody, credentials and switches.
 
+## 2b. What the weekly e-process needs, and where the recorder keeps it (master item 13)
+
+Checked against chat 01's specification: Protocol v3.1 sections 2.2-2.4 and 6, and `manhattan.stats.eprocess`,
+`elond` and `tailrisk`. The weekly process stays; the daily one was rejected. Before this round the recorder kept
+only the daily observations. `manhattan/ops/eprocess_record.py` fills the gaps; it reuses chat 01's functions and
+does not re-implement them.
+
+| need | record | sealed or public | state |
+|---|---|---|---|
+| per enrolled family: id, enrolment time, γ position | `eprocess_freeze`: `(j_first, n, r)`, γ = the batch's Σ γ(j; 300) / n (R7) | public | **built** |
+| `P_f` members (XB- id and hypothesis of each surviving primary executable) and their weights `1/(m_h H_f)` | `eprocess_freeze` | public | **built** |
+| start-up history: at least 252 days of each component's daily returns before the freeze, plus the 756-day hedge window of factor returns | `eprocess_freeze` (`startup`, `factors`), with their hashes and day counts public | **sealed**: these days are after the exploration fence | **built; needs a decision, see below** |
+| daily: net return after costs and its value date | the existing `observation` (`net`, `date`) | sealed | existing |
+| daily: PIT timestamp | `observation.pit_available`, the latest first-seen day of the session's inputs | public | **built** (`ops.forward`) |
+| daily: eligibility, reconstruction and weight flags | `observation` (`eligible`, `reconstructed`, `evidential_weight`); the `P_f` weight is fixed in the freeze record | public | existing |
+| daily: core factor returns (to re-estimate β from the past) | `eprocess_day` | sealed (licensed market data; with `P_f` they would undo the hedge) | **built**. The core factors themselves are not frozen yet (Protocol §2.2: "not yet built"). Until they are, β = 0 and X = r |
+| weekly, per component: hedged `P_d`, EWMA state (the two sums), `P_w`, `s_w`, `Z_w`, `Y_w = max(Z_w, −6)`, the bet decision (`VR̂` over the prior 252 standardised days), the six log-wealths | `eprocess_week`, with `input_sha256` (a hash chain over the input days) per component | sealed; the hashes are public | **built**; equal to `stats.eprocess` on 5-day weeks (tested) |
+| weekly guard (`t`, `ΣZ`, `ΣZ²`, the variance at `m = 52`) and tail state (`ΣY`, `ΣZ`, `N_trunc`, worst week) | `eprocess_week` | sealed | **built** |
+| e-LOND: family wealth and guard at each week's end, the running `R`, every rejection with its week | `eprocess_elond` | sealed; the week and the payload hash are public | **built**; equal to `stats.elond.run` (tested) |
+
+**How it runs without Ethan seeing outcomes.**
+- The nightly runner already holds each executable's daily net return in the clear, in memory, from the
+  first-seen captures and the frozen executables. It seals the value before writing it.
+- The weekly step runs in the same job. It recomputes every component's daily series from the captures (first-seen
+  values only, so a revision never rewrites the process), hedges them, evaluates the weeks that are due (7 days
+  after each week ends, §6.6), and runs e-LOND.
+- It writes sealed payloads and public hashes only, and prints nothing but counts.
+- The runner holds only the custodian's **public** key and never opens an earlier record. The process is a
+  deterministic function of the captures, so sealing never delays it, whichever custody route 03-D26 chooses
+  (custodian, time-lock or hybrid).
+- Rejections stay sealed but are timestamped: the nightly OpenTimestamps anchor covers the ledger head, so when a
+  rejection happened is provable later.
+- At evaluation the custodian opens the records. `eprocess_record.verify_weeks` recomputes every snapshot and the
+  e-LOND path from the opened daily values and checks the hash chains.
+- **Limit (procedural):** someone who can read the captures and run the frozen executables could recompute the
+  returns. The ledger never holds them in the clear, and Ethan's freeze-role rule is not to run that computation.
+
+**Open points for master and Ethan:**
+1. **Start-up history versus the fence.** Section 2.2 asks for 252 days of returns before the first forward
+   period. Before a 2026-27 freeze those are post-2019 dates, and no session may read them in the clear. The
+   recorder seals them, and the runner computes them from captures. Captures exist only from monitoring start, so
+   earlier days are backfilled (reconstructed). The alternative in §2.2 is a burn-in: the first 252 forward days
+   carry no evidential weight. This needs a decision (Ethan or master): sealed start-up from captures and backfill,
+   or burn-in.
+2. **Calendar weeks.** The recorder uses ISO calendar weeks with `s_w = √(days in the week) · s_d`, as §6.1 says.
+   `stats.eprocess` uses 5-day blocks (for the simulation). The two are identical when every week has 5 trading
+   days, which is how the test checks them. A holiday week differs only in the number of days.
+3. **Wiring.** The runner step that calls this module waits on N1's runner merge (03-D27: `runner.py` is shared).
+   It is described as step 4 in `drafts/manhattan-ops-runner.forward-steps.yml` (a comment, not runnable until
+   that wiring exists).
+
 ## 3. Recommended defaults
 
 | choice | recommendation | why |
