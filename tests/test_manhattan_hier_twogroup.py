@@ -32,7 +32,7 @@ def _data(n: int, seed: int, r_F: float = 0.1, classes: int = 3) -> ha.Data:
 def test_share_zero_is_the_analytic_model():
     d = _data(8, 3)
     one = ha.fit_many(d)
-    two = tg.fit_many(d, grid=tg.Grid(share=np.array([0.0]), delta=np.array([0.3]), tau_e=np.array([0.2])))
+    two = tg.fit_many(d, grid=tg.Grid(share=np.array([0.0]), share_w=None, delta=np.array([0.3]), tau_e=np.array([0.2])))
     for a, b in zip(one, two):
         assert a.spec == b.spec and a.grid_points == b.grid_points and a.ok == b.ok
         assert abs(a.log_evidence - b.log_evidence) < 1e-9
@@ -84,7 +84,8 @@ def test_grid_posterior_matches_brute_force_sum():
     """Every node, retention cell, retention-prior node and common-shock node summed by hand, two classes."""
     d = _data(6, 11, r_F=0.15, classes=2)
     g = tg.Grid(mu=np.array([-0.1, 0.2, 0.5]), tau=np.array([0.2, 0.5]), psi=np.array([1.0, 1.2]),
-                share=np.array([0.1, 0.5, 0.8]), delta=np.array([0.5, 1.1]), tau_e=np.array([0.2, 0.6]), prune=None)
+                share=np.array([0.1, 0.5, 0.8]), share_w=np.array([0.2, 0.3, 0.5]), delta=np.array([0.5, 1.1]),
+                tau_e=np.array([0.2, 0.6]), prune=None)
     sp = ha.SPECS[0]
     fit = tg.fit(d, sp, grid=g)
     lq, lph = ha.rho_prior(sp.mu_rho)                                    # (Hn, G), (Hn,)
@@ -105,7 +106,8 @@ def test_grid_posterior_matches_brute_force_sum():
                                              delta=g.delta[q], tau_E=g.tau_e[r], rho=rho, nu=nu, r_F=d.r_F)
                     L[n, gi, v, f] = cf["log_lik"]
                     S[:, n, gi, v, f] = cf["pi"], cf["mean"], cf["sd"] ** 2 + cf["mean"] ** 2, cf["edge_group"]
-    lprior = np.array([norm.logpdf(g.mu[i], *ha.PRIORS["mu_A"]) for (i, *_rest) in nodes])
+    lprior = np.array([norm.logpdf(g.mu[i], *ha.PRIORS["mu_A"]) + math.log([0.2, 0.3, 0.5][p])
+                       for (i, _j, _k, p, *_rest) in nodes])
     # log weight of (node, h, shock, ρ cell of class 0, ρ cell of class 1)
     Lc = np.stack([L[..., cls == c].sum(axis=-1) for c in (0, 1)])                     # (2, nodes, G, V)
     joint = (lprior[:, None, None, None, None] + lph[None, :, None, None, None] + lnu[None, None, :, None, None]
@@ -126,15 +128,28 @@ def test_grid_posterior_matches_brute_force_sum():
         assert fit.edge_group[f] == pytest.approx((wf * S[3, ..., f]).sum(), abs=1e-6)
     share = np.array([post[[n for n, nd in enumerate(nodes) if nd[3] == p]].sum() for p in range(3)])
     np.testing.assert_allclose(fit.share_post, share, atol=1e-10)
-    # the evidence includes the equal prior weights of the new axes
-    assert fit.log_evidence == pytest.approx(logZ - math.log(3 * 2 * 2), abs=1e-8)
+    # the evidence includes the prior weights of the new axes (the share's as given, Δ's and τ_E's equal)
+    assert fit.log_evidence == pytest.approx(logZ - math.log(2 * 2), abs=1e-8)
 
 
 def test_draws_follow_the_posterior():
     d = _data(6, 5)
     g = tg.Grid(mu=np.linspace(-0.3, 0.9, 13), tau=np.array([0.2, 0.5]), psi=np.array([1.0]),
-                share=np.array([0.2, 0.5]), delta=np.array([0.6, 1.2]), tau_e=np.array([0.3]))
+                share=np.array([0.2, 0.5]), share_w=None, delta=np.array([0.6, 1.2]), tau_e=np.array([0.3]))
     fit = tg.fit(d, grid=g, draws=20_000, seed=4)
     assert fit.draws.shape == (20_000, 6)
     np.testing.assert_allclose(fit.draws.mean(axis=0), fit.mean, atol=0.03)
     np.testing.assert_allclose((fit.draws >= ha.THETA_MIN).mean(axis=0), fit.pi, atol=0.02)
+
+
+def test_revision_grid():
+    """Revision 1: Δ's floor is two reserve standard errors; the share's prior is uniform (weights = cell widths)."""
+    g = tg.Grid()
+    assert tg.DELTA_FLOOR == round(2 * math.sqrt(252 / 1750), 2) == 0.76
+    assert g.delta.min() > 0.76 and g.delta.max() < 3.0 and g.delta.size == 12
+    w = np.exp(g.log_share_w)
+    assert w.sum() == pytest.approx(1.0) and g.share.min() == pytest.approx(0.005)
+    sd = math.sqrt(w @ g.share**2 - (w @ g.share) ** 2)
+    assert sd == pytest.approx(math.sqrt(1 / 12), abs=0.01)          # criterion (1)'s 0.144 is half of it
+    v1 = tg.grid_v1()
+    assert v1.delta.min() == pytest.approx(0.355) and v1.share.size == 10 and v1.share_w is None

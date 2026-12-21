@@ -55,8 +55,27 @@ def calib(pi, edge):
             np.bincount(b, weights=pi, minlength=hb.PI_BINS).tolist()]
 
 
+GRIDS = {"v1": tg.grid_v1, "r1": tg.Grid}          # the first specification (step 3) and revision 1 (04-D1)
+INSIDE = 0.76                                     # revision 1's floor: "edges inside 0.76" are θ_min ≤ a < θ_min + 0.76
+
+
+def tag(grid: str) -> str:
+    return "" if grid == "v1" else f"{grid}_"
+
+
+def groups(pi, mean, true_f, true_h) -> dict:
+    """Revision 1, section 3(b): for edges inside the floor and for every true apparent edge, the count, the sum of
+    stated Π, the count with a true forward edge and the sum of (posterior mean − true forward edge)."""
+    out = {}
+    for name, sel in (("inside", (true_h >= world.THETA_MIN) & (true_h < world.THETA_MIN + INSIDE)),
+                      ("edge", true_h >= world.THETA_MIN)):
+        out[name] = [int(sel.sum()), float(pi[sel].sum()), int((true_f[sel] >= world.THETA_MIN).sum()),
+                     float((mean - true_f)[sel].sum())]
+    return out
+
+
 def one(job) -> list[dict]:
-    scenario, rep = job
+    scenario, rep, grid = job if len(job) == 3 else (*job, "v1")
     if scenario in HELD_OUT_GUARD or world.is_heldout(scenario):
         raise SystemExit("development scenarios only")
     scn, size = world.SCENARIOS[scenario], world.SIZES["HB"]
@@ -83,10 +102,12 @@ def one(job) -> list[dict]:
         true_h = np.array([hist[f.idx] for f in live])
         edge_f, edge_h = true_f >= world.THETA_MIN, true_h >= world.THETA_MIN
         t0 = time.time()
-        two = tg.fit(data)
+        two = tg.fit(data, grid=GRIDS[grid]())
         t_two = time.time() - t0
         one_ = ha.fit(data)
-        out.append({"scenario": scenario, "rep": rep, "year": year, "families": len(live),
+        out.append({"scenario": scenario, "rep": rep, "year": year, "grid": grid, "families": len(live),
+                    "groups_two": groups(two.pi, two.mean, true_f, true_h),
+                    "groups_one": groups(one_.pi, one_.mean, true_f, true_h),
                     "with_forward": int(data.has_forward.sum()), "r_F": info["r_F"],
                     "true_share_hist": float(edge_h.mean()), "true_share_fwd": float(edge_f.mean()),
                     "share_mean": two.share_mean, "share_sd": two.share_sd, "share_post": two.share_post.round(6).tolist(),
@@ -129,20 +150,20 @@ def matches(row: dict, _cache: dict = {}) -> bool | None:
                 and np.allclose(ref[2], row["cal_one"][2], atol=1e-8))
 
 
-def run(scenarios, reps: int, workers: int) -> None:
+def run(scenarios, reps: int, workers: int, grid: str = "v1") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     done = set()
     for s in scenarios:                               # resume: replications already on file are not run again
-        path = OUT / f"identification_{s}.jsonl"
+        path = OUT / f"identification_{tag(grid)}{s}.jsonl"
         if path.exists():
             rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
             done |= {(r["scenario"], r["rep"]) for r in rows if sum(1 for q in rows if q["rep"] == r["rep"]) == len(YEARS)}
-    jobs = [(s, r) for s in scenarios for r in range(reps) if (s, r) not in done]
+    jobs = [(s, r, grid) for s in scenarios for r in range(reps) if (s, r) not in done]
     with ProcessPoolExecutor(workers) as pool:
         for rows in pool.map(one, jobs):
             for row in rows:
                 row["one_group_matches_pilot"] = matches(row)
-                path = OUT / f"identification_{row['scenario']}.jsonl"
+                path = OUT / f"identification_{tag(grid)}{row['scenario']}.jsonl"
                 with path.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(row) + "\n")
                 print(row["scenario"], row["rep"], row["year"], "true", round(row["true_share_hist"], 3),
@@ -156,10 +177,10 @@ def ece(triples) -> float:
     return float(np.abs(t[ok] - p[ok]).sum() / n.sum())
 
 
-def verdict(scenarios=DECISIVE) -> dict:
+def verdict(scenarios=DECISIVE, grid: str = "v1") -> dict:
     res, go = {}, True
     for s in scenarios:
-        path = OUT / f"identification_{s}.jsonl"
+        path = OUT / f"identification_{tag(grid)}{s}.jsonl"
         rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
         for y in YEARS:
             v = [r for r in rows if r["year"] == y]
@@ -290,10 +311,11 @@ if __name__ == "__main__":
     ap.add_argument("scenarios", nargs="*", default=list(DECISIVE))
     ap.add_argument("--reps", type=int, default=12)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--grid", choices=tuple(GRIDS), default="v1")
     a = ap.parse_args()
     if a.cmd == "run":
-        run(a.scenarios, a.reps, a.workers)
+        run(a.scenarios, a.reps, a.workers, a.grid)
     elif a.cmd == "verdict":
-        print(json.dumps(verdict(a.scenarios or DECISIVE), indent=1))
+        print(json.dumps(verdict(a.scenarios or DECISIVE, a.grid), indent=1))
     else:
         print(report())

@@ -12,8 +12,8 @@ it; it is kept so that the check can be repeated or a revision retested.
 The **base group** is 3.1's hump with 3.1's priors on ``μ_A`` and ``τ_A``: nothing is fixed at zero. The **edge
 group** sits ``Δ`` above it with spread ``τ_E`` and share ``π``, all three learned on a fixed grid:
 
-    π   ~ Uniform(0, 1)        10 midpoints 0.05 ... 0.95 (the retention spike's)
-    Δ   ~ Uniform(0.24, 3.0)   12 midpoints 0.355 ... 2.885 (step 0.23)
+    π   ~ Uniform(0, 1)        15 cells, finer near zero, each node weighted by its cell's width (revision 1)
+    Δ   ~ Uniform(0.76, 3.0)   12 midpoints (revision 1; the first specification had Uniform(0.24, 3.0): grid_v1)
     τ_E ~ half-Normal(0.5)     3 equal-probability nodes (τ_A's prior)
 
 With ``π`` fixed at 0 this is ``hier_analytic`` number for number (``tests/test_manhattan_hier_twogroup.py``).
@@ -40,9 +40,17 @@ from scipy.stats import norm
 
 from . import hier_analytic as ha
 
-SHARE_GRID = 0.05 + 0.10 * np.arange(10)         # the retention spike's nodes (hier_spike.SHARE_GRID)
-DELTA_GRID = 0.24 + 0.23 * (np.arange(12) + 0.5)  # midpoints of 12 equal cells on [0.24, 3.0]
+# Revision 1 (docs/manhattan/drafts/M_TWO_GROUP_REVISION.md), the default: the share on 15 cells weighted by width,
+# finer near zero; Δ ~ Uniform(0.76, 3.0), 0.76 being two reserve standard errors (2 √(252 / 1,750), rounded).
+SHARE_EDGES = np.array([0, 0.01, 0.02, 0.04, 0.07, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.0])
+SHARE_GRID = 0.5 * (SHARE_EDGES[:-1] + SHARE_EDGES[1:])
+SHARE_W = np.diff(SHARE_EDGES)
+DELTA_FLOOR = 0.76
+DELTA_GRID = DELTA_FLOOR + (3.0 - DELTA_FLOOR) / 12 * (np.arange(12) + 0.5)
 TAU_E_GRID = ha._half_normal_nodes(0.5, 3)
+# The first specification (M_TWO_GROUP_SPEC.md), not identified in D02 (step 3's NO-GO): kept to repeat that check.
+SHARE_GRID_V1 = 0.05 + 0.10 * np.arange(10)
+DELTA_GRID_V1 = 0.24 + 0.23 * (np.arange(12) + 0.5)
 CHUNK = 2_000_000               # array elements evaluated at a time: bounds memory, changes no number
 TIMING: dict = {}                # seconds by phase of the last fit_many call (development diagnostics)
 
@@ -54,6 +62,7 @@ class Grid:
     tau: np.ndarray = field(default_factory=lambda: ha.TAU_A_GRID.copy())
     psi: np.ndarray = field(default_factory=lambda: ha.PSI_GRID.copy())
     share: np.ndarray = field(default_factory=lambda: SHARE_GRID.copy())
+    share_w: np.ndarray | None = field(default_factory=lambda: SHARE_W.copy())     # prior weights; None: equal
     delta: np.ndarray = field(default_factory=lambda: DELTA_GRID.copy())
     tau_e: np.ndarray = field(default_factory=lambda: TAU_E_GRID.copy())
     prune: float | None = ha.PRUNE_LOG          # None: keep every node (brute-force checks)
@@ -62,6 +71,19 @@ class Grid:
         s = np.asarray(self.share, dtype=float)
         if s.ndim != 1 or s.size < 1 or np.any(s < 0) or np.any(s >= 1):
             raise ValueError("the share's nodes must lie in [0, 1)")
+        if self.share_w is not None and (np.shape(self.share_w) != s.shape or np.any(np.asarray(self.share_w) <= 0)):
+            raise ValueError("one positive prior weight per share node")
+
+    @property
+    def log_share_w(self) -> np.ndarray:
+        """Log prior weight of each share node, normalised to sum to 1."""
+        w = np.ones(np.size(self.share)) if self.share_w is None else np.asarray(self.share_w, dtype=float)
+        return np.log(w / w.sum())
+
+
+def grid_v1() -> Grid:
+    """The grid of the first specification (step 3's NO-GO)."""
+    return Grid(share=SHARE_GRID_V1.copy(), share_w=None, delta=DELTA_GRID_V1.copy())
 
 
 @dataclass
@@ -141,7 +163,7 @@ def _keep(d: ha.Data, g: Grid, psi_grid) -> np.ndarray:
             for p in range(g.share.size):
                 x = np.logaddexp(np.logaddexp(ls_out[p] + b0, ls_in[p] + b1), bR)
                 post[:, :, :, p] += x.sum(axis=0)
-        post += lp
+        post += lp + g.log_share_w[None, None, None, :, None, None]
         keep |= post >= post.max() - g.prune
     return np.flatnonzero(keep.ravel())
 
@@ -187,7 +209,7 @@ def fit_many(data: ha.Data, specs=ha.SPECS, *, grid: Grid | None = None, draws: 
         TIMING["keep"] = time.time() - tk
         i_mu, i_tau, i_psi, i_sh, i_dl, i_te = np.unravel_index(kept, shape)
         N = kept.size
-        lprior = (norm.logpdf(g.mu[i_mu], *ha.PRIORS["mu_A"]) - math.log(g.share.size) - math.log(g.delta.size)
+        lprior = (norm.logpdf(g.mu[i_mu], *ha.PRIORS["mu_A"]) + g.log_share_w[i_sh] - math.log(g.delta.size)
                   - math.log(g.tau_e.size))
         # the components' own few values, and each node's index into them
         u0, j0 = np.unique(np.stack([i_mu, i_tau, i_psi]), axis=1, return_inverse=True)
