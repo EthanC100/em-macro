@@ -1,6 +1,6 @@
 {
  "batch": 1,
- "catalogue_sha256": "307110ca9c22e88cf794a244a6f6c2f0d0b0f22dd5236e3179a5907d76ab4683",
+ "catalogue_sha256": "f49c9cfd05ad4a9866416c9727b23ac04b46d382dc3d2816d49eab768339eb75",
  "channel": "adaptive",
  "mapping": {
   "B1-F01": {
@@ -326,8 +326,8 @@
      "bindings_per_variant": 12,
      "domain": "fx_daily",
      "executables": 192,
-     "executables_sha256": "72d94eb2ed347841e0eb04d90bacd0abb6383db628b343f6520df22bc7761c33",
-     "id": "AH-4dd374b4339c1fc5",
+     "executables_sha256": "7047e9adaa7bb68e6dad9f73fdcbec9a156e8a31973d007ab29a38b1a4fafdc2",
+     "id": "AH-f041b565d0547f37",
      "kind": "series_ts",
      "track": null,
      "universe": "U_EMFX_ASIA6",
@@ -337,8 +337,8 @@
      "bindings_per_variant": 12,
      "domain": "fx_daily",
      "executables": 192,
-     "executables_sha256": "e3db6b7a5e7c4f9a267aea1862358c106bb4ddf80fe5995830919542fce9caad",
-     "id": "AH-610d477f9573b35e",
+     "executables_sha256": "96ff6f936ab7c16c58c3b85f846038d6c3e555f1f62fd922750ff20ef232307b",
+     "id": "AH-9ef89acefdfc319b",
      "kind": "series_ts",
      "track": null,
      "universe": "U_EMFX_LATAM5",

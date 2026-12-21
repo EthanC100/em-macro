@@ -89,11 +89,11 @@ universes:
   U_GOLDOIL2:    {domain: gold_daily, track: commodities, instruments: [GC, CL]}
 
 data:
-  norgate_logpx:
-    description: "log settlement price of each futures root, back-adjusted continuous front contract (Norgate; licensed: computed runner-side, never committed), columns per root, plus derived columns (named spreads and ratios, realised volatility, abnormal-volume return, limit-move indicator, open-interest growth)"
+  norgate_cumret:
+    description: "cumulative same-contract log return of each futures root, as known at each decision: each session adds the held contract's own settlement change, a roll adds nothing, and nothing is ever recomputed over the full sample (03-D18). Served from chat 03's vendor panel (REAL_DATA.md section 2). Columns per root, plus derived columns (named log spreads, realised volatility, abnormal-volume return, open-interest growth, limit-move indicator, rolling skewness, betas and correlations), each a trailing-window statistic of values known at the decision (02-D13, 03-D19). Norgate is licensed: computed runner-side, never committed"
     frequency: daily
     period_label: observation_date
-    availability: {kind: daily_lag, reference: "UNVERIFIED: Norgate end-of-day update after exchange settlement", day_mapping: "usable from the close of the next session (settlements of day t are applied from t+1)"}
+    availability: {kind: daily_lag, reference: "point-in-time cumulative same-contract log returns from the vendor panel's feature view (manhattan.hte.vendor_panel, PR #124); no full-sample adjustment; UNVERIFIED: Norgate end-of-day update time (03-D1)", day_mapping: "usable from the close of the next session (the panel's feature shift)"}
     publication_lag_days: 1
     licence: licensed
   h10_logfx:
@@ -345,8 +345,8 @@ families:
   data_note: "Norgate settlements (HG as the driver)."
   near_existing: "B2-F99 (China PMI leads metals) is about metals; this uses metals as the signal."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_SAFE_RATES2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TY: "norgate_logpx:HG", US: "norgate_logpx:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
-  - {domain: dm_rates_daily, universe: U_XM1, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {XM: "norgate_logpx:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: dm_rates_daily, universe: U_SAFE_RATES2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TY: "norgate_cumret:HG", US: "norgate_cumret:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: dm_rates_daily, universe: U_XM1, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {XM: "norgate_cumret:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F131
   title: Equity risk appetite reaches industrial commodities late
@@ -362,7 +362,7 @@ families:
   data_note: "Norgate settlements; the driver is the S&P 500 e-mini (ES)."
   near_existing: "B1-F14 (commodity currencies lead commodities) is another cross-market lead."
   hypotheses:
-  - {domain: commodities_daily, universe: U_INDCMD4, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CL: "norgate_logpx:ES", CO: "norgate_logpx:ES", HG: "norgate_logpx:ES", ALI: "norgate_logpx:ES"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: commodities_daily, universe: U_INDCMD4, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CL: "norgate_cumret:ES", CO: "norgate_cumret:ES", HG: "norgate_cumret:ES", ALI: "norgate_cumret:ES"}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F132
   title: Silver follows gold
@@ -378,7 +378,7 @@ families:
   data_note: "Norgate settlements."
   near_existing: "B1-F40 (gold-silver ratio reverts) uses the pair's level, not the lead."
   hypotheses:
-  - {domain: commodities_daily, universe: U_SI1, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {SI: "norgate_logpx:GC"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: commodities_daily, universe: U_SI1, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {SI: "norgate_cumret:GC"}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F133
   title: The dollar as numeraire for gold and commodities
@@ -427,8 +427,8 @@ families:
   near_existing: "Same mechanism as B1-F11 (differential changes lead FX), from futures instead of government curves; parent B1-F11."
   parent: B1-F11
   hypotheses:
-  - {domain: fx_daily, universe: U_G10FX9, alt_universes: [U_G10FX_CORE4], data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {EUR: "norgate_logpx:TU", JPY: "norgate_logpx:TU", GBP: "norgate_logpx:TU", CHF: "norgate_logpx:TU", AUD: "norgate_logpx:TU", CAD: "norgate_logpx:TU", NZD: "norgate_logpx:TU", NOK: "norgate_logpx:TU", SEK: "norgate_logpx:TU"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21, 42], threshold: [0.0, 0.0005, 0.001, 0.002, 0.004], max_age_days: [4, 6]}, horizon_sessions: 42}
-  - {domain: fx_daily, universe: U_H10_ASIA7, data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {KRW: "norgate_logpx:TU", TWD: "norgate_logpx:TU", INR: "norgate_logpx:TU", THB: "norgate_logpx:TU", SGD: "norgate_logpx:TU", MYR: "norgate_logpx:TU", CNY: "norgate_logpx:TU"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21, 42], threshold: [0.0, 0.0005, 0.001, 0.002, 0.004], max_age_days: [4, 6]}, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_G10FX9, alt_universes: [U_G10FX_CORE4], data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {EUR: "norgate_cumret:TU", JPY: "norgate_cumret:TU", GBP: "norgate_cumret:TU", CHF: "norgate_cumret:TU", AUD: "norgate_cumret:TU", CAD: "norgate_cumret:TU", NZD: "norgate_cumret:TU", NOK: "norgate_cumret:TU", SEK: "norgate_cumret:TU"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21, 42], threshold: [0.0, 0.0005, 0.001, 0.002, 0.004], max_age_days: [4, 6]}, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_H10_ASIA7, data: [norgate_cumret], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {KRW: "norgate_cumret:TU", TWD: "norgate_cumret:TU", INR: "norgate_cumret:TU", THB: "norgate_cumret:TU", SGD: "norgate_cumret:TU", MYR: "norgate_cumret:TU", CNY: "norgate_cumret:TU"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21, 42], threshold: [0.0, 0.0005, 0.001, 0.002, 0.004], max_age_days: [4, 6]}, horizon_sessions: 42}
 
 - key: B3-F136
   title: Risk appetite reaches high-beta currencies late
@@ -444,7 +444,7 @@ families:
   data_note: "Norgate ES settlements; H.10 spot."
   near_existing: "B1-F25 (flight to quality) is the safe-haven side of the same driver with the opposite sign on different currencies. Not a mirror (different instruments); flag the pair."
   hypotheses:
-  - {domain: fx_daily, universe: U_HIBETA5, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {AUD: "norgate_logpx:ES", NZD: "norgate_logpx:ES", MXN: "norgate_logpx:ES", ZAR: "norgate_logpx:ES", BRL: "norgate_logpx:ES"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_HIBETA5, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {AUD: "norgate_cumret:ES", NZD: "norgate_cumret:ES", MXN: "norgate_cumret:ES", ZAR: "norgate_cumret:ES", BRL: "norgate_cumret:ES"}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F137
   title: Futures prices of exports drive commodity currencies
@@ -461,7 +461,7 @@ families:
   near_existing: "Same mechanism as B1-F05 with single futures in place of a constructed index; parent B1-F05."
   parent: B1-F05
   hypotheses:
-  - {domain: fx_daily, universe: U_TOTFX5, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {ZAR: "norgate_logpx:PL", CLP: "norgate_logpx:HG", NOK: "norgate_logpx:CO", CAD: "norgate_logpx:CL", AUD: "norgate_logpx:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_TOTFX5, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {ZAR: "norgate_cumret:PL", CLP: "norgate_cumret:HG", NOK: "norgate_cumret:CO", CAD: "norgate_cumret:CL", AUD: "norgate_cumret:HG"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F138
   title: Oil drives the krone against the krona
@@ -477,7 +477,7 @@ families:
   data_note: "Norgate CO settlements; H.10 spot."
   near_existing: "B3-F137 uses oil for NOK against the dollar; this isolates the cross. Flag the pair."
   hypotheses:
-  - {domain: fx_daily, universe: U_NOKSEK2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_logpx:CO", legs: {NOK: 1.0, SEK: -1.0}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_NOKSEK2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_cumret:CO", legs: {NOK: 1.0, SEK: -1.0}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F139
   title: Oil against copper drives CAD against AUD
@@ -493,7 +493,7 @@ families:
   data_note: "Norgate CL and HG settlements (the driver is log CL minus log HG); H.10 spot."
   near_existing: "B3-F137 and B3-F138 are related; flag together."
   hypotheses:
-  - {domain: fx_daily, universe: U_CADAUD2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_logpx:CL_minus_HG", legs: {CAD: 1.0, AUD: -1.0}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_CADAUD2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_cumret:CL_minus_HG", legs: {CAD: 1.0, AUD: -1.0}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F140
   title: Equity sell-offs steepen the Treasury curve
@@ -509,7 +509,7 @@ families:
   data_note: "Norgate ES settlements; TU and TY legs."
   near_existing: "B1-F25 (flight to quality) is outright duration; B1-F21 (policy surprises) uses FOMC days."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_logpx:ES", legs: {TU: 4.0, TY: -1.0}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_cumret:ES", legs: {TU: 4.0, TY: -1.0}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F141
   title: Policy-path repricing feeds through the curve
@@ -526,7 +526,7 @@ families:
   near_existing: "Same mechanism as B1-F21 (follow-through after FOMC surprises) on any day; parent B1-F21."
   parent: B1-F21
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_logpx:ZQ2", legs: {TU: 4.0, TY: -1.0}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21], threshold: [0.0, 0.0002, 0.0005, 0.001, 0.002], max_age_days: [4, 6]}, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: change, driver: "norgate_cumret:ZQ2", legs: {TU: 4.0, TY: -1.0}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21], threshold: [0.0, 0.0002, 0.0005, 0.001, 0.002], max_age_days: [4, 6]}, horizon_sessions: 21}
 
 - key: B3-F142
   title: Oil prices reprice Canadian bonds
@@ -543,7 +543,7 @@ families:
   near_existing: "Same mechanism as B2-F76 (oil reprices the US and EM front ends) in Canada; parent B2-F76."
   parent: B2-F76
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_CGB1, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {CGB: "norgate_logpx:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: dm_rates_daily, universe: U_CGB1, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {CGB: "norgate_cumret:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F143
   title: Weak currencies cheapen developed-market bonds
@@ -577,8 +577,8 @@ families:
   data_note: "Norgate BTP and RX settlements (driver: log RX minus log BTP; a rise is stress); H.10 CHF."
   near_existing: "B3-F145 (backstop) trades the BTP-Bund spread itself the other way: long BTP when it is cheap. That is a different horizon and instrument. Flag the pair for mirror review."
   hypotheses:
-  - {domain: fx_daily, universe: U_CHF1, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {CHF: "norgate_logpx:RX_minus_BTP"}}, grid_ladder: *r_daily, horizon_sessions: 42}
-  - {domain: dm_rates_daily, universe: U_EUSTRESS2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {RX: "norgate_logpx:RX_minus_BTP", DU: "norgate_logpx:RX_minus_BTP"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_CHF1, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {CHF: "norgate_cumret:RX_minus_BTP"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: dm_rates_daily, universe: U_EUSTRESS2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {RX: "norgate_cumret:RX_minus_BTP", DU: "norgate_cumret:RX_minus_BTP"}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F145
   title: The official backstop caps BTP-Bund spreads
@@ -594,7 +594,7 @@ families:
   data_note: "Norgate BTP and RX settlements; the driver is the z-score of log RX minus log BTP."
   near_existing: "B3-F144 (stress bids havens) on the same driver; B2-F80 (US-Bund convergence)."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_BTPRX2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:RX_minus_BTP", legs: {BTP: 1.0, RX: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: dm_rates_daily, universe: U_BTPRX2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:RX_minus_BTP", legs: {BTP: 1.0, RX: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F146
   title: More developed-market 10-year spreads converge
@@ -611,9 +611,9 @@ families:
   near_existing: "Same mechanism as B2-F80 (US-Bund convergence) on other pairs; parent B2-F80."
   parent: B2-F80
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_RXG2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:RX_minus_G", legs: {RX: -1.0, G: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
-  - {domain: dm_rates_daily, universe: U_CGBTY2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:CGB_minus_TY", legs: {CGB: -1.0, TY: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
-  - {domain: dm_rates_daily, universe: U_XMTY2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:XM_minus_TY", legs: {XM: -1.0, TY: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: dm_rates_daily, universe: U_RXG2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:RX_minus_G", legs: {RX: -1.0, G: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: dm_rates_daily, universe: U_CGBTY2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:CGB_minus_TY", legs: {CGB: -1.0, TY: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: dm_rates_daily, universe: U_XMTY2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:XM_minus_TY", legs: {XM: -1.0, TY: 1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 # ================================================================== physical relative value
 - key: B3-F147
@@ -630,7 +630,7 @@ families:
   data_note: "Norgate CL and CO settlements (driver: log CL minus log CO, z-scored)."
   near_existing: "B2-F104 uses Cushing stocks for the same spread."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CRUDE2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:CL_minus_CO", legs: {CL: 1.0, CO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_CRUDE2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:CL_minus_CO", legs: {CL: 1.0, CO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F148
   title: Kansas-Chicago wheat quality spread reverts
@@ -646,7 +646,7 @@ families:
   data_note: "Norgate KE and ZW settlements."
   near_existing: "B1-F49 (wheat-corn) is the same substitution logic across grains."
   hypotheses:
-  - {domain: commodities_daily, universe: U_KEZW2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:KE_minus_ZW", legs: {KE: 1.0, ZW: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_KEZW2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:KE_minus_ZW", legs: {KE: 1.0, ZW: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F149
   title: Cattle feeding margins revert
@@ -663,7 +663,7 @@ families:
   near_existing: "Same mechanism as B1-F35 (processing margins) in cattle; parent B1-F35."
   parent: B1-F35
   hypotheses:
-  - {domain: commodities_daily, universe: U_CATTLEFEED3, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:cattle_feeding_margin", legs: {LE: 1.0, GF: -0.6, ZC: -0.4}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_CATTLEFEED3, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:cattle_feeding_margin", legs: {LE: 1.0, GF: -0.6, ZC: -0.4}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F150
   title: Soybean oil and heating oil substitute in biodiesel
@@ -679,7 +679,7 @@ families:
   data_note: "Norgate ZL and HO settlements."
   near_existing: "B3-F160 (crude pulls biofuel feedstocks) uses crude as an outright driver."
   hypotheses:
-  - {domain: commodities_daily, universe: U_ZLHO2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:ZL_minus_HO", legs: {ZL: 1.0, HO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_ZLHO2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:ZL_minus_HO", legs: {ZL: 1.0, HO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F151
   title: Natural gas and crude bounded by fuel switching
@@ -695,7 +695,7 @@ families:
   data_note: "Norgate NG and CL settlements."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_NGCL2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:NG_minus_CL", legs: {NG: 1.0, CL: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_NGCL2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:NG_minus_CL", legs: {NG: 1.0, CL: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F152
   title: Copper and aluminium substitute in wiring
@@ -711,7 +711,7 @@ families:
   data_note: "Norgate HG and ALI settlements."
   near_existing: "Same reversion shape as B2-F110 (palladium-platinum)."
   hypotheses:
-  - {domain: commodities_daily, universe: U_HGALI2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:HG_minus_ALI", legs: {HG: 1.0, ALI: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_HGALI2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:HG_minus_ALI", legs: {HG: 1.0, ALI: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F153
   title: The soybean-corn ratio drives acreage
@@ -727,7 +727,7 @@ families:
   data_note: "Norgate ZS and ZC settlements (new-crop contracts preferred; chat 03)."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_ZSZC2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:ZS_minus_ZC", legs: {ZS: 1.0, ZC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 126}
+  - {domain: commodities_daily, universe: U_ZSZC2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:ZS_minus_ZC", legs: {ZS: 1.0, ZC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 126}
 
 - key: B3-F154
   title: Arabica and robusta substitute in blends
@@ -743,7 +743,7 @@ families:
   data_note: "Norgate KC and RC (London robusta) settlements, converted to common units (UNVERIFIED for chat 03)."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_KCRC2, data: [norgate_logpx], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:KC_minus_RC", legs: {KC: 1.0, RC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_KCRC2, data: [norgate_cumret], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:KC_minus_RC", legs: {KC: 1.0, RC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F155
   title: London-New York cocoa arbitrage
@@ -759,7 +759,7 @@ families:
   data_note: "Norgate CC and LCC settlements; H.10 GBP for conversion."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CCLCC2, data: [norgate_logpx, h10_logfx], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:CC_minus_LCC_usd", legs: {CC: 1.0, LCC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_CCLCC2, data: [norgate_cumret, h10_logfx], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:CC_minus_LCC_usd", legs: {CC: 1.0, LCC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F156
   title: The white sugar premium reverts
@@ -776,7 +776,7 @@ families:
   near_existing: "Same mechanism as B1-F35 (processing margins) in sugar; parent B1-F35."
   parent: B1-F35
   hypotheses:
-  - {domain: commodities_daily, universe: U_LSUSB2, data: [norgate_logpx], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:LSU_minus_SB", legs: {LSU: 1.0, SB: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_LSUSB2, data: [norgate_cumret], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:LSU_minus_SB", legs: {LSU: 1.0, SB: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F157
   title: Transatlantic diesel arbitrage
@@ -792,7 +792,7 @@ families:
   data_note: "Norgate HO and LGO settlements, per gallon (UNVERIFIED conversion for chat 03)."
   near_existing: "B3-F147 (Brent-WTI) is the crude analogue."
   hypotheses:
-  - {domain: commodities_daily, universe: U_HOLGO2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:HO_minus_LGO", legs: {HO: 1.0, LGO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_HOLGO2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:HO_minus_LGO", legs: {HO: 1.0, LGO: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F158
   title: The oilshare reverts
@@ -808,7 +808,7 @@ families:
   data_note: "Norgate ZL and ZM settlements."
   near_existing: "B1-F35 (crush margin) trades beans against products; this trades product against product."
   hypotheses:
-  - {domain: commodities_daily, universe: U_ZLZM2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:oilshare", legs: {ZL: 1.0, ZM: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_ZLZM2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:oilshare", legs: {ZL: 1.0, ZM: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 - key: B3-F159
   title: Oats and corn substitute in feed
@@ -825,7 +825,7 @@ families:
   near_existing: "Same mechanism as B1-F49 (wheat-corn feed substitution); parent B1-F49."
   parent: B1-F49
   hypotheses:
-  - {domain: commodities_daily, universe: U_ZOZC2, data: [norgate_logpx], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:ZO_minus_ZC", legs: {ZO: 1.0, ZC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_ZOZC2, data: [norgate_cumret], cost_model: C10BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:ZO_minus_ZC", legs: {ZO: 1.0, ZC: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
 
 # ================================================================== input costs and substitution, outright
 - key: B3-F160
@@ -842,7 +842,7 @@ families:
   data_note: "Norgate CL settlements as driver."
   near_existing: "B3-F150 (soybean oil against heating oil) is the relative-value view; B2-F116 (ethanol grind) uses EIA data."
   hypotheses:
-  - {domain: commodities_daily, universe: U_BIOFUEL3, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {SB: "norgate_logpx:CL", ZC: "norgate_logpx:CL", ZL: "norgate_logpx:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: commodities_daily, universe: U_BIOFUEL3, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {SB: "norgate_cumret:CL", ZC: "norgate_cumret:CL", ZL: "norgate_cumret:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F161
   title: Gas prices raise nitrogen costs and deferred corn
@@ -858,7 +858,7 @@ families:
   data_note: "Norgate NG settlements as driver."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_ZC1, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {ZC: "norgate_logpx:NG"}}, grid_ladder: *r_slow, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_ZC1, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {ZC: "norgate_cumret:NG"}}, grid_ladder: *r_slow, horizon_sessions: 63}
 
 - key: B3-F162
   title: Crude prices make polyester dear and cotton wanted
@@ -874,7 +874,7 @@ families:
   data_note: "Norgate CL settlements as driver."
   near_existing: "B3-F160 uses the same driver for biofuel crops."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CT1, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CT: "norgate_logpx:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: commodities_daily, universe: U_CT1, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CT: "norgate_cumret:CL"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F163
   title: Feed costs weigh on feeder cattle and hogs
@@ -890,7 +890,7 @@ families:
   data_note: "Norgate ZC settlements as driver."
   near_existing: "B3-F149 (feeding margin) is the relative-value view."
   hypotheses:
-  - {domain: commodities_daily, universe: U_FEEDERS2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {GF: "norgate_logpx:ZC", HE: "norgate_logpx:ZC"}}, grid_ladder: *r_slow, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_FEEDERS2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {GF: "norgate_cumret:ZC", HE: "norgate_cumret:ZC"}}, grid_ladder: *r_slow, horizon_sessions: 63}
 
 - key: B3-F164
   title: Feed costs pass into milk prices
@@ -906,7 +906,7 @@ families:
   data_note: "Norgate ZC and DC settlements."
   near_existing: "B3-F163 is the same input with the opposite near-term sign in livestock."
   hypotheses:
-  - {domain: commodities_daily, universe: U_DC1, data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {DC: "norgate_logpx:ZC"}}, grid_ladder: {lookback: [21, 42, 63, 84, 126, 189, 252], threshold: [0.0, 0.02, 0.05, 0.1, 0.15], max_age_days: [4, 7]}, horizon_sessions: 126}
+  - {domain: commodities_daily, universe: U_DC1, data: [norgate_cumret], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {DC: "norgate_cumret:ZC"}}, grid_ladder: {lookback: [21, 42, 63, 84, 126, 189, 252], threshold: [0.0, 0.02, 0.05, 0.1, 0.15], max_age_days: [4, 7]}, horizon_sessions: 126}
 
 - key: B3-F165
   title: Housing starts drive lumber
@@ -1053,7 +1053,7 @@ families:
   data_note: "Norgate GC settlements; H.10 THB."
   near_existing: "B3-F174 (gold import bill) has the opposite sign on importers' currencies."
   hypotheses:
-  - {domain: fx_daily, universe: U_THB1, data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {THB: "norgate_logpx:GC"}}, grid_ladder: *r_daily, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_THB1, data: [norgate_cumret], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {THB: "norgate_cumret:GC"}}, grid_ladder: *r_daily, horizon_sessions: 42}
 
 - key: B3-F174
   title: The gold import bill weighs on the rupee and lira
@@ -1070,7 +1070,7 @@ families:
   near_existing: "Same mechanism as B2-F58 (oil import bills); parent B2-F58."
   parent: B2-F58
   hypotheses:
-  - {domain: fx_daily, universe: U_GOLDIMP2, data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {INR: "norgate_logpx:GC", TRY: "norgate_logpx:GC"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: fx_daily, universe: U_GOLDIMP2, data: [norgate_cumret], cost_model: C10BP, signal: {kind: series_ts, transform: change, series: {INR: "norgate_cumret:GC", TRY: "norgate_cumret:GC"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B3-F175
   title: China's PMI moves commodity-exporter currencies
@@ -1253,8 +1253,8 @@ families:
   data_note: "Norgate settlements and volume (the driver is the day's return times its volume z-score, runner-side)."
   near_existing: "B3-F170 (managed FX) fades moves for a different counterparty."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "norgate_logpx:abvol_ret:CL", CO: "norgate_logpx:abvol_ret:CO", HO: "norgate_logpx:abvol_ret:HO", RB: "norgate_logpx:abvol_ret:RB", NG: "norgate_logpx:abvol_ret:NG", ZC: "norgate_logpx:abvol_ret:ZC", ZW: "norgate_logpx:abvol_ret:ZW", ZS: "norgate_logpx:abvol_ret:ZS", KC: "norgate_logpx:abvol_ret:KC", SB: "norgate_logpx:abvol_ret:SB", CC: "norgate_logpx:abvol_ret:CC", CT: "norgate_logpx:abvol_ret:CT", HG: "norgate_logpx:abvol_ret:HG", SI: "norgate_logpx:abvol_ret:SI", LE: "norgate_logpx:abvol_ret:LE", HE: "norgate_logpx:abvol_ret:HE"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.01, 0.02, 0.03, 0.05, 0.08], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
-  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_logpx:abvol_ret:TU", FV: "norgate_logpx:abvol_ret:FV", TY: "norgate_logpx:abvol_ret:TY", US: "norgate_logpx:abvol_ret:US"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "norgate_cumret:abvol_ret:CL", CO: "norgate_cumret:abvol_ret:CO", HO: "norgate_cumret:abvol_ret:HO", RB: "norgate_cumret:abvol_ret:RB", NG: "norgate_cumret:abvol_ret:NG", ZC: "norgate_cumret:abvol_ret:ZC", ZW: "norgate_cumret:abvol_ret:ZW", ZS: "norgate_cumret:abvol_ret:ZS", KC: "norgate_cumret:abvol_ret:KC", SB: "norgate_cumret:abvol_ret:SB", CC: "norgate_cumret:abvol_ret:CC", CT: "norgate_cumret:abvol_ret:CT", HG: "norgate_cumret:abvol_ret:HG", SI: "norgate_cumret:abvol_ret:SI", LE: "norgate_cumret:abvol_ret:LE", HE: "norgate_cumret:abvol_ret:HE"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.01, 0.02, 0.03, 0.05, 0.08], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_cumret:abvol_ret:TU", FV: "norgate_cumret:abvol_ret:FV", TY: "norgate_cumret:abvol_ret:TY", US: "norgate_cumret:abvol_ret:US"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
 
 - key: B3-F186
   title: Limit moves continue
@@ -1270,7 +1270,7 @@ families:
   data_note: "Norgate settlements and the exchanges' limit schedules (the indicator is +1 limit up, -1 limit down; limit history UNVERIFIED, chat 03)."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_LIMIT5, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {ZC: "norgate_logpx:limit:ZC", ZS: "norgate_logpx:limit:ZS", ZW: "norgate_logpx:limit:ZW", LE: "norgate_logpx:limit:LE", HE: "norgate_logpx:limit:HE"}}, grid_ladder: {lookback: [1, 2], threshold: [0.5], max_age_days: [2, 3, 4, 5, 7]}, horizon_sessions: 5}
+  - {domain: commodities_daily, universe: U_LIMIT5, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {ZC: "norgate_cumret:limit:ZC", ZS: "norgate_cumret:limit:ZS", ZW: "norgate_cumret:limit:ZW", LE: "norgate_cumret:limit:LE", HE: "norgate_cumret:limit:HE"}}, grid_ladder: {lookback: [1, 2], threshold: [0.5], max_age_days: [2, 3, 4, 5, 7]}, horizon_sessions: 5}
 
 - key: B3-F187
   title: Volatility targeting forces selling after volatility jumps
@@ -1286,8 +1286,8 @@ families:
   data_note: "Norgate settlements (the driver is the change in 20-day realised volatility, runner-side); H.10 for FX."
   near_existing: "B1-F09 (crowded positioning) and B3-F181 (margin hikes) are other forced-selling channels."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_SAFE_RATES2, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TY: "norgate_logpx:rvol20:TY", US: "norgate_logpx:rvol20:US"}}, grid_ladder: {lookback: [1, 3, 5, 10, 21], threshold: [0.0, 0.01, 0.02, 0.04, 0.06], max_age_days: [4, 6]}, horizon_sessions: 21}
-  - {domain: commodities_daily, universe: U_CMDTY8, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CL: "norgate_logpx:rvol20:CL", CO: "norgate_logpx:rvol20:CO", NG: "norgate_logpx:rvol20:NG", ZC: "norgate_logpx:rvol20:ZC", ZW: "norgate_logpx:rvol20:ZW", ZS: "norgate_logpx:rvol20:ZS", HG: "norgate_logpx:rvol20:HG", SB: "norgate_logpx:rvol20:SB"}}, grid_ladder: {lookback: [1, 3, 5, 10, 21], threshold: [0.0, 0.02, 0.05, 0.1, 0.15], max_age_days: [4, 6]}, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_SAFE_RATES2, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TY: "norgate_cumret:rvol20:TY", US: "norgate_cumret:rvol20:US"}}, grid_ladder: {lookback: [1, 3, 5, 10, 21], threshold: [0.0, 0.01, 0.02, 0.04, 0.06], max_age_days: [4, 6]}, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY8, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CL: "norgate_cumret:rvol20:CL", CO: "norgate_cumret:rvol20:CO", NG: "norgate_cumret:rvol20:NG", ZC: "norgate_cumret:rvol20:ZC", ZW: "norgate_cumret:rvol20:ZW", ZS: "norgate_cumret:rvol20:ZS", HG: "norgate_cumret:rvol20:HG", SB: "norgate_cumret:rvol20:SB"}}, grid_ladder: {lookback: [1, 3, 5, 10, 21], threshold: [0.0, 0.02, 0.05, 0.1, 0.15], max_age_days: [4, 6]}, horizon_sessions: 21}
 
 - key: B3-F188
   title: Open-interest growth signals demand
@@ -1303,7 +1303,7 @@ families:
   data_note: "Norgate open interest (runner-side)."
   near_existing: "B1-F09 and B1-F33 use positioning by trader type from CFTC; this is total open interest."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: change, series: {CL: "norgate_logpx:logoi:CL", CO: "norgate_logpx:logoi:CO", HO: "norgate_logpx:logoi:HO", RB: "norgate_logpx:logoi:RB", NG: "norgate_logpx:logoi:NG", ZC: "norgate_logpx:logoi:ZC", ZW: "norgate_logpx:logoi:ZW", ZS: "norgate_logpx:logoi:ZS", KC: "norgate_logpx:logoi:KC", SB: "norgate_logpx:logoi:SB", CC: "norgate_logpx:logoi:CC", CT: "norgate_logpx:logoi:CT", HG: "norgate_logpx:logoi:HG", SI: "norgate_logpx:logoi:SI", LE: "norgate_logpx:logoi:LE", HE: "norgate_logpx:logoi:HE"}}, grid_ladder: {lookback: [5, 10, 21, 42, 63, 126], n_long: [2, 3, 4, 5], max_age_days: [4, 7]}, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: change, series: {CL: "norgate_cumret:logoi:CL", CO: "norgate_cumret:logoi:CO", HO: "norgate_cumret:logoi:HO", RB: "norgate_cumret:logoi:RB", NG: "norgate_cumret:logoi:NG", ZC: "norgate_cumret:logoi:ZC", ZW: "norgate_cumret:logoi:ZW", ZS: "norgate_cumret:logoi:ZS", KC: "norgate_cumret:logoi:KC", SB: "norgate_cumret:logoi:SB", CC: "norgate_cumret:logoi:CC", CT: "norgate_cumret:logoi:CT", HG: "norgate_cumret:logoi:HG", SI: "norgate_cumret:logoi:SI", LE: "norgate_cumret:logoi:LE", HE: "norgate_cumret:logoi:HE"}}, grid_ladder: {lookback: [5, 10, 21, 42, 63, 126], n_long: [2, 3, 4, 5], max_age_days: [4, 7]}, horizon_sessions: 21}
 
 - key: B3-F189
   title: ETF roll windows in oil and gas
@@ -1486,4 +1486,4 @@ families:
   data_note: "Norgate GC and CL settlements."
   near_existing: "B1-F40 (gold-silver) and B2-F110 (palladium-platinum) are other ratio families with different counterparties."
   hypotheses:
-  - {domain: gold_daily, universe: U_GOLDOIL2, data: [norgate_logpx], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_logpx:GC_minus_CL", legs: {GC: 1.0, CL: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}
+  - {domain: gold_daily, universe: U_GOLDOIL2, data: [norgate_cumret], cost_model: C5BP, signal: {kind: spread_ts, transform: zscore, driver: "norgate_cumret:GC_minus_CL", legs: {GC: 1.0, CL: -1.0}}, grid_ladder: *z_daily, horizon_sessions: 63}

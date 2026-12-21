@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 
 import pytest
 
@@ -220,7 +221,7 @@ def test_batch_3_needs_no_em_swaps_and_mostly_the_first_data_path(doc3):
     em = {u for u, x in doc3["universes"].items() if x["domain"] == "em_rates_daily"}
     hyps = [h for f in doc3["families"] for h in f["hypotheses"]]
     assert not any(h["universe"] in em for h in hyps)
-    first = {"norgate_logpx", "h10_logfx", "calendar_only"}
+    first = {"norgate_cumret", "h10_logfx", "calendar_only"}
     assert sum(set(h["data"]) <= first for h in hyps) >= 0.7 * len(hyps)
 
 
@@ -288,3 +289,35 @@ def test_path_numbers_are_consistent():
         assert r["families"] == (223 if drop else 233)
         assert r["executables"] > r["variants"] > r["hypotheses"] > r["families"]
     assert rows[("coarse", False)]["variants"] < rows[("dense", False)]["variants"] <= rows[("cap 200", False)]["variants"]
+
+
+# ---------------------------------------------------------------- 03-D18: no full-sample adjusted series
+
+_FORBIDDEN = re.compile(r"back[- ]adjust|full[- ]sample|whole[- ]sample|continuous (front )?contract|"
+                        r"ratio[- ]adjust|panama|detrend", re.I)
+
+
+def test_no_data_contract_declares_a_full_sample_adjusted_series():
+    """A series adjusted once over the whole sample (a back-adjusted continuous futures price, shares or weights
+    estimated on all dates, revised GDP) puts later information into earlier values: look-ahead (03-D18). Every
+    contract must be point-in-time; an 'adjusted' series must say how it stays point-in-time."""
+    for b in (1, 2, 3, 4):
+        doc = C.load(C.HERE / f"batch_0{b}.yaml")
+        for did in doc["_own_data"]:
+            src = doc["data"][did]
+            text = " ".join([src.get("description", ""), src["availability"].get("reference", ""),
+                             src["availability"].get("day_mapping", "")])
+            # a negated mention ("never ... over the full sample", "no full-sample adjustment") is allowed
+            bad = _FORBIDDEN.search(re.sub(r"\b(never|no|nothing)\b[^.;]{0,60}?full[- ]sample[^.;,]*", "", text,
+                                           flags=re.I))
+            assert bad is None, f"batch {b} data {did}: {bad.group(0)!r}"
+            if re.search(r"adjust", text, re.I):
+                assert re.search(r"point-in-time|as published|first release", text, re.I), f"{did}: adjusted how?"
+
+
+def test_futures_drivers_use_point_in_time_cumulative_returns():
+    for b in (3, 4):
+        doc = C.load(C.HERE / f"batch_0{b}.yaml")
+        assert "norgate_logpx" not in json.dumps(doc["families"])
+    src = C.load(C.HERE / "batch_04.yaml")["data"]["norgate_cumret"]
+    assert "point-in-time" in src["availability"]["reference"]

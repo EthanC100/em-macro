@@ -90,7 +90,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_cumret |
 
 ## B4-F204 Inflation hedges are expensive
 
@@ -112,7 +112,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 21, 63]; max_age_days [4, 7, 35]; n_long [2, 3, 4, 5] | cpi_yoy, norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 21, 63]; max_age_days [4, 7, 35]; n_long [2, 3, 4, 5] | cpi_yoy, norgate_cumret |
 
 ## B4-F205 Bonds pay more when they stop hedging equities
 
@@ -134,7 +134,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_UST4+U_UST2 | series_ts | transform=level | ladder: lookback [1, 5, 10, 21, 42]; max_age_days [4, 7]; threshold [0.0, 0.1, 0.2, 0.3] | norgate_logpx |
+| dm_rates_daily | U_UST4+U_UST2 | series_ts | transform=level | ladder: lookback [1, 5, 10, 21, 42]; max_age_days [4, 7]; threshold [0.0, 0.1, 0.2, 0.3] | norgate_cumret |
 
 ## B4-F206 A high model term premium predicts duration returns
 
@@ -200,7 +200,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_cumret |
 
 ## B4-F209 Anchoring on the 52-week high
 
@@ -222,7 +222,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_cumret |
 
 ## B4-F210 Disposition effect in futures
 
@@ -244,7 +244,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [1, 2, 3, 4] | norgate_cumret |
 
 ## B4-F211 Moves on thin sessions revert
 
@@ -266,8 +266,8 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY8 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [3, 4, 6, 8]; threshold [0.005, 0.01, 0.015, 0.02, 0.03] | norgate_logpx |
-| dm_rates_daily | U_UST4 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [3, 4, 6, 8]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_logpx |
+| commodities_daily | U_CMDTY8 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [3, 4, 6, 8]; threshold [0.005, 0.01, 0.015, 0.02, 0.03] | norgate_cumret |
+| dm_rates_daily | U_UST4 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [3, 4, 6, 8]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_cumret |
 
 ## B4-F212 Indian demand responds to the rupee gold price
 
@@ -311,7 +311,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| gold_daily | U_GOLDONLY1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| gold_daily | U_GOLDONLY1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B4-F214 Yuan weakness drives Chinese gold buying
 
@@ -443,7 +443,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_H10_9+U_G10FX_CORE4 | signed_window | anchor=month_end_last_session, driver=norgate_logpx:TY_vs_world_mtd, transform=level | ladder: entry_sessions [1, 2, 3, 4, 5, 7]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| fx_daily | U_H10_9+U_G10FX_CORE4 | signed_window | anchor=month_end_last_session, driver=norgate_cumret:TY_vs_world_mtd, transform=level | ladder: entry_sessions [1, 2, 3, 4, 5, 7]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B4-F220 Risk-parity quarter-end rebalancing out of commodities
 
@@ -465,7 +465,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_COMMODQ8 | signed_window | anchor=quarter_end_last_session, driver=norgate_logpx:cmdty_vs_ty_qtd, transform=level | ladder: entry_sessions [1, 2, 3, 5, 7, 10]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.02, 0.04, 0.06, 0.08] | norgate_logpx |
+| commodities_daily | U_COMMODQ8 | signed_window | anchor=quarter_end_last_session, driver=norgate_cumret:cmdty_vs_ty_qtd, transform=level | ladder: entry_sessions [1, 2, 3, 5, 7, 10]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.02, 0.04, 0.06, 0.08] | norgate_cumret |
 
 ## B4-F221 Month-end balanced-fund rebalancing into bonds
 
@@ -487,7 +487,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_UST4+U_UST2 | signed_window | anchor=month_end_last_session, driver=norgate_logpx:ES_vs_TY_mtd, transform=level | ladder: entry_sessions [1, 2, 3, 4, 5, 7]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| dm_rates_daily | U_UST4+U_UST2 | signed_window | anchor=month_end_last_session, driver=norgate_cumret:ES_vs_TY_mtd, transform=level | ladder: entry_sessions [1, 2, 3, 4, 5, 7]; exit_offset [0, 1, 2]; lookback [1]; max_age_days [5]; threshold [0.0, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B4-F222 Breakevens lead nominal yields
 
@@ -759,7 +759,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 | id | what | frequency | availability | licence | engine reads it today |
 |---|---|---|---|---|---|
 | acm_term_premium | New York Fed Adrian-Crump-Moench 10-year term premium estimate, daily | daily | daily_lag | public | no |
-| cb_balance_sheets | total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP, first release; columns per central bank and relative to the Fed | weekly | release_dates | public | no |
+| cb_balance_sheets | total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP as first released before the observation (point-in-time, never revised GDP); columns per central bank and relative to the Fed | weekly | release_dates | public | no |
 | china_tsf | China total social financing stock, year-on-year growth, first release | monthly | release_dates | public | no |
 | eia_gas_storage_level | working gas in storage minus its 5-year same-week average, per cent | weekly | release_dates | public | no |
 | export_bans | announcements of grain export bans or quotas by major exporters (Russia, Ukraine, India, Argentina), with dates | irregular | release_dates | unknown | no |

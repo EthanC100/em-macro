@@ -232,8 +232,8 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_SAFE_RATES2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
-| dm_rates_daily | U_XM1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| dm_rates_daily | U_SAFE_RATES2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
+| dm_rates_daily | U_XM1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F131 Equity risk appetite reaches industrial commodities late
 
@@ -255,7 +255,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_INDCMD4 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| commodities_daily | U_INDCMD4 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F132 Silver follows gold
 
@@ -277,7 +277,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_SI1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| commodities_daily | U_SI1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F133 The dollar as numeraire for gold and commodities
 
@@ -343,8 +343,8 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_G10FX9+U_G10FX_CORE4 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 21, 42]; max_age_days [4, 6]; threshold [0.0, 0.0005, 0.001, 0.002, 0.004] | norgate_logpx |
-| fx_daily | U_H10_ASIA7 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 21, 42]; max_age_days [4, 6]; threshold [0.0, 0.0005, 0.001, 0.002, 0.004] | norgate_logpx |
+| fx_daily | U_G10FX9+U_G10FX_CORE4 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 21, 42]; max_age_days [4, 6]; threshold [0.0, 0.0005, 0.001, 0.002, 0.004] | norgate_cumret |
+| fx_daily | U_H10_ASIA7 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 21, 42]; max_age_days [4, 6]; threshold [0.0, 0.0005, 0.001, 0.002, 0.004] | norgate_cumret |
 
 ## B3-F136 Risk appetite reaches high-beta currencies late
 
@@ -366,7 +366,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_HIBETA5 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| fx_daily | U_HIBETA5 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F137 Futures prices of exports drive commodity currencies
 
@@ -388,7 +388,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_TOTFX5 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| fx_daily | U_TOTFX5 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F138 Oil drives the krone against the krona
 
@@ -410,7 +410,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_NOKSEK2 | spread_ts | driver=norgate_logpx:CO, transform=change, legs NOK:1.0, SEK:-1.0 | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| fx_daily | U_NOKSEK2 | spread_ts | driver=norgate_cumret:CO, transform=change, legs NOK:1.0, SEK:-1.0 | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F139 Oil against copper drives CAD against AUD
 
@@ -432,7 +432,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_CADAUD2 | spread_ts | driver=norgate_logpx:CL_minus_HG, transform=change, legs CAD:1.0, AUD:-1.0 | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| fx_daily | U_CADAUD2 | spread_ts | driver=norgate_cumret:CL_minus_HG, transform=change, legs CAD:1.0, AUD:-1.0 | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F140 Equity sell-offs steepen the Treasury curve
 
@@ -454,7 +454,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_UST4 | spread_ts | driver=norgate_logpx:ES, transform=change, legs TU:4.0, TY:-1.0 | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| dm_rates_daily | U_UST4 | spread_ts | driver=norgate_cumret:ES, transform=change, legs TU:4.0, TY:-1.0 | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F141 Policy-path repricing feeds through the curve
 
@@ -476,7 +476,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_UST4 | spread_ts | driver=norgate_logpx:ZQ2, transform=change, legs TU:4.0, TY:-1.0 | ladder: lookback [1, 2, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.0002, 0.0005, 0.001, 0.002] | norgate_logpx |
+| dm_rates_daily | U_UST4 | spread_ts | driver=norgate_cumret:ZQ2, transform=change, legs TU:4.0, TY:-1.0 | ladder: lookback [1, 2, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.0002, 0.0005, 0.001, 0.002] | norgate_cumret |
 
 ## B3-F142 Oil prices reprice Canadian bonds
 
@@ -498,7 +498,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_CGB1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| dm_rates_daily | U_CGB1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F143 Weak currencies cheapen developed-market bonds
 
@@ -543,8 +543,8 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_CHF1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
-| dm_rates_daily | U_EUSTRESS2 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| fx_daily | U_CHF1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
+| dm_rates_daily | U_EUSTRESS2 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F145 The official backstop caps BTP-Bund spreads
 
@@ -566,7 +566,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_BTPRX2 | spread_ts | driver=norgate_logpx:RX_minus_BTP, transform=zscore, legs BTP:1.0, RX:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| dm_rates_daily | U_BTPRX2 | spread_ts | driver=norgate_cumret:RX_minus_BTP, transform=zscore, legs BTP:1.0, RX:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F146 More developed-market 10-year spreads converge
 
@@ -588,9 +588,9 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_RXG2 | spread_ts | driver=norgate_logpx:RX_minus_G, transform=zscore, legs RX:-1.0, G:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
-| dm_rates_daily | U_CGBTY2 | spread_ts | driver=norgate_logpx:CGB_minus_TY, transform=zscore, legs CGB:-1.0, TY:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
-| dm_rates_daily | U_XMTY2 | spread_ts | driver=norgate_logpx:XM_minus_TY, transform=zscore, legs XM:-1.0, TY:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| dm_rates_daily | U_RXG2 | spread_ts | driver=norgate_cumret:RX_minus_G, transform=zscore, legs RX:-1.0, G:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
+| dm_rates_daily | U_CGBTY2 | spread_ts | driver=norgate_cumret:CGB_minus_TY, transform=zscore, legs CGB:-1.0, TY:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
+| dm_rates_daily | U_XMTY2 | spread_ts | driver=norgate_cumret:XM_minus_TY, transform=zscore, legs XM:-1.0, TY:1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F147 Brent-WTI location spread reverts
 
@@ -612,7 +612,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CRUDE2 | spread_ts | driver=norgate_logpx:CL_minus_CO, transform=zscore, legs CL:1.0, CO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_CRUDE2 | spread_ts | driver=norgate_cumret:CL_minus_CO, transform=zscore, legs CL:1.0, CO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F148 Kansas-Chicago wheat quality spread reverts
 
@@ -634,7 +634,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_KEZW2 | spread_ts | driver=norgate_logpx:KE_minus_ZW, transform=zscore, legs KE:1.0, ZW:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_KEZW2 | spread_ts | driver=norgate_cumret:KE_minus_ZW, transform=zscore, legs KE:1.0, ZW:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F149 Cattle feeding margins revert
 
@@ -656,7 +656,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CATTLEFEED3 | spread_ts | driver=norgate_logpx:cattle_feeding_margin, transform=zscore, legs LE:1.0, GF:-0.6, ZC:-0.4 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_CATTLEFEED3 | spread_ts | driver=norgate_cumret:cattle_feeding_margin, transform=zscore, legs LE:1.0, GF:-0.6, ZC:-0.4 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F150 Soybean oil and heating oil substitute in biodiesel
 
@@ -678,7 +678,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_ZLHO2 | spread_ts | driver=norgate_logpx:ZL_minus_HO, transform=zscore, legs ZL:1.0, HO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_ZLHO2 | spread_ts | driver=norgate_cumret:ZL_minus_HO, transform=zscore, legs ZL:1.0, HO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F151 Natural gas and crude bounded by fuel switching
 
@@ -700,7 +700,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_NGCL2 | spread_ts | driver=norgate_logpx:NG_minus_CL, transform=zscore, legs NG:1.0, CL:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_NGCL2 | spread_ts | driver=norgate_cumret:NG_minus_CL, transform=zscore, legs NG:1.0, CL:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F152 Copper and aluminium substitute in wiring
 
@@ -722,7 +722,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_HGALI2 | spread_ts | driver=norgate_logpx:HG_minus_ALI, transform=zscore, legs HG:1.0, ALI:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_HGALI2 | spread_ts | driver=norgate_cumret:HG_minus_ALI, transform=zscore, legs HG:1.0, ALI:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F153 The soybean-corn ratio drives acreage
 
@@ -744,7 +744,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_ZSZC2 | spread_ts | driver=norgate_logpx:ZS_minus_ZC, transform=zscore, legs ZS:1.0, ZC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_ZSZC2 | spread_ts | driver=norgate_cumret:ZS_minus_ZC, transform=zscore, legs ZS:1.0, ZC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F154 Arabica and robusta substitute in blends
 
@@ -766,7 +766,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_KCRC2 | spread_ts | driver=norgate_logpx:KC_minus_RC, transform=zscore, legs KC:1.0, RC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_KCRC2 | spread_ts | driver=norgate_cumret:KC_minus_RC, transform=zscore, legs KC:1.0, RC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F155 London-New York cocoa arbitrage
 
@@ -788,7 +788,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CCLCC2 | spread_ts | driver=norgate_logpx:CC_minus_LCC_usd, transform=zscore, legs CC:1.0, LCC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | h10_logfx, norgate_logpx |
+| commodities_daily | U_CCLCC2 | spread_ts | driver=norgate_cumret:CC_minus_LCC_usd, transform=zscore, legs CC:1.0, LCC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | h10_logfx, norgate_cumret |
 
 ## B3-F156 The white sugar premium reverts
 
@@ -810,7 +810,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_LSUSB2 | spread_ts | driver=norgate_logpx:LSU_minus_SB, transform=zscore, legs LSU:1.0, SB:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_LSUSB2 | spread_ts | driver=norgate_cumret:LSU_minus_SB, transform=zscore, legs LSU:1.0, SB:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F157 Transatlantic diesel arbitrage
 
@@ -832,7 +832,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_HOLGO2 | spread_ts | driver=norgate_logpx:HO_minus_LGO, transform=zscore, legs HO:1.0, LGO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_HOLGO2 | spread_ts | driver=norgate_cumret:HO_minus_LGO, transform=zscore, legs HO:1.0, LGO:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F158 The oilshare reverts
 
@@ -854,7 +854,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_ZLZM2 | spread_ts | driver=norgate_logpx:oilshare, transform=zscore, legs ZL:1.0, ZM:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_ZLZM2 | spread_ts | driver=norgate_cumret:oilshare, transform=zscore, legs ZL:1.0, ZM:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F159 Oats and corn substitute in feed
 
@@ -876,7 +876,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_ZOZC2 | spread_ts | driver=norgate_logpx:ZO_minus_ZC, transform=zscore, legs ZO:1.0, ZC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| commodities_daily | U_ZOZC2 | spread_ts | driver=norgate_cumret:ZO_minus_ZC, transform=zscore, legs ZO:1.0, ZC:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## B3-F160 Crude prices pull biofuel feedstocks
 
@@ -898,7 +898,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_BIOFUEL3 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| commodities_daily | U_BIOFUEL3 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F161 Gas prices raise nitrogen costs and deferred corn
 
@@ -920,7 +920,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_ZC1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| commodities_daily | U_ZC1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F162 Crude prices make polyester dear and cotton wanted
 
@@ -942,7 +942,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CT1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| commodities_daily | U_CT1 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F163 Feed costs weigh on feeder cattle and hogs
 
@@ -964,7 +964,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_FEEDERS2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| commodities_daily | U_FEEDERS2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F164 Feed costs pass into milk prices
 
@@ -986,7 +986,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_DC1 | series_ts | transform=change | ladder: lookback [21, 42, 63, 84, 126, 189, 252]; max_age_days [4, 7]; threshold [0.0, 0.02, 0.05, 0.1, 0.15] | norgate_logpx |
+| commodities_daily | U_DC1 | series_ts | transform=change | ladder: lookback [21, 42, 63, 84, 126, 189, 252]; max_age_days [4, 7]; threshold [0.0, 0.02, 0.05, 0.1, 0.15] | norgate_cumret |
 
 ## B3-F165 Housing starts drive lumber
 
@@ -1184,7 +1184,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_THB1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_logpx |
+| fx_daily | U_THB1 | series_ts | transform=change | ladder: lookback [1, 2, 3, 5, 10, 15, 21, 42]; max_age_days [3, 4, 6]; threshold [0.0, 0.005, 0.01, 0.02, 0.03, 0.05] | norgate_cumret |
 
 ## B3-F174 The gold import bill weighs on the rupee and lira
 
@@ -1206,7 +1206,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_GOLDIMP2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_logpx |
+| fx_daily | U_GOLDIMP2 | series_ts | transform=change | ladder: lookback [5, 10, 21, 42, 63, 84, 126]; max_age_days [4, 7]; threshold [0.0, 0.01, 0.02, 0.04, 0.06, 0.1] | norgate_cumret |
 
 ## B3-F175 China's PMI moves commodity-exporter currencies
 
@@ -1449,8 +1449,8 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.01, 0.02, 0.03, 0.05, 0.08] | norgate_logpx |
-| dm_rates_daily | U_UST4+U_UST2 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.01, 0.02, 0.03, 0.05, 0.08] | norgate_cumret |
+| dm_rates_daily | U_UST4+U_UST2 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_cumret |
 
 ## B3-F186 Limit moves continue
 
@@ -1472,7 +1472,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_LIMIT5 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [2, 3, 4, 5, 7]; threshold [0.5] | norgate_logpx |
+| commodities_daily | U_LIMIT5 | series_ts | transform=level | ladder: lookback [1, 2]; max_age_days [2, 3, 4, 5, 7]; threshold [0.5] | norgate_cumret |
 
 ## B3-F187 Volatility targeting forces selling after volatility jumps
 
@@ -1494,8 +1494,8 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_SAFE_RATES2 | series_ts | transform=change | ladder: lookback [1, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.01, 0.02, 0.04, 0.06] | norgate_logpx |
-| commodities_daily | U_CMDTY8 | series_ts | transform=change | ladder: lookback [1, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.02, 0.05, 0.1, 0.15] | norgate_logpx |
+| dm_rates_daily | U_SAFE_RATES2 | series_ts | transform=change | ladder: lookback [1, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.01, 0.02, 0.04, 0.06] | norgate_cumret |
+| commodities_daily | U_CMDTY8 | series_ts | transform=change | ladder: lookback [1, 3, 5, 10, 21]; max_age_days [4, 6]; threshold [0.0, 0.02, 0.05, 0.1, 0.15] | norgate_cumret |
 
 ## B3-F188 Open-interest growth signals demand
 
@@ -1517,7 +1517,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=change | ladder: lookback [5, 10, 21, 42, 63, 126]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_logpx |
+| commodities_daily | U_CMDTY16+U_CMDTY8 | series_xs | transform=change | ladder: lookback [5, 10, 21, 42, 63, 126]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_cumret |
 
 ## B3-F189 ETF roll windows in oil and gas
 
@@ -1761,7 +1761,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| gold_daily | U_GOLDOIL2 | spread_ts | driver=norgate_logpx:GC_minus_CL, transform=zscore, legs GC:1.0, CL:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_logpx |
+| gold_daily | U_GOLDOIL2 | spread_ts | driver=norgate_cumret:GC_minus_CL, transform=zscore, legs GC:1.0, CL:-1.0 | ladder: lookback [21, 42, 63, 126, 189, 252, 378, 504]; max_age_days [3, 4, 6]; threshold [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5] | norgate_cumret |
 
 ## Data sources
 
@@ -1776,5 +1776,5 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 | fred_stress | St. Louis Fed Financial Stress Index (STLFSI4, weekly) and Moody's Baa minus 10-year Treasury spread (BAA10Y, daily), columns stlfsi and baa10y | daily | daily_lag | public | no |
 | h10_logfx | log of the USD value of one unit of each currency, Federal Reserve H.10 noon buying rates (FRED DEX*), plus the broad trade-weighted dollar index (DTWEXBGS) as column usd_broad | daily | daily_lag | public | no |
 | imd_monsoon | India Meteorological Department cumulative all-India monsoon rainfall departure from normal, per cent (June to September; zero outside) | weekly | release_dates | public | no |
-| norgate_logpx | log settlement price of each futures root, back-adjusted continuous front contract (Norgate; licensed: computed runner-side, never committed), columns per root, plus derived columns (named spreads and ratios, realised volatility, abnormal-volume return, limit-move indicator, open-interest growth) | daily | daily_lag | licensed | no |
+| norgate_cumret | cumulative same-contract log return of each futures root, as known at each decision: each session adds the held contract's own settlement change, a roll adds nothing, and nothing is ever recomputed over the full sample (03-D18). Served from chat 03's vendor panel (REAL_DATA.md section 2). Columns per root, plus derived columns (named log spreads, realised volatility, abnormal-volume return, open-interest growth, limit-move indicator, rolling skewness, betas and correlations), each a trailing-window statistic of values known at the decision (02-D13, 03-D19). Norgate is licensed: computed runner-side, never committed | daily | daily_lag | licensed | no |
 | ust_refunding_dates | dates of the US Treasury quarterly refunding announcements | irregular | release_dates | public | no |

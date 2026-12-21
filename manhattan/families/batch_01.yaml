@@ -161,10 +161,10 @@ data:
     publication_lag_days: 1
     licence: unknown
   fx_reserves:
-    description: official FX reserves, valuation-adjusted with fixed currency shares, per country
+    description: official FX reserves per country, valuation-adjusted point-in-time with the currency shares as published (IMF COFER or the central bank) before each observation, never shares estimated over the full sample
     frequency: monthly
     period_label: period_end
-    availability: {kind: release_dates, reference: "UNVERIFIED: central bank releases and IMF SDDS templates", day_mapping: "usable from the first close after the release"}
+    availability: {kind: release_dates, reference: "UNVERIFIED: central bank releases and IMF SDDS templates; valuation adjustment point-in-time with currency shares as published before each observation", day_mapping: "usable from the first close after the release"}
     licence: public
   fx_exporter_basket:
     description: equal-weight USD value of AUD, CAD, NOK, NZD, CLP, ZAR (daily fixings)

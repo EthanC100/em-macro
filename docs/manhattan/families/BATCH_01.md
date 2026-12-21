@@ -1156,7 +1156,7 @@ Generated from `manhattan/families/batch_01.yaml` by `python -m manhattan.famili
 | foreign_bond_holdings | foreign holdings of local-currency government bonds, published by finance ministries or central banks (BR, MX, CO, ID, ZA, PL, HU, TH) | weekly | release_dates | public | no |
 | foreign_equity_netbuy | daily net purchases of listed equities by foreign investors (KRX, TWSE, NSDL/India, IDX, PSE, SET) | daily | daily_lag | public | no |
 | fx_exporter_basket | equal-weight USD value of AUD, CAD, NOK, NZD, CLP, ZAR (daily fixings) | daily | daily_lag | public | no |
-| fx_reserves | official FX reserves, valuation-adjusted with fixed currency shares, per country | monthly | release_dates | public | no |
+| fx_reserves | official FX reserves per country, valuation-adjusted point-in-time with the currency shares as published (IMF COFER or the central bank) before each observation, never shares estimated over the full sample | monthly | release_dates | public | no |
 | gold_etf_holdings | tonnes of gold held by the largest physically backed gold ETFs, as published by their sponsors | daily | daily_lag | unknown | no |
 | gold_festival_dates | dates of Akshaya Tritiya, Dhanteras (Diwali) and Lunar New Year | irregular | release_dates | public | no |
 | gold_silver_ratio | log ratio of gold to silver settlement prices | daily | daily_lag | licensed | no |

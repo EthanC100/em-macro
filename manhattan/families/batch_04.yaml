@@ -61,10 +61,10 @@ data:
     availability: {kind: release_dates, reference: "UNVERIFIED: BLS, Philadelphia Fed, New York Fed and Federal Reserve release calendars; vintages needed", day_mapping: "usable from the first close after the release"}
     licence: public
   cb_balance_sheets:
-    description: total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP, first release; columns per central bank and relative to the Fed
+    description: total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP as first released before the observation (point-in-time, never revised GDP); columns per central bank and relative to the Fed
     frequency: weekly
     period_label: period_end
-    availability: {kind: release_dates, reference: "UNVERIFIED: H.4.1, ECB weekly financial statement, BoJ accounts, BoE and SNB monthly data", day_mapping: "usable from the first close after the latest of the releases used"}
+    availability: {kind: release_dates, reference: "UNVERIFIED: H.4.1, ECB weekly financial statement, BoJ accounts, BoE and SNB monthly data; GDP as first released before each observation", day_mapping: "usable from the first close after the latest of the releases used"}
     licence: public
   pboc_gold:
     description: PBoC official gold holdings (tonnes), monthly
@@ -186,7 +186,7 @@ families:
   data_note: "Norgate settlements and volume; Amihud illiquidity (derived runner-side)."
   near_existing: "None."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:amihud:CL", CO: "norgate_logpx:amihud:CO", HO: "norgate_logpx:amihud:HO", RB: "norgate_logpx:amihud:RB", NG: "norgate_logpx:amihud:NG", ZC: "norgate_logpx:amihud:ZC", ZW: "norgate_logpx:amihud:ZW", ZS: "norgate_logpx:amihud:ZS", KC: "norgate_logpx:amihud:KC", SB: "norgate_logpx:amihud:SB", CC: "norgate_logpx:amihud:CC", CT: "norgate_logpx:amihud:CT", HG: "norgate_logpx:amihud:HG", SI: "norgate_logpx:amihud:SI", LE: "norgate_logpx:amihud:LE", HE: "norgate_logpx:amihud:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C10BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:amihud:CL", CO: "norgate_cumret:amihud:CO", HO: "norgate_cumret:amihud:HO", RB: "norgate_cumret:amihud:RB", NG: "norgate_cumret:amihud:NG", ZC: "norgate_cumret:amihud:ZC", ZW: "norgate_cumret:amihud:ZW", ZS: "norgate_cumret:amihud:ZS", KC: "norgate_cumret:amihud:KC", SB: "norgate_cumret:amihud:SB", CC: "norgate_cumret:amihud:CC", CT: "norgate_cumret:amihud:CT", HG: "norgate_cumret:amihud:HG", SI: "norgate_cumret:amihud:SI", LE: "norgate_cumret:amihud:LE", HE: "norgate_cumret:amihud:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
 
 - key: B4-F204
   title: Inflation hedges are expensive
@@ -202,7 +202,7 @@ families:
   data_note: "Norgate settlements and US CPI first releases (inherited); betas derived runner-side over five years."
   near_existing: "B3-F178 (inflation-hedge buying) trades the flow after inflation rises; this is the long-run price of the hedge. They should be reviewed together."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx, cpi_yoy], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:inflbeta:CL", CO: "norgate_logpx:inflbeta:CO", HO: "norgate_logpx:inflbeta:HO", RB: "norgate_logpx:inflbeta:RB", NG: "norgate_logpx:inflbeta:NG", ZC: "norgate_logpx:inflbeta:ZC", ZW: "norgate_logpx:inflbeta:ZW", ZS: "norgate_logpx:inflbeta:ZS", KC: "norgate_logpx:inflbeta:KC", SB: "norgate_logpx:inflbeta:SB", CC: "norgate_logpx:inflbeta:CC", CT: "norgate_logpx:inflbeta:CT", HG: "norgate_logpx:inflbeta:HG", SI: "norgate_logpx:inflbeta:SI", LE: "norgate_logpx:inflbeta:LE", HE: "norgate_logpx:inflbeta:HE"}}, grid_ladder: {lookback: [1, 21, 63], n_long: [2, 3, 4, 5], max_age_days: [4, 7, 35]}, horizon_sessions: 63}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret, cpi_yoy], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:inflbeta:CL", CO: "norgate_cumret:inflbeta:CO", HO: "norgate_cumret:inflbeta:HO", RB: "norgate_cumret:inflbeta:RB", NG: "norgate_cumret:inflbeta:NG", ZC: "norgate_cumret:inflbeta:ZC", ZW: "norgate_cumret:inflbeta:ZW", ZS: "norgate_cumret:inflbeta:ZS", KC: "norgate_cumret:inflbeta:KC", SB: "norgate_cumret:inflbeta:SB", CC: "norgate_cumret:inflbeta:CC", CT: "norgate_cumret:inflbeta:CT", HG: "norgate_cumret:inflbeta:HG", SI: "norgate_cumret:inflbeta:SI", LE: "norgate_cumret:inflbeta:LE", HE: "norgate_cumret:inflbeta:HE"}}, grid_ladder: {lookback: [1, 21, 63], n_long: [2, 3, 4, 5], max_age_days: [4, 7, 35]}, horizon_sessions: 63}
 
 - key: B4-F205
   title: Bonds pay more when they stop hedging equities
@@ -219,7 +219,7 @@ families:
   data_note: "Norgate ES and TY settlements (rolling correlation, derived)."
   near_existing: "B1-F25 (flight to quality) and B3-F140 (equity sell-offs steepen) use equity moves; this uses the correlation regime."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_logpx:corr63_ES_TY", FV: "norgate_logpx:corr63_ES_TY", TY: "norgate_logpx:corr63_ES_TY", US: "norgate_logpx:corr63_ES_TY"}}, grid_ladder: {lookback: [1, 5, 10, 21, 42], threshold: [0.0, 0.1, 0.2, 0.3], max_age_days: [4, 7]}, horizon_sessions: 63}
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_cumret:corr63_ES_TY", FV: "norgate_cumret:corr63_ES_TY", TY: "norgate_cumret:corr63_ES_TY", US: "norgate_cumret:corr63_ES_TY"}}, grid_ladder: {lookback: [1, 5, 10, 21, 42], threshold: [0.0, 0.1, 0.2, 0.3], max_age_days: [4, 7]}, horizon_sessions: 63}
 
 - key: B4-F206
   title: A high model term premium predicts duration returns
@@ -269,7 +269,7 @@ families:
   data_note: "Norgate settlements (rolling skewness, derived)."
   near_existing: "B4-F200 is the same statistic in currencies with a risk-premium reading. Same sign, different market."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:skew252:CL", CO: "norgate_logpx:skew252:CO", HO: "norgate_logpx:skew252:HO", RB: "norgate_logpx:skew252:RB", NG: "norgate_logpx:skew252:NG", ZC: "norgate_logpx:skew252:ZC", ZW: "norgate_logpx:skew252:ZW", ZS: "norgate_logpx:skew252:ZS", KC: "norgate_logpx:skew252:KC", SB: "norgate_logpx:skew252:SB", CC: "norgate_logpx:skew252:CC", CT: "norgate_logpx:skew252:CT", HG: "norgate_logpx:skew252:HG", SI: "norgate_logpx:skew252:SI", LE: "norgate_logpx:skew252:LE", HE: "norgate_logpx:skew252:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:skew252:CL", CO: "norgate_cumret:skew252:CO", HO: "norgate_cumret:skew252:HO", RB: "norgate_cumret:skew252:RB", NG: "norgate_cumret:skew252:NG", ZC: "norgate_cumret:skew252:ZC", ZW: "norgate_cumret:skew252:ZW", ZS: "norgate_cumret:skew252:ZS", KC: "norgate_cumret:skew252:KC", SB: "norgate_cumret:skew252:SB", CC: "norgate_cumret:skew252:CC", CT: "norgate_cumret:skew252:CT", HG: "norgate_cumret:skew252:HG", SI: "norgate_cumret:skew252:SI", LE: "norgate_cumret:skew252:LE", HE: "norgate_cumret:skew252:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
 
 - key: B4-F209
   title: Anchoring on the 52-week high
@@ -285,7 +285,7 @@ families:
   data_note: "Norgate settlements (price over its 52-week high, derived); H.10 for currencies."
   near_existing: "Strongly correlated with time-series trend (core) and T26. The critic must check it is not a restatement of T26 (it is a different statistic, but the positions may be close). The self-review lists it among the weakest."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:w52:CL", CO: "norgate_logpx:w52:CO", HO: "norgate_logpx:w52:HO", RB: "norgate_logpx:w52:RB", NG: "norgate_logpx:w52:NG", ZC: "norgate_logpx:w52:ZC", ZW: "norgate_logpx:w52:ZW", ZS: "norgate_logpx:w52:ZS", KC: "norgate_logpx:w52:KC", SB: "norgate_logpx:w52:SB", CC: "norgate_logpx:w52:CC", CT: "norgate_logpx:w52:CT", HG: "norgate_logpx:w52:HG", SI: "norgate_logpx:w52:SI", LE: "norgate_logpx:w52:LE", HE: "norgate_logpx:w52:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:w52:CL", CO: "norgate_cumret:w52:CO", HO: "norgate_cumret:w52:HO", RB: "norgate_cumret:w52:RB", NG: "norgate_cumret:w52:NG", ZC: "norgate_cumret:w52:ZC", ZW: "norgate_cumret:w52:ZW", ZS: "norgate_cumret:w52:ZS", KC: "norgate_cumret:w52:KC", SB: "norgate_cumret:w52:SB", CC: "norgate_cumret:w52:CC", CT: "norgate_cumret:w52:CT", HG: "norgate_cumret:w52:HG", SI: "norgate_cumret:w52:SI", LE: "norgate_cumret:w52:LE", HE: "norgate_cumret:w52:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
 
 - key: B4-F210
   title: Disposition effect in futures
@@ -302,7 +302,7 @@ families:
   data_note: "Norgate settlements and volume (capital-gains overhang, derived)."
   near_existing: "Correlated with trend; B4-F209 is another reference-point effect."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:cgo:CL", CO: "norgate_logpx:cgo:CO", HO: "norgate_logpx:cgo:HO", RB: "norgate_logpx:cgo:RB", NG: "norgate_logpx:cgo:NG", ZC: "norgate_logpx:cgo:ZC", ZW: "norgate_logpx:cgo:ZW", ZS: "norgate_logpx:cgo:ZS", KC: "norgate_logpx:cgo:KC", SB: "norgate_logpx:cgo:SB", CC: "norgate_logpx:cgo:CC", CT: "norgate_logpx:cgo:CT", HG: "norgate_logpx:cgo:HG", SI: "norgate_logpx:cgo:SI", LE: "norgate_logpx:cgo:LE", HE: "norgate_logpx:cgo:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:cgo:CL", CO: "norgate_cumret:cgo:CO", HO: "norgate_cumret:cgo:HO", RB: "norgate_cumret:cgo:RB", NG: "norgate_cumret:cgo:NG", ZC: "norgate_cumret:cgo:ZC", ZW: "norgate_cumret:cgo:ZW", ZS: "norgate_cumret:cgo:ZS", KC: "norgate_cumret:cgo:KC", SB: "norgate_cumret:cgo:SB", CC: "norgate_cumret:cgo:CC", CT: "norgate_cumret:cgo:CT", HG: "norgate_cumret:cgo:HG", SI: "norgate_cumret:cgo:SI", LE: "norgate_cumret:cgo:LE", HE: "norgate_cumret:cgo:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
 
 - key: B4-F211
   title: Moves on thin sessions revert
@@ -318,8 +318,8 @@ families:
   data_note: "Norgate settlements and volume (the day's return times an indicator of volume below a fixed share of normal, derived)."
   near_existing: "B3-F185 (abnormal-volume moves revert) is the high-volume case; the two are different conditions, but the critic should review them together."
   hypotheses:
-  - {domain: commodities_daily, universe: U_CMDTY8, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "norgate_logpx:lowvol_ret:CL", CO: "norgate_logpx:lowvol_ret:CO", NG: "norgate_logpx:lowvol_ret:NG", ZC: "norgate_logpx:lowvol_ret:ZC", ZW: "norgate_logpx:lowvol_ret:ZW", ZS: "norgate_logpx:lowvol_ret:ZS", HG: "norgate_logpx:lowvol_ret:HG", SB: "norgate_logpx:lowvol_ret:SB"}}, grid_ladder: {lookback: [1, 2], threshold: [0.005, 0.01, 0.015, 0.02, 0.03], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
-  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_logpx:lowvol_ret:TU", FV: "norgate_logpx:lowvol_ret:FV", TY: "norgate_logpx:lowvol_ret:TY", US: "norgate_logpx:lowvol_ret:US"}}, grid_ladder: {lookback: [1, 2], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
+  - {domain: commodities_daily, universe: U_CMDTY8, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "norgate_cumret:lowvol_ret:CL", CO: "norgate_cumret:lowvol_ret:CO", NG: "norgate_cumret:lowvol_ret:NG", ZC: "norgate_cumret:lowvol_ret:ZC", ZW: "norgate_cumret:lowvol_ret:ZW", ZS: "norgate_cumret:lowvol_ret:ZS", HG: "norgate_cumret:lowvol_ret:HG", SB: "norgate_cumret:lowvol_ret:SB"}}, grid_ladder: {lookback: [1, 2], threshold: [0.005, 0.01, 0.015, 0.02, 0.03], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
+  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_cumret:lowvol_ret:TU", FV: "norgate_cumret:lowvol_ret:FV", TY: "norgate_cumret:lowvol_ret:TY", US: "norgate_cumret:lowvol_ret:US"}}, grid_ladder: {lookback: [1, 2], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
 
 # ================================================================== gold (gap: 15 families before)
 - key: B4-F212
@@ -353,7 +353,7 @@ families:
   near_existing: "Same mechanism as B1-F37 (gold and US real yields) for euro investors; parent B1-F37."
   parent: B1-F37
   hypotheses:
-  - {domain: gold_daily, universe: U_GOLDONLY1, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "norgate_logpx:RX"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "norgate_cumret:RX"}}, grid_ladder: *r_slow, horizon_sessions: 42}
 
 - key: B4-F214
   title: Yuan weakness drives Chinese gold buying
@@ -455,7 +455,7 @@ families:
   near_existing: "Same mechanism as B1-F01 (foreign holders of US equities) for bond holders; parent B1-F01. Both may fire in one month; the critic should check the overlap."
   parent: B1-F01
   hypotheses:
-  - {domain: fx_daily, universe: U_H10_9, alt_universes: [U_G10FX_CORE4], data: [norgate_logpx], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_logpx:TY_vs_world_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
+  - {domain: fx_daily, universe: U_H10_9, alt_universes: [U_G10FX_CORE4], data: [norgate_cumret], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_cumret:TY_vs_world_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
 
 - key: B4-F220
   title: Risk-parity quarter-end rebalancing out of commodities
@@ -471,7 +471,7 @@ families:
   data_note: "Norgate settlements (quarter-to-date commodity basket minus TY, derived)."
   near_existing: "B1-F23 (pension rebalancing into bonds) is the same rebalancing seen in bonds and equities."
   hypotheses:
-  - {domain: commodities_daily, universe: U_COMMODQ8, data: [norgate_logpx], cost_model: C5BP, signal: {kind: signed_window, anchor: quarter_end_last_session, driver: "norgate_logpx:cmdty_vs_ty_qtd", transform: level}, grid_ladder: *w_sig_quarter, horizon_sessions: 13}
+  - {domain: commodities_daily, universe: U_COMMODQ8, data: [norgate_cumret], cost_model: C5BP, signal: {kind: signed_window, anchor: quarter_end_last_session, driver: "norgate_cumret:cmdty_vs_ty_qtd", transform: level}, grid_ladder: *w_sig_quarter, horizon_sessions: 13}
 
 - key: B4-F221
   title: Month-end balanced-fund rebalancing into bonds
@@ -488,7 +488,7 @@ families:
   near_existing: "Same mechanism as B1-F23 (quarterly pension rebalancing) at monthly frequency; parent B1-F23."
   parent: B1-F23
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_logpx], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_logpx:ES_vs_TY_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_cumret], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_cumret:ES_vs_TY_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
 
 # ================================================================== DM rates informational and structural
 - key: B4-F222
