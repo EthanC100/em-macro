@@ -257,19 +257,31 @@ Any failed check stops the run with a message.
 **2. Real run (after 03-D1, D2, D3, D5, D6 and D7):**
 
 ```
+D=~/data/em-macro-data/norgate
 OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhattan-private/screen-<date> \
-  --snapshot ~/data/em-macro-data/norgate/<snapshot> --instruments <reviewed instrument file> \
+  --snapshot $D/2026-11_futures --retrieved <commit time of that folder> \
+  --snapshot $D/2026-11_financials --retrieved <commit time of that folder> \
+  --metadata $D/2026-11_metadata/metadata.csv --instruments <reviewed instrument file> \
   --authorization ~/manhattan-private/authorization.json \
-  --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/<snapshot>)" \
   --delay-minutes <03-D1> --delay-reference "<03-D1 reference>" --owner-approval "<approval ref>" \
   --target <N> --workers 7
 ```
 
-- `authorization.json` holds the fields of `RealDataAuthorization` (section 5).
+- `authorization.json` holds the fields of `RealDataAuthorization` (section 5). Preflight refuses if the instrument
+  file's SHA-256 is not the authorization's, if a folder has no `--retrieved`, or if there is no contract
+  metadata.
 - With the switch off, real mode stops at preflight and creates nothing (tested).
-- Two things still change for a real run:
-  - the instrument file is the reviewed 03-D2 file instead of the generated one;
-  - the registered families are the frozen ones (a `--bundles` input), not `workload.build`.
+- Real mode (03-D22, built):
+  - `reference.norgate_plan` turns the reviewed instrument file into instruments and domains. It finds each
+    root's Norgate market in whichever folder delivers it, and lists every root left out with its reason.
+  - Each folder is ingested with `ingest-norgate --markets ... --metadata ...`, and all the datasets form one
+    vintage set and one panel.
+  - Contracts come from Norgate's per-contract metadata, never generated.
+  - Only the panel's domains are registered.
+  - Tested on synthetic split folders (`fixture_panels.split_norgate_snapshots`).
+- Still to come: the frozen families as `--bundles`. Until then the script registers HTE's synthetic families,
+  which is good for timing only.
+- Coverage: the November 2026 export holds only 28 of the draft's futures (03-D23).
 - Copy back only `report.md`: it holds counts, hashes, states and timings. Never copy the store, the snapshot, the
   workspace or the contract results.
 
@@ -318,6 +330,7 @@ container's caches.
 | **03-D20** | The outcome-blind collection rule for export bans and mine disruptions (`EVENT_COLLECTION_RULES_DRAFT.md`): thresholds, dated reference tables, sources, collectors | Fix the [ETHAN] items before anyone collects. Unscheduled CB moves need no rule: they are flagged from the meeting calendar | export_bans, mine_disruptions |
 | **03-D21** | Derived columns chat 02 named without a definition: volbeta's FX-volatility innovation, oilshare, cattle_feeding_margin, CC_minus_LCC_usd (needs GBPUSD), partners, holiday_ret, ZQ2 (second-month level), and the 'world' and 'cmdty' baskets in the MTD/QTD differentials | Chat 02 writes each as a formula on panel columns. `derived.COLUMN_RULES` lists what is built and what is missing | the families using those columns |
 | **03-D22** | Real mode of `scripts/manhattan_real_screen.py` still uses the rehearsal root set and synthetic contract lists, and one snapshot folder (Norgate is split into `2026-11_futures` and `2026-11_financials`) | Build next: roots and contracts from the reviewed instrument file and the snapshot; two ingests into one panel. Tested on synthetic vendor layouts only | the real run (step 7 of IMAC_SETUP.md) |
+| **03-D23** | The November 2026 Norgate export holds 28 of the draft's futures: 24 commodity roots, plus the Bund, OAT, BTP and gilt. It does not hold ZT, ZF, ZN, ZB, ZQ, CGB, FGBS, ALI, C, W, DC, LBR, OJ, RC or ZO | Ethan exports them on the Windows server while the subscription runs (to about May 2027), after adding the codes to `scripts/norgate_export.py`; or the first screen runs with four European bonds as its rates domain | rates-domain families; US curve families |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
 
 Ethan's two documents: [ETHAN_CHECKLIST_03.md](ETHAN_CHECKLIST_03.md) (03-D13) and [IMAC_SETUP.md](IMAC_SETUP.md) (plain-language §6).
@@ -352,7 +365,8 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 02-D14 | TRY from the CBRT: built (`marketdata.adapters.cbrt`) |
 | 03-D20 | concrete, conservative, outcome-blind defaults filled in (`EVENT_COLLECTION_RULES_DRAFT.md`, rule version 1), each cited and dated; Ethan may revise before freeze |
 | 03-D21 | passed to chat 02 to define |
-| 03-D22 | open |
+| 03-D22 | built: real mode reads the reviewed instrument file, both Norgate folders and the metadata file (tested on synthetic layouts; the switch stays off) |
+| 03-D23 | open (Ethan: a new Norgate export) |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 

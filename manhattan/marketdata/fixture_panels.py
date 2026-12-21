@@ -192,3 +192,51 @@ def _sources_of(fs: FixtureStore) -> dict:
         m = fs.store.load(did)["manifest"]
         out[m["source"]["source_id"]] = SourceDescriptor(**m["source"])
     return out
+
+
+# ---------------------------------------------------------------- split snapshots and a draft-format file (03-D22)
+
+def split_norgate_snapshots(base: Path, folders: dict, *, first_year: int = 2009, last_year: int = 2020,
+                            asof: date = date(2019, 12, 31), seed: int = 0) -> dict:
+    """The real export's arrangement in synthetic form: one Norgate export folder per group of fictitious roots
+    (``folders``: name -> roots, e.g. ``{"futures": ["QA"], "financials": ["QR"]}``), each with its own manifest but
+    **no** metadata, and one ``<base>/metadata/metadata.csv`` for every contract, as the real ``*_metadata``
+    snapshot is kept. Returns {folder name: path, "metadata": file}."""
+    import csv
+    import io
+    out, meta_rows, header = {}, [], None
+    for name, roots in folders.items():
+        contracts = {}
+        for r in roots:
+            contracts.update(FX.synthetic_contracts(r, f"REF_{r}", first_year, last_year))
+        files = FX.synthetic_norgate_export(contracts, asof, seed, generated_utc=RETRIEVED)
+        rows = list(csv.DictReader(io.StringIO(files.pop("metadata.csv").decode())))
+        header = header or list(rows[0])
+        meta_rows += rows
+        for rel, data in files.items():
+            p = Path(base) / name / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+        out[name] = Path(base) / name
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=header, lineterminator="\n")
+    w.writeheader()
+    w.writerows(meta_rows)
+    mp = Path(base) / "metadata" / "metadata.csv"
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    mp.write_text(buf.getvalue())
+    out["metadata"] = mp
+    return out
+
+
+def draft_instrument_file(path: Path, roots: dict, extra=()) -> Path:
+    """A file in the instrument draft's format (``reference.load``) for fictitious roots: ``roots`` maps root ->
+    hte_domain. ``extra``: further records as given (to test what the plan leaves out)."""
+    import json
+    recs = [{"id": f"FUT_{r}", "kind": "future", "root": r, "hte_domain": dom, "exchange": "SYNX",
+             "currency": "USD", "exchange_tz": "America/Chicago", "session_close": "13:30", "tick": 0.01,
+             "multiplier": 1000, "fence_domain": "futures_daily", "fully_verified": True, "verified": {}}
+            for r, dom in roots.items()]
+    Path(path).write_text(json.dumps({"schema": "synthetic draft-format instrument file",
+                                      "instruments": recs + list(extra)}, indent=1))
+    return Path(path)

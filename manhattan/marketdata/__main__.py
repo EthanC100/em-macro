@@ -8,12 +8,13 @@
         Recompute the registry chain and re-hash every dataset in a store.
 
     python -m manhattan.marketdata ingest-norgate --snapshot DIR --store DIR --instruments FILE --retrieved ISO
-            [--markets XA,XB] [--delay-minutes N --delay-reference TEXT --owner-approval TEXT]
+            [--markets XA,XB] [--metadata FILE] [--delay-minutes N --delay-reference TEXT --owner-approval TEXT]
         Ingest the exploration dates (to config/manhattan.yaml's exploration end) of a Norgate export snapshot
         into a private store, as caller "session" with policy "exclude". Refuses a store inside this repository.
         FILE is the owner-supplied instrument reference (JSON list; DESIGN.md section 9). --retrieved is the time
         the snapshot was captured (for em-macro-data: the commit time that added it); it is never guessed.
-        Prints counts only, never a value.
+        Prints counts only, never a value. --metadata reads Norgate's per-contract metadata from a separate file
+        (the ``*_metadata`` snapshot) when the snapshot folder has none of its own.
 """
 from __future__ import annotations
 
@@ -97,6 +98,7 @@ def main(argv=None) -> int:
     n.add_argument("--instruments", type=Path, required=True)
     n.add_argument("--retrieved", required=True)
     n.add_argument("--markets", default="")
+    n.add_argument("--metadata", type=Path)
     n.add_argument("--delay-minutes", type=int)
     n.add_argument("--delay-reference", default="")
     n.add_argument("--owner-approval", default="")
@@ -121,6 +123,8 @@ def main(argv=None) -> int:
         if p.is_file() and (rel in ("manifest.csv", "manifest.json", "metadata.csv")
                             or any(rel.startswith(f"contracts/{m}/") for m in wanted)):
             files[rel] = p.read_bytes()
+    if a.metadata is not None and "metadata.csv" not in files:
+        files["metadata.csv"] = a.metadata.read_bytes()
     src = norgate_source(delay_minutes=a.delay_minutes, delay_reference=a.delay_reference,
                          owner_approval=a.owner_approval)
     r = ingest(NorgateExportAdapter({m: markets[m] for m in wanted}, insts, src), files,

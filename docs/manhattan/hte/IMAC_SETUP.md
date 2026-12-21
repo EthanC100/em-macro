@@ -124,28 +124,41 @@ Then create `~/manhattan-private/authorization.json` with these fields:
 ### 7. Real run
 
 ```
+D=~/data/em-macro-data/norgate
 OPENBLAS_NUM_THREADS=1 caffeinate -i python scripts/manhattan_real_screen.py \
   --root ~/manhattan-private/screen-$(date +%Y%m%d) \
-  --snapshot ~/data/em-macro-data/norgate/2026-11_futures \
+  --snapshot $D/2026-11_futures    --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-11_futures)" \
+  --snapshot $D/2026-11_financials --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-11_financials)" \
+  --metadata $D/2026-11_metadata/metadata.csv \
   --instruments <reviewed instrument file> \
   --authorization ~/manhattan-private/authorization.json \
-  --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-11_futures)" \
   --delay-minutes 960 --delay-reference "03-D1, master under delegation, 2026-12-21" \
   --owner-approval "<your commit or issue>" --target <N> --workers 7
 ```
 
-- With the switch off, this stops at the first step and creates nothing.
+- The roots come from the reviewed instrument file. Each root is read from whichever folder has it, and the
+  contracts come from Norgate's metadata file. The report lists every root left out and why.
+- With the switch off, the command stops at the first step and creates nothing. It also stops if the instrument
+  file is not the one whose SHA-256 is in `authorization.json`.
 - Bring back only `report/report.md`. Never bring back the store, the snapshot, the workspace or the contract
   results.
 
-**Known gap (03-D22), to be built before step 7:**
-- Real mode still takes its roots and contract list from the rehearsal set. It must take them from the reviewed
-  instrument file and the snapshot.
-- It takes one snapshot folder. The Norgate export is split into `2026-11_futures` (commodities) and
-  `2026-11_financials` (bonds, equity index). `VintageSet` already accepts several datasets, so this means two
-  ingests and one panel.
+**What the November 2026 export covers (03-D23).** It holds 28 of the draft's futures:
+- 24 commodity roots;
+- the Bund, OAT, BTP and gilt.
 
-Steps 1-5 are not affected.
+It does not hold:
+- US Treasury futures (ZT, ZF, ZN, ZB);
+- Fed funds (ZQ);
+- the Canadian 10-year (CGB) and the Schatz;
+- ALI, C, W, DC, LBR, OJ, RC and ZO.
+
+Adding them means a new export on the Windows server while the subscription runs (until about May 2027).
+`scripts/norgate_export.py` would need those codes added. Until then the rates domain has four European bonds.
+Spot FX (H.10, CBRT) is not in this run either: it is a separate source, to be captured first.
+
+**Still to come before a real run:** the frozen families (`--bundles`), from the pre-registration. Without them,
+the script registers HTE's synthetic benchmark families on the real panel, which is only good for timing.
 
 **If the iMac is busy** (for example with the simulation run): a private AWS Linux VM works the same way, with the
 same commands and the Linux lock file. No GitHub-hosted runner and no cloud Claude session ever runs step 7.

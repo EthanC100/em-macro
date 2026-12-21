@@ -7,20 +7,26 @@
 
     # the real run (refused until the owner switch is on and an authorization file is given; REAL_DATA.md section 6)
     OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhattan-private/screen-2027-01 \\
-        --snapshot ~/data/em-macro-data/norgate/<snapshot> --instruments <instrument file> \\
-        --authorization <authorization.json> --target <N> --workers 6
+        --snapshot ~/data/em-macro-data/norgate/2026-11_futures --retrieved <commit time of that folder> \\
+        --snapshot ~/data/em-macro-data/norgate/2026-11_financials --retrieved <commit time of that folder> \\
+        --metadata ~/data/em-macro-data/norgate/2026-11_metadata/metadata.csv \\
+        --instruments <reviewed instrument file> --authorization <authorization.json> --target <N> --workers 6
 
 Steps (each timed; the report holds counts, hashes, states and timings, never a value or a return):
 
     1 preflight     Python and NumPy, BLAS threads, not GitHub Actions, root outside the repository, free disk,
                     the owner switch, the instrument and cost drafts, the git commit of this checkout
     2 snapshot      rehearsal: writes a 30-root synthetic snapshot in the vendor export layout to <root>/snapshot;
-                    real: uses --snapshot as is
+                    real: plans from the reviewed instrument file (``reference.norgate_plan``): roots, domains and
+                    the Norgate market of each, read from whichever --snapshot folder delivers it
     3 ingest        ``python -m manhattan.marketdata ingest-norgate`` as a subprocess, the command a person would
-                    type, into <root>/store (a licensed-capable store outside the repository)
+                    type, into <root>/store (a licensed-capable store outside the repository); real: once per
+                    --snapshot folder, with --metadata, all datasets read as one vintage set. Contracts come from
+                    Norgate's per-contract metadata for the planned markets (never generated)
     4 panel         ``vendor_panel.build`` through PIT windows; the guard (``realdata.verify_panel``) must accept it
     5 register      the workload (rehearsal: HTE's synthetic families ``workload.build(target)``; real: the families
-                    Ethan froze, passed as --bundles); submit and freeze in <root>/workspace
+                    Ethan froze, passed as --bundles, still to come); only the panel's domains are registered;
+                    submit and freeze in <root>/workspace
     6 screen        the lagged, contract-cost screen in a child process. Rehearsal: the child is killed with SIGKILL
                     once a third of pass A's chunks are done, then the run is resumed, as a crash on the iMac would
                     be; ``reconcile`` must report ``closed`` with no violation
@@ -116,15 +122,33 @@ def preflight(a, rep: Report) -> dict:
     if not a.rehearsal:
         if not realdata.REAL_DATA_ENABLED:
             problems.append("the owner switch is off (realdata.REAL_DATA_ENABLED, 03-D6): real mode refuses")
-        if not (a.snapshot and a.instruments and a.authorization):
-            problems.append("real mode needs --snapshot, --instruments and --authorization")
-        elif a.authorization:
-            auth = realdata.RealDataAuthorization(**json.loads(Path(a.authorization).read_text()))
-            problems += auth.problems()
+        problems += real_inputs_problems(a)
     rep.step("1_preflight", _now() - t, problems=problems, **facts)
     if problems:
         raise SystemExit("preflight refused:\n- " + "\n- ".join(problems))
     return facts
+
+
+def real_inputs_problems(a) -> list:
+    """The real-mode inputs, checked before anything is created: one --retrieved per --snapshot, metadata for
+    every folder, and the instrument file the owner reviewed (its SHA-256 equals the authorization's)."""
+    from manhattan.hte import realdata
+    from manhattan.marketdata import reference as REF
+    out = []
+    if not (a.snapshot and a.instruments and a.authorization):
+        return ["real mode needs --snapshot, --instruments and --authorization"]
+    if len(a.retrieved or []) != len(a.snapshot):
+        out.append("give one --retrieved (the commit time that added the folder) per --snapshot, in the same order")
+    for s in a.snapshot:
+        if not (Path(s) / "manifest.csv").is_file():
+            out.append(f"{s}: no manifest.csv (not a Norgate export folder)")
+        elif not (Path(s) / "metadata.csv").is_file() and not (a.metadata and Path(a.metadata).is_file()):
+            out.append(f"{s}: no metadata.csv and no --metadata file: contracts are never guessed")
+    auth = realdata.RealDataAuthorization(**json.loads(Path(a.authorization).read_text()))
+    out += auth.problems()
+    if Path(a.instruments).is_file() and REF.sha256(Path(a.instruments)) != auth.instrument_file_sha256:
+        out.append("the instrument file's SHA-256 is not the one in the authorization (03-D2: the reviewed file)")
+    return out
 
 
 # -- steps 2-4 ----------------------------------------------------------------------------------------------------
@@ -141,7 +165,59 @@ def _instrument_file(roots: dict, insts: dict, path: Path) -> Path:
     return path
 
 
+def _ingest(a, snap: Path, inst_file: Path, store: Path, retrieved: str, markets=(), metadata=None) -> dict:
+    cmd = [sys.executable, "-m", "manhattan.marketdata", "ingest-norgate", "--snapshot", str(snap), "--store",
+           str(store), "--instruments", str(inst_file), "--retrieved", retrieved,
+           "--delay-minutes", str(600 if a.rehearsal else a.delay_minutes),
+           "--delay-reference", "synthetic test assumption" if a.rehearsal else a.delay_reference,
+           "--owner-approval", "rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval]
+    if markets:
+        cmd += ["--markets", ",".join(markets)]
+    if metadata is not None:
+        cmd += ["--metadata", str(metadata)]
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit("ingest failed:\n" + p.stderr[-3000:])
+    return json.loads(p.stdout)
+
+
+def real_snapshot_and_ingest(a, rep: Report) -> dict:
+    """Real mode (03-D22): roots and domains from the reviewed instrument file, every --snapshot folder ingested
+    into one store, contracts from Norgate's per-contract metadata. Counts only in the report."""
+    from manhattan.marketdata import reference as REF
+    from manhattan.marketdata.adapters.norgate import NorgateExportAdapter
+    t = _now()
+    plan = REF.norgate_plan(Path(a.instruments), a.snapshot)
+    if not plan["instruments"]:
+        raise SystemExit("the instrument file plans no instrument that any snapshot delivers")
+    inst_file = REF.write_ingest_instruments(plan, a.root / "ingest_instruments.json")
+    rep.step("2_plan", _now() - t, instruments=len(plan["instruments"]),
+             domains={d: len(v) for d, v in plan["domains"].items()}, left_out=plan["left_out"],
+             markets_by_snapshot=plan["markets_by_snapshot"], instrument_file_sha256=plan["instrument_file_sha256"])
+    t = _now()
+    store, ids, rows, contracts = a.root / "store", [], 0, {}
+    for snap, retrieved in zip(a.snapshot, a.retrieved):
+        markets = plan["markets_by_snapshot"][str(Path(snap))]
+        if not markets:
+            continue
+        own = Path(snap) / "metadata.csv"
+        meta = own if own.is_file() else Path(a.metadata)
+        out = _ingest(a, Path(snap), inst_file, store, retrieved, markets, None if own.is_file() else meta)
+        ids.append(out["dataset_id"])
+        rows += out["rows"]
+        wanted = {m: plan["market_map"][m] for m in markets}
+        contracts.update(NorgateExportAdapter(wanted, plan["instruments"]).contracts_from_metadata(meta.read_bytes()))
+    missing = sorted(iid for iid in plan["instruments"] if not any(c.instrument_id == iid for c in contracts.values()))
+    if missing:
+        raise SystemExit(f"no contract metadata for {missing}: contracts are never guessed")
+    rep.step("3_ingest", _now() - t, datasets=ids, rows=rows, contracts=len(contracts))
+    return {"domains": plan["domains"], "insts": plan["instruments"], "contracts": contracts, "store": store,
+            "dataset_ids": ids, "start": REHEARSAL_START}
+
+
 def snapshot_and_ingest(a, rep: Report) -> dict:
+    if not a.rehearsal:
+        return real_snapshot_and_ingest(a, rep)
     from manhattan.marketdata import fixture_panels as FP
     from manhattan.marketdata.adapters import fixture as FX
     t = _now()
@@ -152,31 +228,20 @@ def snapshot_and_ingest(a, rep: Report) -> dict:
     for r in allr:
         contracts.update(FX.synthetic_contracts(r, f"SYN_{r}", 2009, 2020))
     snap = a.root / "snapshot"
-    if a.rehearsal:
-        if not snap.exists():
-            files = FX.synthetic_norgate_export(contracts, END, 0, generated_utc=FP.RETRIEVED)
-            for rel, data in files.items():
-                p = snap / rel
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(data)
-        inst_file = _instrument_file(roots, insts, a.root / "instruments.json")
-    else:
-        snap, inst_file = Path(a.snapshot), Path(a.instruments)
+    if not snap.exists():
+        files = FX.synthetic_norgate_export(contracts, END, 0, generated_utc=FP.RETRIEVED)
+        for rel, data in files.items():
+            p = snap / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+    inst_file = _instrument_file(roots, insts, a.root / "instruments.json")
     rep.step("2_snapshot", _now() - t, files=sum(1 for _ in snap.rglob("*") if _.is_file()), roots=len(allr))
     t = _now()
     store = a.root / "store"
-    cmd = [sys.executable, "-m", "manhattan.marketdata", "ingest-norgate", "--snapshot", str(snap), "--store",
-           str(store), "--instruments", str(inst_file), "--retrieved",
-           FP.RETRIEVED.isoformat() if a.rehearsal else a.retrieved,
-           "--delay-minutes", str(600 if a.rehearsal else a.delay_minutes),
-           "--delay-reference", "synthetic test assumption" if a.rehearsal else a.delay_reference,
-           "--owner-approval", "rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval]
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if p.returncode:
-        raise SystemExit("ingest failed:\n" + p.stderr[-3000:])
-    out = json.loads(p.stdout)
+    out = _ingest(a, snap, inst_file, store, FP.RETRIEVED.isoformat())
     rep.step("3_ingest", _now() - t, dataset_id=out["dataset_id"], rows=out["rows"], created=out["created"])
-    return {"roots": roots, "insts": insts, "contracts": contracts, "store": store, "dataset_id": out["dataset_id"]}
+    return {"domains": {d: tuple(f"SYN_{r}" for r in rs) for d, rs in roots.items()}, "insts": insts,
+            "contracts": contracts, "store": store, "dataset_ids": [out["dataset_id"]], "start": REHEARSAL_START}
 
 
 def build_panel(a, rep: Report, ing: dict):
@@ -193,11 +258,11 @@ def build_panel(a, rep: Report, ing: dict):
                          delay_reference="synthetic test assumption" if a.rehearsal else a.delay_reference,
                          owner_approval="rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval)
     st = DatasetStore(ing["store"], allow_licensed=True)
-    vs = VintageSet(st, [ing["dataset_id"]], ing["insts"], {src.source_id: src},
+    vs = VintageSet(st, list(ing["dataset_ids"]), ing["insts"], {src.source_id: src},
                     ResearchClock("America/New_York", dtime(17, 0)))
-    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(f"SYN_{r}" for r in rs))
-                                                   for d, rs in ing["roots"].items()),
-                              REHEARSAL_START, END, fixture_seed=0 if a.rehearsal else None)
+    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(iids))
+                                                   for d, iids in ing["domains"].items()),
+                              ing["start"], END, fixture_seed=0 if a.rehearsal else None)
     panel = VP.build(vs, spec, contracts=ing["contracts"], fence=default_fence())
     with open(a.root / "panel.pkl", "wb") as f:
         pickle.dump(panel, f)
@@ -205,7 +270,8 @@ def build_panel(a, rep: Report, ing: dict):
     rep.step("4_panel", _now() - t, data_hash=h, rows=int(panel.dates.size), fence=panel.fence,
              data_class=realdata.data_class(panel), reads=panel.provenance["reads"],
              timing={d: x.as_dict() for d, x in panel.timing.items()},
-             rolls={d: int(panel.rolls(d).sum()) for d in panel.domains()})
+             rolls={d: int(panel.rolls(d).sum()) for d in panel.domains()},
+             cost_template_roots=cost_template_roots(panel))
     return panel
 
 
@@ -221,6 +287,13 @@ def load_panel(root: Path):
     if panel.recompute_hash() != panel.data_hash:
         raise SystemExit("the stored panel does not match its data hash")
     return panel
+
+
+def cost_template_roots(panel) -> list:
+    """Roots with no draft cost terms of their own, priced by their domain's template (rehearsal: all)."""
+    from manhattan.hte import cost_reference as CR
+    by = dict(CR.cost_model()[0].terms)
+    return sorted(m.root for metas in panel.meta.values() for m in metas if m.root not in by)
 
 
 def cost_model(panel):
@@ -248,13 +321,14 @@ def register(a, rep: Report) -> None:
     ws = Workspace(a.root / "workspace")
     reg = ws.registry()
     if len(reg) == 0:
-        bundles, _ = WL.build(a.target)
+        doms = tuple(d for d in WL.D.DOMAINS if d in load_panel(a.root).domains())
+        bundles, _ = WL.build(a.target, domains=doms)
         reg.submit(bundles)
         fr = reg.freeze()
         n = fr["n_candidates"]
     else:
         n = len(reg.frozen())
-    rep.step("5_register", _now() - t, candidates=n)
+    rep.step("5_register", _now() - t, candidates=n, domains=sorted(load_panel(a.root).domains()))
 
 
 def _policy():
@@ -389,8 +463,11 @@ def main(argv=None) -> int:
     ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--contract-limit", type=int, default=0, help="0: every representative")
     ap.add_argument("--no-kill", action="store_true", help="rehearsal without the kill-and-resume step")
-    ap.add_argument("--snapshot"), ap.add_argument("--instruments"), ap.add_argument("--authorization")
-    ap.add_argument("--retrieved"), ap.add_argument("--delay-minutes", type=int)
+    ap.add_argument("--snapshot", action="append", help="real: a Norgate export folder (repeat for each)")
+    ap.add_argument("--retrieved", action="append", help="real: one per --snapshot, in the same order")
+    ap.add_argument("--metadata", help="real: Norgate's per-contract metadata.csv (the *_metadata snapshot)")
+    ap.add_argument("--instruments"), ap.add_argument("--authorization")
+    ap.add_argument("--delay-minutes", type=int)
     ap.add_argument("--delay-reference", default=""), ap.add_argument("--owner-approval", default="")
     ap.add_argument("--_screen-child", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
