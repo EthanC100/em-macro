@@ -58,17 +58,38 @@ a minor version). You commit it, add `docs/manhattan/PROTOCOL_v4.1.md` to the ha
 /tests/test_manhattan_spa_prewhiten.py @EthanC100
 ```
 
-**4. A session builds the set 2 runner** (no step of yours but merging its PR). It adds the held-out runner's route B
-mode (the prewhitened test of record, everything computed) and lets the workflow plan held-out pieces from a tagged
-commit. That run is about 1,200 core-hours with the bootstrap: about 12 days on a 4-core iMac, so it belongs on the
-runners. The workflow change is reviewed like any other PR. No session dispatches it.
+**4. The set 2 runner: built** (no step of yours but merging PR #123, which carries it). The held-out runner has a
+route B mode (`run.route(..., "v3b")` gives `heldout-b`: the one-sided prewhitened SPA of record, everything else
+computed; in H12 the hedge-aware prewhitened test, with the 3.0 test on the true hedged returns beside it). The
+workflow has a `confirm` input: with `confirm` = k every job checks out the tag `manhattan-sim-confirm-k`, and the
+plan, the pieces and the collect work on the held-out runs of set k (seed branch k). The runner still refuses any
+held-out run unless the checked-out commit carries the tag and the tree is clean, and before adoption it refuses
+`v3b` altogether. The run is about 1,200 core-hours with the bootstrap (about 12 days on a 4-core iMac), so it
+belongs on the runners. No session dispatches it.
 
-**5. Tag** (about 5 minutes) once 2–4 are merged: on that commit of main,
-`git tag manhattan-sim-confirm-2 && git push origin manhattan-sim-confirm-2`.
+**5. Tag** (about 5 minutes) once 2–4 are merged and route A's step 9 is settled: on that commit of main,
 
-**6. Run confirmation run 2** (about 5 minutes of your time; about a day on the runners), from the tag with the
-inputs step 4's PR documents. Then a session writes `python -m manhattan.sim.report_heldout --set 2` and the §7
-selection report.
+```bash
+git fetch origin main && git checkout origin/main
+python -m manhattan.sim.pipeline_v3 verify && python -m manhattan.prereg_v2 verify
+git tag manhattan-sim-confirm-2 && git push origin manhattan-sim-confirm-2
+```
+
+**6. Run confirmation run 2** (about 5 minutes of your time; about a day on the runners). GitHub → **Actions** →
+**manhattan-sim** → **Run workflow**:
+
+1. **Use workflow from:** `main` (every job is guarded to main; the code itself comes from the tag).
+2. **sizes:** `STD,LONG`
+3. **only:** leave empty.
+4. **earlier_runs:** leave empty (on a second run, the id of the first, as for route B's development runs).
+5. **prereg:** `v3b`
+6. **confirm:** `2`
+7. **Run workflow.**
+
+The summary says "Confirmation run 2 after this run" with what is still missing. If pieces ran out of time, use
+**Re-run failed jobs**. Download the artifact **manhattan-sim-results**, put its `heldout-b/` folder and
+`runs.jsonl` under `results/manhattan_sim/` on a branch and open a pull request. Then a session writes
+`python -m manhattan.sim.report_heldout --set 2 --route-b` and the §7 selection report.
 
 **7. Read the selection report.** §7 chooses between candidates (i) and (ii) once, here, on set 2. After that,
 `config/manhattan.yaml` `screening_method` may be set, by you only.

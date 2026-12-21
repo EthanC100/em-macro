@@ -307,7 +307,9 @@ def test_every_job_runs_from_main_only_under_six_hours_with_pipefail():
         assert "github.ref == 'refs/heads/main'" in job["if"], name
         assert job["timeout-minutes"] < 360 and job["defaults"]["run"]["shell"] == "bash" and job["runs-on"] == "ubuntu-latest"
         co = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout"))
-        assert co["with"] == {"persist-credentials": False}                          # the commit it was started from; no stored token
+        assert co["with"] == {"persist-credentials": False, "ref": "${{ env.CODE_REF }}"}   # main's head or the confirmation tag; no stored token
+        opts = next(s for s in job["steps"] if s.get("name") == "Confirmation options")["run"]
+        assert '"$CONFIRM"' in opts and "CONFIRM_ARGS=--confirm $CONFIRM" in opts and "exit 1" in opts
     piece = doc["jobs"]["piece"]
     assert piece["strategy"]["fail-fast"] is False and piece["strategy"]["max-parallel"] == 20
     assert piece["strategy"]["matrix"] == "${{ fromJSON(needs.plan.outputs.matrix) }}"
@@ -319,7 +321,18 @@ def test_every_job_runs_from_main_only_under_six_hours_with_pipefail():
     prereg_input = doc[True]["workflow_dispatch"]["inputs"]["prereg"]
     assert prereg_input["type"] == "choice" and prereg_input["options"] == ["v2", "v3", "v3b"] and prereg_input["default"] == "v2"
     assert doc["env"]["PREREG"] == "${{ inputs.prereg || 'v2' }}" and "${{ inputs.prereg }}" not in run_step
-    assert "--confirm" not in WF.read_text(encoding="utf-8")                         # never a held-out scenario
+    # confirmation runs: a choice input (none by default); the code comes from the tag manhattan-sim-confirm-k, and the
+    # runner refuses a held-out run without that tag on a clean tree (runlog.check_heldout)
+    confirm_input = doc[True]["workflow_dispatch"]["inputs"]["confirm"]
+    assert confirm_input["type"] == "choice" and confirm_input["options"] == ["none", "1", "2", "3"] and confirm_input["default"] == "none"
+    assert doc["env"]["CONFIRM"] == "${{ inputs.confirm || 'none' }}"
+    assert doc["env"]["CODE_REF"] == ("${{ (inputs.confirm == '' || inputs.confirm == 'none') && github.sha || "
+                                      "format('refs/tags/manhattan-sim-confirm-{0}', inputs.confirm) }}")
+    assert "$CONFIRM_ARGS" in run_step
+    text = WF.read_text(encoding="utf-8")
+    calls = [ln for ln in text.splitlines() if re.search(r"python -m manhattan\.sim\.collect (plan|merge|status)", ln)]
+    assert len(calls) == 4 and all("$CONFIRM_ARGS" in ln for ln in calls)            # every collect call, and the runner
+    assert "--confirm" not in text.replace("CONFIRM_ARGS=--confirm $CONFIRM", "")     # only through the checked choice
 
 
 def test_pieces_are_checkpointed_as_artifacts_and_resumable():
@@ -357,3 +370,26 @@ def test_the_workflow_is_not_one_of_the_writers_and_the_script_is_the_module():
     assert "from manhattan.sim import collect" in script and "collect.main()" in script
     assert "manhattan/sim/collect.py" not in run.CODE_FILES + run.CODE_FILES_HB + run.CODE_FILES_V2 + run.CODE_FILES_V2_HB
     assert hier_analytic.EDGE_MASS_MAX == 0.01                                       # (the model is not touched by any of this)
+
+
+def test_a_confirmation_merge_collects_branch_k_only(tmp_path):
+    k = 2
+    branch = seeds.confirmation_branch(k)
+    code = run.code_hash("STD", version="heldout-b")
+
+    def piece(name, b):
+        path = run.reps_path("H01", "STD", b, tmp_path / "pieces" / name, "heldout-b")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps({**fake_rep("H01", "STD", r), "branch": b, "code": code}) + "\n" for r in (0, 1)),
+                        encoding="utf-8")
+
+    piece("good", branch)
+    out = tmp_path / "out"
+    s = collect.merge(tmp_path / "pieces", out, "v3b", confirm=k)
+    assert s["added"] == {"H01_STD": 2}
+    assert len(run.load_reps("H01", "STD", branch, out, code, "heldout-b")) == 2
+    with pytest.raises(collect.Refused, match="never collects a confirmation branch"):
+        collect.merge(tmp_path / "pieces", tmp_path / "out2", "v3b")                  # a development merge refuses it
+    piece("wrong", seeds.confirmation_branch(3))
+    with pytest.raises(collect.Refused, match=f"confirmation run {k} collects branch {branch} only"):
+        collect.merge(tmp_path / "pieces", tmp_path / "out3", "v3b", confirm=k)

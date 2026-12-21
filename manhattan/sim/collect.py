@@ -56,7 +56,21 @@ class Refused(RuntimeError):
     """A piece holds a record that may not be pooled with the records on file. Nothing was written."""
 
 
+def plan_and_branch(prereg_version: str = "v2", confirm: int | None = None) -> tuple[list[tuple[str, str]], int]:
+    """The runs and the seed branch a call works on: the development plan on branch 0, or, for confirmation run
+    ``confirm``, the held-out runs the held-out runner makes (STD and LONG) on branch ``confirm``."""
+    if confirm is None:
+        return run.development_plan(prereg_version), seeds.DEVELOPMENT
+    from . import pipeline_heldout
+    return [p for p in pipeline_heldout.plan() if p in pipeline_heldout.READY], seeds.confirmation_branch(confirm)
+
+
 def kind(scenario: str, size: str, prereg_version: str = "v2") -> str:
+    route = run.route(scenario, size, prereg_version)
+    if route == "heldout-a":
+        return "v3-A"
+    if route in ("heldout", "heldout-b"):
+        return "v3b-D11" if scenario == "H12" else f"v1-{size}"
     if run.route(scenario, size, prereg_version) == "v1":
         return f"v1-{size}"
     if run.route(scenario, size, prereg_version) == "v3":
@@ -70,22 +84,25 @@ def kind(scenario: str, size: str, prereg_version: str = "v2") -> str:
     return "twin" if criteria_v2.is_twin(scenario) else ("HB" if size == "HB" else "D11")
 
 
-def missing(out: Path = run.OUT, prereg_version: str = "v2") -> dict:
+def missing(out: Path = run.OUT, prereg_version: str = "v2", confirm: int | None = None) -> dict:
     """``{(scenario, size): replication numbers of the pre-registered count not on file for the current code}``,
-    for every run of the development plan, in the plan's order."""
+    for every run of the development plan (or of confirmation run ``confirm``), in the plan's order."""
     left = {}
-    for scenario, size in run.development_plan(prereg_version):
+    runs, branch = plan_and_branch(prereg_version, confirm)
+    for scenario, size in runs:
         version = run.route(scenario, size, prereg_version)
-        have = {r["rep"] for r in run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version=version), version)}
+        have = {r["rep"] for r in run.load_reps(scenario, size, branch, out, run.code_hash(size, version=version), version)}
         left[(scenario, size)] = [r for r in range(run.replications(scenario, size)) if r not in have]
     return left
 
 
-def seconds_per_replication(scenario: str, size: str, out: Path = run.OUT, prereg_version: str = "v2") -> tuple[float, str]:
+def seconds_per_replication(scenario: str, size: str, out: Path = run.OUT, prereg_version: str = "v2",
+                            confirm: int | None = None) -> tuple[float, str]:
     """Seconds of one core per replication, and where the number comes from: this code's records on file when
     there are at least three, otherwise the table."""
     version = run.route(scenario, size, prereg_version)
-    reps = run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version=version), version)
+    branch = plan_and_branch(prereg_version, confirm)[1]
+    reps = run.load_reps(scenario, size, branch, out, run.code_hash(size, version=version), version)
     if len(reps) >= 3:
         return float(sum(r["seconds"] for r in reps) / len(reps)), f"{len(reps)} records on file"
     return DEFAULT_SECONDS[kind(scenario, size, prereg_version)], "table"
@@ -104,14 +121,14 @@ def _ranges(numbers: list[int]) -> list[tuple[int, int]]:
 
 
 def plan(out: Path = run.OUT, prereg_version: str = "v2", *, sizes=("STD", "LONG", "HB"), only=(), job_minutes: float = JOB_MINUTES,
-         workers: int = JOB_WORKERS, fill: float = FILL, max_jobs: int = MAX_JOBS) -> dict:
+         workers: int = JOB_WORKERS, fill: float = FILL, max_jobs: int = MAX_JOBS, confirm: int | None = None) -> dict:
     """The pieces still to run, each small enough for one job. Returns ``{"include": [piece, ...], "left_out":
     pieces beyond ``max_jobs`` (run the workflow again when these are done), "cpu_hours": the estimate}``."""
     pieces, hours = [], 0.0
-    for (scenario, size), left in missing(out, prereg_version).items():
+    for (scenario, size), left in missing(out, prereg_version, confirm).items():
         if size not in sizes or (only and scenario not in only) or not left:
             continue
-        secs, _ = seconds_per_replication(scenario, size, out, prereg_version)
+        secs, _ = seconds_per_replication(scenario, size, out, prereg_version, confirm)
         w = min(workers, HB_WORKERS) if size == "HB" else workers
         per_piece = max(1, int(job_minutes * 60.0 * w * fill // secs))          # core-seconds a piece is sized to
         hours += len(left) * secs / 3600.0
@@ -147,25 +164,28 @@ def _read(path: Path) -> list[dict]:
 def find_pieces(root: Path) -> list[Path]:
     """Every directory under ``root`` (itself included) that holds a ``reps`` or ``v2/reps`` directory."""
     root = Path(root)
-    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name not in ("v2", "v3", "v3b")}
+    sub = ("v2", "v3", "v3b", "heldout", "heldout-a", "heldout-b")
+    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name not in sub}
     found |= {p.parent.parent for p in root.rglob("v2/reps") if p.is_dir()}
-    found |= {p.parent.parent for p in root.rglob("v3/reps") if p.is_dir()}
-    found |= {p.parent.parent for p in root.rglob("v3b/reps") if p.is_dir()}
+    for name in sub[1:]:
+        found |= {p.parent.parent for p in root.rglob(f"{name}/reps") if p.is_dir()}
     return sorted(found)
 
 
-def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dry_run: bool = False) -> dict:
+def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dry_run: bool = False,
+          confirm: int | None = None) -> dict:
     """Append the records of every piece under ``pieces_root`` to the record files under ``out``. All or
     nothing: a record that may not be pooled raises ``Refused`` before anything is written."""
     out = Path(out)
-    planned = set(run.development_plan(prereg_version))
+    runs, expected_branch = plan_and_branch(prereg_version, confirm)
+    planned = set(runs)
     problems: list[str] = []
     new: dict = {}                                  # (scenario, size, version) -> {rep: record}
     logs: list[dict] = []
     pieces = find_pieces(pieces_root)
     for piece in pieces:
-        for version, folder in (("v1", piece / "reps"), ("v2", piece / "v2" / "reps"), ("v3", piece / "v3" / "reps"),
-                                ("v3b", piece / "v3b" / "reps")):
+        for version, folder in (("v1", piece / "reps"), *((v, piece / v / "reps") for v in
+                                ("v2", "v3", "v3b", "heldout", "heldout-a", "heldout-b"))):
             if not folder.is_dir():
                 continue
             for path in sorted(folder.glob("*.jsonl*")):
@@ -177,11 +197,14 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
                     problems.append(f"{path}: not a replication file")
                     continue
                 where = f"{piece.name}/{path.name}"
-                if branch != seeds.DEVELOPMENT:
-                    problems.append(f"{where}: seed branch {branch} is a confirmation branch, which this script never collects")
+                if branch != expected_branch:
+                    problems.append(f"{where}: seed branch {branch}, not {expected_branch}: "
+                                    + ("a development merge never collects a confirmation branch" if confirm is None
+                                       else f"confirmation run {confirm} collects branch {expected_branch} only"))
                     continue
                 if (scenario, size) not in planned:
-                    problems.append(f"{where}: {scenario} at {size} is not a run of the development plan")
+                    problems.append(f"{where}: {scenario} at {size} is not a run of "
+                                    + ("the development plan" if confirm is None else f"confirmation run {confirm}"))
                     continue
                 if run.route(scenario, size, prereg_version) != version:
                     problems.append(f"{where}: {scenario} at {size} belongs to the other pre-registration version's folder")
@@ -215,7 +238,7 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
     writes = []
     for (scenario, size, version), recs in sorted(new.items()):
         code = run.code_hash(size, version=version)
-        on_file = {r["rep"]: r for r in run.load_reps(scenario, size, seeds.DEVELOPMENT, out, code, version)}
+        on_file = {r["rep"]: r for r in run.load_reps(scenario, size, expected_branch, out, code, version)}
         add = []
         for rep in sorted(recs):
             if rep in on_file:
@@ -226,7 +249,7 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
         summary["added"][f"{scenario}_{size}"] = len(add)
         summary["already_on_file"][f"{scenario}_{size}"] = len(recs) - len(add)
         if add:
-            writes.append((run.reps_path(scenario, size, seeds.DEVELOPMENT, out, version), add))
+            writes.append((run.reps_path(scenario, size, expected_branch, out, version), add))
     if problems:
         raise Refused("refused, nothing written:\n  " + "\n  ".join(problems))
     known = {(r.get("run_id"), r.get("event"), r.get("time_utc")) for r in runlog.read(out / "runs.jsonl")}
@@ -250,12 +273,12 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
     return summary
 
 
-def status(out: Path = run.OUT, prereg_version: str = "v2") -> tuple[str, int]:
+def status(out: Path = run.OUT, prereg_version: str = "v2", confirm: int | None = None) -> tuple[str, int]:
     """A table of every run of the development plan (on file for the current code, pre-registered, missing
     ranges) and the number of replications still missing."""
     lines = ["| scenario | size | code | on file | pre-registered | missing |", "|---|---|---|---|---|---|"]
     total = 0
-    for (scenario, size), left in missing(out, prereg_version).items():
+    for (scenario, size), left in missing(out, prereg_version, confirm).items():
         need = run.replications(scenario, size)
         total += len(left)
         gaps = ", ".join(f"{a} to {b - 1}" if b - a > 1 else str(a) for a, b in _ranges(left)) or "none"
@@ -279,10 +302,13 @@ def main(argv=None) -> int:
     ap.add_argument("--max-jobs", type=int, default=MAX_JOBS)
     ap.add_argument("--github-output", type=Path, help="plan: also write matrix=... and pieces=... to this file")
     ap.add_argument("--dry-run", action="store_true", help="merge: check everything, write nothing")
+    ap.add_argument("--confirm", type=int, default=None,
+                    help="confirmation run k: work on the held-out runs on seed branch k instead of the development plan")
     a = ap.parse_args(argv)
     if a.action == "plan":
         p = plan(a.out, a.prereg, sizes=tuple(s for s in a.sizes.split(",") if s), only=tuple(s for s in a.only.split(",") if s),
-                 job_minutes=a.job_minutes, workers=a.workers, max_jobs=a.max_jobs)
+                 job_minutes=a.job_minutes, workers=a.workers, max_jobs=a.max_jobs,
+                 confirm=a.confirm)
         if a.github_output:
             with a.github_output.open("a", encoding="utf-8") as f:
                 f.write("matrix=" + json.dumps({"include": p["include"]}, separators=(",", ":")) + "\n")
@@ -293,13 +319,13 @@ def main(argv=None) -> int:
         if a.pieces is None:
             ap.error("merge needs the directory that holds the pieces")
         try:
-            s = merge(a.pieces, a.out, a.prereg, a.dry_run)
+            s = merge(a.pieces, a.out, a.prereg, a.dry_run, a.confirm)
         except Refused as e:
             print(e, file=sys.stderr)
             return 2
         print(json.dumps(s, indent=1, sort_keys=True))
         return 0
-    text, left = status(a.out, a.prereg)
+    text, left = status(a.out, a.prereg, a.confirm)
     print(text)
     return 0 if left == 0 else 1
 
