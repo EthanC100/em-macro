@@ -1,0 +1,66 @@
+# Manhattan families (chat 02)
+
+Real hypotheses for the million-executable campaign ([FORWARD_RECORDING_CAMPAIGN.md](../FORWARD_RECORDING_CAMPAIGN.md)
+sections 2 and 3). Status: drafts for Ethan's review. **Nothing is frozen, pre-registered, registered or run.**
+Freezes are Ethan's (hard rule 4).
+
+| file | what |
+|---|---|
+| [THE_MILLION.md](THE_MILLION.md) | definition of the million, the versioned mapping, the honest census |
+| [BATCH_01.md](BATCH_01.md) | 50 family cards (generated from `manhattan/families/batch_01.yaml`) |
+| [BATCH_01_CENSUS.md](BATCH_01_CENSUS.md) | counts per family, domain, kind; the campaign plan (generated) |
+| `manhattan/families/kinds.py` | signal kinds `series_ts`, `series_xs`, `spread_ts`, `signed_window`; rule anchors |
+| `manhattan/families/catalogue.py`, `census.py` | schema, identities, mapping, census (`python -m manhattan.families.census`) |
+
+**Blindness.** The author saw no outcome. No family was backtested; no `results/` performance file, exploration
+result or return statistic was read; nothing was ranked. Every family is **adaptive channel: zero evidential weight on
+reserve history.** Its forward record after its own freeze carries weight.
+
+## 1. Decisions for Ethan
+
+| id | question | recommendation | blocks |
+|---|---|---|---|
+| 02-D1 | Grid density for batches 2+: about 100 variants per hypothesis (plan: about 410 families reach a million) or batch 1's about 26 (about 2,650 families)? | **About 100, cap 200** (`MAX_GRID`): evidence is counted per family, and family portfolios of dense effects do not lose power with `m`; S13 E1b's cost falls on single sparse variants | grid widths of batch 2 onward |
+| 02-D2 | Count non-primary bindings (liquid-core universe, three cost models, two sizings) as campaign executables? | **Yes, as compute only**; they never enter a family portfolio or a denominator | the definition of "the million" |
+| 02-D3 | Unit of "unique executable": code-free `XB-` (variant, universe, cost, sizing) rather than `AX-` (which adds the code version)? | **`XB-`**, per S13 section 3; `AX-` stays the attempt-level identity | census and HTE identity mapping |
+| 02-D4 | Confirm that every chat-02 family is adaptive (zero reserve weight), and that blind batches come only from the isolated generator | **Confirm.** Reusing these mechanisms in the blind template would leak them; keep the template's content independent | channel tags of all batches |
+| 02-D5 | First forward-recording batch (FORWARD_RECORDING_CAMPAIGN section 2) | **These 15**, which need only rule calendars or public data: B1-F02, F09, F10, F12, F14, F16, F17, F26, F28, F31, F33, F34, F37, F44, F47. Instruments still need price capture (chat 03) | the owner freeze of the first forward batch |
+| 02-D6 | Near relations that are not exact duplicates: B1-F10 vs G02 (same anchor, opposite sign, different currencies); B1-F01 vs G02 and readiness F04; B1-F04 vs F30 (same driver); B1-F05 vs F14 (reverse lead); B1-F39 vs F46 (same calendar, opposite sign, different metals); B1-F32 vs F45 (same spreads, different days) | **Separate classes, flagged to the critic**; only exact economics or exact mirrors merge (S13 M1, section 4.5) | NT-8 / D-1 counting |
+| 02-D7 | Register the new anchors in PR #115's `scheduled_window`, and the four new kinds in `manhattan.ops.compiler` after PR #115 merges; keep all of them out of `compiler.KINDS` (the blind prompt) until you decide, as PR #115 question 9 | **Yes, after #115 merges; blind prompt unchanged** | compiling batch 1: 47 hypotheses use the new kinds, 27 use PR #115's |
+| 02-D8 | Count the 40 TE/NT equity catalogue families in the million as authored elsewhere | **Yes**, one plan row, not re-authored by chat 02 | the equities row of the plan |
+| 02-D9 | Series derived from licensed settlements (crush and crack margins, gold-silver and wheat-corn ratios, Treasury returns at foreign closes) | **Allowed only as runner-side derived series inside em-macro-data custody, never committed** (hard rule 7) | B1-F22, F35, F40, F49 |
+| 02-D10 | Primary sizing of window hypotheses, given `VT10`'s cap on mostly-flat strategies (PR #115 section 8) | **Keep VT10 as primary sizing; EW as the second binding**, so the cap's effect is visible in the robustness set | primary binding of 31 window hypotheses |
+
+## 2. Relation to earlier drafts
+
+- **G01-G12** (genesis): the draft never reached the repository ([N3 handoff](https://github.com/EthanC100/em-macro/tree/claude/manhattan-genesis-n3-1xkz4i/docs/manhattan/genesis)).
+  Only G02 (records) and G03 (skeleton) exist; batch 1 does not restate them.
+- **Readiness inventory F01-F10** (`docs/manhattan/ops/genesis_data_readiness.json`, all `specification: missing`):
+  batch 1 supplies specifications for F01 (B1-F09), F02 (B1-F32), F03 (B1-F15), F05 (B1-F20, US only), F06 (B1-F05,
+  the change form; the level-model question stays open), F08 (B1-F28, F29), F09 (B1-F35), F10 (B1-F18), and an
+  exposure-proxy form of F04 (B1-F01). F07 (options) is not covered: there is no options asset class.
+- **A01-A05**: their texts are not in the repository. A01 (Mexican tax deadlines) is known from PR #115 and is not
+  restated; B1-F27 uses a different statutory calendar (pension contributions). A03 needs a rates universe, which
+  `U_UST4` and `U_EMR*` declare.
+- **trials.csv and T25-T26**: no family restates basis momentum (T25), diversified futures trend (T26), commodity carry
+  (G19) or the carry-crash filter (G15). Near relations are named on each card.
+
+## 3. For chat 03 (data the engine cannot read yet)
+
+1. **Universes** (82 instruments): G10 FX spot (9); EM FX spot (BRL MXN CLP COP PEN KRW TWD INR IDR PHP THB ZAR TRY
+   PLN HUF CZK); Treasury futures TU FV TY US; Bund, Gilt, JGB, ACGB and CGB futures; EM swaps 2y/5y (BRL MXN CLP COP
+   ZAR PLN HUF CZK KRW) and 10y (MXN ZAR); commodity futures CL CO HO RB NG ZC ZW KE ZS ZM ZL KC SB CC CT HG SI GC LE
+   HE and aluminium; front-minus-second spread instruments for CL CO NG HO ZC ZS ZW HG.
+2. **Declared series** (daily): equity index levels and month/quarter-to-date differentials, 2-year yield
+   differentials, H.15 10-year nominal and TIPS yields, exporter FX basket, PTAX, foreign equity net buying, ETF gold
+   holdings, exchange stocks, settlement-derived margins and ratios (02-D9), Treasury returns at foreign closes.
+3. **Declared series** (weekly or slower, per-vintage `release_dates`): CFTC TFF and Disaggregated, EIA storage, MBA
+   refinancing, USDA Crop Progress, NOAA degree days, foreign bond holdings, FX reserves, CPI, policy rates, fiscal
+   balances, coupon sizes, IMF gold holdings, ONI, dividend calendars. Capture of non-daily sources does not exist
+   (`manhattan.ops.data` captures daily-lag sources only).
+4. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
+   WASDE; OPEC; purchase-operation schedules; pension-contribution dates; index-inclusion dates; rating actions;
+   festival and Lunar New Year dates; RVP transition dates; first notice days.
+
+Every contract in `batch_01.yaml` is a declaration. References marked UNVERIFIED were not checked against a primary
+source.

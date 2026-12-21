@@ -1,0 +1,138 @@
+"""Family catalogue, identity mapping and census of chat 02 (manhattan/families/). No data is read: every number
+here is a count of declared specs."""
+from __future__ import annotations
+
+import copy
+import json
+
+import pytest
+
+from manhattan import spec as S
+from manhattan.families import catalogue as C
+from manhattan.families import census as N
+from manhattan.families import kinds as K
+
+BATCH = C.HERE / "batch_01.yaml"
+
+
+@pytest.fixture(scope="module")
+def doc():
+    return C.load(BATCH)
+
+
+@pytest.fixture(scope="module")
+def cen(doc):
+    return N.census(doc)
+
+
+def test_batch_1_builds_with_no_problem(doc):
+    assert C.check(doc) == []
+    assert len(doc["families"]) == 50
+
+
+def test_committed_mapping_and_generated_docs_are_what_the_catalogue_gives():
+    for path, text in N.outputs(BATCH).items():
+        assert path.exists(), f"{path} missing: run python -m manhattan.families.census --write"
+        assert path.read_text(encoding="utf-8") == text, f"{path.name} is stale: regenerate it"
+
+
+def test_every_family_and_variant_is_adaptive_and_the_channel_cannot_be_changed(doc):
+    for b in C.build(doc):
+        assert b.family["channel"] == "adaptive"
+        for _, variants in b.hypotheses:
+            assert all(v["channel"] == "adaptive" for v in variants)
+    d = copy.deepcopy(doc)
+    d["channel"] = "blind"
+    with pytest.raises(C.CatalogueError, match="channel"):
+        C.build(d)
+
+
+def test_ids_do_not_depend_on_family_order_or_file_layout(doc, cen):
+    d = copy.deepcopy(doc)
+    d["families"] = list(reversed(d["families"]))
+    again = N.census(d)
+    assert again["mapping"] == cen["mapping"]
+    committed = json.loads((C.HERE / "batch_01.mapping.json").read_text())
+    assert committed["mapping"] == cen["mapping"] and committed["mapping_version"] == C.MAPPING_VERSION
+
+
+def test_editing_identity_prose_is_a_new_family_and_every_child_follows(doc, cen):
+    d = copy.deepcopy(doc)
+    d["families"][0]["counterparty"] += " (edited)"
+    m = N.census(d)["mapping"]["B1-F01"]
+    old = cen["mapping"]["B1-F01"]
+    assert m["family"] != old["family"]
+    assert all(a["id"] != b["id"] and a["executables_sha256"] != b["executables_sha256"]
+               for a, b in zip(m["hypotheses"], old["hypotheses"]))
+    assert N.census(d)["mapping"]["B1-F02"] == cen["mapping"]["B1-F02"]
+
+
+def test_counts_are_consistent_and_honest(cen):
+    t = cen["totals"]
+    assert t["families"] == 50 and t["identity_duplicates"] == 0
+    assert t["executables"] == t["executables_unique"]
+    assert t["primary_executables"] == t["variants"]                 # exactly one primary per variant
+    assert t["scientific_classes"] <= t["families"]
+    for h in (h for m in cen["mapping"].values() for h in m["hypotheses"]):
+        assert 1 <= h["variants"] <= S.MAX_GRID
+        assert h["executables"] == h["variants"] * h["bindings_per_variant"]
+
+
+def test_every_grid_point_is_a_valid_parameter_set(doc):
+    for f in doc["families"]:
+        for h in f["hypotheses"]:
+            sig = h["signal"]
+            if sig["kind"] not in K.SCHEMAS:
+                continue
+            fixed = {k: v for k, v in sig.items() if k not in ("kind", "series", "legs", "driver", "anchor")}
+            if sig["kind"] == "signed_window":
+                fixed["anchor"] = sig["anchor"]
+            for p in S.enumerate_grid(h["grid"]):
+                assert K.check_params(sig["kind"], {**fixed, **p}) == [], (f["key"], p)
+
+
+def test_a_copied_family_is_reported_as_an_economic_duplicate_and_merged(doc):
+    d = copy.deepcopy(doc)
+    twin = copy.deepcopy(d["families"][4])
+    twin["key"] = "B1-X01"
+    twin["mechanism"] += " Restated by another author."
+    d["families"].append(twin)
+    c = N.census(d)
+    assert ("B1-F05", "B1-X01") in c["economic_duplicates"]
+    assert c["totals"]["families"] == 51 and c["totals"]["scientific_classes"] == 50
+
+
+def test_an_opposite_sign_copy_is_a_mirror_pair_and_one_class(doc):
+    d = copy.deepcopy(doc)
+    twin = copy.deepcopy(d["families"][4])
+    twin["key"] = "B1-X02"
+    twin["sign"] = "-" if twin["sign"] == "+" else "+"
+    d["families"].append(twin)
+    c = N.census(d)
+    assert ("B1-F05", "B1-X02") in c["mirror_pairs"]
+    assert c["totals"]["scientific_classes"] == 50
+
+
+def test_bad_catalogues_are_refused(doc):
+    d = copy.deepcopy(doc)
+    d["families"][0]["hypotheses"][0]["grid"]["entry_sessions"] = [1, 2, 99]
+    assert any("entry_sessions" in e for e in C.check(d))
+    d = copy.deepcopy(doc)
+    d["families"][4]["hypotheses"][0]["signal"]["series"].pop("AUD")
+    assert any("every instrument" in e for e in C.check(d))
+    d = copy.deepcopy(doc)
+    d["families"][4]["hypotheses"][0]["data"] = ["cpi_yoy"]
+    assert any("declared data source" in e for e in C.check(d))
+    d = copy.deepcopy(doc)
+    d["families"][1]["hypotheses"][0]["signal"]["anchor"] = "record:nowhere"
+    assert any("anchor" in e for e in C.check(d))
+    d = copy.deepcopy(doc)
+    d["families"][0]["sign"] = "?"
+    assert any("sign" in e for e in C.check(d))
+
+
+def test_the_plan_reaches_about_a_million_and_batch_1_is_counted_not_projected(cen):
+    p = N.plan(cen)
+    assert 950_000 <= p["totals"]["executables"] <= 1_050_000
+    assert p["totals"]["batch1_executables"] == cen["totals"]["executables"]
+    assert all(r["variants_per_hypothesis"] <= S.MAX_GRID for r in p["rows"])

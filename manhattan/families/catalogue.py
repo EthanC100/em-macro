@@ -1,0 +1,296 @@
+"""Family catalogue: the versioned mapping mechanism -> family -> hypothesis -> variant -> executable (chat 02).
+
+A catalogue file (``manhattan/families/batch_NN.yaml``) is the human-authored source. This module turns it into
+Manhattan specs with content-addressed identities (``manhattan.spec``):
+
+    family       AF-   one mechanism, one predicted sign, one named counterparty      (catalogue key ``B1-F01``)
+    hypothesis   AH-   the family in one domain and universe, with its declared grid   (contains the family hash)
+    variant      AV-   one grid point, ``channel: adaptive``                           (contains the hypothesis hash)
+    binding      XB-   a variant bound to a universe, a cost model and a sizing rule   (code-free; S13 section 3)
+    executable   AX-   a binding at one code version                                   (manhattan.spec.executable)
+
+**Stable identities.** Every ID is a hash of content. Prose that is identity (mechanism, counterparty, sign, kill
+condition, tail exposure) is in the family spec, so editing it is a new family; layout, comments and the order of
+families in the file are not. The **mapping** (catalogue key -> IDs, with counts) is written to
+``batch_NN.mapping.json`` together with the mapping version and the catalogue's SHA-256; a test fails if the
+committed mapping is not what the catalogue produces, so an ID can never change silently.
+
+**Channel.** Everything here was written by a Claude session that is not the isolated blind generator
+(ARCHITECTURE section 5.1). Every family and variant is ``channel: adaptive``: **zero evidential weight on reserve
+history** (PROTOCOL_v3.1 section 5.3; ``manhattan.ledger.evidential_weight``). Forward observations after a
+family's own freeze carry weight. ``build`` refuses any other channel.
+
+**Executables are compute, not evidence.** The family portfolio (PROTOCOL section 1) uses one *primary* executable
+per variant. The other bindings (cost stress, sizing, a liquid core universe) are robustness computations of the
+same variant: they add executables, never a test, a variant or a family.
+
+Nothing here reads data, registers, freezes or runs anything.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from manhattan import spec as S
+from manhattan.availability import AvailabilityError, validate_source
+from manhattan.ops import compiler as OC
+
+from . import kinds as K
+
+MAPPING_VERSION = "m02-map/1"
+HERE = Path(__file__).resolve().parent
+CHANNEL = "adaptive"
+DOMAINS = ("fx_daily", "dm_rates_daily", "em_rates_daily", "commodities_daily", "gold_daily")
+TRACKS = (None, "commodities", "rates")
+COST_MODELS = tuple(k for k in OC.COST_MODELS if k != "C0")      # zero cost is never a campaign binding
+SIZINGS = tuple(OC.SIZING)
+
+# PR #115 (draft, unmerged) kinds, transcribed from docs/manhattan/ops/SIGNAL_KINDS.md on that branch. Validated here
+# by parameter name and range only; they compile once PR #115 merges.
+PR115 = {
+    "scheduled_window": {"entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
+                         "reversal_sessions": ("int", 0, 60)},
+    "event_window": {"entry_delay_sessions": ("int", 0, 60), "hold_sessions": ("int", 1, 250)},
+}
+PR115_FIXED = {"scheduled_window": ("anchor",), "event_window": ("event_source", "anchor_rule")}
+ALL_KINDS = K.KINDS + tuple(PR115)
+
+
+class CatalogueError(ValueError):
+    pass
+
+
+def _h(obj) -> str:
+    return hashlib.sha256(S.canonical_bytes(obj)).hexdigest()
+
+
+# ---------------------------------------------------------------- loading and checking
+
+def load(path: Path) -> dict:
+    raw = Path(path).read_bytes()
+    doc = yaml.safe_load(raw)
+    if not isinstance(doc, dict):
+        raise CatalogueError("a catalogue is a mapping")
+    doc["_sha256"] = hashlib.sha256(raw).hexdigest()
+    return doc
+
+
+def _check_pr115(kind: str, params: dict) -> list[str]:
+    errs = []
+    for k, (t, lo, hi) in PR115[kind].items():
+        if k not in params:
+            errs.append(f"{kind}: missing {k}")
+        elif isinstance(params[k], bool) or not isinstance(params[k], int) or not lo <= params[k] <= hi:
+            errs.append(f"{kind}.{k}: a whole number from {lo} to {hi} is required")
+    extra = set(params) - set(PR115[kind]) - set(PR115_FIXED[kind])
+    if extra:
+        errs.append(f"{kind}: unknown parameters {sorted(extra)}")
+    return errs
+
+
+def _anchor_known(anchor: str, record_sources: set) -> bool:
+    if anchor in K.ANCHORS:
+        return True
+    return anchor.startswith("record:") and anchor[len("record:"):] in record_sources
+
+
+def check(doc: dict) -> list[str]:
+    """Every problem in a catalogue (empty when it builds)."""
+    errs = []
+    if doc.get("channel") != CHANNEL:
+        errs.append(f"channel must be {CHANNEL!r}: these families were not written in the isolated blind channel")
+    data, unis = doc.get("data") or {}, doc.get("universes") or {}
+    for did, src in data.items():
+        try:
+            validate_source({"name": did, **{k: v for k, v in src.items() if k in
+                                             ("frequency", "period_label", "availability", "publication_lag_days")}})
+        except AvailabilityError as e:
+            errs.append(f"data {did}: {e}")
+        if src.get("licence") not in ("public", "licensed", "unknown"):
+            errs.append(f"data {did}: licence must be public, licensed or unknown")
+    record_sources = {d for d, s in data.items() if s.get("record_source")}
+    for uid, u in unis.items():
+        if u.get("domain") not in DOMAINS:
+            errs.append(f"universe {uid}: domain must be one of {DOMAINS}")
+        if u.get("track", None) not in TRACKS:
+            errs.append(f"universe {uid}: track must be one of {TRACKS}")
+        if not u.get("instruments"):
+            errs.append(f"universe {uid}: instruments required")
+    seen = set()
+    for f in doc.get("families") or []:
+        key = f.get("key")
+        if key in seen:
+            errs.append(f"{key}: duplicate key")
+        seen.add(key)
+        fam = {k: f.get(k) for k in S.FAMILY_REQUIRED}
+        errs += [f"{key}: {e}" for e in S.validate_family({"level": "family", **fam})]
+        for fld in ("title", "why_persist", "data_note"):
+            if not f.get(fld):
+                errs.append(f"{key}: {fld} required")
+        for i, h in enumerate(f.get("hypotheses") or []):
+            errs += [f"{key}.h{i}: {e}" for e in _check_hypothesis(h, data, unis, record_sources)]
+        if not f.get("hypotheses"):
+            errs.append(f"{key}: at least one hypothesis")
+    return errs
+
+
+def _check_hypothesis(h: dict, data: dict, unis: dict, record_sources: set) -> list[str]:
+    errs = []
+    u = unis.get(h.get("universe"))
+    if u is None:
+        return [f"universe {h.get('universe')!r} is not declared"]
+    for alt in h.get("alt_universes") or []:
+        if alt not in unis:
+            errs.append(f"alt universe {alt!r} is not declared")
+        elif set(unis[alt]["instruments"]) - set(u["instruments"]):
+            errs.append(f"alt universe {alt} must be a subset of {h['universe']}")
+    if u["domain"] != h.get("domain"):
+        errs.append(f"universe {h['universe']} is in {u['domain']}, the hypothesis in {h.get('domain')}")
+    for d in h.get("data") or []:
+        if d not in data:
+            errs.append(f"data {d!r} is not declared")
+    if not h.get("data"):
+        errs.append("data required")
+    if h.get("cost_model") not in COST_MODELS:
+        errs.append(f"cost_model must be one of {COST_MODELS}")
+    sig = h.get("signal") or {}
+    kind = sig.get("kind")
+    if kind not in ALL_KINDS:
+        return errs + [f"signal kind must be one of {ALL_KINDS}"]
+    declared = set(h.get("data") or [])
+
+    def src_ok(name, what):
+        if not isinstance(name, str) or name.split(":")[0] not in declared:
+            errs.append(f"{what} {name!r} must name a declared data source of the hypothesis (data or data:column)")
+
+    ins = set(u["instruments"])
+    if kind in ("series_ts", "series_xs"):
+        ser = sig.get("series") or {}
+        if set(ser) != ins:
+            errs.append(f"{kind}.series must map every instrument of {h['universe']} and only those")
+        for v in ser.values():
+            src_ok(v, "series")
+    if kind in ("spread_ts", "signed_window"):
+        src_ok(sig.get("driver"), "driver")
+    if kind == "spread_ts":
+        legs = sig.get("legs") or {}
+        if not legs or set(legs) - ins or any(not isinstance(r, (int, float)) or r == 0 for r in legs.values()):
+            errs.append("spread_ts.legs must map instruments of the universe to non-zero ratios")
+    if kind in PR115 and not sig.get("instruments"):
+        errs.append(f"{kind}.instruments required (an instrument name, 'all', or for event_window a mapping)")
+    if kind == "scheduled_window":
+        if not _anchor_known(sig.get("anchor", ""), record_sources):
+            errs.append(f"scheduled_window.anchor {sig.get('anchor')!r} is neither a rule anchor nor record:<source>")
+    if kind == "signed_window" and sig.get("anchor") is not None and "anchor" not in (h.get("grid") or {}):
+        if sig["anchor"] not in K.ANCHORS:
+            errs.append(f"signed_window.anchor {sig['anchor']!r} is not a rule anchor")
+    if kind == "event_window" and sig.get("event_source") not in record_sources:
+        errs.append("event_window.event_source must be a declared record source")
+    grid = h.get("grid")
+    try:
+        points = S.enumerate_grid(grid)
+    except S.SpecError as e:
+        return errs + [str(e)]
+    wiring = {"series", "legs", "driver", "instruments", "description"}
+    fixed = {k: v for k, v in sig.items() if k not in wiring | {"kind"}}
+    for p in points:
+        params = {**fixed, **p}
+        if set(fixed) & set(p):
+            errs.append(f"parameters both fixed and varied: {sorted(set(fixed) & set(p))}")
+            break
+        pe = _check_pr115(kind, params) if kind in PR115 else K.check_params(kind, params)
+        if pe:
+            errs += pe
+            break
+    if not isinstance(h.get("horizon_sessions"), int) or h["horizon_sessions"] < 1:
+        errs.append("horizon_sessions (the longest prediction horizon of the grid, in sessions) required")
+    return errs
+
+
+# ---------------------------------------------------------------- building specs
+
+@dataclass
+class Built:
+    key: str
+    family: dict
+    hypotheses: list = field(default_factory=list)          # (hypothesis spec, [variant specs], [binding tuples])
+
+
+def family_spec(f: dict, batch: int) -> dict:
+    return S.family(
+        mechanism=f["mechanism"].strip(), mechanism_class=f["mechanism_class"], sign=f["sign"],
+        counterparty=f["counterparty"].strip(), kill_condition=f["kill_condition"].strip(),
+        tail_exposure=f["tail_exposure"].strip(), title=f["title"].strip(), why_persist=f["why_persist"].strip(),
+        channel=CHANNEL, author="chat 02 (Claude), non-isolated session", catalogue_batch=batch)
+
+
+def _contract(did: str, src: dict) -> dict:
+    out = {"name": did}
+    for k in ("frequency", "period_label", "availability", "publication_lag_days"):
+        if k in src:
+            out[k] = src[k]
+    return out
+
+
+def hypothesis_spec(fam: dict, h: dict, doc: dict) -> dict:
+    u = doc["universes"][h["universe"]]
+    return S.hypothesis(
+        fam, domain=h["domain"], track=u.get("track"),
+        data_sources=[_contract(d, doc["data"][d]) for d in sorted(h["data"])],
+        signal=h["signal"], frequency="D", horizon_sessions=h["horizon_sessions"],
+        universe_instruments=sorted(u["instruments"]),
+        primary_binding={"universe_id": h["universe"], "cost_model_id": h["cost_model"], "sizing_id": "VT10"},
+        bindings={"universe_id": sorted([h["universe"], *(h.get("alt_universes") or [])]),
+                  "cost_model_id": list(COST_MODELS), "sizing_id": list(SIZINGS)},
+        grid=h["grid"])
+
+
+def variant_specs(hyp: dict) -> list[dict]:
+    return [S.variant(hyp, p, channel=CHANNEL, source=MAPPING_VERSION) for p in S.enumerate_grid(hyp["grid"])]
+
+
+def binding(variant: dict, universe_id: str, cost_model_id: str, sizing_id: str) -> dict:
+    return {"level": "binding", "variant": S.spec_hash(variant), "universe_id": universe_id,
+            "cost_model_id": cost_model_id, "sizing_id": sizing_id}
+
+
+def binding_id(b: dict) -> str:
+    return "XB-" + _h(b)[:S.ID_HEX]
+
+
+def bindings_of(hyp: dict, variant: dict) -> list[dict]:
+    b = hyp["bindings"]
+    return [binding(variant, u, c, z) for u in b["universe_id"] for c in b["cost_model_id"] for z in b["sizing_id"]]
+
+
+def is_primary(hyp: dict, b: dict) -> bool:
+    p = hyp["primary_binding"]
+    return (b["universe_id"], b["cost_model_id"], b["sizing_id"]) == (p["universe_id"], p["cost_model_id"], p["sizing_id"])
+
+
+def build(doc: dict) -> list[Built]:
+    errs = check(doc)
+    if errs:
+        raise CatalogueError("; ".join(errs[:20]) + (f" (+{len(errs) - 20} more)" if len(errs) > 20 else ""))
+    out = []
+    for f in doc["families"]:
+        fam = family_spec(f, doc["batch"])
+        b = Built(f["key"], fam)
+        for h in f["hypotheses"]:
+            hyp = hypothesis_spec(fam, h, doc)
+            b.hypotheses.append((hyp, variant_specs(hyp)))
+        out.append(b)
+    return out
+
+
+# ---------------------------------------------------------------- economic keys (S13 M1, prose excluded)
+
+def economic_key(hyp: dict, sign: str, flip: bool = False) -> str:
+    """Digest of what a hypothesis would trade: signal, grid, instruments, data, sign. No prose, no family hash."""
+    s = sign if not flip else {"+": "-", "-": "+"}[sign]
+    return _h({"signal": hyp["signal"], "grid": hyp["grid"], "instruments": hyp["universe_instruments"],
+               "data": sorted(d["name"] for d in hyp["data_sources"]), "sign": s})
