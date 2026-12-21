@@ -144,3 +144,42 @@ def test_every_captured_key_resolves_to_series_or_events():
             assert typ in V.EVENT_SOURCES[src].event_types
     assert SC.serving("lng_train_starts")["events"] == [("commodity_policy_events", "lng_train_start")]
     assert "ust_2y" in SC.serving("h15_curve")["series"] and SC.serving("first_notice_dates")["status"] != "capture"
+
+
+def _xs_oi(cache, dom, p):
+    t = cache.get(dom, "turnover")
+    L = int(p["lookback"])
+    T, A = t.shape
+    m = np.full((T, A), np.nan)
+    for i in range(L - 1, T):
+        m[i] = np.nanmean(t[i - L + 1: i + 1], axis=0) if np.isfinite(t[i - L + 1: i + 1]).any() else np.nan
+    r = np.nan_to_num(m - np.nanmean(m, axis=1, keepdims=True) if A > 1 else m * 0, nan=0.0)
+    return -np.sign(r)
+
+
+def test_volume_and_open_interest_features_are_served_as_known(world, tmp_path):
+    from manhattan.hte import features as F
+    from manhattan.hte import pit
+    panel = world[0]
+    c = F.FeatureCache(panel)
+    mk = panel.market("commodity")
+    assert np.array_equal(c.get("commodity", "volume"), mk["volume"], equal_nan=True)
+    assert np.array_equal(c.get("commodity", "oi"), mk["open_interest"], equal_nan=True)
+    tv = c.get("commodity", "turnover")
+    ok = mk["open_interest"] > 0
+    assert np.allclose(tv[ok], mk["volume"][ok] / mk["open_interest"][ok])
+    name = "test_turnover_xs"
+    if name not in TP.TEMPLATES:
+        TP.register(TP.Template(name, 1, {"name": "turnover xs (test)", "mechanism": "turnover reversal",
+                                          "sign": "+", "density": "dense"}, {"lookback": ("int", 2, 30)},
+                                lambda p: p["lookback"] + 1, _xs_oi, lambda p: [("cum", {})]))
+    assert pit.probe(name)["passed"]                                # synthetic activity, perturbed after tau
+    fam = R.family("turnover xs (test)", "turnover reversal", "+", "dense")
+    hyp = R.hypothesis(fam, "commodity")
+    spec = R.strategy_spec(hyp, name, {"lookback": [5, 21]}, cost_models=("c1",), sizings=("equal",))
+    ws = Workspace(tmp_path / "ws")
+    reg = ws.registry()
+    reg.submit([R.Bundle(fam, hyp, spec)])
+    reg.freeze()
+    out = Runner(ws, panel, Policy(capital=1e6), chunk_size=4).run()
+    assert reconcile(ws, out["run_id"])["state"] == "closed"

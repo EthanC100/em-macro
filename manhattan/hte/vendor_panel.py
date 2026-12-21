@@ -274,6 +274,12 @@ class VendorPanel:
     def n_days(self) -> int:
         return self.fence
 
+    def activity(self, domain: str) -> dict:
+        """Volume and open interest of the held contract, feature view (as known at each row's decision), cut at
+        the fence: ``{"volume", "open_interest"}`` (n, A). NaN where unknown (spot FX has none)."""
+        mk = self._market[domain]
+        return {"volume": mk["volume"][: self.fence], "open_interest": mk["open_interest"][: self.fence]}
+
     def declared_names(self) -> tuple:
         return tuple(sorted(self._declared))
 

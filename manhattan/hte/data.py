@@ -95,6 +95,21 @@ class FencedPanel:
     def domains(self) -> tuple:
         return tuple(self._returns)
 
+    def activity(self, domain: str) -> dict:
+        """Synthetic volume and open interest (n, A), deterministic in the seed and domain, so templates that read
+        them run and are PIT-probed on synthetic panels (perturbed after tau on a probe panel). Never data."""
+        n, A = len(self.dates), self._returns[domain].shape[1]
+        h = int.from_bytes(hashlib.sha256(f"{self.params.seed}:activity:{domain}".encode()).digest()[:8], "big")
+        rng = np.random.default_rng(h)
+        vol = np.exp(rng.normal(8.0, 0.5, (n, A)))
+        oi = np.exp(10.0 + np.cumsum(rng.normal(0.0, 0.02, (n, A)), axis=0))
+        if self._declared_probe:
+            tau, seed = self._declared_probe
+            r2 = np.random.default_rng(seed + 7)
+            vol[tau + 1:] = np.exp(r2.normal(9.0, 1.0, vol[tau + 1:].shape))
+            oi[tau + 1:] = np.exp(r2.normal(11.0, 1.0, oi[tau + 1:].shape))
+        return {"volume": vol[: self.fence], "open_interest": oi[: self.fence]}
+
     def declared(self, name: str) -> dict:
         """Synthetic declared arrays for any name (the keys a vendor panel's ``declared`` serves: value, age_days,
         period, rows_since, rows_to_next), deterministic in the panel's seed and the name, so templates that read
