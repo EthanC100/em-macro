@@ -1,0 +1,140 @@
+# Protocol v4.0: DRAFT of the changes from Protocol 3.1.0
+
+**Status: an unprotected draft, not in force.** Prepared 2026-12-21 by worker chat 01 under decisions 01-D3, 01-D6
+and 01-D9. Those were decided by the master chat under Ethan's delegation (recorded in
+[../SIM_DEV_EVALUATION.md](../SIM_DEV_EVALUATION.md) §6). **Adoption is Ethan's**: he reads it, commits a final
+text as `docs/manhattan/PROTOCOL_v4.0.md` with its hash, and protects it. Nothing here changes Protocol 3.1.0, which
+stays in force until then. It is tested under [SIM_PREREG_v3_DRAFT.md](SIM_PREREG_v3_DRAFT.md).
+
+**Why 4.0 and not 3.2.** The decisions call it "v3.2". But Protocol 3.1 §10.3 says the `γ` schedules, `α_S` and
+`α_F` are "not re-estimated; a change is a new major version and needs a new simulation pass". This draft refits
+the screening schedule (`N_S`), so it is a major version. The forward schedule `N_F` stays at 300, as 3.1 has it.
+
+**Motive, stated openly** (as 01-D6 requires). The full development run (run 43467828524;
+[../SIM_DEV_EVALUATION.md](../SIM_DEV_EVALUATION.md)) failed 7 required criteria: V3 in D07a, V6 in D08, V8 in D05,
+D08 and D10. Under 3.1 and SIM_PREREG §8.1(4) nothing can be confirmed until all are repaired. That puts the
+owner's million-executable screen ([../FORWARD_RECORDING_CAMPAIGN.md](../FORWARD_RECORDING_CAMPAIGN.md) §3) behind
+an open research problem (the model's prior). This version is written **after** seeing those development results and
+**before** any held-out run, to let the forward test be confirmed on its own (route A) while the screening test and
+the SPA are repaired (route B). It is a change of the gate's structure made with knowledge of which components
+failed. It moves no threshold and lets no failed component through.
+
+---
+
+## Changes
+
+Everything not listed here is Protocol 3.1.0 word for word: sections, constants, proofs.
+
+### C1. §10.4, the simulation gate, by component
+
+Replace: "No screening rejection, within-family claim, tier or formal support is produced until the methods have
+passed SIM_PREREG.md …"
+
+with: **A component produces output of record only after it has met its own criteria, development and held-out,
+under the simulation pre-registration in force** (SIM_PREREG_v3 §2 lists the components and their criteria). The
+components:
+
+| component | produces | depends on |
+|---|---|---|
+| **F**: forward e-process and e-LOND (§6), with the §6.11 tail-risk check for the label | e-LOND rejections; the label "Formally supported" | an enrolment route (C2) |
+| **S(i)**, **S(ii)**: the screening candidates (§4.3, §4.4) | screening rejections | S(i): W's test as its input |
+| **W**: within-family SPA and Romano-Wolf (§5) | within-family claims | a screening pass (§5.5) |
+| **M**: the hierarchical model, posterior tiers, dormancy (§7–§9) | `Π_f`, tiers from Promising (b) up, dormancy | F; a selected screening candidate |
+
+A component whose criteria are not met stays off, with everything that depends on it (3.1 §10.4 and SIM_PREREG
+§8.1(2), unchanged in substance).
+
+### C2. §6.8, enrolment: a staged-screen route, used while no screening candidate is selected
+
+Add to "Enrolment": **Until a screening candidate is selected under SIM_PREREG §7, every family of a frozen batch
+that passes the pre-screen stages (a) to (c) of the staged-screen pre-registration
+([MILLION_SCREEN_PREREG_DRAFT.md](MILLION_SCREEN_PREREG_DRAFT.md)) is enrolled at its freeze.** The pre-screen stages
+are fixed before the batch is frozen and do not use reserve or forward returns. Stage (b) uses history the model may
+know: it is a filter, never evidence (C4).
+
+**Families enrolled at the same time share the γ mass of their positions equally.** 3.1 orders ties by family ID. For
+a batch of about 300 that gives the first family a bar of about 2,039 and the 300th one of about 11,364, for no
+reason but its ID. Here each of the `n` families enrolled at one time gets `γ̄ = (1/n) Σ_{i=r+1}^{r+n} γ(i; N_F)`,
+where `r` is the number already enrolled. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
+the same positions spends the same total (Appendix A.2 goes through with `γ_i` replaced by `γ̄`).
+
+**Why the forward test may be confirmed with this route.** Enrolment by history or by a pre-screen does not harm
+validity: each test process starts after enrolment and uses only later data (3.1 §6.8, "Validity"). The simulation
+already measured this design as "E-ALL" (SIM_PREREG §2.5(d)). Its V2 checks pass at full count in D01, D04 and D07a,
+with about 480 families enrolled.
+
+**What it costs: power.** 3.1 §6.9: "enrolling all families at freeze would raise every bar several-fold". With
+about 300 enrolled at once, `N_F = 300` and the equal split, each family's bar is `1/(0.05 × 0.003) ≈ 6,667` until
+the first rejection. Expected years to formal support, by 3.1 §6.9's arithmetic:
+
+| true hedged net Sharpe ratio | years, first of 300 under 3.1's ID order (bar 2,039) | years, equal split of 300 (6,667) | years, last of 300 under ID order (11,364) | years if 1,000 are planned (`N_F` refit; about 22,222) |
+|---|---|---|---|---|
+| 0.5 | about 59 | about 68 | about 72 | about 77 |
+| 1.0 | about 15 | about 18 | about 19 | about 20 |
+| 2.0 | about 4.8 | about 5.6 | about 5.9 | about 6.3 |
+
+Each rejection lowers every remaining bar (`R(t−) + k` in §6.8). The other forward tiers (Statistically supported,
+Live-experiment eligible, Scale eligible) need M, which stays off. **Under this route a family reaches "Formally
+supported" only with a hedged Sharpe ratio of about 2 within six years.** Families below that are recorded,
+tracked and kept, and wait for M (route B and later).
+
+### C3. §4 and §8.1, screening while no candidate is selected
+
+- Both candidates are computed for every batch and **reported**. Until §7 selects one, no screening rejection
+  makes a family Promising: route (a) of §8.1 is suspended, and route (b) needs M, which is off.
+- `config/manhattan.yaml` `screening_method` stays `null` until the selection report exists (unchanged).
+
+### C4. §4.6 and §3, what a pre-screen pass is called
+
+A family that passes stages (a) to (c) "passed the pre-screen". It is never called a discovery, a screening
+rejection or evidence. Stage (b) is computed on history that other trials and the model may have seen
+(AUDIT §3.1). It filters which families are enrolled; it never enters a test.
+
+### C5. §4.2, the screening schedule fitted to the planned batches (route B)
+
+`N_S` is set, before the first screening batch is frozen, to **1.2 times the planned number of screening batches of
+the campaign** (rounded up, at least 1), and is never changed afterwards. With 3.1's `N_S = 120` and a campaign of
+a few batches of 300–400, almost all of `α_S` is never spent: section 2 of
+[../SCREEN_YIELD_400.md](../SCREEN_YIELD_400.md) shows candidate (i) passing about 1 family where the whole
+allowance gives about 8. `α_S = 0.20` is unchanged. The schedule's formula is unchanged; only `N` changes. SIM_PREREG
+v3 adds a development scenario at the planned batch structure to measure it (D12).
+
+### C6. §5, the SPA test under positive serial correlation (route B): **not yet specified**
+
+V3 fails in D07a (serial correlation +0.2): size 0.0594 at 0.05 (bound 0.06) and 0.0017 at 0.001 (bound 0.0015).
+The obvious repair was tried and **does not work** (`results/manhattan_sim/v2/spa_block_floor.json`, run-log note
+`note-chat01-spa-block-floor`). Raising the block-length floor `L_min` from 5 to 10 or 20 leaves D07a's size at
+0.056–0.059, and raises the size where it was right (D01: 0.0485 → 0.0575; D07b: 0.047 → 0.059, 4,000 families
+each). This draft therefore **specifies no repair**. Candidates to be measured on development worlds only, before
+any text:
+
+1. prewhitening: filter each variant by its estimated AR(1) before the bootstrap, and test the filtered means
+   scaled back;
+2. a studentised statistic with a kernel long-run variance whose bandwidth follows the estimated autocorrelation
+   (not the block length);
+3. leaving W and S(i) off where a family's estimated first-order autocorrelation exceeds a fixed bound. This is a
+   rule of scope, and costs coverage.
+
+The repair joins this version only once one meets V3 in every V3 scenario on development replications. Until then
+W and S(i) stay off, and route B waits.
+
+### C7. §7–§9, the model and its tiers: outside set 2's scope (assessment)
+
+Route B may confirm S(i), W and the selection of a screening candidate on held-out set 2 **without** M. Nothing in
+F, S or W reads a posterior; the dependence runs the other way (C1). Keeping M off through set 2 costs this:
+
+- M must then be confirmed on set 3, the last. A failure there exhausts the pre-registration for M (SIM_PREREG §8.2),
+  and a new pre-registration would be needed.
+- Until M passes, there is no Promising (b), no Statistically supported, no live tier and no dormancy. Every
+  enrolled family stays under review, which costs attention, not error control.
+
+**Assessment: acceptable**, because M's repair (a two-group prior in the apparent edge) is research with no date.
+Set 2 should not wait for it.
+
+---
+
+## Change-log row (to add to §10 on adoption)
+
+| version | date | change |
+|---|---|---|
+| 4.0.0 | (on adoption) | after the full development run under 3.1 (7 required failures, SIM_DEV_EVALUATION.md) and before any held-out run: C1 the gate by component; C2 enrolment of pre-screened families at freeze while no screening candidate is selected, with simultaneous enrolments sharing γ equally; C3 both screening candidates reported, neither used, until §7 selects; C4 a pre-screen pass is not evidence; C5 `N_S` = 1.2 × the planned screening batches; C6 the SPA repair under serial correlation, to be specified once one passes V3 on development worlds; C7 M outside set 2's scope. Motive: time to the owner's million-executable screen. No threshold moved |
