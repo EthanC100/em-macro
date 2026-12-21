@@ -100,13 +100,16 @@ def one(job) -> list[dict]:
 
 
 def pilot_counts(scenario: str) -> dict:
-    """The pilot of record's calibration counts, by (replication, year): the first record of each replication."""
+    """The pilot of record's calibration counts, by (replication, year): the first record of each replication
+    reviewed every 63 days (the file also holds records of version 1's four-date calendar, which are skipped)."""
     path = ROOT / f"results/manhattan_sim/v2/reps/{scenario}_HB_b0.jsonl.gz"
     got = {}
     if path.exists():
         with gzip.open(path, "rt", encoding="utf-8") as fh:
             for line in fh:
                 r = json.loads(line)
+                if r.get("review_step") != hb_v2.REVIEW_STEP:
+                    continue
                 for y in YEARS:
                     rv = r["reviews"].get(str(y))
                     if rv and (r["rep"], y) not in got:
@@ -114,16 +117,30 @@ def pilot_counts(scenario: str) -> dict:
     return got
 
 
+def matches(row: dict, _cache: dict = {}) -> bool | None:
+    """Whether the one-group fit's calibration counts equal the pilot of record's at that replication and date."""
+    if row["scenario"] not in _cache:
+        _cache[row["scenario"]] = pilot_counts(row["scenario"])
+    ref = _cache[row["scenario"]].get((row["rep"], row["year"]))
+    if ref is None:
+        return None
+    return bool(ref[0] == row["cal_one"][0] and ref[1] == row["cal_one"][1]
+                and np.allclose(ref[2], row["cal_one"][2], atol=1e-8))
+
+
 def run(scenarios, reps: int, workers: int) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    jobs = [(s, r) for s in scenarios for r in range(reps)]
+    done = set()
+    for s in scenarios:                               # resume: replications already on file are not run again
+        path = OUT / f"identification_{s}.jsonl"
+        if path.exists():
+            rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+            done |= {(r["scenario"], r["rep"]) for r in rows if sum(1 for q in rows if q["rep"] == r["rep"]) == len(YEARS)}
+    jobs = [(s, r) for s in scenarios for r in range(reps) if (s, r) not in done]
     with ProcessPoolExecutor(workers) as pool:
         for rows in pool.map(one, jobs):
             for row in rows:
-                ref = pilot_counts(row["scenario"]).get((row["rep"], row["year"]))
-                row["one_group_matches_pilot"] = (None if ref is None else
-                                                  bool(ref[0] == row["cal_one"][0] and ref[1] == row["cal_one"][1]
-                                                       and np.allclose(ref[2], row["cal_one"][2], atol=1e-8)))
+                row["one_group_matches_pilot"] = matches(row)
                 path = OUT / f"identification_{row['scenario']}.jsonl"
                 with path.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(row) + "\n")
@@ -162,7 +179,7 @@ def verdict(scenarios=DECISIVE) -> dict:
                                "share_mean": float(np.mean([r["share_mean"] for r in v])), "share_sd": sd, "abs_err": err,
                                "separation": sep, "pools": [ne, nn], "criteria": c, "pass": bool(passed),
                                "ece_one": ece([r["cal_one"] for r in v]), "ece_two": ece([r["cal_two"] for r in v]),
-                               "pilot_match": [r.get("one_group_matches_pilot") for r in v]}
+                               "pilot_match": [matches(r) for r in v]}
     res["GO"] = bool(go)
     return res
 

@@ -216,7 +216,11 @@ def fit_many(data: ha.Data, specs=ha.SPECS, *, grid: Grid | None = None, draws: 
         for sp in members:
             lq, lph = ha.rho_prior(sp.mu_rho)
             L = Lm[sp.w]
-            A = logsumexp(lq[None, None, :, :, None] + L[:, :, None, :, :], axis=3)          # (M, N, Hn, V)
+            A = np.empty((M, N, lq.shape[0], V))                                               # (M, N, Hn, V)
+            nstep = max(1, CHUNK // (M * lq.size * V))
+            for b in range(0, N, nstep):
+                s_ = slice(b, min(N, b + nstep))
+                A[:, s_] = logsumexp(lq[None, None, :, :, None] + L[:, s_, None, :, :], axis=3)
             Tn = lprior[:, None, None] + lph[None, :, None] + lnu[None, None, :] + A.sum(axis=0)
             logZ = float(logsumexp(Tn))
             W = np.empty_like(L)                                                               # (M, N, G, V)
