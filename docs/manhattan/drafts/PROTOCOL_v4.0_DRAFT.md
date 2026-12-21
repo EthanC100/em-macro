@@ -105,18 +105,24 @@ V3 fails in D07a (serial correlation +0.2): size 0.0594 at 0.05 (bound 0.06) and
 The obvious repair was tried and **does not work** (`results/manhattan_sim/v2/spa_block_floor.json`, run-log note
 `note-chat01-spa-block-floor`). Raising the block-length floor `L_min` from 5 to 10 or 20 leaves D07a's size at
 0.056–0.059, and raises the size where it was right (D01: 0.0485 → 0.0575; D07b: 0.047 → 0.059, 4,000 families
-each). This draft therefore **specifies no repair**. Candidates to be measured on development worlds only, before
-any text:
+each). This draft therefore **specifies no repair yet**. Three further candidates were measured on development worlds
+(`results/manhattan_sim/v2/spa_d07a_repairs.json`; run-log notes `note-chat01-spa-repairs-1` and `-2`; 4,000 families
+without an edge per world, 1,000 with an edge at a family Sharpe ratio of 1):
 
-1. prewhitening: filter each variant by its estimated AR(1) before the bootstrap, and test the filtered means
-   scaled back;
-2. a studentised statistic with a kernel long-run variance whose bandwidth follows the estimated autocorrelation
-   (not the block length);
-3. leaving W and S(i) off where a family's estimated first-order autocorrelation exceeds a fixed bound. This is a
-   rule of scope, and costs coverage.
+| SPA size at 0.05 (power at 0.05) | 3.1 test | AR(1) prewhitening | **one-sided prewhitening** (`φ⁺ = max(φ̂, 0)`) | Newey-West studentisation |
+|---|---|---|---|---|
+| D07a (+0.2) | 0.0580 (0.700) | 0.0495 (0.675) | **0.0495 (0.675)** | 0.0565 (0.693) |
+| D01 (none) | 0.0525 (0.776) | 0.0548 (0.776) | **0.0525 (0.776)** | 0.0525 (0.777) |
+| D07b (−0.2) | 0.0508 | 0.0583 | **0.0515** | 0.0512 |
 
-The repair joins this version only once one meets V3 in every V3 scenario on development replications. Until then
-W and S(i) stay off, and route B waits.
+**One-sided prewhitening is the leading candidate.** Before the bootstrap, each variant is filtered by its estimated
+first-order autocorrelation when that estimate is positive (`e_t = d_t − φ⁺_k d_{t−1}`). The mean's sign is
+unchanged for `0 ≤ φ⁺ < 1`. It holds the size in all three worlds, for about 2.5 points of power in D07a and none
+in D01. Two-sided prewhitening breaks D07b, and Newey-West studentisation barely helps. **Before this text can name
+it, it must still meet:** V3 at the pooled 0.001 level, which needs about 900,000 tests that only full development
+runs provide; V3 in every V3 scenario (D02–D08 as well); and a form inside the hedge-aware test of §5.1 for D11 and
+the twins, where the filter must come before the hedge is re-estimated in each resample. Those are route B's
+development runs (SIM_PREREG v3 §4). Until they pass, W and S(i) stay off.
 
 ### C7. §7–§9, the model and its tiers: outside set 2's scope (assessment)
 
