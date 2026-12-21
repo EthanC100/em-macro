@@ -1,7 +1,7 @@
 """Which capture path serves each data key that chat 02's batch 1-2 families declare, and how many families it unblocks.
 
-The families declare 118 data keys (``manhattan/families/batch_01.yaml``, ``batch_02.yaml`` and ``batch_03.yaml`` on chat
-02's branch ``claude/m02-families`` at ``cbb6318``; their ``data`` blocks only, no outcome). ``FAMILY_COUNTS`` is the number of
+The families declare 131 data keys (``manhattan/families/batch_01.yaml`` to ``batch_04.yaml`` on chat 02's branch
+``claude/m02-families`` at ``2cd6f13``, after the kill-condition rewrites; their ``data`` blocks only, no outcome). ``FAMILY_COUNTS`` is the number of
 families that reference each key: a family counts once per key, and a family can need several keys.
 ``coverage()`` gives one row per key:
 
@@ -27,31 +27,35 @@ from datetime import time
 
 from . import vintages as V
 
-FAMILIES_COMMIT = "cbb6318"
+FAMILIES_COMMIT = "2cd6f13"
 FAMILY_COUNTS = {
-    "afp_forwards": 1, "ars_official": 1, "bcom_weight_change": 1, "bill_supply": 1, "brl_usd": 1, "buyback_dates": 1,
-    "calendar_only": 7, "cattle_on_feed": 1, "cb_gold_holdings": 1, "cb_meeting_dates": 1, "cb_policy_rate": 1,
-    "certified_stocks": 1, "china_imports": 1, "cme_margin_changes": 1, "cn_cotton_auctions": 1, "cny_fix_gap": 1,
-    "cocoa_arrivals": 1, "commodity_spread_calendar": 1, "cot_disagg": 2, "cot_tff": 1, "cp_spread": 1, "cpi_yoy": 2,
-    "crack_margin": 1, "crop_condition": 1, "crush_margin": 1, "current_account": 1, "dividend_calendar": 1,
-    "dm_auction_dates": 1, "drought_monitor": 1, "ecb_purchase_dates": 1, "eia_gas_report_dates": 1, "eia_storage": 1,
-    "eia_weekly": 4, "eia_wpsr_dates": 1, "em_auction_dates": 1, "em_eurobond_dates": 1, "em_fx_spot": 1,
-    "em_real_5y": 1, "eq_bond_qtd": 1, "eq_index_ret": 1, "eq_us_vs_world_mtd": 1, "equity_index_review_dates": 1,
-    "exchange_stocks": 1, "ext_debt_service": 1, "first_notice_dates": 1, "fiscal_balance": 1, "fomc_2y_change": 1,
-    "foreign_bond_holdings": 1, "foreign_equity_netbuy": 1, "fred_housing": 2, "fred_stress": 1,
-    "fx_exporter_basket": 1, "fx_intervention": 1, "fx_reserves": 1, "gold_etf_holdings": 1, "gold_festival_dates": 1,
+    "acm_term_premium": 1, "afp_forwards": 1, "ars_official": 1, "bcom_weight_change": 1, "bill_supply": 1,
+    "brl_usd": 1, "buyback_dates": 1, "calendar_only": 7, "cattle_on_feed": 1, "cb_balance_sheets": 2,
+    "cb_gold_holdings": 1, "cb_meeting_dates": 1, "cb_policy_rate": 1, "certified_stocks": 1, "china_imports": 1,
+    "china_tsf": 1, "cme_margin_changes": 1, "cn_cotton_auctions": 1, "cny_fix_gap": 1, "cocoa_arrivals": 1,
+    "commodity_spread_calendar": 1, "cot_disagg": 2, "cot_tff": 1, "cp_spread": 1, "cpi_yoy": 2, "crack_margin": 1,
+    "crop_condition": 1, "crush_margin": 1, "current_account": 1, "dividend_calendar": 1, "dm_auction_dates": 1,
+    "drought_monitor": 1, "ecb_purchase_dates": 1, "eia_gas_report_dates": 1, "eia_gas_storage_level": 1,
+    "eia_storage": 1, "eia_weekly": 4, "eia_wpsr_dates": 1, "em_auction_dates": 1, "em_eurobond_dates": 1,
+    "em_fx_spot": 1, "em_real_5y": 1, "eq_bond_qtd": 1, "eq_index_ret": 1, "eq_us_vs_world_mtd": 1,
+    "equity_index_review_dates": 1, "exchange_stocks": 1, "export_bans": 1, "ext_debt_service": 1,
+    "first_notice_dates": 1, "fiscal_balance": 1, "fomc_2y_change": 1, "foreign_bond_holdings": 1,
+    "foreign_equity_netbuy": 1, "fred_housing": 2, "fred_macro_daily": 2, "fred_stress": 1, "fx_exporter_basket": 1,
+    "fx_intervention": 1, "fx_reserves": 1, "fx_risk_betas": 2, "gold_etf_holdings": 1, "gold_festival_dates": 1,
     "gold_silver_ratio": 1, "gpr_index": 1, "gulf_shutins": 1, "h10_logfx": 8, "h41": 4, "harvest_active": 1,
     "hdd_anomaly": 1, "hogs_pigs": 1, "ig_issuance": 1, "imd_monsoon": 1, "index_inclusion_dates": 1,
     "industrial_production": 1, "jobless_claims": 1, "jp_lifer_plan_dates": 1, "jp_mof_flows": 1, "loadshedding": 1,
-    "lunar_new_year_dates": 1, "mba_refi": 1, "mining_tax_dates": 1, "mx_tax_deadlines": 1, "nbs_pmi": 1,
-    "norgate_logpx": 39, "norges_fx": 1, "oni_index": 1, "opec_dates": 1, "pension_contribution_dates": 1,
-    "pgm_ratio": 1, "planting_progress": 1, "purchase_ops_dates": 1, "rate_diff_2y": 1, "rating_actions": 1,
-    "rating_upgrades_ig": 1, "remittance_peak_dates": 1, "rig_counts": 1, "rrr_changes": 1, "rvp_transition_dates": 1,
-    "sge_premium": 1, "snb_sight_deposits": 1, "south_harvest": 1, "spr_sales": 1, "syndication_dates": 1,
-    "tic_official": 1, "tips10_yield": 1, "tot_index": 1, "tourism_season_dates": 1, "unica_mix": 1, "us_de_10y": 1,
-    "us_fiscal": 1, "us_mint_sales": 1, "usda_exports": 1, "usda_flash_sales": 1, "ust10_yield": 1,
-    "ust_announcements": 1, "ust_auction_dates": 1, "ust_coupon_sizes": 1, "ust_fly_h15": 1, "ust_refunding_dates": 1,
-    "ust_ret_since_foreign_close": 1, "wasde_dates": 1, "weather_windows": 1, "wheat_corn_ratio": 1, "wti_spot": 2,
+    "lunar_new_year_dates": 1, "mba_refi": 1, "mine_disruptions": 1, "mining_tax_dates": 1, "mx_tax_deadlines": 1,
+    "nbs_pmi": 1, "norgate_logpx": 39, "norges_fx": 1, "oni_index": 1, "opec_dates": 1, "pboc_gold": 1,
+    "pension_contribution_dates": 1, "pgm_ratio": 1, "planting_progress": 1, "purchase_ops_dates": 1,
+    "rate_diff_2y": 1, "rating_actions": 1, "rating_upgrades_ig": 1, "remittance_peak_dates": 1, "rig_counts": 1,
+    "rrr_changes": 1, "rvp_transition_dates": 1, "sge_premium": 1, "snb_sight_deposits": 1, "south_harvest": 1,
+    "spr_sales": 1, "syndication_dates": 1, "tic_official": 1, "tips10_yield": 1, "tot_index": 1,
+    "tourism_season_dates": 1, "unica_mix": 1, "unscheduled_cb_moves": 1, "us_de_10y": 1, "us_fiscal": 1,
+    "us_mint_sales": 1, "us_surveys": 3, "usda_cash_basis": 1, "usda_exports": 1, "usda_flash_sales": 1,
+    "usda_meat_cutout": 1, "ust10_yield": 1, "ust_announcements": 1, "ust_auction_dates": 1, "ust_coupon_sizes": 1,
+    "ust_fly_h15": 1, "ust_refunding_dates": 1, "ust_ret_since_foreign_close": 1, "wasde_dates": 1,
+    "weather_windows": 1, "wheat_corn_ratio": 1, "wti_spot": 2,
 }
 
 ET = "America/New_York"
@@ -87,6 +91,28 @@ V._reg(V.ReleaseSource("usdm_drought", "US Drought Monitor (NDMC/USDA/NOAA)", "w
                        families=("drought_monitor",),
                        reference="USDM statistics CSV (area in drought by crop); map valid Tuesday, released "
                                  "Thursday 08:30 ET: lag 2 days declared (UNVERIFIED)"))
+_fred("fred_t10yie", "T10YIE", "breakeven_10y", ("fred_macro_daily",), "10-year breakeven inflation")
+_fred("fred_sofr", "SOFR", "sofr", ("fred_macro_daily",), "SOFR (from April 2018)")
+_fred("fred_iorb", "IORB", "iorb", ("fred_macro_daily",), "interest on reserve balances (from July 2021; IOER before)")
+_fred("fred_payems", "PAYEMS", "payrolls", ("us_surveys",), "BLS nonfarm payrolls (first and later releases)",
+      "monthly")
+_fred("fred_philly", "GACDFSA", "philly_fed", ("us_surveys",), "Philadelphia Fed manufacturing current activity",
+      "monthly")
+_fred("fred_empire", "GACDISA", "empire_state", ("us_surveys",), "NY Fed Empire State manufacturing", "monthly")
+_fred("fred_sloos", "DRTSCILM", "sloos_ci_tightening", ("us_surveys",), "SLOOS net share tightening C&I standards",
+      "quarterly")
+_fred("fred_walcl", "WALCL", "fed_assets", ("cb_balance_sheets",), "Fed total assets (H.4.1)", "weekly")
+_fred("fred_ecbassetsw", "ECBASSETSW", "ecb_assets", ("cb_balance_sheets",), "ECB total assets", "weekly")
+_fred("fred_jpnassets", "JPNASSETS", "boj_assets", ("cb_balance_sheets",), "BoJ total assets", "monthly")
+V._reg(V.ReleaseSource("nyfed_acm", "Federal Reserve Bank of New York", "wide_table", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 45, date_column="DATE", release_lag_days=35,
+                       families=("acm_term_premium",),
+                       reference="ACM term structure file (ACMTP10); the NY Fed updates it periodically: declared lag "
+                                 "35 days (UNVERIFIED)"))
+V._reg(V.ReleaseSource("usda_ams", "USDA AMS Market News", "canonical_vintage", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, families=("usda_meat_cutout", "usda_cash_basis"),
+                       reference="AMS MyMarketNews reports (boxed beef and pork cutout, grain cash bids), release "
+                                 "date per row; UNVERIFIED"))
 _fred("fred_icsa", "ICSA", "jobless_claims", ("jobless_claims",), "DoL initial claims", "weekly")
 _fred("fred_wresbal", "WRESBAL", "h41_reserves", ("h41",), "H.4.1 reserve balances", "weekly")
 _fred("fred_swpt", "SWPT", "h41_swaps", ("h41",), "H.4.1 central bank liquidity swaps", "weekly")
@@ -143,6 +169,9 @@ _ev("treasury_ops", "US Treasury", ("auction", "auction_announced", "buyback", "
     "TreasuryDirect announcements, auction and buyback schedules, quarterly refunding statements")
 _ev("dmo_calendars", "DMOs (Finanzagentur, UK DMO, MoF Japan, EM debt offices)", ("auction", "syndication"),
     "published issuance calendars and mandate announcements")
+_ev("commodity_policy_events", "governments, companies (collection rule: EVENT_COLLECTION_RULES_DRAFT.md)",
+    ("export_ban", "export_quota", "mine_disruption"),
+    "outcome-blind collection rule, draft for Ethan; announcement time = first public statement")
 _ev("cme_margins", "CME Clearing", ("margin_change",),
     "CME Clearing performance-bond advisories (effective date and announcement date per change); UNVERIFIED")
 _ev("cb_decisions", "central banks", ("policy_rate", "rrr_change", "purchase_operation", "fx_intervention", "meeting",
@@ -190,6 +219,17 @@ CATALOGUE = {
     "em_eurobond_dates": ("capture", "issuance_events"), "jp_lifer_plan_dates": ("capture", "issuance_events"),
     "cn_cotton_auctions": ("capture", "china_events"), "china_imports": ("capture", "china_events + cpi-style "
                                                                                    "canonical_vintage values"),
+    "fx_risk_betas": ("derived_runner", "derived.downside_beta (H.10 on ES) and volbeta (definition needed)"),
+    "acm_term_premium": ("capture", "nyfed_acm"), "fred_macro_daily": ("capture", "fred_t10yie fred_sofr fred_iorb"),
+    "us_surveys": ("capture", "fred_payems fred_philly fred_empire fred_sloos"),
+    "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets (BoE, SNB: manual)"),
+    "pboc_gold": ("manual_capture", "PBoC monthly reserve template"),
+    "china_tsf": ("manual_capture", "PBoC aggregate financing releases"),
+    "usda_meat_cutout": ("capture", "usda_ams"), "usda_cash_basis": ("capture", "usda_ams"),
+    "eia_gas_storage_level": ("capture", "eia_storage + eia_storage_release"),
+    "unscheduled_cb_moves": ("capture", "cb_decisions (policy_rate, flagged unscheduled by the meeting calendar)"),
+    "export_bans": ("capture", "commodity_policy_events (collection rule [ETHAN])"),
+    "mine_disruptions": ("capture", "commodity_policy_events (collection rule [ETHAN])"),
     "norgate_logpx": ("panel", "vendor panel feature view: cumulative same-contract log returns as known at each "
                                "decision (a PIT back-adjustment). A back-adjusted series computed once over the full "
                                "sample would be look-ahead (marketdata DESIGN 2.4): 03-D18"),

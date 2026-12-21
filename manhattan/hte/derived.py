@@ -133,3 +133,177 @@ def panel_column(panel, domain: str, j: int, what: str) -> np.ndarray:
     if what == "returns":
         return panel.returns(domain)[:, j]
     return panel.market(domain)[what][:, j]
+
+
+# -- batch 4 derivations (02-D13 draft continued) ----------------------------------------------------------------------
+
+def rolling_skew(r: np.ndarray, L: int) -> np.ndarray:
+    """Sample skewness (bias-uncorrected, population moments) over the trailing L rows, including row t."""
+    def sk(w):
+        m = w.mean(axis=0)
+        d = w - m
+        s2 = (d * d).mean(axis=0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(s2 > 0, (d ** 3).mean(axis=0) / s2 ** 1.5, np.nan)
+    return _rolling(np.asarray(r, float), L, sk)
+
+
+def amihud(r: np.ndarray, dollar_volume: np.ndarray, L: int = 21) -> np.ndarray:
+    """Mean of |r| / dollar volume over the trailing L rows (Amihud 2002), times 1e6. Rows with no volume skip."""
+    r, dv = np.asarray(r, float), np.asarray(dollar_volume, float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = np.where(dv > 0, np.abs(r) / dv, np.nan) * 1e6
+    return _rolling(x, L, lambda w: np.nanmean(w, axis=0) if np.isfinite(w).any() else np.full(w.shape[1], np.nan))
+
+
+def low_volume_return(r: np.ndarray, v: np.ndarray, L: int = 20, k: float = 0.5) -> np.ndarray:
+    """The return on rows whose volume is below k times its trailing L-row mean (excluding the row), else 0."""
+    r, v = np.asarray(r, float), np.asarray(v, float)
+    out = np.full_like(r, np.nan)
+    for t in range(L, r.shape[0]):
+        mean = v[t - L: t].mean(axis=0)
+        cold = v[t] < k * mean
+        out[t] = np.where(np.isnan(mean) | np.isnan(v[t]) | np.isnan(r[t]), np.nan, np.where(cold, r[t], 0.0))
+    return out
+
+
+def log_level(x: np.ndarray) -> np.ndarray:
+    x = np.asarray(x, float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(x > 0, np.log(x), np.nan)
+
+
+def cum_log_return(r: np.ndarray) -> np.ndarray:
+    """Cumulative same-contract log return: the point-in-time back-adjusted log price (03-D18). NaN returns count 0."""
+    r = np.asarray(r, float)
+    return np.cumsum(np.log1p(np.nan_to_num(np.clip(r, -0.99, None))), axis=0)
+
+
+def w52(cum: np.ndarray, L: int = 252) -> np.ndarray:
+    """Log distance of the (PIT back-adjusted) price below its trailing 52-week high, <= 0."""
+    return np.asarray(cum, float) - _rolling(np.asarray(cum, float), L, lambda w: w.max(axis=0))
+
+
+def cgo(cum: np.ndarray, turnover: np.ndarray, L: int = 252) -> np.ndarray:
+    """Capital-gains overhang (Grinblatt-Han 2005 with futures turnover = volume / open interest): (P - RP) / P, RP
+    the turnover-weighted reference price over the trailing L rows, P = exp(cum). Turnover capped at 1."""
+    cum, tv = np.asarray(cum, float), np.clip(np.asarray(turnover, float), 0.0, 1.0)
+    P = np.exp(cum)
+    out = np.full_like(P, np.nan)
+    for t in range(L, P.shape[0]):
+        w = np.zeros(P.shape[1])
+        rp = np.zeros(P.shape[1])
+        surv = np.ones(P.shape[1])
+        for n in range(1, L + 1):           # RP_t = sum_n V_{t-n} prod_{k<n} (1 - V_{t-k}) P_{t-n} / normaliser
+            v = np.nan_to_num(tv[t - n])
+            wt = v * surv
+            rp += wt * P[t - n]
+            w += wt
+            surv *= (1.0 - v)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ref = np.where(w > 0, rp / w, np.nan)
+            out[t] = (P[t] - ref) / P[t]
+    return out
+
+
+def rolling_beta(y: np.ndarray, x: np.ndarray, L: int = 252) -> np.ndarray:
+    """OLS beta of y on x over the trailing L rows (columns of y against one x), NaN rows dropped pairwise."""
+    y, x = np.asarray(y, float), np.asarray(x, float).reshape(-1)
+    out = np.full_like(y, np.nan)
+    for t in range(L - 1, y.shape[0]):
+        xs = x[t - L + 1: t + 1]
+        for j in range(y.shape[1]):
+            ys = y[t - L + 1: t + 1, j]
+            ok = np.isfinite(xs) & np.isfinite(ys)
+            if ok.sum() >= max(10, L // 4):
+                xv = xs[ok] - xs[ok].mean()
+                d = (xv * xv).sum()
+                out[t, j] = (xv * (ys[ok] - ys[ok].mean())).sum() / d if d > 0 else np.nan
+    return out
+
+
+def downside_beta(y: np.ndarray, x: np.ndarray, L: int = 252) -> np.ndarray:
+    """Beta of y on x using only rows on which x < 0 (Ang, Chen and Xing 2006), trailing L rows."""
+    x = np.asarray(x, float).reshape(-1)
+    return rolling_beta(y, np.where(x < 0, x, np.nan), L)
+
+
+def rolling_corr(a: np.ndarray, b: np.ndarray, L: int = 63) -> np.ndarray:
+    a, b = np.asarray(a, float).reshape(-1), np.asarray(b, float).reshape(-1)
+    out = np.full(a.shape[0], np.nan)
+    for t in range(L - 1, a.shape[0]):
+        x, y = a[t - L + 1: t + 1], b[t - L + 1: t + 1]
+        ok = np.isfinite(x) & np.isfinite(y)
+        if ok.sum() >= L // 2 and x[ok].std() > 0 and y[ok].std() > 0:
+            out[t] = np.corrcoef(x[ok], y[ok])[0, 1]
+    return out
+
+
+def period_to_date(r: np.ndarray, dates: np.ndarray, period: str = "M") -> np.ndarray:
+    """Cumulative log return since the last close of the previous month (M) or quarter (Q), through row t."""
+    r = np.asarray(r, float).reshape(r.shape[0], -1)
+    key = np.asarray(dates).astype("datetime64[M]").astype(int)
+    if period == "Q":
+        key = key // 3
+    lr = np.log1p(np.nan_to_num(np.clip(r, -0.99, None)))
+    out = np.empty_like(lr)
+    acc = np.zeros(lr.shape[1])
+    for t in range(lr.shape[0]):
+        if t == 0 or key[t] != key[t - 1]:
+            acc = np.zeros(lr.shape[1])
+        acc = acc + lr[t]
+        out[t] = acc
+    return out
+
+
+# -- the column names chat 02's families use (``norgate_logpx:<column>``, ``h10_logfx:<column>``) ----------------------
+
+COLUMN_RULES = (
+    # pattern, derivation, status
+    ("<ROOT>", "cum_log_return of the root (PIT back-adjusted log price, 03-D18)", "built"),
+    ("<A>_minus_<B>", "log spread of the two roots' PIT log prices", "built"),
+    ("rvol<L>", "realised_vol over L rows", "built"),
+    ("skew<L>", "rolling_skew over L rows", "built"),
+    ("amihud", "amihud over 21 rows (dollar volume = volume x level x multiplier)", "built"),
+    ("abvol_ret", "abnormal_volume_return (L 20, k 2)", "built"),
+    ("lowvol_ret", "low_volume_return (L 20, k 0.5)", "built"),
+    ("logoi", "log open interest", "built"),
+    ("w52", "w52 over 252 rows", "built"),
+    ("cgo", "cgo over 252 rows, turnover = volume / open interest", "built"),
+    ("limit", "limit_move with the instrument file's daily limits", "built (limits per root: 03-D2)"),
+    ("inflbeta", "rolling_beta (252) of returns on daily changes of T10YIE (fred_macro_daily)", "built (input public)"),
+    ("corr<L>_<A>_<B>", "rolling_corr over L rows of the two roots' returns", "built"),
+    ("<A>_vs_<B>_mtd / _qtd", "period_to_date difference of the two roots (or baskets)", "built for roots; "
+                                                                                       "'world' and 'cmdty' baskets "
+                                                                                       "need a definition (chat 02)"),
+    ("downbeta (fx_risk_betas)", "downside_beta (252) of H.10 returns on ES returns", "built (runner-side: ES)"),
+    ("volbeta (fx_risk_betas)", "rolling_beta of H.10 returns on innovations in global FX volatility",
+     "needs chat 02's definition of the innovation series"),
+    ("ZQ2, oilshare, cattle_feeding_margin, CC_minus_LCC_usd, partners, holiday_ret, usd_broad", "named "
+     "constructions", "need definitions (second-month level, weights, partner weights, holiday rule); usd_broad is "
+                      "DTWEXBGS (H.10)"),
+)
+
+
+def resolve(column: str, *, ret: dict, level: dict, volume: dict | None = None, oi: dict | None = None,
+            multiplier: dict | None = None, dates=None, limits: dict | None = None, x: dict | None = None):
+    """``norgate_logpx:<column>`` for one root or pair, from per-root feature-view arrays (1-D, one per root).
+    Returns (array, contract). ``x``: external public series (e.g. {"T10YIE_change": array}). Unknown names raise."""
+    import re
+    roots = set(ret)
+    if column in roots:
+        return cum_log_return(ret[column][:, None])[:, 0], contract("cum_log_return", {}, (column,))
+    m = re.fullmatch(r"([A-Z0-9]+)_minus_([A-Z0-9]+)", column)
+    if m and m.group(1) in roots and m.group(2) in roots:
+        a, b = (cum_log_return(ret[k][:, None])[:, 0] for k in m.groups())
+        return a - b, contract("log_spread_pit", {}, m.groups())
+    m = re.fullmatch(r"corr(\d+)_([A-Z0-9]+)_([A-Z0-9]+)", column)
+    if m:
+        L = int(m.group(1))
+        return rolling_corr(ret[m.group(2)], ret[m.group(3)], L), contract("rolling_corr", {"L": L}, m.groups()[1:])
+    m = re.fullmatch(r"([A-Z0-9]+)_vs_([A-Z0-9]+)_(mtd|qtd)", column)
+    if m and m.group(1) in roots and m.group(2) in roots:
+        p = "M" if m.group(3) == "mtd" else "Q"
+        a, b = (period_to_date(ret[k][:, None], dates, p)[:, 0] for k in m.group(1, 2))
+        return a - b, contract("period_to_date_diff", {"period": p}, m.group(1, 2))
+    raise KeyError(f"no derivation for column {column!r} (COLUMN_RULES lists what exists)")

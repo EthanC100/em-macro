@@ -177,7 +177,7 @@ def test_declared_sources_are_public_and_release_dated():
 
 def test_catalogue_covers_every_declared_key_and_names_real_sources():
     from manhattan.ops import source_catalogue as SC
-    assert len(SC.FAMILY_COUNTS) == 118 and set(SC.CATALOGUE) == set(SC.FAMILY_COUNTS)
+    assert len(SC.FAMILY_COUNTS) == 131 and set(SC.CATALOGUE) == set(SC.FAMILY_COUNTS)
     declared = set(V.SOURCES) | set(V.EVENT_SOURCES)
     for k, (status, src) in SC.CATALOGUE.items():
         assert status in ("capture", "panel", "derived_public", "derived_runner", "rule_calendar", "manual_capture",

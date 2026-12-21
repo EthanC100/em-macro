@@ -62,3 +62,56 @@ def test_vendor_panel_columns_feed_the_derivations(tmp_path):
     assert np.isfinite(oi).mean() > 0.9 and np.isfinite(vol).mean() > 0.9
     g = DV.oi_growth(oi[:, None], 20)
     assert np.isfinite(g[100:]).mean() > 0.8
+
+
+def test_batch4_derivations_match_references_and_are_causal():
+    rng = np.random.default_rng(4)
+    n = 400
+    r = rng.standard_t(4, (n, 2)) * 0.01
+    v = rng.uniform(100, 300, (n, 2))
+    oi = rng.uniform(1e4, 2e4, (n, 2))
+    sk = DV.rolling_skew(r, 126)
+    w = r[200 - 125: 201, 0]
+    d = w - w.mean()
+    assert sk[200, 0] == pytest.approx((d ** 3).mean() / (d * d).mean() ** 1.5)
+    am = DV.amihud(r, v * 50 * 1000, 21)
+    assert am[100, 1] == pytest.approx(np.mean(np.abs(r[80:101, 1]) / (v[80:101, 1] * 5e4)) * 1e6)
+    lv = DV.low_volume_return(r, np.where(np.arange(n)[:, None] == 300, 1.0, v), 20, 0.5)
+    assert lv[300, 0] == r[300, 0] and lv[301, 0] == 0.0
+    cum = DV.cum_log_return(r)
+    assert DV.w52(cum)[300].max() <= 0
+    flat = DV.cgo(np.zeros((300, 1)), np.full((300, 1), 0.05), 100)
+    assert np.allclose(flat[100:], 0.0)
+    x = rng.normal(0, 1, n)
+    y = (2.0 * x)[:, None] + rng.normal(0, 0.01, (n, 1))
+    assert DV.rolling_beta(y, x, 100)[300, 0] == pytest.approx(2.0, abs=0.01)
+    assert DV.downside_beta(y, x, 200)[300, 0] == pytest.approx(2.0, abs=0.02)
+    assert DV.rolling_corr(x, y[:, 0], 63)[300] > 0.99
+    dates = np.arange(np.datetime64("2019-01-28"), np.datetime64("2019-01-28") + n).astype("datetime64[D]")
+    ptd = DV.period_to_date(r[:, :1], dates, "M")
+    assert ptd[4, 0] == pytest.approx(np.log1p(r[4, 0]))                    # 1 February: a new month
+    t = 250                                                                  # causality of every new function
+    r2, v2 = r.copy(), v.copy()
+    r2[t + 1:] *= -3
+    v2[t + 1:] *= 7
+    for f in (lambda a, b: DV.rolling_skew(a, 126), lambda a, b: DV.amihud(a, b, 21),
+              lambda a, b: DV.low_volume_return(a, b), lambda a, b: DV.w52(DV.cum_log_return(a)),
+              lambda a, b: DV.cgo(DV.cum_log_return(a), b / 1e3, 100),
+              lambda a, b: DV.rolling_beta(a, b[:, 0], 100), lambda a, b: DV.period_to_date(a, dates, "Q")):
+        assert np.array_equal(f(r, v)[: t + 1], f(r2, v2)[: t + 1], equal_nan=True)
+
+
+def test_column_names_resolve_or_refuse():
+    rng = np.random.default_rng(5)
+    ret = {k: rng.normal(0, 0.01, 300) for k in ("ES", "TY", "RX", "G")}
+    dates = np.arange(np.datetime64("2019-01-02"), np.datetime64("2019-01-02") + 300).astype("datetime64[D]")
+    x, c = DV.resolve("RX_minus_G", ret=ret, level={})
+    assert c["derivation"] == "log_spread_pit" and np.isfinite(x).all()
+    x, c = DV.resolve("corr63_ES_TY", ret=ret, level={})
+    assert c["params"] == {"L": 63} and np.isnan(x[61]) and np.isfinite(x[62])
+    x, c = DV.resolve("ES_vs_TY_mtd", ret=ret, level={}, dates=dates)
+    assert c["params"] == {"period": "M"}
+    assert DV.resolve("ES", ret=ret, level={})[1]["derivation"] == "cum_log_return"
+    with pytest.raises(KeyError):
+        DV.resolve("oilshare", ret=ret, level={})
+    assert any("needs" in s for *_, s in DV.COLUMN_RULES)

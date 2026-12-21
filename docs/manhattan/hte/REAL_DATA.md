@@ -315,6 +315,8 @@ container's caches.
 | **03-D17** | The real run registers chat 02's frozen families, not `workload.build`. Who writes the family-to-HTE-template mapping (`--bundles`)? | Chat 02 owns the families. The mapping is a small converter from its catalogue to `registry.Bundle`s, reviewed by both | the first real screen |
 | **03-D18** | Batch 3's `norgate_logpx` is declared as a "back-adjusted continuous front contract" log price (39 families). A back-adjusted series computed once over the full sample is look-ahead (marketdata DESIGN 2.4) | Serve it from the vendor panel as the cumulative same-contract log return known at each decision (a point-in-time back-adjustment); chat 02's contract should say so | 39 batch-3 families |
 | **03-D19** | Runner-side derived columns (02-D13): accept `manhattan/hte/derived.py` (realised vol, abnormal-volume return, OI growth, limit move, named log spreads, crush and crack), with its code hash in each data contract | Accept as drafts. The crush and crack unit weights and the daily limits per root are reviewed with the instrument file | the families using derived columns |
+| **03-D20** | The outcome-blind collection rule for export bans and mine disruptions (`EVENT_COLLECTION_RULES_DRAFT.md`): thresholds, dated reference tables, sources, collectors | Fix the [ETHAN] items before anyone collects. Unscheduled CB moves need no rule: they are flagged from the meeting calendar | export_bans, mine_disruptions |
+| **03-D21** | Derived columns chat 02 named without a definition: volbeta's FX-volatility innovation, oilshare, cattle_feeding_margin, CC_minus_LCC_usd (needs GBPUSD), partners, holiday_ret, ZQ2 (second-month level), and the 'world' and 'cmdty' baskets in the MTD/QTD differentials | Chat 02 writes each as a formula on panel columns. `derived.COLUMN_RULES` lists what is built and what is missing | the families using those columns |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
@@ -374,16 +376,16 @@ The table sorts what batch 1's 50 families declare into what this path reads tod
 
 ### 8b. Every declared data key, by capture status (`manhattan/ops/source_catalogue.py`)
 
-Chat 02's batch 1-3 families declare 118 data keys (branch `claude/m02-families` at `cbb6318`; `data` blocks only). The **families** column counts each family once per key, and one family can need several keys. Statuses are defined in the module docstring.
+Chat 02's batch 1-4 families declare 131 data keys (branch `claude/m02-families` at `2cd6f13`, after the kill-condition rewrites; `data` blocks only, keyed by data key, never by family ID). The **families** column counts each family once per key, and one family can need several keys. Statuses are defined in the module docstring.
 
 | status | keys | family references |
 |---|---|---|
-| capture | 58 | 68 |
+| capture | 68 | 82 |
 | panel | 5 | 56 |
-| manual_capture | 26 | 26 |
+| manual_capture | 28 | 28 |
 | rule_calendar | 11 | 11 |
+| derived_runner | 7 | 8 |
 | licensed_deferred | 7 | 7 |
-| derived_runner | 6 | 6 |
 | derived_public | 5 | 5 |
 
 Adapters added in this round, in the order the master set, with the families each unblocks:
@@ -402,6 +404,7 @@ Adapters added in this round, in the order the master set, with the families eac
 | GPR (`gpr_daily`) | `wide_table`, declared lag | gpr_index (1) |
 | jobless claims (`fred_icsa`) | `fred_realtime` | jobless_claims (1) |
 | batch 3: STLFSI and Baa (`fred_stlfsi4`, `fred_baa10y`), housing (`fred_houst`, `fred_mortgage30us`), Drought Monitor (`usdm_drought`), CME margins (`cme_margins`), ECB/BoE meetings and Eurosystem purchase calendars (`cb_decisions`), refunding and WPSR dates | `fred_realtime`, `wide_table`, `canonical_event` | fred_stress (1), fred_housing (2), drought_monitor (1), cme_margin_changes (1), cb_meeting_dates (1), ecb_purchase_dates (1), ust_refunding_dates (1), eia_wpsr_dates (1) |
+| batch 4: ACM term premium (`nyfed_acm`, declared lag), T10YIE, SOFR, IORB, payrolls, Philly, Empire, SLOOS, Fed/ECB/BoJ assets (FRED), USDA AMS cutouts and cash bids (`usda_ams`), EIA storage level, export bans and mine disruptions (`commodity_policy_events`, collection rule draft) | `fred_realtime`, `wide_table`, `canonical_vintage`, `canonical_event` | fred_macro_daily (2), us_surveys (3), cb_balance_sheets (2), acm_term_premium (1), usda_meat_cutout (1), usda_cash_basis (1), eia_gas_storage_level (1), unscheduled_cb_moves (1), export_bans (1), mine_disruptions (1) |
 | record sources (`treasury_ops`, `dmo_calendars`, `cb_decisions`, `agency_ratings`, `index_events`, `issuance_events`, `energy_events`, `china_events`, plus the earlier calendars) | `canonical_event` | 26 keys (26) |
 
 Full table, most families first:
@@ -413,10 +416,15 @@ Full table, most families first:
 | calendar_only | 7 | panel | no input beyond the universe's prices |
 | eia_weekly | 4 | capture | eia_wpsr + eia_wpsr_release |
 | h41 | 4 | capture | fred_wresbal fred_swpt fred_wshosho fred_wmtsecl1 |
+| us_surveys | 3 | capture | fred_payems fred_philly fred_empire fred_sloos |
+| cb_balance_sheets | 2 | capture | fred_walcl fred_ecbassetsw fred_jpnassets (BoE, SNB: manual) |
 | cot_disagg | 2 | capture | cftc_disagg + cftc_release |
 | cpi_yoy | 2 | capture | alfred_cpi (US), cpi_vintages (others) |
 | fred_housing | 2 | capture | fred_houst fred_mortgage30us |
+| fred_macro_daily | 2 | capture | fred_t10yie fred_sofr fred_iorb |
 | wti_spot | 2 | capture | fred_dcoilwtico |
+| fx_risk_betas | 2 | derived_runner | derived.downside_beta (H.10 on ES) and volbeta (definition needed) |
+| acm_term_premium | 1 | capture | nyfed_acm |
 | bill_supply | 1 | capture | treasury_ops |
 | buyback_dates | 1 | capture | treasury_ops |
 | cattle_on_feed | 1 | capture | nass_cattle_on_feed |
@@ -432,11 +440,13 @@ Full table, most families first:
 | drought_monitor | 1 | capture | usdm_drought |
 | ecb_purchase_dates | 1 | capture | cb_decisions (purchase_calendar) |
 | eia_gas_report_dates | 1 | capture | eia_storage_release |
+| eia_gas_storage_level | 1 | capture | eia_storage + eia_storage_release |
 | eia_storage | 1 | capture | eia_storage + eia_storage_release |
 | eia_wpsr_dates | 1 | capture | eia_wpsr_release |
 | em_auction_dates | 1 | capture | dmo_calendars |
 | em_eurobond_dates | 1 | capture | issuance_events |
 | equity_index_review_dates | 1 | capture | index_events |
+| export_bans | 1 | capture | commodity_policy_events (collection rule [ETHAN]) |
 | fred_stress | 1 | capture | fred_stlfsi4 fred_baa10y |
 | fx_intervention | 1 | capture | cb_decisions |
 | gpr_index | 1 | capture | gpr_daily |
@@ -447,6 +457,7 @@ Full table, most families first:
 | jobless_claims | 1 | capture | fred_icsa |
 | jp_lifer_plan_dates | 1 | capture | issuance_events |
 | jp_mof_flows | 1 | capture | jp_mof_flows + jp_mof_release |
+| mine_disruptions | 1 | capture | commodity_policy_events (collection rule [ETHAN]) |
 | nbs_pmi | 1 | capture | nbs_pmi |
 | norges_fx | 1 | capture | norges_fx |
 | opec_dates | 1 | capture | commodity_calendar |
@@ -459,9 +470,12 @@ Full table, most families first:
 | spr_sales | 1 | capture | energy_events |
 | syndication_dates | 1 | capture | dmo_calendars |
 | tips10_yield | 1 | capture | fred_dfii10 |
+| unscheduled_cb_moves | 1 | capture | cb_decisions (policy_rate, flagged unscheduled by the meeting calendar) |
 | us_de_10y | 1 | capture | fred_dgs10 - buba_10y |
+| usda_cash_basis | 1 | capture | usda_ams |
 | usda_exports | 1 | capture | usda_esr |
 | usda_flash_sales | 1 | capture | usda_esr |
+| usda_meat_cutout | 1 | capture | usda_ams |
 | ust10_yield | 1 | capture | fred_dgs10 |
 | ust_announcements | 1 | capture | us_release_calendar |
 | ust_auction_dates | 1 | capture | treasury_ops |
@@ -491,6 +505,7 @@ Full table, most families first:
 | ars_official | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | cb_gold_holdings | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | certified_stocks | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
+| china_tsf | 1 | manual_capture | PBoC aggregate financing releases |
 | cny_fix_gap | 1 | manual_capture | PBoC parity (CFETS publication) |
 | cocoa_arrivals | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | current_account | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
@@ -507,6 +522,7 @@ Full table, most families first:
 | industrial_production | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | loadshedding | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | oni_index | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
+| pboc_gold | 1 | manual_capture | PBoC monthly reserve template |
 | rig_counts | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | south_harvest | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | tic_official | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
