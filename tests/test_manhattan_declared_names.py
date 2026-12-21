@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from manhattan import roles
-from manhattan.engine.pit import PitStore, Reader
+from manhattan.engine.pit import Reader
 from manhattan.hte import declared as DC
 from manhattan.marketdata import reference as REF
 from manhattan.ops import source_catalogue as SC
@@ -50,15 +50,23 @@ def test_every_reference_resolves_to_exactly_one_typed_answer():
     assert SC.panel_name("cp_spread")["derivation"] == {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]}
 
 
+def _vintages(series: dict):
+    """An ops.vintages.Vintages from {name: [(period, available, value), ...]} (synthetic)."""
+    versions = {}
+    for name, rows in series.items():
+        for p, a, v in rows:
+            versions.setdefault((name, p), []).append((a, v, False))
+    return V.Vintages(versions, 0, set(), set(), {}, 0)
+
+
 def _store():
-    st = PitStore()
     d = [date(2019, 1, k) for k in range(2, 12)]
-    st.add("cp_fin_3m", d, [2.0 + 0.1 * k for k in range(10)], available=[x for x in d])
-    st.add("tbill_3m", d, [1.0] * 10, available=[date(2019, 1, k + 3) for k in range(2, 12)])   # three days later
     months = [date(2018, m, 1) for m in range(1, 13)] + [date(2019, 1, 1), date(2019, 2, 1)]
-    st.add("us_cpi", months, [100.0] * 12 + [102.0, 103.0],
-           available=[date(m.year + (m.month == 12), m.month % 12 + 1, 15) for m in months])
-    return st
+    return _vintages({
+        "cp_fin_3m": [(x, x, 2.0 + 0.1 * k) for k, x in enumerate(d)],
+        "tbill_3m": [(x, date(2019, 1, x.day + 3), 1.0) for x in d],                       # three days later
+        "us_cpi": [(m, date(m.year + (m.month == 12), m.month % 12 + 1, 15), v)
+                   for m, v in zip(months, [100.0] * 12 + [102.0, 103.0])]})
 
 
 def test_derivations_are_known_only_when_all_their_inputs_are():
@@ -95,9 +103,8 @@ def test_event_names_filter_per_instrument_and_event_change_is_as_published(tmp_
     au = [e for e in ev.as_of(date(2019, 12, 31), "policy_rate", "cb_decisions")
           if dict(e.attributes).get("country") == "AU"]
     assert len(au) == 1
-    st = PitStore()
     d = [date(2019, 1, k) for k in range(2, 12)]
-    st.add("ust_2y", d, [2.0 + 0.01 * k for k in range(10)], available=[date(2019, 1, k + 1) for k in range(2, 12)])
+    st = _vintages({"ust_2y": [(x, date(2019, 1, x.day + 1), 2.0 + 0.01 * k) for k, x in enumerate(d)]})
     out = DC.derive(st, {"fomc_2y_change": {"op": "event_change", "inputs": ["ust_2y"],
                                             "event": ["us_release_calendar", "fomc"]}}, events=ev)
     w = Reader(out, caller="session", domain="declared", fence=FENCE).window(date(2018, 1, 1), date(2019, 12, 31))

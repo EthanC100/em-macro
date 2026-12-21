@@ -168,11 +168,13 @@ def _number(x) -> bool:
 
 # ---------------------------------------------------------------- derived series in the serving layer
 
-def _versions(store, name: str) -> list:
-    """(period, available, value) of every vintage of a PIT series, in period then availability order."""
-    p, a, v = store._period[name], store._available[name], store._value[name]
-    return [(p[i].astype("datetime64[D]").astype(object), a[i].astype("datetime64[D]").astype(object), float(v[i]))
-            for i in range(len(p))]
+def _versions(vs, name: str) -> list:
+    """(period, available, value) of every vintage of a series, from ``ops.vintages.Vintages.versions`` (public),
+    in period then availability order. The PIT store's internals are never read here (binding access rules)."""
+    out = [(p, d, float(v)) for (s_, p), lst in vs.versions.items() if s_ == name for d, v, _ in lst]
+    if not out:
+        raise ValueError(f"unknown series {name}")
+    return sorted(out, key=lambda x: (x[0], x[1]))
 
 
 def _shift_months(d: date, k: int) -> date:
@@ -183,8 +185,8 @@ def _shift_months(d: date, k: int) -> date:
 OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change")
 
 
-def derive(store, derived: dict, *, events=None):
-    """A new PitStore holding ``store``'s series plus ``derived``: {name: {"op": ..., "inputs": [...], ...}}.
+def derive(vs, derived: dict, *, events=None):
+    """``vs.pit_store()`` (``ops.vintages.Vintages``) plus ``derived``: {name: {"op": ..., "inputs": [...], ...}}.
 
     Every derived vintage is available on the latest availability of the input vintages it uses, so a derived
     value is never known before its inputs (the serving layer computes it, never a template):
@@ -193,12 +195,9 @@ def derive(store, derived: dict, *, events=None):
     - ``yoy`` a(p) / a(p - 12 months) - 1, both as known in the same vintage timeline;
     - ``event_change`` a(E) - a(previous period) for each event E of ``(source, type)`` (``events``), known from
       the event's known day at the earliest: the as-published first values."""
-    from manhattan.engine.pit import PitStore
-    out = PitStore()
-    for name in store.names():
-        vs = _versions(store, name)
-        out.add(name, [x[0] for x in vs], [x[2] for x in vs], available=[x[1] for x in vs],
-                reconstructed=bool(store._reconstructed))
+    out = vs.pit_store()
+    recon = bool(vs.late or vs.backfill)
+    store = vs
     for name, d in derived.items():
         op, ins = d["op"], list(d["inputs"])
         if op not in OPS:
@@ -265,5 +264,5 @@ def derive(store, derived: dict, *, events=None):
         rows.sort()
         if rows:
             out.add(name, [r[0] for r in rows], [r[2] for r in rows], available=[r[1] for r in rows],
-                    reconstructed=bool(store._reconstructed))
+                    reconstructed=recon)
     return out
