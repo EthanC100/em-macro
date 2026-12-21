@@ -880,26 +880,6 @@
   "period_label": "observation_date",
   "publication_lag_days": 1
  },
- "fred_macro_daily": {
-  "availability": {
-   "day_mapping": "usable from the close of the next session",
-   "kind": "daily_lag",
-   "reference": "UNVERIFIED: FRED publication timing"
-  },
-  "description": "FRED daily series: 10-year breakeven inflation (T10YIE), and SOFR minus the interest rate on reserve balances floored at zero, max(SOFR - IORB, 0), so that only repo spikes register (columns t10yie and sofr_iorb_pos)",
-  "executables": 2880,
-  "families": [
-   "B5-F239"
-  ],
-  "frequency": "daily",
-  "hypothesis_universes": 1,
-  "keys": [
-   "fred_macro_daily:t10yie"
-  ],
-  "licence": "public",
-  "period_label": "observation_date",
-  "publication_lag_days": 1
- },
  "fx_exporter_basket": {
   "availability": {
    "day_mapping": "usable from the close of the next session",
@@ -1132,50 +1112,6 @@
   "licence": "public",
   "period_label": "observation_date",
   "publication_lag_days": 1
- },
- "h15_curve": {
-  "availability": {
-   "day_mapping": "usable from the close of the next session",
-   "kind": "daily_lag",
-   "reference": "H.15 / FRED DGS10, DGS2, DFII10; release timing UNVERIFIED"
-  },
-  "description": "H.15 constant-maturity yields, columns slope_10y_2y (10-year minus 2-year) and tips10 (10-year TIPS), daily",
-  "executables": 2880,
-  "families": [
-   "B5-F237"
-  ],
-  "frequency": "daily",
-  "hypothesis_universes": 1,
-  "keys": [
-   "h15_curve:tips10"
-  ],
-  "licence": "public",
-  "period_label": "observation_date",
-  "publication_lag_days": 1
- },
- "h41": {
-  "availability": {
-   "day_mapping": "usable from the first close after the release",
-   "kind": "release_dates",
-   "reference": "UNVERIFIED: H.4.1 Thursday 16:30 ET; holiday shifts"
-  },
-  "description": "Federal Reserve H.4.1 weekly items: reserve balances, central bank liquidity swaps, securities held in custody for foreign official accounts, SOMA holdings (columns)",
-  "executables": 15840,
-  "families": [
-   "B2-F59",
-   "B2-F60",
-   "B3-F198"
-  ],
-  "frequency": "weekly",
-  "hypothesis_universes": 7,
-  "keys": [
-   "h41:custody",
-   "h41:reserves",
-   "h41:swaps"
-  ],
-  "licence": "public",
-  "period_label": "period_end",
-  "publication_lag_days": null
  },
  "harvest_active": {
   "availability": {
@@ -1748,26 +1684,6 @@
   "period_label": "period_end",
   "publication_lag_days": null
  },
- "tips10_yield": {
-  "availability": {
-   "day_mapping": "usable from the close of the next session",
-   "kind": "daily_lag",
-   "reference": "H.15 / FRED DFII10; release timing UNVERIFIED"
-  },
-  "description": "10-year TIPS real yield (H.15)",
-  "executables": 2304,
-  "families": [
-   "B1-F37"
-  ],
-  "frequency": "daily",
-  "hypothesis_universes": 2,
-  "keys": [
-   "tips10_yield"
-  ],
-  "licence": "public",
-  "period_label": "observation_date",
-  "publication_lag_days": 1
- },
  "tot_index": {
   "availability": {
    "day_mapping": "usable from the close of the next session",
@@ -1944,25 +1860,5 @@
   "licence": "public",
   "period_label": "publication_date",
   "publication_lag_days": null
- },
- "wti_spot": {
-  "availability": {
-   "day_mapping": "usable from the close of the next session",
-   "kind": "daily_lag",
-   "reference": "UNVERIFIED: EIA daily spot series publication lag"
-  },
-  "description": "WTI Cushing spot price (EIA)",
-  "executables": 3456,
-  "families": [
-   "B2-F58"
-  ],
-  "frequency": "daily",
-  "hypothesis_universes": 1,
-  "keys": [
-   "wti_spot"
-  ],
-  "licence": "public",
-  "period_label": "observation_date",
-  "publication_lag_days": 1
  }
 }

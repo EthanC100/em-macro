@@ -299,24 +299,35 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
   `event_window` waits for events on the panel. The declared series (the largest block) wait for chat 03's panel
   shape. Chat 02's proposal and the full key list are in [DECLARED_SERIES.md](DECLARED_SERIES.md).
 
+- Step 3, on chat 03's new interfaces (PR #124 at e1b72d0): 27.0%. This step added:
+  - the spread instruments (M1M2, HO_RB, RB_CL; the root map is the identity);
+  - masks widened to 53 columns;
+  - volume and open-interest characteristics: `fam_own` abvol, lowvol and cover; `fam_xs` turnover63, logoi and cgo;
+  - `fam_series`, which reads `panel.declared`.
+  The declared series convert as chat 03 serves their names (`declared_names.json`; the request is in
+  [DECLARED_SERIES.md](DECLARED_SERIES.md)). Templates that read chat 03's views are flat on HTE's older
+  synthetic panel and raise on a vendor panel that lacks the view. With PR #124 they pass the PIT probe on its
+  synthetic activity and declared arrays.
+
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 53 | 16.8% |
-| variants | 17,205 | 3,724 | 21.6% |
-| executables | 1,000,080 | 195,744 | 19.6% |
+| hypotheses | 316 | 72 | 22.8% |
+| variants | 17,205 | 4,863 | 28.3% |
+| executables | 1,000,080 | 270,240 | 27.0% |
 
-48 families, 61 HTE specs, 9,588 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+66 families, 89 HTE specs, 14,572 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| declared non-price series (capture/vintages: chat 03) | 150 | 311,184 |
-| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 85 | 215,280 |
+| awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 87 | 224,496 |
+| declared series without a served name yet (chat 03 mapping) | 111 | 221,904 |
 | root in the instrument draft, not in the export | 23 | 68,544 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| derived column, spread instrument or unmapped label | 12 | 44,640 |
-| record calendar or holiday anchor | 20 | 43,344 |
-| series_xs on a characteristic needing volume, open interest or an outside factor | 12 | 26,496 |
-| event_window (needs EventTable on the panel: DECLARED_SERIES.md, DS/1) | 9 | 24,000 |
+| declared non-price series (capture/vintages: chat 03) | 23 | 52,800 |
+| record calendar or holiday anchor | 22 | 46,224 |
+| event_window (next: fam_event on the declared event arrays) | 9 | 24,000 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 6 | 12,672 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
 | LBS (delisted) | 2 | 5,280 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |

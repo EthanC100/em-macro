@@ -36,6 +36,7 @@ Synthetic data only in this repository. Nothing here registers, freezes or runs 
 from __future__ import annotations
 
 import bisect
+import hashlib
 import json
 import math
 from datetime import date, timedelta
@@ -55,21 +56,86 @@ from . import kinds as K
 LATEST = C.HERE / "batch_06.yaml"
 HTE_DOMAIN = {"dm_rates_daily": "rates", "commodities_daily": "commodity", "gold_daily": "commodity",
               "fx_daily": "fx"}
-MASK_MAX = 2 ** 31 - 1
+MASK_MAX = 2 ** 53 - 1                       # JSON-exact integers: up to 53 columns per domain
 DRIVER = "norgate_cumret:"
 H10 = "h10_logfx:"
 # Declared ratio series and derived columns that are a two-root log spread of the PIT panel (03-D18, 03-D21). Batch
 # 1's ratios were declared on front settlements; on the panel they are same-contract log prices (no roll jumps).
 SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", "ZC"), "oilshare": ("ZL", "ZM")}
 # series_xs characteristics a futures or spot panel serves: column name -> (char, window)
-XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252)}
+XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252),
+            "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252)}
+DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
+DECLARED_SETS_PATH = C.HERE / "declared_sets.json"
+DECLARED_NAMES = json.loads(DECLARED_NAMES_PATH.read_text())["names"]
+_SETS = json.loads(DECLARED_SETS_PATH.read_text())["sets"] if DECLARED_SETS_PATH.exists() else []
+SERIES_SETS = tuple(_SETS) or ("X=placeholder@1",)
+
+
+def _series_refs(h: dict):
+    """({label: ref}, weights) of a series_ts / spread_ts hypothesis on declared series, or None."""
+    sig = h["signal"]
+    if sig.get("driver") in SPREAD_ALIASES:
+        return None
+    if sig["kind"] == "series_ts" and sig.get("transform") in ("level", "change", "zscore"):
+        return {k: v for k, v in sig["series"].items()}, {k: 1.0 for k in sig["series"]}
+    if sig["kind"] == "spread_ts" and sig.get("driver") and not sig["driver"].startswith(DRIVER):
+        legs = sig["legs"]
+        g = sum(abs(float(w)) for w in legs.values())
+        return {k: sig["driver"] for k in legs}, {k: float(w) / g for k, w in legs.items()}
+    return None
+
+
+def _entries(h: dict, root_map: dict, instruments):
+    """The ``series`` string of fam_series for a hypothesis on one universe, or (None, reason)."""
+    got = _series_refs(h)
+    if got is None:
+        return None, "not a declared series_ts / spread_ts"
+    refs, w = got
+    out = []
+    for lab in sorted(set(refs) & set(instruments)):
+        ref = refs[lab]
+        if ref.startswith((DRIVER, H10)):
+            return None, "reads a panel or derived column, not a declared series"
+        name = DECLARED_NAMES.get(ref)
+        if name is None:
+            return None, f"declared series {ref.split(':')[0]}: no served name yet (chat 03 mapping, DECLARED_SERIES.md)"
+        root = root_map.get(lab)
+        if root is None:
+            return None, f"instrument {lab} has no root in the map"
+        out.append(f"{root}={name}@{w[lab]:g}")
+    return "|".join(out), None
+
+
+def series_sets(path: Path = LATEST) -> list:
+    """Every fam_series ``series`` value the catalogue can produce under the rehearsal and draft root maps
+    (``declared_sets.json``: the template's choice list)."""
+    from . import census as N
+    doc = N.merged(C.load(path))
+    out = set()
+    for f in doc["families"]:
+        for h in f["hypotheses"]:
+            for u in [h["universe"], *(h.get("alt_universes") or [])]:
+                for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS):
+                    e, _ = _entries(h, rm, doc["universes"][u]["instruments"])
+                    if e:
+                        out.add(e)
+    return sorted(out)
+
+
+def write_series_sets() -> None:
+    DECLARED_SETS_PATH.write_text(json.dumps({"names_sha256": hashlib.sha256(DECLARED_NAMES_PATH.read_bytes())
+                                              .hexdigest(), "sets": series_sets()}, indent=1) + "\n")
+
+
 # signed_window drivers that are period-to-date basket differences of panel roots (columns.py, 03-D21):
 # name -> (plus basket labels, minus basket labels, period)
 SIGNED_BASKETS = {"TY_vs_world_mtd": (("TY",), ("RX", "G", "JB"), "M"),
                   "cmdty_vs_ty_qtd": (("CL", "CO", "NG", "ZC", "ZW", "ZS", "HG", "SB"), ("TY",), "Q"),
                   "ES_vs_TY_mtd": (("ES",), ("TY",), "M")}
 # series_ts on each root's own characteristic (fam_own): column name -> (char, window)
-OWN_CHARS = {"rvol20": ("rvol", 20), "streak": ("streak", 1)}
+OWN_CHARS = {"rvol20": ("rvol", 20), "streak": ("streak", 1), "abvol_ret": ("abvol", 20), "lowvol_ret": ("lowvol", 20),
+             "cover_ret": ("cover", 1)}
 WINDOW_ANCHORS = tuple(sorted(a for a in K.ANCHORS if a != "holiday_eve"))
 COST_MODELS, SIZINGS = ("c1", "c2"), ("equal", "unit_risk")
 
@@ -108,6 +174,13 @@ DRAFT_NORGATE_ROOTS = {
     "ZAR": "FX_USDZAR", "TRY": "FX_USDTRY", "PLN": "FX_USDPLN", "HUF": "FX_USDHUF", "CZK": "FX_USDCZK",
     "SGD": "FX_USDSGD", "MYR": "FX_USDMYR", "CNY": "FX_USDCNY",
 }
+# Spread instruments (chat 03's vendor_panel.SpreadSpec, PR #124): the panel root is the spread's name, so the
+# map is the identity; columns follow the domain's roots. Legs, for the re-export classification.
+SPREADS = {"CL_M1M2": ("CL",), "CO_M1M2": ("B",), "NG_M1M2": ("NG",), "HO_M1M2": ("HO",), "ZC_M1M2": ("ZC",),
+           "ZS_M1M2": ("ZS",), "ZW_M1M2": ("ZW",), "HG_M1M2": ("HG",), "TY_M1M2": ("ZN",), "FV_M1M2": ("ZF",),
+           "US_M1M2": ("ZB",), "RX_M1M2": ("FGBL",), "DU_M1M2": ("FGBS",), "GC_M1M2": ("GC",),
+           "HO_RB": ("HO", "RB"), "RB_CL": ("RB", "CL")}
+DRAFT_NORGATE_ROOTS.update({k: k for k in SPREADS})
 UNMAPPED = {
     "ZQ2": "the second Fed funds contract: the panel's ZQ is a front-contract series, another meaning (03 review)",
     "LBS": "random-length lumber is delisted; LBR is a different contract, not spliced (03 review)",
@@ -124,8 +197,9 @@ TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
 # file's order. DRAFT: chat 03 owns the panel.
 EXPORT_2026_11_LAYOUT = {
     "commodity": ("ZC", "ZW", "KE", "ZS", "ZM", "ZL", "CL", "HO", "RB", "NG", "HG", "SI", "GC", "LE", "HE", "B", "KC",
-                  "SB", "CC", "CT", "PL", "PA", "GF", "G"),
-    "rates": ("FGBL", "R", "FOAT", "FBTP"),
+                  "SB", "CC", "CT", "PL", "PA", "GF", "G", "CL_M1M2", "CO_M1M2", "NG_M1M2", "HO_M1M2", "ZC_M1M2",
+                  "ZS_M1M2", "ZW_M1M2", "HG_M1M2", "GC_M1M2", "HO_RB", "RB_CL"),
+    "rates": ("FGBL", "R", "FOAT", "FBTP", "RX_M1M2"),
     "fx": tuple(DRAFT_NORGATE_ROOTS[k] for k in ("EUR", "JPY", "GBP", "CHF", "AUD", "NZD", "CAD", "SEK", "NOK", "BRL",
                                                  "MXN", "CLP", "COP", "PEN", "KRW", "TWD", "INR", "IDR", "PHP", "THB",
                                                  "ZAR", "TRY", "PLN", "HUF", "CZK", "SGD", "MYR", "CNY")),
@@ -317,7 +391,30 @@ def _spread(cache, dom, p):
     return out
 
 
-def _characteristic(cum: np.ndarray, char: str, W: int) -> np.ndarray:
+ACTIVITY_CHARS = ("abvol", "lowvol", "cover", "turnover", "logoi", "cgo")
+
+
+def _activity(cache, dom, idx):
+    """Volume, open interest and roll flags of the ``idx`` columns, as known at each decision (chat 03's feature
+    view, ``cache.get(dom, "volume" | "oi")``). Rolls: the held contract changes at the row's close (vendor panels;
+    none on HTE's synthetic panels)."""
+    served = hasattr(cache.panel, "activity")
+
+    def get(name):
+        if not served and _vendor(cache):
+            raise PanelIndexError("the panel serves no volume or open interest (chat 03's activity view)")
+        if not served:                                    # an HTE synthetic panel from before activity: flat
+            T = cache.get(dom, "cum").shape[0]
+            return np.zeros((T, len(idx)), bool) if name == "rolls" else np.full((T, len(idx)), np.nan)
+        if name == "rolls":
+            fn = getattr(cache.panel, "rolls", None)
+            T = cache.get(dom, "cum").shape[0]
+            return np.asarray(fn(dom), bool)[:T][:, idx] if fn else np.zeros((T, len(idx)), bool)
+        return np.asarray(cache.get(dom, name), float)[:, idx]
+    return get
+
+
+def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
     """A per-root characteristic on rows ``t - W + 1 .. t`` of the panel's feature view (chat 03's
     ``manhattan.hte.derived`` definitions where it has one): ``skew`` the population skewness of daily log returns
     (all W present, else NaN); ``w52`` the log distance below the trailing W-row high of the cumulative log return
@@ -327,6 +424,8 @@ def _characteristic(cum: np.ndarray, char: str, W: int) -> np.ndarray:
     ``W`` unused). Columns: the roots given, so a basket is the mask's roots."""
     T, A = cum.shape
     out = np.full((T, A), np.nan)
+    if char in ACTIVITY_CHARS:
+        return _activity_characteristic(cum, char, W, act)
     if char == "streak":
         r = np.full((T, A), np.nan)
         r[1:] = cum[1:] - cum[:-1]
@@ -378,6 +477,66 @@ def _characteristic(cum: np.ndarray, char: str, W: int) -> np.ndarray:
     return out
 
 
+def _activity_characteristic(cum, char, W, act):
+    """Characteristics that read volume and open interest (chat 03's ``manhattan.hte.derived`` definitions):
+
+    abvol / lowvol  r(t) where volume(t) is above 2x / below 0.5x its mean over the W rows before t, else 0
+    cover           r(t) where OI(t) < OI(t-1), else 0; NaN on the row after a roll (columns.py ``cover_ret``)
+    turnover        mean of volume / OI over the last W rows (NaN where OI <= 0; mean of the known values)
+    logoi           ln OI(t) (NaN where OI <= 0)
+    cgo             (P - RP) / P with P = exp(cum) and RP the Grinblatt-Han turnover-weighted price over W rows
+    """
+    T, A = cum.shape
+    r = np.full((T, A), np.nan)
+    r[1:] = cum[1:] - cum[:-1]
+    out = np.full((T, A), np.nan)
+    if char in ("abvol", "lowvol"):
+        v = act("volume")
+        cs = np.concatenate([np.zeros((1, A)), np.cumsum(np.nan_to_num(v), axis=0)])
+        bad = np.concatenate([np.zeros((1, A)), np.cumsum(~np.isfinite(v), axis=0)])
+        t = np.arange(W, T)
+        mean = (cs[t] - cs[t - W]) / W
+        ok = (bad[t] - bad[t - W] == 0) & np.isfinite(v[t]) & np.isfinite(r[t])
+        hit = v[t] > 2.0 * mean if char == "abvol" else v[t] < 0.5 * mean
+        out[t] = np.where(ok, np.where(hit, r[t], 0.0), np.nan)
+        return out
+    if char == "cover":
+        o, rolls = act("oi"), act("rolls")
+        out[1:] = np.where(np.isfinite(o[1:]) & np.isfinite(o[:-1]) & np.isfinite(r[1:]),
+                           np.where(o[1:] < o[:-1], r[1:], 0.0), np.nan)
+        out[1:][rolls[:-1]] = np.nan                         # OI(t) and OI(t-1) are different contracts
+        return out
+    o = act("oi")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if char == "logoi":
+            return np.where(o > 0, np.log(np.where(o > 0, o, 1.0)), np.nan)
+        tv = np.where(o > 0, act("volume") / o, np.nan)
+    if char == "turnover":
+        if T >= W:
+            from numpy.lib.stride_tricks import sliding_window_view
+            w = sliding_window_view(tv, W, axis=0)
+            n = np.isfinite(w).sum(axis=-1)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                out[W - 1:] = np.where(n > 0, np.nansum(w, axis=-1) / np.maximum(n, 1), np.nan)
+        return out
+    # cgo: RP_t = sum_n V_{t-n} prod_{k<n} (1 - V_{t-k}) P_{t-n} / sum of the weights, n = 1..W
+    v = np.nan_to_num(np.clip(tv, 0.0, 1.0))
+    P = np.exp(cum)
+    if T <= W:
+        return out
+    num, den, surv = np.zeros((T - W, A)), np.zeros((T - W, A)), np.ones((T - W, A))
+    t = np.arange(W, T)
+    for n in range(1, W + 1):
+        wt = v[t - n] * surv
+        num += wt * P[t - n]
+        den += wt
+        surv *= 1.0 - v[t - n]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ref = np.where(den > 0, num / den, np.nan)
+        out[W:] = (P[W:] - ref) / P[W:]
+    return out
+
+
 def _xs(cache, dom, p):
     """series_xs: rank the selected roots on the transform of a characteristic; long the top ``n_long`` and short
     the bottom ``n_long`` (0.5/n each side), flat unless the whole cross-section is known and the legs differ (the
@@ -392,7 +551,7 @@ def _xs(cache, dom, p):
         if _vendor(cache):
             raise PanelIndexError(f"n_long {n} needs {2 * n} roots, the mask selects {idx.size}")
         return out
-    c = _characteristic(cum[:, idx], p["char"], int(p["window"]))
+    c = _characteristic(cum[:, idx], p["char"], int(p["window"]), _activity(cache, dom, idx))
     L = int(p["lookback"])
     x = np.full_like(c, np.nan)
     if p["transform"] == "level":
@@ -418,13 +577,13 @@ def _xs(cache, dom, p):
 _LB = TP.MAX_LOOKBACK - 1
 TEMPLATES = {
     "fam_window": TP.Template(
-        "fam_window", 2, {"name": "chat-02 calendar window", "mechanism": "a family's dated window (catalogue)",
+        "fam_window", 3, {"name": "chat-02 calendar window", "mechanism": "a family's dated window (catalogue)",
                           "sign": "+", "density": "sparse"},
         {"anchor": ("choice", WINDOW_ANCHORS), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
          "reversal_sessions": ("int", 0, 60), "assets": ("int", 1, MASK_MAX)},
         lambda p: 1, _window, lambda p: [("cum", {})]),
     "fam_lead": TP.Template(
-        "fam_lead", 2, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
+        "fam_lead", 3, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
                         "sign": "+", "density": "dense"},
         {"driver_domain": ("choice", D.DOMAINS), "driver": ("int", 0, 63), "lookback": ("int", 1, _LB),
          "threshold": ("float", 0.0, 1.0), "assets": ("int", 1, MASK_MAX)},
@@ -495,6 +654,99 @@ def _signed(cache, dom, p):
     return rows[:, None] * _signs(cache, p["assets"], A)[None, :]
 
 
+def obs_transform(value, period, age, how: str, L: int, max_age: float) -> np.ndarray:
+    """``manhattan.families.kinds.transform`` over the *observations* of a declared series as known at each row (chat
+    03's ``panel.declared``: per row the latest known value, its period and its age in days). A new observation
+    starts where the period changes; earlier observations keep their first-seen value, the latest is the row's
+    value (a revision known at the row). NaN where too few observations are known or the latest is older than
+    ``max_age`` days (fail closed)."""
+    value, period, age = (np.asarray(x, float) for x in (value, period, age))
+    T = value.size
+    known = np.isfinite(value) & np.isfinite(period)
+    new = known & np.concatenate([[True], period[1:] != period[:-1]])
+    k = np.cumsum(new) - 1                                   # observation index at each row (-1: none yet)
+    first = value[new]                                       # first-seen value of each observation
+    n = first.size
+    out = np.full(T, np.nan)
+    if n == 0:
+        return out
+    c1 = np.concatenate([[0.0], np.cumsum(first)])
+    c2 = np.concatenate([[0.0], np.cumsum(first * first)])
+    ok = known & (k >= 0) & (age <= max_age)
+    kk = np.where(ok, k, 0)
+    cur = value
+    if how == "level":
+        ok &= kk + 1 >= L
+        lo = np.maximum(kk + 1 - L, 0)
+        s = c1[kk] - c1[lo] + cur                            # observations kk-L+1 .. kk-1, then the row's value
+        out[ok] = (s / L)[ok]
+    elif how == "change":
+        ok &= kk - L >= 0
+        prev = first[np.maximum(kk - L, 0)]
+        out[ok] = (cur - prev)[ok]
+    elif how == "zscore":
+        ok &= kk + 1 >= L
+        lo = np.maximum(kk + 1 - L, 0)
+        s1 = c1[kk] - c1[lo] + cur
+        s2 = c2[kk] - c2[lo] + cur * cur
+        m = s1 / L
+        var = np.maximum(s2 / L - m * m, 0.0) * L / max(L - 1, 1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            z = (cur - m) / np.sqrt(var)
+        ok &= np.isfinite(z) & (var > 0)
+        out[ok] = z[ok]
+    else:
+        raise ValueError(f"unknown transform {how!r}")
+    return out
+
+
+def _declared(cache, name: str):
+    """``panel.declared(name)`` (chat 03, PR #124), or None on an HTE synthetic panel from before it (flat).
+    A vendor panel without it, or without the name, raises."""
+    fn = getattr(cache.panel, "declared", None)
+    if fn is None:
+        if _vendor(cache):
+            raise PanelIndexError("the panel serves no declared series (manhattan.hte.declared)")
+        return None
+    return fn(name)
+
+
+def _series(cache, dom, p):
+    """series_ts / spread_ts on declared series: for each entry ``ROOT=name@weight`` of ``p["series"]`` the root's
+    position is ``weight`` x the sign of the transform where its magnitude passes the threshold (kinds.series_ts /
+    kinds.spread_ts). Roots are found by name on a vendor panel (``meta``); on a synthetic panel the j-th entry is
+    column j."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    out = np.zeros((T, A))
+    roots = [m.root for m in cache.panel.meta[dom]] if _vendor(cache) else None
+    cache_x = {}
+    for j, entry in enumerate(p["series"].split("|")):
+        root, rest = entry.split("=", 1)
+        name, w = rest.rsplit("@", 1)
+        if roots is not None:
+            if root not in roots:
+                raise PanelIndexError(f"root {root} is not in domain {dom}")
+            col = roots.index(root)
+        else:
+            if j >= A:
+                continue
+            col = j
+        if name not in cache_x:
+            d = _declared(cache, name)
+            if d is None:
+                cache_x[name] = None
+            else:
+                x = obs_transform(d["value"][:T], d["period"][:T], d["age_days"][:T], p["transform"],
+                                  int(p["lookback"]), float(p["max_age_days"]))
+                with np.errstate(invalid="ignore"):
+                    cache_x[name] = np.where(np.isfinite(x) & (np.abs(x) > float(p["threshold"])), np.sign(x), 0.0)
+        g = cache_x[name]
+        if g is not None:
+            out[:, col] += float(w) * g
+    return out
+
+
 def _own(cache, dom, p):
     """series_ts on each root's own characteristic: +1/-1 where the transform's magnitude exceeds the threshold."""
     cum = cache.get(dom, "cum")
@@ -504,7 +756,7 @@ def _own(cache, dom, p):
     out = np.zeros((T, A))
     if idx.size == 0:
         return out
-    c = _characteristic(cum[:, idx], p["char"], int(p["window"]))
+    c = _characteristic(cum[:, idx], p["char"], int(p["window"]), _activity(cache, dom, idx))
     L = int(p["lookback"])
     x = np.full_like(c, np.nan)
     if p["transform"] == "level":
@@ -521,13 +773,19 @@ def _own(cache, dom, p):
 
 
 TEMPLATES["fam_own"] = TP.Template(
-    "fam_own", 1, {"name": "chat-02 own-characteristic signal", "mechanism": "a family's per-root characteristic "
+    "fam_own", 2, {"name": "chat-02 own-characteristic signal", "mechanism": "a family's per-root characteristic "
                    "(catalogue)", "sign": "+", "density": "dense"},
-    {"char": ("choice", ("rvol", "streak")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+    {"char": ("choice", ("rvol", "streak", "abvol", "lowvol", "cover")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "threshold": ("float", 0.0, 100.0), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"] + 1, _own, lambda p: [("cum", {})])
+TEMPLATES["fam_series"] = TP.Template(
+    "fam_series", 1, {"name": "chat-02 declared-series signal", "mechanism": "a family's declared series "
+                      "(catalogue)", "sign": "+", "density": "dense"},
+    {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
+     "lookback": ("int", 1, 520), "threshold": ("float", 0.0, 1e9), "max_age_days": ("int", 0, 3660)},
+    lambda p: 1, _series, lambda p: [("cum", {})])
 TEMPLATES["fam_signed"] = TP.Template(
-    "fam_signed", 1, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
+    "fam_signed", 2, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
                       "period-to-date basket difference (catalogue)", "sign": "+", "density": "sparse"},
     {"anchor": ("choice", WINDOW_ANCHORS), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
      "lookback": ("int", 1, 60), "threshold": ("float", 0.0, 1.0), "period": ("choice", ("M", "Q")),
@@ -535,9 +793,9 @@ TEMPLATES["fam_signed"] = TP.Template(
      "minus_domain": ("choice", D.DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
     lambda p: 70 + p["lookback"], _signed, lambda p: [("cum", {})])
 TEMPLATES["fam_xs"] = TP.Template(
-    "fam_xs", 1, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
+    "fam_xs", 2, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
                   "(catalogue)", "sign": "+", "density": "dense"},
-    {"char": ("choice", ("skew", "w52", "beta")), "window": ("int", 3, _LB), "transform": ("choice", ("level", "change")),
+    {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
 for _t in TEMPLATES.values():
@@ -556,7 +814,7 @@ def _locate(layout: dict, root_map: dict, label: str):
     for dom, roots in layout.items():
         if root in roots:
             return (dom, list(roots).index(root)), None
-    if root in AWAITING_REEXPORT:
+    if root in AWAITING_REEXPORT or set(SPREADS.get(root, ())) & AWAITING_REEXPORT:
         return None, f"awaiting re-export: root {root} is not in the 2026-11 export"
     return None, f"root {root} ({label}) is not in the panel"
 
@@ -570,8 +828,8 @@ def _mask(layout, root_map, instruments, dom):
             return None, why
         if hit[0] != dom:
             return None, f"instrument {ins} is in panel domain {hit[0]}, not {dom}"
-        if hit[1] > 30:
-            return None, f"instrument {ins} is column {hit[1]}, past the 31-bit mask"
+        if hit[1] > 52:
+            return None, f"instrument {ins} is column {hit[1]}, past the 53-bit mask"
         m |= 1 << hit[1]
     return m, None
 
@@ -589,6 +847,22 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, f"anchor {a} needs a record calendar or holidays (chat 03 / 02-D12)"
         return "fam_window", {"anchor": [a], "assets": [mask], "entry_sessions": grid["entry_sessions"],
                               "exit_offset": grid["exit_offset"], "reversal_sessions": grid["reversal_sessions"]}
+    if _series_refs(h) is not None and not any(r.startswith((DRIVER, H10)) for r in _series_refs(h)[0].values()):
+        entries, why = _entries(h, root_map, unis[uni]["instruments"])
+        if entries is None:
+            return None, why
+        for lab in set(_series_refs(h)[0]) & set(unis[uni]["instruments"]):
+            hit, why = _locate(layout, root_map, lab)
+            if hit is None:
+                return None, why
+            if hit[0] != dom:
+                return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
+        if entries not in SERIES_SETS:
+            raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
+        return "fam_series", {"series": [entries], "transform": [sig["transform"]],
+                              "lookback": [v for v in grid["lookback"] if v >= 1],
+                              "threshold": [float(v) for v in grid["threshold"]],
+                              "max_age_days": [int(v) for v in grid["max_age_days"]]}
     if kind == "series_ts":
         own = {ref.split(":")[1] if ref.count(":") == 2 and ref.split(":")[2] == ins else None
                for ins, ref in sig["series"].items() if ref.startswith(DRIVER)}
@@ -732,6 +1006,12 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     manifest = {"source": str(path.name), "density": density, "rows": rows,
                 "layout": {d: list(r) for d, r in layout.items()}, "template_modules": list(TEMPLATE_MODULES),
                 "root_map": dict(sorted(root_map.items())), "root_map_sha256": root_map_sha256(root_map),
+                "declared_names": sorted({e.rsplit("@", 1)[0].split("=", 1)[1] for b in bundles
+                                          if b.spec["template"] == "fam_series"
+                                          for v in b.spec["grid"]["series"] for e in v.split("|")}),
+                "needs_activity": any(c in ACTIVITY_CHARS for b in bundles
+                                      if b.spec["template"] in ("fam_own", "fam_xs")
+                                      for c in b.spec["grid"]["char"]),
                 "converted_specs": sum(r["converted"] for r in rows),
                 "families_converted": len({r["key"] for r in rows if r["converted"]}),
                 "candidates": sum(r.get("candidates", 0) for r in rows),
@@ -744,12 +1024,13 @@ _BUCKETS = (
     ("is not in the panel", "root in the instrument draft, not in the export"),
     ("no HTE panel domain", "EM swaps: no HTE domain (03-D9)"),
     ("needs a record calendar", "record calendar or holiday anchor"),
+    ("no served name yet", "declared series without a served name yet (chat 03 mapping)"),
     ("declared series", "declared non-price series (capture/vintages: chat 03)"),
     ("has no root in the map", "derived column, spread instrument or unmapped label"),
     ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
     ("LBS:", "LBS (delisted)"), ("ES:", "ES (equity)"),
     ("spread legs are not", "three-leg or converted spread"),
-    ("has no HTE template", "event_window (needs EventTable on the panel: DECLARED_SERIES.md, DS/1)"),
+    ("has no HTE template", "event_window (next: fam_event on the declared event arrays)"),
     ("warm-up", "look-back above the warm-up limit"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )

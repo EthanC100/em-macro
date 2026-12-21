@@ -1,0 +1,30 @@
+{
+ "names_sha256": "3f84f201686750403866225d11d822bf32f17bd119ca32e830776cbe1c824960",
+ "sets": [
+  "CL=tips_10y@1|B=tips_10y@1",
+  "FX_AUDUSD=h41_reserves@1|FX_EURUSD=h41_reserves@1|FX_GBPUSD=h41_reserves@1|FX_USDJPY=h41_reserves@1",
+  "FX_AUDUSD=h41_reserves@1|FX_USDCAD=h41_reserves@1|FX_USDCHF=h41_reserves@1|FX_EURUSD=h41_reserves@1|FX_GBPUSD=h41_reserves@1|FX_USDJPY=h41_reserves@1|FX_USDNOK=h41_reserves@1|FX_NZDUSD=h41_reserves@1|FX_USDSEK=h41_reserves@1",
+  "FX_USDBRL=h41_reserves@1|FX_USDCOP=h41_reserves@1|FX_USDHUF=h41_reserves@1|FX_USDIDR=h41_reserves@1|FX_USDMXN=h41_reserves@1|FX_USDPLN=h41_reserves@1|FX_USDTHB=h41_reserves@1|FX_USDZAR=h41_reserves@1",
+  "FX_USDBRL=h41_reserves@1|FX_USDIDR=h41_reserves@1|FX_USDMXN=h41_reserves@1|FX_USDZAR=h41_reserves@1",
+  "FX_USDBRL=h41_swaps@1|FX_USDCOP=h41_swaps@1|FX_USDHUF=h41_swaps@1|FX_USDIDR=h41_swaps@1|FX_USDMXN=h41_swaps@1|FX_USDPLN=h41_swaps@1|FX_USDTHB=h41_swaps@1|FX_USDZAR=h41_swaps@1",
+  "FX_USDBRL=h41_swaps@1|FX_USDIDR=h41_swaps@1|FX_USDMXN=h41_swaps@1|FX_USDZAR=h41_swaps@1",
+  "FX_USDCNY=h41_custody@1|FX_USDINR=h41_custody@1|FX_USDKRW=h41_custody@1|FX_USDMYR=h41_custody@1|FX_USDSGD=h41_custody@1|FX_USDTHB=h41_custody@1|FX_USDTWD=h41_custody@1",
+  "FX_USDINR=wti_spot@1|FX_USDKRW=wti_spot@1|FX_USDPHP=wti_spot@1|FX_USDTHB=wti_spot@1|FX_USDTRY=wti_spot@1",
+  "GC=breakeven_10y@1",
+  "GC=tips_10y@1",
+  "GC=tips_10y@1|SI=tips_10y@1",
+  "XC00=tips_10y@1|XC01=tips_10y@1",
+  "XC09=breakeven_10y@1",
+  "XC09=tips_10y@1",
+  "XC09=tips_10y@1|XC10=tips_10y@1",
+  "XF04=h41_reserves@1|XF00=h41_reserves@1|XF02=h41_reserves@1|XF01=h41_reserves@1",
+  "XR00=wti_spot@1",
+  "XR01=breakeven_10y@1|XR00=breakeven_10y@1|XR02=breakeven_10y@1|XR03=breakeven_10y@1",
+  "XR01=breakeven_10y@1|XR02=breakeven_10y@1",
+  "XR02=h41_custody@1|XR03=h41_custody@1",
+  "ZF=breakeven_10y@1|ZN=breakeven_10y@1",
+  "ZF=breakeven_10y@1|ZT=breakeven_10y@1|ZN=breakeven_10y@1|ZB=breakeven_10y@1",
+  "ZN=h41_custody@1|ZB=h41_custody@1",
+  "ZT=wti_spot@1"
+ ]
+}

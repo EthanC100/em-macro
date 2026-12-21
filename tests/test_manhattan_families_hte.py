@@ -26,14 +26,14 @@ def panel():
 
 
 def test_templates_are_in_hte_and_not_in_the_compiler():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series"):
         assert t in TP.TEMPLATES and not TP.TEMPLATES[t].test_only
         assert t not in OC.KINDS                                     # 02-D7: nothing in the compiler or KINDS
     assert set(TP.PRODUCTION_TEMPLATES) == {"trend", "xsmom", "meanrev", "breakout", "carry"}
 
 
 def test_every_template_passes_the_hte_pit_probe():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series"):
         res = pit.probe(t)
         assert res["passed"] and res["checks"] == res["expected_checks"] > 0, (t, res)
 
@@ -180,6 +180,8 @@ def test_manifest_records_layout_modules_and_the_root_map(tmp_path):
     assert manifest["layout"] == {d: list(r) for d, r in HB.REHEARSAL_LAYOUT.items()}
     assert manifest["template_modules"] == ["manhattan.families.hte_bundles"]
     assert manifest["root_map_sha256"] == HB.root_map_sha256(HB.REHEARSAL_ROOT_MAP)
+    _, full = HB.convert(density="coarse")
+    assert "h41_reserves" in full["declared_names"] and full["needs_activity"] is True
     assert all(b.family["synthetic"] is True and b.hypothesis["synthetic"] is True for b in bundles)
     HB.write(bundles, manifest, tmp_path)
     with pytest.raises(HB.ConvertError, match="layout"):
@@ -283,3 +285,81 @@ def test_signed_window_holds_the_sign_of_the_period_to_date_difference():
     v = (c[i - 3, 0] - c[j, 0]) - (c[i - 3, 1:] - c[j, 1:]).mean()                    # known before the window
     assert list(P[i - 2:i + 2, 0]) == [np.sign(v)] * 4 and P[i - 3, 0] == 0 and P[i + 2, 0] == 0
     assert (P[:, 2] == 0).all() and (P[:, 0] == P[:, 1]).all()
+
+
+class _ActivityStub(_VendorStub):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        rng = np.random.default_rng(5)
+        self.act = {d: {"volume": np.exp(rng.normal(8, 0.6, c.shape)), "oi": np.exp(10 + np.cumsum(
+            rng.normal(0, 0.02, c.shape), axis=0))} for d, c in self.cum.items()}
+        self.roll = {d: np.zeros(c.shape, bool) for d, c in self.cum.items()}
+
+    def activity(self, dom):
+        return {"volume": self.act[dom]["volume"], "open_interest": self.act[dom]["oi"]}
+
+    def rolls(self, dom):
+        return self.roll[dom]
+
+
+class _ActivityCache(_StubCache):
+    def get(self, dom, name):
+        if name in ("volume", "oi"):
+            return self.panel.act[dom][name]
+        return super().get(dom, name)
+
+
+def test_volume_and_open_interest_characteristics():
+    stub = _ActivityStub({"commodity": 0}, T=120, A=2, seed=2)
+    stub.roll["commodity"][60, 0] = True
+    get = HB._activity(_ActivityCache(stub), "commodity", np.array([0, 1]))
+    c = stub.cum["commodity"]
+    cov = HB._characteristic(c, "cover", 1, get)
+    r = c[1:] - c[:-1]
+    o = stub.act["commodity"]["oi"]
+    want = np.where(o[1:] < o[:-1], r, 0.0)
+    assert np.isnan(cov[61, 0]) and cov[61, 1] == want[60, 1]                 # the row after a roll is NaN
+    assert np.array_equal(np.delete(cov[1:, 0], 60), np.delete(want[:, 0], 60))
+    ab = HB._characteristic(c, "abvol", 20, get)
+    v = stub.act["commodity"]["volume"]
+    t = 50
+    assert ab[t, 0] == (r[t - 1, 0] if v[t, 0] > 2 * v[t - 20:t, 0].mean() else 0.0)
+    tv = HB._characteristic(c, "turnover", 10, get)
+    assert np.isclose(tv[30, 1], (v[21:31, 1] / o[21:31, 1]).mean())
+    assert np.isfinite(HB._characteristic(c, "cgo", 30, get)[40]).all()
+
+
+def test_observation_transforms_match_the_catalogue_kinds():
+    from manhattan.families import kinds as K
+    # weekly-like releases: period changes every 3 rows, a revision of the latest value at row 7
+    period = np.repeat(np.arange(6.0), 3)
+    value = np.repeat(np.array([1.0, 4.0, 2.0, 8.0, 5.0, 7.0]), 3)
+    value[7] = 2.5                                             # revision of observation 2, seen at row 7 only
+    age = np.tile([1.0, 2.0, 3.0], 6)
+    for how, L in (("level", 2), ("change", 2), ("zscore", 3)):
+        x = HB.obs_transform(value, period, age, how, L, 10)
+        for t in range(18):
+            obs = list(np.array([1.0, 4.0, 2.0, 8.0, 5.0, 7.0])[: int(period[t]) + 1])
+            obs[-1] = value[t]
+            want = K.transform(np.array(obs), how, L)
+            assert (np.isnan(want) and np.isnan(x[t])) or np.isclose(x[t], want), (how, t)
+    assert np.isnan(HB.obs_transform(value, period, age, "level", 1, 2)[2])     # older than max_age: fail closed
+
+
+def test_series_template_reads_declared_arrays_by_root():
+    stub = _VendorStub({"rates": 0}, T=40, A=3, seed=1)
+    stub.meta = {"rates": tuple(type("M", (), {"root": r})() for r in ("ZT", "ZF", "ZN"))}
+    period = np.repeat(np.arange(10.0), 4)
+    vals = {"a": np.repeat(np.arange(10.0), 4), "b": np.repeat(-np.arange(10.0), 4)}
+    stub.declared = lambda n: {"value": vals[n], "period": period, "age_days": np.zeros(40)}
+    p = {"series": "ZN=a@1|ZT=b@0.5", "transform": "change", "lookback": 1, "threshold": 0.0, "max_age_days": 5}
+    P = HB.TEMPLATES["fam_series"].build(_StubCache(stub), "rates", p)
+    assert (P[:4] == 0).all() and (P[4:, 2] == 1.0).all() and (P[4:, 0] == -0.5).all() and (P[:, 1] == 0).all()
+    with pytest.raises(HB.PanelIndexError):
+        HB.TEMPLATES["fam_series"].build(_StubCache(stub), "rates", {**p, "series": "FGBL=a@1"})
+
+
+def test_declared_sets_are_current():
+    import json
+    d = json.loads(HB.DECLARED_SETS_PATH.read_text())
+    assert d["sets"] == HB.series_sets()

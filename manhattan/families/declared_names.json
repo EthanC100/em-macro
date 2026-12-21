@@ -1,0 +1,12 @@
+{
+ "_note": "catalogue reference -> declared series name served by chat 03's panel.declared (manhattan/hte/declared.py, PR #124). Only names that chat 03's source_catalogue.serving() lists explicitly; every other reference waits for chat 03's mapping (DECLARED_SERIES.md). A changed name is a new bundle (the name is in the HTE spec).",
+ "names": {
+  "fred_macro_daily:t10yie": "breakeven_10y",
+  "h15_curve:tips10": "tips_10y",
+  "h41:custody": "h41_custody",
+  "h41:reserves": "h41_reserves",
+  "h41:swaps": "h41_swaps",
+  "tips10_yield": "tips_10y",
+  "wti_spot": "wti_spot"
+ }
+}
