@@ -305,9 +305,74 @@ def report() -> str:
     return text
 
 
+def report_r1() -> str:
+    """``results/manhattan_sim/v2/m04/IDENTIFICATION_R1.md``: revision 1's verdict and the cost of its floor."""
+    v, v1 = verdict(DECISIVE, "r1"), verdict(DECISIVE, "v1")
+    f3 = lambda x: "–" if x is None else f"{x:.3f}"
+    yes = lambda b: "not evaluated" if b is None else ("met" if b else "**not met**")
+    L = [f"# The two-group model, revision 1: {'GO' if v['GO'] else 'NO-GO'}", "",
+         "Written by `scripts/manhattan_dev/m04_identification.py report-r1` (worker chat 04, 2026-12-21), under decision "
+         "04-D1. **Synthetic data only. Development scenarios only (seed branch 0); held-out set 3 untouched.** Run-log "
+         "note `note-chat04-m-revision1`. The revision (Δ ≥ 0.76, two reserve standard errors; the share on 15 cells "
+         "finer near zero, uniform prior) and the unchanged criterion were committed before any fit "
+         "([docs/manhattan/drafts/M_TWO_GROUP_REVISION.md](../../../../docs/manhattan/drafts/M_TWO_GROUP_REVISION.md), "
+         "commit `0b0a1e4`). The fits are step 3's: D08, D02, D10 at HB, replications 0 to 11, years 4 and 10, central "
+         "model; inputs replayed through every quarterly review (one-group calibration counts equal the pilot of "
+         "record's in every fit).", "",
+         "## 1. The criterion, cell by cell (first specification's figure in brackets)", "",
+         "| scenario, date | true share | posterior mean | (1) sd ≤ 0.144 | (2) abs. error ≤ 0.10 | (3) separation ≥ 0.25 (pools) | (4) grid gate | passes |",
+         "|---|---|---|---|---|---|---|---|"]
+    for k in (f"{s_} y{y}" for s_ in DECISIVE for y in YEARS):
+        r, o = v[k], v1[k]
+        if r.get("missing"):
+            L.append(f"| {k} | missing | | | | | | **no** |")
+            continue
+        c = r["criteria"]
+        L.append(f"| {k.replace(' y', ', year ')} | {f3(r['true_share'])} | {f3(r['share_mean'])} ({f3(o['share_mean'])}) | "
+                 f"{f3(r['share_sd'])} ({f3(o['share_sd'])}): {yes(c['1'])} | {f3(r['abs_err'])} ({f3(o['abs_err'])}): {yes(c['2'])} | "
+                 f"{f3(r['separation'])} ({r['pools'][0]} / {r['pools'][1]}): {yes(c['3'])} | {yes(c['4'])} | "
+                 f"{'yes' if r['pass'] else '**no**'} |")
+    L += ["", f"**Verdict: {'GO' if v['GO'] else 'NO-GO'}.**", "",
+          "## 2. Reported, not decisive", "",
+          "Expected calibration error of the central model (pooled over the 12 replications; bins of at least 200):", "",
+          "| scenario | year 4: 3.1 / first spec. / revision 1 | year 10: 3.1 / first spec. / revision 1 |", "|---|---|---|"]
+    for s_ in DECISIVE:
+        a, b = v1[f"{s_} y4"], v1[f"{s_} y10"]
+        c, d = v.get(f"{s_} y4", {}), v.get(f"{s_} y10", {})
+        L.append(f"| {s_} | {f3(a['ece_one'])} / {f3(a['ece_two'])} / {f3(c.get('ece_two'))} | "
+                 f"{f3(b['ece_one'])} / {f3(b['ece_two'])} / {f3(d.get('ece_two'))} |")
+    L += ["", "**The cost of the floor, measured** (M_TWO_GROUP_REVISION.md section 3(b)). \"Inside\": true apparent edge "
+          "at least θ_min and below θ_min + 0.76. Mean stated Π against the share with a true forward edge ≥ θ_min "
+          "(a calibration gap for that group), and mean (posterior mean − true forward edge), pooled over the 12 "
+          "replications:", "",
+          "| scenario, date | group | families | mean Π, 3.1 / revision 1 | share with a forward edge | mean bias, 3.1 / revision 1 |",
+          "|---|---|---|---|---|---|"]
+    for s_ in DECISIVE:
+        path = OUT / f"identification_r1_{s_}.jsonl"
+        rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+        for y in YEARS:
+            q = [r for r in rows if r["year"] == y]
+            for gname in ("inside", "edge"):
+                n = sum(r["groups_two"][gname][0] for r in q)
+                if not n:
+                    L.append(f"| {s_}, year {y} | {gname} | 0 | – | – | – |")
+                    continue
+                p1, p2 = (sum(r[k][gname][1] for r in q) / n for k in ("groups_one", "groups_two"))
+                fw = sum(r["groups_two"][gname][2] for r in q) / n
+                b1, b2 = (sum(r[k][gname][3] for r in q) / n for k in ("groups_one", "groups_two"))
+                L.append(f"| {s_}, year {y} | {'edges inside 0.76' if gname == 'inside' else 'every apparent edge'} | {n} | "
+                         f"{p1:.3f} / {p2:.3f} | {fw:.3f} | {b1:+.3f} / {b2:+.3f} |")
+    L += ["", "## 3. What this file does not show", "",
+          "1. Anything at a pre-registered count: 12 replications, central model only.",
+          "2. V6, V7, V8 or V12: not computed." , ""]
+    text = "\n".join(L)
+    (OUT / "IDENTIFICATION_R1.md").write_text(text, encoding="utf-8")
+    return text
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("run", "verdict", "report"))
+    ap.add_argument("cmd", choices=("run", "verdict", "report", "report-r1"))
     ap.add_argument("scenarios", nargs="*", default=list(DECISIVE))
     ap.add_argument("--reps", type=int, default=12)
     ap.add_argument("--workers", type=int, default=3)
@@ -317,5 +382,7 @@ if __name__ == "__main__":
         run(a.scenarios, a.reps, a.workers, a.grid)
     elif a.cmd == "verdict":
         print(json.dumps(verdict(a.scenarios or DECISIVE, a.grid), indent=1))
-    else:
+    elif a.cmd == "report":
         print(report())
+    else:
+        print(report_r1())

@@ -6,7 +6,9 @@ of Project Manhattan, step 1 of [../M_TIERS_AND_RESEARCH.md](../M_TIERS_AND_RESE
 **Result of step 3 (added after the run): NO-GO.** The share is identified in D08 and D10 and not in D02 (rare
 edges). The work stopped at step 3 as section 5 says. Evidence:
 [results/manhattan_sim/v2/m04/IDENTIFICATION.md](../../../results/manhattan_sim/v2/m04/IDENTIFICATION.md). Nothing
-below was changed after the run. **This file was
+below was changed after the run. The one authorised revision
+([M_TWO_GROUP_REVISION.md](M_TWO_GROUP_REVISION.md)) failed as well, and **M is closed**
+([CLOSE_OUT.md](../../../results/manhattan_sim/v2/m04/CLOSE_OUT.md)). **This file was
 committed before any fit of the model below was run** (the lesson of the retention spike,
 `results/manhattan_sim/v2/D08_SPIKE_SLAB.md`): the go/no-go criterion of section 4 cannot have been chosen after
 seeing a result. Development worlds only. No held-out world or set is run by anything this file describes.

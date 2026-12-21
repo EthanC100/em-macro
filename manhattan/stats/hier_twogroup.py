@@ -3,7 +3,8 @@
 ``docs/manhattan/drafts/M_TWO_GROUP_SPEC.md`` before any fit was run. Not in force; no run of record uses it.
 **Its identification check failed** (NO-GO: the share is not identified in D02, where edges are rare;
 ``results/manhattan_sim/v2/m04/IDENTIFICATION.md``). It is in no code list of the runner and no pipeline imports
-it; it is kept so that the check can be repeated or a revision retested.
+it; it is kept so that the check can be repeated. Its one authorised revision (the default grid) failed too, and the
+repair of M is closed (``results/manhattan_sim/v2/m04/CLOSE_OUT.md``).
 
     a_f ~ (1 − w) · [ (1 − π) Normal(μ_A, τ_A²) + π Normal(μ_A + Δ, τ_E²) ] + w Normal(μ_A, s_R²)
     θ_f = ρ_{m(f)} a_f + η_f,   η_f ~ (1 − w) Normal(0, 0.02²) + w Normal(0, s_R²)          (3.1, unchanged)

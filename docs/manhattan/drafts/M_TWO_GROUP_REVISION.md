@@ -8,6 +8,11 @@ revision is retested. **This file is committed before any fit of the revised mod
 any criterion, M closes: a close-out is written, the posterior-based tiers and dormancy stay off under Protocol
 v4.0, and there is no second revision. Development worlds only; held-out set 3 stays untouched.
 
+**Result (added after the run): NO-GO, and M closes.** It fails criterion (2) in D08 at year 4 (0.112) and (3) in
+D02 and D10 at year 10 (0.046, 0.224). Evidence:
+[IDENTIFICATION_R1.md](../../../results/manhattan_sim/v2/m04/IDENTIFICATION_R1.md); close-out:
+[CLOSE_OUT.md](../../../results/manhattan_sim/v2/m04/CLOSE_OUT.md). Nothing below was changed after the run.
+
 ## 1. What changes, and why
 
 Everything in [M_TWO_GROUP_SPEC.md](M_TWO_GROUP_SPEC.md) section 1 stands except two priors of the edge group.
