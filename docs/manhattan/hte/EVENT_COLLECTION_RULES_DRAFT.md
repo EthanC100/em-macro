@@ -2,7 +2,7 @@
 
 **Status: a draft for Ethan; not in force.** Worker 03 wrote it at chat 02's request (batch 4, PR #122 at `2cd6f13`).
 It covers the record sources whose events a person must find and classify: `export_bans`, `mine_disruptions`, and
-the `unscheduled_cb_moves` flag. The event table that stores them is `manhattan/ops/vintages.py`
+the `unscheduled_cb_moves` flag, plus the batch 5-6 event types (section below). The event table that stores them is `manhattan/ops/vintages.py`
 (`canonical_event`, source `commodity_policy_events` and `cb_decisions`).
 
 **Rule version 1 (03-D20), 21 December 2026.** The former [ETHAN] items now carry concrete defaults: decided by master under delegation; Ethan may revise before freeze.
@@ -111,6 +111,78 @@ rate is auditable.
   - a stoppage shorter than the threshold that was announced as longer counts, because the announcement is the
     event.
 
+## Batch 5-6 event types (rule version 1, 21 December 2026)
+
+Every default below is decided by master under delegation; Ethan may revise before freeze. They were chosen from public definitions only, with no price reaction looked at. All
+are stored in `commodity_policy_events`, apart from landfalls (`nhc_events`). R1-R7 apply to each, and so does the
+rule that a candidate found and excluded is kept, with its reason. Source URLs below were not fetched in this session: the
+first collector checks each one and logs the check.
+
+### lng_train_start (`lng_train_starts`)
+
+- **Universe:** every US LNG export liquefaction train listed in the EIA's US liquefaction capacity table
+  (https://www.eia.gov/naturalgas/U.S.liquefactioncapacity.xlsx), as downloaded once before collection. The
+  download date and SHA-256 go in the log.
+- **Event:** the operator's first public statement (press release or SEC filing) of either:
+  - first LNG production or first cargo from the train;
+  - substantial completion or commercial operation of the train.
+
+  Both are recorded as separate subtypes, `first_cargo` and `commercial_operation`, with no choice between them.
+- **Sources:** operators' SEC filings (EDGAR 8-K) and press releases; FERC and DOE/FECM notices as an index only.
+
+### landfall (`hurricane_landfalls`)
+
+- **Universe:** Atlantic hurricanes whose centre crosses the US Gulf coast between Corpus Christi, Texas
+  (97.4°W) and Mobile, Alabama (88.0°W).
+- **Event:** a landfall at category 1 or above (Saffir-Simpson), as stated in the NHC public advisory or tropical
+  cyclone update that first reports it. That advisory's issue time is `announced`.
+- **Not used:** later reanalysis (Tropical Cyclone Reports, HURDAT2) changes neither the category nor the time.
+- **Sources:** the NHC advisory archive (https://www.nhc.noaa.gov/archive/).
+
+### import_duty_change (`india_gold_duty`)
+
+- **Universe:** India's effective import duty on gold bars: basic customs duty plus any surcharge, cess or agriculture
+  infrastructure and development cess that applies to gold.
+- **Event:** every change in the effective rate, with no threshold. The change is in percentage points.
+  - `announced` is the Union Budget speech or the CBIC customs notification, whichever is first public.
+  - `event_date` is the effective date.
+  - Tariff-value (base price) notifications are not duty changes.
+- **Sources:** CBIC customs notifications (https://www.cbic.gov.in, Customs, Notifications, Tariff); Union Budget
+  documents (https://www.indiabudget.gov.in).
+
+### farmgate_price (`ci_farmgate`)
+
+- **Universe:** the official minimum farmgate cocoa price in Côte d'Ivoire, for the main crop (October) and the mid
+  crop (April).
+- **Event:** every official announcement by the Conseil du Café-Cacao or the government, unchanged prices included.
+  An unchanged price is recorded with a change of 0, so the list does not depend on the size of the change.
+- **Sources:** Conseil du Café-Cacao communiqués (https://www.conseilcafecacao.ci); government communiqués.
+
+### production_target (`opec_quota_change`)
+
+- **Universe:** the OPEC (from December 2016, OPEC+) aggregate production target, as stated in the communiqué of each
+  Ordinary or Extraordinary OPEC Conference and of each OPEC and non-OPEC Ministerial Meeting.
+- **Event:** every meeting with a communiqué, with the change in the aggregate target in thousand barrels per day.
+  - A meeting that keeps the target is recorded with 0.
+  - Voluntary cuts announced by single countries outside a communiqué are a separate subtype,
+    `voluntary_country`.
+- **Sources:** OPEC press releases (https://www.opec.org/opec_web/en/press_room/), which are the record. News wires
+  only point to them.
+
+### tariff (`tariff_events`)
+
+- **Universe:** tariff measures that cover US-origin soybeans (HS 1201):
+  - Actors are importing countries with at least 5% of world soybean imports. This is the export-ban actor rule
+    applied to imports: USDA PSD Online, Soybeans, attribute Imports, five-year average, one dated download.
+  - The United States is also an actor, for measures that prompt retaliation. A US measure is recorded only if an
+    actor's official retaliation list that names HS 1201 cites it.
+- **Event:** each official announcement that imposes, raises, suspends, exempts or removes such a tariff.
+  - `announced` is the first official publication: a gazette, a ministry release, or the Customs Tariff Commission of
+    the State Council (China).
+  - `event_date` is the effective date.
+- **Sources:** MOFCOM and the Customs Tariff Commission of the State Council (China); USTR press releases and Federal
+  Register notices (US); the WTO Trade Monitoring Database as an index only.
+
 ## unscheduled_cb_moves (a flag, not a collection)
 
 Policy-rate decisions already come from `cb_decisions`. A decision is **unscheduled** if its date is not on the
@@ -127,4 +199,5 @@ All defaults below are decided by master under delegation; Ethan may revise befo
 | export share threshold and table | at least 5% of world exports, five-year average, USDA PSD Online downloaded once (date and SHA-256 logged) |
 | trackers | the WTO TMDB and FAO FAPDA as indexes only; a primary statement is the record; IFPRI's tracker is outside the window |
 | mine stoppage length and list | at least 7 days; mines at 1% or more of USGS world production in Y−2, from operator reports |
+| batch 5-6 event types | LNG train starts (EIA table universe, operator statements), Gulf landfalls (first NHC advisory, category 1+), India gold duty (every change), Côte d'Ivoire farmgate (every announcement), OPEC targets (every communiqué, 0 when unchanged), soybean tariffs (actors with at least 5% of imports, plus US measures cited by them) |
 | collectors | two independent Claude Code sessions. Neither has price data or price searches (R3), and each keeps its query log. A third session reconciles by rule text only (R6). Ethan may replace any of them with a person. Collection itself is a later task and has not started |

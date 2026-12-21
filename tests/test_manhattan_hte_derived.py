@@ -115,3 +115,22 @@ def test_column_names_resolve_or_refuse():
     with pytest.raises(KeyError):
         DV.resolve("oilshare", ret=ret, level={})
     assert any("needs" in s for *_, s in DV.COLUMN_RULES)
+
+
+def test_batch5_runner_columns():
+    import numpy as np
+    from manhattan.hte import derived as DV
+    r = np.array([[0.01, -0.01], [0.02, 0.0], [0.01, -0.02], [-0.01, -0.01], [np.nan, 0.03]])
+    s = DV.streak(r)
+    assert s[:, 0].tolist() == [1, 2, 3, -1, 0] and s[:, 1].tolist() == [-1, 0, -1, -2, 1]
+    oi = np.array([[10, 5], [9, 6], [8, 6], [9, 5], [7, 4]], float)
+    c = DV.cover_ret(r, oi, 1)
+    assert np.allclose([c[1, 0], c[2, 0], c[3, 0], c[4, 1], c[1, 1]], [0.02, 0.01, 0.0, 0.03, 0.0])
+    vol = np.array([[5, 1], [5, 1], [5, 1], [5, 1], [5, 1]], float)
+    t = DV.mean_turnover(vol, np.array([[10, 0], [10, 0], [5, 0], [5, 0], [5, 0]], float), 2)
+    assert np.isnan(t[0, 0]) and t[1, 0] == 0.5 and t[2, 0] == 0.75 and np.isnan(t[2, 1])
+    rng = np.random.default_rng(0)
+    m = rng.normal(size=300)
+    rr = np.column_stack([2 * m + 0.01 * rng.normal(size=300), 0.5 * m, -m]) / 100
+    b = DV.basket_beta(rr, 252)
+    assert b[-1, 0] > b[-1, 1] > b[-1, 2] and np.isnan(b[0]).all()

@@ -177,7 +177,7 @@ def test_declared_sources_are_public_and_release_dated():
 
 def test_catalogue_covers_every_declared_key_and_names_real_sources():
     from manhattan.ops import source_catalogue as SC
-    assert len(SC.FAMILY_COUNTS) == 131 and set(SC.CATALOGUE) == set(SC.FAMILY_COUNTS)
+    assert len(SC.FAMILY_COUNTS) == 150 and set(SC.CATALOGUE) == set(SC.FAMILY_COUNTS)
     declared = set(V.SOURCES) | set(V.EVENT_SOURCES)
     for k, (status, src) in SC.CATALOGUE.items():
         assert status in ("capture", "panel", "derived_public", "derived_runner", "rule_calendar", "manual_capture",
@@ -237,3 +237,29 @@ def test_unscheduled_moves_are_computed_from_the_meeting_calendar(ledger):
     _put(ledger, V.capture_event_intent(src, raw, _at(2019, 1, 2)))
     flags = V.unscheduled_moves(V.event_table(ledger, {src.id: src}))
     assert {(b, d) for b, d, *_ in flags} == {("Fed", date(2019, 8, 14)), ("ECB", date(2019, 9, 12))}
+
+
+def test_public_from_drops_vintages_released_before_a_source_went_public(ledger):
+    """A nowcast's pre-launch archive (model backcasts) is never as-published data: dropped and counted."""
+    src = replace(V.SOURCES["alfred_cpi"], id="alfred_cpi_pub", public_from=date(2019, 3, 1))
+    p = date(2019, 1, 1)
+    raw = V.synthetic_realtime({(p, date(2019, 2, 13)): 252.0, (p, date(2019, 3, 12)): 252.5})
+    _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 1, 5)))
+    vs = V.vintages(ledger, {src.id: src})
+    assert vs.not_public == 1 and [v for _, v, _ in vs.versions[("us_cpi", p)]] == [252.5]
+    assert V.SOURCES["alfred_cpi"].public_from is None
+
+
+def test_sahm_realtime_uses_each_vintage_as_published():
+    from datetime import date as D
+    months = [D(2018, m, 1) for m in range(1, 13)] + [D(2019, m, 1) for m in range(1, 7)]
+    first = {p: 4.0 for p in months[:-1]}
+    first[months[-2]] = 4.6                                   # as published in the vintage of 2019-06-07
+    rows = [(p, v, D(2019, 6, 7)) for p, v in first.items()]
+    rows += [(months[-2], 4.0, D(2019, 7, 5)), (months[-1], 4.3, D(2019, 7, 5))]   # later: May revised down
+    snaps = V.vintage_snapshots(rows)
+    assert [d for d, _ in snaps] == [D(2019, 6, 7), D(2019, 7, 5)]
+    assert snaps[0][1][months[-2]] == 4.6 and snaps[1][1][months[-2]] == 4.0
+    out = V.sahm_realtime(snaps)
+    assert out[0] == (D(2019, 6, 7), months[-2], 0.2)                    # (4 + 4 + 4.6) / 3 - 4: what was seen
+    assert out[1] == (D(2019, 7, 5), months[-1], 0.1)                    # the revision only enters later

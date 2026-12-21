@@ -95,6 +95,8 @@ class ReleaseSource:
     release_lag_days: int | None = None  # rows without a release date and no calendar: period + this many days, an
                                          # owner-approved conservative assumption (marked in ``reference``)
     families: tuple = ()            # chat 02 data keys this source serves (batch 1-2 declarations)
+    public_from: date | None = None  # the date the source first published: a vintage released before it was never
+                                     # public (a model's backcast or an internal archive) and is dropped, never used
 
     def __post_init__(self):
         if self.layout not in LAYOUTS:
@@ -441,6 +443,7 @@ class Vintages:
     backfill: set
     monitoring_start: dict
     captures: int
+    not_public: int = 0      # vintages dropped because they were released before the source's ``public_from``
 
     def pit_store(self) -> PitStore:
         st = PitStore()
@@ -464,7 +467,7 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
     late, back = set(), set()
     start_of: dict = {}
     first_local: dict = {}
-    revisions = n = 0
+    revisions = n = not_public = 0
     for src, retrieved, raw in _replay(ledger, "capture_vintage", sources):
         n += 1
         cal = TM.calendar(src.calendar)
@@ -480,6 +483,9 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
                 rel = events.release_date(src.release_calendar, p)
                 if rel is None:
                     raise VintageError(f"{src.id}: no release date for period {p} in {src.release_calendar}")
+            if src.public_from is not None and rel < src.public_from:
+                not_public += 1                              # never published as such: not as-published data
+                continue
             nominal = _day(cal, datetime.combine(rel, src.release_time, tzinfo=ZoneInfo(src.release_tz)))
             k = (s, p)
             vs = versions.setdefault(k, [])
@@ -501,7 +507,26 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
                 revisions += 1
                 avail = max(avail, vs[-1][0])
             vs.append((avail, v, recon))
-    return Vintages(versions, revisions, late, back, start_of, n)
+    return Vintages(versions, revisions, late, back, start_of, n, not_public)
+
+
+def sahm_realtime(vintage_rows, *, threshold_months: int = 12) -> list:
+    """The real-time Sahm rule from as-published unemployment-rate vintages (ALFRED UNRATE), as FRED's SAHMREALTIME
+    defines it: for each vintage, the three-month average of the latest three months minus the minimum of the
+    three-month averages over the previous 12 months, all computed **within that vintage** (what was published on
+    its date, never later revisions).
+
+    ``vintage_rows``: (vintage_date, {period (date): value}) pairs, one per release. Returns
+    [(vintage_date, latest period, value)], skipping vintages with fewer than 15 months."""
+    out = []
+    for vd, series in sorted(vintage_rows, key=lambda x: x[0]):
+        per = sorted(series)
+        if len(per) < 3 + threshold_months:
+            continue
+        vals = [series[p] for p in per]
+        ma = [sum(vals[i - 2:i + 1]) / 3 for i in range(2, len(vals))]
+        out.append((vd, per[-1], round(ma[-1] - min(ma[-1 - threshold_months:-1]), 6)))
+    return out
 
 
 # -- declared sources for batch 1 (chat 02, families README section 3) ----------------------------------------------
@@ -598,3 +623,17 @@ def synthetic_events(events) -> bytes:
 
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def vintage_snapshots(rows) -> list:
+    """Whole-series snapshots as published on each release date, from real-time rows (period, value, realtime_start)
+    such as ALFRED's: on release date d a period's value is the row with the latest realtime_start <= d. Returns
+    [(d, {period: value})] for every distinct realtime_start, the input ``sahm_realtime`` takes."""
+    rows = sorted(rows, key=lambda r: (r[2], r[0]))
+    out, cur = [], {}
+    for d in sorted({r[2] for r in rows}):
+        for p, v, rs in rows:
+            if rs == d:
+                cur[p] = v
+        out.append((d, dict(cur)))
+    return out

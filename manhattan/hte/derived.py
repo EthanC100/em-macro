@@ -228,6 +228,54 @@ def downside_beta(y: np.ndarray, x: np.ndarray, L: int = 252) -> np.ndarray:
     return rolling_beta(y, np.where(x < 0, x, np.nan), L)
 
 
+def basket_beta(r: np.ndarray, L: int = 252) -> np.ndarray:
+    """``beta252`` (B5-F243): rolling beta of each column on the equal-weight basket of all columns (the mean of
+    the finite returns per row), trailing L rows."""
+    r = np.asarray(r, float)
+    n = np.isfinite(r).sum(axis=1)
+    basket = np.where(n > 0, np.nansum(r, axis=1) / np.maximum(n, 1), np.nan)
+    return rolling_beta(r, basket, L)
+
+
+def mean_turnover(volume: np.ndarray, oi: np.ndarray, L: int = 63) -> np.ndarray:
+    """``turnover63`` (B5-F245): the trailing mean of volume / open interest over L rows (NaN where open interest is
+    not positive). Both arrays are the panel's feature views, so each row uses only what is known."""
+    v, o = np.asarray(volume, float), np.asarray(oi, float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        tv = np.where(o > 0, v / o, np.nan)
+    def mean(w):
+        n = np.isfinite(w).sum(axis=0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(n > 0, np.nansum(w, axis=0) / np.maximum(n, 1), np.nan)
+    return _rolling(tv, L, mean)
+
+
+def streak(r: np.ndarray) -> np.ndarray:
+    """``streak`` (B5-F247): the signed length of the current run of same-sign returns (+3 after three up days,
+    -2 after two down days); a zero or missing return ends a run (0)."""
+    r = np.asarray(r, float)
+    out = np.zeros_like(r)
+    for t in range(r.shape[0]):
+        s = np.sign(np.nan_to_num(r[t], nan=0.0))
+        prev = out[t - 1] if t else np.zeros_like(s)
+        out[t] = np.where(s == 0, 0.0, np.where(np.sign(prev) == s, prev + s, s))
+    return out
+
+
+def cover_ret(r: np.ndarray, oi: np.ndarray, L: int = 1) -> np.ndarray:
+    """``cover_ret`` (B5-F246): the return over the last L rows when open interest fell over the same rows (short
+    covering on a rally, long liquidation on a fall), else 0. ``oi`` must be the feature view: Norgate's latest
+    open interest is reported a day late (docs/infra/norgate_pipeline.md), and the panel's feature view only shows
+    a value once it is known. DRAFT definition for chat 02 to confirm."""
+    r, o = np.asarray(r, float), np.asarray(oi, float)
+    cum = np.vstack([np.zeros((1,) + r.shape[1:]), np.cumsum(np.nan_to_num(r), axis=0)])
+    out = np.zeros_like(r)
+    for t in range(L, r.shape[0]):
+        fell = o[t] < o[t - L]
+        out[t] = np.where(fell, cum[t + 1] - cum[t + 1 - L], 0.0)
+    return out
+
+
 def rolling_corr(a: np.ndarray, b: np.ndarray, L: int = 63) -> np.ndarray:
     a, b = np.asarray(a, float).reshape(-1), np.asarray(b, float).reshape(-1)
     out = np.full(a.shape[0], np.nan)
@@ -277,6 +325,13 @@ COLUMN_RULES = (
                                                                                        "'world' and 'cmdty' baskets "
                                                                                        "need a definition (chat 02)"),
     ("downbeta (fx_risk_betas)", "downside_beta (252) of H.10 returns on ES returns", "built (runner-side: ES)"),
+    ("beta252 (B5-F243)", "basket_beta: rolling_beta (252) on the equal-weight basket of the universe", "built"),
+    ("downbeta (B5-F244)", "downside_beta (252) of root returns on ES returns", "built (runner-side: ES from the "
+                                                                                 "December additions, 03-D23)"),
+    ("turnover63 (B5-F245)", "mean_turnover: trailing 63-row mean of volume / open interest", "built"),
+    ("streak (B5-F247)", "streak: signed run length of same-sign returns", "built"),
+    ("cover_ret (B5-F246)", "cover_ret: L-row return when open interest fell over the same rows, else 0",
+     "built as a DRAFT definition (chat 02 to confirm); open interest is a day late in the vendor feed"),
     ("volbeta (fx_risk_betas)", "rolling_beta of H.10 returns on innovations in global FX volatility",
      "needs chat 02's definition of the innovation series"),
     ("ZQ2, oilshare, cattle_feeding_margin, CC_minus_LCC_usd, partners, holiday_ret, usd_broad", "named "

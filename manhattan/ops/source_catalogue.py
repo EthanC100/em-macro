@@ -1,7 +1,9 @@
-"""Which capture path serves each data key that chat 02's batch 1-2 families declare, and how many families it unblocks.
+"""Which capture path serves each data key that chat 02's batch 1-6 families declare, and how many families it unblocks.
 
-The families declare 131 data keys (``manhattan/families/batch_01.yaml`` to ``batch_04.yaml`` on chat 02's branch
-``claude/m02-families`` at ``2cd6f13``, after the kill-condition rewrites; their ``data`` blocks only, no outcome). ``FAMILY_COUNTS`` is the number of
+The families declare 150 data keys (``manhattan/families/batch_01.yaml`` to ``batch_06.yaml`` on chat 02's branch
+``claude/m02-families`` at ``c8c485d``; batches 1-4 as of ``2cd6f13``, after the kill-condition rewrites; their
+``data`` blocks only, no outcome). Nowcasts and the Sahm rule are read **as published** (``public_from``, real-time
+vintages), never as later revised data. ``FAMILY_COUNTS`` is the number of
 families that reference each key: a family counts once per key, and a family can need several keys.
 ``coverage()`` gives one row per key:
 
@@ -23,11 +25,11 @@ both conservative, so a value is never usable before it could have been publishe
 """
 from __future__ import annotations
 
-from datetime import time
+from datetime import date, time
 
 from . import vintages as V
 
-FAMILIES_COMMIT = "2cd6f13"
+FAMILIES_COMMIT = "c8c485d"
 FAMILY_COUNTS = {
     "acm_term_premium": 1, "afp_forwards": 1, "ars_official": 1, "bcom_weight_change": 1, "bill_supply": 1,
     "brl_usd": 1, "buyback_dates": 1, "calendar_only": 7, "cattle_on_feed": 1, "cb_balance_sheets": 2,
@@ -39,8 +41,8 @@ FAMILY_COUNTS = {
     "eia_storage": 1, "eia_weekly": 4, "eia_wpsr_dates": 1, "em_auction_dates": 1, "em_eurobond_dates": 1,
     "em_fx_spot": 1, "em_real_5y": 1, "eq_bond_qtd": 1, "eq_index_ret": 1, "eq_us_vs_world_mtd": 1,
     "equity_index_review_dates": 1, "exchange_stocks": 1, "export_bans": 1, "ext_debt_service": 1,
-    "first_notice_dates": 1, "fiscal_balance": 1, "fomc_2y_change": 1, "foreign_bond_holdings": 1,
-    "foreign_equity_netbuy": 1, "fred_housing": 2, "fred_macro_daily": 2, "fred_stress": 1, "fx_exporter_basket": 1,
+    "first_notice_dates": 1, "fiscal_balance": 1, "fomc_2y_change": 2, "foreign_bond_holdings": 1,
+    "foreign_equity_netbuy": 1, "fred_housing": 2, "fred_macro_daily": 3, "fred_stress": 1, "fx_exporter_basket": 1,
     "fx_intervention": 1, "fx_reserves": 1, "fx_risk_betas": 2, "gold_etf_holdings": 1, "gold_festival_dates": 1,
     "gold_silver_ratio": 1, "gpr_index": 1, "gulf_shutins": 1, "h10_logfx": 8, "h41": 4, "harvest_active": 1,
     "hdd_anomaly": 1, "hogs_pigs": 1, "ig_issuance": 1, "imd_monsoon": 1, "index_inclusion_dates": 1,
@@ -56,6 +58,11 @@ FAMILY_COUNTS = {
     "usda_meat_cutout": 1, "ust10_yield": 1, "ust_announcements": 1, "ust_auction_dates": 1, "ust_coupon_sizes": 1,
     "ust_fly_h15": 1, "ust_refunding_dates": 1, "ust_ret_since_foreign_close": 1, "wasde_dates": 1,
     "weather_windows": 1, "wheat_corn_ratio": 1, "wti_spot": 2,
+    # batches 5-6 (c8c485d)
+    "cleveland_nowcast": 1, "gdpnow": 1, "h15_curve": 2, "primary_dealer_positions": 1, "tfx_retail_fx": 1,
+    "jp_intervention": 1, "norgate_cumret": 5, "snowpack": 1, "lng_train_starts": 1, "nfa_gdp": 1,
+    "sahm_realtime": 1, "hurricane_landfalls": 1, "levetf_rebalance": 1, "india_gold_duty": 1, "ci_farmgate": 1,
+    "opec_quota_change": 1, "sep_dots_gap": 1, "wasde_stocks_revision": 1, "tariff_events": 1,
 }
 
 ET = "America/New_York"
@@ -170,7 +177,8 @@ _ev("treasury_ops", "US Treasury", ("auction", "auction_announced", "buyback", "
 _ev("dmo_calendars", "DMOs (Finanzagentur, UK DMO, MoF Japan, EM debt offices)", ("auction", "syndication"),
     "published issuance calendars and mandate announcements")
 _ev("commodity_policy_events", "governments, companies (collection rule: EVENT_COLLECTION_RULES_DRAFT.md)",
-    ("export_ban", "export_quota", "mine_disruption"),
+    ("export_ban", "export_quota", "mine_disruption", "import_duty_change", "farmgate_price", "production_target",
+     "tariff", "lng_train_start"),
     "outcome-blind collection rule, draft for Ethan; announcement time = first public statement")
 _ev("cme_margins", "CME Clearing", ("margin_change",),
     "CME Clearing performance-bond advisories (effective date and announcement date per change); UNVERIFIED")
@@ -187,6 +195,61 @@ _ev("energy_events", "DoE / EIA / BSEE", ("spr_sale", "eia_gas_report", "gulf_sh
     "DoE notices of sale; EIA schedules; BSEE storm reports")
 _ev("china_events", "China Cotton Reserves / GACC", ("cotton_auction", "customs_release"),
     "reserve auction notices; customs release calendar")
+_ev("nhc_events", "NOAA National Hurricane Center", ("landfall",),
+    "NHC public advisories: the advisory that first reports a landfall, with the category stated then (collection "
+    "rule v1). Tropical Cyclone Reports and HURDAT2 are revised later and are never the record")
+
+# ---- batches 5-6 (c8c485d): as-published nowcasts and release-dated series
+V._reg(V.ReleaseSource("cleveland_nowcast", "Federal Reserve Bank of Cleveland", "canonical_vintage", "daily",
+                       "period_start", "us_fed_fx", ET, LATE, 3, revisions="versioned", public_from=date(2015, 1, 1),
+                       families=("cleveland_nowcast",),
+                       reference="Cleveland Fed inflation nowcasting (DOI 10.26509/frbc-inflationnowcast): one row per "
+                                 "business day and quarter, the nowcast as first published that day. public_from "
+                                 "2015-01-01 is a conservative placeholder until the public launch date is verified; "
+                                 "anything dated before launch is a model backcast and is dropped. UNVERIFIED"))
+V._reg(V.ReleaseSource("atl_gdpnow", "Federal Reserve Bank of Atlanta", "canonical_vintage", "irregular",
+                       "period_start", "us_fed_fx", ET, LATE, 3, revisions="versioned", public_from=date(2014, 7, 10),
+                       families=("gdpnow",),
+                       reference="GDPNow tracking history (GDPTrackingModelDataAndForecasts.xlsx), one row per update "
+                                 "with its date. Public from 10 July 2014 (Atlanta Fed macroblog, 'Introducing the "
+                                 "Atlanta Fed's GDPNow forecasting model'); the 2011Q3-2014Q1 'TrackingDeepArchives' "
+                                 "were real-time but unpublished and are dropped (public_from)"))
+_fred("alfred_unrate", "UNRATE", "unrate", ("sahm_realtime",), "BLS unemployment rate, every vintage (the input of "
+      "vintages.sahm_realtime)", "monthly")
+V._reg(V.ReleaseSource("nyfed_pd", "Federal Reserve Bank of New York", "wide_table", "weekly", "period_end",
+                       "us_fed_fx", ET, time(16, 15), 7, date_column="As Of Date", release_lag_days=8,
+                       families=("primary_dealer_positions",),
+                       reference="Primary Dealer Statistics (FR 2004) weekly net positions in Treasury coupons, "
+                                 "released Thursday about 16:15 ET for the week ending the Wednesday before: lag 8 days "
+                                 "declared; the report format changed in April 2013 and January 2022 (series breaks "
+                                 "kept as captured). UNVERIFIED"))
+V._reg(V.ReleaseSource("jp_mof_intervention", "Japan MoF", "canonical_vintage", "irregular", "observation_date",
+                       "us_fed_fx", "Asia/Tokyo", time(19, 0), 7, families=("jp_intervention",),
+                       reference="MoF Foreign Exchange Intervention Operations: monthly totals at month end, daily "
+                                 "amounts in the quarterly release; each row's release date is the publication that "
+                                 "first showed it, so a day's amount is known only from the quarterly release. 19:00 "
+                                 "JST UNVERIFIED"))
+V._reg(V.ReleaseSource("nrcs_snotel", "USDA NRCS", "wide_table", "weekly", "observation_date", "us_fed_fx", ET, LATE,
+                       7, date_column="Date", release_lag_days=1, families=("snowpack",),
+                       reference="SNOTEL report generator CSV, basin snow water equivalent as % of median; values are "
+                                 "quality-controlled later, so first_seen_only keeps what was first captured and a "
+                                 "history downloaded now is the revised series (reconstructed). Lag 1 day UNVERIFIED"))
+V._reg(V.ReleaseSource("imf_iip", "IMF (BOP/IIP)", "canonical_vintage", "quarterly", "period_end", "us_fed_fx", ET,
+                       LATE, 30, families=("nfa_gdp",),
+                       reference="IIP net foreign assets per country with release dates per row. An IIP downloaded now "
+                                 "is the revised series: rows backfilled from it are reconstructed; as-published "
+                                 "values need archived vintages (manual where not archived). Lane-Milesi-Ferretti "
+                                 "EWN is annual and revised: not an as-published source"))
+V._reg(V.ReleaseSource("fed_sep", "Federal Reserve Board", "canonical_vintage", "irregular", "observation_date",
+                       "us_fed_fx", ET, time(14, 0), 3, public_from=date(2012, 1, 25), families=("sep_dots_gap",),
+                       reference="Summary of Economic Projections, median federal funds dot per year-end, released "
+                                 "14:00 ET with the statement at SEP meetings (dot plot from 25 January 2012)"))
+V._reg(V.ReleaseSource("usda_wasde", "USDA WAOB", "canonical_vintage", "monthly", "period_start", "us_fed_fx", ET,
+                       time(12, 0), 3, revisions="versioned", families=("wasde_stocks_revision",),
+                       reference="WASDE reports (one per month, 12:00 ET; dates from commodity_calendar 'wasde'): US "
+                                 "ending stocks and total use per marketing year for corn, soybeans and wheat. Each "
+                                 "report is a vintage, so a revision is this report minus the previous one, as "
+                                 "published"))
 
 CATALOGUE = {
     # key: (status, source ids or note)
@@ -266,6 +329,32 @@ CATALOGUE = {
     "mba_refi": ("licensed_deferred", "MBA history licence unknown"),
     "eq_us_vs_world_mtd": ("licensed_deferred", "index levels: licence unknown"),
     "eq_bond_qtd": ("licensed_deferred", "index levels"), "eq_index_ret": ("licensed_deferred", "index levels"),
+    # batches 5-6 (c8c485d)
+    "cleveland_nowcast": ("capture", "cleveland_nowcast (as published; public_from guard)"),
+    "gdpnow": ("capture", "atl_gdpnow (as published from 10 July 2014; the unpublished deep archive is dropped)"),
+    "h15_curve": ("capture", "fred_dgs10 fred_dgs2 fred_dfii10 (slope_10y_2y = DGS10 - DGS2; tips10 = DFII10)"),
+    "primary_dealer_positions": ("capture", "nyfed_pd"),
+    "tfx_retail_fx": ("manual_capture", "TFX Click 365 open positions by currency (weekly); licence of the history "
+                                        "to check before capture (03-D12)"),
+    "jp_intervention": ("capture", "jp_mof_intervention (daily amounts known from the quarterly release)"),
+    "snowpack": ("capture", "nrcs_snotel"),
+    "lng_train_starts": ("capture", "commodity_policy_events (lng_train_start; collection rule v1)"),
+    "norgate_cumret": ("derived_runner", "panel feature view: derived.basket_beta, downside_beta on ES, "
+                                         "mean_turnover, cover_ret (draft definition), streak"),
+    "nfa_gdp": ("capture", "imf_iip (backfill is revised data: reconstructed)"),
+    "sahm_realtime": ("derived_public", "alfred_unrate -> vintages.vintage_snapshots -> vintages.sahm_realtime, as "
+                                        "published each month; FRED's SAHMREALTIME has vintages only from 2019-09-06 "
+                                        "and is a cross-check"),
+    "hurricane_landfalls": ("capture", "nhc_events (collection rule v1)"),
+    "levetf_rebalance": ("licensed_deferred", "issuer daily holdings of leveraged and inverse commodity ETFs: licence "
+                                              "and 2010-2019 history unverified (03-D12); the formula is runner-side"),
+    "india_gold_duty": ("capture", "commodity_policy_events (import_duty_change; collection rule v1)"),
+    "ci_farmgate": ("capture", "commodity_policy_events (farmgate_price; collection rule v1)"),
+    "opec_quota_change": ("capture", "commodity_policy_events (production_target; collection rule v1)"),
+    "sep_dots_gap": ("derived_runner", "fed_sep median dot minus the ZQ-implied rate (runner-side; ZQ in the December "
+                                       "additions, 03-D23)"),
+    "wasde_stocks_revision": ("capture", "usda_wasde (report minus the previous report, over use)"),
+    "tariff_events": ("capture", "commodity_policy_events (tariff; collection rule v1)"),
 }
 for _k in ("afp_forwards", "ars_official", "cb_gold_holdings", "certified_stocks", "cocoa_arrivals",
            "current_account", "dividend_calendar", "exchange_stocks", "ext_debt_service", "fiscal_balance",

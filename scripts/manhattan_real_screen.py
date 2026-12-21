@@ -58,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 REHEARSAL_START, END = date(2010, 1, 4), date(2019, 12, 31)
-# 03-D24 (proposed by worker 03; master decides): H.10 is published weekly on Monday for the previous week, so a day's
+# 03-D24 (decided by master under Ethan's delegation, 2026-12-21): H.10 is published weekly on Monday for the previous week, so a day's
 # rate is public up to about 8 days later (adapters.fred_h10); the CBRT publishes at 15:30 Istanbul the same day, and
 # 960 minutes is 03-D1's end-of-day delay, applied here too.
 H10_DELAY_MINUTES, CBRT_DELAY_MINUTES = 8 * 24 * 60, 960

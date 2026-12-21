@@ -389,7 +389,7 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 03-D21 | passed to chat 02 to define |
 | 03-D22 | built: real mode reads the reviewed instrument file, both Norgate folders and the metadata file (tested on synthetic layouts; the switch stays off) |
 | 03-D23 | (a), decided by master under Ethan's delegation, 2026-12-21: `scripts/norgate_export.py` targets every draft future (group `additions`); Ethan runs [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) before the licence ends (about 5 May 2027); real mode takes the third folder and its metadata |
-| 03-D24 | open (master: accept or change the two spot delays) |
+| 03-D24 | both conservative delays accepted, decided by master under Ethan's delegation, 2026-12-21: H.10 11,520 minutes; CBRT 960 minutes after 15:30 Istanbul |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 
@@ -448,17 +448,17 @@ The table sorts what batch 1's 50 families declare into what this path reads tod
 
 ### 8b. Every declared data key, by capture status (`manhattan/ops/source_catalogue.py`)
 
-Chat 02's batch 1-4 families declare 131 data keys (branch `claude/m02-families` at `2cd6f13`, after the kill-condition rewrites; `data` blocks only, keyed by data key, never by family ID). The **families** column counts each family once per key, and one family can need several keys. Statuses are defined in the module docstring.
+Chat 02's batch 1-6 families declare 150 data keys (branch `claude/m02-families` at `c8c485d`; batches 1-4 as of `2cd6f13`, after the kill-condition rewrites; `data` blocks only, keyed by data key, never by family ID). The **families** column counts each family once per key, and one family can need several keys. Statuses are defined in the module docstring.
 
 | status | keys | family references |
 |---|---|---|
-| capture | 68 | 82 |
-| panel | 5 | 56 |
-| manual_capture | 28 | 28 |
+| capture | 82 | 98 |
+| manual_capture | 29 | 29 |
 | rule_calendar | 11 | 11 |
-| derived_runner | 7 | 8 |
-| licensed_deferred | 7 | 7 |
-| derived_public | 5 | 5 |
+| derived_runner | 9 | 14 |
+| licensed_deferred | 8 | 8 |
+| derived_public | 6 | 7 |
+| panel | 5 | 56 |
 
 Adapters added in this round, in the order the master set, with the families each unblocks:
 
@@ -478,6 +478,7 @@ Adapters added in this round, in the order the master set, with the families eac
 | batch 3: STLFSI and Baa (`fred_stlfsi4`, `fred_baa10y`), housing (`fred_houst`, `fred_mortgage30us`), Drought Monitor (`usdm_drought`), CME margins (`cme_margins`), ECB/BoE meetings and Eurosystem purchase calendars (`cb_decisions`), refunding and WPSR dates | `fred_realtime`, `wide_table`, `canonical_event` | fred_stress (1), fred_housing (2), drought_monitor (1), cme_margin_changes (1), cb_meeting_dates (1), ecb_purchase_dates (1), ust_refunding_dates (1), eia_wpsr_dates (1) |
 | batch 4: ACM term premium (`nyfed_acm`, declared lag), T10YIE, SOFR, IORB, payrolls, Philly, Empire, SLOOS, Fed/ECB/BoJ assets (FRED), USDA AMS cutouts and cash bids (`usda_ams`), EIA storage level, export bans and mine disruptions (`commodity_policy_events`, collection rule draft) | `fred_realtime`, `wide_table`, `canonical_vintage`, `canonical_event` | fred_macro_daily (2), us_surveys (3), cb_balance_sheets (2), acm_term_premium (1), usda_meat_cutout (1), usda_cash_basis (1), eia_gas_storage_level (1), unscheduled_cb_moves (1), export_bans (1), mine_disruptions (1) |
 | record sources (`treasury_ops`, `dmo_calendars`, `cb_decisions`, `agency_ratings`, `index_events`, `issuance_events`, `energy_events`, `china_events`, plus the earlier calendars) | `canonical_event` | 26 keys (26) |
+| batch 5-6: as-published nowcasts (`cleveland_nowcast`, `atl_gdpnow`, both with a `public_from` guard), real-time Sahm rule (`alfred_unrate` → `vintages.sahm_realtime`), primary dealers (`nyfed_pd`), MoF intervention (`jp_mof_intervention`), SNOTEL (`nrcs_snotel`), IIP (`imf_iip`), SEP dots (`fed_sep`), WASDE vintages (`usda_wasde`), landfalls (`nhc_events`), policy events (`commodity_policy_events`: LNG trains, gold duty, farmgate, OPEC targets, tariffs) | `canonical_vintage`, `fred_realtime`, `wide_table`, `canonical_event` | cleveland_nowcast, gdpnow, h15_curve (2), primary_dealer_positions, jp_intervention, snowpack, nfa_gdp, sahm_realtime, wasde_stocks_revision, hurricane_landfalls, lng_train_starts, india_gold_duty, ci_farmgate, opec_quota_change, tariff_events (1 each unless stated); runner-side: norgate_cumret (5), sep_dots_gap; deferred: tfx_retail_fx (manual, licence), levetf_rebalance (licence) |
 
 Full table, most families first:
 
@@ -486,15 +487,18 @@ Full table, most families first:
 | norgate_logpx | 39 | panel | vendor panel feature view: cumulative same-contract log returns as known at each decision (a PIT back-adjustment). A back-adjusted series computed once over the full sample would be look-ahead (marketdata DESIGN 2.4): 03-D18 |
 | h10_logfx | 8 | panel | fx_spot domain from fred_h10 |
 | calendar_only | 7 | panel | no input beyond the universe's prices |
+| norgate_cumret | 5 | derived_runner | panel feature view: derived.basket_beta, downside_beta on ES, mean_turnover, cover_ret (draft definition), streak |
 | eia_weekly | 4 | capture | eia_wpsr + eia_wpsr_release |
 | h41 | 4 | capture | fred_wresbal fred_swpt fred_wshosho fred_wmtsecl1 |
+| fred_macro_daily | 3 | capture | fred_t10yie fred_sofr fred_iorb |
 | us_surveys | 3 | capture | fred_payems fred_philly fred_empire fred_sloos |
 | cb_balance_sheets | 2 | capture | fred_walcl fred_ecbassetsw fred_jpnassets (BoE, SNB: manual) |
 | cot_disagg | 2 | capture | cftc_disagg + cftc_release |
 | cpi_yoy | 2 | capture | alfred_cpi (US), cpi_vintages (others) |
 | fred_housing | 2 | capture | fred_houst fred_mortgage30us |
-| fred_macro_daily | 2 | capture | fred_t10yie fred_sofr fred_iorb |
+| h15_curve | 2 | capture | fred_dgs10 fred_dgs2 fred_dfii10 (slope_10y_2y = DGS10 - DGS2; tips10 = DFII10) |
 | wti_spot | 2 | capture | fred_dcoilwtico |
+| fomc_2y_change | 2 | derived_public | fred_dgs2 + us_release_calendar |
 | fx_risk_betas | 2 | derived_runner | derived.downside_beta (H.10 on ES) and volbeta (definition needed) |
 | acm_term_premium | 1 | capture | nyfed_acm |
 | bill_supply | 1 | capture | treasury_ops |
@@ -503,6 +507,8 @@ Full table, most families first:
 | cb_meeting_dates | 1 | capture | cb_decisions (meeting) |
 | cb_policy_rate | 1 | capture | cb_decisions |
 | china_imports | 1 | capture | china_events + cpi-style canonical_vintage values |
+| ci_farmgate | 1 | capture | commodity_policy_events (farmgate_price; collection rule v1) |
+| cleveland_nowcast | 1 | capture | cleveland_nowcast (as published; public_from guard) |
 | cme_margin_changes | 1 | capture | cme_margins |
 | cn_cotton_auctions | 1 | capture | china_events |
 | cot_tff | 1 | capture | cftc_tff + cftc_release |
@@ -521,28 +527,38 @@ Full table, most families first:
 | export_bans | 1 | capture | commodity_policy_events (collection rule v1, 03-D20 defaults) |
 | fred_stress | 1 | capture | fred_stlfsi4 fred_baa10y |
 | fx_intervention | 1 | capture | cb_decisions |
+| gdpnow | 1 | capture | atl_gdpnow (as published from 10 July 2014; the unpublished deep archive is dropped) |
 | gpr_index | 1 | capture | gpr_daily |
 | gulf_shutins | 1 | capture | energy_events (BSEE reports as events with a share attribute) |
 | harvest_active | 1 | capture | nass_crop_progress |
 | hogs_pigs | 1 | capture | nass_hogs_pigs |
+| hurricane_landfalls | 1 | capture | nhc_events (collection rule v1) |
 | index_inclusion_dates | 1 | capture | index_events |
+| india_gold_duty | 1 | capture | commodity_policy_events (import_duty_change; collection rule v1) |
 | jobless_claims | 1 | capture | fred_icsa |
+| jp_intervention | 1 | capture | jp_mof_intervention (daily amounts known from the quarterly release) |
 | jp_lifer_plan_dates | 1 | capture | issuance_events |
 | jp_mof_flows | 1 | capture | jp_mof_flows + jp_mof_release |
+| lng_train_starts | 1 | capture | commodity_policy_events (lng_train_start; collection rule v1) |
 | mine_disruptions | 1 | capture | commodity_policy_events (collection rule v1, 03-D20 defaults) |
 | nbs_pmi | 1 | capture | nbs_pmi |
+| nfa_gdp | 1 | capture | imf_iip (backfill is revised data: reconstructed) |
 | norges_fx | 1 | capture | norges_fx |
 | opec_dates | 1 | capture | commodity_calendar |
+| opec_quota_change | 1 | capture | commodity_policy_events (production_target; collection rule v1) |
 | planting_progress | 1 | capture | nass_crop_progress |
+| primary_dealer_positions | 1 | capture | nyfed_pd |
 | purchase_ops_dates | 1 | capture | cb_decisions |
 | rating_actions | 1 | capture | agency_ratings |
 | rating_upgrades_ig | 1 | capture | agency_ratings |
 | rrr_changes | 1 | capture | cb_decisions |
 | snb_sight_deposits | 1 | capture | snb_sight |
+| snowpack | 1 | capture | nrcs_snotel |
 | spr_sales | 1 | capture | energy_events |
 | syndication_dates | 1 | capture | dmo_calendars |
+| tariff_events | 1 | capture | commodity_policy_events (tariff; collection rule v1) |
 | tips10_yield | 1 | capture | fred_dfii10 |
-| unscheduled_cb_moves | 1 | capture | cb_decisions (policy_rate, flagged unscheduled by the meeting calendar) |
+| unscheduled_cb_moves | 1 | capture | cb_decisions (vintages.unscheduled_moves flags policy_rate events not on the meeting calendar known the day before) |
 | us_de_10y | 1 | capture | fred_dgs10 - buba_10y |
 | usda_cash_basis | 1 | capture | usda_ams |
 | usda_exports | 1 | capture | usda_esr |
@@ -555,15 +571,17 @@ Full table, most families first:
 | ust_fly_h15 | 1 | capture | fred_dgs2 fred_dgs5 fred_dgs10 |
 | ust_refunding_dates | 1 | capture | treasury_ops |
 | wasde_dates | 1 | capture | commodity_calendar |
+| wasde_stocks_revision | 1 | capture | usda_wasde (report minus the previous report, over use) |
 | em_real_5y | 1 | derived_public | local 5y yield + cpi_vintages |
-| fomc_2y_change | 1 | derived_public | fred_dgs2 + us_release_calendar |
 | fx_exporter_basket | 1 | derived_public | H.10 spot pairs |
 | rate_diff_2y | 1 | derived_public | fred_dgs2 + foreign 2y (Bundesbank-style SDMX per country) |
+| sahm_realtime | 1 | derived_public | alfred_unrate -> vintages.vintage_snapshots -> vintages.sahm_realtime, as published each month; FRED's SAHMREALTIME has vintages only from 2019-09-06 and is a cross-check |
 | tot_index | 1 | derived_public | public commodity prices and Comtrade weights |
 | crack_margin | 1 | derived_runner | CL RB HO |
 | crush_margin | 1 | derived_runner | ZS ZM ZL settlements |
 | gold_silver_ratio | 1 | derived_runner | GC SI |
 | pgm_ratio | 1 | derived_runner | PA PL |
+| sep_dots_gap | 1 | derived_runner | fed_sep median dot minus the ZQ-implied rate (runner-side; ZQ in the December additions, 03-D23) |
 | ust_ret_since_foreign_close | 1 | derived_runner | TY intraday |
 | wheat_corn_ratio | 1 | derived_runner | ZW ZC |
 | bcom_weight_change | 1 | licensed_deferred | Bloomberg (target weights) |
@@ -571,6 +589,7 @@ Full table, most families first:
 | eq_index_ret | 1 | licensed_deferred | index levels |
 | eq_us_vs_world_mtd | 1 | licensed_deferred | index levels: licence unknown |
 | ig_issuance | 1 | licensed_deferred | vendors |
+| levetf_rebalance | 1 | licensed_deferred | issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side |
 | mba_refi | 1 | licensed_deferred | MBA history licence unknown |
 | sge_premium | 1 | licensed_deferred | SGE and LBMA (03-D12) |
 | afp_forwards | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
@@ -597,12 +616,13 @@ Full table, most families first:
 | pboc_gold | 1 | manual_capture | PBoC monthly reserve template |
 | rig_counts | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | south_harvest | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
+| tfx_retail_fx | 1 | manual_capture | TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12) |
 | tic_official | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | unica_mix | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | us_fiscal | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | us_mint_sales | 1 | manual_capture | canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional) |
 | brl_usd | 1 | panel | PTAX (BCB): an adapter like fred_h10 is the next step |
-| em_fx_spot | 1 | panel | H.10 spot (fred_h10) where covered; others need a fixing (see instrument draft) |
+| em_fx_spot | 1 | panel | H.10 spot (fred_h10) where covered; TRY from the CBRT fixing (adapters.cbrt, 02-D14); others need a fixing (see instrument draft) |
 | commodity_spread_calendar | 1 | rule_calendar | index methodology business-day windows (rule_calendars) |
 | first_notice_dates | 1 | rule_calendar | contract reference data (instrument draft, 03-D2) |
 | gold_festival_dates | 1 | rule_calendar | published lunisolar dates as listed calendars |
