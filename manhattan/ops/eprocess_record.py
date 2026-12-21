@@ -69,7 +69,7 @@ def _h(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _seal(vals: dict, label: str) -> dict:
+def sealed_payload(vals: dict, label: str) -> dict:
     """``{"sealed": ...}`` (open with ``seal.open_values``) when sealing is on, else ``{"values": vals}`` (tests and
     unsealed rehearsals only: ``MANHATTAN_REQUIRE_SEAL`` refuses the forward run unsealed)."""
     from . import seal
@@ -118,13 +118,13 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
     return {"batch": batch, "N_F": N_F, "families": pub,
             "startup_sha256": {x: _h(v) for x, v in sorted(startup.items())},
             "factors_sha256": _h(factors), "startup_days": {x: len(v["net"]) for x, v in sorted(startup.items())},
-            "hedge_window_days": nf, **_seal(private, f"eprocess_freeze|{batch}")}
+            "hedge_window_days": nf, **sealed_payload(private, f"eprocess_freeze|{batch}")}
 
 
 def day_record(day: str, factor_returns: dict) -> dict:
     """The day's core factor returns (sealed); the executables' own values are in their observations."""
     return {"date": day, "factors_sha256": _h(factor_returns),
-            **_seal({"factors": factor_returns}, f"eprocess_day|{day}")}
+            **sealed_payload({"factors": factor_returns}, f"eprocess_day|{day}")}
 
 
 # ------------------------------------------------------------------------------------- 3. hedge, scale and weeks
@@ -273,12 +273,12 @@ def sealed_week(family: str, snaps: dict) -> dict:
     vals = {"family": family, "components": snaps}
     return {"family": family, "week_first_day": wk["first_day"], "week_last_day": wk["last_day"],
             "input_sha256": {k: v["input_sha256"] for k, v in sorted(snaps.items())}, "payload_sha256": _h(vals),
-            **_seal(vals, f"eprocess_week|{family}|{wk['last_day']}")}
+            **sealed_payload(vals, f"eprocess_week|{family}|{wk['last_day']}")}
 
 
 def sealed_elond(step: dict, week_last_day: str) -> dict:
     return {"week_last_day": week_last_day, "payload_sha256": _h(step),
-            **_seal(step, f"eprocess_elond|{week_last_day}")}
+            **sealed_payload(step, f"eprocess_elond|{week_last_day}")}
 
 
 def verify_weeks(freeze: dict, days: list[str], net: dict, first_week: dict, opened_weeks: dict,
