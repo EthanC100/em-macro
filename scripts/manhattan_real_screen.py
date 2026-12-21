@@ -25,8 +25,9 @@ Steps (each timed; the report holds counts, hashes, states and timings, never a 
                     Norgate's per-contract metadata for the planned markets (never generated)
     4 panel         ``vendor_panel.build`` through PIT windows; the guard (``realdata.verify_panel``) must accept it
     5 register      the workload (rehearsal: HTE's synthetic families ``workload.build(target)``; real: the families
-                    Ethan froze, passed as --bundles, still to come); only the panel's domains are registered;
-                    submit and freeze in <root>/workspace
+                    Ethan froze, --bundles: chat 02's converter output, whose manifest carries the panel layout it
+                    was converted for and the modules that register its templates); rehearsal: only the panel's
+                    domains are registered; submit and freeze in <root>/workspace
     6 screen        the lagged, contract-cost screen in a child process. Rehearsal: the child is killed with SIGKILL
                     once a third of pass A's chunks are done, then the run is resumed, as a crash on the iMac would
                     be; ``reconcile`` must report ``closed`` with no violation
@@ -137,6 +138,10 @@ def real_inputs_problems(a) -> list:
     out = []
     if not (a.snapshot and a.instruments and a.authorization):
         return ["real mode needs --snapshot, --instruments and --authorization"]
+    if not a.bundles:
+        out.append("real mode needs --bundles (the frozen families); HTE's synthetic workload is for rehearsals")
+    elif not (Path(a.bundles) / "bundles.json").is_file() or not (Path(a.bundles) / "manifest.json").is_file():
+        out.append(f"{a.bundles}: needs bundles.json and manifest.json")
     if len(a.retrieved or []) != len(a.snapshot):
         out.append("give one --retrieved (the commit time that added the folder) per --snapshot, in the same order")
     for s in a.snapshot:
@@ -314,21 +319,72 @@ def cost_model(panel):
 
 # -- steps 5-7 ----------------------------------------------------------------------------------------------------
 
+def load_template_modules(bundles_dir) -> list:
+    """Import the modules that register the bundles' templates (``manifest.json`` ``template_modules``). Every
+    process that evaluates the bundles calls this: the parent, the screen child and each contract worker."""
+    import importlib
+    if not bundles_dir:
+        return []
+    man = json.loads((Path(bundles_dir) / "manifest.json").read_text())
+    mods = list(man.get("template_modules") or [])
+    for m in mods:
+        importlib.import_module(m)
+    return mods
+
+
+def read_bundles(bundles_dir, panel) -> tuple[list, dict]:
+    """The frozen families (``--bundles``: a folder with ``bundles.json`` and ``manifest.json``, as written by
+    chat 02's converter). Refused unless the manifest's ``layout`` (domain -> roots in column order) is exactly the
+    panel's: a bundle addresses roots by column, so another layout would trade other markets. Every template must
+    be registered (``template_modules``)."""
+    from manhattan.hte import registry as R
+    from manhattan.hte import templates as TP
+    d = Path(bundles_dir)
+    man = json.loads((d / "manifest.json").read_text())
+    layout = {k: list(v) for k, v in (man.get("layout") or {}).items()}
+    have = {k: [m.root for m in metas] for k, metas in panel.meta.items()}
+    if not layout:
+        raise SystemExit("--bundles: manifest.json has no 'layout' (domain -> roots in column order)")
+    if layout != have:
+        raise SystemExit(f"--bundles: the bundles were converted for layout {layout}, the panel's is {have}")
+    load_template_modules(d)
+    rows = json.loads((d / "bundles.json").read_text())
+    bundles = [R.Bundle(x["family"], x["hypothesis"], x["spec"]) for x in rows]
+    missing = sorted({b.spec["template"] for b in bundles} - set(TP.TEMPLATES))
+    if missing:
+        raise SystemExit(f"--bundles: templates {missing} are not registered (manifest template_modules)")
+    bad = [p for b in bundles for p in R.validate_bundle(b)]
+    if bad:
+        raise SystemExit(f"--bundles: {len(bad)} invalid records, e.g. {bad[:3]}")
+    import hashlib
+    return bundles, {"bundles_sha256": hashlib.sha256((d / "bundles.json").read_bytes()).hexdigest(),
+                     "manifest_sha256": hashlib.sha256((d / "manifest.json").read_bytes()).hexdigest()}
+
+
 def register(a, rep: Report) -> None:
     from manhattan.hte import workload as WL
     from manhattan.hte.runner import Workspace
     t = _now()
+    panel = load_panel(a.root)
     ws = Workspace(a.root / "workspace")
     reg = ws.registry()
+    facts = {"workload": "frozen families (--bundles)" if a.bundles else "HTE synthetic benchmark families"}
+    if a.bundles:
+        bundles, h = read_bundles(a.bundles, panel)
+        facts.update(h)
     if len(reg) == 0:
-        doms = tuple(d for d in WL.D.DOMAINS if d in load_panel(a.root).domains())
-        bundles, _ = WL.build(a.target, domains=doms)
+        if not a.bundles:
+            doms = tuple(d for d in WL.D.DOMAINS if d in panel.domains())
+            bundles, _ = WL.build(a.target, domains=doms)
         reg.submit(bundles)
         fr = reg.freeze()
         n = fr["n_candidates"]
     else:
         n = len(reg.frozen())
-    rep.step("5_register", _now() - t, candidates=n, domains=sorted(load_panel(a.root).domains()))
+    a.candidates = n
+    rep.step("5_register", _now() - t, candidates=n, domains=sorted(panel.domains()), **facts,
+             registry_synthetic_flag="HTE's record schema (a workload label inside every HF/HH/HS hash); the data "
+                                     "claim is the run identity's data_class")
 
 
 def _policy():
@@ -339,6 +395,7 @@ def _policy():
 def screen_child(a) -> int:
     """The screen itself (run as a child process so that it can be killed and resumed)."""
     from manhattan.hte.runner import Runner, Workspace
+    load_template_modules(a.bundles)
     panel = load_panel(a.root)
     r = Runner(Workspace(a.root / "workspace"), panel, _policy(), chunk_size=a.chunk, workers=a.workers,
                contract_costs=cost_model(panel), real_data=None if a.rehearsal else _auth(a))
@@ -361,12 +418,14 @@ def screen(a, rep: Report) -> dict:
         child.append("--rehearsal")
     else:
         child += ["--authorization", a.authorization]
+    if a.bundles:
+        child += ["--bundles", str(a.bundles)]
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1")
     ws = Workspace(a.root / "workspace")
     killed = None
     t = _now()
     if a.rehearsal and not a.no_kill:
-        expected_chunks = max(1, a.target // a.chunk)
+        expected_chunks = max(1, getattr(a, "candidates", a.target) // a.chunk)   # the registered count
         p = subprocess.Popen(child, cwd=ROOT, env=env, start_new_session=True, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True)
         while p.poll() is None and _completed(ws.log_path) < max(1, expected_chunks // 3):
@@ -396,7 +455,8 @@ def screen(a, rep: Report) -> dict:
 
 
 def _contract_worker(args):
-    root, rehearsal, idxs = args
+    root, rehearsal, idxs, bundles = args
+    load_template_modules(bundles)
     import hashlib
     from manhattan.hte import contract_stage as CS
     from manhattan.hte.runner import Runner, Workspace
@@ -433,7 +493,7 @@ def contract(a, rep: Report, out: dict) -> None:
         reps = reps[np.linspace(0, reps.size - 1, min(a.contract_limit, reps.size)).astype(int)]
     parts = [reps[k::a.workers].tolist() for k in range(a.workers)]
     with mp.get_context("fork").Pool(a.workers) as pool:
-        res = [x for part in pool.map(_contract_worker, [(str(a.root), a.rehearsal, p) for p in parts]) for x in part]
+        res = [x for part in pool.map(_contract_worker, [(str(a.root), a.rehearsal, p, a.bundles) for p in parts]) for x in part]
     res.sort()
     d = a.root / "contract"
     d.mkdir(exist_ok=True)
@@ -467,11 +527,15 @@ def main(argv=None) -> int:
     ap.add_argument("--retrieved", action="append", help="real: one per --snapshot, in the same order")
     ap.add_argument("--metadata", help="real: Norgate's per-contract metadata.csv (the *_metadata snapshot)")
     ap.add_argument("--instruments"), ap.add_argument("--authorization")
+    ap.add_argument("--bundles", help="the frozen families: a folder with bundles.json and manifest.json (required "
+                                      "in real mode; optional in a rehearsal)")
     ap.add_argument("--delay-minutes", type=int)
     ap.add_argument("--delay-reference", default=""), ap.add_argument("--owner-approval", default="")
     ap.add_argument("--_screen-child", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     a.root = a.root.expanduser().resolve()
+    if a.bundles:
+        a.bundles = str(Path(a.bundles).expanduser().resolve())
     if a._screen_child:
         return screen_child(a)
     rep = Report(a.root, "rehearsal" if a.rehearsal else "real")

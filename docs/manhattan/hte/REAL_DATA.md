@@ -279,8 +279,16 @@ OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhatta
   - Contracts come from Norgate's per-contract metadata, never generated.
   - Only the panel's domains are registered.
   - Tested on synthetic split folders (`fixture_panels.split_norgate_snapshots`).
-- Still to come: the frozen families as `--bundles`. Until then the script registers HTE's synthetic families,
-  which is good for timing only.
+- `--bundles DIR` (required in real mode) reads the frozen families as chat 02's converter writes them
+  (`manhattan.families.hte_bundles`, PR #122). `bundles.json` and `manifest.json`:
+  - The manifest must carry `layout` (domain -> roots in column order), and it must equal the panel's. Bundles
+    address roots by column, so any other layout is refused.
+  - The manifest must also carry `template_modules`, which every process imports: the parent, the screen child and
+    each contract worker.
+  - Rehearsed end to end with chat 02's converter output on the synthetic panel: 3,100 candidates; kill and
+    resume; reconcile closed with 0 violations.
+- Registry records keep `synthetic: true`. It is HTE's record schema, part of every HF/HH/HS hash. The data claim is
+  the run identity's `data_class` (`vendor_historical_reconstructed`).
 - Coverage: the November 2026 export holds only 28 of the draft's futures (03-D23).
 - Copy back only `report.md`: it holds counts, hashes, states and timings. Never copy the store, the snapshot, the
   workspace or the contract results.

@@ -133,7 +133,7 @@ OPENBLAS_NUM_THREADS=1 caffeinate -i python scripts/manhattan_real_screen.py \
   --instruments <reviewed instrument file> \
   --authorization ~/manhattan-private/authorization.json \
   --delay-minutes 960 --delay-reference "03-D1, master under delegation, 2026-12-21" \
-  --owner-approval "<your commit or issue>" --target <N> --workers 7
+  --owner-approval "<your commit or issue>" --bundles <frozen families folder> --workers 7
 ```
 
 - The roots come from the reviewed instrument file. Each root is read from whichever folder has it, and the
@@ -157,8 +157,8 @@ Adding them means a new export on the Windows server while the subscription runs
 `scripts/norgate_export.py` would need those codes added. Until then the rates domain has four European bonds.
 Spot FX (H.10, CBRT) is not in this run either: it is a separate source, to be captured first.
 
-**Still to come before a real run:** the frozen families (`--bundles`), from the pre-registration. Without them,
-the script registers HTE's synthetic benchmark families on the real panel, which is only good for timing.
+**The families.** Add `--bundles <folder>` to the command. The folder holds the frozen families converted by
+chat 02's converter for this panel's layout, after the pre-registration. Real mode refuses to start without it.
 
 **If the iMac is busy** (for example with the simulation run): a private AWS Linux VM works the same way, with the
 same commands and the Linux lock file. No GitHub-hosted runner and no cloud Claude session ever runs step 7.

@@ -65,7 +65,14 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     a = types.SimpleNamespace(root=root, rehearsal=False, snapshot=[str(snaps["futures"]), str(snaps["financials"])],
                               retrieved=[FP.RETRIEVED.isoformat()] * 2, metadata=str(snaps["metadata"]),
                               instruments=str(inst), authorization=str(tmp_path / "auth.json"), delay_minutes=960,
-                              delay_reference="synthetic test", owner_approval="synthetic test", target=300)
+                              delay_reference="synthetic test", owner_approval="synthetic test", target=300,
+                              bundles=None)
+    assert any("--bundles" in p for p in m.real_inputs_problems(a))      # real mode needs the frozen families
+    bdir = tmp_path / "bundles"
+    bdir.mkdir()
+    (bdir / "bundles.json").write_text("[]")
+    (bdir / "manifest.json").write_text("{}")
+    a.bundles = str(bdir)
     assert m.real_inputs_problems(a) == []
     bad = types.SimpleNamespace(**{**vars(a), "retrieved": a.retrieved[:1], "metadata": None})
     probs = m.real_inputs_problems(bad)
@@ -88,6 +95,39 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     assert set(panel.domains()) == {"commodity", "rates"}
     assert rep.data["steps"]["4_panel"]["data_class"] == "vendor_historical_reconstructed"
     assert rep.data["steps"]["4_panel"]["cost_template_roots"] == ["QA", "QB", "QR"]
+    _write_bundles(bdir, {"commodity": ["QA", "QB"], "rates": ["QR"]})
     m.register(a, rep)
-    assert rep.data["steps"]["5_register"]["domains"] == ["commodity", "rates"]
-    assert rep.data["steps"]["5_register"]["candidates"] > 0
+    step = rep.data["steps"]["5_register"]
+    assert step["domains"] == ["commodity", "rates"] and step["candidates"] > 0
+    assert step["workload"] == "frozen families (--bundles)" and len(step["bundles_sha256"]) == 64
+
+
+def _write_bundles(d, layout, templates=None, modules=()):
+    """Bundles in the converter's format (chat 02's ``hte_bundles.write``) from HTE's own templates."""
+    import json
+    from manhattan.hte import workload as WL
+    bundles, _ = WL.build(300, domains=tuple(layout))
+    if templates:
+        bundles = [type(b)(b.family, b.hypothesis, {**b.spec, "template": templates}) for b in bundles]
+    (d / "bundles.json").write_text(json.dumps([{"family": b.family, "hypothesis": b.hypothesis, "spec": b.spec}
+                                                for b in bundles]))
+    (d / "manifest.json").write_text(json.dumps({"layout": layout, "template_modules": list(modules)}))
+
+
+def test_bundles_are_refused_for_another_layout_or_an_unregistered_template(tmp_path):
+    import types
+    import pytest
+    m = _mod()
+    panel = types.SimpleNamespace(meta={"commodity": [types.SimpleNamespace(root="QA"), types.SimpleNamespace(root="QB")]})
+    _write_bundles(tmp_path, {"commodity": ["QB", "QA"]})
+    with pytest.raises(SystemExit, match="converted for layout"):
+        m.read_bundles(tmp_path, panel)                       # same roots, other column order: refused
+    (tmp_path / "manifest.json").write_text('{"template_modules": []}')
+    with pytest.raises(SystemExit, match="no 'layout'"):
+        m.read_bundles(tmp_path, panel)
+    _write_bundles(tmp_path, {"commodity": ["QA", "QB"]}, templates="fam_window_not_imported")
+    with pytest.raises(SystemExit, match="not registered"):
+        m.read_bundles(tmp_path, panel)
+    _write_bundles(tmp_path, {"commodity": ["QA", "QB"]})
+    bundles, h = m.read_bundles(tmp_path, panel)
+    assert bundles and set(h) == {"bundles_sha256", "manifest_sha256"}
