@@ -124,6 +124,14 @@ runs provide; V3 in every V3 scenario (D02–D08 as well); and a form inside the
 the twins, where the filter must come before the hedge is re-estimated in each resample. Those are route B's
 development runs (SIM_PREREG v3 §4). Until they pass, W and S(i) stay off.
 
+**The family-level form, measured.** The implementation (`manhattan/stats/spa_prewhiten.py`) uses one coefficient per
+family (`φ⁺ = max(0, mean of the variants' φ̂)`). The hedge-aware form needs that: it filters the factors too, and
+its resampled hedged means are one matrix product over shared factors. It filters the unhedged returns and the
+factors before the hedge is re-estimated in each resample. On new families (run-log note
+`note-chat01-spa-prewhiten-family`), size at 0.05 for the 3.1 test against the family-level prewhitened test is:
+D07a 0.0590/0.0512; D01 0.0568/0.0563; D07b 0.0462/0.0462 (nothing filtered); hedge-aware D11 0.0440/0.0440;
+D07ah 0.0465/0.0400.
+
 ### C7. §7–§9, the model and its tiers: outside set 2's scope (assessment)
 
 Route B may confirm S(i), W and the selection of a screening candidate on held-out set 2 **without** M. Nothing in
