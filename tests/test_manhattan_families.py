@@ -336,3 +336,15 @@ def test_batch_5_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_5()
     assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
     for path, text in N.outputs(C.HERE / "batch_05.yaml").items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+def test_batch_6_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_6():
+    doc6 = C.load(C.HERE / "batch_06.yaml")
+    assert [f["key"] for f in doc6["families"]] == [f"B6-F{i}" for i in range(250, 260)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc6, d)) == []
+    c = N.census(C.with_density(N.merged(doc6), "dense"), None)
+    assert c["totals"]["families"] == 259 and c["totals"]["scientific_classes"] == 259
+    assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+    for path, text in N.outputs(C.HERE / "batch_06.yaml").items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"

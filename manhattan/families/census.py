@@ -353,7 +353,7 @@ def outputs(path: Path) -> dict[Path, str]:
 
 # The self-review's ten weakest families (README); a test checks this list against the README table.
 WEAK = ("B1-F22", "B1-F50", "B2-F51", "B2-F67", "B3-F123", "B3-F125", "B3-F128", "B3-F164", "B3-F199", "B4-F209")
-LATEST = C.HERE / "batch_05.yaml"
+LATEST = C.HERE / "batch_06.yaml"
 TARGETS = (("coarse", 26), ("dense", 100), ("cap 200", 200))
 # measured or quoted per-1M costs (docs/manhattan/hte/BENCHMARKS.md, LIMITATIONS.md section 3)
 COST_PER_MILLION = (

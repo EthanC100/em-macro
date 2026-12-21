@@ -58,7 +58,9 @@ Batch 1 is counted. The rest is a plan (`manhattan/families/campaign_plan.yaml`,
 | batch 3 (counted, coarse / dense) | 79 | 100 | 2,319 / 7,250 | 15,030 / 45,972 |
 | batch 4 (counted, coarse / dense) | 34 | 36 | 864 / 1,926 | 7,920 / 17,280 |
 | batch 5 (counted; executables under the campaign bindings) | 16 | 17 | 382 / 723 | 23,904 / 44,496 |
-| **batches 1 to 5, dense, campaign bindings `m02-bind/1`** | **249** | 306 | **16,866** | **980,064** |
+| batches 1 to 5, dense, campaign bindings `m02-bind/1` | 249 | 306 | 16,866 | 980,064 |
+| batch 6 (counted; campaign bindings) | 10 | 10 | 217 / 339 | 12,720 / 20,016 |
+| **batches 1 to 6, dense, campaign bindings `m02-bind/1`** | **259** | 316 | **17,205** | **1,000,080** |
 | plan, all batches | 410 | 985 | 98,500 | **985,000** |
 
 Per domain (plan): FX 110 families, DM rates 70, EM rates 60, commodities 110, gold 20, equities 40 (the TE and NT

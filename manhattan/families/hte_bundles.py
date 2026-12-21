@@ -52,7 +52,7 @@ from manhattan.hte import templates as TP
 from . import catalogue as C
 from . import kinds as K
 
-LATEST = C.HERE / "batch_05.yaml"
+LATEST = C.HERE / "batch_06.yaml"
 HTE_DOMAIN = {"dm_rates_daily": "rates", "commodities_daily": "commodity", "gold_daily": "commodity",
               "fx_daily": "fx"}
 MASK_MAX = 2 ** 31 - 1
