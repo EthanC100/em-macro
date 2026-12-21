@@ -201,8 +201,9 @@ class FeatureCache:
             return np.nan_to_num(f, nan=0.0, posinf=0.0, neginf=0.0)
         if name == "absret":
             return np.abs(pn.returns(dom))
-        if name in ("volume", "oi", "open_interest"):   # feature view: each row's value as known at its decision
-            return np.array(pn.activity(dom)["volume" if name == "volume" else "open_interest"], dtype=float)
+        if name in ("volume", "oi", "open_interest", "dollar_volume"):   # feature view: known at each decision
+            key = {"oi": "open_interest"}.get(name, name)
+            return np.array(pn.activity(dom)[key], dtype=float)
         if name == "turnover":
             v, o = self.get(dom, "volume"), self.get(dom, "oi")
             with np.errstate(invalid="ignore", divide="ignore"):

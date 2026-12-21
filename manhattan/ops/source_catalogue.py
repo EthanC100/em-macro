@@ -510,3 +510,45 @@ def panel_name(ref: str) -> dict:
             return {**base, "kind": "unserved", "reason": "needs_definition",
                     "detail": f"event source {srv['events']} has no reference mapping yet"}
     return {**base, "kind": "unserved", "reason": "needs_definition", "detail": f"status {status}"}
+
+
+
+# ---------------------------------------------------------------- chat 02's event_window signals -> event names
+
+_ISO2 = {"BRL": "BR", "MXN": "MX", "COP": "CO", "IDR": "ID", "ZAR": "ZA", "PLN": "PL", "HUF": "HU", "THB": "TH",
+         "CLP": "CL", "CZK": "CZ", "KRW": "KR", "TRY": "TR", "INR": "IN"}
+# event_source: (source, event type, value attribute or None, filter attribute or None, entity -> filter value)
+_EVENT_WINDOWS = {
+    "rating_actions": ("agency_ratings", "rating_action", "direction", "country",
+                       lambda x: _ISO2.get(x.removesuffix("5Y"))),
+    "rating_upgrades_ig": ("agency_ratings", "upgrade_to_ig", None, "country", lambda x: _ISO2.get(x.removesuffix("5Y"))),
+    "em_eurobond_dates": ("issuance_events", "eurobond_pricing", None, "country",
+                          lambda x: _ISO2.get(x.removesuffix("5Y"))),
+    "unscheduled_cb_moves": ("unscheduled_cb_moves", "move", "direction", "bank", lambda x: x),
+    "export_bans": ("commodity_policy_events", "export_ban", None, "commodity", lambda x: x),
+    "mine_disruptions": ("commodity_policy_events", "mine_disruption", None, "commodity", lambda x: x),
+    "lng_train_starts": ("commodity_policy_events", "lng_train_start", None, None, lambda x: None),
+    "hurricane_landfalls": ("nhc_events", "landfall", "category", None, lambda x: None),
+    "tariff_events": ("commodity_policy_events", "tariff", "direction", "commodity", lambda x: x),
+}
+DERIVED_EVENT_SOURCES = {"unscheduled_cb_moves": "ops.vintages.with_unscheduled (from cb_decisions)"}
+
+
+def event_window_name(event_source: str, entity: str) -> dict:
+    """The ``panel.declared`` event name of one entity of an ``event_window`` signal (chat 02's ``event_source`` and
+    its ``instruments`` key), or a typed reason. ``direction`` names the attribute a signed family reads (``value``
+    of the event array): +1 upgrade, hike, tariff imposed or raised; -1 downgrade, cut, tariff suspended or removed
+    (EVENT_COLLECTION_RULES_DRAFT.md, attributes). Events are anchored when known (``anchor_rule: availability``)."""
+    from manhattan.hte.declared import event_name
+    if event_source not in _EVENT_WINDOWS:
+        return {"event_source": event_source, "entity": entity, "kind": "unserved", "reason": "needs_definition",
+                "detail": "no event mapping for this source"}
+    src, typ, attr, fk, fv = _EVENT_WINDOWS[event_source]
+    val = fv(entity) if fk else None
+    if fk and not val:
+        return {"event_source": event_source, "entity": entity, "kind": "unserved", "reason": "needs_definition",
+                "detail": f"no {fk} code for entity {entity!r}"}
+    return {"event_source": event_source, "entity": entity, "kind": "event",
+            "name": event_name(src, typ, attr, f"{fk}={val}" if fk else None),
+            "direction": attr if attr == "direction" else None,
+            "sources": [src] if src not in DERIVED_EVENT_SOURCES else ["cb_decisions"]}

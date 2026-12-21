@@ -108,7 +108,9 @@ class FencedPanel:
             r2 = np.random.default_rng(seed + 7)
             vol[tau + 1:] = np.exp(r2.normal(9.0, 1.0, vol[tau + 1:].shape))
             oi[tau + 1:] = np.exp(r2.normal(11.0, 1.0, oi[tau + 1:].shape))
-        return {"volume": vol[: self.fence], "open_interest": oi[: self.fence]}
+        level = 100.0 * np.exp(np.cumsum(np.nan_to_num(self._returns[domain]), axis=0))
+        return {"volume": vol[: self.fence], "open_interest": oi[: self.fence],
+                "dollar_volume": (vol * level)[: self.fence]}
 
     def declared(self, name: str) -> dict:
         """Synthetic declared arrays for any name (the keys a vendor panel's ``declared`` serves: value, age_days,

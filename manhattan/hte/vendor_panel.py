@@ -276,9 +276,14 @@ class VendorPanel:
 
     def activity(self, domain: str) -> dict:
         """Volume and open interest of the held contract, feature view (as known at each row's decision), cut at
-        the fence: ``{"volume", "open_interest"}`` (n, A). NaN where unknown (spot FX has none)."""
+        the fence: ``{"volume", "open_interest", "dollar_volume"}`` (n, A); dollar volume is volume x the known
+        level x the contract multiplier (in the instrument's currency). NaN where unknown (spot FX has none)."""
         mk = self._market[domain]
-        return {"volume": mk["volume"][: self.fence], "open_interest": mk["open_interest"][: self.fence]}
+        mult = np.array([m.multiplier for m in self.meta[domain]], float)
+        with np.errstate(invalid="ignore"):
+            dv = mk["volume"] * mk["known_level"] * mult[None, :]        # all feature view: known at the decision
+        return {"volume": mk["volume"][: self.fence], "open_interest": mk["open_interest"][: self.fence],
+                "dollar_volume": dv[: self.fence]}
 
     def declared_names(self) -> tuple:
         return tuple(sorted(self._declared))

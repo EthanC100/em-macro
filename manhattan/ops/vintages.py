@@ -412,6 +412,35 @@ def unscheduled_moves(tab: EventTable, source: str = "cb_decisions") -> list[tup
     return out
 
 
+def with_unscheduled(tab: EventTable, source: str = "cb_decisions") -> EventTable:
+    """A copy of ``tab`` with derived ``unscheduled_cb_moves``/``move`` events: each unscheduled policy-rate decision
+    (``unscheduled_moves``) with attributes ``bank`` and ``direction`` (+1 a hike, -1 a cut, 0 unchanged, against
+    the bank's previous decision known before it), known from the decision's own known day. Derived, never
+    captured: the captured sources keep their pinned definitions."""
+    import copy
+    out = copy.copy(tab)
+    out.versions = dict(tab.versions)
+    by_bank: dict = {}
+    for e in tab.as_of(date.max, "policy_rate", source):
+        by_bank.setdefault(dict(e.attributes).get("bank"), []).append(e)
+    flagged = {(b, eid) for b, _, eid, _ in unscheduled_moves(tab, source)}
+    for bank, evs in by_bank.items():
+        evs.sort(key=lambda e: (e.event_date, e.event_id))
+        prev = None
+        for e in evs:
+            rate = dict(e.attributes).get("rate")
+            if (bank, e.event_id) in flagged:
+                d = 0 if prev is None or rate is None else (1 if float(rate) > prev else -1 if float(rate) < prev else 0)
+                known = tab.known_day(source, "policy_rate", e.event_id)
+                ev = Event("move", e.event_id, e.event_date, e.announced,
+                           tuple(sorted({"bank": bank, "direction": d}.items())))
+                out.versions[("unscheduled_cb_moves", "move", e.event_id)] = [
+                    (known, ev, tab.reconstructed(source, "policy_rate", e.event_id))]
+            if rate is not None:
+                prev = float(rate)
+    return out
+
+
 def event_table(ledger, sources: dict) -> EventTable:
     tab = EventTable()
     first_day: dict = {}

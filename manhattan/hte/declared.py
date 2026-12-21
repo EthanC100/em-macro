@@ -266,3 +266,37 @@ def derive(vs, derived: dict, *, events=None):
             out.add(name, [r[0] for r in rows], [r[2] for r in rows], available=[r[1] for r in rows],
                     reconstructed=recon)
     return out
+
+
+def synthetic(panel, names, seed: int = 0) -> Declared:
+    """Deterministic synthetic declared arrays for ``names`` on ``panel`` (a rehearsal on a synthetic vendor-layout
+    panel), with exactly the keys real ones have: series get value, age_days and period; ``event:`` names get
+    value, age_days, rows_since and rows_to_next. Never data; the identity says so."""
+    n = len(panel.dates)
+    out = {}
+    for name in sorted(set(names)):
+        h = int.from_bytes(hashlib.sha256(f"{seed}:{name}".encode()).digest()[:8], "big")
+        rng = np.random.default_rng(h)
+        idx = np.arange(n)
+        if name.startswith("event:"):
+            every = 5 + h % 40
+            last = (idx // every) * every
+            val = np.where(idx >= every, rng.normal(0.0, 1.0, n)[last], np.nan)
+            out[name] = {"value": val, "age_days": np.where(idx >= every, (idx - last) * 1.4, np.nan),
+                         "rows_since": np.where(idx >= every, (idx - last).astype(float), np.nan),
+                         "rows_to_next": np.where(idx % every >= every // 2, every - idx % every, np.nan).astype(float)}
+        else:
+            step = 1 + h % 21
+            upd = idx % step == 0
+            last = np.maximum.accumulate(np.where(upd, idx, 0))
+            out[name] = {"value": np.cumsum(np.where(upd, rng.normal(0.0, 1.0, n), 0.0)),
+                         "age_days": ((idx - last) * 1.4).astype(float), "period": last.astype(float)}
+        for a in out[name].values():
+            a.setflags(write=False)
+    identity = {"synthetic": True, "seed": seed, "names": sorted(set(names)), "panel": panel.data_hash}
+    h = hashlib.sha256(json.dumps(identity, sort_keys=True).encode())
+    for nm in sorted(out):
+        for k in sorted(out[nm]):
+            h.update(f"{nm}\0{k}\0".encode())
+            h.update(np.ascontiguousarray(out[nm][k]).tobytes())
+    return Declared(out, identity, h.hexdigest())

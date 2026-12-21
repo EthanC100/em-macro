@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,3 +169,42 @@ def test_metadata_files_merge_and_conflicts_are_refused(tmp_path):
     b.write_text(h + "QA,QA,QA-2019H,2026-11-19,2018-01-02,2019-03-14,\n")
     with pytest.raises(SystemExit, match="differs"):
         m.merged_metadata([a, b], tmp_path / "merged.csv")
+
+
+def test_rehearsal_attaches_synthetic_declared_arrays_and_checks_activity(tmp_path):
+    import json
+    import pickle
+    import types
+    from manhattan.hte import features as F
+    from manhattan.hte import vendor_panel as VP
+    from manhattan.marketdata import fixture_panels as FP
+    from datetime import date
+    m = _mod()
+    fs = FP.fixture_store(tmp_path / "store", ("XA", "XB"), first_year=2017, last_year=2020)
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA", "SYN_XB")),), date(2018, 1, 2),
+                              date(2019, 12, 31), fixture_seed=0)
+    panel = VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "panel.pkl").write_bytes(pickle.dumps(panel))
+    bdir = tmp_path / "b"
+    bdir.mkdir()
+    names = ["cot_disagg:mm:CL", "event:cb_decisions:policy_rate:rate@country=AU"]
+    (bdir / "manifest.json").write_text(json.dumps({"declared_names": names, "needs_activity": True}))
+    a = types.SimpleNamespace(root=root, bundles=str(bdir), rehearsal=True)
+    rep = m.Report(root, "rehearsal")
+    m.attach_declared(a, rep)
+    p2 = m.load_panel(root)                                     # re-hashed and re-verified
+    assert set(p2.declared_names()) == set(names) and p2.data_hash != panel.data_hash
+    assert set(p2.declared(names[1])) == {"value", "age_days", "rows_since", "rows_to_next"}
+    assert set(p2.declared(names[0])) == {"value", "age_days", "period"}
+    assert rep.data["steps"]["4b_declared"]["activity_domains"] == ["commodity"]
+    m.attach_declared(a, rep)                                   # idempotent on a rerun
+    c = F.FeatureCache(p2)
+    mk = p2.market("commodity")
+    want = mk["volume"] * mk["known_level"] * np.array([x.multiplier for x in p2.meta["commodity"]])[None, :]
+    assert np.allclose(c.get("commodity", "dollar_volume"), want, equal_nan=True)
+    real = types.SimpleNamespace(root=root, bundles=str(bdir), rehearsal=False)
+    (root / "panel.pkl").write_bytes(pickle.dumps(panel))
+    with pytest.raises(SystemExit, match="real mode"):
+        m.attach_declared(real, rep)

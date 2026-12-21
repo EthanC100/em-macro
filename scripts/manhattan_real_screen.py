@@ -436,6 +436,43 @@ def read_bundles(bundles_dir, panel) -> tuple[list, dict]:
                      "manifest_sha256": hashlib.sha256((d / "manifest.json").read_bytes()).hexdigest()}
 
 
+def attach_declared(a, rep: Report) -> None:
+    """The bundles' declared inputs (manifest ``declared_names``, ``needs_activity``, chat 02's converter).
+    Rehearsal: deterministic synthetic declared arrays are attached to the panel (``hte.declared.synthetic``,
+    inside its data hash), so declared-reading bundles run end to end. Real mode: declared series must come from
+    capture-built vintages (``hte.declared.build``), which the real run does not wire yet, so it refuses."""
+    import numpy as np
+    if not a.bundles:
+        return
+    man = json.loads((Path(a.bundles) / "manifest.json").read_text())
+    names = sorted(set(man.get("declared_names") or []))
+    t = _now()
+    panel = load_panel(a.root)
+    facts = {"declared_names": len(names)}
+    if names:
+        have = set(panel.declared_names())
+        if have:
+            missing = sorted(set(names) - have)
+            if missing:
+                raise SystemExit(f"the panel carries declared arrays without {missing[:5]}: rebuild the panel")
+        elif not a.rehearsal:
+            raise SystemExit("real mode: these bundles read declared series, and the real run does not yet build "
+                             "them from captured vintages (hte.declared.build); remove those bundles or wire it")
+        else:
+            from manhattan.hte import declared as DC
+            panel = panel.with_declared(DC.synthetic(panel, names))
+            with open(a.root / "panel.pkl", "wb") as f:
+                pickle.dump(panel, f)
+            facts["declared"] = "synthetic (rehearsal)"
+        facts["data_hash"] = panel.data_hash
+    if man.get("needs_activity"):
+        doms = sorted(d for d in panel.domains() if np.isfinite(panel.activity(d)["volume"]).any())
+        if not doms:
+            raise SystemExit("the bundles need volume and open interest, and no panel domain serves them")
+        facts["activity_domains"] = doms
+    rep.step("4b_declared", _now() - t, **facts)
+
+
 def register(a, rep: Report) -> None:
     from manhattan.hte import workload as WL
     from manhattan.hte.runner import Workspace
@@ -633,6 +670,7 @@ def main(argv=None) -> int:
     ing = snapshot_and_ingest(a, rep)
     if not (a.root / "panel.pkl").exists():
         build_panel(a, rep, ing)
+    attach_declared(a, rep)
     register(a, rep)
     out = screen(a, rep)
     contract(a, rep, out)

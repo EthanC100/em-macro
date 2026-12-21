@@ -121,3 +121,50 @@ def test_holiday_ret_keeps_holiday_rows_only():
     dates = np.array(["2019-12-24", "2019-12-26", "2019-12-27"], dtype="datetime64[D]")
     out = DV.holiday_ret(r, dates, lambda d: d == date(2019, 12, 26))            # Boxing Day (UK)
     assert out[:, 0].tolist() == [0.0, 0.02, 0.0]
+
+
+def test_every_event_window_entity_has_an_event_name():
+    ew = json.loads((Path(__file__).parent / "data" / "event_windows_4f8e243.json").read_text())["event_windows"]
+    n = 0
+    for es, ents in ew.items():
+        for ent in ents:
+            n += 1
+            x = SC.event_window_name(es, ent)
+            assert x["kind"] == "event", (es, ent, x)
+            src, typ, attr, where = DC.parse_event_name(x["name"])
+            if src in SC.DERIVED_EVENT_SOURCES:
+                assert typ == "move"
+            else:
+                assert typ in V.EVENT_SOURCES[src].event_types, (es, ent)
+            assert x["direction"] in (None, "direction")
+    assert n >= 30
+    assert SC.event_window_name("nope", "x")["kind"] == "unserved"
+
+
+def test_unscheduled_moves_are_served_as_signed_events(tmp_path):
+    import subprocess
+    from datetime import datetime, timezone
+    from manhattan.marketdata import fixture_panels as FP
+    from manhattan.hte import vendor_panel as VP
+    from manhattan.ops import store as ST
+    remote = tmp_path / "r.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    cb = V.EVENT_SOURCES["cb_decisions"]
+    raw = V.synthetic_events([
+        ("meeting", "m1", date(2019, 7, 31), date(2018, 12, 1), {"bank": "fed"}),
+        ("policy_rate", "r0", date(2019, 7, 31), date(2019, 7, 31), {"bank": "fed", "rate": 2.25}),
+        ("policy_rate", "r1", date(2019, 10, 15), date(2019, 10, 15), {"bank": "fed", "rate": 2.0})])   # unscheduled
+    it, files = V.capture_event_intent(cb, raw, datetime(2019, 1, 2, tzinfo=timezone.utc))
+    led.write([it], "capture", files)
+    ev = V.with_unscheduled(V.event_table(led, {cb.id: cb}))
+    fs = FP.fixture_store(tmp_path / "store", ("XA", "XB"), first_year=2018, last_year=2020)
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA", "SYN_XB")),), date(2019, 6, 3),
+                              date(2019, 12, 31), fixture_seed=0)
+    panel = VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
+    name = SC.event_window_name("unscheduled_cb_moves", "fed")["name"]
+    dec = DC.build(panel, None, DC.DeclaredSpec(events=(DC.parse_event_name(name),)), events=ev, fence=FENCE)
+    a = dec.arrays[name]
+    t = int(np.searchsorted(panel.dates, np.datetime64("2019-10-16")))      # announced 15 Oct: usable the next session
+    assert np.isnan(a["value"][t - 1]) and a["value"][t] == -1.0             # a cut, only the unscheduled one
+    assert np.isnan(a["value"][int(np.searchsorted(panel.dates, np.datetime64("2019-08-01")))])

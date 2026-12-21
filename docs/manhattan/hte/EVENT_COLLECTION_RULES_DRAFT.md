@@ -183,6 +183,23 @@ first collector checks each one and logs the check.
 - **Sources:** MOFCOM and the Customs Tariff Commission of the State Council (China); USTR press releases and Federal
   Register notices (US); the WTO Trade Monitoring Database as an index only.
 
+## Attributes each event row carries (the serving contract)
+
+Chat 02's `event_window` and event-series families read events by name: `event:<source>:<type>[:<attribute>]@<key>=<value>`
+(`ops.source_catalogue.event_window_name` and `panel_name`). So every collected row carries these attributes:
+
+| source / type | filter attribute | value attribute | notes |
+|---|---|---|---|
+| `agency_ratings` / `rating_action` | `country` (ISO 3166-1 alpha-2) | `direction`: +1 upgrade, -1 downgrade (long-term foreign-currency sovereign rating; outlook changes are not actions) | `agency` and `from`/`to` ratings recorded too |
+| `agency_ratings` / `upgrade_to_ig` | `country` | none (value 1) | the first agency move to investment grade |
+| `issuance_events` / `eurobond_pricing` | `country` | none | the pricing date of a sovereign USD or EUR benchmark bond |
+| `commodity_policy_events` / `export_ban` | `commodity` (wheat, corn, soybeans, rice, vegetable_oils) | none | `country` (actor) and `duty_specific` where applicable |
+| `commodity_policy_events` / `mine_disruption` | `commodity` (copper) | none | `mine` and stated `days` |
+| `commodity_policy_events` / `tariff` | `commodity` (soybeans) | `direction`: +1 imposed or raised, -1 suspended, exempted or removed | `country` (actor) |
+| `commodity_policy_events` / `lng_train_start` | none | none | `terminal`, `train`, `subtype` (first_cargo or commercial_operation) |
+| `nhc_events` / `landfall` | none | `category` (1-5, as first advised) | |
+| `unscheduled_cb_moves` / `move` | `bank` | `direction`: +1 hike, -1 cut, 0 unchanged | derived from `cb_decisions` (`ops.vintages.with_unscheduled`), never collected |
+
 ## unscheduled_cb_moves (a flag, not a collection)
 
 Policy-rate decisions already come from `cb_decisions`. A decision is **unscheduled** if its date is not on the
