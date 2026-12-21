@@ -1,6 +1,9 @@
 """The analytic hierarchical model of Protocol v3.1 section 7 with **two groups in the apparent edge**: a
 **development candidate** of worker chat 04 (Project Manhattan), specified in
 ``docs/manhattan/drafts/M_TWO_GROUP_SPEC.md`` before any fit was run. Not in force; no run of record uses it.
+**Its identification check failed** (NO-GO: the share is not identified in D02, where edges are rare;
+``results/manhattan_sim/v2/m04/IDENTIFICATION.md``). It is in no code list of the runner and no pipeline imports
+it; it is kept so that the check can be repeated or a revision retested.
 
     a_f ~ (1 − w) · [ (1 − π) Normal(μ_A, τ_A²) + π Normal(μ_A + Δ, τ_E²) ] + w Normal(μ_A, s_R²)
     θ_f = ρ_{m(f)} a_f + η_f,   η_f ~ (1 − w) Normal(0, 0.02²) + w Normal(0, s_R²)          (3.1, unchanged)
@@ -41,6 +44,7 @@ SHARE_GRID = 0.05 + 0.10 * np.arange(10)         # the retention spike's nodes (
 DELTA_GRID = 0.24 + 0.23 * (np.arange(12) + 0.5)  # midpoints of 12 equal cells on [0.24, 3.0]
 TAU_E_GRID = ha._half_normal_nodes(0.5, 3)
 CHUNK = 2_000_000               # array elements evaluated at a time: bounds memory, changes no number
+TIMING: dict = {}                # seconds by phase of the last fit_many call (development diagnostics)
 
 
 @dataclass(frozen=True)
@@ -142,13 +146,13 @@ def _keep(d: ha.Data, g: Grid, psi_grid) -> np.ndarray:
     return np.flatnonzero(keep.ravel())
 
 
-def _comp(d: ha.Data, sel, mu, tau, psi, nu, k, now, w: float, wide: bool, moments: bool):
+def _comp(d: ha.Data, sel, mu, tau, psi, nu, k, now, w: float, wide: bool, moments: bool, rho=ha.RHO_GRID):
     """One component of ``a_f`` for the families ``sel`` at the values ``mu, tau, psi`` (each ``(U,)``), every
     retention cell and every common-shock node: ``hier_analytic._components`` read at the narrow (``wide=False``)
     or wide component of ``a``, with ``η``'s two components mixed. Returns the log density ``(U, G, V, f)`` and,
     with ``moments``, ``Π``, mean, second moment and the wide-``η`` weight under that component."""
     ll, m, c = ha._components(d, sel, mu[:, None, None, None], tau[:, None, None, None], psi[:, None, None, None],
-                              ha.RHO_GRID[None, :, None, None], nu[None, None, :, None], k, now, moments=moments)
+                              rho[None, :, None, None], nu[None, None, :, None], k, now, moments=moments)
     ia = 1 if wide else 0
     lw = ll[..., ia, :] + _log([1.0 - w, w])
     T = logsumexp(lw, axis=-1)
@@ -178,7 +182,9 @@ def fit_many(data: ha.Data, specs=ha.SPECS, *, grid: Grid | None = None, draws: 
         t0 = time.time()
         psi_grid = g.psi if psi_fixed is None else np.array([float(psi_fixed)])
         shape = (g.mu.size, g.tau.size, psi_grid.size, g.share.size, g.delta.size, g.tau_e.size)
+        tk = time.time()
         kept = _keep(data, g, psi_grid)
+        TIMING["keep"] = time.time() - tk
         i_mu, i_tau, i_psi, i_sh, i_dl, i_te = np.unravel_index(kept, shape)
         N = kept.size
         lprior = (norm.logpdf(g.mu[i_mu], *ha.PRIORS["mu_A"]) - math.log(g.share.size) - math.log(g.delta.size)
@@ -199,60 +205,102 @@ def fit_many(data: ha.Data, specs=ha.SPECS, *, grid: Grid | None = None, draws: 
         def tables(sel, w, moments):
             return {c: _comp(data, sel, *v[:3], nu, k_f[sel], now_f[sel], w, v[3], moments) for c, v in vals.items()}
 
-        # pass 1: every class's log likelihood at every kept node, retention cell and shock node
+        tk = time.time()
+        # pass 1: every class's log likelihood at every kept node, retention cell and shock node. A family with no
+        # forward record has the same likelihood in every cell, so it is computed once per node.
         Lm = {w: np.zeros((M, N, G, V)) for w in ws}
         n_u = max(u0.shape[1], u1.shape[1], uR.shape[1])
-        fstep = max(1, CHUNK // (max(n_u, N) * G * V))
-        for a in range(0, F, fstep):
-            sel = np.arange(a, min(F, a + fstep))
+        hasF = data.has_forward
+        no_f = np.flatnonzero(~hasF)
+        nstep1 = max(1, CHUNK // max(1, no_f.size))
+        for w in ws:
+            if not no_f.size:
+                break
+            T = {c: _comp(data, no_f, *v[:3], np.zeros(1), k_f[no_f], now_f[no_f], w, v[3], False, rho=ha.RHO_GRID[:1])[0][:, 0, 0]
+                 for c, v in vals.items()}                                                     # (U, f)
+            l0, l1, lR = lw_sh[w]
+            for b in range(0, N, nstep1):
+                s_ = slice(b, min(N, b + nstep1))
+                tot = np.logaddexp(np.logaddexp(l0[s_, None] + T["0"][j0[s_]], l1[s_, None] + T["1"][j1[s_]]),
+                                   lR + T["R"][jR[s_]])                                        # (n, f)
+                for j in np.unique(cls[no_f]):
+                    Lm[w][j, s_] += tot[:, cls[no_f] == j].sum(axis=-1)[:, None, None]
+        with_f = np.flatnonzero(hasF)
+        fstep = max(1, CHUNK // (n_u * G * V))
+        for a in range(0, with_f.size, fstep):
+            sel = with_f[a : a + fstep]
             for w in ws:
                 T = tables(sel, w, False)
-                l0, l1, lR = lw_sh[w]
-                tot = np.logaddexp(np.logaddexp(l0[:, None, None, None] + T["0"][0][j0],
-                                                l1[:, None, None, None] + T["1"][0][j1]), lR + T["R"][0][jR])
-                for j in np.unique(cls[sel]):
-                    Lm[w][j] += tot[..., cls[sel] == j].sum(axis=-1)
+                top = np.maximum(np.maximum(T["0"][0].max(axis=0), T["1"][0].max(axis=0)), T["R"][0].max(axis=0))
+                E = {c: np.exp(T[c][0] - top) for c in T}                                       # (U, G, V, f), at most 1
+                a0, a1 = np.exp(lw_sh[w][0]), np.exp(lw_sh[w][1])
+                aR = math.exp(lw_sh[w][2])
+                nstep = max(1, CHUNK // (G * V * sel.size))
+                for b in range(0, N, nstep):
+                    s_ = slice(b, min(N, b + nstep))
+                    x = a0[s_, None, None, None] * E["0"][j0[s_]]
+                    x += a1[s_, None, None, None] * E["1"][j1[s_]]
+                    x += aR * E["R"][jR[s_]]
+                    x = np.log(x) + top                                                         # (n, G, V, f)
+                    for j in np.unique(cls[sel]):
+                        Lm[w][j, s_] += x[..., cls[sel] == j].sum(axis=-1)
+        TIMING["pass1"] = time.time() - tk
+        tk = time.time()
         weights = {}
         for sp in members:
             lq, lph = ha.rho_prior(sp.mu_rho)
-            L = Lm[sp.w]
-            A = np.empty((M, N, lq.shape[0], V))                                               # (M, N, Hn, V)
-            nstep = max(1, CHUNK // (M * lq.size * V))
+            Q = np.exp(lq)                                                                     # (Hn, G)
+            L = Lm[sp.w]                                                                       # (M, N, G, V)
+            Lt = np.moveaxis(L, 2, 3)                                                          # (M, N, V, G), a view
+            Lmax = Lt.max(axis=3, keepdims=True)
+            A = np.empty((M, N, V, Q.shape[0]))                                                # (M, N, V, Hn)
+            nstep = max(1, CHUNK // (M * V * G))
             for b in range(0, N, nstep):
                 s_ = slice(b, min(N, b + nstep))
-                A[:, s_] = logsumexp(lq[None, None, :, :, None] + L[:, s_, None, :, :], axis=3)
-            Tn = lprior[:, None, None] + lph[None, :, None] + lnu[None, None, :] + A.sum(axis=0)
+                A[:, s_] = Lmax[:, s_] + np.log(np.exp(Lt[:, s_] - Lmax[:, s_]) @ Q.T)
+            Tn = lprior[:, None, None] + lnu[None, :, None] + lph[None, None, :] + A.sum(axis=0)     # (N, V, Hn)
             logZ = float(logsumexp(Tn))
             W = np.empty_like(L)                                                               # (M, N, G, V)
-            nstep = max(1, CHUNK // (M * lq.size * V))
+            Wt = np.moveaxis(W, 2, 3)
             for b in range(0, N, nstep):
                 s_ = slice(b, min(N, b + nstep))
-                W[:, s_] = np.exp(logsumexp((Tn[s_] - logZ)[None, :, :, None, :] - A[:, s_, :, None, :]
-                                            + lq[None, None, :, :, None], axis=2) + L[:, s_])
+                B = (Tn[s_] - logZ)[None] - A[:, s_]                                            # (M, n, V, Hn)
+                Bmax = B.max(axis=3, keepdims=True)
+                Wt[:, s_] = np.exp(Lt[:, s_] + Bmax + np.log(np.exp(B - Bmax) @ Q))
             weights[sp.name] = (W, np.exp(logsumexp(Tn, axis=(1, 2)) - logZ), logZ)
+        TIMING["weights"] = time.time() - tk
+        tk = time.time()
         # pass 2: each family's posterior on the cells that carry weight
         acc = {}
         for sp in members:
             W = weights[sp.name][0]
-            live = np.flatnonzero(W.max(axis=0).ravel() >= ha.CELL_MIN)
+            live = np.flatnonzero(W.max(axis=0).ravel() >= ha.CELL_MIN)                      # as hier_analytic
+            TIMING["live"] = int(live.size)
             n_i, g_i, v_i = np.unravel_index(live, (N, G, V))
             Wc = W.reshape(M, -1)[:, live]
             Wc = Wc / Wc.sum(axis=1, keepdims=True)
             acc[sp.name] = np.zeros((5, F))                     # Π, mean, 2nd moment, conflict, edge group
             l0, l1, lR = lw_sh[sp.w]
-            fstep2 = max(1, CHUNK // max(live.size, n_u * G * V))
+            fstep2 = max(1, CHUNK // (5 * n_u * G * V))
             for a in range(0, F, fstep2):
                 sel = np.arange(a, min(F, a + fstep2))
                 T = tables(sel, sp.w, True)
-                parts = []
-                for c, jj, lw in (("0", j0, l0), ("1", j1, l1), ("R", jR, None)):
-                    idx = (jj[n_i], g_i, v_i)
-                    base = (lw[n_i][:, None] if lw is not None else lR) + T[c][0][idx]          # (cells, f)
-                    parts.append((base, [x[idx] for x in T[c][1:]]))
-                lz = np.logaddexp(np.logaddexp(parts[0][0], parts[1][0]), parts[2][0])
-                q = [np.exp(b - lz) for b, _ in parts]
-                stats = np.stack([sum(qk * mom[i] for qk, (_, mom) in zip(q, parts)) for i in range(4)] + [q[1]])
-                acc[sp.name][:, sel] = (stats * Wc[cls[sel]].T).sum(axis=1)
+                cstep = max(1, CHUNK // sel.size)
+                for b in range(0, live.size, cstep):
+                    cs = slice(b, min(live.size, b + cstep))
+                    ni, gi, vi = n_i[cs], g_i[cs], v_i[cs]
+                    parts = []
+                    for c, jj, lw in (("0", j0, l0), ("1", j1, l1), ("R", jR, None)):
+                        idx = (jj[ni], gi, vi)
+                        base = (lw[ni][:, None] if lw is not None else lR) + T[c][0][idx]       # (cells, f)
+                        parts.append((base, [x[idx] for x in T[c][1:]]))
+                    lz = np.logaddexp(np.logaddexp(parts[0][0], parts[1][0]), parts[2][0])
+                    q = [np.exp(b_ - lz) for b_, _ in parts]
+                    wt = Wc[cls[sel]][:, cs].T                                                  # (cells, f)
+                    for i in range(4):
+                        acc[sp.name][i, sel] += (wt * sum(qk * mom[i] for qk, (_, mom) in zip(q, parts))).sum(axis=0)
+                    acc[sp.name][4, sel] += (wt * q[1]).sum(axis=0)
+        TIMING["pass2"] = time.time() - tk
         shared = time.time() - t0
         for sp in members:
             t1 = time.time()

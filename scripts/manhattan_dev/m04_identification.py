@@ -16,6 +16,7 @@ first ran:
     python scripts/manhattan_dev/m04_identification.py run D08 D02 D10 [--reps 12] [--workers 3]
     python scripts/manhattan_dev/m04_identification.py run D01                 # reported only
     python scripts/manhattan_dev/m04_identification.py verdict
+    python scripts/manhattan_dev/m04_identification.py report                  # IDENTIFICATION.md
 
 The inputs are the HB pipeline's own (``hb_v2.build_data`` replayed through every quarterly review in order), and
 the one-group fit's calibration counts are compared with the records of the pilot of record
@@ -184,14 +185,115 @@ def verdict(scenarios=DECISIVE) -> dict:
     return res
 
 
+def report() -> str:
+    """``results/manhattan_sim/v2/m04/IDENTIFICATION.md`` from the rows on file."""
+    v = verdict(DECISIVE)
+    f3 = lambda x: "–" if x is None else f"{x:.3f}"
+    yes = lambda b: "not evaluated" if b is None else ("met" if b else "**not met**")
+    L = ["# The two-group model in the apparent edge: the edge share is not identified in D02 (NO-GO)", "",
+         "Written by `scripts/manhattan_dev/m04_identification.py report` (worker chat 04, Scoring model M, 2026-12-21). "
+         "**Synthetic data only. Development scenarios only (seed branch 0); no held-out world or set was run.** A "
+         "development experiment outside the runner (run-log note `note-chat04-m-identification`): it decides nothing "
+         "of record, and no pipeline uses the model.", "",
+         "## 1. What was tested, and when the test was fixed", "",
+         "The model and the criterion are in [docs/manhattan/drafts/M_TWO_GROUP_SPEC.md](../../../../docs/manhattan/drafts/M_TWO_GROUP_SPEC.md) "
+         "(sections 1 and 4), committed before any fit was run (commit `c0c541a`). The new axes' grid was coarsened "
+         "in step 2 for memory, before any development scenario was fitted (spec section 3, commit `e4ecfb8`); the "
+         "criterion was not changed. The model is `manhattan/stats/hier_twogroup.py`: 3.1's hump plus an edge group "
+         "`Normal(μ_A + Δ, τ_E²)` with share `π`, all learned; with `π = 0` it is 3.1's model number for number, and "
+         "its closed form and grid sums match brute force (`tests/test_manhattan_hier_twogroup.py`).", "",
+         "> GO if, in each of D08, D02 and D10 at HB, replications 0 to 11, at year 4 and at year 10, central model: "
+         f"(1) mean posterior sd of the share ≤ {SD_MAX}; (2) mean absolute error of its posterior mean against the "
+         f"true share (families whose true apparent edge is at least θ_min) ≤ {ERR_MAX}; (3) mean posterior "
+         f"probability of the edge group, families with a true apparent edge minus families without, ≥ {SEP_MIN} "
+         f"(each pool ≥ {POOL_MIN}); (4) every fit passes the grid gate. Otherwise NO-GO: stop at step 3.", "",
+         "**The inputs are the pilot of record's.** The HB pipeline's own functions and random streams, replayed "
+         "through every quarterly review; at all 72 fits the one-group model's calibration counts equal those of the "
+         "pilot of record (`results/manhattan_sim/v2/reps`, records reviewed every 63 days, code `4252b971`) bin for "
+         "bin.", "",
+         "## 2. Result", "",
+         "| scenario, date | true share (mean) | posterior mean of the share | (1) posterior sd ≤ 0.144 | (2) abs. error ≤ 0.10 | "
+         "(3) separation ≥ 0.25 (pools: edge / none) | (4) grid gate | passes |",
+         "|---|---|---|---|---|---|---|---|"]
+    for k in (f"{s} y{y}" for s in DECISIVE for y in YEARS):
+        r = v[k]
+        c = r["criteria"]
+        L.append(f"| {k.replace(' y', ', year ')} | {f3(r['true_share'])} | {f3(r['share_mean'])} | {f3(r['share_sd'])}: {yes(c['1'])} | "
+                 f"{f3(r['abs_err'])}: {yes(c['2'])} | {f3(r['separation'])} ({r['pools'][0]} / {r['pools'][1]}): {yes(c['3'])} | "
+                 f"{yes(c['4'])} | {'yes' if r['pass'] else '**no**'} |")
+    L += ["", f"**Verdict: {'GO' if v['GO'] else 'NO-GO'}.** "
+          + ("" if v["GO"] else "The share is identified in D08 and D10 but **not in D02**, where edges are rare: its "
+             "posterior sd is above the bound at both dates, its error is above the bound at year 4, and at year 10 "
+             "the groups do not separate the few families with an edge from the rest. Under the criterion fixed in "
+             "advance the work stops here."), ""]
+    rows = [json.loads(x) for x in (OUT / "identification_D02.jsonl").read_text(encoding="utf-8").splitlines()]
+    dl = [r["hyper_two"]["delta"] for r in rows]
+    L += ["## 3. Why D02 fails", "",
+          "With almost no edges (true share 0 to 0.07), the edge group has nothing to describe. It then sits at the "
+          f"smallest distance its prior allows above the base group (posterior mean of `Δ` {min(dl):.2f} to {max(dl):.2f}, "
+          "against a floor of 0.24 and a grid's first node of 0.355) with a spread of 0.2 to 0.3, and the two groups "
+          "make one hump. A hump can be split between them in any proportion, so the share keeps a long tail: the "
+          "lowest node (0.05) holds most of the mass, and the rest spreads over 0.15 to 0.95. The grid's lowest node "
+          "also sits above the truth (about 0.015), which alone costs about 0.035 of error.", "",
+          "| date | posterior mass on the lowest node, 0.05 (mean; range) | posterior mean of `Δ` (mean) | posterior mean of `τ_E` (mean) | families with a true edge per replication (mean) |",
+          "|---|---|---|---|---|"]
+    for y in YEARS:
+        q = [r for r in rows if r["year"] == y]
+        low = [r["share_post"][0] for r in q]
+        L.append(f"| year {y} | {np.mean(low):.2f} ({min(low):.2f} to {max(low):.2f}) | {np.mean([r['hyper_two']['delta'] for r in q]):.2f} | "
+                 f"{np.mean([r['hyper_two']['tau_E'] for r in q]):.2f} | {np.mean([r['eg_edge_n'] for r in q]):.1f} |")
+    gap = lambda s_, y: v[f"{s_} y{y}"]["share_mean"] - v[f"{s_} y{y}"]["true_share"]
+    L += ["", f"In D08 and D10 the edge group has members. D08's posterior mean is {gap('D08', 4):+.3f} and "
+          f"{gap('D08', 10):+.3f} from the truth at years 4 and 10 (families with an apparent edge just above `θ_min` "
+          f"are read as base); D10's {gap('D10', 4):+.3f} and {gap('D10', 10):+.3f}.", "",
+          "## 4. Reported, not decisive", "",
+          "The central model's expected calibration error, by the pipeline's estimator (bins with at least 200 "
+          "family observations, pooled over the 12 replications; V6's bound is 0.10 on the upper end of an "
+          "interval, which 12 replications do not give):", "",
+          "| scenario | year 4: one group / two groups | year 10: one group / two groups |", "|---|---|---|"]
+    for s in DECISIVE:
+        L.append(f"| {s} | {f3(v[f'{s} y4']['ece_one'])} / {f3(v[f'{s} y4']['ece_two'])} | "
+                 f"{f3(v[f'{s} y10']['ece_one'])} / {f3(v[f'{s} y10']['ece_two'])} |")
+    secs = [r["seconds_two"] for s in DECISIVE for r in
+            (json.loads(x) for x in (OUT / f"identification_{s}.jsonl").read_text(encoding="utf-8").splitlines())]
+    L += ["", "D08 at year 10 is the V6 failure of the full run (0.114 at 400 replications; the one-group figure here, "
+          f"{v['D08 y10']['ece_one']:.3f} on 12, reproduces it). With two groups it is {v['D08 y10']['ece_two']:.3f} on the "
+          "same 12 replications. That is the repair "
+          "the model was built for, and it works where it was aimed. It cannot turn the verdict: the criterion was "
+          "identification in all three scenarios, and the criterion is not moved after the result.", "",
+          f"**Cost.** One central-model fit took {np.median(secs):.0f} s (median; {min(secs):.0f} to {max(secs):.0f}) on one "
+          "core shared with another worker, against seconds for 3.1's model. A review needs six models at 40 "
+          "quarterly dates: about 10 to 13 hours of one core per HB replication with this code, so step 4's pilots "
+          "(60 replications) and the full run (2,000) would need a much faster implementation first. Exact speed-ups "
+          "already made (matrix products for the retention prior, families with no forward record once per node) "
+          "halve it; the rest is in the size of the grid (40,000 to 440,000 nodes of the apparent edge after "
+          "pruning, times 140 retention and shock cells).", "",
+          "## 5. What was done with it", "",
+          "- **Stopped at step 3, as the criterion says.** The model is in no code list of the runner, no pipeline "
+          "imports it, no other scenario was run with it (D01, D05: not run), and no protocol or pre-registration text "
+          "was drafted.",
+          "- **Kept:** the model, its tests, this script and its rows (`identification_D08.jsonl`, `_D02`, `_D10`), "
+          "so the check can be repeated or a revision retested.", "",
+          "## 6. What this file does not show", "",
+          "1. Anything at a pre-registered count: 12 replications per scenario, central model only.",
+          "2. That no two-group prior can be identified: only that this one, with its edge group allowed within 0.24 of "
+          "the base group and its share's lowest node at 0.05, is not identified where edges are rare.",
+          "3. V6, V7, V8 or V12 for the model: none was computed (step 4 was not reached).", ""]
+    text = "\n".join(L)
+    (OUT / "IDENTIFICATION.md").write_text(text, encoding="utf-8")
+    return text
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("run", "verdict"))
+    ap.add_argument("cmd", choices=("run", "verdict", "report"))
     ap.add_argument("scenarios", nargs="*", default=list(DECISIVE))
     ap.add_argument("--reps", type=int, default=12)
     ap.add_argument("--workers", type=int, default=3)
     a = ap.parse_args()
     if a.cmd == "run":
         run(a.scenarios, a.reps, a.workers)
-    else:
+    elif a.cmd == "verdict":
         print(json.dumps(verdict(a.scenarios or DECISIVE), indent=1))
+    else:
+        print(report())
