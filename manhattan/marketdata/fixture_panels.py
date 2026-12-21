@@ -1,0 +1,121 @@
+"""Synthetic vendor-layout stores for the HTE real-data path (tests and benchmarks only; no licensed byte).
+
+``fixture_store(root, ...)`` writes deliveries in the **real vendor layouts** (the Norgate export layout and the
+Databento ``statistics`` CSV layout) for fictitious futures roots, ingests them with the real adapters into a
+``DatasetStore`` under ``root`` (a temporary directory, never inside the repository for a licensed-layout source),
+and returns what ``manhattan.hte.vendor_panel.build`` needs. Every settlement comes from
+``adapters.fixture.synthetic_price`` (seeded SHA-256 numbers), so ``manhattan.hte.realdata.fixture_verified`` can
+regenerate it.
+
+The descriptors carry **synthetic test assumptions** for the publication delay (``delay_minutes``), marked as such:
+they are not owner decisions and say nothing about any vendor (03-D1 is open).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, datetime, time, timezone
+from pathlib import Path
+
+from manhattan import roles
+
+from .adapters import fixture as FX
+from .adapters.databento import DatabentoStatisticsAdapter, databento_source
+from .adapters.norgate import NorgateExportAdapter, norgate_source
+from .ingest import ingest
+from .schema import Instrument
+from .store import DatasetStore
+from .timing import ResearchClock
+from .vintages import VintageSet
+
+UTC = timezone.utc
+RETRIEVED = datetime(2026, 11, 19, 0, 0, tzinfo=UTC)
+FENCE = roles.Fence(date(2019, 12, 31), {}, False)                      # main's default: no reserve
+CLOCK = ResearchClock("America/New_York", time(17, 0))
+ROOTS = {                       # fictitious roots: id, exchange zone, close, currency
+    "XA": ("SYN_XA", "America/Chicago", time(13, 30), "USD"),
+    "XB": ("SYN_XB", "Europe/Berlin", time(17, 15), "USD"),
+    "XC": ("SYN_XC", "America/New_York", time(14, 30), "USD"),
+    "XD": ("SYN_XD", "America/Chicago", time(13, 0), "USD"),
+    "XE": ("SYN_XE", "Europe/London", time(16, 30), "USD"),
+    "XF": ("SYN_XF", "America/Chicago", time(13, 15), "USD"),
+}
+
+
+_ZONES = (("America/Chicago", time(13, 30)), ("America/New_York", time(14, 30)), ("Europe/London", time(16, 30)),
+          ("Europe/Berlin", time(17, 15)))
+
+
+def production_roots(sizes=(("commodity", 12), ("rates", 8), ("fx", 10))) -> dict:
+    """HTE domain -> fictitious roots, as many as HTE's synthetic panel has assets (12, 8, 10 by default), with
+    closes spread over four zones. Registers them in ``ROOTS``."""
+    out = {}
+    for dom, k in sizes:
+        out[dom] = []
+        for i in range(k):
+            r = f"X{dom[0].upper()}{i:02d}"
+            tz, close = _ZONES[i % len(_ZONES)]
+            ROOTS.setdefault(r, (f"SYN_{r}", tz, close, "USD"))
+            out[dom].append(r)
+    return out
+
+
+def instruments(roots) -> dict:
+    out = {}
+    for r in roots:
+        iid, tz, close, ccy = ROOTS[r]
+        out[iid] = Instrument(iid, "future", "futures_daily", tz, close, ccy, "SYNX", root=r, multiplier=1000.0,
+                              tick=0.01)
+    return out
+
+
+@dataclass(frozen=True)
+class FixtureStore:
+    store: DatasetStore
+    vintages: VintageSet
+    contracts: dict
+    instruments: dict
+    source_id: str
+    dataset_ids: tuple
+
+
+def fixture_store(root: Path, roots=("XA", "XB"), *, first_year: int = 2014, last_year: int = 2020,
+                  asof: date = date(2019, 12, 31), seed: int = 0, layout: str = "export", delay_minutes: int = 600,
+                  revise: dict | None = None, revise_final: dict | None = None, fence=FENCE,
+                  clock: ResearchClock = CLOCK, start: date = date(2014, 1, 1)) -> FixtureStore:
+    """One delivery per layout. ``layout``: ``export`` (backfilled snapshot, declared delay) or ``statistics``
+    (receipt times: a preliminary one minute after the close, the final eleven hours after it).
+    ``revise``/``revise_final``: {(contract, date): settle} (a value that is no longer the generator's)."""
+    insts = instruments(roots)
+    contracts = {}
+    for r in roots:
+        contracts.update(FX.synthetic_contracts(r, ROOTS[r][0], first_year, last_year))
+    st = DatasetStore(Path(root), allow_licensed=True)
+    if layout == "export":
+        src = norgate_source(delay_minutes=delay_minutes, delay_reference="synthetic test assumption",
+                             owner_approval="synthetic test (not an owner decision)")
+        files = FX.synthetic_norgate_export(contracts, asof, seed, revise=revise)
+        res = ingest(NorgateExportAdapter({r: ROOTS[r][0] for r in roots}, insts, src), files,
+                     request={"snapshot": "synthetic"}, retrieved_utc=RETRIEVED, instruments=insts, store=st,
+                     fence=fence, caller="session", policy="exclude")
+        ids = (res.dataset_id,)
+    elif layout == "statistics":
+        src = databento_source()
+        ids = []
+        for r in roots:
+            cs = {k: v for k, v in contracts.items() if k.startswith(r + "-")}
+            data, symbol_map = FX.synthetic_databento_statistics(cs, insts[ROOTS[r][0]], start, asof, seed,
+                                                                 revise_final=revise_final)
+            req = {"ts_format": "ns", "price_format": "fixed_1e9", "symbol_map": symbol_map}
+            res = ingest(DatabentoStatisticsAdapter(insts, src), {f"{r}.csv": data}, request=req,
+                         retrieved_utc=RETRIEVED, instruments=insts, store=st, fence=fence, caller="session",
+                         policy="exclude", contracts=cs)
+            ids.append(res.dataset_id)
+        ids = tuple(ids)
+    else:
+        raise ValueError("layout is 'export' or 'statistics'")
+    vs = VintageSet(st, ids, insts, {src.source_id: src}, clock)
+    return FixtureStore(st, vs, contracts, insts, src.source_id, ids)
+
+
+__all__ = ["fixture_store", "instruments", "production_roots", "FixtureStore", "FENCE", "CLOCK", "RETRIEVED",
+           "ROOTS"]

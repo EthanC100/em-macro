@@ -1,0 +1,516 @@
+"""The real-data path into HTE: a point-in-time panel built from ``manhattan.marketdata`` (vendor layouts).
+
+**Off by default.** ``realdata.verify_panel`` (the runner's data guard) accepts a ``VendorPanel`` only when every
+value it holds reproduces from the synthetic vendor-layout generators (``fixture_verified``), unless the owner
+switch ``realdata.REAL_DATA_ENABLED`` is on with a valid authorization. It is off, and this branch does not turn it
+on (docs/manhattan/hte/REAL_DATA.md, decision 03-D6).
+
+**Where values come from.** Only through ``manhattan.engine.pit.Window``: the builder opens one exploration window
+per instrument with ``VintageSet.reader(caller=, domain=, fence=)``, so ``manhattan.roles.check_read`` decides what
+may be read (with main's config nothing after 2019-12-31), every read is metered, and the window's store data hash
+enters the panel identity (owner decision A-3 alternative (b): reads through PIT windows before any real data).
+
+**Two views of each value (point in time).** For every session ``s`` and instrument:
+
+* the **feature view**: the value as known at the decision time of row ``s + a``, where ``a`` (the domain's
+  *feature shift*) is the smallest whole number of rows such that every session's value is known by then
+  (``Window.as_of_with_availability``; publication delay, vendor receipt times, late values). Later revisions are
+  not seen by the features: they are staler than reality, never ahead of it;
+* the **mark view**: the latest value known at the window's end (``Window.final``), which is what positions are
+  marked with. The *mark shift* ``m`` is the rows until the mark is known; the stage-3 vol scale waits for it.
+
+Templates read ``returns()`` and ``carry()`` (feature view); the kernels earn ``pnl_returns()`` (mark view).
+
+**Futures returns** are same-contract settlement changes: the contract held over session ``t`` is the front
+contract of ``manhattan.marketdata.continuous.front_contract`` (reference data only: last trade and first notice are
+scheduled in advance), and ``r[t] = S_c(t) / S_c(last session with a price) - 1`` with ``c`` that contract. The
+calendar gap at a roll is never a return. A roll is at the close of ``t`` when the front for ``t + 1`` differs;
+``rolls()`` marks it so that the execution stage charges both legs. A roll whose two prices are not both known on
+the roll day stops the build (``MarketDataError``): a missing price is never filled. Elsewhere a missing settlement
+(an exchange holiday on the weekday calendar) is a zero return and the next return spans the gap; more than
+``max_gap`` consecutive missing sessions stop the build.
+
+**Carry** of a futures root: ``(ln S_front − ln S_next) × 12 / months_apart`` from feature-view settlements of the
+front and the next contract, carried forward when a price is missing (what was last known).
+
+**Rows.** One weekday calendar ``[start, end]`` for every domain. ``fence`` is the first row whose mark is not known
+at the window's end (the panel never hands out rows it cannot mark).
+
+**Identity.** ``data_hash`` = SHA-256 of the builder version and code, the spec, the loaded dataset ids, each
+window's PIT store data hash, the clock, the timing and every array (``_hash``). ``verify_panel`` re-hashes the
+arrays before every run, so a panel whose arrays were swapped after building is refused.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+
+from manhattan.marketdata.continuous import front_contract
+from manhattan.marketdata.errors import MarketDataError
+from manhattan.marketdata.schema import parse_contract, session_dates
+from manhattan.marketdata.vintages import series_name
+from manhattan.spec import canonical_bytes
+
+BUILDER = "hte.vendor_panel/1"
+HTE_DOMAINS = ("commodity", "rates", "fx")
+_CODE = Path(__file__).resolve()
+
+
+def builder_code_sha256() -> str:
+    """The builder's own code and the market-data modules whose logic shapes the arrays."""
+    h = hashlib.sha256()
+    root = _CODE.parent.parent
+    for p in (_CODE, root / "marketdata" / "continuous.py", root / "marketdata" / "vintages.py",
+              root / "marketdata" / "timing.py", root / "engine" / "pit.py"):
+        h.update(p.name.encode() + b"\0" + p.read_bytes())
+    return h.hexdigest()
+
+
+@dataclass(frozen=True)
+class DomainSpec:
+    name: str                        # HTE domain: commodity | rates | fx
+    instruments: tuple               # marketdata instrument ids, column order
+
+    def __post_init__(self):
+        if self.name not in HTE_DOMAINS:
+            raise MarketDataError(f"HTE domain must be one of {HTE_DOMAINS}")
+        if not self.instruments or len(set(self.instruments)) != len(self.instruments):
+            raise MarketDataError("a domain lists each instrument once, at least one")
+        object.__setattr__(self, "instruments", tuple(self.instruments))
+
+
+@dataclass(frozen=True)
+class VendorPanelSpec:
+    source_id: str                   # one source per panel: vendors are never merged (DESIGN.md section 5)
+    domains: tuple                   # DomainSpec
+    start: date
+    end: date
+    roll_sessions: int = 5           # hold the front contract until this many weekdays before notice
+    max_gap: int = 5                 # consecutive missing sessions of a held contract before the build stops
+    max_feature_shift: int = 15      # publication delays above this many rows stop the build
+    ewm_halflife: int = 20           # ADV and volatility-in-points estimates (known at the decision)
+    fx: tuple = ()                   # ((currency, instrument_id), ...): base units per one unit of currency
+    fx_source_id: str | None = None  # source of the FX series (default: source_id)
+    fixture_seed: int | None = None  # synthetic vendor-layout fixtures only: the generator seed the guard checks
+
+    def __post_init__(self):
+        object.__setattr__(self, "domains", tuple(self.domains))
+        object.__setattr__(self, "fx", tuple(tuple(x) for x in self.fx))
+        names = [d.name for d in self.domains]
+        if not names or len(set(names)) != len(names):
+            raise MarketDataError("each HTE domain appears once, at least one")
+        if self.end <= self.start:
+            raise MarketDataError("end must be after start")
+        for k in ("roll_sessions", "max_gap", "max_feature_shift", "ewm_halflife"):
+            v = getattr(self, k)
+            if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+                raise MarketDataError(f"{k} is a positive whole number")
+
+    def as_dict(self) -> dict:
+        return {"source_id": self.source_id, "domains": [[d.name, list(d.instruments)] for d in self.domains],
+                "start": self.start.isoformat(), "end": self.end.isoformat(), "roll_sessions": self.roll_sessions,
+                "max_gap": self.max_gap, "max_feature_shift": self.max_feature_shift,
+                "ewm_halflife": self.ewm_halflife, "fx": [list(x) for x in self.fx],
+                "fx_source_id": self.fx_source_id, "fixture_seed": self.fixture_seed}
+
+
+@dataclass(frozen=True)
+class DomainTiming:
+    """Rows between a session and the moments that matter, the worst case over the domain's instruments and rows.
+
+    feature_shift ``a``   rows until every value of a session is known at a decision time
+    mark_shift ``m``      rows until its mark (the latest value at the window's end) is known
+    exec_after_decision   rows from the decision row to the fill row for lag 1: 1 when every close of the decision
+                          row is at or before the decision time (the next close is the first strictly after it),
+                          0 when some close comes after it (that close is the first strictly after the decision)
+    """
+    feature_shift: int
+    mark_shift: int
+    exec_after_decision: int
+
+    def execution_offset(self, lag: int) -> int:
+        """Rows from the session a position was computed from to the row whose settlement fills it: the decision
+        is taken ``a`` rows later, and the fill is the ``lag``-th close strictly after that decision."""
+        if isinstance(lag, bool) or not isinstance(lag, int) or lag < 1:
+            raise ValueError("a vendor panel executes with lag >= 1 (the next available settlement or later)")
+        return self.feature_shift + lag - 1 + self.exec_after_decision
+
+    def scale_shift(self, lag: int) -> int:
+        """Rows the stage-3 vol scale is moved back: own P&L through a session is usable once its mark is known."""
+        return self.execution_offset(lag) - self.feature_shift + self.mark_shift
+
+    def as_dict(self) -> dict:
+        return {"feature_shift": self.feature_shift, "mark_shift": self.mark_shift,
+                "exec_after_decision": self.exec_after_decision}
+
+
+@dataclass(frozen=True)
+class InstrumentMeta:
+    instrument_id: str
+    root: str
+    currency: str
+    tick: float
+    multiplier: float
+    exchange: str
+    asset_class: str
+
+    def as_dict(self) -> dict:
+        return {"instrument_id": self.instrument_id, "root": self.root, "currency": self.currency,
+                "tick": self.tick, "multiplier": self.multiplier, "exchange": self.exchange,
+                "asset_class": self.asset_class}
+
+
+@dataclass(frozen=True, eq=False)
+class VendorPanel:
+    """The HTE panel interface (as ``data.FencedPanel``) on vendor data. Construct only with ``build``."""
+    spec: VendorPanelSpec
+    data_hash: str
+    fence: int
+    dates: np.ndarray = field(repr=False)
+    _returns: dict = field(repr=False)          # feature view, (n, A)
+    _pnl: dict = field(repr=False)              # mark view, (n, A)
+    _carry: dict = field(repr=False)
+    _rolls: dict = field(repr=False)            # (n, A) bool: the held contract changes at this row's close
+    _market: dict = field(repr=False)           # per domain: level, exit_level, held, known_level, adv, vol_points
+    _fx: dict = field(repr=False)               # currency -> (n,) mark-view rate
+    timing: dict = field(default_factory=dict)  # domain -> DomainTiming
+    meta: dict = field(default_factory=dict)    # domain -> tuple of InstrumentMeta
+    provenance: dict = field(default_factory=dict)
+    _checks: dict = field(default_factory=dict, repr=False)    # values the fixture guard regenerates
+
+    def domains(self) -> tuple:
+        return tuple(self._returns)
+
+    def returns(self, domain: str) -> np.ndarray:
+        """Feature-view daily returns ``(fence, A)``: row ``t`` is session ``t``'s return as known ``a`` rows later."""
+        return self._returns[domain][: self.fence]
+
+    def pnl_returns(self, domain: str) -> np.ndarray:
+        """Mark-view daily returns ``(fence, A)``: what a position held over session ``t`` earns."""
+        return self._pnl[domain][: self.fence]
+
+    def carry(self, domain: str) -> np.ndarray:
+        return self._carry[domain][: self.fence]
+
+    def rolls(self, domain: str) -> np.ndarray:
+        return self._rolls[domain][: self.fence]
+
+    def market(self, domain: str) -> dict:
+        return {k: v[: self.fence] for k, v in self._market[domain].items()}
+
+    def fx(self) -> dict:
+        return {c: v[: self.fence] for c, v in self._fx.items()}
+
+    def n_assets(self, domain: str) -> int:
+        return self._returns[domain].shape[1]
+
+    def window(self, start: int, end: int) -> tuple[int, int]:
+        from .data import ProtectedDataRefused
+        if not 0 <= start < end:
+            raise ValueError("window must satisfy 0 <= start < end")
+        if end > self.fence:
+            raise ProtectedDataRefused(f"window end {end} is past the last markable row {self.fence}")
+        return start, end
+
+    def protected_tail(self, domain: str):
+        from .data import ProtectedDataRefused
+        raise ProtectedDataRefused("a vendor panel holds no protected rows: the PIT window's fence decides")
+
+    @property
+    def n_days(self) -> int:
+        return self.fence
+
+    def recompute_hash(self) -> str:
+        return _hash(self.provenance["identity"], self.dates, self._returns, self._pnl, self._carry, self._rolls,
+                     self._market, self._fx, self.fence)
+
+
+def _hash(identity: dict, dates, rets, pnl, carry, rolls, market, fx, fence) -> str:
+    h = hashlib.sha256(canonical_bytes({"identity": identity, "fence": int(fence)}))
+    h.update(np.ascontiguousarray(dates).astype("int64").tobytes())
+    for d in sorted(rets):
+        h.update(d.encode() + b"\0")
+        for arr in (rets[d], pnl[d], carry[d], rolls[d].astype(np.uint8)):
+            h.update(np.ascontiguousarray(arr).tobytes())
+        for k in sorted(market[d]):
+            a = market[d][k]
+            h.update(k.encode() + b"\0")
+            h.update(np.ascontiguousarray(a).tobytes() if a.dtype != object else canonical_bytes({"v": a.tolist()}))
+    for c in sorted(fx):
+        h.update(c.encode() + b"\0" + np.ascontiguousarray(fx[c]).tobytes())
+    return h.hexdigest()
+
+
+# -- reading through the PIT window -------------------------------------------------------------------------------
+
+class _Known:
+    """One series read through a sealed ``Window``: the row at which each session's value is first known and the
+    value known at any later row (``value_at``). ``rows`` are the panel's rows (weekday sessions)."""
+
+    def __init__(self, win, name: str, days64: np.ndarray, lo: int, hi: int):
+        self.n = days64.size
+        self.first = np.full(self.n, -1, np.int64)
+        self._win, self._name, self._days = win, name, days64
+        self.mark = np.full(self.n, np.nan)
+        self.mark_row = np.full(self.n, -1, np.int64)
+        if not win.has(name):
+            return
+        for r in range(lo, hi):
+            p, _, _ = win.as_of_with_availability(name, self._days[r].astype(object))
+            if p.size == 0:
+                continue
+            idx = np.searchsorted(self._days, p)
+            ok = (idx < self.n) & (self._days[np.minimum(idx, self.n - 1)] == p)
+            idx = idx[ok]
+            new = idx[self.first[idx] < 0]
+            self.first[new] = r
+        p, v, a = win.as_of_with_availability(name, self._days[-1].astype(object))
+        idx = np.searchsorted(self._days, p)
+        ok = (idx < self.n) & (self._days[np.minimum(idx, self.n - 1)] == p)
+        self.mark[idx[ok]] = v[ok]
+        arow = np.searchsorted(self._days, a[ok])            # first row whose day is >= the availability day
+        self.mark_row[idx[ok]] = arow
+
+    def values_at_shift(self, a: int, rows: np.ndarray) -> np.ndarray:
+        """Value of each session in ``rows`` as known at row ``session + a`` (NaN when not known by then or
+        when that row is past the panel)."""
+        out = np.full(rows.size, np.nan)
+        if not self._win.has(self._name):
+            return out
+        for j, s in enumerate(rows):
+            r = int(s) + a
+            if r >= self.n or self.first[s] < 0 or self.first[s] > r:
+                continue
+            p, v = self._win.as_of(self._name, self._days[r].astype(object))
+            k = int(np.searchsorted(p, self._days[s]))
+            if k < p.size and p[k] == self._days[s]:
+                out[j] = v[k]
+        return out
+
+
+def _months(cid: str) -> int:
+    _, y, m = parse_contract(cid)
+    return y * 12 + m
+
+
+def _ewm(x: np.ndarray, hl: int) -> np.ndarray:
+    """EWMA over rows through row t (NaN entries skipped; NaN until the first value)."""
+    lam = 0.5 ** (1.0 / hl)
+    out = np.full_like(x, np.nan)
+    acc = np.zeros(x.shape[1])
+    w = np.zeros(x.shape[1])
+    for t in range(x.shape[0]):
+        ok = np.isfinite(x[t])
+        acc = np.where(ok, lam * acc + (1 - lam) * np.nan_to_num(x[t]), acc)
+        w = np.where(ok, lam * w + (1 - lam), w)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[t] = np.where(w > 0, acc / w, np.nan)
+    return out
+
+
+def _ffill(x: np.ndarray) -> np.ndarray:
+    out = x.copy()
+    for t in range(1, out.shape[0]):
+        m = np.isnan(out[t])
+        out[t, m] = out[t - 1, m]
+    return out
+
+
+def _on_tick(x: float, tick: float) -> float:
+    q = round(x / tick)
+    if abs(q * tick - x) > 1e-6 * tick:
+        raise MarketDataError(f"a settlement {x!r} is off its tick grid {tick}: an adjusted series or a unit error")
+    return round(q * tick, 12)
+
+
+def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "session", fence=None) -> VendorPanel:
+    """Build the panel. ``contracts``: contract_id -> ``marketdata.schema.Contract`` (reference data; public).
+    ``fence``: a ``manhattan.roles.Fence`` (default: this checkout's ``config/manhattan.yaml``)."""
+    from manhattan.marketdata.fence import default_fence
+    fence = fence or default_fence()
+    insts = vintages.instruments
+    days = session_dates(spec.start, spec.end)
+    days64 = np.array(days, dtype="datetime64[D]")
+    n = len(days)
+    if n < 2:
+        raise MarketDataError("the panel needs at least two sessions")
+    decision = [vintages.decision_time(d) for d in days]
+    by_root: dict = {}
+    for c in contracts.values():
+        by_root.setdefault(c.instrument_id, []).append(c)
+    windows, store_hashes = {}, {}
+
+    def window_for(inst):
+        key = inst.domain
+        if key not in windows:
+            w = vintages.reader(caller=caller, domain=inst.domain, fence=fence).window(spec.start, spec.end)
+            windows[key] = w
+            store_hashes[key] = w.data_hash()
+        return windows[key]
+
+    rets, pnl, carry, rolls, market, timing, meta, checks = {}, {}, {}, {}, {}, {}, {}, {}
+    rows_all = np.arange(n)
+    for ds in spec.domains:
+        cols = []
+        for iid in ds.instruments:
+            inst = insts.get(iid)
+            if inst is None:
+                raise MarketDataError(f"unknown instrument {iid}")
+            if inst.asset_class != "future":
+                raise MarketDataError(f"{iid}: HTE domains hold futures roots (spot FX enters as an FX series)")
+            cs = sorted(by_root.get(iid, []), key=lambda c: (c.notice, c.contract_id))
+            if not cs:
+                raise MarketDataError(f"{iid}: no contract reference data")
+            win = window_for(inst)
+            held = [front_contract(cs, d, spec.roll_sessions).contract_id for d in days]
+            nxt_day = np.busday_offset(days64[-1], 1, roll="forward").astype(object)
+            held_after = held[1:] + [front_contract(cs, nxt_day, spec.roll_sessions).contract_id]
+            order = [c.contract_id for c in cs]
+            nxt = {cid: (order[k + 1] if k + 1 < len(order) else None) for k, cid in enumerate(order)}
+            need = sorted(set(held) | set(held_after) | {nxt[c] for c in held if nxt[c]})
+            known = {}
+            for cid in need:
+                rows = [t for t in range(n) if cid in (held[t], held_after[t], nxt.get(held[t]))]
+                lo = rows[0]
+                hi = min(n, rows[-1] + spec.max_feature_shift + 2)
+                known[cid] = (_Known(win, series_name(spec.source_id, iid, cid, "settle"), days64, lo, hi),
+                              _Known(win, series_name(spec.source_id, iid, cid, "volume"), days64, lo, hi))
+            cols.append((inst, cs, held, held_after, nxt, known))
+        # the domain's feature shift: rows from a session to the row its values are all known
+        a = 0
+        for inst, cs, held, held_after, nxt, known in cols:
+            for t in range(n):
+                for cid in {held[t], held_after[t]}:
+                    f = known[cid][0].first[t]
+                    if f >= 0:
+                        a = max(a, int(f) - t)
+        if a > spec.max_feature_shift:
+            raise MarketDataError(f"{ds.name}: values become known {a} rows after their session, above "
+                                  f"max_feature_shift {spec.max_feature_shift}")
+        # execution: the fill is the lag-th close strictly after the decision. If any instrument's close on a
+        # decision row is at or before that row's decision time, the first close after it is the next row's: the
+        # whole domain then fills one row later (conservative: never at a close that preceded the decision)
+        any_before = any(inst.close_utc(days[t]) <= decision[t] for inst, *_ in cols for t in range(n))
+        exec_after = 1 if any_before else 0
+        if exec_after == 0 and a == 0:
+            raise MarketDataError(f"{ds.name}: a session's values known before its own close: inconsistent clock")
+        A = len(cols)
+        R = np.zeros((n, A))
+        P = np.zeros((n, A))
+        C = np.full((n, A), np.nan)
+        RL = np.zeros((n, A), bool)
+        LV = np.full((n, A), np.nan)          # mark view: settlement of the month held after the close
+        EX = np.full((n, A), np.nan)          # mark view: settlement of the month held before the close
+        KL = np.full((n, A), np.nan)          # feature view: level known for sizing (the month held after)
+        VO = np.full((n, A), np.nan)          # feature view: volume of the held month
+        DV = np.full((n, A), np.nan)          # feature view: same-contract settlement change, points
+        HELD = np.empty((n, A), dtype=object)
+        mshift = 0
+        chk = []
+        for j, (inst, cs, held, held_after, nxt, known) in enumerate(cols):
+            fv = {cid: kn[0].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            vv = {cid: kn[1].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            mk = {cid: kn[0].mark for cid, kn in known.items()}
+            for cid, kn in known.items():
+                ok = np.isfinite(kn[0].mark)
+                if ok.any():
+                    mshift = max(mshift, int((kn[0].mark_row[ok] - np.flatnonzero(ok)).max()))
+                chk.append((inst.instrument_id, inst.root, cid, np.flatnonzero(np.isfinite(fv[cid])),
+                            fv[cid][np.isfinite(fv[cid])]))
+            for view, out, extra in ((fv, R, True), (mk, P, False)):
+                last_px, last_c, gap = math.nan, None, 0
+                for t in range(n):
+                    c = held[t]
+                    px = view[c][t]
+                    if c != last_c:                       # entered at the previous close (a roll): its price then
+                        prev = view[c][t - 1] if t > 0 else math.nan
+                        if t > 0 and not math.isfinite(prev):
+                            raise MarketDataError(f"{inst.instrument_id}: roll to {c} on {days[t - 1]} without "
+                                                  "both prices known (never filled)")
+                        last_px, last_c, gap = prev, c, 0
+                    if math.isfinite(px):
+                        if math.isfinite(last_px):
+                            if last_px <= 0:
+                                raise MarketDataError(f"{inst.instrument_id} {c}: a non-positive settlement cannot "
+                                                      "give a percentage return")
+                            out[t, j] = px / last_px - 1.0
+                            if extra:
+                                DV[t, j] = px - last_px
+                        last_px, gap = px, 0
+                    else:
+                        gap += 1
+                        if t > 0 and gap > spec.max_gap and (view is mk or t + a < n):
+                            raise MarketDataError(f"{inst.instrument_id} {c}: {gap} consecutive sessions without a "
+                                                  f"settlement (max_gap {spec.max_gap})")
+            for t in range(n):
+                RL[t, j] = held_after[t] != held[t]
+                LV[t, j] = mk[held_after[t]][t]
+                EX[t, j] = mk[held[t]][t]
+                KL[t, j] = fv[held_after[t]][t]
+                VO[t, j] = vv[held[t]][t]
+                HELD[t, j] = held_after[t]
+                f, b = fv[held[t]][t], fv[nxt[held[t]]][t] if nxt.get(held[t]) else math.nan
+                if math.isfinite(f) and math.isfinite(b) and f > 0 and b > 0:
+                    C[t, j] = (math.log(f) - math.log(b)) * 12.0 / (_months(nxt[held[t]]) - _months(held[t]))
+            for arr in (LV, EX):
+                col = arr[:, j]
+                fin = np.isfinite(col)
+                col[fin] = [_on_tick(float(x), inst.tick) for x in col[fin]]
+        if RL[0].any():                       # a roll at the first close: nothing was held before it
+            RL[0] = False
+            EX[0] = np.where(np.isfinite(LV[0]), LV[0], EX[0])
+        C = _ffill(C)
+        vol_pts = np.sqrt(_ewm(DV * DV, spec.ewm_halflife))
+        adv = _ewm(VO, spec.ewm_halflife)
+        rets[ds.name], pnl[ds.name], carry[ds.name], rolls[ds.name] = R, P, C, RL
+        market[ds.name] = {"level": LV, "exit_level": EX, "known_level": KL, "adv": adv, "vol_points": vol_pts,
+                           "held": HELD}
+        timing[ds.name] = DomainTiming(a, mshift, exec_after)
+        meta[ds.name] = tuple(InstrumentMeta(i.instrument_id, i.root, i.currency, float(i.tick),
+                                             float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols)
+        checks[ds.name] = chk
+    # the last markable row: every domain's marks known at the window's end
+    fence_row = n
+    for d in rets:
+        ok = np.flatnonzero(np.isfinite(market[d]["exit_level"]).all(axis=1))
+        if ok.size == 0:
+            raise MarketDataError(f"{d}: no session has every mark")
+        fence_row = min(fence_row, int(ok[-1]) + 1)
+    fxs = {}
+    for ccy, iid in spec.fx:
+        inst = insts.get(iid)
+        if inst is None:
+            raise MarketDataError(f"unknown FX instrument {iid}")
+        win = window_for(inst)
+        name = series_name(spec.fx_source_id or spec.source_id, iid, None, "mid")
+        if not win.has(name):
+            raise MarketDataError(f"FX series {name} is not in the window")
+        p, v = win.final(name)
+        s = np.full(n, np.nan)
+        idx = np.searchsorted(days64, p)
+        ok = (idx < n) & (days64[np.minimum(idx, n - 1)] == p)
+        s[idx[ok]] = v[ok]
+        fxs[ccy] = s
+    identity = {"builder": BUILDER, "builder_code_sha256": builder_code_sha256(), "spec": spec.as_dict(),
+                "datasets": list(vintages.dataset_ids), "pit_store_sha256": dict(sorted(store_hashes.items())),
+                "clock": {"tz": vintages.clock.tz, "decision_time": vintages.clock.decision_time.isoformat()},
+                "timing": {d: t.as_dict() for d, t in timing.items()},
+                "instruments": {d: [m.as_dict() for m in ms] for d, ms in meta.items()},
+                "caller": caller, "reconstructed": bool(vintages.reconstructed())}
+    dh = _hash(identity, days64, rets, pnl, carry, rolls, market, fxs, fence_row)
+    for dct in (rets, pnl, carry, rolls, fxs):
+        for arr in dct.values():
+            arr.setflags(write=False)
+    for m in market.values():
+        for arr in m.values():
+            arr.setflags(write=False)
+    prov = {"synthetic": False, "kind": "vendor", "builder": BUILDER, "identity": identity,
+            "reads": {k: int(w.reads) for k, w in windows.items()}, "summary": vintages.summary()}
+    return VendorPanel(spec=spec, data_hash=dh, fence=fence_row, dates=days64, _returns=rets, _pnl=pnl,
+                       _carry=carry, _rolls=rolls, _market=market, _fx=fxs, timing=timing, meta=meta,
+                       provenance=prov, _checks=checks)

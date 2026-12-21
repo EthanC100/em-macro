@@ -1,0 +1,274 @@
+# HTE on real data: the data path, lagged execution, and where the real-data screen runs
+
+Version 0.1, 2026-12-21, Project Manhattan worker 03 ("Data + fills"), branch `claude/m03-data-fills`. Code:
+`manhattan/hte/{vendor_panel,realdata,execution,contract_stage,bench_execution}.py`,
+`manhattan/marketdata/fixture_panels.py`. Tests: `tests/test_manhattan_hte_realdata.py` (synthetic vendor-layout
+fixtures only).
+
+**Status: built and tested on synthetic fixtures; real data is OFF.** Nothing on this branch fetches data, reads
+em-macro-data, holds a credential, spends money, evaluates a strategy on real returns, pre-registers anything, or
+edits a protected path or `config/manhattan.yaml`. The owner switch is designed here (section 5) and left off.
+
+## 1. What changed, in one table
+
+| before (main) | now (this branch) |
+|---|---|
+| HTE ran only on `data.generate` panels; `verify_synthetic` refused anything else (LIMITATIONS A6) | `vendor_panel.build` makes an HTE panel from `manhattan.marketdata` (Norgate export layout, Databento statistics layout) through sealed PIT windows; `realdata.verify_panel` admits it only when it is a verified synthetic vendor-layout fixture, or when the owner switch is on with an authorization |
+| positions filled **at the close they were decided from** (`same_close_fill_next_day_return/v1`, S10 F8, A10) | default `Policy.execution_lag = 1`: fill at the settlement of the lag-th close **strictly after the decision**, decision-time vol scale; same-close kept only as a labelled `benchmark_only` run |
+| one cost coefficient per domain, no rolls | on vendor panels: per row and asset cost coefficients derived from a per-root execution-realism `CostModel` at the price, ADV and volatility known at the decision; **both legs** charged on every roll |
+| PR #85/#93 contract execution unreachable from HTE (E1-E4, C2, C4, C11) | `contract_stage.evaluate` runs a candidate in whole contracts on the vendor panel's real held months through `execution_realism.adapter.execute`; measured per candidate (section 4) |
+| data identity = synthetic generator hash | vendor panel identity = builder code + spec + dataset ids + each PIT store hash + clock + timing + arrays; in the run identity with the execution offsets and the contract cost model id |
+
+## 2. The real-data path
+
+```
+vendor bytes (private store, outside the repo)
+  └─ marketdata adapters (Norgate export / Databento statistics; fence at parse time; licence check)
+       └─ DatasetStore (immutable, hash-chained) ── VintageSet (first-seen history, revisions)
+            └─ Reader(caller, domain, fence=config/manhattan.yaml) ── Window (sealed, metered, check_read)
+                 └─ vendor_panel.build ── VendorPanel ── realdata.verify_panel ── HTE Runner
+```
+
+**Only through PIT windows.** The builder opens one exploration `Window` per fence domain with
+`VintageSet.reader(...)`, so `manhattan.roles.check_read` decides what may be read (main's config: nothing after
+2019-12-31; tested), every read is counted (`provenance.reads`), and each window's `PitStore.data_hash()` enters
+the panel identity. This is owner decision A-3 alternative (b), the one the accounting memo requires before any real
+data ([DECISIONS.md](../hte_accounting/DECISIONS.md) A-3; 03-D5).
+
+**Two views of every value.**
+
+| view | what it is | who reads it |
+|---|---|---|
+| feature view | the value of session `s` as known at the decision time of row `s + a`; `a` (the domain's *feature shift*) is the smallest whole number of rows by which every session's value is known (declared publication delay, vendor receipt times, late values) | templates: `returns()`, `carry()`; sizing and cost estimates (`known_level`, `adv`, `vol_points`) |
+| mark view | the latest value known at the window's end (`Window.final`) | P&L: `pnl_returns()`; the settlement panel of the contract stage |
+
+A later revision is never seen by the features (staler than reality, never ahead of it). The mark shift `m` (rows
+until a mark is known) moves the vol scale back so it never uses an unpublished final (tested on the receipt-time
+layout: preliminary one minute after the close, final eleven hours later, `m = 1`).
+
+**Futures.** The contract held over session `t` is `marketdata.continuous.front_contract` (reference data only,
+`roll_sessions` weekdays before notice). Returns are same-contract settlement changes; the calendar gap at a roll is
+never a return; a roll is marked at the close where the held month changes; a roll whose two prices are not both
+known stops the build (never filled; tested). An exchange holiday on the weekday calendar is a zero return and the
+next return spans it; more than `max_gap` consecutive missing settlements stop the build. Carry is
+`(ln S_front − ln S_next) × 12 / months apart` on feature-view settlements. Prices are unadjusted in exchange units
+and are checked against the tick grid.
+
+**Point-in-time, tested.** Values after a date `T` (sessions after `T`, and later deliveries) change nothing in
+any array at or before `T`, and change no candidate's net series on window rows that earn sessions up to `T`, with
+contract costs, rolls and the vol scale included (`test_values_after_t_never_change_anything_before_t`).
+
+## 3. Execution of the screen
+
+A position computed from data through session `t` is filled at the close of row `t + k` and earns from the session
+after (`execution.py`, `kernels.align(..., offset=k)`):
+
+| panel | `k` |
+|---|---|
+| synthetic generator | `lag` (data through close `t` is known at that close; PR #85's rule from there) |
+| vendor | `a + lag − 1 + e`: decision `a` rows later at the research clock (17:00 New York in the fixtures), then the `lag`-th close strictly after it; `e = 1` when any close of the decision row precedes the decision time, so no fill is ever at a close before its decision |
+
+With the fixtures' test assumption of a 10-hour publication delay, `a = 1`, `e = 1`, so `k = 2` at lag 1: a
+settlement of Monday is used Tuesday at 17:00 New York and filled at Wednesday's settlement.
+
+- **Vol scale at decision time** (EXECUTION_REALISM.md I7): period `i` uses the scale of `i − (k − a + m)`
+  (`kernels.shift_scales`); the reference loop (`ref_stage3_series`) does the same and agrees to rounding.
+- **Costs.** Synthetic panels keep the domain constants. Vendor panels with a `contract_costs` model get
+  `c, k` per row and asset from `execution_realism.costs.hte_equivalent_coefficients` (spread and slippage ticks
+  over price, fees over notional, square-root impact at `Policy.capital` over ADV), at values known at the decision,
+  times the candidate's cost multiplier. `Policy.capital` is in the policy hash, so HTE's hidden capital-to-ADV
+  ratio (I4) is now stated.
+- **Rolls.** A fill row on which the held month changes is charged `|P[t−1]| + |P[t]|` (and two impact legs)
+  instead of `|P[t] − P[t−1]|`, in stages 1-3 and the stage-4 M_eff recomputation.
+- **Identity.** `run_identity["execution"]` is `next_available_settlement_fill/v1` (or the old label at lag 0);
+  `execution_detail` holds each domain's `offset`, `scale_shift`, cost basis and the contract cost model id; the lag
+  and capital are policy fields. Each change is a new run (tested).
+- **Same close** survives only as `Policy(execution_lag=0, benchmark_only=True)`, labelled as before. A fixture with
+  a planted lag-1 reversal shows why: the same-close fade earns it, the lagged one does not (tested).
+
+Every HTE package still says `realistic_return_claims: false`; the use restriction and warnings now say
+"lagged execution with screening-grade costs" (or "same-close" for the benchmark), and `data_class` says
+`synthetic`, `synthetic_vendor_layout` or `vendor_historical_reconstructed`.
+
+## 4. The contract-level stage and its cost
+
+`contract_stage.evaluate(runner, i, market, costs)` takes the screen's own positions, offset and decision-time scale,
+sizes **whole contracts** at the level known at each decision, places each on adapter decision row `fill − lag`,
+and runs `execution_realism.adapter.execute` on `settlement_panel(panel, domain)`: the vendor panel's real held
+months, both roll legs, tick-adverse fills, fees, impact and the participation cap (ADV and volatility shifted to
+the true decision). Its output is labelled by `realism.assess` (`screening_net` with scenario costs).
+
+### 4.1 Measured (this container: 4 vCPU Xeon 2.3 GHz, AVX-512, Python 3.13, NumPy 2.5.3, `OPENBLAS_NUM_THREADS=1`)
+
+Command: `python -m manhattan.hte.bench_execution --target 100000 --workers 4 --contract-sample 120`. Raw record:
+[`results/manhattan_hte/execution_bench_100k.json`](../../../results/manhattan_hte/execution_bench_100k.json).
+Fixture: 30 fictitious roots (12 commodity, 8 rates, 10 FX) in the Norgate export layout, 2010-2019, through the PIT
+windows; the synthetic comparison panel has the same number of evaluated days.
+
+Screen runs: workload `workload.build(100000)` = 99,552 candidates, 4 workers, chunk 512, 2,306 evaluated days.
+Fixture build (not per candidate): store 147 s, vendor panel 40 s (695,280 metered window reads), rolls 480 / 320 /
+400 per domain, feature shift 1, mark shift 1, so `k = 2`.
+
+| run | wall s | CPU ms per candidate | pass A s | pass B s | computed simulations | state |
+|---|---|---|---|---|---|---|
+| synthetic, same close (lag 0, benchmark) | 76.4 | 2.80 | 29.1 | 33.8 | 75,492 | closed |
+| synthetic, lag 1 | 51.5 | 1.80 | 19.6 | 22.0 | 75,492 | closed |
+| vendor fixture, lag 1, domain costs, roll legs | 95.7 | 3.41 | 33.3 | 42.5 | 73,932 | closed |
+| **vendor fixture, lag 1, contract costs, roll legs** | 102.1 | **3.64** | 34.5 | 46.3 | 73,932 | closed |
+| repeat: synthetic, same close | 64.6 | 2.35 | 23.7 | 29.6 | 75,492 | closed |
+| repeat: synthetic, lag 1 | 76.8 | 2.83 | 28.9 | 34.4 | 75,492 | closed |
+
+Host noise between identical runs is about ±30% (same close 2.35-2.80 ms, lag 1 1.80-2.83 ms; BENCHMARKS.md
+measured 1.93 ms at 100k). **The lag itself costs nothing measurable.** The roll-aware, contract-cost path on the
+vendor panel costs about 1.3-2x the synthetic screen.
+
+**Contract stage** (`contract_stage.evaluate`, one process, 120 representatives on an outcome-blind stride over the
+canonical order of the last run's computed representatives; the settlement panels are built once, 5.9 s):
+
+| | seconds per representative |
+|---|---|
+| mean | **0.335** |
+| median | 0.322 |
+| max | 0.713 |
+| labels | `screening_net` 120 / 120 |
+
+That is **about 120-190 times** the same-close screen's CPU per candidate (0.335 s against 1.8-2.8 ms): inside the
+100-1000x the docs estimated (LIMITATIONS section 3), at the low end.
+
+### 4.2 Projection for one million executables on an 8-core machine
+
+Arithmetic on the measured CPU per candidate, not a measurement: 1,024,272 executables, the 10^6 reference
+representative share (617,584 computed simulations, BENCHMARKS.md section 2), 8 cores at an assumed 85% parallel
+efficiency (this container measured about 83% at 4 workers for HTE).
+
+| quantity | 1M executables, 8 cores, 85% |
+|---|---|
+| lagged screen, contract costs and rolls (passes A + B + stage 4): 1,024,272 × 3.64 ms | **0.15 h** (CPU 1.0 h) |
+| old same-close screen, for comparison | 0.1-0.12 h |
+| contract stage on every representative: 617,584 × 0.335 s | **8.4 h** (CPU 57 h) |
+| the same at this run's representative share (74%) | 10.4 h |
+| registration (stage 0; BENCHMARKS.md: 26 s at 10^6) | under a minute |
+| one-off: ingest and panel build of a 30-root, 10-year store | minutes (fixture: 3 min) |
+
+Memory: the screen's footprint is the one BENCHMARKS.md measured (positions are recomputed, not stored); the contract
+stage holds one candidate's adapter state at a time per process.
+
+**Reading.** The lagged, contract-cost, roll-aware screen costs about 1.3-2x the old same-close screen per
+candidate; a full 10^6 screen stays well under an hour on 8 cores. The whole-contract stage is about 120-190x
+the same-close cost per candidate, inside the 100-1000x the docs estimated, at the low end. Running it on **every**
+representative (no outcome-based subset, so C11 needs no selection rule) is about 8-10 hours on an 8-core
+machine: one night on the iMac. The adapter's day-by-day Python loop is the cost; a vectorised contract stage
+validated against it is the speed-up if one is ever needed.
+
+## 5. The owner switch (designed here, not flipped)
+
+Real data runs only when **both** keys are present (`realdata.verify_panel`):
+
+1. **`realdata.REAL_DATA_ENABLED`**, `False` in the source (a test pins it). Ethan flips it in a reviewed commit on
+   main. Recommended: add `manhattan/hte/realdata.py` to the protected block of `.github/CODEOWNERS` (this branch
+   cannot: CODEOWNERS is protected).
+2. **`RealDataAuthorization`**, passed as `Runner(..., real_data=auth)`: `approval_ref` (where Ethan recorded the
+   decision), `publication_delay_minutes` and its reference (03-D1), `instrument_file_sha256` (03-D2), `host`
+   (03-D3: `imac` or `private_runner`), `store_root` and `workspace_root` (both outside this repository),
+   `data_identity = pit_window_reads` (03-D5). It is refused when any field is blank or malformed, when a path is
+   inside the repository (hard rule 7), or when `GITHUB_ACTIONS=true` (licensed values never reach public runners
+   or their logs).
+
+Without the switch, a vendor panel is accepted only if `fixture_verified`: every instrument is fictitious (`SYN_`
+id, `SYN` exchange) and every settlement it holds regenerates bit for bit from the synthetic vendor-layout
+generator at the spec's seed (at most 1% of marks may differ, for a revised final). Real data relabelled as a
+fixture fails; a panel whose arrays changed after building fails its hash. Turning the switch on changes nothing
+else: the market-data fence still limits reads to exploration dates, stage 5 stays disabled, packages stay
+descriptive, and the accounting bridge still refuses non-synthetic panels (A-3, D-10).
+
+## 6. Run plan: where the real-data screen executes
+
+**Constraint.** Licensed values (Norgate, Databento) and row-level data derived from them never touch the public
+repository, its pull requests, or its Actions logs (hard rule 7). The cloud sessions that write this repository
+must not hold them either. So the real-data screen runs on a machine Ethan controls, and only digests, counts and
+aggregates come back.
+
+| option | verdict |
+|---|---|
+| **the iMac (recommended, 03-D3)** | already planned for licensed-data evaluations (ETHAN_ACTIONS item 4); 8 cores fit the projection; data never leaves Ethan's machine |
+| a private Linux VM in Ethan's AWS account | equivalent; use only if the iMac is busy with the simulation run (ETHAN_ACTIONS item 16) |
+| GitHub-hosted runners of this public repository | **never**: logs and artifacts are public |
+| Actions of a private repository (e.g. em-macro-data) | not recommended: a second place licensed data and logs live, under GitHub's terms; sessions attached to that repository could read outputs |
+| a Claude Code cloud session with em-macro-data attached | **no** for the screen: the session's transcript and the public repo's branches are one step away from the values |
+
+**What Ethan sets up on the iMac (once).**
+
+1. A pinned environment: `python3 -m venv ~/venvs/em-macro && ~/venvs/em-macro/bin/pip install -r
+   requirements-manhattan-runner.lock` (the HTE needs only NumPy and the standard library beyond that).
+2. Clones: `~/code/em-macro` (main) and a **read-only** clone of em-macro-data (`~/data/em-macro-data`, pulled by
+   hand; no push credentials on the screen account).
+3. Private directories outside both clones: `~/manhattan-private/marketdata-store` (the `DatasetStore`, created with
+   `allow_licensed=True`) and `~/manhattan-private/hte-workspaces`. Back them up; never commit them.
+4. Answers to 03-D1 to 03-D5 (section 7), recorded where Ethan keeps decisions (an issue or a commit message on main),
+   and the reviewed instrument file (03-D2) with its SHA-256.
+5. The switch commit on main (03-D6) and the CODEOWNERS line for `manhattan/hte/realdata.py`.
+6. Before any run whose numbers will be looked at: the pre-registration of the screen (Ethan only, hard rule 4;
+   FORWARD_RECORDING_CAMPAIGN.md section 3; C9): lag, research clock, roll rule, cost sources, window, workload.
+
+**The engineering pilot (after 1-5; timing and accounting only).**
+
+```
+cd ~/code/em-macro && git pull
+python -m manhattan.marketdata ingest-norgate --snapshot ~/data/em-macro-data/norgate/<snapshot> \
+    --store ~/manhattan-private/marketdata-store --instruments <instrument file> \
+    --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/<snapshot>)" \
+    --delay-minutes <03-D1> --delay-reference "<03-D1 reference>" --owner-approval "<approval ref>"
+python - <<'PY'   # build the vendor panel (exploration dates only) and print its identity and counts only
+...  # vendor_panel.build(...) -> print(panel.data_hash, panel.fence, panel.timing, panel.provenance["reads"])
+PY
+OPENBLAS_NUM_THREADS=1 python -m manhattan.hte.bench_execution ...   # the same harness on the real panel: CPU
+                                                                      # per candidate only, results not opened
+```
+
+Outputs that may come back to the public repository: panel and run identities (hashes), counts, timings, the
+validation report's codes, and reconciliation states. Never: values, returns, statistics per candidate,
+packages of a real-data run, or files from the private directories.
+
+## 7. Decisions for Ethan (worker 03)
+
+| id | question | recommendation | blocks |
+|---|---|---|---|
+| **03-D1** | Norgate publication-delay assumption: when is a session's settlement assumed available? | State a conservative fixed delay after the exchange close, for example **960 minutes (the next exchange-local morning)**, and who accepts it. A Norgate snapshot is backfill, so a conservative delay costs one row of lag, never a look-ahead. This session does not know Norgate's real update time and does not guess it (marketdata DESIGN 9.1.1) | every Norgate panel (`VintageSet` refuses a source without it) |
+| **03-D2** | The instrument reference file (exchange zone, settlement time, multiplier, tick, fence domain, HTE domain per market) | A session drafts it from public contract specifications (`ledger/settlements.CONTRACTS`, `em_macro/commod_data.MARKETS`, exchange specs) as a public file; Ethan reviews it and its SHA-256 goes into the authorization | building any real panel |
+| **03-D3** | Runner host for licensed data | **The iMac**; a private AWS VM only as overflow; never public GitHub runners | the pilot and the screen |
+| **03-D4** | Databento history purchase (spend) | **No for now.** Norgate is enough for an exploration-grade, reconstructed screen. Revisit only for genuine receipt-time history (from 2010-06) once a screen exists that needs it | genuine (non-reconstructed) availability; nothing in the pilot |
+| **03-D5** | Data identity for real data (A-3) | **(b) reads through PIT windows**, as built: the panel binds each window's PIT store hash and its own arrays. Binding by hash alone (A-3 (a)) stays synthetic-only | connecting real-data HTE to the accounting bridge |
+| **03-D6** | The owner switch | Keep **off** until 03-D1, D2, D3, D5 and D7 are answered; then flip it on main in one reviewed commit and add `manhattan/hte/realdata.py` to CODEOWNERS | any real-data run |
+| **03-D7** | Pre-register the execution methodology of the screen (lag 1, research clock 17:00 New York, front contract until 5 weekdays before notice, cost model and sources, window, capital) | Pre-register before any real-data run whose returns are read; the engineering pilot (timing only, nothing opened) can precede it | using any real-data result (hard rule 4, C9) |
+| **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
+
+## 8. Limitations and next steps
+
+- **Reconstructed history.** A Norgate snapshot is all backfill: exploration material with evidential weight 0
+  (`PitStore.require_historical_evidence` refuses it). The vendor panel records `reconstructed: true`.
+- **One weekday calendar.** Exchange holidays appear as missing sessions (zero returns, gaps checked). Exchange
+  calendars per market would remove them (marketdata DESIGN 9.1.6).
+- **One domain clock.** Each domain uses its worst-case offset over instruments and rows (conservative for markets
+  that close earlier).
+- **FX spot and cash bonds** are not HTE domains here: FX and bond exposure come from futures roots (Norgate
+  currency and bond futures); an FX series (`VendorPanelSpec.fx`) converts non-base-currency roots in the contract
+  stage. A FRED H.10 adapter to the market-data schema remains a follow-up (marketdata DESIGN 9.3).
+- **The contract stage is not in the attempt log yet.** Next step: a pass C over a closed run's representatives,
+  with the same attempt protocol as passes A and B, results bound to the run; then the vectorised-versus-contract
+  comparison per family.
+- **The vendor screen is ~2x the synthetic screen's CPU** (roll-aware cost path); fine at 10^6, optimisable.
+- **Fixture prices** are SHA-256 noise on a sinusoid; they test plumbing and timing, never returns.
+
+## 9. Tests
+
+`python -m pytest -q tests/test_manhattan_hte_realdata.py` (18 tests, about 40 s): panel identity and tamper
+detection; same-contract returns and roll marks; feature shift from the declared delay; preliminary-then-final
+receipt times; nothing after `T` changes anything before `T` (arrays and net series); the fence refuses 2020;
+a missing roll price stops the build; the guard (fixtures accepted, non-regenerating values refused, switch off
+refuses even with an authorization, every authorization field checked, GitHub Actions refused, the switch is
+`False` in the source); array costs, roll legs and the scale shift against the reference loops; lag moves positions
+and lag 0 is the old convention; a same-close edge disappears under the lag; the runner closes a vendor-fixture run
+with contract costs (reconciled, labelled), deterministic across workers and chunks; new identities for lag, capital
+and cost model; the contract stage in whole contracts, deterministic, `screening_net`; both roll legs charged.
+The existing HTE suites were updated where they encoded same-close as the default (`test_f8_*`, the policy field
+list, the alias recomputation).

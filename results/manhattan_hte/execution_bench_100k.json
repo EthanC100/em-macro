@@ -1,0 +1,294 @@
+{
+ "synthetic": true,
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cpus": 4,
+  "mem_gib": 15.7,
+  "cpu_flags": "avx2,avx512f,fma",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "blas": "scipy-openblas 0.3.34.106.0",
+  "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "blas_threads_env": "1"
+ },
+ "target": 100000,
+ "workers": 4,
+ "chunk": 512,
+ "use_restriction": "throughput measurement on synthetic vendor-layout fixtures; no number here describes a market or a return",
+ "fixture": {
+  "roots": {
+   "commodity": 12,
+   "rates": 8,
+   "fx": 10
+  },
+  "store_build_s": 147.17330242499997,
+  "panel_build_s": 39.54164015900005,
+  "rows": 2607,
+  "fence": 2606,
+  "evaluated_days": 2306,
+  "reads": {
+   "futures_daily": 695280
+  },
+  "timing": {
+   "commodity": {
+    "feature_shift": 1,
+    "mark_shift": 1,
+    "exec_after_decision": 1
+   },
+   "rates": {
+    "feature_shift": 1,
+    "mark_shift": 1,
+    "exec_after_decision": 1
+   },
+   "fx": {
+    "feature_shift": 1,
+    "mark_shift": 1,
+    "exec_after_decision": 1
+   }
+  },
+  "rolls": {
+   "commodity": 480,
+   "rates": 320,
+   "fx": 400
+  },
+  "data_hash": "15c20f50e3c8e1cc15b450b321328446286527f9b744e8a11184d5af9c335b37"
+ },
+ "runs": [
+  {
+   "name": "synthetic_same_close",
+   "candidates": 99552,
+   "computed_simulations": 75492,
+   "wall_s": 76.42279476499994,
+   "cpu_s": 279.13008599999995,
+   "cpu_ms_per_candidate": 2.8038621624879454,
+   "timings": {
+    "warm_s": 4.247840058000065,
+    "pass_A_s": 29.146206527999993,
+    "selection_s": 0.3178356729999905,
+    "pass_B_s": 33.799563928000225,
+    "stage4_s": 8.487683973999992
+   },
+   "state": "closed",
+   "violations": 0,
+   "run_id": "HR-1d0e2351324d2364",
+   "execution": "same_close_fill_next_day_return/v1",
+   "execution_detail": {
+    "domains": {
+     "commodity": {
+      "offset": 0,
+      "scale_shift": 0,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     },
+     "fx": {
+      "offset": 0,
+      "scale_shift": 0,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     },
+     "rates": {
+      "offset": 0,
+      "scale_shift": 0,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     }
+    },
+    "contract_cost_model": null
+   }
+  },
+  {
+   "name": "synthetic_lag1",
+   "candidates": 99552,
+   "computed_simulations": 75492,
+   "wall_s": 51.48959584400018,
+   "cpu_s": 179.653613,
+   "cpu_ms_per_candidate": 1.804620831324333,
+   "timings": {
+    "warm_s": 3.9483930220001184,
+    "pass_A_s": 19.560577761000104,
+    "selection_s": 0.230993455999851,
+    "pass_B_s": 22.00604764400009,
+    "stage4_s": 5.439975258000004
+   },
+   "state": "closed",
+   "violations": 0,
+   "run_id": "HR-3f57a22a9db24988",
+   "execution": "next_available_settlement_fill/v1",
+   "execution_detail": {
+    "domains": {
+     "commodity": {
+      "offset": 1,
+      "scale_shift": 1,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     },
+     "fx": {
+      "offset": 1,
+      "scale_shift": 1,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     },
+     "rates": {
+      "offset": 1,
+      "scale_shift": 1,
+      "cost_basis": "domain_constants",
+      "rolls": false
+     }
+    },
+    "contract_cost_model": null
+   }
+  },
+  {
+   "name": "vendor_lag1",
+   "candidates": 99552,
+   "computed_simulations": 73932,
+   "wall_s": 95.6967982650001,
+   "cpu_s": 339.883061,
+   "cpu_ms_per_candidate": 3.414125894005143,
+   "timings": {
+    "warm_s": 3.9559481100000085,
+    "pass_A_s": 33.324185025999896,
+    "selection_s": 1.6499776959999508,
+    "pass_B_s": 42.45908629600012,
+    "stage4_s": 12.202526244999945
+   },
+   "state": "closed",
+   "violations": 0,
+   "run_id": "HR-e69373eb19ea37de",
+   "execution": "next_available_settlement_fill/v1",
+   "execution_detail": {
+    "domains": {
+     "commodity": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "domain_constants",
+      "rolls": true
+     },
+     "fx": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "domain_constants",
+      "rolls": true
+     },
+     "rates": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "domain_constants",
+      "rolls": true
+     }
+    },
+    "contract_cost_model": null
+   }
+  },
+  {
+   "name": "vendor_lag1_contract",
+   "candidates": 99552,
+   "computed_simulations": 73932,
+   "wall_s": 102.0956699379999,
+   "cpu_s": 362.0345849999999,
+   "cpu_ms_per_candidate": 3.636637988187077,
+   "timings": {
+    "warm_s": 5.2431396929998755,
+    "pass_A_s": 34.497559490000185,
+    "selection_s": 0.27590578099989216,
+    "pass_B_s": 46.300660289999996,
+    "stage4_s": 13.069337307000069
+   },
+   "state": "closed",
+   "violations": 0,
+   "run_id": "HR-d41168c87ef59f1d",
+   "execution": "next_available_settlement_fill/v1",
+   "execution_detail": {
+    "domains": {
+     "commodity": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "contract_model",
+      "rolls": true
+     },
+     "fx": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "contract_model",
+      "rolls": true
+     },
+     "rates": {
+      "offset": 2,
+      "scale_shift": 2,
+      "cost_basis": "contract_model",
+      "rolls": true
+     }
+    },
+    "contract_cost_model": "XR-af61e468db44db61"
+   }
+  }
+ ],
+ "contract_stage": {
+  "sample": 120,
+  "selection": "outcome-blind stride over the canonical order of computed representatives",
+  "candidates": 120,
+  "market_build_s": 5.932846650000101,
+  "mean_s": 0.33494267310001835,
+  "median_s": 0.3223625545000459,
+  "max_s": 0.7132366470000306,
+  "labels": {
+   "screening_net": 120
+  }
+ },
+ "projection_1M": {
+  "assumptions": {
+   "executables": 1024272,
+   "cores": 8,
+   "parallel_efficiency": 0.85,
+   "representative_share": 0.6029492166143369,
+   "representative_share_this_run": 0.7426470588235294,
+   "reference": "docs/manhattan/hte/BENCHMARKS.md section 2 (1M, 4 workers, same-close)",
+   "screen_cpu_ms_per_candidate": 3.636637988187077,
+   "contract_stage_s_per_representative": 0.33494267310001835
+  },
+  "screen_wall_h": 0.15216121182338047,
+  "screen_same_close_wall_h": 0.11731689153986327,
+  "contract_stage_every_representative_wall_h": 8.449968783652032,
+  "contract_stage_every_representative_wall_h_at_this_runs_share": 10.407749593849632,
+  "contract_stage_cpu_h": 57.45978772883382,
+  "slowdown_contract_vs_same_close_per_candidate": 119.45761014258073,
+  "slowdown_lagged_screen_vs_same_close": 1.2970102585072107
+ },
+ "repeat_runs": {
+  "note": "the two synthetic runs repeated in a fresh process right after, same machine and workload, to measure host and order noise; identical results (closed), different timings",
+  "runs": [
+   {
+    "name": "synthetic_same_close_repeat",
+    "candidates": 99552,
+    "computed_simulations": 75492,
+    "wall_s": 64.59812714999998,
+    "cpu_s": 233.840082,
+    "cpu_ms_per_candidate": 2.3489239995178397,
+    "state": "closed",
+    "timings": {
+     "warm_s": 4.146860087000277,
+     "pass_A_s": 23.728765921000104,
+     "selection_s": 0.2530244490003497,
+     "pass_B_s": 29.552671905999887,
+     "stage4_s": 6.4893886280001425
+    }
+   },
+   {
+    "name": "synthetic_lag1_repeat",
+    "candidates": 99552,
+    "computed_simulations": 75492,
+    "wall_s": 76.77004855399991,
+    "cpu_s": 281.6946269999999,
+    "cpu_ms_per_candidate": 2.8296229809546762,
+    "state": "closed",
+    "timings": {
+     "warm_s": 4.375407829999858,
+     "pass_A_s": 28.852803625999968,
+     "selection_s": 0.2796300270001666,
+     "pass_B_s": 34.44340274800015,
+     "stage4_s": 8.467735005999657
+    }
+   }
+  ]
+ }
+}

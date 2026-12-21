@@ -205,4 +205,5 @@ class FeatureCache:
 
 
 def assert_panel(panel) -> None:
-    D.verify_synthetic(panel)
+    from .realdata import verify_panel
+    verify_panel(panel)

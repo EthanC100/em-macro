@@ -21,9 +21,12 @@ This page says why, what is missing, and what to build next.
    registration, and it counts repeated looks in the packages. It does **not** adjust any statistic for them. The SPA
    is refused when the variant set is incomplete, but a family that was looked at under several policies still shows
    the latest run's SPA. The look count says how many such runs exist.
-5. **Returns are optimistic by construction.** Positions fill at the same close as the decision, with no execution
-   delay. That is one day earlier than PR #85's lag >= 1 (S10 F8). Every package says its use is restricted to
-   synthetic throughput and pipeline testing (`realistic_return_claims: false`).
+5. **Returns are screening-grade.** Since the real-data work (branch `claude/m03-data-fills`,
+   [REAL_DATA.md](REAL_DATA.md)) positions fill at the settlement of the lag-th close strictly after the decision
+   (`Policy.execution_lag`, default 1), with a decision-time vol scale, and on vendor panels with contract-derived
+   costs and both roll legs. The old same-close fill (S10 F8) survives only as a labelled benchmark
+   (`execution_lag=0`, `benchmark_only=True`). Costs are still synthetic or scenario-class, so every package keeps
+   `realistic_return_claims: false`.
 6. **Reviews.** The author's adversarial passes and an agent's code read (ARCHITECTURE.md §8) preceded S10's
    independent review. The S10 corrections (§9) have not themselves been re-reviewed.
 
@@ -38,11 +41,11 @@ Each of the following would have to be resolved by its owner. None of them can b
 | A3 | PR #86 decisions D-1 (counting unit), D-8 (screening recovery), D-10 (exploration registration) are open | Ethan |
 | A4 | no independently retained anchor for the HTE log; a whole-file replacement is undetectable without one | integration |
 | A5 | `config/manhattan.yaml`: `reserve.enabled: false`, `claims.enabled: false`, `screening_method: null` (SIM_PREREG_v2 has not chosen the method) | Ethan |
-| A6 | no real data path exists by design: no Norgate/Databento loader, no em-macro-data access; the synthetic-only guard refuses anything else | by design |
+| A6 | a real-data path exists ([REAL_DATA.md](REAL_DATA.md)): vendor panels built from `manhattan.marketdata` through PIT windows. It is **off**: the guard (`realdata.verify_panel`) accepts only synthetic panels and synthetic vendor-layout fixtures until Ethan turns on the owner switch with an authorization (03-D6); no em-macro-data access from here | Ethan (03-D1..D6) |
 | A7 | no forward capture: HTE evaluates fixed historical-style windows; it has no daily observation, timestamping or e-process | future work |
 | A8 | the HTE methodology (`hte-eval/1`) is not pre-registered: cost model, vol targeting, block length and window are engineering defaults | Ethan, if ever used |
 | A9 | cross-platform reproducibility is to rounding only (BLAS). The numerical environment is pinned in the run identity and cross-environment resume is refused (S10 F9), but results from two environments are different runs, not interchangeable ones | engineering |
-| A10 | same-close execution (S10 F8): HTE returns are not a realistic return estimate; the PR #85 execution boundary is disabled (E1-E4) | PR #85 / design |
+| A10 | resolved for the screen: lag >= 1 by default, decision-time vol scale, contract costs and roll legs on vendor panels; a whole-contract stage through the execution-realism adapter is measured (REAL_DATA.md section 4) but not yet wired into the attempt log. Costs remain scenario-class (C5) | design / Ethan (03-D8) |
 
 ## 3. Engineering limitations
 
@@ -71,10 +74,9 @@ Each of the following would have to be resolved by its owner. None of them can b
    but runs only with a scratch checkout of PR #86. Once #86 merges, drop the skip. Change nothing else until D-1,
    D-10 and B4 (chunk-to-attempt cardinality) are decided.
 2. **Add a memory preflight and feature-cache size accounting.** The workspace lock and the disk preflight exist.
-3. **Add an execution lag** (positions earn the return `lag` days later, as PR #85 does) as a policy field with
-   default 1, and re-benchmark. Until then, results stay restricted to throughput testing (S10 F8).
-4. **Add a contract-level stage 3 behind the same funnel**, using PR #85 execution once it merges. Run it only on the
-   stage-3 representatives, so aliases and degenerate candidates keep their savings.
+3. ~~Add an execution lag~~ done (`Policy.execution_lag`, default 1; REAL_DATA.md section 3).
+4. **Wire the contract-level stage into the attempt log** (`contract_stage.py` exists and is benchmarked: REAL_DATA.md
+   section 4). Run it on every stage-3 representative, so aliases and degenerate candidates keep their savings.
 5. **Add an anchor export.** Write the log head (`AttemptLog.head()`) to the public index or an external timestamp at
    each `run_closed`, as ARCHITECTURE.md §4.1 does for the Manhattan Ledger.
 6. **Pre-register any use beyond infrastructure.** If HTE is ever used on exploration data (pre-2020), the methodology,

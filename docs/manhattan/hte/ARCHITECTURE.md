@@ -166,7 +166,10 @@ The stored series hashes let stage 4 recompute any series and prove that it desc
 (`runner.signed_positions`, the one place positions enter an evaluation), so a family is always evaluated in the
 direction it predicts (S10 F5).
 
-**Execution timing (S10 F8).** A position set from data through the close of day t is assumed traded *at* that close
+**Execution timing (S10 F8; superseded for the screen by [REAL_DATA.md](REAL_DATA.md) section 3).** Since then the
+default is `Policy.execution_lag = 1`: a position is filled at the settlement of the lag-th close strictly after its
+decision, with a decision-time vol scale, and the paragraph below describes the `execution_lag = 0` benchmark only.
+Historically: a position set from data through the close of day t is assumed traded *at* that close
 and earns day t+1's return (`kernels.EXECUTION_TIMING`). PR #85 executes at the settlement of the lag-th close
 strictly after a decision (lag >= 1), so HTE is optimistic by one day by construction. The convention is part of
 every run identity and every package. Packages state that their use is restricted to synthetic throughput and
