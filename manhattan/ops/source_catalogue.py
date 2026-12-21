@@ -246,6 +246,46 @@ V._reg(V.ReleaseSource("fed_sep", "Federal Reserve Board", "canonical_vintage", 
                        "us_fed_fx", ET, time(14, 0), 3, public_from=date(2012, 1, 25), families=("sep_dots_gap",),
                        reference="Summary of Economic Projections, median federal funds dot per year-end, released "
                                  "14:00 ET with the statement at SEP meetings (dot plot from 25 January 2012)"))
+# ---- items (9) and (10): free automatable sources for manual_capture and not_captured references (REAL_DATA 13)
+_OECD_DF = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES_REVISIONS@DF_STES_REVISIONS,4.0/"
+V._reg(V.ReleaseSource("oecd_mei_revisions", "OECD (MEI Original Release Data and Revisions)", "oecd_revisions",
+                       "monthly", "period_start", "us_fed_fx", ET, LATE, 31, revisions="versioned",
+                       layout_verified=True, families=("current_account", "industrial_production", "cb_balance_sheets"),
+                       reference="OECD revisions dataflow (SDMX-CSV, " + _OECD_DF + "{AREA}.{FREQ}.{CA+B1GQ_V|PRVM}"
+                                 "..; no key, 60 requests an hour): monthly editions from 1999; a value is known at its "
+                                 "edition month's end. Layout checked against the live file on 21 Dec 2026"))
+_fred("alfred_gdp", "GDP", "us_gdp", ("cb_balance_sheets",), "BEA nominal GDP, every vintage (billions, SAAR)",
+      "quarterly")
+for _sid, _kind in (("cpc_hdd", "Heating"), ("cpc_cdd", "Cooling")):
+    V._reg(V.ReleaseSource(_sid, "NOAA Climate Prediction Center", "cpc_degree_days", "weekly", "period_end",
+                           "us_fed_fx", ET, LATE, 7, release_lag_days=4, layout_verified=True,
+                           families=("hdd_anomaly",),
+                           reference=f"CPC weekly {_kind.lower()} degree-day summaries (ftp.cpc.ncep.noaa.gov/htdocs/"
+                                     f"products/analysis_monitoring/cdus/degree_days/archives/{_kind} Degree Days/"
+                                     "weekly states/YYYY/), population-weighted national week deviation from normal; "
+                                     "each file is as issued, used from the Wednesday after the Saturday week end "
+                                     "(lag 4 days). Layout checked on 21 Dec 2026"))
+V._reg(V.ReleaseSource("cpc_oni", "NOAA Climate Prediction Center", "cpc_oni_ascii", "monthly", "period_start",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=150, layout_verified=True, families=("oni_index",),
+                       reference="CPC ONI (cpc.ncep.noaa.gov/data/indices/oni.ascii.txt), keyed on each season's "
+                                 "middle month. Latest values only (CPC revises up to two months after first posting "
+                                 "and keeps no archive): conservative lag of 150 days from the middle month's start; "
+                                 "backfill is reconstructed, not as issued"))
+V._reg(V.ReleaseSource("boc_2y", "Bank of Canada (Valet API)", "boc_valet_json", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("BD.CDN.2YR.DQ.YLD", "y2:CA"),), families=("rate_diff_2y",),
+                       reference="bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json; market yield, not revised; "
+                                 "next-day lag. The series names CanDeal as its source: use under the Bank of "
+                                 "Canada's terms, which the owner checks before a real capture"))
+V._reg(V.ReleaseSource("riksbank_2y", "Sveriges Riksbank (SWEA API)", "riksbank_json", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("*", "y2:SE"),), families=("rate_diff_2y",),
+                       reference="api.riksbank.se/swea/v1/Observations/SEGVB2YC/{from}/{to}; market yield; next-day lag"))
+V._reg(V.ReleaseSource("ecb_yc_2y", "European Central Bank (data API)", "sdmx_csv", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1,
+                       series_map=(("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "y2:EU"),), families=("rate_diff_2y",),
+                       reference="data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y "
+                                 "(format=csvdata): euro area AAA spot curve, 2 years; next-day lag"))
 V._reg(V.ReleaseSource("gacc_imports", "China GACC (customs)", "canonical_vintage", "monthly", "period_start",
                        "us_fed_fx", "Asia/Shanghai", LATE, 7, families=("china_imports",),
                        reference="GACC monthly imports of unwrought copper and soybeans, year-on-year, first release, "
@@ -362,6 +402,18 @@ CATALOGUE = {
     "wasde_stocks_revision": ("capture", "usda_wasde (report minus the previous report, over use)"),
     "tariff_events": ("capture", "commodity_policy_events (tariff; collection rule v1)"),
 }
+# items (9) and (10): keys now served by free adapters (REAL_DATA 13)
+CATALOGUE.update({
+    "current_account": ("capture", "oecd_mei_revisions (CA over B1GQ_V, four quarters, per cent; CO and TH missing)"),
+    "industrial_production": ("capture", "oecd_mei_revisions (PRVM year on year; CO and TH missing)"),
+    "hdd_anomaly": ("derived_public", "cpc_hdd + cpc_cdd (week deviation from normal, summed)"),
+    "oni_index": ("capture", "cpc_oni (latest-only; 150-day lag)"),
+    "rate_diff_2y": ("derived_public", "fred_dgs2 + boc_2y riksbank_2y ecb_yc_2y (other economies: REAL_DATA 13)"),
+    "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets alfred_gdp oecd_mei_revisions "
+                                     "(BoE, SNB, Riksbank: manual)"),    "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
+                                      "refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days "
+                                      "(REAL_DATA 13)"),
+})
 for _k in ("afp_forwards", "ars_official", "cb_gold_holdings", "certified_stocks", "cocoa_arrivals",
            "current_account", "dividend_calendar", "exchange_stocks", "ext_debt_service", "fiscal_balance",
            "foreign_bond_holdings", "foreign_equity_netbuy", "fx_reserves", "gold_etf_holdings", "hdd_anomaly",
@@ -420,6 +472,12 @@ _FRED_NAMES = {"tips10_yield": "tips_10y", "h15_curve:tips10": "tips_10y", "fred
                "wti_spot": "wti_spot", "h41:reserves": "h41_reserves", "h41:swaps": "h41_swaps",
                "h41:custody": "h41_custody", "h41:soma": "h41_soma_treasuries"}
 _DERIVED = {
+    "hdd_anomaly": {"op": "sum", "inputs": ["hdd_dev", "cdd_dev"]},
+    "rate_diff_2y:CA": {"op": "diff", "inputs": ["y2:CA", "ust_2y"]},
+    "rate_diff_2y:SE": {"op": "diff", "inputs": ["y2:SE", "ust_2y"]},
+    "rate_diff_2y:EU": {"op": "diff", "inputs": ["y2:EU", "ust_2y"]},
+    # Fed assets (millions) over nominal GDP (billions, SAAR), per cent
+    "cb_balance_sheets:fed": {"op": "ratio_asof", "inputs": ["fed_assets", "us_gdp"], "scale": 0.001},
     "cp_spread": {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]},
     "h15_curve:slope_10y_2y": {"op": "diff", "inputs": ["ust_10y", "ust_2y"]},
     "fred_macro_daily:sofr_iorb_pos": {"op": "pos_diff", "inputs": ["sofr", "iorb"]},
@@ -427,6 +485,27 @@ _DERIVED = {
     "fomc_2y_change": {"op": "event_change", "inputs": ["ust_2y"], "event": ["us_release_calendar", "fomc"]},
     "h10_logfx:usd_broad": {"op": "log", "inputs": ["usd_broad"]},
 }
+# chained derivations: the intermediates a ref needs, in order (``requires``), then its own derivation. ECB assets are in
+# millions of euro and BoJ assets in 100 millions of yen; gdp_4q is a four-quarter sum in national currency units
+_FED_SHARE = ("cb_balance_sheets:fed", _DERIVED["cb_balance_sheets:fed"])
+_CHAINS = {
+    "cb_balance_sheets:ecb_rel": [("cb_share:ecb", {"op": "ratio_asof", "inputs": ["ecb_assets", "gdp_4q:EA"],
+                                                    "scale": 1e6}), _FED_SHARE,
+                                  ("cb_balance_sheets:ecb_rel", {"op": "diff",
+                                                                 "inputs": ["cb_share:ecb", "cb_balance_sheets:fed"]})],
+    "cb_balance_sheets:boj_rel": [("cb_share:boj", {"op": "ratio_asof", "inputs": ["boj_assets", "gdp_4q:JP"],
+                                                    "scale": 1e8}), _FED_SHARE,
+                                  ("cb_balance_sheets:boj_rel", {"op": "diff",
+                                                                 "inputs": ["cb_share:boj", "cb_balance_sheets:fed"]})],
+}
+_OECD_GAPS = {"CO", "TH"}          # not in the OECD revisions database (research note, 21 Dec 2026)
+_Y2_PLAN = {"AU": "RBA table F2 (free xls; adapter not built)", "JP": "MoF JGB yields csv (free; adapter not built)",
+            "CH": "SNB data portal (free; adapter not built)", "GB": "BoE yield curve files (free; layout unverified)",
+            "NZ": "RBNZ table B2 (terms and layout unverified)", "NO": "Norges Bank (2-year tenor unverified)",
+            "KR": "BOK ECOS (free key needed)", "TH": "BOT API (unverified)", "CL": "BCCh API (free registration)",
+            "MX": "Banxico SIE (free token; 2-year tenor unverified)", "CZ": "CNB ARAD (unverified)",
+            "HU": "AKK (unverified)"}
+
 # event references: (source, type, attribute, where key or None); the attribute names are the capture contract of
 # the event rows (EVENT_COLLECTION_RULES_DRAFT.md for the judgement-based ones)
 _EVENTS = {
@@ -441,13 +520,11 @@ _EVENTS = {
     "gulf_shutins": ("energy_events", "gulf_shutin_report", "share", "product"),
 }
 _UNSERVED = {
-    "rate_diff_2y": ("not_captured", "foreign 2-year government yields are not captured (only H.15 and the Bundesbank "
-                                     "10-year are declared)"),
     "tot_index": ("not_captured", "public commodity prices and lagged Comtrade export weights are not captured"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
-    "cb_balance_sheets": ("not_captured", "GDP first releases per economy are not captured (the assets are: "
-                                          "fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)"),
+    "cb_balance_sheets": ("manual_capture", "BoE, SNB and Riksbank total assets are not captured (agency files, "
+                                            "manual); the Fed, ECB and BoJ shares are derived"),
 }
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
            "pgm_ratio": ("commodity", "pgm")}
@@ -480,6 +557,17 @@ def panel_name(ref: str) -> dict:
                 "sources": sorted(s for s, x in V.SOURCES.items() if nm in [n for _, n in x.series_map])}
     if ref in _DERIVED:
         return {**base, "kind": "derived", "name": ref, "derivation": dict(_DERIVED[ref])}
+    if ref in _CHAINS:
+        chain = _CHAINS[ref]
+        return {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),
+                "requires": [[nm, dict(d)] for nm, d in chain[:-1]]}
+    if key in ("current_account", "industrial_production") and sub in _OECD_GAPS:
+        return {**base, "kind": "unserved", "reason": "not_captured",
+                "detail": f"{sub} is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in "
+                          "REAL_DATA 13) and not built"}
+    if key == "rate_diff_2y":
+        return {**base, "kind": "unserved", "reason": "not_captured",
+                "detail": _Y2_PLAN.get(sub, "no free official daily 2-year yield found (REAL_DATA 13)")}
     if key in _EVENTS:
         src, typ, attr, wk = _EVENTS[key]
         from manhattan.hte.declared import event_name

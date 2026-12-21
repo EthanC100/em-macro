@@ -190,7 +190,7 @@ def _number(x) -> bool:
 
 # ---------------------------------------------------------------- derived series in the serving layer
 
-def _versions(vs, name: str) -> list:
+def _versions_of(vs, name: str) -> list:
     """(period, available, value) of every vintage of a series, from ``ops.vintages.Vintages.versions`` (public),
     in period then availability order. The PIT store's internals are never read here (binding access rules)."""
     out = [(p, d, float(v)) for (s_, p), lst in vs.versions.items() if s_ == name for d, v, _ in lst]
@@ -204,7 +204,7 @@ def _shift_months(d: date, k: int) -> date:
     return date(m // 12, m % 12 + 1, min(d.day, 28) if d.day > 28 else d.day)
 
 
-OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change")
+OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change", "sum", "ratio_asof")
 
 
 def derive(vs, derived: dict, *, events=None):
@@ -216,24 +216,45 @@ def derive(vs, derived: dict, *, events=None):
     - ``log`` log(a);
     - ``yoy`` a(p) / a(p - 12 months) - 1, both as known in the same vintage timeline;
     - ``event_change`` a(E) - a(previous period) for each event E of ``(source, type)`` (``events``), known from
-      the event's known day at the earliest: the as-published first values."""
+      the event's known day at the earliest: the as-published first values;
+    - ``sum`` a + b per period (as ``diff``);
+    - ``ratio_asof`` 100 x scale x a(p) / b, with b the latest value of b known when a(p)'s vintage was released
+      (mixed frequencies: weekly assets over quarterly GDP), available with that vintage of a.
+    An input may be a name derived earlier in the same call (``derived`` is processed in order)."""
     out = vs.pit_store()
     recon = bool(vs.late or vs.backfill)
-    store = vs
+    made: dict = {}
+
+    def _versions(_vs, nm):
+        if nm in made:
+            return made[nm]
+        return _versions_of(_vs, nm)
+
     for name, d in derived.items():
         op, ins = d["op"], list(d["inputs"])
         if op not in OPS:
             raise ValueError(f"{name}: unknown derivation {op!r}")
         rows = []                                                   # (period, available, value)
-        if op in ("diff", "pos_diff", "ratio", "yoy", "log"):
-            a = _versions(store, ins[0])
+        if op == "ratio_asof":
+            a, b = _versions(vs, ins[0]), sorted(_versions(vs, ins[1]), key=lambda x: (x[1], x[0]))
+            scale = float(d.get("scale", 1.0))
+            for p, av, v in a:
+                known = [x for x in b if x[1] <= av]
+                if not known:
+                    continue
+                last_period = max(x[0] for x in known)
+                bv = [x[2] for x in known if x[0] == last_period][-1]
+                if bv:
+                    rows.append((p, av, 100.0 * scale * v / bv))
+        elif op in ("diff", "pos_diff", "ratio", "yoy", "log", "sum"):
+            a = _versions(vs, ins[0])
             if op == "log":
                 rows = [(p, av, math.log(v)) for p, av, v in a if v > 0]
             else:
                 if op == "yoy":
                     b = [(_shift_months(p, 12), av, v) for p, av, v in a]
                 else:
-                    b = _versions(store, ins[1])
+                    b = _versions(vs, ins[1])
                 bya, byb = {}, {}
                 for p, av, v in a:
                     bya.setdefault(p, []).append((av, v))
@@ -250,6 +271,8 @@ def derive(vs, derived: dict, *, events=None):
                         x, y = va[-1], vb[-1]
                         if op == "diff":
                             val = x - y
+                        elif op == "sum":
+                            val = x + y
                         elif op == "pos_diff":
                             val = max(x - y, 0.0)
                         elif op in ("ratio",):
@@ -267,23 +290,24 @@ def derive(vs, derived: dict, *, events=None):
             if events is None:
                 raise ValueError(f"{name}: event_change needs the EventTable")
             src, typ = d["event"]
-            a = _versions(store, ins[0])
+            a = _versions(vs, ins[0])
             first = {}
             for p, av, v in a:
                 first.setdefault(p, (av, v))                        # the as-published first value per period
             periods = sorted(first)
-            for (s_, t_, _), vs in sorted(events.versions.items()):
+            for (s_, t_, _), evs in sorted(events.versions.items()):
                 if s_ != src or t_ != typ:
                     continue
-                known_day, e, _ = vs[-1]
+                known_day, e, _ = evs[-1]
                 E = e.event_date
                 i = periods.index(E) if E in first else None
                 if i is None or i == 0:
                     continue
                 prev = periods[i - 1]
-                avail = max(first[E][0], first[prev][0], vs[0][0])
+                avail = max(first[E][0], first[prev][0], evs[0][0])
                 rows.append((E, avail, first[E][1] - first[prev][1]))
         rows.sort()
+        made[name] = rows
         if rows:
             out.add(name, [r[0] for r in rows], [r[2] for r in rows], available=[r[1] for r in rows],
                     reconstructed=recon)

@@ -64,14 +64,110 @@ from . import store as ST
 from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
-           "sdmx_csv", "snb_csv")
-NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv")
+           "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
+           "riksbank_json")
+NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
+                     "cpc_oni_ascii", "boc_valet_json", "riksbank_json")
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
 
 class VintageError(ValueError):
     pass
+
+
+ONI_SEASONS = ("DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ", "JJA", "JAS", "ASO", "SON", "OND", "NDJ")
+OECD_ISO2 = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "COL": "CO", "CZE": "CZ", "GBR": "GB",
+             "HUN": "HU", "JPN": "JP", "KOR": "KR", "MEX": "MX", "NOR": "NO", "NZL": "NZ", "POL": "PL", "SWE": "SE",
+             "THA": "TH", "ZAF": "ZA", "USA": "US", "IND": "IN", "IDN": "ID", "TUR": "TR", "EA19": "EA", "EA20": "EA",
+             "EA": "EA", "EA18": "EA", "EA17": "EA"}
+
+
+# series names a layout emits itself (no ``series_map``); "<prefix>:*" stands for one name per area
+LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*"),
+                 "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",)}
+
+
+def layout_emits(name: str) -> bool:
+    """Whether some declared source's layout emits ``name`` (``LAYOUT_SERIES``) or maps a column to it."""
+    for src in SOURCES.values():
+        if name in [n for _, n in src.series_map]:
+            return True
+        for pat in LAYOUT_SERIES.get(src.layout, ()):
+            if name == pat or (pat.endswith(":*") and name.startswith(pat[:-1])):
+                return True
+    return False
+
+
+def _qend(p: date) -> date:
+    return date(p.year + (p.month > 9), (p.month + 2) % 12 + 1, 1) - timedelta(days=1)
+
+
+def _oecd_revisions(rows) -> list:
+    """OECD MEI Original Release Data and Revisions (SDMX-CSV, dataflow DSD_STES_REVISIONS@DF_STES_REVISIONS):
+    one row per (area, measure, edition, period). Within each edition (a vintage, known at the edition month's end):
+    - ``industrial_production:<ISO2>``: PRVM (ACTIVITY BTE) year on year, per cent (same edition, so a base change
+      between editions never enters);
+    - ``current_account:<ISO2>``: four-quarter sum of CA over four-quarter sum of B1GQ_V, per cent of GDP;
+    - ``gdp_4q:<ISO2>``: four-quarter sum of nominal GDP (B1GQ_V), national currency (for central-bank balance
+      sheets as a share of GDP)."""
+    if rows and not {"REF_AREA", "MEASURE", "EDITION", "TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
+        raise VintageError("not an OECD revisions SDMX-CSV")
+    by: dict = {}
+    for r in rows:
+        v = _num(r["OBS_VALUE"])
+        area = OECD_ISO2.get(r["REF_AREA"].strip())
+        if v is not None and (r.get("UNIT_MULT") or "0").strip() not in ("", "0"):
+            v = v * 10.0 ** int(r["UNIT_MULT"])                      # national currency units
+        if v is None or area is None:
+            continue
+        meas, act = r["MEASURE"].strip(), r.get("ACTIVITY", "").strip()
+        if meas == "PRVM" and act not in ("BTE", ""):
+            continue
+        tp, ed = r["TIME_PERIOD"].strip(), r["EDITION"].strip()
+        if "-Q" in tp:
+            p = date(int(tp[:4]), 3 * int(tp[-1]) - 2, 1)
+        else:
+            p = date(int(tp[:4]), int(tp[5:7]), 1)
+        rel = date(int(ed[:4]) + (ed[4:6] == "12"), int(ed[4:6]) % 12 + 1, 1) - timedelta(days=1)  # edition month end
+        by.setdefault((area, meas, ed, rel, r.get("FREQ", "").strip()), {})[p] = v
+    out = []
+    for (area, meas, ed, rel, freq), ser in by.items():
+        per = sorted(ser)
+        if meas == "PRVM":
+            lag = 4 if freq == "Q" else 12
+            for p in per:
+                y = date(p.year - 1, p.month, 1)
+                if y in ser and ser[y] != 0 and (rel >= (_qend(p) if freq == "Q" else p)):
+                    out.append((f"industrial_production:{area}", p, round(100.0 * (ser[p] / ser[y] - 1.0), 6), rel))
+        elif meas == "B1GQ_V":
+            gdp = ser
+            ca = by.get((area, "CA", ed, rel, freq), {})
+            for p in per:
+                q = [date(p.year - (p.month - 1 - 3 * k < 0), (p.month - 1 - 3 * k) % 12 + 1, 1) for k in range(4)]
+                if all(x in gdp for x in q) and rel >= _qend(p):
+                    g = sum(gdp[x] for x in q)
+                    out.append((f"gdp_4q:{area}", p, g, rel))
+                    if all(x in ca for x in q) and g:
+                        out.append((f"current_account:{area}", p, round(100.0 * sum(ca[x] for x in q) / g, 6), rel))
+    return out
+
+
+def _cpc_degree_days(raw: bytes) -> list:
+    """NOAA CPC weekly degree-day summary (population-weighted state, regional and national averages): the first
+    'UNITED STATES' row's week deviation from normal, as ``hdd_dev`` or ``cdd_dev`` for the week ending on the file's
+    'LAST DATE OF DATA COLLECTION PERIOD'."""
+    import re
+    text = raw.decode("latin-1")
+    kind = "hdd_dev" if "HEATING DEGREE DAY" in text.upper() else "cdd_dev" if "COOLING DEGREE DAY" in text.upper() \
+        else None
+    m = re.search(r"LAST DATE OF DATA COLLECTION PERIOD IS\s+([A-Z]{3})\s+(\d{1,2}),\s+(\d{4})", text.upper())
+    row = next((ln for ln in text.splitlines() if ln.strip().upper().startswith("UNITED STATES")), None)
+    if kind is None or m is None or row is None:
+        raise VintageError("not a CPC weekly degree-day summary")
+    mon = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"].index(m.group(1)) + 1
+    nums = row.split()[2:]
+    return [(kind, date(int(m.group(3)), mon, int(m.group(2))), float(nums[1]), None)]
 
 
 @dataclass(frozen=True)
@@ -258,6 +354,31 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
                 continue
             dd = r["Date"].strip()
             out.append((name, date.fromisoformat(dd if len(dd) == 10 else dd + "-01"), v, None))
+    elif src.layout == "oecd_revisions":
+        out += _oecd_revisions(rows)
+    elif src.layout == "cpc_degree_days":
+        out += _cpc_degree_days(raw)
+    elif src.layout == "cpc_oni_ascii":
+        for ln in raw.decode("utf-8").splitlines()[1:]:
+            f = ln.split()
+            if len(f) == 4 and f[0] in ONI_SEASONS:
+                m = ONI_SEASONS.index(f[0]) + 1                    # the season's middle month
+                out.append(("oni_index", date(int(f[1]), m, 1), float(f[3]), None))
+    elif src.layout == "boc_valet_json":
+        js = json.loads(raw.decode("utf-8"))
+        for o in js.get("observations", []):
+            for k, cell in o.items():
+                if k == "d" or not isinstance(cell, dict):
+                    continue
+                name, v = _name(src, k), _num(str(cell.get("v", "")))
+                if name is not None and v is not None:
+                    out.append((name, date.fromisoformat(o["d"]), v, None))
+    elif src.layout == "riksbank_json":
+        name = dict(src.series_map).get("*", "value") if src.series_map else "value"
+        for o in json.loads(raw.decode("utf-8")):
+            v = _num(str(o.get("value", "")))
+            if v is not None:
+                out.append((name, date.fromisoformat(o["date"]), v, None))
     seen = {}
     for s, p, v, rel in out:
         k = (s, p, rel)

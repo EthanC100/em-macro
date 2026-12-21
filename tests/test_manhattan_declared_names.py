@@ -39,7 +39,11 @@ def test_every_reference_resolves_to_exactly_one_typed_answer():
                 assert typ in V.EVENT_SOURCES[src].event_types and attr, ref
             elif x["kind"] == "derived":
                 d = x["derivation"]
-                assert d["op"] in DC.OPS and set(d["inputs"]) <= served_names, ref
+                made = {nm for nm, _ in x.get("requires", [])}
+                for nm, dd in x.get("requires", []):
+                    assert dd["op"] in DC.OPS and all(V.layout_emits(i) or i in made for i in dd["inputs"]), ref
+                assert d["op"] in DC.OPS, ref
+                assert all(i in served_names or V.layout_emits(i) or i in made for i in d["inputs"]), ref
                 if d["op"] == "event_change":
                     assert d["event"][1] in V.EVENT_SOURCES[d["event"][0]].event_types
             elif x["kind"] == "panel":

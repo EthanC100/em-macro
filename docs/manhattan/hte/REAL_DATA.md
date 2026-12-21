@@ -756,7 +756,70 @@ panel.declared("event:treasury_ops:auction:size")   # {"value", "age_days", "row
   a declared-reading template gets the same look-ahead check at registration as every other template.
 - **Which names a key gives:** `ops.source_catalogue.serving(key)` maps a captured key to its PIT series names
   (from `series_map`, or `"<source>:*"` when the names are the file's columns) and its (source, event type) pairs.
-  Every one of the 82 captured keys resolves to series or events.
+  Every one of the 85 captured keys resolves to series or events.
 - **End-to-end test:** `tests/test_manhattan_hte_declared.py`. It runs synthetic captures in the ops ledger, then
   vintages and the event table, `declared.build`, `with_declared`, a template that reads a declared series (PIT
   probe passed), and a runner run that reconciles closed.
+
+## 13. Capture plan for manual_capture and not_captured references (master items 9 and 10)
+
+Free automatable sources with point-in-time history, built in order of executables unblocked. All tests use
+synthetic files in the layouts checked against the live sources on 21 December 2026
+(`tests/test_manhattan_free_adapters.py`). No real values are in the repository, and nothing here needs spending.
+
+**Effect on chat 02's 354 declared references** (`source_catalogue.panel_name`, before → after this change):
+
+| answer | before | after |
+|---|---|---|
+| series | 117 | 143 |
+| derived | 3 | 10 |
+| unserved: manual_capture | 91 | 63 |
+| unserved: not_captured | 46 | 41 |
+
+The executable counts per key come from master's tally (7.7% of executables blocked by manual_capture alone). I
+count references, not executables: a key's executables unblock in proportion to its served references only if they
+spread evenly over the entities, which I have not checked.
+
+### 13.1 Built (adapters and derivations)
+
+| key (master's blocked executables) | source and layout | history | point-in-time rule | refs served |
+|---|---|---|---|---|
+| current_account (11.5k) | OECD MEI Original Release Data and Revisions, SDMX-CSV (`oecd_mei_revisions`, layout `oecd_revisions`): four-quarter CA over four-quarter nominal GDP, per cent | **vintages**: monthly editions from 1999 | each value is known at its edition month's end (`release` = last day of the edition month; editions appear during the month) | 17 of 19 (CO and TH are not in the database; CL starts about 2011) |
+| industrial_production (7.7k) | same dataflow, PRVM (ACTIVITY BTE), year on year within one edition | vintages | as above | 8 of 10 (CO, TH missing) |
+| hdd_anomaly (3.9k) | NOAA CPC weekly degree-day summaries, `cpc_hdd` + `cpc_cdd` (layout `cpc_degree_days`); derived `sum` of the national week deviations | **as issued**: the weekly archive files are the original issues | the Wednesday after the Saturday week end (lag 4 days) | 1 of 1 |
+| oni_index | NOAA CPC `oni.ascii.txt` (`cpc_oni`) | **latest only**: revised up to two months after posting, no archive | conservative: the season's middle month + 150 days (two months after the season ends, plus the revision window); history is reconstructed | 1 of 1 |
+| rate_diff_2y | Bank of Canada Valet (`boc_2y`), Riksbank SWEA (`riksbank_2y`), ECB AAA curve 2-year (`ecb_yc_2y`); derived `diff` against H.15 `ust_2y` | market yields, not revised | next day (lag 1) | CA, SE, EU (3 of 19) |
+| cb_balance_sheets | Fed share: WALCL (millions) over ALFRED GDP (`alfred_gdp`, billions SAAR), `ratio_asof`. ECB and BoJ: assets over OECD `gdp_4q` (national currency units), minus the Fed share (chained derivation, `requires`) | vintages (ALFRED, OECD editions) | the latest GDP known when the asset value was released | fed, ecb_rel, boj_rel (3 of 6) |
+
+New serving ops in `hte.declared.derive`:
+- `sum`: per period, as `diff`. Both inputs must exist, so a week with only one degree-day summary is missing.
+  CPC is expected to issue both summaries every week; this is unverified, and the first real capture will show it.
+- `ratio_asof`: 100 × scale × a(p) / b, with b the latest value known when a(p) was released.
+- **Chaining.** An input may be a name derived earlier in the same call. `panel_name` returns the intermediates
+  under `requires`, in order.
+- **Fix.** An `event_change` derivation used to rebind the vintage store's name, which broke any later derivation
+  in the same call. There is now a regression test.
+
+Owner checks before a real capture:
+- The Bank of Canada series names CanDeal as its source, so read the Bank of Canada's terms.
+- OECD: stay within 60 requests an hour.
+
+### 13.2 Planned, not built (typed in `panel_name`)
+
+| key | free source found | vintages? | lag rule when built | blocker |
+|---|---|---|---|---|
+| fx_reserves (3.1k) | IMF IRFCL (api.imf.org) | latest only | month end + 45 days | the test query returned HTTP 400; query format to work out |
+| rate_diff_2y, other 16 | AU RBA F2 xls, JP MoF csv, CH SNB portal (free, adapters not built); GB BoE, NZ RBNZ, NO Norges Bank, TH BOT, CZ CNB, HU AKK (unverified); KR BOK ECOS, CL BCCh, MX Banxico (free key or registration) | market yields | next day | BR, CO, ID, IN, PL, ZA: no free official daily 2-year source found |
+| current_account / industrial_production CO, TH | IMF IFS or BOP (fallback) | latest only | quarter end + 120 days (CA), month end + 60 days (IP) | adapter not built |
+| tot_index, h10_logfx partners | UN Comtrade API | latest only | year-t weights usable from 1 July of t+2 | **Ethan:** a free Comtrade key (about 500 calls a day); no spending |
+| cb_balance_sheets boe_rel, snb_rel, riks_rel | BoE, SNB and Riksbank balance-sheet files | as issued, per agency | per release | manual capture |
+
+### 13.3 Needs a licence or Ethan's manual work
+
+| key (blocked executables) | why | proposed handling |
+|---|---|---|
+| rig_counts (5.8k) | Baker Hughes refuses automated fetches (HTTP 403), and its terms were only partly read | **Ethan:** a manual download of the weekly archive workbook, captured as `canonical_vintage` rows; use from the next trading day after Friday 13:00 ET |
+| certified_stocks (4.3k) | ICE certified stocks need a login (paid data) | licensed: deferred; the CME warehouse reports are free for CME products only (no adapter yet) |
+| us_mint_sales, unica_mix | no machine-readable history found | manual capture |
+| gold_etf_holdings | the GLD archive is free, but its terms are unchecked | **Ethan:** read the terms before a capture |
+| pboc_gold | via IMF IRFCL (see fx_reserves) | release + 15 days |
