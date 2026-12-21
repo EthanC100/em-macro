@@ -40,7 +40,7 @@ TARGET = 1_000_000
 REPO = C.HERE.parent.parent
 
 
-def census(doc: dict) -> dict:
+def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
     built = C.build(doc)
     rows, xb_seen, xb_dup = [], set(), 0
     keys, owner_of = {}, {}
@@ -58,7 +58,7 @@ def census(doc: dict) -> dict:
             exact[ek].add(fid)
             ids = []
             for v in variants:
-                for bd in C.bindings_of(hyp, v):
+                for bd in C.bindings_of(hyp, v, policy):
                     x = C.binding_id(bd)
                     if x in xb_seen:
                         xb_dup += 1
@@ -376,10 +376,11 @@ def path_numbers(path: Path = LATEST) -> dict:
             d = C.with_target(N_merged, target)
             if drop:
                 d["families"] = [f for f in d["families"] if f["key"] not in WEAK]
-            c = census(d)
+            c = census(d, None)
             m = sorted(r["variants"] for r in c["rows"])
             t = c["totals"]
-            rows[(name, drop)] = {
+            t["campaign_executables"] = census(d)["totals"]["executables"]
+            rows[(name, drop)] = {"campaign_executables": t["campaign_executables"],
                 "families": t["families"], "hypotheses": t["hypotheses"], "variants": t["variants"],
                 "executables": t["executables"], "bindings_per_variant": t["executables"] / t["variants"],
                 "m_median": m[len(m) // 2], "m_max": m[-1], "variants_per_hypothesis": t["variants"] / t["hypotheses"],
@@ -394,11 +395,15 @@ def path_markdown(path: Path = LATEST, target: int = TARGET) -> str:
            "**Batches 1 to 4 as they stand.** Batch 1's grids are fixed (it predates the ladders), so only batches 2 "
            "to 4 change with the density. `m` is the number of variants in a family: the SPA test's `m` "
            "(PROTOCOL section 5.3). The bar a single variant must clear grows like sqrt(2 ln m) (S13 E1).", "",
-           "| density | families | hypotheses | variants | executables | bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "Two executable counts are shown: with each hypothesis's **declared** bindings (its universes, three cost "
+           "models, two sizings) and with the **campaign** binding policy `m02-bind/1` decided under 02-D1 and 02-D2 "
+           "(adds a 20 bp cost stress, VT5 and VT20 sizing and execution lags of 2 and 3 sessions).", "",
+           "| density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for (name, drop), r in rows.items():
         out.append(f"| {name}{' without the 10 weakest' if drop else ''} | {r['families']} | {r['hypotheses']} | "
-                   f"{fmt(r['variants'])} | {fmt(r['executables'])} | {r['bindings_per_variant']:.2f} | "
+                   f"{fmt(r['variants'])} | {fmt(r['executables'])} | {fmt(r['campaign_executables'])} | "
+                   f"{r['bindings_per_variant']:.2f} | "
                    f"{r['variants_per_hypothesis']:.1f} | {r['m_median']} ({r['m_max']}) | {_bar(r['m_median']):.2f} |")
     base = rows[("dense", True)]
     cap = rows[("cap 200", True)]
@@ -407,7 +412,13 @@ def path_markdown(path: Path = LATEST, target: int = TARGET) -> str:
     m_needed = round(target / (base["families"] * base["bindings_per_variant"]))
     bind_needed = target / base["variants"]
     bind_needed_cap = target / cap["variants"]
-    out += ["", f"**Levers from the dense set without the 10 weakest** ({base['families']} families, "
+    dec = rows[("dense", False)]
+    out += ["", f"**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** {dec['families']} families, "
+            f"{fmt(dec['variants'])} variants (= primary executables), **{fmt(dec['campaign_executables'])} "
+            f"executables** under `m02-bind/1`, about {dec['campaign_executables'] / dec['variants']:.0f} bindings "
+            f"per variant. Primary executables are {100 * dec['variants'] / dec['campaign_executables']:.1f}% of the "
+            "total; the rest are compute-only robustness runs. New batches add to this.", ""]
+    out += [f"**Levers from the dense set without the 10 weakest, declared bindings** ({base['families']} families, "
             f"{fmt(base['variants'])} variants, {fmt(base['executables'])} executables). Each lever is applied alone.", "",
             "| lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |",
             "|---|---|---|---|---|",

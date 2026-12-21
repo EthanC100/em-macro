@@ -15,14 +15,14 @@ Mapping version `m02-map/1`; catalogue SHA-256 `ff4471a032cc2319a5df0470132077de
 | hypotheses | 100 | 100 |
 | variants | 2319 | 7250 |
 | primary_executables | 2319 | 7250 |
-| executables | 15030 | 45972 |
-| executables_unique | 15030 | 45972 |
+| executables | 120240 | 367776 |
+| executables_unique | 120240 | 367776 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 3 together: duplicates and mirrors across batches
 
-- **coarse**: 199 families, 199 scientific classes, 47256 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 199 families, 199 scientific classes, 99666 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 199 families, 199 scientific classes, 378048 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 199 families, 199 scientific classes, 797328 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -30,10 +30,10 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | domain | coarse | dense |
 |---|---|---|
-| commodities_daily | 7218 | 22686 |
-| dm_rates_daily | 4068 | 12558 |
-| fx_daily | 2772 | 7890 |
-| gold_daily | 972 | 2838 |
+| commodities_daily | 57744 | 181488 |
+| dm_rates_daily | 32544 | 100464 |
+| fx_daily | 22176 | 63120 |
+| gold_daily | 7776 | 22704 |
 
 ## By signal kind (hypotheses)
 
@@ -58,106 +58,106 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | key | family | sign | class | hyp. | coarse: variants / executables | dense: variants / executables | title |
 |---|---|---|---|---|---|---|---|
-| B3-F121 | `AF-fdd1858039b17101` | + | flow | 2 | 48 / 432 | 192 / 1728 | Month-start investment inflows bid bonds |
-| B3-F122 | `AF-23e2ec1cced7787e` | - | flow | 2 | 48 / 288 | 192 / 1152 | Quarterly bond-futures roll pressure |
-| B3-F123 | `AF-7d6b22b368d53078` | + | risk_premium | 1 | 4 / 24 | 4 / 24 | Weekend jump-risk premium in energy |
-| B3-F124 | `AF-33c30fc2921732c9` | - | behavioural | 1 | 18 / 108 | 27 / 162 | Holiday-eve de-risking weighs on cyclical commodities |
-| B3-F125 | `AF-c57147aa57288a65` | - | flow | 1 | 24 / 144 | 80 / 480 | Golden Week lull in Chinese metal buying |
-| B3-F126 | `AF-f82100d4985d35e6` | + | flow | 2 | 48 / 288 | 192 / 1152 | Grilling-season retail features lift meat |
-| B3-F127 | `AF-b664fee1936fc189` | - | risk_premium | 3 | 72 / 432 | 288 / 1728 | Weather premia decay in other crops |
-| B3-F128 | `AF-b7ece81d3b36d0cb` | + | flow | 1 | 24 / 144 | 60 / 360 | Japanese bonus-season retail carry buying |
-| B3-F129 | `AF-619518442cace05f` | + | risk_premium | 6 | 108 / 648 | 162 / 972 | Announcement premium in more markets |
-| B3-F130 | `AF-f564e8f80a8f5c19` | - | informational | 2 | 48 / 288 | 168 / 1008 | Copper signals growth before bond yields |
-| B3-F131 | `AF-2f8436b0394262b1` | + | informational | 1 | 24 / 144 | 90 / 540 | Equity risk appetite reaches industrial commodities late |
-| B3-F132 | `AF-bc3760c2dfe96418` | + | informational | 1 | 24 / 144 | 90 / 540 | Silver follows gold |
-| B3-F133 | `AF-a20005e9af7912c4` | - | structural | 1 | 24 / 144 | 84 / 504 | The dollar as numeraire for gold and commodities |
-| B3-F134 | `AF-fa376a41dd19f4d3` | - | flow | 1 | 24 / 144 | 90 / 540 | Yen strength signals risk-off for commodities |
-| B3-F135 | `AF-e291b317f263ea7a` | + | informational | 2 | 48 / 432 | 140 / 1260 | US front-end moves lead currencies |
-| B3-F136 | `AF-6fc397e6d4966a8d` | + | flow | 1 | 24 / 144 | 90 / 540 | Risk appetite reaches high-beta currencies late |
-| B3-F137 | `AF-17e35d998c7989ce` | + | informational | 1 | 24 / 144 | 84 / 504 | Futures prices of exports drive commodity currencies |
-| B3-F138 | `AF-d6927615261efdc7` | + | informational | 1 | 24 / 144 | 84 / 504 | Oil drives the krone against the krona |
-| B3-F139 | `AF-e2c2efb68cb9da10` | + | informational | 1 | 24 / 144 | 84 / 504 | Oil against copper drives CAD against AUD |
-| B3-F140 | `AF-ee138d1d7de2b475` | - | informational | 1 | 24 / 144 | 90 / 540 | Equity sell-offs steepen the Treasury curve |
-| B3-F141 | `AF-d90366423abfc5ca` | + | informational | 1 | 24 / 144 | 60 / 360 | Policy-path repricing feeds through the curve |
-| B3-F142 | `AF-d403f436141386c3` | - | informational | 1 | 24 / 144 | 84 / 504 | Oil prices reprice Canadian bonds |
-| B3-F143 | `AF-7f288b2a847c5597` | + | informational | 2 | 48 / 288 | 168 / 1008 | Weak currencies cheapen developed-market bonds |
-| B3-F144 | `AF-a15f7cf2dbb232e9` | + | flow | 2 | 48 / 288 | 180 / 1080 | Euro-area sovereign stress bids the franc and Bunds |
-| B3-F145 | `AF-28c425b79bed634d` | + | structural | 1 | 24 / 144 | 90 / 540 | The official backstop caps BTP-Bund spreads |
-| B3-F146 | `AF-25c8bf47fa4c57b5` | + | structural | 3 | 72 / 432 | 270 / 1620 | More developed-market 10-year spreads converge |
-| B3-F147 | `AF-d92e39f15edf8844` | - | structural | 1 | 24 / 144 | 90 / 540 | Brent-WTI location spread reverts |
-| B3-F148 | `AF-c3e11f0b32ae75ba` | - | structural | 1 | 24 / 144 | 90 / 540 | Kansas-Chicago wheat quality spread reverts |
-| B3-F149 | `AF-629f97d92139216b` | - | structural | 1 | 24 / 144 | 90 / 540 | Cattle feeding margins revert |
-| B3-F150 | `AF-9f6588f2b21a0a7b` | - | structural | 1 | 24 / 144 | 90 / 540 | Soybean oil and heating oil substitute in biodiesel |
-| B3-F151 | `AF-efec1b80bfa28a27` | - | structural | 1 | 24 / 144 | 90 / 540 | Natural gas and crude bounded by fuel switching |
-| B3-F152 | `AF-c52fc233e16b3c84` | - | structural | 1 | 24 / 144 | 90 / 540 | Copper and aluminium substitute in wiring |
-| B3-F153 | `AF-c51a3539f57bedd9` | - | structural | 1 | 24 / 144 | 90 / 540 | The soybean-corn ratio drives acreage |
-| B3-F154 | `AF-af258ae370c481ca` | - | structural | 1 | 24 / 144 | 90 / 540 | Arabica and robusta substitute in blends |
-| B3-F155 | `AF-3ac972a85a2d29a1` | - | structural | 1 | 24 / 144 | 90 / 540 | London-New York cocoa arbitrage |
-| B3-F156 | `AF-9f48f0384af8d362` | - | structural | 1 | 24 / 144 | 90 / 540 | The white sugar premium reverts |
-| B3-F157 | `AF-cb4d73c10d68e982` | - | structural | 1 | 24 / 144 | 90 / 540 | Transatlantic diesel arbitrage |
-| B3-F158 | `AF-14efa27542547f73` | - | structural | 1 | 24 / 144 | 90 / 540 | The oilshare reverts |
-| B3-F159 | `AF-46996f2a642414f9` | - | structural | 1 | 24 / 144 | 90 / 540 | Oats and corn substitute in feed |
-| B3-F160 | `AF-6032d2aa23897d8d` | + | structural | 1 | 24 / 144 | 84 / 504 | Crude prices pull biofuel feedstocks |
-| B3-F161 | `AF-a6b77bc245f517dd` | + | structural | 1 | 24 / 144 | 84 / 504 | Gas prices raise nitrogen costs and deferred corn |
-| B3-F162 | `AF-c3accb2fa4ee5a12` | + | structural | 1 | 24 / 144 | 84 / 504 | Crude prices make polyester dear and cotton wanted |
-| B3-F163 | `AF-cc7680a173c6b2e9` | - | structural | 1 | 24 / 144 | 84 / 504 | Feed costs weigh on feeder cattle and hogs |
-| B3-F164 | `AF-919758f2604d535a` | + | structural | 1 | 24 / 144 | 70 / 420 | Feed costs pass into milk prices |
-| B3-F165 | `AF-53a03c81d3881078` | + | informational | 1 | 24 / 144 | 60 / 360 | Housing starts drive lumber |
-| B3-F166 | `AF-0ac5e38fbd90626b` | - | structural | 1 | 24 / 144 | 50 / 300 | Mortgage rates weigh on lumber |
-| B3-F167 | `AF-547bb76bbc14a524` | + | structural | 1 | 24 / 144 | 84 / 504 | The real and Brazilian soybean sales |
-| B3-F168 | `AF-e240d5c61529d1f6` | + | structural | 1 | 24 / 144 | 84 / 504 | The rand and platinum mine supply |
-| B3-F169 | `AF-c490db28d229c31d` | + | structural | 1 | 24 / 144 | 50 / 300 | A weaker yuan cuts Chinese import demand |
-| B3-F170 | `AF-c921a985e8ae5f59` | - | structural | 1 | 24 / 144 | 60 / 360 | Managed currencies revert after large moves |
-| B3-F171 | `AF-4e7ad2a865877260` | + | flow | 1 | 24 / 144 | 96 / 576 | Japanese exporters sell dollars at month end |
-| B3-F172 | `AF-7f223168802db9f0` | + | flow | 1 | 18 / 216 | 18 / 216 | New-year allocations leave the dollar |
-| B3-F173 | `AF-e703768f4ee78012` | + | flow | 1 | 24 / 144 | 90 / 540 | Thai gold selling supports the baht |
-| B3-F174 | `AF-e89c32e5dc38902f` | - | flow | 1 | 24 / 144 | 84 / 504 | The gold import bill weighs on the rupee and lira |
-| B3-F175 | `AF-4f9cf2f51252489d` | + | informational | 1 | 24 / 144 | 80 / 480 | China's PMI moves commodity-exporter currencies |
-| B3-F176 | `AF-1637b31c4fa78ce1` | + | behavioural | 1 | 24 / 288 | 45 / 540 | Policy cycles move G10 currencies |
-| B3-F177 | `AF-35f5d3b206fb368c` | - | behavioural | 1 | 24 / 288 | 45 / 540 | Fed cycles are longer than priced in Treasuries |
-| B3-F178 | `AF-b50d2aeea38c0797` | + | flow | 1 | 24 / 144 | 60 / 360 | Inflation-hedge buying after inflation rises |
-| B3-F179 | `AF-7f2b196b1e4ea442` | - | flow | 1 | 24 / 144 | 36 / 216 | Fed easing lifts gold |
-| B3-F180 | `AF-01bbdb071ca55b51` | + | flow | 2 | 48 / 288 | 90 / 540 | Financial stress lifts Treasuries with a lag |
-| B3-F181 | `AF-54feea3aa63c5648` | - | flow | 1 | 25 / 150 | 25 / 150 | Exchange margin hikes force liquidation |
-| B3-F182 | `AF-e14efe3d74a5c8e1` | - | informational | 1 | 24 / 144 | 36 / 216 | La Nina and South American soybean supply |
-| B3-F183 | `AF-384e6196fd3cca9e` | - | informational | 1 | 24 / 144 | 45 / 270 | A weak monsoon tightens sugar and cotton |
-| B3-F184 | `AF-5ccc1d8d1ff25772` | + | informational | 1 | 24 / 144 | 36 / 216 | Spreading drought lifts grains |
-| B3-F185 | `AF-ff02f70c57728812` | - | flow | 2 | 48 / 576 | 90 / 1080 | Abnormal-volume moves reverse |
-| B3-F186 | `AF-a2e536a2f9e4c3e7` | + | structural | 1 | 10 / 60 | 10 / 60 | Limit moves continue |
-| B3-F187 | `AF-56f0cd03dabb5979` | - | flow | 2 | 48 / 288 | 100 / 600 | Volatility targeting forces selling after volatility jumps |
-| B3-F188 | `AF-80afa04345cc1e1c` | + | informational | 1 | 24 / 288 | 48 / 576 | Open-interest growth signals demand |
-| B3-F189 | `AF-bc904a0663b364fa` | - | flow | 1 | 24 / 144 | 96 / 576 | ETF roll windows in oil and gas |
-| B3-F190 | `AF-800914d454b16819` | - | flow | 1 | 24 / 144 | 96 / 576 | Gold futures roll pressure |
-| B3-F191 | `AF-aacc1c2b9457cd6d` | + | flow | 1 | 24 / 144 | 96 / 576 | Distillate winter stocking |
-| B3-F192 | `AF-ad437d563a43d34e` | + | flow | 1 | 24 / 144 | 96 / 576 | Driving-season gasoline cracks |
-| B3-F193 | `AF-25f398dbb5ec48b3` | + | flow | 1 | 24 / 144 | 60 / 360 | Refineries restart after spring maintenance |
-| B3-F194 | `AF-24feccaf8311063e` | - | structural | 1 | 24 / 144 | 45 / 270 | Natural gas weakens in the spring shoulder season |
-| B3-F195 | `AF-a81de27c631e839d` | - | flow | 3 | 72 / 432 | 288 / 1728 | Calendar harvest pressure in softs and cotton |
-| B3-F196 | `AF-35ac15a7133236eb` | - | flow | 1 | 24 / 144 | 96 / 576 | Japanese half-year-end selling of foreign bonds |
-| B3-F197 | `AF-687e395410f49675` | + | flow | 1 | 24 / 144 | 96 / 576 | Eurosystem purchase calendars bid Bunds |
-| B3-F198 | `AF-25b20e36e48a58d9` | + | informational | 1 | 24 / 144 | 50 / 300 | Official custody holdings signal Asian currency defence |
-| B3-F199 | `AF-e5d181d795959864` | - | structural | 1 | 24 / 144 | 90 / 540 | Gold-oil ratio and producer hedging |
+| B3-F121 | `AF-fdd1858039b17101` | + | flow | 2 | 48 / 3456 | 192 / 13824 | Month-start investment inflows bid bonds |
+| B3-F122 | `AF-23e2ec1cced7787e` | - | flow | 2 | 48 / 2304 | 192 / 9216 | Quarterly bond-futures roll pressure |
+| B3-F123 | `AF-7d6b22b368d53078` | + | risk_premium | 1 | 4 / 192 | 4 / 192 | Weekend jump-risk premium in energy |
+| B3-F124 | `AF-33c30fc2921732c9` | - | behavioural | 1 | 18 / 864 | 27 / 1296 | Holiday-eve de-risking weighs on cyclical commodities |
+| B3-F125 | `AF-c57147aa57288a65` | - | flow | 1 | 24 / 1152 | 80 / 3840 | Golden Week lull in Chinese metal buying |
+| B3-F126 | `AF-f82100d4985d35e6` | + | flow | 2 | 48 / 2304 | 192 / 9216 | Grilling-season retail features lift meat |
+| B3-F127 | `AF-b664fee1936fc189` | - | risk_premium | 3 | 72 / 3456 | 288 / 13824 | Weather premia decay in other crops |
+| B3-F128 | `AF-b7ece81d3b36d0cb` | + | flow | 1 | 24 / 1152 | 60 / 2880 | Japanese bonus-season retail carry buying |
+| B3-F129 | `AF-619518442cace05f` | + | risk_premium | 6 | 108 / 5184 | 162 / 7776 | Announcement premium in more markets |
+| B3-F130 | `AF-f564e8f80a8f5c19` | - | informational | 2 | 48 / 2304 | 168 / 8064 | Copper signals growth before bond yields |
+| B3-F131 | `AF-2f8436b0394262b1` | + | informational | 1 | 24 / 1152 | 90 / 4320 | Equity risk appetite reaches industrial commodities late |
+| B3-F132 | `AF-bc3760c2dfe96418` | + | informational | 1 | 24 / 1152 | 90 / 4320 | Silver follows gold |
+| B3-F133 | `AF-a20005e9af7912c4` | - | structural | 1 | 24 / 1152 | 84 / 4032 | The dollar as numeraire for gold and commodities |
+| B3-F134 | `AF-fa376a41dd19f4d3` | - | flow | 1 | 24 / 1152 | 90 / 4320 | Yen strength signals risk-off for commodities |
+| B3-F135 | `AF-e291b317f263ea7a` | + | informational | 2 | 48 / 3456 | 140 / 10080 | US front-end moves lead currencies |
+| B3-F136 | `AF-6fc397e6d4966a8d` | + | flow | 1 | 24 / 1152 | 90 / 4320 | Risk appetite reaches high-beta currencies late |
+| B3-F137 | `AF-17e35d998c7989ce` | + | informational | 1 | 24 / 1152 | 84 / 4032 | Futures prices of exports drive commodity currencies |
+| B3-F138 | `AF-d6927615261efdc7` | + | informational | 1 | 24 / 1152 | 84 / 4032 | Oil drives the krone against the krona |
+| B3-F139 | `AF-e2c2efb68cb9da10` | + | informational | 1 | 24 / 1152 | 84 / 4032 | Oil against copper drives CAD against AUD |
+| B3-F140 | `AF-ee138d1d7de2b475` | - | informational | 1 | 24 / 1152 | 90 / 4320 | Equity sell-offs steepen the Treasury curve |
+| B3-F141 | `AF-d90366423abfc5ca` | + | informational | 1 | 24 / 1152 | 60 / 2880 | Policy-path repricing feeds through the curve |
+| B3-F142 | `AF-d403f436141386c3` | - | informational | 1 | 24 / 1152 | 84 / 4032 | Oil prices reprice Canadian bonds |
+| B3-F143 | `AF-7f288b2a847c5597` | + | informational | 2 | 48 / 2304 | 168 / 8064 | Weak currencies cheapen developed-market bonds |
+| B3-F144 | `AF-a15f7cf2dbb232e9` | + | flow | 2 | 48 / 2304 | 180 / 8640 | Euro-area sovereign stress bids the franc and Bunds |
+| B3-F145 | `AF-28c425b79bed634d` | + | structural | 1 | 24 / 1152 | 90 / 4320 | The official backstop caps BTP-Bund spreads |
+| B3-F146 | `AF-25c8bf47fa4c57b5` | + | structural | 3 | 72 / 3456 | 270 / 12960 | More developed-market 10-year spreads converge |
+| B3-F147 | `AF-d92e39f15edf8844` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Brent-WTI location spread reverts |
+| B3-F148 | `AF-c3e11f0b32ae75ba` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Kansas-Chicago wheat quality spread reverts |
+| B3-F149 | `AF-629f97d92139216b` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Cattle feeding margins revert |
+| B3-F150 | `AF-9f6588f2b21a0a7b` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Soybean oil and heating oil substitute in biodiesel |
+| B3-F151 | `AF-efec1b80bfa28a27` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Natural gas and crude bounded by fuel switching |
+| B3-F152 | `AF-c52fc233e16b3c84` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Copper and aluminium substitute in wiring |
+| B3-F153 | `AF-c51a3539f57bedd9` | - | structural | 1 | 24 / 1152 | 90 / 4320 | The soybean-corn ratio drives acreage |
+| B3-F154 | `AF-af258ae370c481ca` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Arabica and robusta substitute in blends |
+| B3-F155 | `AF-3ac972a85a2d29a1` | - | structural | 1 | 24 / 1152 | 90 / 4320 | London-New York cocoa arbitrage |
+| B3-F156 | `AF-9f48f0384af8d362` | - | structural | 1 | 24 / 1152 | 90 / 4320 | The white sugar premium reverts |
+| B3-F157 | `AF-cb4d73c10d68e982` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Transatlantic diesel arbitrage |
+| B3-F158 | `AF-14efa27542547f73` | - | structural | 1 | 24 / 1152 | 90 / 4320 | The oilshare reverts |
+| B3-F159 | `AF-46996f2a642414f9` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Oats and corn substitute in feed |
+| B3-F160 | `AF-6032d2aa23897d8d` | + | structural | 1 | 24 / 1152 | 84 / 4032 | Crude prices pull biofuel feedstocks |
+| B3-F161 | `AF-a6b77bc245f517dd` | + | structural | 1 | 24 / 1152 | 84 / 4032 | Gas prices raise nitrogen costs and deferred corn |
+| B3-F162 | `AF-c3accb2fa4ee5a12` | + | structural | 1 | 24 / 1152 | 84 / 4032 | Crude prices make polyester dear and cotton wanted |
+| B3-F163 | `AF-cc7680a173c6b2e9` | - | structural | 1 | 24 / 1152 | 84 / 4032 | Feed costs weigh on feeder cattle and hogs |
+| B3-F164 | `AF-919758f2604d535a` | + | structural | 1 | 24 / 1152 | 70 / 3360 | Feed costs pass into milk prices |
+| B3-F165 | `AF-53a03c81d3881078` | + | informational | 1 | 24 / 1152 | 60 / 2880 | Housing starts drive lumber |
+| B3-F166 | `AF-0ac5e38fbd90626b` | - | structural | 1 | 24 / 1152 | 50 / 2400 | Mortgage rates weigh on lumber |
+| B3-F167 | `AF-547bb76bbc14a524` | + | structural | 1 | 24 / 1152 | 84 / 4032 | The real and Brazilian soybean sales |
+| B3-F168 | `AF-e240d5c61529d1f6` | + | structural | 1 | 24 / 1152 | 84 / 4032 | The rand and platinum mine supply |
+| B3-F169 | `AF-c490db28d229c31d` | + | structural | 1 | 24 / 1152 | 50 / 2400 | A weaker yuan cuts Chinese import demand |
+| B3-F170 | `AF-c921a985e8ae5f59` | - | structural | 1 | 24 / 1152 | 60 / 2880 | Managed currencies revert after large moves |
+| B3-F171 | `AF-4e7ad2a865877260` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Japanese exporters sell dollars at month end |
+| B3-F172 | `AF-7f223168802db9f0` | + | flow | 1 | 18 / 1728 | 18 / 1728 | New-year allocations leave the dollar |
+| B3-F173 | `AF-e703768f4ee78012` | + | flow | 1 | 24 / 1152 | 90 / 4320 | Thai gold selling supports the baht |
+| B3-F174 | `AF-e89c32e5dc38902f` | - | flow | 1 | 24 / 1152 | 84 / 4032 | The gold import bill weighs on the rupee and lira |
+| B3-F175 | `AF-4f9cf2f51252489d` | + | informational | 1 | 24 / 1152 | 80 / 3840 | China's PMI moves commodity-exporter currencies |
+| B3-F176 | `AF-1637b31c4fa78ce1` | + | behavioural | 1 | 24 / 2304 | 45 / 4320 | Policy cycles move G10 currencies |
+| B3-F177 | `AF-35f5d3b206fb368c` | - | behavioural | 1 | 24 / 2304 | 45 / 4320 | Fed cycles are longer than priced in Treasuries |
+| B3-F178 | `AF-b50d2aeea38c0797` | + | flow | 1 | 24 / 1152 | 60 / 2880 | Inflation-hedge buying after inflation rises |
+| B3-F179 | `AF-7f2b196b1e4ea442` | - | flow | 1 | 24 / 1152 | 36 / 1728 | Fed easing lifts gold |
+| B3-F180 | `AF-01bbdb071ca55b51` | + | flow | 2 | 48 / 2304 | 90 / 4320 | Financial stress lifts Treasuries with a lag |
+| B3-F181 | `AF-54feea3aa63c5648` | - | flow | 1 | 25 / 1200 | 25 / 1200 | Exchange margin hikes force liquidation |
+| B3-F182 | `AF-e14efe3d74a5c8e1` | - | informational | 1 | 24 / 1152 | 36 / 1728 | La Nina and South American soybean supply |
+| B3-F183 | `AF-384e6196fd3cca9e` | - | informational | 1 | 24 / 1152 | 45 / 2160 | A weak monsoon tightens sugar and cotton |
+| B3-F184 | `AF-5ccc1d8d1ff25772` | + | informational | 1 | 24 / 1152 | 36 / 1728 | Spreading drought lifts grains |
+| B3-F185 | `AF-ff02f70c57728812` | - | flow | 2 | 48 / 4608 | 90 / 8640 | Abnormal-volume moves reverse |
+| B3-F186 | `AF-a2e536a2f9e4c3e7` | + | structural | 1 | 10 / 480 | 10 / 480 | Limit moves continue |
+| B3-F187 | `AF-56f0cd03dabb5979` | - | flow | 2 | 48 / 2304 | 100 / 4800 | Volatility targeting forces selling after volatility jumps |
+| B3-F188 | `AF-80afa04345cc1e1c` | + | informational | 1 | 24 / 2304 | 48 / 4608 | Open-interest growth signals demand |
+| B3-F189 | `AF-bc904a0663b364fa` | - | flow | 1 | 24 / 1152 | 96 / 4608 | ETF roll windows in oil and gas |
+| B3-F190 | `AF-800914d454b16819` | - | flow | 1 | 24 / 1152 | 96 / 4608 | Gold futures roll pressure |
+| B3-F191 | `AF-aacc1c2b9457cd6d` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Distillate winter stocking |
+| B3-F192 | `AF-ad437d563a43d34e` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Driving-season gasoline cracks |
+| B3-F193 | `AF-25f398dbb5ec48b3` | + | flow | 1 | 24 / 1152 | 60 / 2880 | Refineries restart after spring maintenance |
+| B3-F194 | `AF-24feccaf8311063e` | - | structural | 1 | 24 / 1152 | 45 / 2160 | Natural gas weakens in the spring shoulder season |
+| B3-F195 | `AF-a81de27c631e839d` | - | flow | 3 | 72 / 3456 | 288 / 13824 | Calendar harvest pressure in softs and cotton |
+| B3-F196 | `AF-35ac15a7133236eb` | - | flow | 1 | 24 / 1152 | 96 / 4608 | Japanese half-year-end selling of foreign bonds |
+| B3-F197 | `AF-687e395410f49675` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Eurosystem purchase calendars bid Bunds |
+| B3-F198 | `AF-25b20e36e48a58d9` | + | informational | 1 | 24 / 1152 | 50 / 2400 | Official custody holdings signal Asian currency defence |
+| B3-F199 | `AF-e5d181d795959864` | - | structural | 1 | 24 / 1152 | 90 / 4320 | Gold-oil ratio and producer hedging |
 
 ## Campaign plan with batches 1 to 3 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 199 families and 47256 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 199 families and 378048 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 47 | 15108 |
-| dm_rates_daily | 70 | 175000 | 40 | 10560 |
-| em_rates_daily | 60 | 150000 | 12 | 3972 |
-| commodities_daily | 110 | 275000 | 85 | 15192 |
-| gold_daily | 20 | 50000 | 15 | 2424 |
+| fx_daily | 110 | 275000 | 47 | 120864 |
+| dm_rates_daily | 70 | 175000 | 40 | 84480 |
+| em_rates_daily | 60 | 150000 | 12 | 31776 |
+| commodities_daily | 110 | 275000 | 85 | 121536 |
+| gold_daily | 20 | 50000 | 15 | 19392 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 199 families and 99666 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 199 families and 797328 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 47 | 26892 |
-| dm_rates_daily | 70 | 175000 | 40 | 23436 |
-| em_rates_daily | 60 | 150000 | 12 | 6576 |
-| commodities_daily | 110 | 275000 | 85 | 37602 |
-| gold_daily | 20 | 50000 | 15 | 5160 |
+| fx_daily | 110 | 275000 | 47 | 215136 |
+| dm_rates_daily | 70 | 175000 | 40 | 187488 |
+| em_rates_daily | 60 | 150000 | 12 | 52608 |
+| commodities_daily | 110 | 275000 | 85 | 300816 |
+| gold_daily | 20 | 50000 | 15 | 41280 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |

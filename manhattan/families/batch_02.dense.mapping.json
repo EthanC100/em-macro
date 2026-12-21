@@ -9,10 +9,10 @@
    "family_sha256": "af6ea2fc1f4e9e02986adeaa610b34533d7a72c2a0c015147687a7d6aa4f8318",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 300,
-     "executables_sha256": "29b49a57c67fbe8abe9435c161387795519152336041fa249a89e1e387398a37",
+     "executables": 2400,
+     "executables_sha256": "c1aa3fee7ead0ce04a9114591e8b794a52a0ea1fe8955761ad29f57220ef208d",
      "id": "AH-780e123e1bfab26b",
      "kind": "series_ts",
      "track": "commodities",
@@ -27,10 +27,10 @@
    "family_sha256": "c933e7d9330196014b380c0b3353259a9c37e6f730e6382721f647e167fd4f67",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 270,
-     "executables_sha256": "03e387d20695d08cdda148be632558132d2af9fb8d74f1811e8fea8d28b02695",
+     "executables": 2160,
+     "executables_sha256": "f250c2a2c0527682f7272ddf71c1cc8cdccf43a100550525e0c52fd3013563ae",
      "id": "AH-ea1258122430fd77",
      "kind": "series_ts",
      "track": "commodities",
@@ -45,10 +45,10 @@
    "family_sha256": "e6cb0aedb2428edf0c0975dd293b1c42f680cafe386aefa4fc3dd42c1fc65949",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 576,
-     "executables_sha256": "31e919a077854b8842946ffed7d76d1c7ef6eef64a710565456659615d0f86d9",
+     "executables": 4608,
+     "executables_sha256": "e35611ee231221601e2dd11f4ac101a6ac235aab13c6a07a0ddd3c1d65be1c64",
      "id": "AH-58421bff8c5700d7",
      "kind": "scheduled_window",
      "track": "commodities",
@@ -63,10 +63,10 @@
    "family_sha256": "f6b2abb81a9b42b724c44fc5673dba163e1c0316b39a70646f38ec4d82e06df8",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "8527ed01f8fed9ecfd4cfdbd27a9b3fc0b59127793d4a36fbfee3466c27dbf89",
+     "executables": 2880,
+     "executables_sha256": "db2d60b25ec38abab82e3f791542e4aff8c5dbaaf73d59427a369dfd6dc979b7",
      "id": "AH-95c3926d4021ecfd",
      "kind": "series_ts",
      "track": "commodities",
@@ -81,10 +81,10 @@
    "family_sha256": "3971a58504637ac59d9ab7b908ba945136d5fd83ca77a99855c4e7e84756bb1a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "0effcf45ff92bd8b8849354cf8eb06295103fe24abfb1a18f6ad9ee027d3546f",
+     "executables": 4320,
+     "executables_sha256": "784b76897e938d14534f344302f1fb9deea94224910af0207f4f8b04cbc27b3f",
      "id": "AH-db4c109841d6c821",
      "kind": "spread_ts",
      "track": "commodities",
@@ -99,10 +99,10 @@
    "family_sha256": "db677888ad0fbff16d560b7804b55bfc1a33009bb897c8a38ac04e50a73cb985",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "6b62abebed230545f53b5bdd398b7e2eaa3dbb1033d7ad5ac408b96748369c16",
+     "executables": 4320,
+     "executables_sha256": "9bd6fbb3621959d571eee2c826ed5c0eb2dcbc17b69d811bc62a18d6081308c8",
      "id": "AH-530c7d2e8ddd61b5",
      "kind": "series_ts",
      "track": "commodities",
@@ -117,10 +117,10 @@
    "family_sha256": "bc63511022b7aaa57128c28dd43638f0c73ef4831f6671076da1ff8e4d99af4b",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 270,
-     "executables_sha256": "a1913a0f26e2042f7b7f1585c82305fe3c87c13d5074bf7ca5acf652f0aed2b9",
+     "executables": 2160,
+     "executables_sha256": "9c6271a397ed607cf3d8a40ec59f539d839a741b25efb583c5fd5aa236ed32e2",
      "id": "AH-2b94f5e362e595ae",
      "kind": "series_ts",
      "track": "commodities",
@@ -135,10 +135,10 @@
    "family_sha256": "dd25e71b510a716306f75c0ce8822882e52d855db25de18c0aa3ec09e9874689",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "3534c876fead1b847919aa09cd0ada27fa679b1862b469a712ce4ed8335bc24a",
+     "executables": 2880,
+     "executables_sha256": "5c83a5a230ffabc3943e4e07159902fea789c67441569d3d9dc774e798f0d77a",
      "id": "AH-1ace4cf1f056b542",
      "kind": "series_ts",
      "track": "commodities",
@@ -146,10 +146,10 @@
      "variants": 60
     },
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "db3ab1c1b67bd105800fbd7d59024de8a1cc8316981cdbf7dae625598fe54073",
+     "executables": 2880,
+     "executables_sha256": "20ae9becadcf4383683dac261cccf638b2ebaa11f405499cfc1c6a3056d5dc2b",
      "id": "AH-f405f1b6e019db22",
      "kind": "series_ts",
      "track": "commodities",
@@ -164,10 +164,10 @@
    "family_sha256": "682de34a0056deb5e9d215bded1cdc3582e7eb1cebee6885cef1b2766436fe47",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "gold_daily",
-     "executables": 300,
-     "executables_sha256": "ff24bec9d545c626cd3a60e071a3181396bf04c9a469a13a1b5c3d43f2557b58",
+     "executables": 2400,
+     "executables_sha256": "164afe11e78f9b4a37db5dd7a42ccedfddafab64512b8998f78fc27707516508",
      "id": "AH-d558a9df990745ae",
      "kind": "series_ts",
      "track": "commodities",
@@ -182,10 +182,10 @@
    "family_sha256": "77c26952cb1f746dd1f67a4c7a46e3e37d97bb41cbab5c1c345ef16b84b72c44",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "gold_daily",
-     "executables": 540,
-     "executables_sha256": "40988cc53f64612ed551a5dce988d4510220d4483f8668746905355ff8ae48e3",
+     "executables": 4320,
+     "executables_sha256": "ef7e0c9e32bb78ce16f296ed38f88a37c3ff0c840ca68471c38c2fe90f07e4d9",
      "id": "AH-9448d2826919b680",
      "kind": "series_ts",
      "track": "commodities",
@@ -200,10 +200,10 @@
    "family_sha256": "c01ec908effe07c9e8f6227cbf7c62fa370a63607bd7f8051409d11d660440a8",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "6a6b577a2e6725130701aa4735afb03bad6adcd050ca1569940b170be622838c",
+     "executables": 4320,
+     "executables_sha256": "464e6bcdff0578b91f40c3b869cd5ee0fe94e29a6e220ad81aedcd157bb8ccb4",
      "id": "AH-32a352dc8fc8d448",
      "kind": "spread_ts",
      "track": "commodities",
@@ -218,10 +218,10 @@
    "family_sha256": "5c23498dcc446ec10cdb0be5a61036e38368d0c0257d861a881656585d705134",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 72,
-     "executables_sha256": "d56738e98a2cb1609f25e334e6393510cb0b275f3fe5935e8547ad8efe73ae8b",
+     "executables": 576,
+     "executables_sha256": "22b8976876abe690a0c12d311bb43736a0fa16edb712219400b9460df67fc369",
      "id": "AH-faeb25c0bf4095b8",
      "kind": "scheduled_window",
      "track": "commodities",
@@ -236,10 +236,10 @@
    "family_sha256": "69f1589253bc99235951907e993a01c512425ce38a0e3ddf66f4162313a9fd4c",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "commodities_daily",
-     "executables": 300,
-     "executables_sha256": "3306d1652c05b70590a508d4f8c1f0c249339945d0d45d774e636e31d14c3bb6",
+     "executables": 2400,
+     "executables_sha256": "06820085a5123b279aa5877d16f9b21b7e09b0ec8b34c6353637a92013db84c2",
      "id": "AH-71a20c89e3e512a0",
      "kind": "series_ts",
      "track": "commodities",
@@ -254,10 +254,10 @@
    "family_sha256": "c5ae50b9fae299058c9e81c4e1949fadae79a4c7d4ec98cce8b8f45e2452864e",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 120,
-     "executables_sha256": "89cfa6bf4993c82c27bc864665badd711abe674bd58f15f7b91aead7899e6e40",
+     "executables": 960,
+     "executables_sha256": "62e9d38c7e49df6a324f49981e2d66d5537a9d4ce059160f9de47e5616fedaa9",
      "id": "AH-cabbc881e144badb",
      "kind": "series_ts",
      "track": "commodities",
@@ -272,10 +272,10 @@
    "family_sha256": "58585007a8612c72339640750ae3e000f6dde251f64497635958643dd2f2d1fa",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "gold_daily",
-     "executables": 360,
-     "executables_sha256": "b2a6661bcc0d1745eef61a5572baf109194c8200d92df26c745c68af39ef1c3b",
+     "executables": 2880,
+     "executables_sha256": "8830365dee86c142024e6ab883360495107f8d0acb47f9de4358d1904272bd69",
      "id": "AH-8228f7f901b8f1f2",
      "kind": "series_ts",
      "track": "commodities",
@@ -290,10 +290,10 @@
    "family_sha256": "ffeb1fa2dc2a99c1b68bf37daa779a82df273292f6e6cf464406e3225dde0950",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "1f87365dd68cf6e269bbdcbcfb50d5a859620c8a8a6dc760367b1be5db2b27c1",
+     "executables": 2880,
+     "executables_sha256": "ee7f1ea0df74f82cb14280dc3422d01ee8c4765e03f6ee83d301c04f9d34d137",
      "id": "AH-db797e73db940988",
      "kind": "series_ts",
      "track": "commodities",
@@ -308,10 +308,10 @@
    "family_sha256": "285683249cf855947d125cff455ba2d08f7f06da0fcb054e186c3a596c3b6cbb",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "fcf35d4723687d38cb81557b35c22838acf47a92c2035cb0b3eec94412a7414b",
+     "executables": 4320,
+     "executables_sha256": "ec09cb65a45bbcd20568e47967165e1c65a93892c99d8f71cb0bd162c96e2444",
      "id": "AH-175a3592de297667",
      "kind": "series_ts",
      "track": "commodities",
@@ -326,10 +326,10 @@
    "family_sha256": "1993f417827b7aab6687ab031f8cd7f5f31664e88452567176ea564930315ae7",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "e1e8e22eae82dc6d82e65ad78c9e5b6fc5c38391afc2c3e69ee53fa6d34b9385",
+     "executables": 4320,
+     "executables_sha256": "1d38f2d0e41a49c20e551536565aeb600f41a22469939d3606ef880876476ed5",
      "id": "AH-7d85622bfc983cb3",
      "kind": "series_ts",
      "track": "commodities",
@@ -344,10 +344,10 @@
    "family_sha256": "52cfb297db26648f73b0729c4448a5e62dfe343ed883ea6d7d0ebcbd1bc636ee",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "16ed8ec87c68ce4a50b279c3ab459a8c2ae34babc00337d745a7ee4b7330259f",
+     "executables": 4320,
+     "executables_sha256": "ac3548df4afab2468d94fe951ca07ba2b81658521bbbb6e6030d0df64f33e92a",
      "id": "AH-868e3874a944da7c",
      "kind": "series_ts",
      "track": "commodities",
@@ -362,10 +362,10 @@
    "family_sha256": "38afcaca2e3ddcf060b3030d9e920e313a5e3679ccc3277c1071c3e9546b0b92",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 384,
-     "executables_sha256": "d4b22c4655f51344821080a827992a27840ecf5a05ece439c0136ac62ee45051",
+     "executables": 3072,
+     "executables_sha256": "4c3f8d2376945241db869a9f2bbfd9734f9a87632641e724d83f1ed3b01201c5",
      "id": "AH-a8d818a444ac01cc",
      "kind": "series_ts",
      "track": "commodities",
@@ -380,10 +380,10 @@
    "family_sha256": "8ec73a0aeacdcf97a90a1cd70e64f4c9c64e24c1b4a2d269fd4266a7393ed53e",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "gold_daily",
-     "executables": 300,
-     "executables_sha256": "5ef24c81c1dfbdc327737fdc97fb904ac518800a8711706314eb5a7b8c23a615",
+     "executables": 2400,
+     "executables_sha256": "19995a40a40407d25c1c52bf4c3a1c41dd23c1a23dcdb165069b050fa22fc322",
      "id": "AH-e6112c90acbc686c",
      "kind": "series_ts",
      "track": "commodities",
@@ -398,10 +398,10 @@
    "family_sha256": "630c904a593e4f8f2beeb1f23a6d1c7bbbbcb77f7a5e92199a8c0cdf7c8b772e",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 108,
-     "executables_sha256": "78e63fd685106754f452d0b5a0fd864827a7ff693d595e43a43d9a27fe08b60c",
+     "executables": 864,
+     "executables_sha256": "1206cfe6638f2bbf589eb36825715e1f5f49b35b5a72a8639eebe74cd8939f8c",
      "id": "AH-3e01a737c7a7e153",
      "kind": "scheduled_window",
      "track": null,
@@ -416,10 +416,10 @@
    "family_sha256": "063037a5b35b37a2d00878dab8f25a5973817fa2543d04e361ff0563f20e6ac7",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 600,
-     "executables_sha256": "0846aa50f579a38fd212b2ff84737b54b43125a38b524a28750e8c6218b1a0b3",
+     "executables": 4800,
+     "executables_sha256": "41367617fe777f9d844ab99a0c56c482f1d29523d7c9d00e94e3d0b08c49f0cd",
      "id": "AH-e0f9d6344b3cf269",
      "kind": "series_ts",
      "track": null,
@@ -434,10 +434,10 @@
    "family_sha256": "a2759e1008e4cc71ee6d68c47e595b010339181b954cc4cf6c0f42cfc624caba",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 720,
-     "executables_sha256": "20afae5f00c90be998c535adf9ca4a8d9c0f7adf9ec0d6fbbf6818f76224ef9e",
+     "executables": 5760,
+     "executables_sha256": "3443bd3a56488b86cb8f2822e2d3fa9453673c4c7769cf2d84a18c3571eead2c",
      "id": "AH-fa0702ccb8e3549c",
      "kind": "series_ts",
      "track": null,
@@ -445,10 +445,10 @@
      "variants": 60
     },
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 720,
-     "executables_sha256": "b9bfff71873ace2e78cfc6bed9a230c1cdb63f0b6b49f8be7bf76d0ae5de9478",
+     "executables": 5760,
+     "executables_sha256": "472817c551076cadfe5d60e333b1e25f92d6cd7de4632f3009ef66cff573c8c7",
      "id": "AH-57a052a1b23e7144",
      "kind": "series_ts",
      "track": null,
@@ -463,10 +463,10 @@
    "family_sha256": "9026ace5034f743e2181dd4bee5f56fa4c572e3dc907a9c590b9e0a34d50a95d",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 960,
-     "executables_sha256": "e530320fc391134e04fb1dac97f3bdcc2e6d4de8ae8318141ec115e441bde5e5",
+     "executables": 7680,
+     "executables_sha256": "4b663e101017871a0298e1529616e7cbf0afc2c555c4e0bbc4cfcc4b495bbc3b",
      "id": "AH-2c5ae537ab161c00",
      "kind": "series_ts",
      "track": null,
@@ -481,10 +481,10 @@
    "family_sha256": "feba5562f9038078a97be5f81e37d1f529617307a56bb22a166bfdab8f86b6e8",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 576,
-     "executables_sha256": "12575ccb04f6c87ecae7fa216f274be427b18da20409311e3218111646b7435f",
+     "executables": 4608,
+     "executables_sha256": "009cf85b463a8defa571965f13605b3ebb3732984425a45a2d97fece08311410",
      "id": "AH-3c173f9ffa009199",
      "kind": "scheduled_window",
      "track": null,
@@ -499,10 +499,10 @@
    "family_sha256": "899789206d638b3be8cc132e163009e71a368ca5d3c2d2e281b0d8dab9618505",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 576,
-     "executables_sha256": "781d8ec4804f5a758f4e63b83e2d1fdfd9854afd6157f705c9d4aca7f7e3f13b",
+     "executables": 4608,
+     "executables_sha256": "65db4943e105146b582e5761bd6975120375ef093dbe6876c99609ddb1a1689f",
      "id": "AH-2c881a2f0efed2bd",
      "kind": "scheduled_window",
      "track": null,
@@ -517,10 +517,10 @@
    "family_sha256": "31f566ebca8ad80ba1333d1f5186c45257b61244d8f988e08cef3d962e97b1cb",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 120,
-     "executables_sha256": "d19e1e98c25499c8d847673a03768e677a671dc3fa7a84475aeabb9af435af10",
+     "executables": 960,
+     "executables_sha256": "0739aa3a406459b7de939b7c0d2ba2f133fb9fe09e4ec16d8ceba4364dcdc3aa",
      "id": "AH-9136730ee86bbd88",
      "kind": "series_ts",
      "track": null,
@@ -535,10 +535,10 @@
    "family_sha256": "2724fd3a19cf1a2231d012272c20940cfb68feede07ed7013db7f2c2097414f7",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 432,
-     "executables_sha256": "89420163b94254b0d60a6c637c10d8ce667209d5c9806410412a147b4c908403",
+     "executables": 3456,
+     "executables_sha256": "3153bc438182be52a6593162181219279741b2fa09be76d1cf192da0374171f4",
      "id": "AH-f3d088b2569a22d9",
      "kind": "series_ts",
      "track": null,
@@ -553,10 +553,10 @@
    "family_sha256": "ceb63cc924a6f490e27389aaf7f93eea21fb7df125ed698cb8b2c2398a790202",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 600,
-     "executables_sha256": "90837d51cfeac5d7fa6d7a69200ffc28beaf4abb45fc4497b86d877e13418972",
+     "executables": 4800,
+     "executables_sha256": "58844f71306d4a80cae29c837156025d253cdd791a894292feeba4d6dfea7b3a",
      "id": "AH-039dfe8ff0aca7ae",
      "kind": "series_ts",
      "track": null,
@@ -564,10 +564,10 @@
      "variants": 50
     },
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 600,
-     "executables_sha256": "fa73b6c9a2ea866c7df7bfb2724e8c274b7e2470d09e568c392d8c47bbc87ef9",
+     "executables": 4800,
+     "executables_sha256": "89c6e0a7a6523ba75db16ab52b38409ee3ef69c7fea534b3f06ed5a468882f8e",
      "id": "AH-cb1987d13a11a20f",
      "kind": "series_ts",
      "track": null,
@@ -582,10 +582,10 @@
    "family_sha256": "76d791ad5178c1b7117a6c47591381f6590059354b0a3fce359c4074b32acf18",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 480,
-     "executables_sha256": "7bb72783a7f7b772fec4c8abef45051defd9ac72a747e3a32c1a0d603d499f2f",
+     "executables": 3840,
+     "executables_sha256": "068c5dd9834ff6515320347056c4f4ed1bc80e8cff77fc1ada41b9819e1c9647",
      "id": "AH-9fb0c13f2064eb02",
      "kind": "series_ts",
      "track": null,
@@ -593,10 +593,10 @@
      "variants": 40
     },
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 480,
-     "executables_sha256": "1d09b765e72b2e7bc417381ab5c8f6bc24ad5ecccc2ebda45e3e994f60b1a4ea",
+     "executables": 3840,
+     "executables_sha256": "a4a6a19c506a47bd43e5485f8081f918317f0b3edc7f36efd3e2bc1b91b5ef5f",
      "id": "AH-dc9bf1b875aee363",
      "kind": "series_ts",
      "track": null,
@@ -611,10 +611,10 @@
    "family_sha256": "d54cf9bf32f7feb766845af4c9aaee58e55eeb08c468986a0e8c7c388e2cd268",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 300,
-     "executables_sha256": "ebeb19c4bc0bdc28a53d4c352669a31d79139e150750bd6534a970cb094ebc20",
+     "executables": 2400,
+     "executables_sha256": "22aef9b041a2d853fca463f2aa215ab6880ac7567db078a6faa28d03b725ad59",
      "id": "AH-d2ddc48358c14f9c",
      "kind": "series_ts",
      "track": null,
@@ -629,10 +629,10 @@
    "family_sha256": "b4f2bec489f11274f805fbe03f61d0d52db72ce3c9e62d1b6f1df0ecdc58511c",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 300,
-     "executables_sha256": "6513005bbb2630607cfd0e8877090634287d4019a0591a4c81f0b9e3e3c1a884",
+     "executables": 2400,
+     "executables_sha256": "275233a1b53a79313f312c5189e33df7db60af11389410732eb9480b524b7a53",
      "id": "AH-e4bba9a9ffa139c9",
      "kind": "series_ts",
      "track": null,
@@ -647,10 +647,10 @@
    "family_sha256": "d5c721a0270c0b81d4979762de8fcf182466e4ab3db68b332a455db46b2d7419",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 216,
-     "executables_sha256": "98e34ed87b41e19ab91b536fc9c014ed7591beba15d2d788e996a7e738de9c63",
+     "executables": 1728,
+     "executables_sha256": "89197add481b8e503958a85db2ae9f578c3398ec5327b86b981fa381de3a10c3",
      "id": "AH-274d2e8f7bff9f18",
      "kind": "series_ts",
      "track": null,
@@ -665,10 +665,10 @@
    "family_sha256": "4f9ba6201333724bcb0f2b1671a12440fc0a8422034ede39173b9b79019b9e87",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 300,
-     "executables_sha256": "aac5d6c23cbc83b79e8fa90760eb072c760bd0a1412eb123705833f9a024a543",
+     "executables": 2400,
+     "executables_sha256": "69a0d41169e7e29caf2cfae22b65afed0d8f6e9e8fd8d1a2ad1167d886e6407b",
      "id": "AH-f36ebc16c65e2f63",
      "kind": "series_ts",
      "track": null,
@@ -683,10 +683,10 @@
    "family_sha256": "f6dabc0c4591ba34e84a55bfef6922adfa3e21cee76256d1081b18d8b321cbfe",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 576,
-     "executables_sha256": "15e1cf68499fb864d5f648be9772a00f2b0ec77b8e2ffeb0d6dab9b1fc469703",
+     "executables": 4608,
+     "executables_sha256": "7c679519382573178e92b0bf9e4228844cdb4801a972e1ec62331306a1dd2eb5",
      "id": "AH-f9f2aea37d539939",
      "kind": "scheduled_window",
      "track": null,
@@ -701,10 +701,10 @@
    "family_sha256": "0a1b0443fe03b111c60d9ee22ed82d33a1d33f39595a9c60b02d28d3e5244927",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 300,
-     "executables_sha256": "8378a79d3b56e972c89034b8ec899701b5b679e4f6b4ef2599c864c19f3ba1d4",
+     "executables": 2400,
+     "executables_sha256": "29997ea6b4f91f0b04d80b235696027989eeda6cb9eb387a304f7bbc0f9f26a2",
      "id": "AH-1f6e5221ed01129f",
      "kind": "series_ts",
      "track": null,
@@ -719,10 +719,10 @@
    "family_sha256": "5157dae2eca94f6d7616604aa78304818a791095f36a9627ead2699acae00d3c",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 432,
-     "executables_sha256": "94917301a22e0c80e515a4b39be64a1e798759579993c3064cd987a677ee6fbe",
+     "executables": 3456,
+     "executables_sha256": "93803e32634c53be311380438523d9c2cc4d7eb9d5b81ab7d852488940e69fed",
      "id": "AH-d9ec9355f5fc6178",
      "kind": "scheduled_window",
      "track": null,
@@ -737,10 +737,10 @@
    "family_sha256": "747e4e60b07de3bf4f9c07099a25560ffe63451c217a4c81029cdc1f31f9380a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "fx_daily",
-     "executables": 576,
-     "executables_sha256": "0cb96ddecd42e2110957c22cbdf09c31e89376fc09f6f41e58a28bdde8bf0eaa",
+     "executables": 4608,
+     "executables_sha256": "1f46f1d5ccde1e1c0de4f5119e287fa71792db3677ff3a5ccfea177a91a12a45",
      "id": "AH-a925e758948c5e69",
      "kind": "scheduled_window",
      "track": null,
@@ -755,10 +755,10 @@
    "family_sha256": "c3abad588a57f7e8f337e06563fb9af1cef0f916f039c6ab5e6199caad0c8f54",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 288,
-     "executables_sha256": "7a6eeeef35d7cd98070e90e40c790bcdd256fcdfc3c4397e440f065ff02eda2f",
+     "executables": 2304,
+     "executables_sha256": "77169aa86df889be7254a08df31d7fca1eb3c018076a3e9a87a28d059e364295",
      "id": "AH-7418fa3198f08a5e",
      "kind": "series_ts",
      "track": "rates",
@@ -773,10 +773,10 @@
    "family_sha256": "c2ba2e4728f61639443bbd2f59c55b4f77ffd1d4df4c652c42ac89cfcd5e31e7",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 240,
-     "executables_sha256": "8f0a374a8521b0fe85ecc9d30bdad08a834960b8bb8f568878fcf841ef1167b7",
+     "executables": 1920,
+     "executables_sha256": "d9c0a471da99ba11e162cea4d48f5a8c9cfcc436a44c1a5ad58ac431e3ed3eba",
      "id": "AH-b63414368f91088c",
      "kind": "scheduled_window",
      "track": "rates",
@@ -791,10 +791,10 @@
    "family_sha256": "c85ef3fb58e2ab0d77b033f573d5f9112a0b2746294dcbd5ab51c0788d70fcd7",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 300,
-     "executables_sha256": "0c2be9efe6928afe402ce8248927d5fceb4e3f68539b031b9d7ab97bdde0ffbc",
+     "executables": 2400,
+     "executables_sha256": "aa0a62a19da713d9355fb62a747d69b239f13a5dd26742225308a09fe610c799",
      "id": "AH-45293cec0b37c00b",
      "kind": "series_ts",
      "track": "rates",
@@ -802,10 +802,10 @@
      "variants": 50
     },
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 360,
-     "executables_sha256": "f8611d1153c34efd2d170fce6045c1b4a225973a699a4c234b7c47e0b2d25f94",
+     "executables": 2880,
+     "executables_sha256": "32571f7958f1ee5f8c95165b837bd17a35d6ad7329ce870ecb3ab302adeb13fe",
      "id": "AH-98741c08c5119925",
      "kind": "series_ts",
      "track": "rates",
@@ -820,10 +820,10 @@
    "family_sha256": "35470dd023f0a38cbd245c5aae6dbdd949a21424c87c6f78d845416bcc1a044a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 540,
-     "executables_sha256": "4ec131701e7e95f5483b93034f8732728993e42b20a92e063ffc05fed6ffa851",
+     "executables": 4320,
+     "executables_sha256": "9495dd00e608d18690d8d2cedc30242e5cf58314798b17861fce28b16c8be174",
      "id": "AH-4007057c623a5507",
      "kind": "series_ts",
      "track": "rates",
@@ -838,10 +838,10 @@
    "family_sha256": "cc371f9afdf8adfe88431bd6d598dd77e687aab3399a675094783fe53dd78734",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 360,
-     "executables_sha256": "5b9e8ff3aaf3f182005cf6c8f7b526f4c5a48fd189f5249044e3edec491cbd6c",
+     "executables": 2880,
+     "executables_sha256": "774390806057e72fc464281c3eb640d2265b0743d575d1f98c02b1439fea3958",
      "id": "AH-989e6aae4210c268",
      "kind": "scheduled_window",
      "track": null,
@@ -856,10 +856,10 @@
    "family_sha256": "ced4b42f013fa5a204e7914bb0ef5215e6c9055086ec9ab8e3125ac5bc29bf1e",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 576,
-     "executables_sha256": "3a86985999a00d45455e19371cf46359db4f4776af9f0c4923f4891a0933582a",
+     "executables": 4608,
+     "executables_sha256": "8643248679d9ef1ea3e9d7d9d31ad8e50f8f26299cf131040ad2695f54b658fc",
      "id": "AH-97aecbc04da9b26a",
      "kind": "scheduled_window",
      "track": null,
@@ -867,10 +867,10 @@
      "variants": 96
     },
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 576,
-     "executables_sha256": "4e3d2e82671c4c53c533499878673fa5b3e46e5d018d81182edd86be5f4c59b3",
+     "executables": 4608,
+     "executables_sha256": "33cd82a8d625f0ef28867211ca2a98d497f21196e0e4ac14a032b94b17bf03b1",
      "id": "AH-d3963dd172845eb5",
      "kind": "scheduled_window",
      "track": "rates",
@@ -885,10 +885,10 @@
    "family_sha256": "3e6a5d9b2bde2e60bffda9be25278129bf3ac29219a03f2c9a3f8119a514c804",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 150,
-     "executables_sha256": "65e97b7b03395808236c01fe62ec0968bb605e14fc20e98ef4dd0d16edb6f46a",
+     "executables": 1200,
+     "executables_sha256": "9f7f1bb6dab59703ab320411898297a2f8e3fad405af0c4b3f7d0fbcd09a51b2",
      "id": "AH-9611014b59eccb09",
      "kind": "scheduled_window",
      "track": null,
@@ -903,10 +903,10 @@
    "family_sha256": "c65a84bd4102d64d77db9e102e19d317fabe5e1fe8242c6d2151bead83bbeadf",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 432,
-     "executables_sha256": "2b04106525af285080a09229e80c98e8b0c3328316228409467c30ed5dc6d37f",
+     "executables": 3456,
+     "executables_sha256": "eaf28e4cb095d4d4f4c83997301ae617b254f3525e0a26a97df15cd67b342359",
      "id": "AH-0973c892a865d633",
      "kind": "series_ts",
      "track": "rates",
@@ -914,10 +914,10 @@
      "variants": 72
     },
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "em_rates_daily",
-     "executables": 432,
-     "executables_sha256": "927ab44018c3ece80ce5d40153eeb354789b6ddc3c2ddc0c8a9b022c36d1c2f3",
+     "executables": 3456,
+     "executables_sha256": "af34edf7c803b481102a61528497409a4408b7bdfebd9cfcb707f929cb8afed4",
      "id": "AH-7e4fde4bd51f3c18",
      "kind": "series_ts",
      "track": null,
@@ -932,10 +932,10 @@
    "family_sha256": "f3b6820e903592e89c528c283b41a7f069f4ffc7a6b4ed1761dda3944fe0f517",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "dm_rates_daily",
-     "executables": 1080,
-     "executables_sha256": "d105b36b442d67a0ef2fab5ca30e832d23913d68a30fae1e02e9ca75350a0492",
+     "executables": 8640,
+     "executables_sha256": "8ecaa8b2d010b937ab3b23bcfd13e10ffe56687994001fbd633a23ae056cb6fc",
      "id": "AH-84adaeab9b2068ae",
      "kind": "series_ts",
      "track": "rates",
@@ -950,10 +950,10 @@
    "family_sha256": "1086a68a1f94b07f3c1e703d1495f6d1a03f2827ffa2cf179605adbc7df32f8a",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "dm_rates_daily",
-     "executables": 288,
-     "executables_sha256": "1ef3cb0137d7121a10cad3ab6525382373a842e2deff61b079bdc9a71c943dc9",
+     "executables": 2304,
+     "executables_sha256": "f8c4353f4989bd3fcafee1f6b4601d1cc1524a65c81a598fb5f1cbf48c7a5a0f",
      "id": "AH-2dc6781bf6c03a0b",
      "kind": "scheduled_window",
      "track": "rates",
@@ -968,10 +968,10 @@
    "family_sha256": "42d6d02df438051439d5d8ac1b988055c6aaa14c9541d58272d06b6cb9994588",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 360,
-     "executables_sha256": "fc2e2a4ff6accc857916904fb2704af771fc4dd0d026c63c55e87def93f00ed9",
+     "executables": 2880,
+     "executables_sha256": "ba2d9f76117c7b3fe492d32aba7cc5ba28b4d42ace9aa9c1066c5d0ee84b0547",
      "id": "AH-e74c196a274a690c",
      "kind": "series_ts",
      "track": "rates",
@@ -986,10 +986,10 @@
    "family_sha256": "cca7efe55409c083f350401e18d0f9b8b692ec77ca7b0a670227af1a821f393a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 540,
-     "executables_sha256": "35f0417d48f3925772a44fb6376921cf9b65145154e5aff13216f51018854cee",
+     "executables": 4320,
+     "executables_sha256": "c60c5133067ada52ca592e6cebd39aa78b191e92171fe44fa5a158eaca968bbf",
      "id": "AH-976cd3ac8406ab58",
      "kind": "spread_ts",
      "track": null,
@@ -1004,10 +1004,10 @@
    "family_sha256": "708a3348e182b79138954600d5bb71e62a02f4c7c30c3bbee67b03393c0c3f85",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 540,
-     "executables_sha256": "651b3eddf64ff403078fd80e7a8c0395debcbc34b538612ef87585eefe58539f",
+     "executables": 4320,
+     "executables_sha256": "f2ff053779f8c62bd6827d6faf9a510fe64d9399dd05424ec4c7995da510fd34",
      "id": "AH-fcf23da62c78541a",
      "kind": "spread_ts",
      "track": "rates",
@@ -1022,10 +1022,10 @@
    "family_sha256": "55dd0b21c6cc09387f4664938324021d1fdb89ac8e9963fad8f9bdf0370998f4",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 288,
-     "executables_sha256": "f88687cbe4c66ab0879df2a52c873771d18ad6ed96f8d283bad2b7bbfa041ce6",
+     "executables": 2304,
+     "executables_sha256": "917b8327f70d7567a1f0160976aa9dac4ce42c6a69021895c1b94ba536c87877",
      "id": "AH-f0f0fa6beb7e628b",
      "kind": "spread_ts",
      "track": "rates",
@@ -1040,10 +1040,10 @@
    "family_sha256": "04235dffecea0fc2d850db4337ec6a1062eb4b06fc6953c8a7c83e46cc75e89d",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
-     "executables": 576,
-     "executables_sha256": "c78dc6189814ef18c11b61d80e0f66164778ac5631f296bb051196d2301fe1a1",
+     "executables": 4608,
+     "executables_sha256": "c79de5cc451b2c9c4e3e738274fd6f0a970a65dd5da0d5bd971fd44fd1a2a9ce",
      "id": "AH-47779f5438a175ae",
      "kind": "scheduled_window",
      "track": "rates",
@@ -1058,10 +1058,10 @@
    "family_sha256": "e7c691e968feebcda8cea19a289fb12d9e1060925e2847209e807b2dc3f0c1bf",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "em_rates_daily",
-     "executables": 480,
-     "executables_sha256": "2abc49c278836fad300a06eb2de93c2c4fd0e63df5fbd94ab1328f60376285dc",
+     "executables": 3840,
+     "executables_sha256": "fb5bb6ef5a4eb5bde5049d02603df6e74fece56fa71cea2ff3e2cf463719119f",
      "id": "AH-ce6c014b0b794e18",
      "kind": "series_ts",
      "track": null,
@@ -1076,10 +1076,10 @@
    "family_sha256": "3cf9097d52d85da36001ec3758ff43ae1ed23c4ac630aca392dea0fbb10b1ed3",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "em_rates_daily",
-     "executables": 576,
-     "executables_sha256": "a2d6cc288eb829c5e8e56e411a57090db9644e1ecb5d48dd3d92b812d3ebc144",
+     "executables": 4608,
+     "executables_sha256": "9353f1a9c0c7553226a231295ee4470c3665f704db3206e4be007e2a7b36c843",
      "id": "AH-047734cdc475b7af",
      "kind": "series_xs",
      "track": null,
@@ -1094,10 +1094,10 @@
    "family_sha256": "ee882952a84b7818613526e2811eb06ffb44cb3fb8369a173cf3112e240a59a0",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "em_rates_daily",
-     "executables": 600,
-     "executables_sha256": "f29e9e461740f4da6b399068c14e487f2de9728b6357f8ee55593b91f709add5",
+     "executables": 4800,
+     "executables_sha256": "84be89b48e1ff59ad27d9dd68b56c9d9e42e4990bd12501676cfe4d1bcc3855b",
      "id": "AH-534e0488c7c6d840",
      "kind": "series_ts",
      "track": null,
@@ -1112,10 +1112,10 @@
    "family_sha256": "7e877afe65c041222dbcabb3c7cc6089c6be8afe0f5110c1cc14d51e576189ca",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "em_rates_daily",
-     "executables": 420,
-     "executables_sha256": "cadc131583f724b5bcc5d73355db9a0094ffa7c77ea198715abce90d52b5f548",
+     "executables": 3360,
+     "executables_sha256": "7ad785ef71d6d4e733b64247b42a679a80001758dad0b2f301395de100964777",
      "id": "AH-bd7235c916758c50",
      "kind": "event_window",
      "track": null,
@@ -1130,10 +1130,10 @@
    "family_sha256": "3487d001af2e5a90c726d46675163017ecd573b154397c08006b84493a70742d",
    "hypotheses": [
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "em_rates_daily",
-     "executables": 840,
-     "executables_sha256": "c38699b125f5452067a29778cd8f0882a63d7ad9ca0cfa301ff4e985ffcc3253",
+     "executables": 6720,
+     "executables_sha256": "264e8a0d819f223b8c67f8f93405ba6bebbbb386c068da5ebc25ae38777ff5f4",
      "id": "AH-628b77c2be85efbd",
      "kind": "event_window",
      "track": null,
@@ -1141,10 +1141,10 @@
      "variants": 70
     },
     {
-     "bindings_per_variant": 12,
+     "bindings_per_variant": 96,
      "domain": "fx_daily",
-     "executables": 840,
-     "executables_sha256": "615cc474eea8b7f99662a5251bad6f5dddb48d1127f5b9fde2ec64cc69f5b3e8",
+     "executables": 6720,
+     "executables_sha256": "bf7dd9fa6f7c53984ed003a696dad8e636cc3c435330f6bfc7f38c65e8e49229",
      "id": "AH-543b0d3fc2aa7233",
      "kind": "event_window",
      "track": null,
@@ -1159,10 +1159,10 @@
    "family_sha256": "19b9d2057cf1af11490ac1283d391eaa4e730a6f8cb68e4d52f529250568e9cc",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "em_rates_daily",
-     "executables": 576,
-     "executables_sha256": "eb3f16764bc48c9717ce452367e78233e670cd45362543c0e33af70a7caabc40",
+     "executables": 4608,
+     "executables_sha256": "53b802b38f9e9d325dba5e508fd8d3cf7ea0f868958a6609c9a9d6f63ee68535",
      "id": "AH-9353188327897c50",
      "kind": "scheduled_window",
      "track": null,
@@ -1177,10 +1177,10 @@
    "family_sha256": "ed54490d430c774def597efdb5d36ac10cf116819046190b027f6271fd46a548",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 300,
-     "executables_sha256": "f0817154e522db482cf7ec8d9c39dd7be2605cde44f900a3aa689ab6d45ea799",
+     "executables": 2400,
+     "executables_sha256": "b3cf50fe5551b834d2b9e181d7289fd9b96a96f0f6447a8a85642862107c9392",
      "id": "AH-f2715ac9bb80f7cf",
      "kind": "series_ts",
      "track": "commodities",
@@ -1195,10 +1195,10 @@
    "family_sha256": "dfe9f2ff627225a7b0f3c5404b6142c6e5445d838570fcbb2b717cbe6fa8856f",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "5fc18487306ba80cec9502082d3e02bed0bbf9bf923938537327de3f9c2d2e30",
+     "executables": 4320,
+     "executables_sha256": "8d9220c5b7aedba471bb0ba801bf566f6761fbe3e3db60488bd7dc5b375b25df",
      "id": "AH-265f309cedd0346d",
      "kind": "series_ts",
      "track": "commodities",
@@ -1206,10 +1206,10 @@
      "variants": 90
     },
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 480,
-     "executables_sha256": "be7a1133b2f1032e5a01061e53e04562de67df31749771fd3da76ea25be5b810",
+     "executables": 3840,
+     "executables_sha256": "6c207ad64c964615536a77c6147b5a15f914c8ca24ae4621ca23a6866c20effe",
      "id": "AH-9dbf5366a87b449a",
      "kind": "series_ts",
      "track": "commodities",
@@ -1224,10 +1224,10 @@
    "family_sha256": "55e58a63ff2da60f96d9b045df2b9e6b611a449b05bd4d21b40074d896a4a539",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "81a288f3eb068ca965961f20cc5905c4409889d4a99102188fc1c351ff68925d",
+     "executables": 2880,
+     "executables_sha256": "d7024f4e4a5a8884d469e3b5ac50f767ee762e2ad89d0bd52a710ba7023ebb41",
      "id": "AH-3855d388e70f2dbf",
      "kind": "series_ts",
      "track": "commodities",
@@ -1242,10 +1242,10 @@
    "family_sha256": "569e71cdfa75b3b988db3f4342881e08b5b988e97e782f1ec589e956b5f787ec",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 240,
-     "executables_sha256": "44bd2005a183957bc4385b6b735a91aebbf612d2ed316fd02e5af4e97d8948aa",
+     "executables": 1920,
+     "executables_sha256": "d7fcff6406f7386292ee708d932f18629604bd1b351a7125e88b22bd0b894bcd",
      "id": "AH-052143658725b405",
      "kind": "series_ts",
      "track": "commodities",
@@ -1260,10 +1260,10 @@
    "family_sha256": "730212d52e971ccc95bc0f8cfebef33843a792f45c80e4e4f7a5ddbe5e7b9a1a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "c3ae921f00bf9a06d5db2db5b74575e66371734ef68d7f56886792d25e7e4772",
+     "executables": 2880,
+     "executables_sha256": "3c2add1a328eb65cbd2a354971127bd82053e3cc19ca72b08282230d8a0d38fc",
      "id": "AH-4767dd52191156d2",
      "kind": "series_ts",
      "track": "commodities",
@@ -1278,10 +1278,10 @@
    "family_sha256": "6355e674d6b9fb9fdfc5a4dd6b88c1e261a69baabd9c9c438a7011d64fc3c38e",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 90,
-     "executables_sha256": "f79efddab8297dead5789cad879dcbd81e4d7c9e8002f8fbc3c9f61356ce3427",
+     "executables": 720,
+     "executables_sha256": "bdb1b8096bcae2168f7669b304b23be6464ae57277d1568368edec3b0f1dd89e",
      "id": "AH-ffaf5d61b137fec7",
      "kind": "series_ts",
      "track": "commodities",
@@ -1296,10 +1296,10 @@
    "family_sha256": "86dc1008df7c7d1ec196f45d5abbd3ac27b1bbb13ca6afd4835c803e10edcaf0",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "9425e5ffbe90e3716c3174e6911be534a5fe30ca2d4e06db44e58ed6581af654",
+     "executables": 2880,
+     "executables_sha256": "59b4a04c6dc9fa4c47bd661344d9a46aebbfede06f218f1243afcc596eb144a6",
      "id": "AH-a6789c84128c5ec9",
      "kind": "series_ts",
      "track": "commodities",
@@ -1314,10 +1314,10 @@
    "family_sha256": "254dcfaebc380e77ba07e050889e268c0a9939e2a68aa988a41e1994164f8d4d",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 540,
-     "executables_sha256": "2554a303f67756586189d2cc41eb1e365d76ceb8f9d70e00e84634d538ff6d82",
+     "executables": 4320,
+     "executables_sha256": "60f37b0ff29313e5180eb1ff5e386c035046e095b5d6d6a1801eec0357930137",
      "id": "AH-4fc4d85a11b16a52",
      "kind": "series_ts",
      "track": "commodities",
@@ -1332,10 +1332,10 @@
    "family_sha256": "49e654cf2fbb8a72bb1e04d08cef6c442900f46438b0f5ad1a56c61f0fbf297a",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 360,
-     "executables_sha256": "06645b61ef033759da10ad6ce914560ab16184e6c2ccf80685003f11e9a313a7",
+     "executables": 2880,
+     "executables_sha256": "5d2947c5c85fdc74a13773828b0599a3c9122c5b7ba661a8bcf311ffd051b103",
      "id": "AH-d4f45ec17fc63b20",
      "kind": "series_ts",
      "track": "commodities",
@@ -1350,10 +1350,10 @@
    "family_sha256": "d28c94bc95b916fdd42feb7f939687c141178b47421cb2d3816d3ce8c874f680",
    "hypotheses": [
     {
-     "bindings_per_variant": 6,
+     "bindings_per_variant": 48,
      "domain": "commodities_daily",
-     "executables": 480,
-     "executables_sha256": "c6b58ed802c6b05c428fc5fa17b418483396a1c8cd453da9c78435816b4881b4",
+     "executables": 3840,
+     "executables_sha256": "260225621a7af09ad3f34618ffa202c27fa89e9835f0f84ea5f78c38a142dff6",
      "id": "AH-72a0382dffe3f32f",
      "kind": "series_ts",
      "track": "commodities",
@@ -1366,8 +1366,8 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 34812,
-  "executables_unique": 34812,
+  "executables": 278496,
+  "executables_unique": 278496,
   "families": 70,
   "hypotheses": 79,
   "identity_duplicates": 0,

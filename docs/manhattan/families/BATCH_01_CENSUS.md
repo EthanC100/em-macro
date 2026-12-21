@@ -13,8 +13,8 @@ Mapping version `m02-map/1`; catalogue SHA-256 `f49c9cfd05ad4a9866416c9727b23ac0
 | hypotheses | 74 | family x domain x universe (AH-) |
 | variants | 1962 | grid points (AV-), all adaptive |
 | primary executables | 1962 | one per variant; the family portfolio's inputs |
-| executables | 18882 | variant x universe x cost model x sizing (XB-); compute only |
-| unique executables | 18882 | distinct XB- identities |
+| executables | 151056 | variant x universe x cost model x sizing (XB-); compute only |
+| unique executables | 151056 | distinct XB- identities |
 | identity duplicates | 0 | XB- registered twice |
 
 Economic duplicates across families: none. Mirror pairs (same economics, opposite sign): none. Behavioural aliases need data and are measured by HTE at run time; they are not estimated here.
@@ -23,11 +23,11 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | domain | executables |
 |---|---|
-| commodities_daily | 4188 |
-| dm_rates_daily | 4002 |
-| em_rates_daily | 3444 |
-| fx_daily | 6144 |
-| gold_daily | 1104 |
+| commodities_daily | 33504 |
+| dm_rates_daily | 32016 |
+| em_rates_daily | 27552 |
+| fx_daily | 49152 |
+| gold_daily | 8832 |
 
 ## By signal kind (hypotheses)
 
@@ -44,56 +44,56 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | key | family | sign | class | hyp. | variants | primary | executables | title |
 |---|---|---|---|---|---|---|---|---|
-| B1-F01 | `AF-af18fb984e5ee40f` | + | flow | 2 | 64 | 64 | 768 | Month-end hedge rebalancing by foreign holders of US equities |
-| B1-F02 | `AF-e39721605da93f21` | - | structural | 2 | 90 | 90 | 1080 | Quarter-end dollar balance-sheet squeeze |
-| B1-F03 | `AF-193742c48fceaf3c` | + | flow | 2 | 60 | 60 | 720 | Forced selling after sovereign downgrades reverses |
-| B1-F04 | `AF-49b40757f372b523` | + | informational | 1 | 30 | 30 | 360 | Inflation news strengthens credible inflation targeters' currencies |
-| B1-F05 | `AF-d58d956af83c2030` | + | informational | 1 | 20 | 20 | 240 | Commodity-currency underreaction to terms-of-trade shocks |
-| B1-F06 | `AF-14de07b1267581b9` | + | flow | 2 | 72 | 72 | 864 | Bond-index inclusion flows into effective dates |
-| B1-F07 | `AF-dd39bf22e75119d1` | - | flow | 1 | 12 | 12 | 144 | Dividend repatriation season weakens payout-heavy currencies |
-| B1-F08 | `AF-84836b9bb6123cfa` | + | flow | 3 | 78 | 78 | 936 | Foreign portfolio flows persist and move prices |
-| B1-F09 | `AF-52c2a0f953d0b998` | - | flow | 3 | 72 | 72 | 864 | Crowded speculative positioning unwinds |
-| B1-F10 | `AF-c7d3b1e8feb27c52` | + | flow | 1 | 54 | 54 | 648 | Asian exporters sell dollars into month end |
-| B1-F11 | `AF-60dba332db4e8e93` | + | informational | 2 | 40 | 40 | 480 | Currencies underreact to changes in rate differentials |
-| B1-F12 | `AF-342cba3ac6c53ffb` | + | flow | 1 | 32 | 32 | 192 | Japanese fiscal-year-end repatriation |
-| B1-F13 | `AF-f9d17465d55025e7` | - | structural | 2 | 32 | 32 | 384 | Reserve accumulation caps appreciation |
-| B1-F14 | `AF-a3545870f03b5e97` | + | informational | 1 | 16 | 16 | 192 | Commodity currencies lead commodity futures |
-| B1-F15 | `AF-df212e3d2e322f80` | - | structural | 3 | 60 | 60 | 480 | Auction concession in government bond futures |
-| B1-F16 | `AF-8328eb17c0929cac` | + | flow | 2 | 72 | 72 | 648 | Month-end index duration extension |
-| B1-F17 | `AF-d4eaa39b2cc72278` | + | flow | 1 | 32 | 32 | 384 | Mid-month coupon and principal reinvestment |
-| B1-F18 | `AF-e47d810be75534a5` | + | risk_premium | 3 | 36 | 36 | 288 | Announcement risk premium on scheduled releases |
-| B1-F19 | `AF-042f3a4352c87bee` | + | flow | 1 | 32 | 32 | 384 | Refinancing waves force convexity receiving |
-| B1-F20 | `AF-6e154a0843db1af7` | + | risk_premium | 1 | 18 | 18 | 108 | Larger coupon supply steepens the curve |
-| B1-F21 | `AF-60b76ae9bf49f5a9` | + | informational | 1 | 25 | 25 | 150 | Curve follow-through after policy surprises |
-| B1-F22 | `AF-67726f3d721c1138` | + | structural | 1 | 12 | 12 | 144 | Asynchronous-close spillover from US Treasuries |
-| B1-F23 | `AF-764cf02e8726287c` | + | flow | 2 | 80 | 80 | 720 | Pension rebalancing into bonds after equity outperformance |
-| B1-F24 | `AF-6506ae9b2f528670` | + | flow | 2 | 48 | 48 | 432 | Pre-announced official purchase operations |
-| B1-F25 | `AF-f7de00e80530d8ea` | - | flow | 3 | 60 | 60 | 480 | Flight-to-quality underreaction |
-| B1-F26 | `AF-ac18ecdeb983eb45` | - | behavioural | 2 | 54 | 54 | 648 | Easing cycles are longer than priced |
-| B1-F27 | `AF-804f836e214d5091` | + | flow | 1 | 40 | 40 | 240 | Mandatory pension contributions bid local bonds |
-| B1-F28 | `AF-275e52c451a5c788` | - | informational | 1 | 20 | 20 | 240 | EM local yields underreact to US yields |
-| B1-F29 | `AF-a644c105e9d27670` | - | risk_premium | 2 | 36 | 36 | 216 | Fiscal slippage steepens local curves |
-| B1-F30 | `AF-bb035793986c2ebd` | - | informational | 1 | 30 | 30 | 360 | Inflation news cheapens the EM front end over weeks |
-| B1-F31 | `AF-d30a35a3ad525722` | - | structural | 1 | 45 | 45 | 540 | Quarter-end liquidity cheapens EM front ends |
-| B1-F32 | `AF-b23e014cb4f359d6` | - | flow | 1 | 60 | 60 | 720 | Index roll pressure on front calendar spreads |
-| B1-F33 | `AF-93675f316386c0d6` | - | risk_premium | 2 | 48 | 48 | 576 | Producer hedging pressure earns a premium |
-| B1-F34 | `AF-1b58a12171dd8be0` | - | informational | 1 | 48 | 48 | 288 | Markets underreact to weekly inventory surprises |
-| B1-F35 | `AF-e6c17c411d418e6b` | - | structural | 2 | 32 | 32 | 192 | Processing margins mean-revert |
-| B1-F36 | `AF-4a047710e9b6ec7b` | - | flow | 1 | 6 | 6 | 72 | Harvest hedging pressure |
-| B1-F37 | `AF-ff72004e3ec10538` | - | informational | 1 | 24 | 24 | 288 | Gold underreacts to real-yield changes |
-| B1-F38 | `AF-01a4240c073a5ec8` | + | flow | 1 | 24 | 24 | 144 | Official-sector gold buying supports prices |
-| B1-F39 | `AF-68ad64cc26e9c67a` | + | flow | 1 | 36 | 36 | 216 | Festival-season physical gold demand |
-| B1-F40 | `AF-0f37cd651b3b80e3` | - | behavioural | 1 | 16 | 16 | 96 | Gold-silver ratio reverts |
-| B1-F41 | `AF-19a80b4d4c160cb4` | + | flow | 1 | 40 | 40 | 240 | Gold ETF flows persist |
-| B1-F42 | `AF-5b298e67f5af0ac1` | + | structural | 1 | 20 | 20 | 120 | Summer gasoline specification transition |
-| B1-F43 | `AF-560e9b454700cc32` | - | informational | 2 | 48 | 48 | 288 | Exchange stock depletion tightens metals |
-| B1-F44 | `AF-1af5d950de384886` | + | informational | 1 | 36 | 36 | 216 | Natural gas underreacts to realised weather |
-| B1-F45 | `AF-b72bfb7726a3ebdd` | - | flow | 1 | 30 | 30 | 360 | Long liquidation before first notice day |
-| B1-F46 | `AF-983b28b5231f3b46` | - | flow | 1 | 32 | 32 | 192 | Lunar New Year lull in industrial metals |
-| B1-F47 | `AF-f203207fe3e3b703` | + | structural | 1 | 20 | 20 | 120 | A weaker real makes Brazilian producers sell softs |
-| B1-F48 | `AF-39c2433281d219bd` | + | informational | 1 | 18 | 18 | 108 | El Nino supply shocks in tropical softs |
-| B1-F49 | `AF-a0fa809a3176c046` | - | structural | 1 | 16 | 16 | 96 | Feed substitution keeps wheat and corn together |
-| B1-F50 | `AF-89a0d24ec465064d` | - | structural | 1 | 36 | 36 | 216 | Copper weak into China's quarter-end credit tightening |
+| B1-F01 | `AF-af18fb984e5ee40f` | + | flow | 2 | 64 | 64 | 6144 | Month-end hedge rebalancing by foreign holders of US equities |
+| B1-F02 | `AF-e39721605da93f21` | - | structural | 2 | 90 | 90 | 8640 | Quarter-end dollar balance-sheet squeeze |
+| B1-F03 | `AF-193742c48fceaf3c` | + | flow | 2 | 60 | 60 | 5760 | Forced selling after sovereign downgrades reverses |
+| B1-F04 | `AF-49b40757f372b523` | + | informational | 1 | 30 | 30 | 2880 | Inflation news strengthens credible inflation targeters' currencies |
+| B1-F05 | `AF-d58d956af83c2030` | + | informational | 1 | 20 | 20 | 1920 | Commodity-currency underreaction to terms-of-trade shocks |
+| B1-F06 | `AF-14de07b1267581b9` | + | flow | 2 | 72 | 72 | 6912 | Bond-index inclusion flows into effective dates |
+| B1-F07 | `AF-dd39bf22e75119d1` | - | flow | 1 | 12 | 12 | 1152 | Dividend repatriation season weakens payout-heavy currencies |
+| B1-F08 | `AF-84836b9bb6123cfa` | + | flow | 3 | 78 | 78 | 7488 | Foreign portfolio flows persist and move prices |
+| B1-F09 | `AF-52c2a0f953d0b998` | - | flow | 3 | 72 | 72 | 6912 | Crowded speculative positioning unwinds |
+| B1-F10 | `AF-c7d3b1e8feb27c52` | + | flow | 1 | 54 | 54 | 5184 | Asian exporters sell dollars into month end |
+| B1-F11 | `AF-60dba332db4e8e93` | + | informational | 2 | 40 | 40 | 3840 | Currencies underreact to changes in rate differentials |
+| B1-F12 | `AF-342cba3ac6c53ffb` | + | flow | 1 | 32 | 32 | 1536 | Japanese fiscal-year-end repatriation |
+| B1-F13 | `AF-f9d17465d55025e7` | - | structural | 2 | 32 | 32 | 3072 | Reserve accumulation caps appreciation |
+| B1-F14 | `AF-a3545870f03b5e97` | + | informational | 1 | 16 | 16 | 1536 | Commodity currencies lead commodity futures |
+| B1-F15 | `AF-df212e3d2e322f80` | - | structural | 3 | 60 | 60 | 3840 | Auction concession in government bond futures |
+| B1-F16 | `AF-8328eb17c0929cac` | + | flow | 2 | 72 | 72 | 5184 | Month-end index duration extension |
+| B1-F17 | `AF-d4eaa39b2cc72278` | + | flow | 1 | 32 | 32 | 3072 | Mid-month coupon and principal reinvestment |
+| B1-F18 | `AF-e47d810be75534a5` | + | risk_premium | 3 | 36 | 36 | 2304 | Announcement risk premium on scheduled releases |
+| B1-F19 | `AF-042f3a4352c87bee` | + | flow | 1 | 32 | 32 | 3072 | Refinancing waves force convexity receiving |
+| B1-F20 | `AF-6e154a0843db1af7` | + | risk_premium | 1 | 18 | 18 | 864 | Larger coupon supply steepens the curve |
+| B1-F21 | `AF-60b76ae9bf49f5a9` | + | informational | 1 | 25 | 25 | 1200 | Curve follow-through after policy surprises |
+| B1-F22 | `AF-67726f3d721c1138` | + | structural | 1 | 12 | 12 | 1152 | Asynchronous-close spillover from US Treasuries |
+| B1-F23 | `AF-764cf02e8726287c` | + | flow | 2 | 80 | 80 | 5760 | Pension rebalancing into bonds after equity outperformance |
+| B1-F24 | `AF-6506ae9b2f528670` | + | flow | 2 | 48 | 48 | 3456 | Pre-announced official purchase operations |
+| B1-F25 | `AF-f7de00e80530d8ea` | - | flow | 3 | 60 | 60 | 3840 | Flight-to-quality underreaction |
+| B1-F26 | `AF-ac18ecdeb983eb45` | - | behavioural | 2 | 54 | 54 | 5184 | Easing cycles are longer than priced |
+| B1-F27 | `AF-804f836e214d5091` | + | flow | 1 | 40 | 40 | 1920 | Mandatory pension contributions bid local bonds |
+| B1-F28 | `AF-275e52c451a5c788` | - | informational | 1 | 20 | 20 | 1920 | EM local yields underreact to US yields |
+| B1-F29 | `AF-a644c105e9d27670` | - | risk_premium | 2 | 36 | 36 | 1728 | Fiscal slippage steepens local curves |
+| B1-F30 | `AF-bb035793986c2ebd` | - | informational | 1 | 30 | 30 | 2880 | Inflation news cheapens the EM front end over weeks |
+| B1-F31 | `AF-d30a35a3ad525722` | - | structural | 1 | 45 | 45 | 4320 | Quarter-end liquidity cheapens EM front ends |
+| B1-F32 | `AF-b23e014cb4f359d6` | - | flow | 1 | 60 | 60 | 5760 | Index roll pressure on front calendar spreads |
+| B1-F33 | `AF-93675f316386c0d6` | - | risk_premium | 2 | 48 | 48 | 4608 | Producer hedging pressure earns a premium |
+| B1-F34 | `AF-1b58a12171dd8be0` | - | informational | 1 | 48 | 48 | 2304 | Markets underreact to weekly inventory surprises |
+| B1-F35 | `AF-e6c17c411d418e6b` | - | structural | 2 | 32 | 32 | 1536 | Processing margins mean-revert |
+| B1-F36 | `AF-4a047710e9b6ec7b` | - | flow | 1 | 6 | 6 | 576 | Harvest hedging pressure |
+| B1-F37 | `AF-ff72004e3ec10538` | - | informational | 1 | 24 | 24 | 2304 | Gold underreacts to real-yield changes |
+| B1-F38 | `AF-01a4240c073a5ec8` | + | flow | 1 | 24 | 24 | 1152 | Official-sector gold buying supports prices |
+| B1-F39 | `AF-68ad64cc26e9c67a` | + | flow | 1 | 36 | 36 | 1728 | Festival-season physical gold demand |
+| B1-F40 | `AF-0f37cd651b3b80e3` | - | behavioural | 1 | 16 | 16 | 768 | Gold-silver ratio reverts |
+| B1-F41 | `AF-19a80b4d4c160cb4` | + | flow | 1 | 40 | 40 | 1920 | Gold ETF flows persist |
+| B1-F42 | `AF-5b298e67f5af0ac1` | + | structural | 1 | 20 | 20 | 960 | Summer gasoline specification transition |
+| B1-F43 | `AF-560e9b454700cc32` | - | informational | 2 | 48 | 48 | 2304 | Exchange stock depletion tightens metals |
+| B1-F44 | `AF-1af5d950de384886` | + | informational | 1 | 36 | 36 | 1728 | Natural gas underreacts to realised weather |
+| B1-F45 | `AF-b72bfb7726a3ebdd` | - | flow | 1 | 30 | 30 | 2880 | Long liquidation before first notice day |
+| B1-F46 | `AF-983b28b5231f3b46` | - | flow | 1 | 32 | 32 | 1536 | Lunar New Year lull in industrial metals |
+| B1-F47 | `AF-f203207fe3e3b703` | + | structural | 1 | 20 | 20 | 960 | A weaker real makes Brazilian producers sell softs |
+| B1-F48 | `AF-39c2433281d219bd` | + | informational | 1 | 18 | 18 | 864 | El Nino supply shocks in tropical softs |
+| B1-F49 | `AF-a0fa809a3176c046` | - | structural | 1 | 16 | 16 | 768 | Feed substitution keeps wheat and corn together |
+| B1-F50 | `AF-89a0d24ec465064d` | - | structural | 1 | 36 | 36 | 1728 | Copper weak into China's quarter-end credit tightening |
 
 ## Campaign plan: where the million comes from (a plan, not a count)
 
@@ -101,13 +101,13 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | domain | families | hyp./family | variants/hyp. | bindings/variant | hypotheses | variants (= primary executables) | executables | batch 1 families | batch 1 executables |
 |---|---|---|---|---|---|---|---|---|---|
-| fx_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 13 | 7680 |
-| dm_rates_daily | 70 | 2.5 | 100 | 10 | 175 | 17500 | 175000 | 11 | 4218 |
-| em_rates_daily | 60 | 2.5 | 100 | 10 | 150 | 15000 | 150000 | 6 | 2244 |
-| commodities_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 15 | 3756 |
-| gold_daily | 20 | 2.5 | 100 | 10 | 50 | 5000 | 50000 | 5 | 984 |
+| fx_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 13 | 61440 |
+| dm_rates_daily | 70 | 2.5 | 100 | 10 | 175 | 17500 | 175000 | 11 | 33744 |
+| em_rates_daily | 60 | 2.5 | 100 | 10 | 150 | 15000 | 150000 | 6 | 17952 |
+| commodities_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 15 | 30048 |
+| gold_daily | 20 | 2.5 | 100 | 10 | 50 | 5000 | 50000 | 5 | 7872 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 1.5 | 100 | 10 | 60 | 6000 | 60000 | 0 | 0 |
-| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 18882 |
+| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 151056 |
 
 ## By mechanism class (families)
 
@@ -125,10 +125,10 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 |---|---|
 | hypotheses_per_family | 1.48 |
 | variants_per_hypothesis | 26.5 |
-| bindings_per_variant | 9.62 |
-| executables_per_family | 378 |
-| families_needed | 2649 |
-| batches_of_50 | 53 |
-| variants_at_target | 103908 |
-| primary_executables_at_target | 103908 |
-| hypotheses_at_target | 3919 |
+| bindings_per_variant | 76.99 |
+| executables_per_family | 3021 |
+| families_needed | 332 |
+| batches_of_50 | 7 |
+| variants_at_target | 12989 |
+| primary_executables_at_target | 12989 |
+| hypotheses_at_target | 490 |

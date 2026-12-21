@@ -65,6 +65,13 @@ hypotheses per family (1.5 for equities), 100 variants per hypothesis (cap 200) 
 universes, three cost models, two sizing rules; 6 where a hypothesis has no liquid-core universe). The full table
 with batch-1 contributions per domain is in [BATCH_01_CENSUS.md](BATCH_01_CENSUS.md).
 
+**As decided (21 December 2026).** Ethan set the scale (02-D15): about 1,000,000 executables, from as many good
+families as can be written, with variants and bindings filling the rest. 02-D1 set dense grids, and 02-D2 made the
+bindings compute-only. The campaign binding policy `m02-bind/1` (`catalogue.BINDING_POLICY`) extends each
+hypothesis's declared bindings with a 20 bp cost stress, VT5 and VT20 sizing, and execution lags of 2 and 3 sessions.
+Batches 1 to 4 then give **935,568 executables** from 233 families and 16,143 variants. The live table is
+[README.md](README.md) section 1.
+
 ### What the counts honestly are
 
 1. **Ninety per cent of the million is robustness compute.** 985,000 executables are 98,500 variants under ten

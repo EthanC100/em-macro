@@ -347,23 +347,42 @@ def variant_specs(hyp: dict) -> list[dict]:
     return [S.variant(hyp, p, channel=CHANNEL, source=MAPPING_VERSION) for p in S.enumerate_grid(hyp["grid"])]
 
 
-def binding(variant: dict, universe_id: str, cost_model_id: str, sizing_id: str) -> dict:
-    return {"level": "binding", "variant": S.spec_hash(variant), "universe_id": universe_id,
-            "cost_model_id": cost_model_id, "sizing_id": sizing_id}
+# The campaign's compute-only binding policy (02-D1 dense, 02-D2: bindings close the gap to about 1,000,000). It
+# extends each hypothesis's declared bindings (its universes, C2/C5/C10 bp, EW/VT10) with a cost stress, two more
+# volatility targets and two longer execution lags. Only the primary binding (declared universe and cost, VT10,
+# lag 1) enters a family portfolio. Bindings at lag 1 keep the identity they had before this policy existed.
+BINDING_POLICY = {"version": "m02-bind/1", "extra_cost_model_id": ("C20BP",), "extra_sizing_id": ("VT5", "VT20"),
+                  "execution_lag": (1, 2, 3)}
+
+
+def binding(variant: dict, universe_id: str, cost_model_id: str, sizing_id: str, execution_lag: int = 1) -> dict:
+    b = {"level": "binding", "variant": S.spec_hash(variant), "universe_id": universe_id,
+         "cost_model_id": cost_model_id, "sizing_id": sizing_id}
+    if execution_lag != 1:
+        b["execution_lag"] = execution_lag
+    return b
 
 
 def binding_id(b: dict) -> str:
     return "XB-" + _h(b)[:S.ID_HEX]
 
 
-def bindings_of(hyp: dict, variant: dict) -> list[dict]:
+def bindings_of(hyp: dict, variant: dict, policy: dict | None = BINDING_POLICY) -> list[dict]:
+    """Every binding of a variant: the hypothesis's declared ones, extended by the campaign policy (None: declared
+    only)."""
     b = hyp["bindings"]
-    return [binding(variant, u, c, z) for u in b["universe_id"] for c in b["cost_model_id"] for z in b["sizing_id"]]
+    costs, sizes, lags = list(b["cost_model_id"]), list(b["sizing_id"]), [1]
+    if policy:
+        costs += [c for c in policy["extra_cost_model_id"] if c not in costs]
+        sizes += [z for z in policy["extra_sizing_id"] if z not in sizes]
+        lags = list(policy["execution_lag"])
+    return [binding(variant, u, c, z, g) for u in b["universe_id"] for c in costs for z in sizes for g in lags]
 
 
 def is_primary(hyp: dict, b: dict) -> bool:
     p = hyp["primary_binding"]
-    return (b["universe_id"], b["cost_model_id"], b["sizing_id"]) == (p["universe_id"], p["cost_model_id"], p["sizing_id"])
+    return (b["universe_id"], b["cost_model_id"], b["sizing_id"], b.get("execution_lag", 1)) == \
+        (p["universe_id"], p["cost_model_id"], p["sizing_id"], 1)
 
 
 def build(doc: dict) -> list[Built]:

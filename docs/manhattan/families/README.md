@@ -36,16 +36,20 @@ current density the families reach about 117,000 executables, not 1,000,000. Eve
 
 **Batches 1 to 4 as they stand.** Batch 1's grids are fixed (it predates the ladders), so only batches 2 to 4 change with the density. `m` is the number of variants in a family: the SPA test's `m` (PROTOCOL section 5.3). The bar a single variant must clear grows like sqrt(2 ln m) (S13 E1).
 
-| density | families | hypotheses | variants | executables | bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
-|---|---|---|---|---|---|---|---|---|
-| coarse | 233 | 289 | 7,008 | 55,176 | 7.87 | 24.2 | 24 (108) | 2.52 |
-| coarse without the 10 weakest | 223 | 279 | 6,794 | 53,676 | 7.90 | 24.4 | 24 (108) | 2.52 |
-| dense | 233 | 289 | 16,143 | 116,946 | 7.24 | 55.9 | 60 (288) | 2.86 |
-| dense without the 10 weakest | 223 | 279 | 15,653 | 113,646 | 7.26 | 56.1 | 60 (288) | 2.86 |
-| cap 200 | 233 | 289 | 22,151 | 154,254 | 6.96 | 76.6 | 60 (600) | 2.86 |
-| cap 200 without the 10 weakest | 223 | 279 | 21,583 | 150,486 | 6.97 | 77.4 | 60 (600) | 2.86 |
+Two executable counts are shown: with each hypothesis's **declared** bindings (its universes, three cost models, two sizings) and with the **campaign** binding policy `m02-bind/1` decided under 02-D1 and 02-D2 (adds a 20 bp cost stress, VT5 and VT20 sizing and execution lags of 2 and 3 sessions).
 
-**Levers from the dense set without the 10 weakest** (223 families, 15,653 variants, 113,646 executables). Each lever is applied alone.
+| density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
+|---|---|---|---|---|---|---|---|---|---|
+| coarse | 233 | 289 | 7,008 | 55,176 | 441,408 | 7.87 | 24.2 | 24 (108) | 2.52 |
+| coarse without the 10 weakest | 223 | 279 | 6,794 | 53,676 | 429,408 | 7.90 | 24.4 | 24 (108) | 2.52 |
+| dense | 233 | 289 | 16,143 | 116,946 | 935,568 | 7.24 | 55.9 | 60 (288) | 2.86 |
+| dense without the 10 weakest | 223 | 279 | 15,653 | 113,646 | 909,168 | 7.26 | 56.1 | 60 (288) | 2.86 |
+| cap 200 | 233 | 289 | 22,151 | 154,254 | 1,234,032 | 6.96 | 76.6 | 60 (600) | 2.86 |
+| cap 200 without the 10 weakest | 223 | 279 | 21,583 | 150,486 | 1,203,888 | 6.97 | 77.4 | 60 (600) | 2.86 |
+
+**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 233 families, 16,143 variants (= primary executables), **935,568 executables** under `m02-bind/1`, about 58 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
+
+**Levers from the dense set without the 10 weakest, declared bindings** (223 families, 15,653 variants, 113,646 executables). Each lever is applied alone.
 
 | lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |
 |---|---|---|---|---|
@@ -120,6 +124,7 @@ data; ARCHITECTURE section 3).
 | batch 3 | 79 | 100 | 2,319 / 7,250 | 15,030 / 45,972 |
 | batch 4 | 34 | 36 | 864 / 1,926 | 7,920 / 17,280 |
 | together | 233 (233 classes; no duplicate or mirror across batches) | 289 | | 55,176 / 116,946 |
+| together, campaign bindings `m02-bind/1` (02-D1, 02-D2) | 233 | 289 | 7,008 / 16,143 | 441,408 / **935,568** |
 
 **Batch 3 follows the data path.** 79 of its 100 hypotheses need only Norgate futures (settlements, volume, open
 interest), H.10 FX spot or rule calendars. The other 21 use public series (FRED, CPI, policy rates, USDA, NOAA,
@@ -169,6 +174,53 @@ parent changed). Nothing had been frozen. Batch 1 is unchanged.
 
 Runners-up: B3-F172 (new-year allocation outflows: no sized counterparty), B3-F186 (limit moves: limits now rarely
 bind), B4-F206 (model term premium: close to the bond value and carry core factors).
+
+## HTE bundles: the families on the real-data screen (03-D17)
+
+`manhattan/families/hte_bundles.py` turns the catalogue into the `--bundles` input of chat 03's screen
+(`scripts/manhattan_real_screen.py`, PR #124). Three templates carry the families that a futures panel serves today:
+
+| template | catalogue form | positions from |
+|---|---|---|
+| `fam_window` | `scheduled_window` with a rule anchor | the calendar only (no data) |
+| `fam_lead` | `series_ts`, change of one futures driver | the driver root's cumulative same-contract log return (03-D18) |
+| `fam_spread` | `spread_ts`, z-score of a two-leg log spread | the two roots' cumulative same-contract log returns |
+
+- **Registration.** The templates register in `manhattan.hte.templates` when the module is imported, and pass HTE's
+  PIT probe like every template. They are not in `manhattan.ops.compiler` or `KINDS` (02-D7).
+- **Identity.** The HTE family name carries the catalogue key and `AF-` id. The manifest maps every HTE spec hash to
+  the catalogue's `AH-` id.
+- **What is not converted.** Every hypothesis the panel cannot serve yet is listed in the manifest with its reason:
+  - declared non-price series;
+  - H.10 spot (the FX domain is FX futures);
+  - record calendars;
+  - spread instruments;
+  - holidays;
+  - roots outside the panel;
+  - EM swaps.
+- **Approximations.** `max_age_days` is dropped: a daily price panel is never stale. Look-backs beyond HTE's warm-up
+  are dropped. Windows use the panel's weekday calendar.
+
+**Rehearsal, 21 December 2026** (`scripts/manhattan_families_rehearsal.py`; PR #124 at `0507e8d` plus this branch, in
+a scratch worktree; synthetic vendor-layout data; 4 vCPU, 4 workers). The run used chat 03's 30 fixture roots and
+`REHEARSAL_ROOT_MAP`.
+
+| step | result |
+|---|---|
+| snapshot, ingest, panel | 1,443 files, 2,823,480 rows; panel 2,607 rows, guard `synthetic_vendor_layout` |
+| register | 30 families, 37 specs, **7,772 candidates** (dense); 325 hypothesis-universe pairs listed as not convertible |
+| screen | killed with SIGKILL after 20 completed attempts, resumed: `reconcile` **closed, 0 violations**, 8 attempts marked interrupted |
+| contract stage | 200 representatives, **200 ok**, all labelled `screening_net`; 0.26 CPU-s each |
+| total | 253 s (run `HR-7f59eb981b2d69a5`, identical in a second rehearsal) |
+
+No value, return or statistic was opened; the report holds counts, hashes, states and timings.
+
+**For chat 03's review:**
+- the three templates (`_window`, `_lead`, `_spread`);
+- the root map (`DRAFT_NORGATE_ROOTS`, UNVERIFIED: the real run needs the 03-D2 file);
+- a `--bundles` flag in `manhattan_real_screen.py` that imports `manhattan.families.hte_bundles` in the screen child
+  (this branch's driver does it for the rehearsal);
+- HTE records still carry `synthetic: true` (the registry requires it), which a real run will need to change.
 
 ## 2. Relation to earlier drafts
 

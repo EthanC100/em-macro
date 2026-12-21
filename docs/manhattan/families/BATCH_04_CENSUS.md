@@ -15,14 +15,14 @@ Mapping version `m02-map/1`; catalogue SHA-256 `0bf559dabdd16d404c4449af412c8322
 | hypotheses | 36 | 36 |
 | variants | 864 | 1926 |
 | primary_executables | 864 | 1926 |
-| executables | 7920 | 17280 |
-| executables_unique | 7920 | 17280 |
+| executables | 63360 | 138240 |
+| executables_unique | 63360 | 138240 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 4 together: duplicates and mirrors across batches
 
-- **coarse**: 233 families, 233 scientific classes, 55176 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 233 families, 233 scientific classes, 116946 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 233 families, 233 scientific classes, 441408 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 233 families, 233 scientific classes, 935568 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -30,10 +30,10 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | domain | coarse | dense |
 |---|---|---|
-| commodities_daily | 2592 | 5520 |
-| dm_rates_daily | 2736 | 5652 |
-| fx_daily | 1872 | 4272 |
-| gold_daily | 720 | 1836 |
+| commodities_daily | 20736 | 44160 |
+| dm_rates_daily | 21888 | 45216 |
+| fx_daily | 14976 | 34176 |
+| gold_daily | 5760 | 14688 |
 
 ## By signal kind (hypotheses)
 
@@ -58,61 +58,61 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | key | family | sign | class | hyp. | coarse: variants / executables | dense: variants / executables | title |
 |---|---|---|---|---|---|---|---|
-| B4-F200 | `AF-5f20cf10e6b44f2f` | - | risk_premium | 1 | 24 / 288 | 48 / 576 | Crash-risk premium in currencies |
-| B4-F201 | `AF-77f0b4bfca2ff689` | + | risk_premium | 1 | 24 / 288 | 48 / 576 | Downside-beta premium in currencies |
-| B4-F202 | `AF-246f8747689d652c` | - | risk_premium | 1 | 24 / 288 | 48 / 576 | Currencies that hedge FX volatility earn less |
-| B4-F203 | `AF-9ed369cb7967a831` | + | risk_premium | 1 | 24 / 288 | 48 / 576 | Illiquidity premium across commodity futures |
-| B4-F204 | `AF-3d2985a84196e73b` | - | risk_premium | 1 | 24 / 288 | 36 / 432 | Inflation hedges are expensive |
-| B4-F205 | `AF-ebf693a78de54518` | + | risk_premium | 1 | 24 / 288 | 40 / 480 | Bonds pay more when they stop hedging equities |
-| B4-F206 | `AF-9fc3cdf1dd71a0a3` | + | risk_premium | 1 | 24 / 288 | 48 / 576 | A high model term premium predicts duration returns |
-| B4-F207 | `AF-6a23cec6ad078f87` | - | risk_premium | 1 | 24 / 144 | 32 / 192 | The fed funds futures premium is countercyclical |
-| B4-F208 | `AF-4f5ffe3a04fc039c` | - | behavioural | 1 | 24 / 288 | 48 / 576 | Commodity lottery preference |
-| B4-F209 | `AF-e41a0d3bbe7dce2f` | + | behavioural | 1 | 24 / 288 | 48 / 576 | Anchoring on the 52-week high |
-| B4-F210 | `AF-e25eb6f13b02235d` | + | behavioural | 1 | 24 / 288 | 48 / 576 | Disposition effect in futures |
-| B4-F211 | `AF-73844dc31b9712e8` | - | behavioural | 2 | 48 / 288 | 80 / 480 | Moves on thin sessions revert |
-| B4-F212 | `AF-db0a6744c6661ac0` | + | structural | 1 | 24 / 144 | 84 / 504 | Indian demand responds to the rupee gold price |
-| B4-F213 | `AF-0328ce09a7a5212b` | + | informational | 1 | 24 / 144 | 84 / 504 | Euro-area yields set gold's opportunity cost in Europe |
-| B4-F214 | `AF-d75c9927e624b613` | - | flow | 1 | 24 / 144 | 50 / 300 | Yuan weakness drives Chinese gold buying |
-| B4-F215 | `AF-669b56c1b6df8d7d` | + | flow | 1 | 24 / 144 | 48 / 288 | PBoC gold purchases signal official demand |
-| B4-F216 | `AF-7eba2e6c9426c77e` | + | flow | 1 | 24 / 144 | 40 / 240 | Central-bank balance-sheet expansion lifts gold |
-| B4-F217 | `AF-08a3f9805f49059a` | - | structural | 1 | 24 / 144 | 60 / 360 | Relative balance-sheet expansion weakens a currency |
-| B4-F218 | `AF-3181b8bacbab7b7c` | + | informational | 1 | 24 / 288 | 60 / 720 | Currencies follow their trading partners |
-| B4-F219 | `AF-3eddf9bb22dfbbc2` | + | flow | 1 | 24 / 288 | 90 / 1080 | Month-end hedge rebalancing by foreign holders of US bonds |
-| B4-F220 | `AF-a60cbfe0e21d6f86` | - | flow | 1 | 24 / 144 | 90 / 540 | Risk-parity quarter-end rebalancing out of commodities |
-| B4-F221 | `AF-ce93859a8cfaae05` | + | flow | 1 | 24 / 288 | 90 / 1080 | Month-end balanced-fund rebalancing into bonds |
-| B4-F222 | `AF-2e4e839fe8ee6ccf` | - | informational | 1 | 24 / 288 | 60 / 720 | Breakevens lead nominal yields |
-| B4-F223 | `AF-bd79ab7b64201289` | - | informational | 2 | 48 / 576 | 90 / 1080 | Regional Fed surveys lead yields |
-| B4-F224 | `AF-067b1677eabf0965` | + | informational | 1 | 24 / 288 | 24 / 288 | Tighter lending standards lift bonds |
-| B4-F225 | `AF-4162d9299248bfb9` | - | structural | 1 | 24 / 288 | 48 / 576 | Repo stress forces basis-trade unwinds |
-| B4-F226 | `AF-21c7de32d2c38767` | + | informational | 1 | 24 / 144 | 70 / 420 | Drift after unscheduled policy moves |
-| B4-F227 | `AF-9607ffbcdcaf24ac` | + | flow | 1 | 24 / 144 | 70 / 420 | Grain export bans keep prices up |
-| B4-F228 | `AF-3e642d56dda25a43` | + | informational | 1 | 24 / 144 | 70 / 420 | Mine disruptions are underpriced at onset |
-| B4-F229 | `AF-ea7f27df63dfda39` | + | informational | 1 | 24 / 144 | 48 / 288 | Chinese credit growth leads copper |
-| B4-F230 | `AF-259a8a2266529b73` | + | informational | 1 | 24 / 144 | 84 / 504 | Wholesale meat prices lead livestock futures |
-| B4-F231 | `AF-04d72bba6b96e13c` | + | informational | 1 | 24 / 144 | 32 / 192 | Strong cash basis signals demand |
-| B4-F232 | `AF-1b71cdb476e9bd83` | - | structural | 1 | 24 / 144 | 30 / 180 | Storage deficits support natural gas |
-| B4-F233 | `AF-faa5611c66299e13` | - | behavioural | 1 | 24 / 288 | 32 / 384 | Low-liquidity holiday sessions in FX revert |
+| B4-F200 | `AF-5f20cf10e6b44f2f` | - | risk_premium | 1 | 24 / 2304 | 48 / 4608 | Crash-risk premium in currencies |
+| B4-F201 | `AF-77f0b4bfca2ff689` | + | risk_premium | 1 | 24 / 2304 | 48 / 4608 | Downside-beta premium in currencies |
+| B4-F202 | `AF-246f8747689d652c` | - | risk_premium | 1 | 24 / 2304 | 48 / 4608 | Currencies that hedge FX volatility earn less |
+| B4-F203 | `AF-9ed369cb7967a831` | + | risk_premium | 1 | 24 / 2304 | 48 / 4608 | Illiquidity premium across commodity futures |
+| B4-F204 | `AF-3d2985a84196e73b` | - | risk_premium | 1 | 24 / 2304 | 36 / 3456 | Inflation hedges are expensive |
+| B4-F205 | `AF-ebf693a78de54518` | + | risk_premium | 1 | 24 / 2304 | 40 / 3840 | Bonds pay more when they stop hedging equities |
+| B4-F206 | `AF-9fc3cdf1dd71a0a3` | + | risk_premium | 1 | 24 / 2304 | 48 / 4608 | A high model term premium predicts duration returns |
+| B4-F207 | `AF-6a23cec6ad078f87` | - | risk_premium | 1 | 24 / 1152 | 32 / 1536 | The fed funds futures premium is countercyclical |
+| B4-F208 | `AF-4f5ffe3a04fc039c` | - | behavioural | 1 | 24 / 2304 | 48 / 4608 | Commodity lottery preference |
+| B4-F209 | `AF-e41a0d3bbe7dce2f` | + | behavioural | 1 | 24 / 2304 | 48 / 4608 | Anchoring on the 52-week high |
+| B4-F210 | `AF-e25eb6f13b02235d` | + | behavioural | 1 | 24 / 2304 | 48 / 4608 | Disposition effect in futures |
+| B4-F211 | `AF-73844dc31b9712e8` | - | behavioural | 2 | 48 / 2304 | 80 / 3840 | Moves on thin sessions revert |
+| B4-F212 | `AF-db0a6744c6661ac0` | + | structural | 1 | 24 / 1152 | 84 / 4032 | Indian demand responds to the rupee gold price |
+| B4-F213 | `AF-0328ce09a7a5212b` | + | informational | 1 | 24 / 1152 | 84 / 4032 | Euro-area yields set gold's opportunity cost in Europe |
+| B4-F214 | `AF-d75c9927e624b613` | - | flow | 1 | 24 / 1152 | 50 / 2400 | Yuan weakness drives Chinese gold buying |
+| B4-F215 | `AF-669b56c1b6df8d7d` | + | flow | 1 | 24 / 1152 | 48 / 2304 | PBoC gold purchases signal official demand |
+| B4-F216 | `AF-7eba2e6c9426c77e` | + | flow | 1 | 24 / 1152 | 40 / 1920 | Central-bank balance-sheet expansion lifts gold |
+| B4-F217 | `AF-08a3f9805f49059a` | - | structural | 1 | 24 / 1152 | 60 / 2880 | Relative balance-sheet expansion weakens a currency |
+| B4-F218 | `AF-3181b8bacbab7b7c` | + | informational | 1 | 24 / 2304 | 60 / 5760 | Currencies follow their trading partners |
+| B4-F219 | `AF-3eddf9bb22dfbbc2` | + | flow | 1 | 24 / 2304 | 90 / 8640 | Month-end hedge rebalancing by foreign holders of US bonds |
+| B4-F220 | `AF-a60cbfe0e21d6f86` | - | flow | 1 | 24 / 1152 | 90 / 4320 | Risk-parity quarter-end rebalancing out of commodities |
+| B4-F221 | `AF-ce93859a8cfaae05` | + | flow | 1 | 24 / 2304 | 90 / 8640 | Month-end balanced-fund rebalancing into bonds |
+| B4-F222 | `AF-2e4e839fe8ee6ccf` | - | informational | 1 | 24 / 2304 | 60 / 5760 | Breakevens lead nominal yields |
+| B4-F223 | `AF-bd79ab7b64201289` | - | informational | 2 | 48 / 4608 | 90 / 8640 | Regional Fed surveys lead yields |
+| B4-F224 | `AF-067b1677eabf0965` | + | informational | 1 | 24 / 2304 | 24 / 2304 | Tighter lending standards lift bonds |
+| B4-F225 | `AF-4162d9299248bfb9` | - | structural | 1 | 24 / 2304 | 48 / 4608 | Repo stress forces basis-trade unwinds |
+| B4-F226 | `AF-21c7de32d2c38767` | + | informational | 1 | 24 / 1152 | 70 / 3360 | Drift after unscheduled policy moves |
+| B4-F227 | `AF-9607ffbcdcaf24ac` | + | flow | 1 | 24 / 1152 | 70 / 3360 | Grain export bans keep prices up |
+| B4-F228 | `AF-3e642d56dda25a43` | + | informational | 1 | 24 / 1152 | 70 / 3360 | Mine disruptions are underpriced at onset |
+| B4-F229 | `AF-ea7f27df63dfda39` | + | informational | 1 | 24 / 1152 | 48 / 2304 | Chinese credit growth leads copper |
+| B4-F230 | `AF-259a8a2266529b73` | + | informational | 1 | 24 / 1152 | 84 / 4032 | Wholesale meat prices lead livestock futures |
+| B4-F231 | `AF-04d72bba6b96e13c` | + | informational | 1 | 24 / 1152 | 32 / 1536 | Strong cash basis signals demand |
+| B4-F232 | `AF-1b71cdb476e9bd83` | - | structural | 1 | 24 / 1152 | 30 / 1440 | Storage deficits support natural gas |
+| B4-F233 | `AF-faa5611c66299e13` | - | behavioural | 1 | 24 / 2304 | 32 / 3072 | Low-liquidity holiday sessions in FX revert |
 
 ## Campaign plan with batches 1 to 4 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 233 families and 55176 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 233 families and 441408 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 54 | 16980 |
-| dm_rates_daily | 70 | 175000 | 49 | 13152 |
-| em_rates_daily | 60 | 150000 | 12 | 3972 |
-| commodities_daily | 110 | 275000 | 98 | 17928 |
-| gold_daily | 20 | 50000 | 20 | 3144 |
+| fx_daily | 110 | 275000 | 54 | 135840 |
+| dm_rates_daily | 70 | 175000 | 49 | 105216 |
+| em_rates_daily | 60 | 150000 | 12 | 31776 |
+| commodities_daily | 110 | 275000 | 98 | 143424 |
+| gold_daily | 20 | 50000 | 20 | 25152 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 233 families and 116946 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 233 families and 935568 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 54 | 31164 |
-| dm_rates_daily | 70 | 175000 | 49 | 28848 |
-| em_rates_daily | 60 | 150000 | 12 | 6576 |
-| commodities_daily | 110 | 275000 | 98 | 43362 |
-| gold_daily | 20 | 50000 | 20 | 6996 |
+| fx_daily | 110 | 275000 | 54 | 249312 |
+| dm_rates_daily | 70 | 175000 | 49 | 230784 |
+| em_rates_daily | 60 | 150000 | 12 | 52608 |
+| commodities_daily | 110 | 275000 | 98 | 346896 |
+| gold_daily | 20 | 50000 | 20 | 55968 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
