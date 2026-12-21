@@ -1,0 +1,83 @@
+# Re-exporting the missing futures from Norgate (03-D23)
+
+**Status:** DRAFT, 21 December 2026. Option (a) of 03-D23 was decided by master under Ethan's delegation on
+2026-12-21. Ethan runs the export: it reads licensed data on the Norgate server. **Time:** about 1–1.5 hours, most
+of it waiting.
+
+**Why.** The November export holds 28 of the instrument draft's futures and no US curve. The screen needs these:
+
+| group | roots |
+|---|---|
+| rates | ZT, ZF, ZN, ZB, ZQ (CBOT); FGBS (Eurex Schatz); CGB (Montreal); JB (OSE JGB); XT, YT (ASX) |
+| commodity | ZO, DC, OJ, ALI, LBS (to 2023), LBR (from 2022); London cocoa C, white sugar W, robusta RC (ICE Europe) |
+| other | ES (E-mini S&P 500) |
+| LME aluminium | AH, expected MISSING: Norgate carries no LME feed |
+
+The export script (`scripts/norgate_export.py`) now has these codes as the group `additions`. A market Norgate
+doesn't carry is written as MISSING in `coverage.csv`. It is never replaced by another market.
+
+**Licence clock.** The Norgate subscription was bought in November 2026 for 6 months, so it ends about **5 May
+2027**. On that date every export must be deleted, including the em-macro-data folders and their git history
+(clause 21; `docs/infra/norgate_pipeline.md`). Run the real screen before then.
+
+**Machine.** This runs on the `horizons-norgate` AWS Windows server, not on the iMac. Norgate Data Updater (NDU) runs
+there and starts by itself at boot. The steps are those of `docs/infra/norgate_pipeline.md`, "Rerunning", with new
+folder names. The server costs its normal hourly rate while it is on, so stop it at the end.
+
+## Steps
+
+1. **Start the server** (from your Mac, about 3 minutes):
+   ```bash
+   scripts/aws_server.sh start
+   ```
+2. **Check NDU over SSM.** Expect `True` and today's date:
+   ```powershell
+   & 'C:\Program Files\Python312\python.exe' -c "import norgatedata as nd; print(nd.status(), nd.last_database_update_time('Futures'))"
+   ```
+3. **Copy the current script** from main to `C:\horizons-norgate\norgate_export.py`, as in the November run (for
+   example, base64 inside an SSM command).
+4. **Export the additions**, about 20–40 minutes for about 21 markets. This is an estimate: the November runs
+   were not timed. Output: `C:\norgate-export\2026-12_additions\`.
+   ```powershell
+   $py = 'C:\Program Files\Python312\python.exe'
+   $out = 'C:\norgate-export\2026-12_additions'
+   Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
+   & $py -I C:\horizons-norgate\norgate_export.py all --markets additions --out $out
+   ```
+   The last table lists each market as OK, GAP or MISSING. GAP is normal for bond futures, which list fewer than
+   12 months ahead.
+5. **Export their metadata into its own folder**, about 5–10 minutes. Output:
+   `C:\norgate-export\2026-12_additions_metadata\`.
+   ```powershell
+   & $py -I C:\horizons-norgate\norgate_export.py metadata --markets additions --out C:\norgate-export\2026-12_additions_metadata
+   ```
+6. **Push both folders to em-macro-data.** Use step 4 of "Rerunning" in `docs/infra/norgate_pipeline.md`, running
+   the `robocopy`, `add`, `commit` and `push` lines once per folder:
+   - `$out` → `norgate\2026-12_additions`
+   - `C:\norgate-export\2026-12_additions_metadata` → `norgate\2026-12_additions_metadata`
+
+   About 5 minutes. **Never `/MIR` over the November folders** (`2026-11_futures`, `2026-11_financials`,
+   `2026-11_metadata`): T20–T26 depend on them.
+7. **Stop the server:**
+   ```bash
+   scripts/aws_server.sh stop
+   ```
+8. **Tell the master chat which markets came out MISSING.** Send the market codes and statuses from step 4's table
+   only, with no prices. A MISSING ICE code may only need another spelling of the same contract;
+   `all_markets.csv` in the folder lists Norgate's names for that.
+
+## Then, on the iMac
+
+```
+git -C ~/data/em-macro-data pull
+```
+
+The real command (IMAC_SETUP.md step 7) gets one more folder and one more metadata file:
+
+```
+  --snapshot $D/2026-12_additions --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-12_additions)" \
+  --metadata $D/2026-12_additions_metadata/metadata.csv \
+```
+
+Each root is read from whichever folder has it. Roots that are still missing appear in the report's `left_out`
+list.

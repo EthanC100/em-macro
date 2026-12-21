@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 from manhattan.hte import cost_reference as CR
 from manhattan.marketdata import reference as REF
@@ -48,3 +49,18 @@ def test_cost_model_from_the_draft_is_never_known_for_a_historical_window():
     eu = names["FGBL"]
     assert eu.fee_currency == "EUR" and eu.exchange_fee.source.kind == "published_schedule"
     assert names["ZN"].exchange_fee.source.kind == "scenario"              # CME fee unreadable: the default
+
+
+def test_norgate_export_targets_every_future_of_the_instrument_draft():
+    """03-D23: the export script asks Norgate for every futures root of the draft (missing ones are recorded as
+    MISSING by the script, never substituted), and its groups partition its targets."""
+    import importlib.util
+    from manhattan.marketdata import reference as REF
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("norgate_export", root / "scripts" / "norgate_export.py")
+    ne = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ne)
+    groups = ne.COMMODITY_CODES + ne.FINANCIAL_CODES + ne.ADDITION_CODES
+    assert sorted(groups) == sorted(ne.TARGETS) and len(groups) == len(set(groups))
+    assert {r["root"] for r in REF.records("future")} <= set(ne.TARGETS)
+    assert ne.TARGETS["R"] == ["LLG"] and ne.TARGETS["G"] == ["G", "GAS"]       # gilt and gasoil never confused

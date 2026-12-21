@@ -114,3 +114,48 @@ def write_ingest_instruments(plan: dict, out: Path) -> Path:
         rows.append(d)
     Path(out).write_text(json.dumps(rows, indent=1, default=str))
     return Path(out)
+
+
+# ---------------------------------------------------------------- spot FX from public fixings (H.10, CBRT)
+
+def spot_instrument(rec: dict):
+    """(Instrument | None, reasons) for an ``fx_spot`` record with a free daily fixing."""
+    if rec.get("kind") != "fx_spot":
+        return None, ["not an fx_spot record"]
+    why = [f"{k} unknown" for k in ("id", "base", "quote", "session_close", "exchange_tz") if not rec.get(k)]
+    if why:
+        return None, why
+    hh, mm = map(int, rec["session_close"].split(":"))
+    fx = str(rec.get("fixing") or "")
+    venue = "FRB H.10" if rec.get("fred_series_id") else ("CBRT" if fx.startswith("CBRT") else "")
+    return Instrument(rec["id"], "fx_spot", rec.get("fence_domain") or "fx_daily", rec["exchange_tz"], time(hh, mm),
+                      rec["quote"], venue, base=rec["base"], quote=rec["quote"]), []
+
+
+def spot_plan(path: Path = PATH) -> dict:
+    """The spot pairs a run can read from free public fixings, in the file's order: H.10 pairs (``fred_series_id``)
+    and CBRT pairs (``fixing`` starting "CBRT"; quoted in TRY). Every other spot record is left out with its
+    reason (no free fixing in the project)."""
+    insts, h10, cbrt, left_out = {}, {}, {}, {}
+    for rec in records("fx_spot", path):
+        if rec.get("hte_domain") != "fx":
+            left_out[rec["id"]] = f"hte_domain {rec.get('hte_domain')!r}"
+            continue
+        fx = str(rec.get("fixing") or "")
+        if not (rec.get("fred_series_id") or fx.startswith("CBRT")):
+            left_out[rec["id"]] = f"no free fixing ({fx or 'none'})"
+            continue
+        inst, why = spot_instrument(rec)
+        if inst is None:
+            left_out[rec["id"]] = "; ".join(why)
+            continue
+        if rec.get("fred_series_id"):
+            h10[rec["fred_series_id"]] = inst.instrument_id
+        else:
+            if inst.quote != "TRY":
+                left_out[rec["id"]] = "a CBRT fixing is quoted in TRY"
+                continue
+            cbrt[inst.base] = inst.instrument_id
+        insts[inst.instrument_id] = inst
+    return {"instruments": insts, "h10": h10, "cbrt": cbrt, "left_out": dict(sorted(left_out.items())),
+            "order": tuple(insts)}

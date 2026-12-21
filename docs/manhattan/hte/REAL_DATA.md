@@ -261,7 +261,9 @@ D=~/data/em-macro-data/norgate
 OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhattan-private/screen-<date> \
   --snapshot $D/2026-11_futures --retrieved <commit time of that folder> \
   --snapshot $D/2026-11_financials --retrieved <commit time of that folder> \
-  --metadata $D/2026-11_metadata/metadata.csv --instruments <reviewed instrument file> \
+  --snapshot $D/2026-12_additions --retrieved <commit time of that folder> \
+  --metadata $D/2026-11_metadata/metadata.csv --metadata $D/2026-12_additions_metadata/metadata.csv \
+  --instruments <reviewed instrument file> --bundles <frozen families folder> \
   --authorization ~/manhattan-private/authorization.json \
   --delay-minutes <03-D1> --delay-reference "<03-D1 reference>" --owner-approval "<approval ref>" \
   --target <N> --workers 7
@@ -287,9 +289,20 @@ OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhatta
     each contract worker.
   - Rehearsed end to end with chat 02's converter output on the synthetic panel: 3,100 candidates; kill and
     resume; reconcile closed with 0 violations.
+- `--spot DIR` adds the fx domain from free spot fixings:
+  - `python -m manhattan.marketdata capture-spot` downloads the 19 H.10 series through FRED, bounded to the
+    window by `cosd`/`coed`, and the CBRT daily bulletins. It writes them into DIR with an append-only first-seen
+    log (`capture.jsonl`) and never downloads a file twice.
+  - The real run checks every file against the log. It then ingests each source with its adapter, and builds one
+    `fx` domain whose pairs read their own source (`DomainSpec.instrument_sources`: TRY from the CBRT beside the
+    H.10 pairs).
+  - Delays (03-D24): H.10 11,520 minutes (weekly publication, 8 days); CBRT 960 minutes.
+  - Spot representatives skip the contract stage (`spot_no_contracts`): spot FX has no contracts, so its costs are
+    the screen's domain constants.
 - Registry records keep `synthetic: true`. It is HTE's record schema, part of every HF/HH/HS hash. The data claim is
   the run identity's `data_class` (`vendor_historical_reconstructed`).
-- Coverage: the November 2026 export holds only 28 of the draft's futures (03-D23).
+- Coverage: the November 2026 export holds only 28 of the draft's futures. The December additions (03-D23,
+  `2026-12_additions` with `2026-12_additions_metadata`) bring the rest; `--snapshot` and `--metadata` repeat.
 - Copy back only `report.md`: it holds counts, hashes, states and timings. Never copy the store, the snapshot, the
   workspace or the contract results.
 
@@ -339,6 +352,7 @@ container's caches.
 | **03-D21** | Derived columns chat 02 named without a definition: volbeta's FX-volatility innovation, oilshare, cattle_feeding_margin, CC_minus_LCC_usd (needs GBPUSD), partners, holiday_ret, ZQ2 (second-month level), and the 'world' and 'cmdty' baskets in the MTD/QTD differentials | Chat 02 writes each as a formula on panel columns. `derived.COLUMN_RULES` lists what is built and what is missing | the families using those columns |
 | **03-D22** | Real mode of `scripts/manhattan_real_screen.py` still uses the rehearsal root set and synthetic contract lists, and one snapshot folder (Norgate is split into `2026-11_futures` and `2026-11_financials`) | Build next: roots and contracts from the reviewed instrument file and the snapshot; two ingests into one panel. Tested on synthetic vendor layouts only | the real run (step 7 of IMAC_SETUP.md) |
 | **03-D23** | The November 2026 Norgate export holds 28 of the draft's futures: 24 commodity roots, plus the Bund, OAT, BTP and gilt. It does not hold ZT, ZF, ZN, ZB, ZQ, CGB, FGBS, ALI, C, W, DC, LBR, OJ, RC or ZO | Ethan exports them on the Windows server while the subscription runs (to about May 2027), after adding the codes to `scripts/norgate_export.py`; or the first screen runs with four European bonds as its rates domain | rates-domain families; US curve families |
+| **03-D24** | Publication delays of the spot sources: H.10 (FRED DEX series) and the CBRT bulletin | Proposed by worker 03: H.10 **11,520 minutes** (the Fed publishes H.10 weekly, on Monday for the previous week, so a rate is public up to about 8 days later; adapters.fred_h10); CBRT **960 minutes** after its 15:30 Istanbul publication (03-D1's end-of-day delay). Both are script defaults (`--h10-delay-minutes`, `--cbrt-delay-minutes`) | the fx domain's feature shift; FX families |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
 
 Ethan's two documents: [ETHAN_CHECKLIST_03.md](ETHAN_CHECKLIST_03.md) (03-D13) and [IMAC_SETUP.md](IMAC_SETUP.md) (plain-language §6).
@@ -374,7 +388,8 @@ execution rules, any spending, and reading the documents agents cannot fetch.
 | 03-D20 | concrete, conservative, outcome-blind defaults filled in (`EVENT_COLLECTION_RULES_DRAFT.md`, rule version 1), each cited and dated; Ethan may revise before freeze |
 | 03-D21 | passed to chat 02 to define |
 | 03-D22 | built: real mode reads the reviewed instrument file, both Norgate folders and the metadata file (tested on synthetic layouts; the switch stays off) |
-| 03-D23 | open (Ethan: a new Norgate export) |
+| 03-D23 | (a), decided by master under Ethan's delegation, 2026-12-21: `scripts/norgate_export.py` targets every draft future (group `additions`); Ethan runs [ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) before the licence ends (about 5 May 2027); real mode takes the third folder and its metadata |
+| 03-D24 | open (master: accept or change the two spot delays) |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
 

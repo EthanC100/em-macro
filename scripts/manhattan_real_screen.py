@@ -9,7 +9,9 @@
     OPENBLAS_NUM_THREADS=1 python scripts/manhattan_real_screen.py --root ~/manhattan-private/screen-2027-01 \\
         --snapshot ~/data/em-macro-data/norgate/2026-11_futures --retrieved <commit time of that folder> \\
         --snapshot ~/data/em-macro-data/norgate/2026-11_financials --retrieved <commit time of that folder> \\
+        --snapshot ~/data/em-macro-data/norgate/2026-12_additions --retrieved <commit time of that folder> \\
         --metadata ~/data/em-macro-data/norgate/2026-11_metadata/metadata.csv \\
+        --metadata ~/data/em-macro-data/norgate/2026-12_additions_metadata/metadata.csv \\
         --instruments <reviewed instrument file> --authorization <authorization.json> --target <N> --workers 6
 
 Steps (each timed; the report holds counts, hashes, states and timings, never a value or a return):
@@ -56,6 +58,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 REHEARSAL_START, END = date(2010, 1, 4), date(2019, 12, 31)
+# 03-D24 (proposed by worker 03; master decides): H.10 is published weekly on Monday for the previous week, so a day's
+# rate is public up to about 8 days later (adapters.fred_h10); the CBRT publishes at 15:30 Istanbul the same day, and
+# 960 minutes is 03-D1's end-of-day delay, applied here too.
+H10_DELAY_MINUTES, CBRT_DELAY_MINUTES = 8 * 24 * 60, 960
+SPOT_DELAY_REFERENCE = "03-D24: H.10 weekly publication (8 days); CBRT 15:30 Istanbul plus 03-D1's 960 minutes"
 
 
 def _now() -> float:
@@ -147,8 +154,11 @@ def real_inputs_problems(a) -> list:
     for s in a.snapshot:
         if not (Path(s) / "manifest.csv").is_file():
             out.append(f"{s}: no manifest.csv (not a Norgate export folder)")
-        elif not (Path(s) / "metadata.csv").is_file() and not (a.metadata and Path(a.metadata).is_file()):
+        elif not (Path(s) / "metadata.csv").is_file() and not a.metadata:
             out.append(f"{s}: no metadata.csv and no --metadata file: contracts are never guessed")
+    for f in a.metadata or []:
+        if not Path(f).is_file():
+            out.append(f"--metadata {f}: no such file")
     auth = realdata.RealDataAuthorization(**json.loads(Path(a.authorization).read_text()))
     out += auth.problems()
     if Path(a.instruments).is_file() and REF.sha256(Path(a.instruments)) != auth.instrument_file_sha256:
@@ -186,6 +196,36 @@ def _ingest(a, snap: Path, inst_file: Path, store: Path, retrieved: str, markets
     return json.loads(p.stdout)
 
 
+def merged_metadata(files, out: Path) -> Path | None:
+    """One metadata file from the --metadata files (one per *_metadata export, e.g. November's and the December
+    additions'), in the private root. The headers must match; a contract listed twice must have identical rows."""
+    import csv
+    import io
+    files = [Path(f) for f in files or []]
+    if not files:
+        return None
+    if len(files) == 1:
+        return files[0]
+    header, rows = None, {}
+    for f in files:
+        rd = csv.DictReader(io.StringIO(f.read_bytes().decode("utf-8-sig")))
+        if header is None:
+            header = rd.fieldnames
+        elif rd.fieldnames != header:
+            raise SystemExit(f"--metadata {f}: columns differ from {files[0]}")
+        for r in rd:
+            k = (r["market"], r["contract"])
+            if k in rows and rows[k] != r:
+                raise SystemExit(f"--metadata: {k} differs between files")
+            rows[k] = r
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=header, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows.values())
+    out.write_text(buf.getvalue(), encoding="utf-8")
+    return out
+
+
 def real_snapshot_and_ingest(a, rep: Report) -> dict:
     """Real mode (03-D22): roots and domains from the reviewed instrument file, every --snapshot folder ingested
     into one store, contracts from Norgate's per-contract metadata. Counts only in the report."""
@@ -201,12 +241,13 @@ def real_snapshot_and_ingest(a, rep: Report) -> dict:
              markets_by_snapshot=plan["markets_by_snapshot"], instrument_file_sha256=plan["instrument_file_sha256"])
     t = _now()
     store, ids, rows, contracts = a.root / "store", [], 0, {}
+    shared = merged_metadata(a.metadata, a.root / "metadata_merged.csv")
     for snap, retrieved in zip(a.snapshot, a.retrieved):
         markets = plan["markets_by_snapshot"][str(Path(snap))]
         if not markets:
             continue
         own = Path(snap) / "metadata.csv"
-        meta = own if own.is_file() else Path(a.metadata)
+        meta = own if own.is_file() else shared
         out = _ingest(a, Path(snap), inst_file, store, retrieved, markets, None if own.is_file() else meta)
         ids.append(out["dataset_id"])
         rows += out["rows"]
@@ -215,9 +256,38 @@ def real_snapshot_and_ingest(a, rep: Report) -> dict:
     missing = sorted(iid for iid in plan["instruments"] if not any(c.instrument_id == iid for c in contracts.values()))
     if missing:
         raise SystemExit(f"no contract metadata for {missing}: contracts are never guessed")
-    rep.step("3_ingest", _now() - t, datasets=ids, rows=rows, contracts=len(contracts))
-    return {"domains": plan["domains"], "insts": plan["instruments"], "contracts": contracts, "store": store,
-            "dataset_ids": ids, "start": REHEARSAL_START}
+    rep.step("3_ingest", _now() - t, datasets=list(ids), rows=rows, contracts=len(contracts))
+    ing = {"domains": dict(plan["domains"]), "insts": dict(plan["instruments"]), "contracts": contracts,
+           "store": store, "dataset_ids": ids, "start": REHEARSAL_START, "sources": {}, "domain_sources": {}}
+    if a.spot:
+        ingest_spot(a, rep, ing)
+    return ing
+
+
+def ingest_spot(a, rep: Report, ing: dict) -> None:
+    """Spot FX from the capture folder (``python -m manhattan.marketdata capture-spot``): H.10 pairs and CBRT TRY
+    in one ``fx`` domain, each pair read from its own public source."""
+    from manhattan.marketdata import reference as REF
+    from manhattan.marketdata import spot_capture as SC
+    from manhattan.marketdata.store import DatasetStore
+    t = _now()
+    if "fx" in ing["domains"]:
+        raise SystemExit("the instrument file plans fx futures and --spot gives spot pairs: one fx domain only")
+    plan = REF.spot_plan(Path(a.instruments))
+    if not plan["instruments"]:
+        raise SystemExit("--spot: the instrument file has no spot pair with a free fixing")
+    srcs = SC.sources(a.h10_delay_minutes, a.cbrt_delay_minutes, a.spot_delay_reference, a.owner_approval)
+    res = SC.ingest_capture(Path(a.spot), plan, DatasetStore(ing["store"], allow_licensed=True), srcs)
+    h10_id, cbrt_id = srcs["h10"].source_id, srcs["cbrt"].source_id
+    ing["dataset_ids"] += res["dataset_ids"]
+    ing["insts"].update(plan["instruments"])
+    ing["sources"].update(res["sources"])
+    ing["domains"]["fx"] = plan["order"]
+    ing["domain_sources"]["fx"] = (h10_id if plan["h10"] else cbrt_id,
+                                   tuple((iid, cbrt_id) for iid in plan["cbrt"].values()) if plan["h10"] else ())
+    rep.step("3b_spot", _now() - t, pairs=len(plan["instruments"]), h10_series=len(plan["h10"]),
+             cbrt_currencies=len(plan["cbrt"]), left_out=plan["left_out"], datasets=res["dataset_ids"],
+             rows=res["rows"], h10_delay_minutes=a.h10_delay_minutes, cbrt_delay_minutes=a.cbrt_delay_minutes)
 
 
 def snapshot_and_ingest(a, rep: Report) -> dict:
@@ -263,9 +333,11 @@ def build_panel(a, rep: Report, ing: dict):
                          delay_reference="synthetic test assumption" if a.rehearsal else a.delay_reference,
                          owner_approval="rehearsal (not an owner decision)" if a.rehearsal else a.owner_approval)
     st = DatasetStore(ing["store"], allow_licensed=True)
-    vs = VintageSet(st, list(ing["dataset_ids"]), ing["insts"], {src.source_id: src},
+    vs = VintageSet(st, list(ing["dataset_ids"]), ing["insts"], {src.source_id: src, **ing.get("sources", {})},
                     ResearchClock("America/New_York", dtime(17, 0)))
-    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(iids))
+    ds_src = ing.get("domain_sources", {})
+    spec = VP.VendorPanelSpec(src.source_id, tuple(VP.DomainSpec(d, tuple(iids), *(
+                                  (ds_src[d][0], None, ds_src[d][1]) if d in ds_src else ()))
                                                    for d, iids in ing["domains"].items()),
                               ing["start"], END, fixture_seed=0 if a.rehearsal else None)
     panel = VP.build(vs, spec, contracts=ing["contracts"], fence=default_fence())
@@ -467,7 +539,13 @@ def _contract_worker(args):
     for i in idxs:
         dom = r.view.describe(int(i))["domain"]
         if dom not in markets:
-            markets[dom] = CS.settlement_panel(panel, dom)
+            try:
+                markets[dom] = CS.settlement_panel(panel, dom)
+            except ValueError:                              # a spot domain: no contracts to execute
+                markets[dom] = None
+        if markets[dom] is None:
+            out.append((int(i), "spot_no_contracts", None, None, 0.0, None))
+            continue
         t = time.perf_counter()
         try:
             res = CS.evaluate(r, int(i), markets[dom], costs)
@@ -500,7 +578,7 @@ def contract(a, rep: Report, out: dict) -> None:
     (d / "results.json").write_text(json.dumps([{"i": i, "status": s, "result_hash": h, "label": lab,
                                                  "seconds": round(sec, 4), "net_sha256": nh}
                                                 for i, s, h, lab, sec, nh in res]) + "\n")
-    secs = np.array([x[4] for x in res])
+    secs = np.array([x[4] for x in res if x[1] != "spot_no_contracts"] or [0.0])
     status = {}
     for x in res:
         status[x[1]] = status.get(x[1], 0) + 1
@@ -525,8 +603,14 @@ def main(argv=None) -> int:
     ap.add_argument("--no-kill", action="store_true", help="rehearsal without the kill-and-resume step")
     ap.add_argument("--snapshot", action="append", help="real: a Norgate export folder (repeat for each)")
     ap.add_argument("--retrieved", action="append", help="real: one per --snapshot, in the same order")
-    ap.add_argument("--metadata", help="real: Norgate's per-contract metadata.csv (the *_metadata snapshot)")
+    ap.add_argument("--metadata", action="append", help="real: Norgate's per-contract metadata.csv (a *_metadata "
+                                                        "snapshot; repeat for each)")
     ap.add_argument("--instruments"), ap.add_argument("--authorization")
+    ap.add_argument("--spot", help="real: a spot-FX capture folder (python -m manhattan.marketdata capture-spot); adds "
+                                   "the fx domain from H.10 and CBRT fixings")
+    ap.add_argument("--h10-delay-minutes", type=int, default=H10_DELAY_MINUTES)
+    ap.add_argument("--cbrt-delay-minutes", type=int, default=CBRT_DELAY_MINUTES)
+    ap.add_argument("--spot-delay-reference", default=SPOT_DELAY_REFERENCE)
     ap.add_argument("--bundles", help="the frozen families: a folder with bundles.json and manifest.json (required "
                                       "in real mode; optional in a rehearsal)")
     ap.add_argument("--delay-minutes", type=int)

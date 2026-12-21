@@ -240,3 +240,54 @@ def draft_instrument_file(path: Path, roots: dict, extra=()) -> Path:
     Path(path).write_text(json.dumps({"schema": "synthetic draft-format instrument file",
                                       "instruments": recs + list(extra)}, indent=1))
     return Path(path)
+
+
+# ---------------------------------------------------------------- spot capture fixtures (03 task: spot FX as a run source)
+
+SPOT_RECORDS = (            # draft-format fx_spot records for fictitious series (no real identifier is fetched)
+    {"id": "FX_SYNEURUSD", "kind": "fx_spot", "base": "EUR", "quote": "USD", "fred_series_id": "SYNDEXUSEU",
+     "fixing": "H.10 noon buying rate, New York", "session_close": "12:00", "exchange_tz": "America/New_York",
+     "fence_domain": "fx_daily", "hte_domain": "fx"},
+    {"id": "FX_SYNUSDJPY", "kind": "fx_spot", "base": "USD", "quote": "JPY", "fred_series_id": "SYNDEXJPUS",
+     "fixing": "H.10 noon buying rate, New York", "session_close": "12:00", "exchange_tz": "America/New_York",
+     "fence_domain": "fx_daily", "hte_domain": "fx"},
+    {"id": "FX_SYNUSDTRY", "kind": "fx_spot", "base": "USD", "quote": "TRY", "fred_series_id": None,
+     "fixing": "CBRT indicative rate (synthetic)", "session_close": "15:30", "exchange_tz": "Europe/Istanbul",
+     "fence_domain": "fx_daily", "hte_domain": "fx"},
+    {"id": "FX_SYNUSDPLN", "kind": "fx_spot", "base": "USD", "quote": "PLN", "fred_series_id": None,
+     "fixing": "no free fixing in the project", "session_close": None, "exchange_tz": "America/New_York",
+     "fence_domain": "fx_daily", "hte_domain": "fx"},
+)
+
+
+def synthetic_spot_fetch(seed: int = 0, *, absent=frozenset(), calls: list | None = None):
+    """A fetcher with ``spot_capture.http_fetch``'s contract serving synthetic files in the FRED and CBRT layouts:
+    the FRED CSV honours ``cosd``/``coed``; a CBRT day in ``absent`` returns None (no bulletin). ``calls`` records
+    every URL asked for."""
+    import math
+    from urllib.parse import parse_qs, urlparse
+    from .adapters.cbrt import synthetic_bulletin
+    from .schema import session_dates
+
+    def value(key, d, level):
+        t = (d - date(2000, 1, 3)).days
+        return round(level * (1 + 0.05 * math.sin(t / 200 + FX._synthetic_fraction(seed, key) * 6)
+                              + 0.004 * (FX._synthetic_fraction(seed, key, d) - 0.5)), 4)
+
+    def fetch(url):
+        if calls is not None:
+            calls.append(url)
+        u = urlparse(url)
+        if "fredgraph" in u.path:
+            q = parse_qs(u.query)
+            fid, a, b = q["id"][0], date.fromisoformat(q["cosd"][0]), date.fromisoformat(q["coed"][0])
+            level = 110.0 if "JP" in fid else 1.2
+            rows = [f"observation_date,{fid}"] + [f"{d.isoformat()},{value(fid, d, level):.4f}"
+                                                  for d in session_dates(a, b)]
+            return ("\n".join(rows) + "\n").encode()
+        d = datetime.strptime(u.path.rsplit("/", 1)[1][:8], "%d%m%Y").date()
+        if d in absent:
+            return None
+        mid = value("TRY", d, 3.0)
+        return synthetic_bulletin(d, {"USD": (1, round(mid - 0.005, 4), round(mid + 0.005, 4))})
+    return fetch

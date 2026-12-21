@@ -24,6 +24,7 @@ The rehearsal in step 5 needs none of them.
 | 4 | Make the private folders | 2 min |
 | 5 | Rehearsal (synthetic data, no approvals) | about 25 min, unattended |
 | 6 | Your switch commit (when ready) | 15 min |
+| 6b | Capture spot FX (public, needs the network) | about 15–30 min, unattended |
 | 7 | Real run | about 25 min at 20,000 candidates; about 12 h at 1,000,000 |
 
 ### 1. Install the tools
@@ -121,6 +122,22 @@ Then create `~/manhattan-private/authorization.json` with these fields:
 | `workspace_root` | a path under ~/manhattan-private |
 | `data_identity` | `"pit_window_reads"` |
 
+### 6b. Capture spot FX (once)
+
+The fx domain is built from free public fixings: 19 H.10 pairs (through FRED) and the Turkish lira from the
+Turkish central bank (CBRT). The 8 pairs with no free fixing are left out and listed. This step downloads them
+into a private folder, for 2009-12-01 to 2019-12-31 only. It records when each file was first seen, and a second
+run never downloads a file again.
+
+```
+python -m manhattan.marketdata capture-spot --instruments <reviewed instrument file> \
+  --out ~/manhattan-private/spot-capture
+```
+
+It prints counts only. About 2,600 CBRT bulletins take most of the time. If more than 15% of CBRT weekdays come
+back without a bulletin, the real run refuses the capture, because the archive path may have changed. Tell the
+master chat if that happens.
+
 ### 7. Real run
 
 ```
@@ -129,8 +146,10 @@ OPENBLAS_NUM_THREADS=1 caffeinate -i python scripts/manhattan_real_screen.py \
   --root ~/manhattan-private/screen-$(date +%Y%m%d) \
   --snapshot $D/2026-11_futures    --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-11_futures)" \
   --snapshot $D/2026-11_financials --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-11_financials)" \
+  --snapshot $D/2026-12_additions  --retrieved "$(git -C ~/data/em-macro-data log -1 --format=%cI -- norgate/2026-12_additions)" \
   --metadata $D/2026-11_metadata/metadata.csv \
-  --instruments <reviewed instrument file> \
+  --metadata $D/2026-12_additions_metadata/metadata.csv \
+  --instruments <reviewed instrument file> --spot ~/manhattan-private/spot-capture \
   --authorization ~/manhattan-private/authorization.json \
   --delay-minutes 960 --delay-reference "03-D1, master under delegation, 2026-12-21" \
   --owner-approval "<your commit or issue>" --bundles <frozen families folder> --workers 7
@@ -143,19 +162,10 @@ OPENBLAS_NUM_THREADS=1 caffeinate -i python scripts/manhattan_real_screen.py \
 - Bring back only `report/report.md`. Never bring back the store, the snapshot, the workspace or the contract
   results.
 
-**What the November 2026 export covers (03-D23).** It holds 28 of the draft's futures:
-- 24 commodity roots;
-- the Bund, OAT, BTP and gilt.
-
-It does not hold:
-- US Treasury futures (ZT, ZF, ZN, ZB);
-- Fed funds (ZQ);
-- the Canadian 10-year (CGB) and the Schatz;
-- ALI, C, W, DC, LBR, OJ, RC and ZO.
-
-Adding them means a new export on the Windows server while the subscription runs (until about May 2027).
-`scripts/norgate_export.py` would need those codes added. Until then the rates domain has four European bonds.
-Spot FX (H.10, CBRT) is not in this run either: it is a separate source, to be captured first.
+**The December additions (03-D23).** The November export lacks the US curve (ZT, ZF, ZN, ZB, ZQ) and 16 other roots. Run
+[ETHAN_NORGATE_REEXPORT.md](ETHAN_NORGATE_REEXPORT.md) first (about 1–1.5 hours on the Norgate server). Without the
+`2026-12_additions` lines, the rates domain has only four European bonds. Spot FX (H.10, CBRT) is a separate,
+captured source: step 6b and `--spot`.
 
 **The families.** Add `--bundles <folder>` to the command. The folder holds the frozen families converted by
 chat 02's converter for this panel's layout, after the pre-registration. Real mode refuses to start without it.

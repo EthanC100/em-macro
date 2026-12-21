@@ -53,7 +53,7 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     extra = [{"kind": "future", "root": "QX", "hte_domain": "commodity", "exchange": "SYNX", "currency": "USD",
               "exchange_tz": "America/Chicago", "session_close": "13:30", "tick": 0.01, "multiplier": 1000},
              {"kind": "future", "root": "QE", "hte_domain": "equity (not an HTE domain yet)"},
-             {"kind": "future", "root": "QM", "hte_domain": "rates", "tick": None}]
+             {"kind": "future", "root": "QM", "hte_domain": "rates", "tick": None}, *FP.SPOT_RECORDS]
     inst = FP.draft_instrument_file(tmp_path / "reviewed.json", {"QA": "commodity", "QB": "commodity", "QR": "rates"},
                                     extra)
     root = tmp_path / "screen"
@@ -63,10 +63,11 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
             "host": "imac", "store_root": str(root / "store"), "workspace_root": str(root / "workspace")}
     (tmp_path / "auth.json").write_text(json.dumps(auth))
     a = types.SimpleNamespace(root=root, rehearsal=False, snapshot=[str(snaps["futures"]), str(snaps["financials"])],
-                              retrieved=[FP.RETRIEVED.isoformat()] * 2, metadata=str(snaps["metadata"]),
+                              retrieved=[FP.RETRIEVED.isoformat()] * 2, metadata=[str(snaps["metadata"])],
                               instruments=str(inst), authorization=str(tmp_path / "auth.json"), delay_minutes=960,
                               delay_reference="synthetic test", owner_approval="synthetic test", target=300,
-                              bundles=None)
+                              bundles=None, spot=None, h10_delay_minutes=m.H10_DELAY_MINUTES,
+                              cbrt_delay_minutes=m.CBRT_DELAY_MINUTES, spot_delay_reference="synthetic test")
     assert any("--bundles" in p for p in m.real_inputs_problems(a))      # real mode needs the frozen families
     bdir = tmp_path / "bundles"
     bdir.mkdir()
@@ -81,8 +82,17 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     other = types.SimpleNamespace(**{**vars(a), "authorization": str(tmp_path / "auth_other.json")})
     assert any("SHA-256" in p for p in m.real_inputs_problems(other))
 
+    from manhattan import roles
+    from manhattan.marketdata import spot_capture as SC
+    from datetime import date
+    SC.capture(tmp_path / "spot", REF.spot_plan(inst), date(2009, 12, 1), date(2019, 12, 31),
+               fetch=FP.synthetic_spot_fetch(absent={date(2015, 1, 1)}), fence=roles.Fence(date(2019, 12, 31), {}, False))
+    a.spot = str(tmp_path / "spot")
     rep = m.Report(root, "real")
     ing = m.snapshot_and_ingest(a, rep)
+    spot = rep.data["steps"]["3b_spot"]
+    assert (spot["pairs"], spot["h10_series"], spot["cbrt_currencies"]) == (3, 2, 1)
+    assert list(spot["left_out"]) == ["FX_SYNUSDPLN"] and len(spot["datasets"]) == 2
     plan = rep.data["steps"]["2_plan"]
     assert plan["domains"] == {"commodity": 2, "rates": 1}
     assert set(plan["left_out"]) == {"QX", "QE", "QM"} and "in no snapshot" in plan["left_out"]["QX"]
@@ -92,13 +102,17 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
 
     monkeypatch.setattr(realdata, "REAL_DATA_ENABLED", True)
     panel = m.build_panel(a, rep, ing)
-    assert set(panel.domains()) == {"commodity", "rates"}
+    assert set(panel.domains()) == {"commodity", "rates", "fx"}
+    assert [x.root for x in panel.meta["fx"]] == ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY"]
+    assert panel.timing["fx"].feature_shift >= 5                # H.10's weekly publication: known days later
     assert rep.data["steps"]["4_panel"]["data_class"] == "vendor_historical_reconstructed"
-    assert rep.data["steps"]["4_panel"]["cost_template_roots"] == ["QA", "QB", "QR"]
-    _write_bundles(bdir, {"commodity": ["QA", "QB"], "rates": ["QR"]})
+    assert rep.data["steps"]["4_panel"]["cost_template_roots"] == ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY",
+                                                                   "QA", "QB", "QR"]
+    _write_bundles(bdir, {"commodity": ["QA", "QB"], "rates": ["QR"],
+                          "fx": ["FX_SYNEURUSD", "FX_SYNUSDJPY", "FX_SYNUSDTRY"]})
     m.register(a, rep)
     step = rep.data["steps"]["5_register"]
-    assert step["domains"] == ["commodity", "rates"] and step["candidates"] > 0
+    assert step["domains"] == ["commodity", "fx", "rates"] and step["candidates"] > 0
     assert step["workload"] == "frozen families (--bundles)" and len(step["bundles_sha256"]) == 64
 
 
@@ -131,3 +145,19 @@ def test_bundles_are_refused_for_another_layout_or_an_unregistered_template(tmp_
     _write_bundles(tmp_path, {"commodity": ["QA", "QB"]})
     bundles, h = m.read_bundles(tmp_path, panel)
     assert bundles and set(h) == {"bundles_sha256", "manifest_sha256"}
+
+
+def test_metadata_files_merge_and_conflicts_are_refused(tmp_path):
+    import pytest
+    m = _mod()
+    h = "market,norgate_symbol,contract,as_of,first_quoted_date,last_quoted_date,first_notice_date\n"
+    a = tmp_path / "a.csv"
+    b = tmp_path / "b.csv"
+    a.write_text(h + "QA,QA,QA-2019H,2026-11-19,2018-01-02,2019-03-15,\n")
+    b.write_text(h + "QR,QR,QR-2019H,2026-12-21,2018-01-02,2019-03-08,\nQA,QA,QA-2019H,2026-11-19,2018-01-02,2019-03-15,\n")
+    out = m.merged_metadata([a, b], tmp_path / "merged.csv")
+    assert out.read_text().count("\n") == 3                      # header + two distinct contracts
+    assert m.merged_metadata([a], tmp_path / "x.csv") == a
+    b.write_text(h + "QA,QA,QA-2019H,2026-11-19,2018-01-02,2019-03-14,\n")
+    with pytest.raises(SystemExit, match="differs"):
+        m.merged_metadata([a, b], tmp_path / "merged.csv")

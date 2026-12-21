@@ -15,6 +15,11 @@
         the snapshot was captured (for em-macro-data: the commit time that added it); it is never guessed.
         Prints counts only, never a value. --metadata reads Norgate's per-contract metadata from a separate file
         (the ``*_metadata`` snapshot) when the snapshot folder has none of its own.
+
+    python -m manhattan.marketdata capture-spot --instruments FILE --out DIR [--start DATE] [--end DATE]
+        Download the free spot-FX fixings (H.10 through FRED, CBRT bulletins) that FILE's fx_spot records name, for
+        the exploration window only, into DIR with a first-seen log (``spot_capture``). Needs the network; run it
+        where the real screen runs. Prints counts only.
 """
 from __future__ import annotations
 
@@ -39,6 +44,15 @@ from .timing import ResearchClock
 from .vintages import VintageSet
 
 UTC = timezone.utc
+
+
+def roles_inside_repo(p: Path) -> bool:
+    root = Path(__file__).resolve().parents[2]
+    try:
+        Path(p).expanduser().resolve().relative_to(root)
+        return True
+    except ValueError:
+        return False
 
 
 def load_instruments(path: Path) -> tuple[dict, dict]:
@@ -102,7 +116,24 @@ def main(argv=None) -> int:
     n.add_argument("--delay-minutes", type=int)
     n.add_argument("--delay-reference", default="")
     n.add_argument("--owner-approval", default="")
+    c = sub.add_parser("capture-spot")
+    c.add_argument("--instruments", type=Path, required=True)
+    c.add_argument("--out", type=Path, required=True)
+    c.add_argument("--start", default="2009-12-01")
+    c.add_argument("--end", default="")
     a = ap.parse_args(argv)
+    if a.cmd == "capture-spot":
+        from . import reference as REF
+        from . import spot_capture as SC
+        if roles_inside_repo(a.out):
+            print("--out is inside the repository: captures live with the run's private material", file=sys.stderr)
+            return 2
+        plan = REF.spot_plan(a.instruments)
+        end = as_date(a.end) if a.end else default_fence().exploration_end
+        counts = SC.capture(a.out, plan, as_date(a.start), end)
+        print(json.dumps({"pairs": len(plan["instruments"]), "h10_series": len(plan["h10"]),
+                          "cbrt_currencies": len(plan["cbrt"]), "left_out": plan["left_out"], **counts}, indent=1))
+        return 0
     if a.cmd == "demo":
         out = a.out or Path(tempfile.mkdtemp(prefix="manhattan-marketdata-demo-"))
         print(json.dumps(demo(out), indent=1, default=str))

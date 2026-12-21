@@ -77,6 +77,8 @@ class DomainSpec:
     instruments: tuple               # marketdata instrument ids, column order
     source_id: str | None = None     # this domain's source when it differs from the panel's (spot FX from H.10)
     field: str | None = None         # spot domains: the observation field (default "fixing")
+    instrument_sources: tuple = ()   # spot domains: ((instrument id, source id), ...) for pairs from another source
+                                     # than the domain's (TRY from the CBRT beside H.10 pairs)
 
     def __post_init__(self):
         if self.name not in HTE_DOMAINS:
@@ -84,6 +86,13 @@ class DomainSpec:
         if not self.instruments or len(set(self.instruments)) != len(self.instruments):
             raise MarketDataError("a domain lists each instrument once, at least one")
         object.__setattr__(self, "instruments", tuple(self.instruments))
+        object.__setattr__(self, "instrument_sources", tuple(tuple(x) for x in self.instrument_sources))
+        extra = {i for i, _ in self.instrument_sources} - set(self.instruments)
+        if extra:
+            raise MarketDataError(f"instrument_sources names instruments outside the domain: {sorted(extra)}")
+
+    def source_of(self, iid: str, default: str) -> str:
+        return dict(self.instrument_sources).get(iid) or self.source_id or default
 
 
 @dataclass(frozen=True)
@@ -115,7 +124,9 @@ class VendorPanelSpec:
 
     def as_dict(self) -> dict:
         return {"source_id": self.source_id,
-                "domains": [[d.name, list(d.instruments), d.source_id, d.field] for d in self.domains],
+                "domains": [[d.name, list(d.instruments), d.source_id, d.field]
+                            + ([[list(x) for x in d.instrument_sources]] if d.instrument_sources else [])
+                            for d in self.domains],
                 "start": self.start.isoformat(), "end": self.end.isoformat(), "roll_sessions": self.roll_sessions,
                 "max_gap": self.max_gap, "max_feature_shift": self.max_feature_shift,
                 "ewm_halflife": self.ewm_halflife, "fx": [list(x) for x in self.fx],
@@ -361,7 +372,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
     def spot_domain(ds):
         """An ``fx_spot`` domain: the return of holding one unit of the non-USD currency, from its own fixings
         (spot change only: interest carry is not in a spot series). No contracts, no rolls."""
-        src_id, fld = ds.source_id or spec.source_id, ds.field or "fixing"
+        fld = ds.field or "fixing"
         A = len(ds.instruments)
         R, P = np.zeros((n, A)), np.zeros((n, A))
         LV, KL = np.full((n, A), np.nan), np.full((n, A), np.nan)
@@ -372,7 +383,7 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                 raise MarketDataError(f"{ds.name}: a domain holds futures roots or fx_spot pairs, not both")
             if "USD" not in (inst.base, inst.quote):
                 raise MarketDataError(f"{iid}: spot domains hold pairs against USD")
-            kn = _Known(window_for(inst), series_name(src_id, iid, None, fld), days64, 0, n)
+            kn = _Known(window_for(inst), series_name(ds.source_of(iid, spec.source_id), iid, None, fld), days64, 0, n)
             if not np.isfinite(kn.mark).any():
                 raise MarketDataError(f"{iid}: no {fld} values in the window")
             f = np.flatnonzero(kn.first >= 0)
