@@ -35,12 +35,15 @@ FIRST_REP = 100_000
 OUT = ROOT / "results" / "manhattan_sim" / "exploratory" / "daily_eprocess_precheck.json"
 
 
-def weekly_eval(fam):
-    """3.1's weekly e-process on the same family (the route A code before C8)."""
+def weekly_eval(fam, lambdas=None):
+    """3.1's weekly e-process on the same family; ``lambdas`` replaces 3.1's six fractions (the top-3 option)."""
     comps = pipeline.components(fam.X)
     n_weeks = (fam.X.shape[2] - world.EXPLORE) // world.WEEK
     wi = eprocess.weekly_inputs(comps, world.EXPLORE, n_weeks, pipeline.SCALE_FLOOR)
-    cum = eprocess.cumulative_log(eprocess.log_increments(wi["Y"], wi["bet"]))
+    if lambdas is None:
+        cum = eprocess.cumulative_log(eprocess.log_increments(wi["Y"], wi["bet"]))
+    else:
+        cum = eprocess_daily.cumulative_log(eprocess_daily.log_increments(wi["Y"], wi["bet"], lambdas))
     R = pipeline.RESERVE_WEEKS
     cum_fwd = cum[:, :, R:] - cum[:, :, R : R + 1]
     return cum_fwd, wi["Z"][:, R:], np.exp(cum_fwd).mean(axis=1).max(axis=1)
@@ -122,18 +125,24 @@ def daily_forward(fams, daily, N_F):
     return out
 
 
-def replication(scenario_id, rep, sha):
+ARMS = ("weekly", "daily", "weekly_top3")
+
+
+def replication(scenario_id, rep, sha, arms=ARMS):
     scn, size = p3.scenario_of(scenario_id), p3.size_of("STD")
     streams = seeds.Streams(sha, seeds.DEVELOPMENT, scenario_id, "STD", rep)
     fams = [f for _, _, b in world.batches(replace(scn, adaptive=None), size, streams) for f in b]
-    daily = [daily_eval(f) for f in fams]
-    day_d = daily_forward(fams, daily, size.N_F_all)
-    weekly = [weekly_eval(f) for f in fams]
-    day_w = weekly_forward(fams, weekly, size.N_F_all)
     comp_null = [f.component_edges <= 0 for f in fams]
-    return {"daily": metrics(fams, day_d, [d[2] for d in daily], comp_null),
-            "weekly": metrics(fams, day_w, [w[2] for w in weekly], comp_null),
-            "bet_rate_daily": float(np.mean([d[3] for d in daily])), "n_families": len(fams)}
+    out = {"n_families": len(fams)}
+    if "daily" in arms:
+        daily = [daily_eval(f) for f in fams]
+        out["daily"] = metrics(fams, daily_forward(fams, daily, size.N_F_all), [d[2] for d in daily], comp_null)
+        out["bet_rate_daily"] = float(np.mean([d[3] for d in daily]))
+    for arm, lams in (("weekly", None), ("weekly_top3", eprocess.lambdas()[:3])):
+        if arm in arms:
+            w = [weekly_eval(f, lams) for f in fams]
+            out[arm] = metrics(fams, weekly_forward(fams, w, size.N_F_all), [x[2] for x in w], comp_null)
+    return out
 
 
 def mean_ci(x):
@@ -145,7 +154,7 @@ def mean_ci(x):
 
 def summary(reps):
     out = {}
-    for arm in ("daily", "weekly"):
+    for arm in [a for a in ARMS if a in reps[0]]:
         rs = [r[arm] for r in reps]
         s = {f"V2 FDP year {y}": mean_ci([r[f"fdp_y{y}"] for r in rs]) for y in pipeline.YEAR_CHECKPOINTS}
         den = sum(r["m5_den"] for r in rs)
@@ -155,7 +164,8 @@ def summary(reps):
             sum(r["power_num"] for r in rs) / max(sum(r["power_den"] for r in rs), 1), 4)
         s["rejections per replication by year 10"] = round(float(np.mean([r["rej_y10"] for r in rs])), 2)
         out[arm] = s
-    out["bet_rate_daily"] = round(float(np.mean([r["bet_rate_daily"] for r in reps])), 4)
+    if "bet_rate_daily" in reps[0]:
+        out["bet_rate_daily"] = round(float(np.mean([r["bet_rate_daily"] for r in reps])), 4)
     return out
 
 
@@ -164,6 +174,7 @@ def main(argv=None) -> int:
     ap.add_argument("--reps", type=int, default=100)
     ap.add_argument("--scenarios", default="D07a,D01")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--arms", default="weekly,daily", help=f"any of {','.join(ARMS)}")
     a = ap.parse_args(argv)
     sha = seeds.prereg_hash()
     res = {"label": "exploratory: not a registered run; replications 100,000 and above; never feeds a confirmation",
@@ -172,12 +183,12 @@ def main(argv=None) -> int:
         reps = []
         for r in range(a.reps):
             t0 = time.time()
-            reps.append(replication(sid, FIRST_REP + r, sha))
+            reps.append(replication(sid, FIRST_REP + r, sha, tuple(a.arms.split(","))))
             res[sid] = {"replications": len(reps), **summary(reps)}
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
-            print(sid, r, round(time.time() - t0, 1), res[sid]["daily"]["V2 FDP year 10"],
-                  res[sid]["weekly"]["V2 FDP year 10"], flush=True)
+            print(sid, r, round(time.time() - t0, 1), {k: res[sid][k]["V2 FDP year 10"] for k in ARMS if k in res[sid]},
+                  flush=True)
     return 0
 
 

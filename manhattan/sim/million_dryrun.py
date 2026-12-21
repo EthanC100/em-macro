@@ -103,7 +103,7 @@ class Hyp:
 
 
 def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: int, bpv: int,
-                    grid_corr: tuple[float, float] = GRID_CORR, hetero: bool = False) -> Hyp:
+                    grid_corr: tuple[float, float] = GRID_CORR, hetero: bool = False, ar: float = 0.0) -> Hyp:
     phi = float(rng.uniform(0.9, 0.995) if rng.random() < 0.6 else rng.uniform(0.0, 0.9))
     a = float(rng.uniform(*grid_corr))
     z = lfilter([math.sqrt(1 - phi * phi)], [1.0, -phi], rng.standard_normal((m, T)), axis=1)
@@ -127,6 +127,12 @@ def make_hypothesis(rng: np.random.Generator, m: int, domain: str, c: float, T: 
         r = np.exp(lv - 0.5 * 0.45**2) * (r - SIGMA * math.sqrt(1 - c * c) * eps + SIGMA * math.sqrt(1 - c * c) * shock)
     x = np.zeros((m, T))
     x[:, 1:] = s[:, :-1] * r[1:]
+    if ar:         # research only, as D07a: AR(1) on the strategy returns' noise (the part with no edge), unit variance
+        edge = np.zeros_like(x)
+        edge[:, 1:] = s[:, :-1] * (SIGMA * c * driver[:-1])
+        noise = x - edge
+        b = math.sqrt(1 - ar * ar)
+        x = edge + lfilter([b], [1.0, -ar], noise, axis=1, zi=noise[:, :1] * (1 - b))[0]
     missing = (rng.random(m) < P_MISSING) & ~never
     for v in np.flatnonzero(missing):
         idx = rng.choice(T_X, size=int(0.08 * T_X), replace=False)
@@ -219,7 +225,7 @@ class FamOut:
 
 def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa: bool, timers: dict,
                grid_corr: tuple[float, float] = GRID_CORR, keep: bool = False, skill_first_only: bool = False,
-               hetero: bool = False) -> FamOut:
+               hetero: bool = False, ar: float = 0.0, ar_range: tuple[float, float] | None = None) -> FamOut:
     rng = np.random.default_rng([seed, i])
     T = T_X + T_R + T_F
     H = len(fam["hypotheses"])
@@ -232,8 +238,11 @@ def run_family(i: int, fam: dict, S: float, seed: int, *, robustness: bool, spa:
     cs = [c] * H
     if skill_first_only and S:                 # research only: the whole edge sits in the first hypothesis
         cs = [S / math.sqrt(YEAR)] + [0.0] * (H - 1)
-    hyps = [make_hypothesis(rng, h["variants"], h["domain"], cs[k], T, h["bindings_per_variant"], grid_corr, hetero)
-            for k, h in enumerate(fam["hypotheses"])]
+    ars = [ar] * H
+    if ar_range is not None:                   # research only: serial correlation drawn per hypothesis, own stream
+        ars = list(np.random.default_rng([seed, i, 7_007]).uniform(*ar_range, H))
+    hyps = [make_hypothesis(rng, h["variants"], h["domain"], cs[k], T, h["bindings_per_variant"], grid_corr, hetero,
+                            ars[k]) for k, h in enumerate(fam["hypotheses"])]
     timers["generate"] += time.process_time() - t0
     t0 = time.process_time()
     execs, series, where = [], {}, {}

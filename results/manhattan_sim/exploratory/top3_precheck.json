@@ -1,0 +1,97 @@
+{
+ "label": "exploratory: not a registered run; replications 100,000 and above; never feeds a confirmation",
+ "criteria": {
+  "V2": "mean FDP <= 0.06 (upper end)",
+  "V5": "<= 0.06 at 20, <= 0.015 at 100"
+ },
+ "D07a": {
+  "replications": 60,
+  "weekly": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.00216,
+   "V5 null components reaching 100": 0.00027,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  },
+  "weekly_top3": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.00594,
+   "V5 null components reaching 100": 0.00049,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  }
+ },
+ "D01": {
+  "replications": 60,
+  "weekly": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.004,
+   "V5 null components reaching 100": 0.00037,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  },
+  "weekly_top3": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.01046,
+   "V5 null components reaching 100": 0.00101,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  }
+ }
+}

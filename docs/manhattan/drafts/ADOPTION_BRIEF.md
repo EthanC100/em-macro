@@ -1,5 +1,21 @@
 # Adoption brief: what you are signing
 
+> **Status: ready for adoption (2026-12-21).**
+> - **The drafts are final.** Protocol v4.0 (C1–C5, C7; C6 is route B's later v4.1; C8 is recorded as reversed),
+>   SIM_PREREG v3 and route A's code, runner and workflow are finished. Every technical decision delegated to the
+>   master chat is made and recorded.
+> - **Nothing on route A waits for another chat.** The forward e-process stays 3.1's weekly one: a faster daily
+>   version failed its serial-correlation pre-check and was reversed. No other change to it was both valid and
+>   meaningfully faster ([../FORWARD_POWER.md](../FORWARD_POWER.md)).
+> - **What remains is yours,** in [../ROUTE_A_OWNER_STEPS.md](../ROUTE_A_OWNER_STEPS.md):
+>   1. Merge PR #125 first (it fixes a pre-existing test error) and PR #123.
+>   2. Move the two drafts into place, write their hash record and protect the files.
+>   3. Run route A's development runs, then tag and run confirmation run 1.
+> - **The million-screen pre-registration is a separate, later signature,** once data, windows and the execution
+>   rules of chat 03 are fixed.
+>
+> The content is final as of the head of PR #123 (branch `claude/m01-sim-recovery`) that carries this paragraph.
+
 For Ethan, written 2026-12-21 by worker chat 01. It covers the three drafts in this folder:
 [PROTOCOL_v4.0_DRAFT.md](PROTOCOL_v4.0_DRAFT.md) (the rules), [SIM_PREREG_v3_DRAFT.md](SIM_PREREG_v3_DRAFT.md) (how
 the rules are tested on synthetic data), and [MILLION_SCREEN_PREREG_DRAFT.md](MILLION_SCREEN_PREREG_DRAFT.md) (the
@@ -103,9 +119,12 @@ passes that make a family "Promising". *Cannot claim:* model tiers.
 | 2.0 | about 5.6 | about a quarter by 4 years, more than half by 7–10 |
 
 Every confirmation lowers the bar for the rest, so these are worst cases at the start. The years are the protocol's
-arithmetic. The synthetic dry run, with the betting process as it really runs, took about **7 years** at Sharpe 2
-(5.3–8.9), confirmed 3 of 60 Sharpe-1 families within 10 years, and made no false confirmation
-([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)).
+arithmetic. With the betting process as it really runs, the synthetic dry run took about **7 years** at Sharpe 2
+(5.3–8.9) and confirmed 3 of 60 Sharpe-1 families within 10 years, with no false confirmation
+([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)). **In a more realistic world, where some strategies' returns are
+serially correlated and volatility varies, it is slower still:** about 60% of Sharpe-2 families confirmed within
+10 years (median about 8.8 years) and about 5% at Sharpe 1. The variance-ratio rule rightly stops betting on
+serially correlated records ([../FORWARD_POWER.md](../FORWARD_POWER.md)).
 
 ## 6. Integrity points, stated openly
 

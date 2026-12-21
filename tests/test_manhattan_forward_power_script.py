@@ -23,7 +23,7 @@ def test_designs_run_and_keep_wealth_non_negative_and_bets_predictable():
             for i, f in enumerate(fams_s)]
     f = next(x for x in fams if x.enrolled)
     for name, d in FP.DESIGNS.items():
-        w, g, _ = FP.design_paths(f, d)
+        w, g, _, _ = FP.design_paths(f, d)
         assert w.shape == (FP.W,) and g.shape == (FP.W,) and np.all(w >= 0), name
     # the plug-in bet before period t uses only periods before t: changing the last period changes no earlier wealth
     inp = FP.inputs(f.comps, 5)

@@ -155,7 +155,7 @@ Set 2 should not wait for it.
 
 ---
 
-### C8. §6.3–§6.4, daily test periods (01-D14: adopted by master, then **suspended by its pre-check; not in v4.0**)
+### C8. §6.3–§6.4, daily test periods (01-D14: adopted by master, suspended by its pre-check, then **formally reversed; not in v4.0**)
 
 > **Status, 2026-12-21.** Master adopted 01-D14 under delegation, on the condition that an exploratory pre-check of
 > D07a (serial correlation +0.2) came out clean. **It did not.** Over 20 exploratory replications, the daily forward
@@ -163,7 +163,9 @@ Set 2 should not wait for it.
 > on the same families gave 0. Null components reaching a tracking wealth of 20 were 4.6% (weekly 0.2%). Daily bets
 > on serially correlated returns are not a supermartingale under the "mean at most zero" null: the conditional mean
 > given yesterday is not zero, and the VR rule stops betting on only 57% of days. Weekly sums dilute the correlation.
-> **C8 is not part of v4.0**: route A keeps 3.1's weekly e-process. See
+> **01-D14 was formally reversed by master under Ethan's delegation (2026-12-21). C8 is not part of v4.0**: the
+> forward e-process stays 3.1's weekly one. `manhattan/stats/eprocess_daily.py` stays on the branch as a tested
+> utility, wired into nothing. See
 > [../DAILY_EPROCESS_PRECHECK.md](../DAILY_EPROCESS_PRECHECK.md). The text below is kept as the record of what was
 > proposed.
 

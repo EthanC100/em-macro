@@ -125,3 +125,12 @@ value.
 | id | question | recommendation | what it blocks |
 |---|---|---|---|
 | 01-D13 | Stage (a)'s cost cap: drop an executable whose average annual cost, under 03's E11 model at multiplier 1 and the 10% volatility target, is above 10% of capital | adopt (sign-blind; it drops what needs a gross Sharpe ratio above 1 just to break even) | freezing the million-screen pre-registration. **Adopted by master under Ethan's delegation, 2026-12-21.** |
+
+## 6. Later decisions (2026-12-21)
+
+| id | decision | effect on the documents |
+|---|---|---|
+| 01-D13 | adopted (cost cap) | million screen §3(a), brief §3 |
+| `N_F` | 300, fixed before the first freeze, never refitted; staged enrolment allowed | v4.0 C2, brief §3 |
+| 01-D14 | daily test periods: adopted, suspended by its exploratory D07a pre-check (forward FDP at year 10 0.092 against 0.06), then **formally reversed** | v4.0 C8 kept only as a record; the forward e-process stays 3.1's weekly one everywhere; no other document changes. The forward recorder stores daily inputs either way (DAILY_EPROCESS_PRECHECK.md) |
+

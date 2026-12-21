@@ -161,11 +161,12 @@ def design_paths(f: M.FamOut, d: dict):
     guard = low[lead, np.arange(low.shape[1])] > 0.0
     if d.get("no_guard"):
         guard = np.ones_like(guard)
+    track_max = wc.max(axis=1)                  # each component's largest tracking wealth (V5 reads it for nulls)
     fam_w = wc.mean(axis=0)[None, :]
     w_week, g_week = to_weeks(fam_w, guard, period)
     # tail record of the leading component on the weekly clock (3.1 section 6.11), with L = the floor 12
     week_inp = inputs(P, 5, fixed_scale=d.get("fixed_scale", False))
-    return w_week[0], g_week, week_inp
+    return w_week[0], g_week, week_inp, track_max
 
 
 def label_week(week_inp: dict, reject: int) -> int:
@@ -190,11 +191,15 @@ def run_designs(fams: list[M.FamOut], names) -> dict:
         d = DESIGNS[name]
         wealth = np.ones((n, W))
         guard = np.zeros((n, W), dtype=bool)
-        weeks = []
+        weeks, v5 = [], [0, 0, 0]
         for j, f in enumerate(enrolled):
-            w, g, wi = design_paths(f, d)
+            w, g, wi, tm = design_paths(f, d)
             wealth[j], guard[j] = w, g
             weeks.append(wi)
+            if f.S == 0:
+                v5[0] += tm.size
+                v5[1] += int((tm >= 20).sum())
+                v5[2] += int((tm >= 100).sum())
         NF = d.get("N_F", M.N_F)
         NF = n if NF == "n" else NF
         start = np.zeros(n, dtype=int)
@@ -203,7 +208,7 @@ def run_designs(fams: list[M.FamOut], names) -> dict:
         rej = res["reject_at"]
         lab = np.array([label_week(weeks[j], rej[j]) if rej[j] >= 0 else -1 for j in range(n)])
         S = np.array([f.S for f in enrolled])
-        out[name] = {"S": S.tolist(), "reject_week": rej.tolist(), "label_week": lab.tolist(), "n": n}
+        out[name] = {"S": S.tolist(), "reject_week": rej.tolist(), "label_week": lab.tolist(), "n": n, "v5": v5}
     return out
 
 
@@ -218,6 +223,12 @@ def summarise(all_reps: list[dict], names) -> dict:
         rows["null_enrolments"] = int(null.sum())
         rows["false_rejections"] = int((rej[null] >= 0).sum())
         rows["false_rejection_rate"] = float((rej[null] >= 0).mean())
+        if "v5" in all_reps[0][name]:
+            den = sum(r[name]["v5"][0] for r in all_reps)
+            rows["v5_null_components_reaching_20"] = sum(r[name]["v5"][1] for r in all_reps) / max(den, 1)
+            rows["v5_null_components_reaching_100"] = sum(r[name]["v5"][2] for r in all_reps) / max(den, 1)
+        nrej = sum(int((np.array(r[name]["reject_week"]) >= 0).sum()) for r in all_reps)
+        rows["fdr_pooled"] = rows["false_rejections"] / max(nrej, 1)
         for s in sorted({x for x in S if x > 0}):
             sel = S == s
             yrs = np.where(rej[sel] >= 0, (rej[sel] + 1) * 5 / YEAR, np.inf)
@@ -236,9 +247,12 @@ def main(argv=None) -> int:
     ap.add_argument("--first-seed", type=int, default=20261222)
     ap.add_argument("--designs", default=",".join(DESIGNS))
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--experiment", choices=["main", "pf", "hetero"], default="main",
-                    help="main: the catalogue as in the dry run; pf: planted families with 2+ hypotheses, the edge in "
-                         "all of them or in the first only; hetero: varying volatility and t(4) shocks")
+    ap.add_argument("--experiment", choices=["main", "stress", "pf", "iid", "hetero"], default="main",
+                    help="the defaults since 2026-12-21, so no design is judged without serial correlation and "
+                         "heteroskedasticity: main = strategy-return noise AR(1) drawn per hypothesis from -0.1 to 0.2, "
+                         "varying volatility and t(4) shocks (ranks power); stress = AR(1) +0.2 everywhere, as D07a, "
+                         "with the same volatility (judges validity: V5 and false rejections). pf: the main world with "
+                         "planted families of 2+ hypotheses. iid and hetero: the earlier worlds, for reference only")
     a = ap.parse_args(argv)
     names = [x for x in a.designs.split(",") if x]
     families = M.load_structure()
@@ -257,7 +271,10 @@ def main(argv=None) -> int:
         t0 = time.time()
         timers = {k: 0.0 for k in ("generate", "stage_abc", "robustness", "eprocess", "spa", "forward")}
         fams = [M.run_family(i, f, Sx[i], a.first_seed + r, robustness=False, spa=False, timers=timers, keep=True,
-                             skill_first_only=bool(first_only[i]), hetero=a.experiment == "hetero")
+                             skill_first_only=bool(first_only[i]),
+                             hetero=a.experiment in ("main", "stress", "pf", "hetero"),
+                             ar=0.2 if a.experiment == "stress" else 0.0,
+                             ar_range=(-0.1, 0.2) if a.experiment in ("main", "pf") else None)
                 for i, f in enumerate(families)]
         res = run_designs(fams, names)
         if a.experiment == "pf":              # label the edge's placement in S: 2.0 all, 2.01 first only, etc.
@@ -267,7 +284,7 @@ def main(argv=None) -> int:
                 res[name]["S"] = [s + (0.01 if s and tag[f.key] else 0.0) for s, f in zip(res[name]["S"], enrolled)]
         reps.append(res)
         summ = summarise(reps, names)
-        (a.out / f"forward_power{'' if a.experiment == 'main' else '_' + a.experiment}.json").write_text(json.dumps({"reps": len(reps), "summary": summ}, indent=1,
+        (a.out / f"forward_power_{a.experiment}.json").write_text(json.dumps({"reps": len(reps), "summary": summ}, indent=1,
                                                              default=float) + "\n", encoding="utf-8")
         print(r, round(time.time() - t0, 1), {k: (v["false_rejections"], v.get("S2", {}).get("median_years")) for k, v in summ.items()},
               flush=True)
