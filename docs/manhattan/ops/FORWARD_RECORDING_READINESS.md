@@ -45,11 +45,75 @@ The agent side of recording is ready on synthetic data. What remains is custody,
 | anchor custodian | **Ethan, or anyone, plus a public copy.** Statements hold lengths and hashes only, and OpenTimestamps makes their time trustless. A public repository `EthanC100/manhattan-anchors` written by its own deploy key is enough | The custodian only needs to keep copies the writer cannot later remove |
 | G02's cost mode | the packet's conservative cost model and sizing, not the C0 or EW fixtures (`G02_DEPLOYMENT_PACKET.md` on N1's branch) | Fixtures are for tests; recorded observations need the declared model |
 
+## 3b. Outcome custody: named custodian, time-lock, or hybrid (03-D26)
+
+Ethan may have no suitable second person to hold the outcome key. The alternative evaluated here is **time-lock
+encryption** with drand's tlock (`manhattan/ops/timelock.py`, a prototype tested with a fake beacon, no network).
+
+**How it fits the seal.** Per-value sealing does not change: values are still sealed deterministically to one
+X25519 public key, so dedupe and the `access` checks are unaffected. Only custody of the private key changes. A
+one-off key ceremony does four things:
+1. generates the recording keypair;
+2. time-locks the private key with tlock to drand round R, the first round after the evaluation date;
+3. optionally escrows a copy to a custodian (the hybrid);
+4. publishes the public key and the envelope (`timelock.Envelope`), then wipes the private key.
+
+After R, anyone holding the ledger and the envelope fetches R's beacon signature, unlocks the key and opens the
+outcomes (`unlock_private_key`, `seal.open_values`). Before R, nobody can, Ethan included.
+
+**Security assumptions.**
+- **Threshold honesty of the League of Entropy (drand quicknet).** Round R's signature is a threshold BLS signature;
+  producing it early needs a threshold of independent operators to collude in secret. For this use that is a
+  remote risk.
+- **Cryptography.** BLS12-381 pairings and Boneh-Franklin identity-based encryption with an FO transform (tlock:
+  Gailly, Melissaris and Romailler 2023, presented at Real World Crypto 2023).
+- **The key ceremony.** Whoever runs it sees the private key for a moment. For Ethan to be credibly excluded,
+  the ceremony runs as a reviewed one-off script on a clean machine (for example, a workflow run from main that
+  prints only the public key and the envelope), not on Ethan's own computer.
+
+**Dependency and maintenance risk.**
+- `tle` (Go, drand/tlock v1.x) or the Rust `dee`, with tlock-js and an age plugin as alternatives. All write the
+  same age-format tlock ciphertext.
+- They are needed only twice: at the ceremony and at opening. The nightly runner gains no dependency.
+- If a client dies, another one, or a pinned build, opens the envelope.
+
+**Failure modes.**
+| case | effect | remedy |
+|---|---|---|
+| the network pauses, then resumes | round R is produced late (the unchained scheme signs any round once it is back): a delay | none needed |
+| the network stops for good before R (quicknet retired, the League dissolves) | R is never produced: **the outcomes are lost** | the hybrid's escrow copy |
+| the evaluation is needed earlier than R | time-lock alone cannot open early | the hybrid's escrow copy |
+| the round is computed wrongly (genesis or period) | opens at the wrong date | check `https://api.drand.sh/<chain>/info` at the ceremony (genesis and period are marked UNVERIFIED in code); `round_time` is tested |
+| the envelope is lost | the key is gone | keep copies in the ledger, the anchor repository and with the custodian |
+
+**Comparison.**
+| | named custodian | time-lock only | hybrid (time-lock and escrow) |
+|---|---|---|---|
+| can Ethan in the freeze role open early? | no (trusts the custodian) | no (nobody can) | no (trusts the escrow holder) |
+| needs a second person | yes | no | yes, but only as a sleeping escrow |
+| outcomes lost if... | the custodian loses the key | drand stops before R | both fail |
+| early emergency access | yes | no | yes (escrow) |
+| new dependency | none | `tle` at the ceremony and opening | as time-lock |
+| opening is public and verifiable | no | yes (anyone after R) | yes |
+
+**Recommendation: the hybrid**, with the escrow holder as a sleeping safeguard. It can be a professional, for example
+a solicitor or notary holding a sealed key file; any fee is Ethan's decision. The time-lock carries the routine
+case with no one trusted, and the escrow covers a drand shutdown or an early evaluation.
+
+If Ethan has nobody at all: **time-lock only**, with R set one week after the planned evaluation date. He accepts
+the small risk that the League stops quicknet before then; for a horizon of one to two years, the network running
+since August 2023 and the League's operators make that unlikely but not impossible.
+
+A named custodian alone is the weakest choice when no trusted person exists, because the key then has no backup.
+
 ## 4. Ethan's checklist (plain language; about 2.5 hours in total, spread over a week)
 
 1. **Review and merge N1's branch** (`claude/manhattan-runner-n1-continuation-6it28z`) **before or together with** this branch's forward-recording files (03-D27, decided by master under Ethan's delegation, 2026-12-21: the only shared file is `manhattan/ops/runner.py`, two lines in `_run_cli`). About 45 minutes; reviewers can be agents, the merge is yours.
 2. **Create the private ledger** `EthanC100/manhattan-ledger`, its deploy keys and the `manhattan-ledger` environment (main only), exactly as `ETHAN_OPS_ACTIONS.md` steps 1-4. About 30 minutes. Keep the Claude GitHub App off that repository.
-3. **Choose the outcome custodian** and generate the key on a machine they control, not an agent session. About 15 minutes:
+3. **Outcome key (03-D26): choose a route from section 3b.** For the time-lock or the hybrid: install `tle`, check
+   quicknet's `/info`, and run `manhattan.ops.timelock.ceremony` once in a reviewed one-off job, with the escrow
+   holder's key for the hybrid. Publish the envelope and set the public key below. About 30 minutes. For a named
+   custodian, generate the key on a machine they control, not an agent session. About 15 minutes:
    ```
    python -c "from manhattan.ops import seal; print(seal.generate_keypair())"
    python -c "import os,base64; print(base64.b64encode(os.urandom(32)).decode())"
@@ -75,4 +139,5 @@ the public log shows counts and hashes, and only the custodian can open the valu
 - sealing is off by default, and half a configuration is refused;
 - a required seal refuses to record in the clear;
 - anchored heads detect a later rewrite;
-- every frozen prediction is recording, or its gap is named.
+- every frozen prediction is recording, or its gap is named;
+- time-locked outcomes open only after their round, and the escrow covers a network halt (fake beacon, no network).

@@ -204,3 +204,43 @@ def test_every_frozen_prediction_is_recording_or_its_gap_is_named(tmp_path):
         {"source_not_served": ok["predictions"]}                                       # the silent skip, named
     later = EN.check(led, tmp_path / "batches", ("synthetic",), date(2026, 12, 15))      # nights not run
     assert not later["passed"] and later["counts"].get("gap") == ok["predictions"]
+
+
+# -- time-locked custody (prototype; fake beacon, no network) ----------------------------------------------------
+
+def _escrow_to(custodian_pub):
+    def fn(secret: bytes) -> bytes:
+        return json.dumps(seal.seal_values({"k": secret.decode()}, "escrow", public_key=custodian_pub,
+                                           pepper=b"e" * 32)).encode()
+    return fn
+
+
+def test_time_locked_outcomes_open_only_after_the_round_and_escrow_covers_a_halt():
+    from datetime import datetime, timezone
+    from manhattan.ops import timelock as TL
+    t0 = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    beacon = TL.FakeBeacon(b"m" * 32, now=t0)
+    cust_priv, cust_pub = seal.generate_keypair()
+    env = TL.ceremony(beacon, datetime(2028, 1, 3, tzinfo=timezone.utc), escrow={"custodian": _escrow_to(cust_pub)})
+    assert TL.round_time(env.round) >= datetime(2028, 1, 3, tzinfo=timezone.utc)
+    assert TL.round_at(TL.round_time(env.round)) == env.round
+    env = TL.Envelope.from_json(env.to_json())                         # published, then read back
+    pepper = base64.b64encode(os.urandom(32)).decode()
+    sealed = seal.seal_values({"net": 0.0123}, "observation|AP-x|2027-03-01", public_key=env.public_key,
+                              pepper=base64.b64decode(pepper))
+    with pytest.raises(TL.TimelockError, match="future"):
+        TL.unlock_private_key(env, beacon)                             # nobody, Ethan included, before the round
+    beacon.now = datetime(2028, 1, 4, tzinfo=timezone.utc)
+    priv = TL.unlock_private_key(env, beacon)                          # anyone, after it
+    assert seal.open_values(sealed, priv, pepper) == {"net": 0.0123}
+    # a network that never produces the round: the time-lock alone loses the outcomes; the escrow recovers them
+    halted = TL.FakeBeacon(b"m" * 32, now=datetime(2029, 1, 1, tzinfo=timezone.utc))
+    halted.halted_from = env.round - 10
+    with pytest.raises(TL.TimelockError, match="never produced"):
+        TL.unlock_private_key(env, halted)
+    esc = json.loads(base64.b64decode(env.escrow["custodian"]))
+    rec = seal.open_values(esc, cust_priv, b"e" * 32)["k"]
+    assert seal.open_values(sealed, rec, pepper) == {"net": 0.0123}
+    other = TL.FakeBeacon(b"x" * 32, now=datetime(2029, 1, 1, tzinfo=timezone.utc))   # another network's rounds
+    with pytest.raises(TL.TimelockError):
+        TL.unlock_private_key(env, other)
