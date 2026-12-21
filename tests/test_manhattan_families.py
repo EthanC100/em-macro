@@ -269,3 +269,22 @@ def test_the_self_review_names_ten_existing_families():
     assert len(keys) == 10
     known = {f["key"] for b in (1, 2, 3, 4) for f in C.load(C.HERE / f"batch_0{b}.yaml")["families"]}
     assert set(keys) <= known
+
+
+# ---------------------------------------------------------------- the path to the million
+
+def test_the_readme_path_table_is_what_the_census_computes_and_names_the_self_reviewed_families():
+    import re
+    text = (N.REPO / "docs" / "manhattan" / "families" / "README.md").read_text(encoding="utf-8")
+    block = text[text.index("<!-- path:begin"):text.index("<!-- path:end -->") + len("<!-- path:end -->")]
+    assert block == N.path_markdown(), "README path table is stale: python -m manhattan.families.census --path"
+    section = text.split("## Self-review")[1].split("\n## ")[0]
+    assert tuple(re.findall(r"^\| (B\d-F\d+) ", section, flags=re.M)) == N.WEAK
+
+
+def test_path_numbers_are_consistent():
+    rows = N.path_numbers()
+    for (name, drop), r in rows.items():
+        assert r["families"] == (223 if drop else 233)
+        assert r["executables"] > r["variants"] > r["hypotheses"] > r["families"]
+    assert rows[("coarse", False)]["variants"] < rows[("dense", False)]["variants"] <= rows[("cap 200", False)]["variants"]

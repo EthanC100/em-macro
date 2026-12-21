@@ -153,6 +153,17 @@ def with_density(doc: dict, density: str | None) -> dict:
     return out
 
 
+def with_target(doc: dict, target: int) -> dict:
+    """``with_density`` for any target number of points per hypothesis (the census's path table uses 200, the cap)."""
+    out = copy.deepcopy(doc)
+    for f in out.get("families") or []:
+        for h in f.get("hypotheses") or []:
+            if "grid_ladder" in h:
+                h["grid"] = resolve_grid(h["grid_ladder"], target)
+    out["_density"] = f"target_{target}"
+    return out
+
+
 def uses_ladders(doc: dict) -> bool:
     return any("grid_ladder" in h for f in doc.get("families") or [] for h in f.get("hypotheses") or [])
 
