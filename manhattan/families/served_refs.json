@@ -1,0 +1,3328 @@
+{
+ "commit": "f84f875",
+ "refs": {
+  "acm_term_premium": {
+   "key": "acm_term_premium",
+   "kind": "series",
+   "name": "acm_term_premium",
+   "ref": "acm_term_premium",
+   "sources": [
+    "nyfed_acm"
+   ]
+  },
+  "afp_forwards": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "afp_forwards",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "afp_forwards"
+  },
+  "ars_official": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "ars_official",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ars_official"
+  },
+  "bcom_weight_change:B": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:B"
+  },
+  "bcom_weight_change:CC": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:CC"
+  },
+  "bcom_weight_change:CL": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:CL"
+  },
+  "bcom_weight_change:CT": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:CT"
+  },
+  "bcom_weight_change:HE": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:HE"
+  },
+  "bcom_weight_change:HG": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:HG"
+  },
+  "bcom_weight_change:HO": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:HO"
+  },
+  "bcom_weight_change:KC": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:KC"
+  },
+  "bcom_weight_change:LE": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:LE"
+  },
+  "bcom_weight_change:NG": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:NG"
+  },
+  "bcom_weight_change:RB": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:RB"
+  },
+  "bcom_weight_change:SB": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:SB"
+  },
+  "bcom_weight_change:SI": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:SI"
+  },
+  "bcom_weight_change:ZC": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:ZC"
+  },
+  "bcom_weight_change:ZS": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:ZS"
+  },
+  "bcom_weight_change:ZW": {
+   "detail": "Bloomberg (target weights)",
+   "key": "bcom_weight_change",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "bcom_weight_change:ZW"
+  },
+  "bill_supply": {
+   "detail": "event source [('treasury_ops', 'auction'), ('treasury_ops', 'auction_announced'), ('treasury_ops', 'buyback'), ('treasury_ops', 'bill_offering'), ('treasury_ops', 'refunding')] has no reference mapping yet",
+   "key": "bill_supply",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "bill_supply"
+  },
+  "brl_usd": {
+   "detail": "PTAX (BCB) needs an adapter like fred_h10 (next step)",
+   "key": "brl_usd",
+   "kind": "unserved",
+   "reason": "no_adapter",
+   "ref": "brl_usd"
+  },
+  "cattle_on_feed": {
+   "key": "cattle_on_feed",
+   "kind": "series",
+   "name": "cattle_on_feed",
+   "ref": "cattle_on_feed",
+   "sources": [
+    "nass_cattle_on_feed"
+   ]
+  },
+  "cb_balance_sheets:boe_rel": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:boe_rel"
+  },
+  "cb_balance_sheets:boj_rel": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:boj_rel"
+  },
+  "cb_balance_sheets:ecb_rel": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:ecb_rel"
+  },
+  "cb_balance_sheets:fed": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:fed"
+  },
+  "cb_balance_sheets:riks_rel": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:riks_rel"
+  },
+  "cb_balance_sheets:snb_rel": {
+   "detail": "GDP first releases per economy are not captured (the assets are: fred_walcl, fred_ecbassetsw, fred_jpnassets; BoE, SNB, Riksbank manual)",
+   "key": "cb_balance_sheets",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cb_balance_sheets:snb_rel"
+  },
+  "cb_gold_holdings": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "cb_gold_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "cb_gold_holdings"
+  },
+  "cb_policy_rate:AU": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=AU",
+   "ref": "cb_policy_rate:AU",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:CA": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=CA",
+   "ref": "cb_policy_rate:CA",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:CH": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=CH",
+   "ref": "cb_policy_rate:CH",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:EA": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=EA",
+   "ref": "cb_policy_rate:EA",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:GB": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=GB",
+   "ref": "cb_policy_rate:GB",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:JP": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=JP",
+   "ref": "cb_policy_rate:JP",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:NO": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=NO",
+   "ref": "cb_policy_rate:NO",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:NZ": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=NZ",
+   "ref": "cb_policy_rate:NZ",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:SE": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=SE",
+   "ref": "cb_policy_rate:SE",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "cb_policy_rate:US": {
+   "key": "cb_policy_rate",
+   "kind": "event",
+   "name": "event:cb_decisions:policy_rate:rate@country=US",
+   "ref": "cb_policy_rate:US",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "certified_stocks:CC": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "certified_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "certified_stocks:CC"
+  },
+  "certified_stocks:KC": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "certified_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "certified_stocks:KC"
+  },
+  "certified_stocks:SB": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "certified_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "certified_stocks:SB"
+  },
+  "china_imports:copper": {
+   "key": "china_imports",
+   "kind": "series",
+   "name": "china_imports:copper",
+   "ref": "china_imports:copper",
+   "sources": [
+    "gacc_imports"
+   ]
+  },
+  "china_imports:soybeans": {
+   "key": "china_imports",
+   "kind": "series",
+   "name": "china_imports:soybeans",
+   "ref": "china_imports:soybeans",
+   "sources": [
+    "gacc_imports"
+   ]
+  },
+  "china_tsf": {
+   "detail": "PBoC aggregate financing releases",
+   "key": "china_tsf",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "china_tsf"
+  },
+  "ci_farmgate": {
+   "key": "ci_farmgate",
+   "kind": "event",
+   "name": "event:commodity_policy_events:farmgate_price:change_pct",
+   "ref": "ci_farmgate",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "cleveland_nowcast": {
+   "key": "cleveland_nowcast",
+   "kind": "series",
+   "name": "cleveland_nowcast",
+   "ref": "cleveland_nowcast",
+   "sources": [
+    "cleveland_nowcast"
+   ]
+  },
+  "cme_margin_changes:CL": {
+   "key": "cme_margin_changes",
+   "kind": "event",
+   "name": "event:cme_margins:margin_change:pct_change@root=CL",
+   "ref": "cme_margin_changes:CL",
+   "sources": [
+    "cme_margins"
+   ]
+  },
+  "cme_margin_changes:GC": {
+   "key": "cme_margin_changes",
+   "kind": "event",
+   "name": "event:cme_margins:margin_change:pct_change@root=GC",
+   "ref": "cme_margin_changes:GC",
+   "sources": [
+    "cme_margins"
+   ]
+  },
+  "cme_margin_changes:NG": {
+   "key": "cme_margin_changes",
+   "kind": "event",
+   "name": "event:cme_margins:margin_change:pct_change@root=NG",
+   "ref": "cme_margin_changes:NG",
+   "sources": [
+    "cme_margins"
+   ]
+  },
+  "cme_margin_changes:SI": {
+   "key": "cme_margin_changes",
+   "kind": "event",
+   "name": "event:cme_margins:margin_change:pct_change@root=SI",
+   "ref": "cme_margin_changes:SI",
+   "sources": [
+    "cme_margins"
+   ]
+  },
+  "cn_cotton_auctions": {
+   "key": "cn_cotton_auctions",
+   "kind": "event",
+   "name": "event:china_events:cotton_auction:tonnes_offered",
+   "ref": "cn_cotton_auctions",
+   "sources": [
+    "china_events"
+   ]
+  },
+  "cny_fix_gap": {
+   "detail": "PBoC parity (CFETS publication)",
+   "key": "cny_fix_gap",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "cny_fix_gap"
+  },
+  "cocoa_arrivals": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "cocoa_arrivals",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "cocoa_arrivals"
+  },
+  "cot_disagg:mm:B": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:B",
+   "ref": "cot_disagg:mm:B",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:CC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:CC",
+   "ref": "cot_disagg:mm:CC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:CL": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:CL",
+   "ref": "cot_disagg:mm:CL",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:CT": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:CT",
+   "ref": "cot_disagg:mm:CT",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:HE": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:HE",
+   "ref": "cot_disagg:mm:HE",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:HG": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:HG",
+   "ref": "cot_disagg:mm:HG",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:HO": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:HO",
+   "ref": "cot_disagg:mm:HO",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:KC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:KC",
+   "ref": "cot_disagg:mm:KC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:LE": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:LE",
+   "ref": "cot_disagg:mm:LE",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:NG": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:NG",
+   "ref": "cot_disagg:mm:NG",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:RB": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:RB",
+   "ref": "cot_disagg:mm:RB",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:SB": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:SB",
+   "ref": "cot_disagg:mm:SB",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:SI": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:SI",
+   "ref": "cot_disagg:mm:SI",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:ZC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:ZC",
+   "ref": "cot_disagg:mm:ZC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:ZS": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:ZS",
+   "ref": "cot_disagg:mm:ZS",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:mm:ZW": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:mm:ZW",
+   "ref": "cot_disagg:mm:ZW",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:B": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:B",
+   "ref": "cot_disagg:pm:B",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:CC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:CC",
+   "ref": "cot_disagg:pm:CC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:CL": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:CL",
+   "ref": "cot_disagg:pm:CL",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:CT": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:CT",
+   "ref": "cot_disagg:pm:CT",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:HE": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:HE",
+   "ref": "cot_disagg:pm:HE",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:HG": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:HG",
+   "ref": "cot_disagg:pm:HG",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:HO": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:HO",
+   "ref": "cot_disagg:pm:HO",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:KC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:KC",
+   "ref": "cot_disagg:pm:KC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:LE": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:LE",
+   "ref": "cot_disagg:pm:LE",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:NG": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:NG",
+   "ref": "cot_disagg:pm:NG",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:RB": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:RB",
+   "ref": "cot_disagg:pm:RB",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:SB": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:SB",
+   "ref": "cot_disagg:pm:SB",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:SI": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:SI",
+   "ref": "cot_disagg:pm:SI",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:ZC": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:ZC",
+   "ref": "cot_disagg:pm:ZC",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:ZS": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:ZS",
+   "ref": "cot_disagg:pm:ZS",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_disagg:pm:ZW": {
+   "key": "cot_disagg",
+   "kind": "series",
+   "name": "cot_disagg:pm:ZW",
+   "ref": "cot_disagg:pm:ZW",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
+  "cot_tff:FV": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FV",
+   "ref": "cot_tff:FV",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_AUDUSD": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_AUDUSD",
+   "ref": "cot_tff:FX_AUDUSD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_EURUSD": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_EURUSD",
+   "ref": "cot_tff:FX_EURUSD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_GBPUSD": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_GBPUSD",
+   "ref": "cot_tff:FX_GBPUSD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_NZDUSD": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_NZDUSD",
+   "ref": "cot_tff:FX_NZDUSD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_USDCAD": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_USDCAD",
+   "ref": "cot_tff:FX_USDCAD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_USDCHF": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_USDCHF",
+   "ref": "cot_tff:FX_USDCHF",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_USDJPY": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_USDJPY",
+   "ref": "cot_tff:FX_USDJPY",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_USDNOK": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_USDNOK",
+   "ref": "cot_tff:FX_USDNOK",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:FX_USDSEK": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:FX_USDSEK",
+   "ref": "cot_tff:FX_USDSEK",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:TU": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:TU",
+   "ref": "cot_tff:TU",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:TY": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:TY",
+   "ref": "cot_tff:TY",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:US": {
+   "key": "cot_tff",
+   "kind": "series",
+   "name": "cot_tff:US",
+   "ref": "cot_tff:US",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cp_spread": {
+   "derivation": {
+    "inputs": [
+     "cp_fin_3m",
+     "tbill_3m"
+    ],
+    "op": "diff"
+   },
+   "key": "cp_spread",
+   "kind": "derived",
+   "name": "cp_spread",
+   "ref": "cp_spread"
+  },
+  "cpi_yoy:BR": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:BR",
+   "ref": "cpi_yoy:BR",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:CL": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:CL",
+   "ref": "cpi_yoy:CL",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:CO": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:CO",
+   "ref": "cpi_yoy:CO",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:CZ": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:CZ",
+   "ref": "cpi_yoy:CZ",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:HU": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:HU",
+   "ref": "cpi_yoy:HU",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:KR": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:KR",
+   "ref": "cpi_yoy:KR",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:MX": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:MX",
+   "ref": "cpi_yoy:MX",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:PL": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:PL",
+   "ref": "cpi_yoy:PL",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:TH": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:TH",
+   "ref": "cpi_yoy:TH",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "cpi_yoy:US": {
+   "derivation": {
+    "inputs": [
+     "us_cpi"
+    ],
+    "op": "yoy"
+   },
+   "key": "cpi_yoy",
+   "kind": "derived",
+   "name": "cpi_yoy:US",
+   "ref": "cpi_yoy:US"
+  },
+  "cpi_yoy:ZA": {
+   "key": "cpi_yoy",
+   "kind": "series",
+   "name": "cpi_yoy:ZA",
+   "ref": "cpi_yoy:ZA",
+   "sources": [
+    "cpi_vintages"
+   ]
+  },
+  "crack_margin": {
+   "function": "derived.named('crack_321')",
+   "key": "crack_margin",
+   "kind": "runner_derived",
+   "ref": "crack_margin"
+  },
+  "crop_condition:corn": {
+   "key": "crop_condition",
+   "kind": "series",
+   "name": "crop_condition:corn",
+   "ref": "crop_condition:corn",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "crop_condition:soybeans": {
+   "key": "crop_condition",
+   "kind": "series",
+   "name": "crop_condition:soybeans",
+   "ref": "crop_condition:soybeans",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "crop_condition:spring_wheat": {
+   "key": "crop_condition",
+   "kind": "series",
+   "name": "crop_condition:spring_wheat",
+   "ref": "crop_condition:spring_wheat",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "crush_margin": {
+   "function": "derived.named('crush')",
+   "key": "crush_margin",
+   "kind": "runner_derived",
+   "ref": "crush_margin"
+  },
+  "current_account:AU": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:AU"
+  },
+  "current_account:BR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:BR"
+  },
+  "current_account:CA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:CA"
+  },
+  "current_account:CH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:CH"
+  },
+  "current_account:CL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:CL"
+  },
+  "current_account:CO": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:CO"
+  },
+  "current_account:CZ": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:CZ"
+  },
+  "current_account:EA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:EA"
+  },
+  "current_account:GB": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:GB"
+  },
+  "current_account:HU": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:HU"
+  },
+  "current_account:JP": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:JP"
+  },
+  "current_account:KR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:KR"
+  },
+  "current_account:MX": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:MX"
+  },
+  "current_account:NO": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:NO"
+  },
+  "current_account:NZ": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:NZ"
+  },
+  "current_account:PL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:PL"
+  },
+  "current_account:SE": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:SE"
+  },
+  "current_account:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:TH"
+  },
+  "current_account:ZA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "current_account",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "current_account:ZA"
+  },
+  "dividend_calendar:ID": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:ID"
+  },
+  "dividend_calendar:IN": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:IN"
+  },
+  "dividend_calendar:KR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:KR"
+  },
+  "dividend_calendar:PH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:PH"
+  },
+  "dividend_calendar:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:TH"
+  },
+  "dividend_calendar:TW": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "dividend_calendar",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "dividend_calendar:TW"
+  },
+  "drought_monitor:corn": {
+   "key": "drought_monitor",
+   "kind": "series",
+   "name": "drought_monitor:corn",
+   "ref": "drought_monitor:corn",
+   "sources": [
+    "usdm_drought"
+   ]
+  },
+  "drought_monitor:soybeans": {
+   "key": "drought_monitor",
+   "kind": "series",
+   "name": "drought_monitor:soybeans",
+   "ref": "drought_monitor:soybeans",
+   "sources": [
+    "usdm_drought"
+   ]
+  },
+  "drought_monitor:wheat": {
+   "key": "drought_monitor",
+   "kind": "series",
+   "name": "drought_monitor:wheat",
+   "ref": "drought_monitor:wheat",
+   "sources": [
+    "usdm_drought"
+   ]
+  },
+  "eia_gas_storage_level": {
+   "key": "eia_gas_storage_level",
+   "kind": "series",
+   "name": "eia_gas_storage_level",
+   "ref": "eia_gas_storage_level",
+   "sources": [
+    "eia_storage"
+   ]
+  },
+  "eia_storage:crude": {
+   "key": "eia_storage",
+   "kind": "series",
+   "name": "eia_storage:crude",
+   "ref": "eia_storage:crude",
+   "sources": [
+    "eia_storage"
+   ]
+  },
+  "eia_storage:gas": {
+   "key": "eia_storage",
+   "kind": "series",
+   "name": "eia_storage:gas",
+   "ref": "eia_storage:gas",
+   "sources": [
+    "eia_storage"
+   ]
+  },
+  "eia_weekly:cushing": {
+   "key": "eia_weekly",
+   "kind": "series",
+   "name": "eia_weekly:cushing",
+   "ref": "eia_weekly:cushing",
+   "sources": [
+    "eia_wpsr"
+   ]
+  },
+  "eia_weekly:ethanol": {
+   "key": "eia_weekly",
+   "kind": "series",
+   "name": "eia_weekly:ethanol",
+   "ref": "eia_weekly:ethanol",
+   "sources": [
+    "eia_wpsr"
+   ]
+  },
+  "eia_weekly:gasoline_supplied": {
+   "key": "eia_weekly",
+   "kind": "series",
+   "name": "eia_weekly:gasoline_supplied",
+   "ref": "eia_weekly:gasoline_supplied",
+   "sources": [
+    "eia_wpsr"
+   ]
+  },
+  "eia_weekly:refinery_util": {
+   "key": "eia_weekly",
+   "kind": "series",
+   "name": "eia_weekly:refinery_util",
+   "ref": "eia_weekly:refinery_util",
+   "sources": [
+    "eia_wpsr"
+   ]
+  },
+  "eq_bond_qtd:GB": {
+   "detail": "index levels",
+   "key": "eq_bond_qtd",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "eq_bond_qtd:GB"
+  },
+  "eq_bond_qtd:US": {
+   "detail": "index levels",
+   "key": "eq_bond_qtd",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "eq_bond_qtd:US"
+  },
+  "eq_index_ret": {
+   "detail": "index levels",
+   "key": "eq_index_ret",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "eq_index_ret"
+  },
+  "eq_us_vs_world_mtd": {
+   "detail": "index levels: licence unknown",
+   "key": "eq_us_vs_world_mtd",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "eq_us_vs_world_mtd"
+  },
+  "exchange_stocks:ALI": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "exchange_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "exchange_stocks:ALI"
+  },
+  "exchange_stocks:GC": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "exchange_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "exchange_stocks:GC"
+  },
+  "exchange_stocks:HG": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "exchange_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "exchange_stocks:HG"
+  },
+  "exchange_stocks:SI": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "exchange_stocks",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "exchange_stocks:SI"
+  },
+  "ext_debt_service:BR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "ext_debt_service",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ext_debt_service:BR"
+  },
+  "ext_debt_service:ID": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "ext_debt_service",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ext_debt_service:ID"
+  },
+  "ext_debt_service:TR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "ext_debt_service",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ext_debt_service:TR"
+  },
+  "ext_debt_service:ZA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "ext_debt_service",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ext_debt_service:ZA"
+  },
+  "fomc_2y_change": {
+   "derivation": {
+    "event": [
+     "us_release_calendar",
+     "fomc"
+    ],
+    "inputs": [
+     "ust_2y"
+    ],
+    "op": "event_change"
+   },
+   "key": "fomc_2y_change",
+   "kind": "derived",
+   "name": "fomc_2y_change",
+   "ref": "fomc_2y_change"
+  },
+  "foreign_bond_holdings:BR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:BR"
+  },
+  "foreign_bond_holdings:CO": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:CO"
+  },
+  "foreign_bond_holdings:HU": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:HU"
+  },
+  "foreign_bond_holdings:ID": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:ID"
+  },
+  "foreign_bond_holdings:MX": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:MX"
+  },
+  "foreign_bond_holdings:PL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:PL"
+  },
+  "foreign_bond_holdings:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:TH"
+  },
+  "foreign_bond_holdings:ZA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_bond_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_bond_holdings:ZA"
+  },
+  "foreign_equity_netbuy:ID": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:ID"
+  },
+  "foreign_equity_netbuy:IN": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:IN"
+  },
+  "foreign_equity_netbuy:KR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:KR"
+  },
+  "foreign_equity_netbuy:PH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:PH"
+  },
+  "foreign_equity_netbuy:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:TH"
+  },
+  "foreign_equity_netbuy:TW": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "foreign_equity_netbuy",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "foreign_equity_netbuy:TW"
+  },
+  "fred_housing:houst": {
+   "key": "fred_housing",
+   "kind": "series",
+   "name": "fred_housing:houst",
+   "ref": "fred_housing:houst",
+   "sources": [
+    "fred_houst",
+    "fred_mortgage30us"
+   ]
+  },
+  "fred_housing:mortgage30": {
+   "key": "fred_housing",
+   "kind": "series",
+   "name": "fred_housing:mortgage30",
+   "ref": "fred_housing:mortgage30",
+   "sources": [
+    "fred_houst",
+    "fred_mortgage30us"
+   ]
+  },
+  "fred_macro_daily:sofr_iorb_pos": {
+   "derivation": {
+    "inputs": [
+     "sofr",
+     "iorb"
+    ],
+    "op": "pos_diff"
+   },
+   "key": "fred_macro_daily",
+   "kind": "derived",
+   "name": "fred_macro_daily:sofr_iorb_pos",
+   "ref": "fred_macro_daily:sofr_iorb_pos"
+  },
+  "fred_macro_daily:t10yie": {
+   "key": "fred_macro_daily",
+   "kind": "series",
+   "name": "breakeven_10y",
+   "ref": "fred_macro_daily:t10yie",
+   "sources": [
+    "fred_t10yie"
+   ]
+  },
+  "fred_stress:baa10y": {
+   "key": "fred_stress",
+   "kind": "series",
+   "name": "fred_stress:baa10y",
+   "ref": "fred_stress:baa10y",
+   "sources": [
+    "fred_baa10y",
+    "fred_stlfsi4"
+   ]
+  },
+  "fred_stress:stlfsi": {
+   "key": "fred_stress",
+   "kind": "series",
+   "name": "fred_stress:stlfsi",
+   "ref": "fred_stress:stlfsi",
+   "sources": [
+    "fred_baa10y",
+    "fred_stlfsi4"
+   ]
+  },
+  "fx_exporter_basket": {
+   "detail": "CLP has no free daily fixing in the instrument draft",
+   "key": "fx_exporter_basket",
+   "kind": "unserved",
+   "reason": "no_free_fixing",
+   "ref": "fx_exporter_basket"
+  },
+  "fx_intervention:BR": {
+   "key": "fx_intervention",
+   "kind": "event",
+   "name": "event:cb_decisions:fx_intervention:amount@country=BR",
+   "ref": "fx_intervention:BR",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "fx_intervention:CO": {
+   "key": "fx_intervention",
+   "kind": "event",
+   "name": "event:cb_decisions:fx_intervention:amount@country=CO",
+   "ref": "fx_intervention:CO",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "fx_intervention:ID": {
+   "key": "fx_intervention",
+   "kind": "event",
+   "name": "event:cb_decisions:fx_intervention:amount@country=ID",
+   "ref": "fx_intervention:ID",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "fx_intervention:IN": {
+   "key": "fx_intervention",
+   "kind": "event",
+   "name": "event:cb_decisions:fx_intervention:amount@country=IN",
+   "ref": "fx_intervention:IN",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "fx_intervention:TR": {
+   "key": "fx_intervention",
+   "kind": "event",
+   "name": "event:cb_decisions:fx_intervention:amount@country=TR",
+   "ref": "fx_intervention:TR",
+   "sources": [
+    "cb_decisions"
+   ]
+  },
+  "fx_reserves:BR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:BR"
+  },
+  "fx_reserves:CL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:CL"
+  },
+  "fx_reserves:CO": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:CO"
+  },
+  "fx_reserves:ID": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:ID"
+  },
+  "fx_reserves:IN": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:IN"
+  },
+  "fx_reserves:KR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:KR"
+  },
+  "fx_reserves:MX": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:MX"
+  },
+  "fx_reserves:PE": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:PE"
+  },
+  "fx_reserves:PH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:PH"
+  },
+  "fx_reserves:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:TH"
+  },
+  "fx_reserves:TW": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "fx_reserves",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "fx_reserves:TW"
+  },
+  "fx_risk_betas:downbeta:FX_AUDUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_AUDUSD"
+  },
+  "fx_risk_betas:downbeta:FX_EURUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_EURUSD"
+  },
+  "fx_risk_betas:downbeta:FX_GBPUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_GBPUSD"
+  },
+  "fx_risk_betas:downbeta:FX_NZDUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_NZDUSD"
+  },
+  "fx_risk_betas:downbeta:FX_USDBRL": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDBRL"
+  },
+  "fx_risk_betas:downbeta:FX_USDCAD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDCAD"
+  },
+  "fx_risk_betas:downbeta:FX_USDCHF": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDCHF"
+  },
+  "fx_risk_betas:downbeta:FX_USDINR": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDINR"
+  },
+  "fx_risk_betas:downbeta:FX_USDJPY": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDJPY"
+  },
+  "fx_risk_betas:downbeta:FX_USDKRW": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDKRW"
+  },
+  "fx_risk_betas:downbeta:FX_USDMXN": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDMXN"
+  },
+  "fx_risk_betas:downbeta:FX_USDNOK": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDNOK"
+  },
+  "fx_risk_betas:downbeta:FX_USDSEK": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDSEK"
+  },
+  "fx_risk_betas:downbeta:FX_USDZAR": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:downbeta:FX_USDZAR"
+  },
+  "fx_risk_betas:volbeta:FX_AUDUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_AUDUSD"
+  },
+  "fx_risk_betas:volbeta:FX_EURUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_EURUSD"
+  },
+  "fx_risk_betas:volbeta:FX_GBPUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_GBPUSD"
+  },
+  "fx_risk_betas:volbeta:FX_NZDUSD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_NZDUSD"
+  },
+  "fx_risk_betas:volbeta:FX_USDBRL": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDBRL"
+  },
+  "fx_risk_betas:volbeta:FX_USDCAD": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDCAD"
+  },
+  "fx_risk_betas:volbeta:FX_USDCHF": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDCHF"
+  },
+  "fx_risk_betas:volbeta:FX_USDINR": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDINR"
+  },
+  "fx_risk_betas:volbeta:FX_USDJPY": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDJPY"
+  },
+  "fx_risk_betas:volbeta:FX_USDKRW": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDKRW"
+  },
+  "fx_risk_betas:volbeta:FX_USDMXN": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDMXN"
+  },
+  "fx_risk_betas:volbeta:FX_USDNOK": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDNOK"
+  },
+  "fx_risk_betas:volbeta:FX_USDSEK": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDSEK"
+  },
+  "fx_risk_betas:volbeta:FX_USDZAR": {
+   "function": "derived.downside_beta (H.10 on ES); volbeta needs a definition (03-D21)",
+   "key": "fx_risk_betas",
+   "kind": "runner_derived",
+   "ref": "fx_risk_betas:volbeta:FX_USDZAR"
+  },
+  "gdpnow": {
+   "key": "gdpnow",
+   "kind": "series",
+   "name": "gdpnow",
+   "ref": "gdpnow",
+   "sources": [
+    "atl_gdpnow"
+   ]
+  },
+  "gold_etf_holdings": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "gold_etf_holdings",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "gold_etf_holdings"
+  },
+  "gpr_index": {
+   "key": "gpr_index",
+   "kind": "series",
+   "name": "gpr_index",
+   "ref": "gpr_index",
+   "sources": [
+    "gpr_daily"
+   ]
+  },
+  "gulf_shutins:gas": {
+   "key": "gulf_shutins",
+   "kind": "event",
+   "name": "event:energy_events:gulf_shutin_report:share@product=gas",
+   "ref": "gulf_shutins:gas",
+   "sources": [
+    "energy_events"
+   ]
+  },
+  "gulf_shutins:oil": {
+   "key": "gulf_shutins",
+   "kind": "event",
+   "name": "event:energy_events:gulf_shutin_report:share@product=oil",
+   "ref": "gulf_shutins:oil",
+   "sources": [
+    "energy_events"
+   ]
+  },
+  "h10_logfx:AUD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:AUD",
+   "root": "AUD",
+   "view": "cum"
+  },
+  "h10_logfx:BRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:BRL",
+   "root": "BRL",
+   "view": "cum"
+  },
+  "h10_logfx:CNY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:CNY",
+   "root": "CNY",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDINR",
+   "root": "FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDKRW",
+   "root": "FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDMYR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDMYR",
+   "root": "FX_USDMYR",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDSGD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDSGD",
+   "root": "FX_USDSGD",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDTHB": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDTHB",
+   "root": "FX_USDTHB",
+   "view": "cum"
+  },
+  "h10_logfx:FX_USDTWD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:FX_USDTWD",
+   "root": "FX_USDTWD",
+   "view": "cum"
+  },
+  "h10_logfx:GBP": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:GBP",
+   "root": "GBP",
+   "view": "cum"
+  },
+  "h10_logfx:INR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:INR",
+   "root": "INR",
+   "view": "cum"
+  },
+  "h10_logfx:JPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:JPY",
+   "root": "JPY",
+   "view": "cum"
+  },
+  "h10_logfx:ZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ZAR",
+   "root": "ZAR",
+   "view": "cum"
+  },
+  "h10_logfx:holiday_ret:FX_AUDUSD": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_AUDUSD",
+   "root": "FX_AUDUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_EURUSD": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_EURUSD",
+   "root": "FX_EURUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_GBPUSD": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_GBPUSD",
+   "root": "FX_GBPUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_NZDUSD": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_NZDUSD",
+   "root": "FX_NZDUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_USDCAD": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_USDCAD",
+   "root": "FX_USDCAD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_USDCHF": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_USDCHF",
+   "root": "FX_USDCHF",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_USDJPY": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_USDJPY",
+   "root": "FX_USDJPY",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_USDNOK": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_USDNOK",
+   "root": "FX_USDNOK",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:FX_USDSEK": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:FX_USDSEK",
+   "root": "FX_USDSEK",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:partners:FX_AUDUSD": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_AUDUSD"
+  },
+  "h10_logfx:partners:FX_EURUSD": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_EURUSD"
+  },
+  "h10_logfx:partners:FX_GBPUSD": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_GBPUSD"
+  },
+  "h10_logfx:partners:FX_NZDUSD": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_NZDUSD"
+  },
+  "h10_logfx:partners:FX_USDBRL": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDBRL"
+  },
+  "h10_logfx:partners:FX_USDCAD": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDCAD"
+  },
+  "h10_logfx:partners:FX_USDCHF": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDCHF"
+  },
+  "h10_logfx:partners:FX_USDINR": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDINR"
+  },
+  "h10_logfx:partners:FX_USDJPY": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDJPY"
+  },
+  "h10_logfx:partners:FX_USDKRW": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDKRW"
+  },
+  "h10_logfx:partners:FX_USDMXN": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDMXN"
+  },
+  "h10_logfx:partners:FX_USDNOK": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDNOK"
+  },
+  "h10_logfx:partners:FX_USDSEK": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDSEK"
+  },
+  "h10_logfx:partners:FX_USDZAR": {
+   "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
+   "key": "h10_logfx",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "h10_logfx:partners:FX_USDZAR"
+  },
+  "h10_logfx:skew126:FX_AUDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_AUDUSD",
+   "root": "skew126:FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_EURUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_EURUSD",
+   "root": "skew126:FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_GBPUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_GBPUSD",
+   "root": "skew126:FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_NZDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_NZDUSD",
+   "root": "skew126:FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDBRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDBRL",
+   "root": "skew126:FX_USDBRL",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDCAD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDCAD",
+   "root": "skew126:FX_USDCAD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDCHF": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDCHF",
+   "root": "skew126:FX_USDCHF",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDINR",
+   "root": "skew126:FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDJPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDJPY",
+   "root": "skew126:FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDKRW",
+   "root": "skew126:FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDMXN": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDMXN",
+   "root": "skew126:FX_USDMXN",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDNOK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDNOK",
+   "root": "skew126:FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDSEK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDSEK",
+   "root": "skew126:FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:FX_USDZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:FX_USDZAR",
+   "root": "skew126:FX_USDZAR",
+   "view": "cum"
+  },
+  "h10_logfx:usd_broad": {
+   "derivation": {
+    "inputs": [
+     "usd_broad"
+    ],
+    "op": "log"
+   },
+   "key": "h10_logfx",
+   "kind": "derived",
+   "name": "h10_logfx:usd_broad",
+   "ref": "h10_logfx:usd_broad"
+  },
+  "h15_curve:slope_10y_2y": {
+   "derivation": {
+    "inputs": [
+     "ust_10y",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
+   "key": "h15_curve",
+   "kind": "derived",
+   "name": "h15_curve:slope_10y_2y",
+   "ref": "h15_curve:slope_10y_2y"
+  },
+  "h15_curve:tips10": {
+   "key": "h15_curve",
+   "kind": "series",
+   "name": "tips_10y",
+   "ref": "h15_curve:tips10",
+   "sources": [
+    "fred_dfii10"
+   ]
+  },
+  "h41:custody": {
+   "key": "h41",
+   "kind": "series",
+   "name": "h41_custody",
+   "ref": "h41:custody",
+   "sources": [
+    "fred_wmtsecl1"
+   ]
+  },
+  "h41:reserves": {
+   "key": "h41",
+   "kind": "series",
+   "name": "h41_reserves",
+   "ref": "h41:reserves",
+   "sources": [
+    "fred_wresbal"
+   ]
+  },
+  "h41:soma": {
+   "key": "h41",
+   "kind": "series",
+   "name": "h41_soma_treasuries",
+   "ref": "h41:soma",
+   "sources": [
+    "fred_wshosho"
+   ]
+  },
+  "h41:swaps": {
+   "key": "h41",
+   "kind": "series",
+   "name": "h41_swaps",
+   "ref": "h41:swaps",
+   "sources": [
+    "fred_swpt"
+   ]
+  },
+  "harvest_active:corn": {
+   "key": "harvest_active",
+   "kind": "series",
+   "name": "harvest_active:corn",
+   "ref": "harvest_active:corn",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "harvest_active:cotton": {
+   "key": "harvest_active",
+   "kind": "series",
+   "name": "harvest_active:cotton",
+   "ref": "harvest_active:cotton",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "harvest_active:soybeans": {
+   "key": "harvest_active",
+   "kind": "series",
+   "name": "harvest_active:soybeans",
+   "ref": "harvest_active:soybeans",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "harvest_active:winter_wheat": {
+   "key": "harvest_active",
+   "kind": "series",
+   "name": "harvest_active:winter_wheat",
+   "ref": "harvest_active:winter_wheat",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "hdd_anomaly": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "hdd_anomaly",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "hdd_anomaly"
+  },
+  "hogs_pigs": {
+   "key": "hogs_pigs",
+   "kind": "series",
+   "name": "hogs_pigs",
+   "ref": "hogs_pigs",
+   "sources": [
+    "nass_hogs_pigs"
+   ]
+  },
+  "ig_issuance": {
+   "detail": "vendors",
+   "key": "ig_issuance",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "ig_issuance"
+  },
+  "imd_monsoon": {
+   "detail": "IMD weekly rainfall statements",
+   "key": "imd_monsoon",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "imd_monsoon"
+  },
+  "india_gold_duty": {
+   "key": "india_gold_duty",
+   "kind": "event",
+   "name": "event:commodity_policy_events:import_duty_change:change_pp",
+   "ref": "india_gold_duty",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "industrial_production:BR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:BR"
+  },
+  "industrial_production:CL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:CL"
+  },
+  "industrial_production:CO": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:CO"
+  },
+  "industrial_production:CZ": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:CZ"
+  },
+  "industrial_production:HU": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:HU"
+  },
+  "industrial_production:KR": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:KR"
+  },
+  "industrial_production:MX": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:MX"
+  },
+  "industrial_production:PL": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:PL"
+  },
+  "industrial_production:TH": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:TH"
+  },
+  "industrial_production:ZA": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "industrial_production",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "industrial_production:ZA"
+  },
+  "jobless_claims": {
+   "key": "jobless_claims",
+   "kind": "series",
+   "name": "jobless_claims",
+   "ref": "jobless_claims",
+   "sources": [
+    "fred_icsa"
+   ]
+  },
+  "jp_intervention": {
+   "key": "jp_intervention",
+   "kind": "series",
+   "name": "jp_intervention",
+   "ref": "jp_intervention",
+   "sources": [
+    "jp_mof_intervention"
+   ]
+  },
+  "jp_mof_flows": {
+   "key": "jp_mof_flows",
+   "kind": "series",
+   "name": "jp_mof_flows",
+   "ref": "jp_mof_flows",
+   "sources": [
+    "jp_mof_flows"
+   ]
+  },
+  "levetf_rebalance:CL": {
+   "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
+   "key": "levetf_rebalance",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "levetf_rebalance:CL"
+  },
+  "levetf_rebalance:GC": {
+   "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
+   "key": "levetf_rebalance",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "levetf_rebalance:GC"
+  },
+  "levetf_rebalance:NG": {
+   "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
+   "key": "levetf_rebalance",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "levetf_rebalance:NG"
+  },
+  "loadshedding": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "loadshedding",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "loadshedding"
+  },
+  "mba_refi": {
+   "detail": "MBA history licence unknown",
+   "key": "mba_refi",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "mba_refi"
+  },
+  "nbs_pmi": {
+   "key": "nbs_pmi",
+   "kind": "series",
+   "name": "nbs_pmi",
+   "ref": "nbs_pmi",
+   "sources": [
+    "nbs_pmi"
+   ]
+  },
+  "nfa_gdp:AU": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:AU",
+   "ref": "nfa_gdp:AU",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:BR": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:BR",
+   "ref": "nfa_gdp:BR",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:CA": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:CA",
+   "ref": "nfa_gdp:CA",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:CH": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:CH",
+   "ref": "nfa_gdp:CH",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:EA": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:EA",
+   "ref": "nfa_gdp:EA",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:GB": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:GB",
+   "ref": "nfa_gdp:GB",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:IN": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:IN",
+   "ref": "nfa_gdp:IN",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:JP": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:JP",
+   "ref": "nfa_gdp:JP",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:KR": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:KR",
+   "ref": "nfa_gdp:KR",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:MX": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:MX",
+   "ref": "nfa_gdp:MX",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:NO": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:NO",
+   "ref": "nfa_gdp:NO",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:NZ": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:NZ",
+   "ref": "nfa_gdp:NZ",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:SE": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:SE",
+   "ref": "nfa_gdp:SE",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "nfa_gdp:ZA": {
+   "key": "nfa_gdp",
+   "kind": "series",
+   "name": "nfa_gdp:ZA",
+   "ref": "nfa_gdp:ZA",
+   "sources": [
+    "imf_iip"
+   ]
+  },
+  "norges_fx": {
+   "key": "norges_fx",
+   "kind": "series",
+   "name": "norges_fx",
+   "ref": "norges_fx",
+   "sources": [
+    "norges_fx"
+   ]
+  },
+  "oni_index": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "oni_index",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "oni_index"
+  },
+  "opec_quota_change": {
+   "key": "opec_quota_change",
+   "kind": "event",
+   "name": "event:commodity_policy_events:production_target:change_kbd",
+   "ref": "opec_quota_change",
+   "sources": [
+    "commodity_policy_events"
+   ]
+  },
+  "pboc_gold": {
+   "detail": "PBoC monthly reserve template",
+   "key": "pboc_gold",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "pboc_gold"
+  },
+  "pgm_ratio": {
+   "function": "derived.named('pgm')",
+   "key": "pgm_ratio",
+   "kind": "runner_derived",
+   "ref": "pgm_ratio"
+  },
+  "planting_progress": {
+   "key": "planting_progress",
+   "kind": "series",
+   "name": "planting_progress",
+   "ref": "planting_progress",
+   "sources": [
+    "nass_crop_progress"
+   ]
+  },
+  "primary_dealer_positions": {
+   "key": "primary_dealer_positions",
+   "kind": "series",
+   "name": "primary_dealer_positions",
+   "ref": "primary_dealer_positions",
+   "sources": [
+    "nyfed_pd"
+   ]
+  },
+  "rate_diff_2y:AU": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:AU"
+  },
+  "rate_diff_2y:BR": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:BR"
+  },
+  "rate_diff_2y:CA": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:CA"
+  },
+  "rate_diff_2y:CH": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:CH"
+  },
+  "rate_diff_2y:CL": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:CL"
+  },
+  "rate_diff_2y:CO": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:CO"
+  },
+  "rate_diff_2y:CZ": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:CZ"
+  },
+  "rate_diff_2y:EU": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:EU"
+  },
+  "rate_diff_2y:GB": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:GB"
+  },
+  "rate_diff_2y:HU": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:HU"
+  },
+  "rate_diff_2y:JP": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:JP"
+  },
+  "rate_diff_2y:KR": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:KR"
+  },
+  "rate_diff_2y:MX": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:MX"
+  },
+  "rate_diff_2y:NO": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:NO"
+  },
+  "rate_diff_2y:NZ": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:NZ"
+  },
+  "rate_diff_2y:PL": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:PL"
+  },
+  "rate_diff_2y:SE": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:SE"
+  },
+  "rate_diff_2y:TH": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:TH"
+  },
+  "rate_diff_2y:ZA": {
+   "detail": "foreign 2-year government yields are not captured (only H.15 and the Bundesbank 10-year are declared)",
+   "key": "rate_diff_2y",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "rate_diff_2y:ZA"
+  },
+  "rig_counts:gas": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "rig_counts",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "rig_counts:gas"
+  },
+  "rig_counts:oil": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "rig_counts",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "rig_counts:oil"
+  },
+  "sahm_realtime": {
+   "detail": "status derived_public",
+   "key": "sahm_realtime",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "sahm_realtime"
+  },
+  "sep_dots_gap": {
+   "detail": "status derived_runner",
+   "key": "sep_dots_gap",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "sep_dots_gap"
+  },
+  "sge_premium": {
+   "detail": "SGE and LBMA (03-D12)",
+   "key": "sge_premium",
+   "kind": "unserved",
+   "reason": "licensed",
+   "ref": "sge_premium"
+  },
+  "snb_sight_deposits": {
+   "key": "snb_sight_deposits",
+   "kind": "series",
+   "name": "snb_sight_deposits",
+   "ref": "snb_sight_deposits",
+   "sources": [
+    "snb_sight"
+   ]
+  },
+  "snowpack": {
+   "key": "snowpack",
+   "kind": "series",
+   "name": "snowpack",
+   "ref": "snowpack",
+   "sources": [
+    "nrcs_snotel"
+   ]
+  },
+  "south_harvest": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "south_harvest",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "south_harvest"
+  },
+  "spr_sales": {
+   "key": "spr_sales",
+   "kind": "event",
+   "name": "event:energy_events:spr_sale:net_bpd",
+   "ref": "spr_sales",
+   "sources": [
+    "energy_events"
+   ]
+  },
+  "tfx_retail_fx:FX_AUDUSD": {
+   "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
+   "key": "tfx_retail_fx",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "tfx_retail_fx:FX_AUDUSD"
+  },
+  "tfx_retail_fx:FX_NZDUSD": {
+   "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
+   "key": "tfx_retail_fx",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "tfx_retail_fx:FX_NZDUSD"
+  },
+  "tfx_retail_fx:FX_USDMXN": {
+   "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
+   "key": "tfx_retail_fx",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "tfx_retail_fx:FX_USDMXN"
+  },
+  "tfx_retail_fx:FX_USDZAR": {
+   "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
+   "key": "tfx_retail_fx",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "tfx_retail_fx:FX_USDZAR"
+  },
+  "tic_official": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "tic_official",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "tic_official"
+  },
+  "tips10_yield": {
+   "key": "tips10_yield",
+   "kind": "series",
+   "name": "tips_10y",
+   "ref": "tips10_yield",
+   "sources": [
+    "fred_dfii10"
+   ]
+  },
+  "tot_index:AU": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:AU"
+  },
+  "tot_index:BR": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:BR"
+  },
+  "tot_index:CA": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:CA"
+  },
+  "tot_index:CL": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:CL"
+  },
+  "tot_index:NO": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:NO"
+  },
+  "tot_index:NZ": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:NZ"
+  },
+  "tot_index:ZA": {
+   "detail": "public commodity prices and lagged Comtrade export weights are not captured",
+   "key": "tot_index",
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "tot_index:ZA"
+  },
+  "unica_mix": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "unica_mix",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "unica_mix"
+  },
+  "us_de_10y": {
+   "key": "us_de_10y",
+   "kind": "series",
+   "name": "us_de_10y",
+   "ref": "us_de_10y",
+   "sources": [
+    "buba_10y"
+   ]
+  },
+  "us_fiscal": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "us_fiscal",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "us_fiscal"
+  },
+  "us_mint_sales": {
+   "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
+   "key": "us_mint_sales",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "us_mint_sales"
+  },
+  "us_surveys:empire": {
+   "key": "us_surveys",
+   "kind": "series",
+   "name": "us_surveys:empire",
+   "ref": "us_surveys:empire",
+   "sources": [
+    "fred_empire",
+    "fred_payems",
+    "fred_philly",
+    "fred_sloos"
+   ]
+  },
+  "us_surveys:payrolls": {
+   "key": "us_surveys",
+   "kind": "series",
+   "name": "us_surveys:payrolls",
+   "ref": "us_surveys:payrolls",
+   "sources": [
+    "fred_empire",
+    "fred_payems",
+    "fred_philly",
+    "fred_sloos"
+   ]
+  },
+  "us_surveys:philly": {
+   "key": "us_surveys",
+   "kind": "series",
+   "name": "us_surveys:philly",
+   "ref": "us_surveys:philly",
+   "sources": [
+    "fred_empire",
+    "fred_payems",
+    "fred_philly",
+    "fred_sloos"
+   ]
+  },
+  "us_surveys:sloos": {
+   "key": "us_surveys",
+   "kind": "series",
+   "name": "us_surveys:sloos",
+   "ref": "us_surveys:sloos",
+   "sources": [
+    "fred_empire",
+    "fred_payems",
+    "fred_philly",
+    "fred_sloos"
+   ]
+  },
+  "usda_cash_basis:corn": {
+   "key": "usda_cash_basis",
+   "kind": "series",
+   "name": "usda_cash_basis:corn",
+   "ref": "usda_cash_basis:corn",
+   "sources": [
+    "usda_ams"
+   ]
+  },
+  "usda_cash_basis:soybeans": {
+   "key": "usda_cash_basis",
+   "kind": "series",
+   "name": "usda_cash_basis:soybeans",
+   "ref": "usda_cash_basis:soybeans",
+   "sources": [
+    "usda_ams"
+   ]
+  },
+  "usda_cash_basis:wheat": {
+   "key": "usda_cash_basis",
+   "kind": "series",
+   "name": "usda_cash_basis:wheat",
+   "ref": "usda_cash_basis:wheat",
+   "sources": [
+    "usda_ams"
+   ]
+  },
+  "usda_exports:corn": {
+   "key": "usda_exports",
+   "kind": "series",
+   "name": "usda_exports:corn",
+   "ref": "usda_exports:corn",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_exports:cotton": {
+   "key": "usda_exports",
+   "kind": "series",
+   "name": "usda_exports:cotton",
+   "ref": "usda_exports:cotton",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_exports:soybeans": {
+   "key": "usda_exports",
+   "kind": "series",
+   "name": "usda_exports:soybeans",
+   "ref": "usda_exports:soybeans",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_exports:wheat": {
+   "key": "usda_exports",
+   "kind": "series",
+   "name": "usda_exports:wheat",
+   "ref": "usda_exports:wheat",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_flash_sales:corn": {
+   "key": "usda_flash_sales",
+   "kind": "series",
+   "name": "usda_flash_sales:corn",
+   "ref": "usda_flash_sales:corn",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_flash_sales:cotton": {
+   "key": "usda_flash_sales",
+   "kind": "series",
+   "name": "usda_flash_sales:cotton",
+   "ref": "usda_flash_sales:cotton",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_flash_sales:soybeans": {
+   "key": "usda_flash_sales",
+   "kind": "series",
+   "name": "usda_flash_sales:soybeans",
+   "ref": "usda_flash_sales:soybeans",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_flash_sales:wheat": {
+   "key": "usda_flash_sales",
+   "kind": "series",
+   "name": "usda_flash_sales:wheat",
+   "ref": "usda_flash_sales:wheat",
+   "sources": [
+    "usda_esr"
+   ]
+  },
+  "usda_meat_cutout:beef": {
+   "key": "usda_meat_cutout",
+   "kind": "series",
+   "name": "usda_meat_cutout:beef",
+   "ref": "usda_meat_cutout:beef",
+   "sources": [
+    "usda_ams"
+   ]
+  },
+  "usda_meat_cutout:pork": {
+   "key": "usda_meat_cutout",
+   "kind": "series",
+   "name": "usda_meat_cutout:pork",
+   "ref": "usda_meat_cutout:pork",
+   "sources": [
+    "usda_ams"
+   ]
+  },
+  "ust_coupon_sizes": {
+   "detail": "event source [('treasury_ops', 'refunding')] has no reference mapping yet",
+   "key": "ust_coupon_sizes",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_coupon_sizes"
+  },
+  "ust_fly_h15": {
+   "key": "ust_fly_h15",
+   "kind": "series",
+   "name": "ust_fly_h15",
+   "ref": "ust_fly_h15",
+   "sources": [
+    "fred_dgs10",
+    "fred_dgs2",
+    "fred_dgs5"
+   ]
+  },
+  "ust_ret_since_foreign_close:CN": {
+   "detail": "status derived_runner",
+   "key": "ust_ret_since_foreign_close",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_ret_since_foreign_close:CN"
+  },
+  "ust_ret_since_foreign_close:FGBL": {
+   "detail": "status derived_runner",
+   "key": "ust_ret_since_foreign_close",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_ret_since_foreign_close:FGBL"
+  },
+  "ust_ret_since_foreign_close:JB": {
+   "detail": "status derived_runner",
+   "key": "ust_ret_since_foreign_close",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_ret_since_foreign_close:JB"
+  },
+  "ust_ret_since_foreign_close:R": {
+   "detail": "status derived_runner",
+   "key": "ust_ret_since_foreign_close",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_ret_since_foreign_close:R"
+  },
+  "ust_ret_since_foreign_close:XM": {
+   "detail": "status derived_runner",
+   "key": "ust_ret_since_foreign_close",
+   "kind": "unserved",
+   "reason": "needs_definition",
+   "ref": "ust_ret_since_foreign_close:XM"
+  },
+  "wasde_stocks_revision:corn": {
+   "key": "wasde_stocks_revision",
+   "kind": "series",
+   "name": "wasde_stocks_revision:corn",
+   "ref": "wasde_stocks_revision:corn",
+   "sources": [
+    "usda_wasde"
+   ]
+  },
+  "wasde_stocks_revision:soybeans": {
+   "key": "wasde_stocks_revision",
+   "kind": "series",
+   "name": "wasde_stocks_revision:soybeans",
+   "ref": "wasde_stocks_revision:soybeans",
+   "sources": [
+    "usda_wasde"
+   ]
+  },
+  "wasde_stocks_revision:wheat": {
+   "key": "wasde_stocks_revision",
+   "kind": "series",
+   "name": "wasde_stocks_revision:wheat",
+   "ref": "wasde_stocks_revision:wheat",
+   "sources": [
+    "usda_wasde"
+   ]
+  },
+  "wti_spot": {
+   "key": "wti_spot",
+   "kind": "series",
+   "name": "wti_spot",
+   "ref": "wti_spot",
+   "sources": [
+    "fred_dcoilwtico"
+   ]
+  }
+ },
+ "source": "manhattan.ops.source_catalogue.panel_name"
+}

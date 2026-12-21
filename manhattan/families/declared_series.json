@@ -1,4 +1,24 @@
 {
+ "acm_term_premium": {
+  "availability": {
+   "day_mapping": "usable from the first close after publication",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: NY Fed publishes with a lag and re-estimates the model; first-release vintages needed"
+  },
+  "description": "New York Fed Adrian-Crump-Moench 10-year term premium estimate, daily",
+  "executables": 4608,
+  "families": [
+   "B4-F206"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "acm_term_premium"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 7
+ },
  "afp_forwards": {
   "availability": {
    "day_mapping": "usable from the first close after publication",
@@ -71,6 +91,26 @@
    "bcom_weight_change:ZW"
   ],
   "licence": "unknown",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "bill_supply": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Treasury auction announcements"
+  },
+  "description": "announced net Treasury bill issuance for the coming week (offering amounts minus maturities)",
+  "executables": 2304,
+  "families": [
+   "B2-F69"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "bill_supply"
+  ],
+  "licence": "public",
   "period_label": "publication_date",
   "publication_lag_days": null
  },
@@ -167,13 +207,14 @@
    "reference": "UNVERIFIED: central bank decision statements"
   },
   "description": "central bank policy-rate decisions per country (rate and decision time)",
-  "executables": 6048,
+  "executables": 10368,
   "families": [
    "B3-F176",
+   "B3-F177",
    "B3-F179"
   ],
   "frequency": "irregular",
-  "hypothesis_universes": 3,
+  "hypothesis_universes": 5,
   "keys": [
    "cb_policy_rate:AU",
    "cb_policy_rate:CA",
@@ -272,6 +313,26 @@
   "licence": "public",
   "period_label": "publication_date",
   "publication_lag_days": null
+ },
+ "cleveland_nowcast": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: Cleveland Fed publishes each business day; history of first-published values needed (vintages)"
+  },
+  "description": "Cleveland Fed inflation nowcast of the current quarter's CPI (annualised), daily, as first published each day",
+  "executables": 2880,
+  "families": [
+   "B5-F234"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "cleveland_nowcast"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
  },
  "cme_margin_changes": {
   "availability": {
@@ -415,13 +476,14 @@
    "reference": "UNVERIFIED: CFTC release schedule, Tuesday positions released Friday 15:30 ET; shutdown delays per vintage"
   },
   "description": "CFTC Traders in Financial Futures, leveraged-fund net position by contract as a share of open interest (first release)",
-  "executables": 2304,
+  "executables": 4608,
   "families": [
    "B1-F09"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 4,
   "keys": [
+   "cot_tff:FV",
    "cot_tff:FX_AUDUSD",
    "cot_tff:FX_EURUSD",
    "cot_tff:FX_GBPUSD",
@@ -430,7 +492,10 @@
    "cot_tff:FX_USDCHF",
    "cot_tff:FX_USDJPY",
    "cot_tff:FX_USDNOK",
-   "cot_tff:FX_USDSEK"
+   "cot_tff:FX_USDSEK",
+   "cot_tff:TU",
+   "cot_tff:TY",
+   "cot_tff:US"
   ],
   "licence": "public",
   "period_label": "observation_date",
@@ -709,14 +774,15 @@
    "reference": "UNVERIFIED: index closes"
   },
   "description": "quarter-to-date return of a domestic equity index minus a domestic long-bond index (US, UK)",
-  "executables": 1920,
+  "executables": 5760,
   "families": [
    "B1-F23"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 3,
   "keys": [
-   "eq_bond_qtd:GB"
+   "eq_bond_qtd:GB",
+   "eq_bond_qtd:US"
   ],
   "licence": "unknown",
   "period_label": "observation_date",
@@ -729,13 +795,13 @@
    "reference": "UNVERIFIED: index close"
   },
   "description": "daily close of a broad US equity index (for its own past returns)",
-  "executables": 4320,
+  "executables": 6240,
   "families": [
    "B1-F25",
    "B2-F120"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 3,
+  "hypothesis_universes": 5,
   "keys": [
    "eq_index_ret"
   ],
@@ -770,13 +836,14 @@
    "reference": "UNVERIFIED: CME daily stock reports; LME data licensed"
   },
   "description": "COMEX registered warehouse stocks (copper, silver, gold) and LME on-warrant aluminium stocks",
-  "executables": 1152,
+  "executables": 2304,
   "families": [
    "B1-F43"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
+   "exchange_stocks:ALI",
    "exchange_stocks:GC",
    "exchange_stocks:HG",
    "exchange_stocks:SI"
@@ -815,12 +882,13 @@
    "reference": "UNVERIFIED: constructed from daily yields and the FOMC calendar"
   },
   "description": "change of the 2-year Treasury yield from the close before to the close of each FOMC statement day, dated on the statement day",
-  "executables": 1920,
+  "executables": 3120,
   "families": [
+   "B1-F21",
    "B5-F236"
   ],
   "frequency": "irregular",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "fomc_2y_change"
   ],
@@ -875,6 +943,72 @@
    "foreign_equity_netbuy:PH",
    "foreign_equity_netbuy:TH",
    "foreign_equity_netbuy:TW"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "fred_housing": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Census new residential construction calendar; Freddie Mac Thursday release"
+  },
+  "description": "US housing starts (HOUST, first release) and the 30-year mortgage rate (MORTGAGE30US, weekly), columns houst and mortgage30",
+  "executables": 5280,
+  "families": [
+   "B3-F165",
+   "B3-F166"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "fred_housing:houst",
+   "fred_housing:mortgage30"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "fred_macro_daily": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: FRED publication timing"
+  },
+  "description": "FRED daily series: 10-year breakeven inflation (T10YIE), and SOFR minus the interest rate on reserve balances floored at zero, max(SOFR - IORB, 0), so that only repo spikes register (columns t10yie and sofr_iorb_pos)",
+  "executables": 13248,
+  "families": [
+   "B4-F222",
+   "B4-F225",
+   "B5-F239"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 5,
+  "keys": [
+   "fred_macro_daily:sofr_iorb_pos",
+   "fred_macro_daily:t10yie"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "fred_stress": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: FRED release timing; STLFSI is weekly and is carried forward"
+  },
+  "description": "St. Louis Fed Financial Stress Index (STLFSI4, weekly) and Moody's Baa minus 10-year Treasury spread (BAA10Y, daily), columns stlfsi and baa10y",
+  "executables": 4320,
+  "families": [
+   "B3-F180"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "fred_stress:baa10y",
+   "fred_stress:stlfsi"
   ],
   "licence": "public",
   "period_label": "observation_date",
@@ -1002,6 +1136,26 @@
   "period_label": "observation_date",
   "publication_lag_days": 1
  },
+ "gdpnow": {
+  "availability": {
+   "day_mapping": "usable from the first close after the update",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Atlanta Fed update calendar; archived first-published values"
+  },
+  "description": "Atlanta Fed GDPNow estimate of current-quarter real GDP growth, as first published on each update day",
+  "executables": 2880,
+  "families": [
+   "B5-F235"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "gdpnow"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
  "gold_etf_holdings": {
   "availability": {
    "day_mapping": "usable from the close of the next session",
@@ -1070,21 +1224,37 @@
    "reference": "H.10 is published the next business day in the afternoon (manhattan.ops.timing us_fed_fx)"
   },
   "description": "log of the USD value of one unit of each currency, Federal Reserve H.10 noon buying rates (FRED DEX*), plus the broad trade-weighted dollar index (DTWEXBGS) as column usd_broad",
-  "executables": 11712,
+  "executables": 49632,
   "families": [
+   "B3-F133",
+   "B3-F134",
+   "B3-F143",
+   "B3-F167",
+   "B3-F168",
+   "B3-F169",
    "B3-F170",
+   "B4-F200",
+   "B4-F212",
+   "B4-F214",
    "B4-F218",
    "B4-F233"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 5,
+  "hypothesis_universes": 16,
   "keys": [
+   "h10_logfx:AUD",
+   "h10_logfx:BRL",
+   "h10_logfx:CNY",
    "h10_logfx:FX_USDINR",
    "h10_logfx:FX_USDKRW",
    "h10_logfx:FX_USDMYR",
    "h10_logfx:FX_USDSGD",
    "h10_logfx:FX_USDTHB",
    "h10_logfx:FX_USDTWD",
+   "h10_logfx:GBP",
+   "h10_logfx:INR",
+   "h10_logfx:JPY",
+   "h10_logfx:ZAR",
    "h10_logfx:holiday_ret:FX_AUDUSD",
    "h10_logfx:holiday_ret:FX_EURUSD",
    "h10_logfx:holiday_ret:FX_GBPUSD",
@@ -1107,11 +1277,75 @@
    "h10_logfx:partners:FX_USDMXN",
    "h10_logfx:partners:FX_USDNOK",
    "h10_logfx:partners:FX_USDSEK",
-   "h10_logfx:partners:FX_USDZAR"
+   "h10_logfx:partners:FX_USDZAR",
+   "h10_logfx:skew126:FX_AUDUSD",
+   "h10_logfx:skew126:FX_EURUSD",
+   "h10_logfx:skew126:FX_GBPUSD",
+   "h10_logfx:skew126:FX_NZDUSD",
+   "h10_logfx:skew126:FX_USDBRL",
+   "h10_logfx:skew126:FX_USDCAD",
+   "h10_logfx:skew126:FX_USDCHF",
+   "h10_logfx:skew126:FX_USDINR",
+   "h10_logfx:skew126:FX_USDJPY",
+   "h10_logfx:skew126:FX_USDKRW",
+   "h10_logfx:skew126:FX_USDMXN",
+   "h10_logfx:skew126:FX_USDNOK",
+   "h10_logfx:skew126:FX_USDSEK",
+   "h10_logfx:skew126:FX_USDZAR",
+   "h10_logfx:usd_broad"
   ],
   "licence": "public",
   "period_label": "observation_date",
   "publication_lag_days": 1
+ },
+ "h15_curve": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.15 / FRED DGS10, DGS2, DFII10; release timing UNVERIFIED"
+  },
+  "description": "H.15 constant-maturity yields, columns slope_10y_2y (10-year minus 2-year) and tips10 (10-year TIPS), daily",
+  "executables": 4416,
+  "families": [
+   "B5-F237",
+   "B5-F238"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "h15_curve:slope_10y_2y",
+   "h15_curve:tips10"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "h41": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: H.4.1 Thursday 16:30 ET; holiday shifts"
+  },
+  "description": "Federal Reserve H.4.1 weekly items: reserve balances, central bank liquidity swaps, securities held in custody for foreign official accounts, SOMA holdings (columns)",
+  "executables": 21120,
+  "families": [
+   "B2-F59",
+   "B2-F60",
+   "B2-F71",
+   "B2-F79",
+   "B3-F198"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 9,
+  "keys": [
+   "h41:custody",
+   "h41:reserves",
+   "h41:soma",
+   "h41:swaps"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
  },
  "harvest_active": {
   "availability": {
@@ -1174,6 +1408,26 @@
    "hogs_pigs"
   ],
   "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "ig_issuance": {
+  "availability": {
+   "day_mapping": "usable from the first close after the week ends",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: commercial data providers"
+  },
+  "description": "weekly US investment-grade corporate bond issuance (USD)",
+  "executables": 4320,
+  "families": [
+   "B2-F72"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ig_issuance"
+  ],
+  "licence": "licensed",
   "period_label": "period_end",
   "publication_lag_days": null
  },
@@ -1241,6 +1495,26 @@
    "industrial_production:PL",
    "industrial_production:TH",
    "industrial_production:ZA"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "jobless_claims": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: DOL Thursday 08:30 ET"
+  },
+  "description": "US initial jobless claims, four-week average, first release",
+  "executables": 8640,
+  "families": [
+   "B2-F77"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "jobless_claims"
   ],
   "licence": "public",
   "period_label": "period_end",
@@ -1328,6 +1602,26 @@
   "period_label": "observation_date",
   "publication_lag_days": 1
  },
+ "mba_refi": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: MBA Wednesday 07:00 ET release; licensing of history unverified"
+  },
+  "description": "MBA weekly refinance application index (first release)",
+  "executables": 3072,
+  "families": [
+   "B1-F19"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "mba_refi"
+  ],
+  "licence": "unknown",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
  "nbs_pmi": {
   "availability": {
    "day_mapping": "usable from the first close after the release",
@@ -1335,12 +1629,13 @@
    "reference": "UNVERIFIED: NBS last day of the month 09:30 Beijing"
   },
   "description": "China NBS official manufacturing PMI, first release",
-  "executables": 3840,
+  "executables": 7680,
   "families": [
+   "B2-F99",
    "B3-F175"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
    "nbs_pmi"
   ],
@@ -1502,6 +1797,26 @@
   "period_label": "period_end",
   "publication_lag_days": null
  },
+ "primary_dealer_positions": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: NY Fed Thursday release for the week ended the prior Wednesday"
+  },
+  "description": "NY Fed primary dealer net positions in Treasury coupons (all maturities), weekly, first release",
+  "executables": 3840,
+  "families": [
+   "B5-F240"
+  ],
+  "frequency": "weekly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "primary_dealer_positions"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
  "rate_diff_2y": {
   "availability": {
    "day_mapping": "usable from the close of the next session",
@@ -1559,6 +1874,46 @@
   ],
   "licence": "unknown",
   "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "sahm_realtime": {
+  "availability": {
+   "day_mapping": "usable from the first close after the employment report",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: FRED computes it from first-release unemployment; release with the employment report"
+  },
+  "description": "real-time Sahm-rule recession indicator (FRED SAHMREALTIME), percentage points",
+  "executables": 2880,
+  "families": [
+   "B6-F251"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 2,
+  "keys": [
+   "sahm_realtime"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "sep_dots_gap": {
+  "availability": {
+   "day_mapping": "usable at the close of the SEP day",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Federal Reserve SEP releases; futures from Norgate settlements of the SEP day (runner-side)"
+  },
+  "description": "median FOMC dot for the end of next year minus the fed funds futures rate for the same date, on each SEP release day",
+  "executables": 768,
+  "families": [
+   "B6-F257"
+  ],
+  "frequency": "irregular",
+  "hypothesis_universes": 1,
+  "keys": [
+   "sep_dots_gap"
+  ],
+  "licence": "licensed",
+  "period_label": "publication_date",
   "publication_lag_days": null
  },
  "sge_premium": {
@@ -1684,6 +2039,46 @@
   "period_label": "period_end",
   "publication_lag_days": null
  },
+ "tic_official": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: TIC release about six weeks after month end"
+  },
+  "description": "TIC monthly net foreign official purchases of long-term Treasuries",
+  "executables": 2880,
+  "families": [
+   "B2-F71"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "tic_official"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "tips10_yield": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.15 / FRED DFII10; release timing UNVERIFIED"
+  },
+  "description": "10-year TIPS real yield (H.15)",
+  "executables": 2304,
+  "families": [
+   "B1-F37"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "tips10_yield"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
  "tot_index": {
   "availability": {
    "day_mapping": "usable from the close of the next session",
@@ -1730,6 +2125,46 @@
   "period_label": "period_end",
   "publication_lag_days": null
  },
+ "us_de_10y": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: H.15 and Bundesbank daily yield publication times"
+  },
+  "description": "10-year US Treasury yield (H.15) minus 10-year German Bund yield (Bundesbank), daily",
+  "executables": 4320,
+  "families": [
+   "B2-F80"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "us_de_10y"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "us_fiscal": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: MTS eighth business day"
+  },
+  "description": "US federal deficit, 12-month rolling, as a share of GDP (Monthly Treasury Statement), first release",
+  "executables": 2304,
+  "families": [
+   "B2-F82"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "us_fiscal"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
  "us_mint_sales": {
   "availability": {
    "day_mapping": "usable from the first close after publication",
@@ -1745,6 +2180,31 @@
   "hypothesis_universes": 1,
   "keys": [
    "us_mint_sales"
+  ],
+  "licence": "public",
+  "period_label": "period_end",
+  "publication_lag_days": null
+ },
+ "us_surveys": {
+  "availability": {
+   "day_mapping": "usable from the first close after the release",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: BLS, Philadelphia Fed, New York Fed and Federal Reserve release calendars; vintages needed"
+  },
+  "description": "US monthly and quarterly releases, first release: nonfarm payrolls change (PAYEMS), the Philadelphia and New York Fed manufacturing indices, and the SLOOS net share of banks tightening C&I standards (columns payrolls, philly, empire, sloos)",
+  "executables": 12480,
+  "families": [
+   "B4-F207",
+   "B4-F223",
+   "B4-F224"
+  ],
+  "frequency": "monthly",
+  "hypothesis_universes": 7,
+  "keys": [
+   "us_surveys:empire",
+   "us_surveys:payrolls",
+   "us_surveys:philly",
+   "us_surveys:sloos"
   ],
   "licence": "public",
   "period_label": "period_end",
@@ -1839,6 +2299,70 @@
   "period_label": "observation_date",
   "publication_lag_days": 1
  },
+ "ust_coupon_sizes": {
+  "availability": {
+   "day_mapping": "usable from the first close after the announcement",
+   "kind": "release_dates",
+   "reference": "UNVERIFIED: Treasury refunding statements"
+  },
+  "description": "total announced nominal coupon issuance per refunding quarter (2y-30y), as announced",
+  "executables": 864,
+  "families": [
+   "B1-F20"
+  ],
+  "frequency": "quarterly",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ust_coupon_sizes"
+  ],
+  "licence": "public",
+  "period_label": "publication_date",
+  "publication_lag_days": null
+ },
+ "ust_fly_h15": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "H.15 / FRED DGS2, DGS5, DGS10; release timing UNVERIFIED"
+  },
+  "description": "2 x 5-year minus 2-year minus 10-year constant-maturity Treasury yields (H.15), daily",
+  "executables": 4320,
+  "families": [
+   "B2-F81"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 1,
+  "keys": [
+   "ust_fly_h15"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
+ },
+ "ust_ret_since_foreign_close": {
+  "availability": {
+   "day_mapping": "usable at the US close, applied at the next foreign close",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: needs intraday settlement times per foreign market (chat 03)"
+  },
+  "description": "return of the 10-year Treasury future from the previous foreign session close to the current US close",
+  "executables": 1152,
+  "families": [
+   "B1-F22"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "ust_ret_since_foreign_close:CN",
+   "ust_ret_since_foreign_close:FGBL",
+   "ust_ret_since_foreign_close:JB",
+   "ust_ret_since_foreign_close:R",
+   "ust_ret_since_foreign_close:XM"
+  ],
+  "licence": "licensed",
+  "period_label": "observation_date",
+  "publication_lag_days": 0
+ },
  "wasde_stocks_revision": {
   "availability": {
    "day_mapping": "usable from the first close after the release",
@@ -1860,5 +2384,26 @@
   "licence": "public",
   "period_label": "publication_date",
   "publication_lag_days": null
+ },
+ "wti_spot": {
+  "availability": {
+   "day_mapping": "usable from the close of the next session",
+   "kind": "daily_lag",
+   "reference": "UNVERIFIED: EIA daily spot series publication lag"
+  },
+  "description": "WTI Cushing spot price (EIA)",
+  "executables": 6912,
+  "families": [
+   "B2-F58",
+   "B2-F76"
+  ],
+  "frequency": "daily",
+  "hypothesis_universes": 2,
+  "keys": [
+   "wti_spot"
+  ],
+  "licence": "public",
+  "period_label": "observation_date",
+  "publication_lag_days": 1
  }
 }

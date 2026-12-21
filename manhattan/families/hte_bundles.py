@@ -65,9 +65,12 @@ SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", 
 # series_xs characteristics a futures or spot panel serves: column name -> (char, window)
 XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252),
             "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252)}
+SERVED_PATH = C.HERE / "served_refs.json"
+SERVED = json.loads(SERVED_PATH.read_text())["refs"] if SERVED_PATH.exists() else {}
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
 DECLARED_SETS_PATH = C.HERE / "declared_sets.json"
-DECLARED_NAMES = json.loads(DECLARED_NAMES_PATH.read_text())["names"]
+DECLARED_NAMES = {**json.loads(DECLARED_NAMES_PATH.read_text())["names"],
+                  **{r: x["name"] for r, x in SERVED.items() if x["kind"] in ("series", "derived", "event")}}
 # event_window: "<record source>:<entity>" -> chat 03's declared event name 'event:<source>:<type>[:<attr>]'
 EVENT_NAMES = json.loads(DECLARED_NAMES_PATH.read_text()).get("events", {})
 _SETS = json.loads(DECLARED_SETS_PATH.read_text())["sets"] if DECLARED_SETS_PATH.exists() else []
@@ -99,13 +102,22 @@ def _series_refs(h: dict):
     sig = h["signal"]
     if sig.get("driver") in SPREAD_ALIASES:
         return None
-    if sig["kind"] == "series_ts" and sig.get("transform") in ("level", "change", "zscore"):
+    if sig["kind"] in ("series_ts", "series_xs") and sig.get("transform") in ("level", "change", "zscore"):
         return {k: v for k, v in sig["series"].items()}, {k: 1.0 for k in sig["series"]}
     if sig["kind"] == "spread_ts" and sig.get("driver") and not sig["driver"].startswith(DRIVER):
         legs = sig["legs"]
         g = sum(abs(float(w)) for w in legs.values())
         return {k: sig["driver"] for k in legs}, {k: float(w) / g for k, w in legs.items()}
     return None
+
+
+def panel_ref(ref: str, label: str) -> str:
+    """The reference as chat 03 serves it (declared_series.json): a last part naming the instrument is the draft
+    Norgate root (the data's name, whatever panel layout the bundle is converted for)."""
+    parts = ref.split(":")
+    if len(parts) > 1 and parts[-1] == label and label in DRAFT_NORGATE_ROOTS:
+        parts[-1] = DRAFT_NORGATE_ROOTS[label]
+    return ":".join(parts)
 
 
 def _entries(h: dict, root_map: dict, instruments):
@@ -119,9 +131,15 @@ def _entries(h: dict, root_map: dict, instruments):
         ref = refs[lab]
         if ref.startswith((DRIVER, H10)):
             return None, "reads a panel or derived column, not a declared series"
-        name = DECLARED_NAMES.get(ref)
+        pref = panel_ref(ref, lab)
+        name = DECLARED_NAMES.get(pref)
         if name is None:
-            return None, f"declared series {ref.split(':')[0]}: no served name yet (chat 03 mapping, DECLARED_SERIES.md)"
+            x = SERVED.get(pref)
+            if x is None:
+                return None, f"declared series {ref.split(':')[0]}: no served name yet (chat 03 mapping, DECLARED_SERIES.md)"
+            if x["kind"] == "unserved":
+                return None, f"declared series unserved: {x['reason']} ({ref.split(':')[0]})"
+            return None, f"declared series served as {x['kind']} ({ref.split(':')[0]}): no template reads it yet"
         root = root_map.get(lab)
         if root is None:
             return None, f"instrument {lab} has no root in the map"
@@ -766,13 +784,57 @@ def _series(cache, dom, p):
             if d is None:
                 cache_x[name] = None
             else:
-                x = obs_transform(d["value"][:T], d["period"][:T], d["age_days"][:T], p["transform"],
+                per = d["period"][:T] if "period" in d else np.arange(T) - np.asarray(d["rows_since"], float)[:T]
+                x = obs_transform(d["value"][:T], per, d["age_days"][:T], p["transform"],
                                   int(p["lookback"]), float(p["max_age_days"]))
                 with np.errstate(invalid="ignore"):
                     cache_x[name] = np.where(np.isfinite(x) & (np.abs(x) > float(p["threshold"])), np.sign(x), 0.0)
         g = cache_x[name]
         if g is not None:
             out[:, col] += float(w) * g
+    return out
+
+
+def _xsd(cache, dom, p):
+    """series_xs on declared series: rank the roots of ``p["series"]`` on the observation transform of each one's
+    series; long the top ``n_long`` and short the bottom ``n_long`` (0.5/n each), flat unless the whole
+    cross-section is known and the legs differ (kinds.series_xs)."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    out = np.zeros((T, A))
+    roots = [m.root for m in cache.panel.meta[dom]] if _vendor(cache) else None
+    cols, xs = [], []
+    for j, entry in enumerate(p["series"].split("|")):
+        root, rest = entry.split("=", 1)
+        name = rest.rsplit("@", 1)[0]
+        if roots is not None:
+            if root not in roots:
+                raise PanelIndexError(f"root {root} is not in domain {dom}")
+            col = roots.index(root)
+        elif j < A:
+            col = j
+        else:
+            continue
+        d = _declared(cache, name)
+        if d is None:
+            return out
+        per = d["period"][:T] if "period" in d else np.arange(T) - np.asarray(d["rows_since"], float)[:T]
+        cols.append(col)
+        xs.append(obs_transform(d["value"][:T], per, d["age_days"][:T], p["transform"], int(p["lookback"]),
+                                float(p["max_age_days"])))
+    n = int(p["n_long"])
+    if 2 * n > len(cols):
+        return out
+    x = np.stack(xs, axis=1)
+    full = np.isfinite(x).all(axis=1)
+    order = np.argsort(np.where(np.isfinite(x), x, 0.0), axis=1, kind="stable")
+    xsrt = np.take_along_axis(x, order, axis=1)
+    live = full & (xsrt[:, n - 1] != xsrt[:, -n])
+    w = np.zeros_like(x)
+    rows = np.arange(T)[:, None]
+    w[rows, order[:, :n]] = -0.5 / n
+    w[rows, order[:, -n:]] = 0.5 / n
+    out[:, cols] = np.where(live[:, None], w, 0.0)
     return out
 
 
@@ -843,6 +905,12 @@ TEMPLATES["fam_series"] = TP.Template(
     {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
      "lookback": ("int", 1, 520), "threshold": ("float", 0.0, 1e9), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _series, lambda p: [("cum", {})])
+TEMPLATES["fam_xsd"] = TP.Template(
+    "fam_xsd", 1, {"name": "chat-02 declared cross-section", "mechanism": "a family's ranked declared series "
+                   "(catalogue)", "sign": "+", "density": "dense"},
+    {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
+     "lookback": ("int", 1, 520), "n_long": ("int", 1, 15), "max_age_days": ("int", 0, 3660)},
+    lambda p: 1, _xsd, lambda p: [("cum", {})])
 TEMPLATES["fam_event"] = TP.Template(
     "fam_event", 1, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
                      "sign": "+", "density": "sparse"},
@@ -923,6 +991,14 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
         if entries not in SERIES_SETS:
             raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
+        if kind == "series_xs":
+            N = len(entries.split("|"))
+            ns = [v for v in grid["n_long"] if 2 * v <= N]
+            if not ns:
+                return None, "n_long exceeds half the universe"
+            return "fam_xsd", {"series": [entries], "transform": [sig["transform"]],
+                               "lookback": [v for v in grid["lookback"] if v >= 1], "n_long": ns,
+                               "max_age_days": [int(v) for v in grid["max_age_days"]]}
         return "fam_series", {"series": [entries], "transform": [sig["transform"]],
                               "lookback": [v for v in grid["lookback"] if v >= 1],
                               "threshold": [float(v) for v in grid["threshold"]],
@@ -1152,6 +1228,14 @@ _BUCKETS = (
     ("no HTE panel domain", "EM swaps: no HTE domain (03-D9)"),
     ("needs a record calendar", "record calendar or holiday anchor"),
     ("no served name yet", "declared series without a served name yet (chat 03 mapping)"),
+    ("unserved: manual_capture", "declared series unserved: manual capture"),
+    ("unserved: licensed", "declared series unserved: licensed"),
+    ("unserved: not_captured", "declared series unserved: not captured"),
+    ("unserved: no_free_fixing", "declared series unserved: no free fixing"),
+    ("unserved: no_adapter", "declared series unserved: no adapter"),
+    ("unserved: needs_definition", "declared series unserved: needs definition"),
+    ("served as runner_derived", "declared series served runner-side (crack, crush, pgm, fx_risk_betas): no template yet"),
+    ("served as panel", "panel column or view (multi-driver H.10, holiday_ret): no template yet"),
     ("declared series", "declared non-price series (capture/vintages: chat 03)"),
     ("has no root in the map", "derived column, spread instrument or unmapped label"),
     ("ZQ2:", "ZQ2 (second fed funds contract: 03-D21)"),
@@ -1263,7 +1347,7 @@ def read(path: Path) -> list:
 
 def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS,
                      *, density: str = "dense") -> dict:
-    """Every declared (non-price) series key the unconverted hypotheses read, by data source, with the catalogue's
+    """Every declared (non-price) series key the catalogue's hypotheses read, by data source, with the catalogue's
     publication contract and what each source blocks. A key's last part is renamed to the panel root where it names
     an instrument the panel holds (``<source>:<column>:<root>``), which is the naming the declared-series domain is
     asked to use."""
@@ -1280,12 +1364,12 @@ def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, 
             hyps[S.spec_id(hs)] = (f["key"], h, len(C.bindings_of(hs, vs[0])) * len(vs) // U, U)
     out = {}
     for r in man["rows"]:
-        if r["converted"] or "declared" not in r["reason"]:
-            continue
         key, h, e, U = hyps[r["hypothesis"]]
         sig = h["signal"]
         refs = list((sig.get("series") or {}).values()) + ([sig["driver"]] if sig.get("driver") else [])
-        for src in sorted({x.split(":")[0] for x in refs} - {"norgate_cumret"}):
+        if r["hte_domain"] is None:              # EM swaps: no panel domain to trade them on (03-D9)
+            continue
+        for src in sorted({x.split(":")[0] for x in refs} - {"norgate_cumret"} - set(SPREAD_ALIASES)):
             d = doc["data"][src]
             o = out.setdefault(src, {"frequency": d.get("frequency"), "period_label": d.get("period_label"),
                                      "availability": d.get("availability"),
@@ -1337,3 +1421,14 @@ def write_declared_request() -> None:
     text = DECLARED_MD.read_text()
     a, b = text.index("<!-- declared:begin"), text.index("<!-- declared:end -->") + len("<!-- declared:end -->\n")
     DECLARED_MD.write_text(text[:a] + declared_markdown(req) + text[b:])
+
+
+def write_served_snapshot(commit: str) -> None:
+    """``served_refs.json``: chat 03's ``source_catalogue.panel_name`` for every reference of declared_series.json
+    (run where PR #124's code is importable; ``commit`` is that code's commit)."""
+    from manhattan.ops import source_catalogue as SCAT
+    req = json.loads(DECLARED_JSON.read_text())
+    refs = sorted({k for v in req.values() for k in v["keys"]})
+    SERVED_PATH.write_text(json.dumps({"source": "manhattan.ops.source_catalogue.panel_name", "commit": commit,
+                                       "refs": {r: SCAT.panel_name(r) for r in refs}}, indent=1, sort_keys=True)
+                           + "\n")

@@ -90,3 +90,13 @@ def test_declared_series_request_is_current():
     assert json.loads(HB.DECLARED_JSON.read_text()) == json.loads(json.dumps(req))
     assert HB.declared_markdown(req) in HB.DECLARED_MD.read_text()
     assert all(k.split(":")[0] == src for src, v in req.items() for k in v["keys"])
+
+
+def test_served_snapshot_covers_every_declared_reference():
+    import json
+    req = json.loads(HB.DECLARED_JSON.read_text())
+    refs = {k for v in req.values() for k in v["keys"]}
+    served = json.loads(HB.SERVED_PATH.read_text())
+    assert set(served["refs"]) == refs and served["commit"]
+    assert all(x["kind"] in ("series", "event", "derived", "panel", "runner_derived", "unserved")
+               for x in served["refs"].values())

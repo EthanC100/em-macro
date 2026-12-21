@@ -26,14 +26,14 @@ def panel():
 
 
 def test_templates_are_in_hte_and_not_in_the_compiler():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series", "fam_xsd", "fam_event"):
         assert t in TP.TEMPLATES and not TP.TEMPLATES[t].test_only
         assert t not in OC.KINDS                                     # 02-D7: nothing in the compiler or KINDS
     assert set(TP.PRODUCTION_TEMPLATES) == {"trend", "xsmom", "meanrev", "breakout", "carry"}
 
 
 def test_every_template_passes_the_hte_pit_probe():
-    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series"):
+    for t in ("fam_window", "fam_lead", "fam_spread", "fam_xs", "fam_own", "fam_signed", "fam_series", "fam_xsd", "fam_event"):
         res = pit.probe(t)
         assert res["passed"] and res["checks"] == res["expected_checks"] > 0, (t, res)
 

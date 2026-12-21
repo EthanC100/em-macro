@@ -214,13 +214,19 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
 ## HTE bundles: the families on the real-data screen (03-D17)
 
 `manhattan/families/hte_bundles.py` turns the catalogue into the `--bundles` input of chat 03's screen
-(`scripts/manhattan_real_screen.py`, PR #124). Three templates carry the families that a futures panel serves today:
+(`scripts/manhattan_real_screen.py`, PR #124). Nine templates carry the families the panel serves:
 
 | template | catalogue form | positions from |
 |---|---|---|
 | `fam_window` | `scheduled_window` with a rule anchor | the calendar only (no data) |
 | `fam_lead` | `series_ts`, change of one futures driver | the driver root's cumulative same-contract log return (03-D18) |
 | `fam_spread` | `spread_ts`, z-score of a two-leg log spread | the two roots' cumulative same-contract log returns |
+| `fam_xs` | `series_xs` on a characteristic of the panel | skew, w52, beta252, turnover63, logoi or cgo of each root |
+| `fam_own` | `series_ts` on each root's own characteristic | rvol20, streak, abvol, lowvol or cover_ret of each root |
+| `fam_signed` | `signed_window` on a period-to-date basket difference | the baskets' cumulative log returns (`columns.py`) |
+| `fam_series` | `series_ts` / `spread_ts` on declared series | chat 03's `panel.declared(name)` (`served_refs.json`) |
+| `fam_xsd` | `series_xs` on declared series | the same, ranked across roots |
+| `fam_event` | `event_window` | chat 03's declared event arrays (`rows_since`, the direction attribute) |
 
 - **Registration.** The templates register in `manhattan.hte.templates` when the module is imported, and pass HTE's
   PIT probe like every template. They are not in `manhattan.ops.compiler` or `KINDS` (02-D7).
@@ -309,29 +315,67 @@ panel the real run would build: the 2026-11 export's 24 commodity roots, FGBL, R
   [DECLARED_SERIES.md](DECLARED_SERIES.md)). Templates that read chat 03's views are flat on HTE's older
   synthetic panel and raise on a vendor panel that lacks the view. With PR #124 they pass the PIT probe on its
   synthetic activity and declared arrays.
+- Step 4, on chat 03's `panel_name` (PR #124 at f84f875): 38.9%.
+  - `served_refs.json` is a snapshot of `source_catalogue.panel_name` for every reference in
+    `declared_series.json`: 413 references from 103 sources.
+  - The request list now covers every hypothesis-universe that reads a declared series, whatever blocks it first.
+    That is the 354 references chat 03 resolved at 6075adb, plus 59 from hypotheses blocked first by the
+    re-export.
+  - Served series, derived names and event-array names convert through `fam_series`. Event arrays have no
+    `period`, so an observation is an event (row − `rows_since`).
+  - `fam_xsd` ranks a cross-section of declared series (series_xs).
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 72 | 22.8% |
-| variants | 17,205 | 4,863 | 28.3% |
-| executables | 1,000,080 | 270,240 | 27.0% |
+| hypotheses | 316 | 116 | 36.7% |
+| variants | 17,205 | 7,054 | 41.0% |
+| executables | 1,000,080 | 389,088 | 38.9% |
 
-66 families, 89 HTE specs, 14,572 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+106 families, 143 HTE specs, 24,428 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | awaiting re-export (ZT ZF ZN ZB ZQ CGB FGBS) | 87 | 224,496 |
-| declared series without a served name yet (chat 03 mapping) | 111 | 221,904 |
+| declared series unserved: manual capture | 39 | 76,896 |
 | root in the instrument draft, not in the export | 23 | 68,544 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| declared non-price series (capture/vintages: chat 03) | 23 | 52,800 |
 | record calendar or holiday anchor | 22 | 46,224 |
-| event_window (next: fam_event on the declared event arrays) | 9 | 24,000 |
+| declared non-price series (capture/vintages: chat 03) | 15 | 36,672 |
+| event_window without a served event name yet (chat 03 mapping) | 9 | 24,000 |
+| declared series served runner-side (crack, crush, pgm, fx_risk_betas): no template yet | 8 | 19,392 |
 | series_xs on a characteristic needing volume, open interest or an outside factor | 6 | 12,672 |
+| declared series unserved: not captured | 8 | 10,560 |
+| declared series unserved: licensed | 7 | 9,840 |
 | derived column, spread instrument or unmapped label | 2 | 8,352 |
 | LBS (delisted) | 2 | 5,280 |
 | ES (equity) | 1 | 4,320 |
 | ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
+**Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
+every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
+that would convert if it were served.
+
+| reason | refs | hypothesis-universes reading them | executables reading them | executables blocked only by this |
+| manual_capture | 94 | 42 | 83,232 | 76,896 |
+| licensed | 26 | 19 | 31,056 | 9,840 |
+| not_captured | 46 | 10 | 16,320 | 10,560 |
+| needs_definition | 7 | 7 | 7,968 | 0 |
+| no_free_fixing | 1 | 2 | 1,536 | 1,536 |
+| no_adapter | 1 | 1 | 960 | 960 |
+
+Largest sources per reason (executables of the hypothesis-universes reading them):
+- manual_capture: current_account 11,520, industrial_production 7,680, rig_counts 5,760, certified_stocks 4,320, hdd_anomaly 3,888, fx_reserves 3,072, foreign_equity_netbuy 2,880, tic_official 2,880
+- licensed: eq_index_ret 6,240, eq_us_vs_world_mtd 6,144, eq_bond_qtd 5,760, ig_issuance 4,320, mba_refi 3,072, sge_premium 2,400, bcom_weight_change 2,400, levetf_rebalance 720
+- not_captured: h10_logfx 5,760, cb_balance_sheets 4,800, rate_diff_2y 3,840, tot_index 1,920
+- needs_definition: sahm_realtime 2,880, bill_supply 2,304, ust_ret_since_foreign_close 1,152, ust_coupon_sizes 864, sep_dots_gap 768
+- no_free_fixing: fx_exporter_basket 1,536
+- no_adapter: brl_usd 960
+
+The 7 `needs_definition` references are chat 02's to define: sahm_realtime, bill_supply,
+ust_ret_since_foreign_close, ust_coupon_sizes and sep_dots_gap. They are all on US-curve families that also await
+the re-export, so their formulas are next in `columns.py`.
 
 **Costs and sizings in the campaign's terms** (consistency audit R2-R4, chat 01):
 
