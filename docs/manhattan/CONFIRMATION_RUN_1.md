@@ -21,6 +21,7 @@ set has been burned.
 | the held-out replication runner at **STD and LONG** (14 of the 21 runs: 13 at STD and H11 at LONG) | `manhattan/sim/pipeline_heldout.py` | done. The development pipeline unchanged; H12 with the hedge-aware test on `K` factors; M10 for H08m and H08x; the ledger view of H10 and H11 (values at the 7-day lag, gaps). The gap rule is a reading: decision 01-D8 |
 | which criteria each held-out run decides | `pipeline_heldout.required_criteria`, from `criteria.required` and `criteria_v2` | done, tested against the pre-registrations' tables |
 | routing | `run.py` | done: a held-out run has its own code identity (`CODE_FILES_HELDOUT`), its records go to `results/manhattan_sim/heldout/`, the set is drawn at the start of every call and written into the run log, seeds are on branch `k` |
+| the held-out report | `manhattan/sim/report_heldout.py` | done (section 3, item 2) |
 | the refusals | `runlog.check_heldout` (tag guard), `run.py` | unchanged: no held-out run starts without `--confirm k` on a clean commit tagged `manhattan-sim-confirm-k`. HB held-out runs are refused as not built |
 
 The new files are outside every development code hash (a test checks it), so the development records keep their
@@ -39,8 +40,10 @@ and a programme of eight families.
    - **H10, H11:** the reserve and forward estimates read through `pipeline_heldout.as_seen`.
    Only the unsplit route needs it before confirmation. Under a split gate (decision 01-D6) the HB runs wait for
    the model's repair.
-2. **A held-out report**: each run's metrics with their intervals, verdicts on `required_criteria`, and V9's M10.
-   It can reuse `metrics.summarise` and `metrics_v2`. It is needed only once a confirmation run has records.
+2. ~~A held-out report~~ **done**: `python -m manhattan.sim.report_heldout --set k` writes
+   `results/manhattan_sim/heldout/REPORT_set<k>.md` and its summary. It contains every run's metrics with
+   intervals and verdicts (the development metrics, called, not copied), M10 for V9, a verdict table by component
+   (it serves a single gate and a split gate alike, decision 01-D6) and §7's eligibility on the held-out half.
 3. **Decision 01-D8** on the gap rule: accept the reading above, or have the faithful §6.6 rule built (a gap
    across a week's end as one period covering `k` weeks at scale `s √k`). The faithful rule can be a new file
    that only gapped records use, because no development world has gaps: no development record would change.

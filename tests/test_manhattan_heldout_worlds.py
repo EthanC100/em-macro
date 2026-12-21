@@ -314,3 +314,44 @@ def test_held_out_criteria_follow_the_pre_registrations():
     p = ph.plan()
     assert len(p) == 21 and sum(z == "STD" for _, z in p) == 13 and sum(z == "HB" for _, z in p) == 7
     assert set(ph.READY) == {(s, z) for s, z in p if z != "HB"}
+
+
+# ------------------------------------------------------------------ the held-out report
+
+def test_the_held_out_report_reads_set_k_and_summarises_by_component(tmp_path, monkeypatch):
+    """Records made by the runner on a programme of 8 families (STD patched to that size for this test), with
+    hand-made parameters and a made-up hash, filed as set 1; the report must read them, call them pilots and
+    group the required rows by component."""
+    import json as _json
+    from manhattan.sim import report_heldout as rh
+    monkeypatch.setitem(world.SIZES, "STD", SMALL)
+    for sid, reps in (("H08m", 3), ("H12", 2)):
+        path = run.reps_path(sid, "STD", seeds.confirmation_branch(1), tmp_path, "heldout")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w") as f:
+            for r in range(reps):
+                rec = ph.run_replication(sid, "STD", r, HAND[sid], branch=1, sha=FAKE1)
+                rec["code"] = run.code_hash("STD", version="heldout")
+                f.write(_json.dumps(rec, default=float) + "\n")
+    text, summary = rh.build(1, tmp_path)
+    assert text.startswith("# Manhattan simulation, confirmation run 1: held-out report")
+    assert "**Incomplete" in text and summary["complete"] is False
+    assert "### H08m at STD (3 of 2000 replications)" in text and "### H12 at STD (2 of 2000 replications)" in text
+    assert "### H01 at STD" in text and "No records on file" in text and "Not built" in text
+    assert "M10" in text and "hedge-aware test (3.1): SPA size at 0.05" in text
+    comp = summary["components"]
+    assert set(comp) == set(rh.COMPONENTS)
+    assert comp["screening, candidate (ii)"].get("pilot", 0) > 0 and comp["within-family SPA test"].get("pilot", 0) > 0
+    assert summary["failures"] == 0                         # pilots decide nothing
+    other = rh.build(2, tmp_path)[1]
+    assert other["runs"] == {}                              # set 2's branch has no records
+
+
+def test_components_of_rows():
+    from manhattan.sim import report_heldout as rh
+    from manhattan.sim.metrics import Row
+    mk = lambda c, w: Row("M", w, 0, 0, 0, 1, "mean", c, "", True, "pass")
+    assert rh.components_of(mk("V1", "screening FDR, candidate (ii), batch 10")) == ["screening, candidate (ii)"]
+    assert rh.components_of(mk("V4", "linked average error, candidate (i) (3 families passed)")) == ["screening, candidate (i)"]
+    assert rh.components_of(mk("V2", "forward FDR, enrolment by E-ALL, year 3")) == ["forward test, E-ALL"]
+    assert rh.components_of(mk("V3", "SPA size at 0.05")) == ["screening, candidate (i)", "within-family SPA test"]
