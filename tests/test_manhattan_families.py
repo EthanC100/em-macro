@@ -235,3 +235,37 @@ def test_no_duplicates_or_mirrors_across_batches_1_to_3(doc3):
 def test_committed_batch_3_outputs_are_current():
     for path, text in N.outputs(BATCH3).items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+# ---------------------------------------------------------------- batch 4: coverage gaps
+
+BATCH4 = C.HERE / "batch_04.yaml"
+
+
+def test_batch_4_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_4():
+    doc4 = C.load(BATCH4)
+    assert [f["key"] for f in doc4["families"]] == [f"B4-F{i}" for i in range(200, 234)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc4, d)) == []
+        c = N.census(C.with_density(N.merged(doc4), d))
+        assert c["totals"]["families"] == 233 and c["totals"]["scientific_classes"] == 233
+        assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+    for path, text in N.outputs(BATCH4).items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+def test_every_family_names_a_counterparty_and_a_kill_condition_of_substance():
+    for b in (C.HERE / "batch_01.yaml", C.HERE / "batch_02.yaml", C.HERE / "batch_03.yaml", BATCH4):
+        for f in C.load(b)["families"]:
+            assert len(f["counterparty"].split()) >= 4, f["key"]
+            assert len(f["kill_condition"].split()) >= 4, f["key"]
+
+
+def test_the_self_review_names_ten_existing_families():
+    import re
+    text = (N.REPO / "docs" / "manhattan" / "families" / "README.md").read_text(encoding="utf-8")
+    section = text.split("## Self-review")[1].split("\n## ")[0]
+    keys = re.findall(r"^\| (B\d-F\d+) ", section, flags=re.M)
+    assert len(keys) == 10
+    known = {f["key"] for b in (1, 2, 3, 4) for f in C.load(C.HERE / f"batch_0{b}.yaml")["families"]}
+    assert set(keys) <= known

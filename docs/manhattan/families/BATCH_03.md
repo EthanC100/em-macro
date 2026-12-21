@@ -214,7 +214,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F130 Copper signals growth before bond yields
 
-`AF-539e83c79896e2fd` · sign **-** · informational
+`AF-f564e8f80a8f5c19` · sign **-** · informational
 
 **Mechanism.** Copper prices respond quickly to global industrial demand. Bond investors update growth and inflation expectations more slowly, so a copper rally predicts rising yields (falling bond futures) over the following weeks, in the US and in China-exposed Australia.
 
@@ -222,7 +222,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Segmented attention across asset classes.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Treasury and ACGB futures absorb copper moves the same day forward, or copper stops reflecting global industrial demand (for example, if supply shocks dominate it).
 
 **Tail exposure.** Short bonds after copper rallies; a flight to quality is the loss case.
 
@@ -237,7 +237,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F131 Equity risk appetite reaches industrial commodities late
 
-`AF-dbcface531dc5147` · sign **+** · informational
+`AF-2f8436b0394262b1` · sign **+** · informational
 
 **Mechanism.** Equity index futures price global growth news first. Commodity participants and the physical market respond more slowly, so equity rallies lead industrial commodities over days.
 
@@ -245,7 +245,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Segmentation and limited attention.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Industrial commodities absorb equity moves the same day forward, or equity-commodity correlation becomes negative for structural reasons.
 
 **Tail exposure.** Long commodities after equity rallies.
 
@@ -259,7 +259,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F132 Silver follows gold
 
-`AF-057c9f88a1775f7a` · sign **+** · informational
+`AF-bc3760c2dfe96418` · sign **+** · informational
 
 **Mechanism.** Monetary news moves gold first, the deeper market. Silver, priced partly as a high-beta precious metal by slower participants, follows over the next days.
 
@@ -267,7 +267,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Liquidity differences between the two markets.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Silver moves with gold the same day with nothing left over the next days forward, or the silver market becomes as deep as gold's.
 
 **Tail exposure.** Moderate.
 
@@ -303,7 +303,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F134 Yen strength signals risk-off for commodities
 
-`AF-4ecc930a670a0c52` · sign **-** · flow
+`AF-fa376a41dd19f4d3` · sign **-** · flow
 
 **Mechanism.** The yen strengthens when leveraged carry positions unwind, which happens when global risk appetite falls. Cyclical commodities fall over the following days as the same deleveraging reaches them.
 
@@ -311,7 +311,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** The yen's funding-currency role.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Cyclical commodities absorb yen moves the same day forward, or the yen loses its funding-currency role (Japanese rates normalise).
 
 **Tail exposure.** Short commodities after yen rallies.
 
@@ -325,7 +325,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F135 US front-end moves lead currencies
 
-`AF-21f470db3326b12a` · sign **+** · informational · parent B1-F11
+`AF-e291b317f263ea7a` · sign **+** · informational · parent B1-F11
 
 **Mechanism.** A rise in US 2-year yields (a fall in the 2-year future) widens the rate differential in the dollar's favour. Currencies adjust to the new differential over weeks.
 
@@ -333,7 +333,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Rebalancing frequencies of real money.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Currencies absorb 2-year futures moves the same day forward, or FX stops responding to rate differentials (for example, under capital controls).
 
 **Tail exposure.** Moderate.
 
@@ -348,7 +348,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F136 Risk appetite reaches high-beta currencies late
 
-`AF-cae647052c8f186d` · sign **+** · flow
+`AF-6fc397e6d4966a8d` · sign **+** · flow
 
 **Mechanism.** Equity rallies raise global risk appetite. Real-money and retail investors add high-beta currencies over the following days, so they follow equity futures with a lag.
 
@@ -356,7 +356,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Allocation lags.
 
-**Kill condition.** No lead forward.
+**Kill condition.** High-beta currencies absorb equity moves the same day forward, or their correlation with global equities breaks.
 
 **Tail exposure.** Long high-beta currencies after equity rallies.
 
@@ -370,7 +370,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F137 Futures prices of exports drive commodity currencies
 
-`AF-3bb9c5c2408ace52` · sign **+** · informational · parent B1-F05
+`AF-17e35d998c7989ce` · sign **+** · informational · parent B1-F05
 
 **Mechanism.** A country's main export price (platinum and gold for South Africa, copper for Chile, crude for Norway and Canada, copper and gold for Australia) changes its terms of trade. The currency follows with a lag.
 
@@ -378,7 +378,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Limited attention across asset classes.
 
-**Kill condition.** No lag forward.
+**Kill condition.** Each currency absorbs its export price the same day forward, or the named export's share of the country's exports falls below a third.
 
 **Tail exposure.** Moderate.
 
@@ -392,7 +392,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F138 Oil drives the krone against the krona
 
-`AF-9687553828abe179` · sign **+** · informational
+`AF-d6927615261efdc7` · sign **+** · informational
 
 **Mechanism.** Norway exports oil and Sweden does not, while both trade mostly with Europe. Oil price changes move NOK against SEK; the cross adjusts over days.
 
@@ -400,7 +400,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Structural differences in exports.
 
-**Kill condition.** No lead forward.
+**Kill condition.** NOK-SEK absorbs Brent moves the same day forward, or Norway's petroleum fund rule decouples NOK from oil revenue.
 
 **Tail exposure.** Spread trade.
 
@@ -414,7 +414,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F139 Oil against copper drives CAD against AUD
 
-`AF-6bc97cf0955e9b49` · sign **+** · informational
+`AF-e2c2efb68cb9da10` · sign **+** · informational
 
 **Mechanism.** Canada exports energy and Australia metals. When oil outperforms copper, Canada's terms of trade improve relative to Australia's and CAD strengthens against AUD over days.
 
@@ -422,7 +422,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Export structures.
 
-**Kill condition.** No lead forward.
+**Kill condition.** CAD-AUD absorbs the oil-copper differential the same day forward, or the countries' export mixes converge.
 
 **Tail exposure.** Spread trade.
 
@@ -458,7 +458,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F141 Policy-path repricing feeds through the curve
 
-`AF-a9a517671e03615a` · sign **+** · informational · parent B1-F21
+`AF-d90366423abfc5ca` · sign **+** · informational · parent B1-F21
 
 **Mechanism.** When fed funds futures price more cuts, the 2-year sector follows quickly but the 10-year sector lags. The curve steepens over the following days.
 
@@ -466,7 +466,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Gradual learning.
 
-**Kill condition.** No follow-through forward.
+**Kill condition.** The curve absorbs fed funds futures repricing the same day forward, or the long end stops reacting to the expected policy path.
 
 **Tail exposure.** Steepener after dovish repricing.
 
@@ -480,7 +480,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F142 Oil prices reprice Canadian bonds
 
-`AF-0139b64efdfff284` · sign **-** · informational · parent B2-F76
+`AF-d403f436141386c3` · sign **-** · informational · parent B2-F76
 
 **Mechanism.** Canada's inflation and terms of trade rise with oil, raising the expected Bank of Canada path. Canadian bond futures fall over days after oil rallies.
 
@@ -488,7 +488,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Gradual learning; Canada's oil exposure.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Canadian bond futures absorb oil moves the same day forward, or the Bank of Canada stops responding to energy-driven inflation.
 
 **Tail exposure.** Short CGB after oil rallies.
 
@@ -525,7 +525,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F144 Euro-area sovereign stress bids the franc and Bunds
 
-`AF-cf4779ae74eeba1f` · sign **+** · flow
+`AF-a15f7cf2dbb232e9` · sign **+** · flow
 
 **Mechanism.** When Italian bonds cheapen against Bunds, euro-area investors seek safety in Bunds, Schatz and the Swiss franc. The flight continues over days as mandates rebalance.
 
@@ -533,7 +533,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Recurring fragmentation episodes.
 
-**Kill condition.** No follow-through forward.
+**Kill condition.** Bunds, Schatz and the franc do not keep rising after BTP-Bund widening forward, or a permanent euro-area safe asset removes the flight to Bunds.
 
 **Tail exposure.** Long Bunds and francs in stress; ECB intervention reverses it.
 
@@ -616,7 +616,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F148 Kansas-Chicago wheat quality spread reverts
 
-`AF-3a75a21930e20a57` · sign **-** · structural
+`AF-c3e11f0b32ae75ba` · sign **-** · structural
 
 **Mechanism.** Hard red winter (Kansas) and soft red winter (Chicago) wheat substitute partly in milling and feeding. When the spread moves far from its norm, mills and feeders switch, and the spread reverts.
 
@@ -624,7 +624,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Substitution economics.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The KE-ZW spread trends without reverting forward, or the two contracts' deliverable grades diverge so substitution stops.
 
 **Tail exposure.** Spread trade; regional droughts are the loss case.
 
@@ -638,7 +638,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F149 Cattle feeding margins revert
 
-`AF-f4d2de100091d6eb` · sign **-** · structural · parent B1-F35
+`AF-629f97d92139216b` · sign **-** · structural · parent B1-F35
 
 **Mechanism.** Feedlots buy feeder cattle and corn and sell fat cattle. When the feeding margin is high, feedlots bid up feeder cattle and place more cattle, compressing the margin; when it is low they place fewer.
 
@@ -646,7 +646,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Processing economics, as in B1-F35.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** Feeding margins trend without reverting forward, or feedlot capacity becomes fixed (for example, through herd-size limits).
 
 **Tail exposure.** Three-leg spread; disease and drought shocks are the loss case.
 
@@ -704,7 +704,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F152 Copper and aluminium substitute in wiring
 
-`AF-74c9bab94284174e` · sign **-** · structural
+`AF-c52fc233e16b3c84` · sign **-** · structural
 
 **Mechanism.** Aluminium replaces copper in cables and heat exchangers when copper is dear relative to aluminium, and back. The ratio reverts over months.
 
@@ -712,7 +712,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Engineering substitution.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The copper-aluminium ratio trends without reverting forward, or engineering standards lock in one metal.
 
 **Tail exposure.** Spread trade; supply shocks in one metal.
 
@@ -726,7 +726,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F153 The soybean-corn ratio drives acreage
 
-`AF-e999586da956d0e9` · sign **-** · structural
+`AF-c51a3539f57bedd9` · sign **-** · structural
 
 **Mechanism.** When soybeans are dear relative to corn before planting, farmers plant more soybeans and less corn, and the ratio falls with the next crop (a cobweb). The ratio reverts over the following season.
 
@@ -734,7 +734,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Acreage decisions are annual and respond to prices.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The soybean-corn ratio does not revert across crop years forward, or farmers lose the flexibility to switch acreage.
 
 **Tail exposure.** Spread trade; weather dominates in any one year.
 
@@ -748,7 +748,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F154 Arabica and robusta substitute in blends
 
-`AF-8015e60fb6fe8b68` · sign **-** · structural
+`AF-af258ae370c481ca` · sign **-** · structural
 
 **Mechanism.** Roasters change the share of robusta in blends when arabica is dear relative to robusta. The arbitrage spread reverts over months.
 
@@ -756,7 +756,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Blending economics.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The arabica-robusta spread trends without reverting forward, or roasters fix blend ratios by brand regardless of price.
 
 **Tail exposure.** Spread trade; Brazilian or Vietnamese crop shocks are the loss case.
 
@@ -770,7 +770,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F155 London-New York cocoa arbitrage
 
-`AF-b8c5ca83b485d4c0` · sign **-** · structural
+`AF-3ac972a85a2d29a1` · sign **-** · structural
 
 **Mechanism.** Cocoa trades in London (GBP) and New York (USD) on slightly different deliverable grades. When the USD-adjusted spread moves beyond shipping and grade costs, warehouse arbitrage brings it back.
 
@@ -778,7 +778,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Physical arbitrage.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The USD-adjusted London-New York spread trends beyond shipping costs forward, or the two contracts' grades are decoupled.
 
 **Tail exposure.** Spread trade.
 
@@ -792,7 +792,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F156 The white sugar premium reverts
 
-`AF-521037d511c8e23c` · sign **-** · structural · parent B1-F35
+`AF-9f48f0384af8d362` · sign **-** · structural · parent B1-F35
 
 **Mechanism.** The white premium (refined sugar No. 5 minus raw No. 11) is the refining margin. Refiners raise runs when it is high and cut them when it is low, so the premium reverts.
 
@@ -800,7 +800,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Processing economics.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The white premium trends without reverting forward, or refining capacity is fully used so runs cannot respond.
 
 **Tail exposure.** Spread trade.
 
@@ -814,7 +814,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F157 Transatlantic diesel arbitrage
 
-`AF-146823b17a38e6f8` · sign **-** · structural
+`AF-cb4d73c10d68e982` · sign **-** · structural
 
 **Mechanism.** US heating oil and ICE gasoil are linked by transatlantic diesel cargoes. When the spread exceeds freight, exports flow and the spread reverts.
 
@@ -822,7 +822,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Physical arbitrage.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The HO-gasoil spread stays beyond freight costs without reverting forward, or export restrictions stop transatlantic cargoes.
 
 **Tail exposure.** Spread trade; freight spikes.
 
@@ -858,7 +858,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F159 Oats and corn substitute in feed
 
-`AF-68af61c01f2bf3ca` · sign **-** · structural · parent B1-F49
+`AF-46996f2a642414f9` · sign **-** · structural · parent B1-F49
 
 **Mechanism.** Oats and corn substitute in animal feed. When oats are dear relative to corn, feeders switch and the ratio reverts.
 
@@ -866,7 +866,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Substitution economics.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The oats-corn ratio trends without reverting forward, or oats' feed use becomes too small to substitute.
 
 **Tail exposure.** Spread trade; oats are illiquid (high cost model).
 
@@ -880,7 +880,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F160 Crude prices pull biofuel feedstocks
 
-`AF-113ed548944fb26a` · sign **+** · structural
+`AF-6032d2aa23897d8d` · sign **+** · structural
 
 **Mechanism.** Higher crude prices raise the value of ethanol and biodiesel. Brazilian mills shift cane to ethanol (less sugar), and US blenders bid corn and soybean oil. Feedstock prices follow crude over weeks.
 
@@ -888,7 +888,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Biofuel mandates and flex-fuel capacity.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Feedstocks do not follow crude over weeks forward, or biofuel mandates are removed or capped so crude prices stop driving feedstock demand.
 
 **Tail exposure.** Long feedstocks after crude rallies.
 
@@ -924,7 +924,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F162 Crude prices make polyester dear and cotton wanted
 
-`AF-ae9c02dfafdc4f0c` · sign **+** · structural
+`AF-c3accb2fa4ee5a12` · sign **+** · structural
 
 **Mechanism.** Polyester is made from oil. When crude rises, polyester gets dearer and spinners shift towards cotton, so cotton follows crude over weeks.
 
@@ -932,7 +932,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Substitution in textiles.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Cotton does not follow crude over weeks forward, or polyester capacity becomes unconstrained so its price decouples from crude.
 
 **Tail exposure.** Long cotton after crude rallies.
 
@@ -990,7 +990,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F165 Housing starts drive lumber
 
-`AF-74d53fe77c40493f` · sign **+** · informational
+`AF-53a03c81d3881078` · sign **+** · informational
 
 **Mechanism.** Housing starts determine framing-lumber demand months ahead. Lumber futures underreact to the monthly release.
 
@@ -998,7 +998,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Monthly data; thin market.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Lumber absorbs housing-start releases on the day forward, or framing technology cuts lumber's share of construction.
 
 **Tail exposure.** Lumber is illiquid; supply shocks (mill closures, wildfires).
 
@@ -1034,7 +1034,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F167 The real and Brazilian soybean sales
 
-`AF-4c34bbbd95f24fbc` · sign **+** · structural · parent B1-F47
+`AF-547bb76bbc14a524` · sign **+** · structural · parent B1-F47
 
 **Mechanism.** A weaker real raises Brazilian farmers' local-currency soybean revenue, and they sell more of the crop, pushing dollar soybean and meal prices down.
 
@@ -1042,7 +1042,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Brazil's share of soybean exports.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Soybeans do not fall after real weakness forward, or Brazilian farmers hedge in dollars so local-currency revenue stops driving sales.
 
 **Tail exposure.** Short soy complex after BRL weakness.
 
@@ -1056,7 +1056,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F168 The rand and platinum mine supply
 
-`AF-785e3c1963f01aec` · sign **+** · structural · parent B1-F47
+`AF-e240d5c61529d1f6` · sign **+** · structural · parent B1-F47
 
 **Mechanism.** A weaker rand raises South African miners' local-currency platinum revenue, keeping marginal shafts open and supply higher. Platinum falls after rand weakness.
 
@@ -1064,7 +1064,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Supply concentration.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Platinum does not fall after rand weakness forward, or South Africa's share of platinum supply falls sharply.
 
 **Tail exposure.** Short platinum after rand weakness.
 
@@ -1078,7 +1078,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F169 A weaker yuan cuts Chinese import demand
 
-`AF-f2636d09c16e0ff4` · sign **+** · structural
+`AF-c490db28d229c31d` · sign **+** · structural
 
 **Mechanism.** A weaker renminbi raises the local cost of dollar-priced copper and soybeans for Chinese importers, who delay purchases. Prices fall over weeks after yuan weakness.
 
@@ -1086,7 +1086,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** China's share of imports.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Copper and soybeans do not fall after yuan weakness forward, or China's import demand becomes price-inelastic (strategic stockpiling dominates).
 
 **Tail exposure.** Short copper and soybeans after yuan weakness.
 
@@ -1166,7 +1166,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F173 Thai gold selling supports the baht
 
-`AF-cb00710c1039ca4a` · sign **+** · flow
+`AF-e703768f4ee78012` · sign **+** · flow
 
 **Mechanism.** Thai households hold large amounts of gold and sell it when prices rise, converting dollar proceeds into baht. The baht strengthens after gold rallies.
 
@@ -1174,7 +1174,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Household gold holdings and trading habits.
 
-**Kill condition.** No relation forward.
+**Kill condition.** The baht does not strengthen after gold rallies forward, or Thai household gold trading becomes small relative to the FX market.
 
 **Tail exposure.** Long THB after gold rallies.
 
@@ -1188,7 +1188,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F174 The gold import bill weighs on the rupee and lira
 
-`AF-9f35e289c3ece253` · sign **-** · flow · parent B2-F58
+`AF-e89c32e5dc38902f` · sign **-** · flow · parent B2-F58
 
 **Mechanism.** India and Turkey import large amounts of gold. Higher gold prices raise their import bills and dollar demand, so their currencies weaken after gold rallies.
 
@@ -1196,7 +1196,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Household gold demand.
 
-**Kill condition.** No relation forward.
+**Kill condition.** INR and TRY do not weaken after gold rallies forward, or India and Turkey restrict gold imports enough to cut the import bill.
 
 **Tail exposure.** Short INR and TRY after gold rallies.
 
@@ -1210,7 +1210,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F175 China's PMI moves commodity-exporter currencies
 
-`AF-41434e19c56b3c17` · sign **+** · informational · parent B2-F99
+`AF-4f9cf2f51252489d` · sign **+** · informational · parent B2-F99
 
 **Mechanism.** China's official PMI signals demand for Australian, Brazilian and Chilean exports. Their currencies adjust over weeks after the release.
 
@@ -1218,7 +1218,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Export dependence on China.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Exporter currencies absorb PMI releases on the day forward, or their exports to China fall below a fifth of the total.
 
 **Tail exposure.** Moderate.
 
@@ -1320,7 +1320,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F180 Financial stress lifts Treasuries with a lag
 
-`AF-89847980b4ac0256` · sign **+** · flow
+`AF-01bbdb071ca55b51` · sign **+** · flow
 
 **Mechanism.** When broad financial stress or credit spreads rise, investors de-risk in steps through governance processes and buy Treasuries over the following weeks.
 
@@ -1328,7 +1328,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Governance lags.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Treasuries absorb stress-index rises within the week forward, or stress episodes become inflationary so Treasuries stop being the haven.
 
 **Tail exposure.** Long duration when stress rises; stagflationary stress is the loss case.
 
@@ -1365,7 +1365,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F182 La Nina and South American soybean supply
 
-`AF-e6ea91e40442d4f0` · sign **-** · informational · parent B1-F48
+`AF-e14efe3d74a5c8e1` · sign **-** · informational · parent B1-F48
 
 **Mechanism.** La Nina conditions bring drought to Argentina and southern Brazil with a lag of months, cutting soybean and meal supply. Markets price the loss gradually as estimates are revised.
 
@@ -1373,7 +1373,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Physical teleconnections.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Soybeans do not rise in La Nina conditions forward, or South American production shifts to regions without La Nina drought exposure.
 
 **Tail exposure.** Long soybeans in La Nina years.
 
@@ -1387,7 +1387,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F183 A weak monsoon tightens sugar and cotton
 
-`AF-e1c6298b28deb221` · sign **-** · informational
+`AF-384e6196fd3cca9e` · sign **-** · informational
 
 **Mechanism.** India is a top producer of sugar and cotton. A deficient monsoon cuts yields; markets price it as the season unfolds.
 
@@ -1395,7 +1395,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Physical weather impact.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Sugar and cotton do not rise in deficient monsoons forward, or India's irrigation share makes yields independent of rainfall.
 
 **Tail exposure.** Long sugar and cotton in weak monsoons.
 
@@ -1409,7 +1409,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F184 Spreading drought lifts grains
 
-`AF-1e3bee41fc7c9121` · sign **+** · informational
+`AF-5ccc1d8d1ff25772` · sign **+** · informational
 
 **Mechanism.** The weekly Drought Monitor shows drought expanding over crop areas before it shows in yields. Prices rise over the following weeks as yield models are cut.
 
@@ -1417,7 +1417,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Attention; models update slowly.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Grains absorb Drought Monitor changes on release day forward, or crop insurance and irrigation decouple yields from drought.
 
 **Tail exposure.** Long grains as drought spreads; rain is the loss case.
 
@@ -1431,7 +1431,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F185 Abnormal-volume moves reverse
 
-`AF-06ada9d33a345c73` · sign **-** · flow
+`AF-ff02f70c57728812` · sign **-** · flow
 
 **Mechanism.** A large price move on abnormally high volume, without news, is usually a liquidity demand (forced selling, index or hedge flows). Liquidity providers who absorb it are paid by a partial reversal over the next days.
 
@@ -1439,7 +1439,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Compensation for providing liquidity.
 
-**Kill condition.** No reversal forward.
+**Kill condition.** Abnormal-volume moves continue rather than revert forward, or most such moves carry news (as measured by announcement calendars).
 
 **Tail exposure.** Fading large moves; informed moves that continue are the loss case.
 
@@ -1499,7 +1499,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F188 Open-interest growth signals demand
 
-`AF-34f9beeed1a6c7c8` · sign **+** · informational
+`AF-80afa04345cc1e1c` · sign **+** · informational
 
 **Mechanism.** Growth in a commodity's futures open interest reflects rising hedging and investment demand tied to economic activity. Prices rise over the following weeks after open interest grows.
 
@@ -1507,7 +1507,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Open interest aggregates information slowly.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Open-interest growth does not lead commodity returns forward, or open interest becomes dominated by passive index products that carry no information.
 
 **Tail exposure.** Long commodities with growing interest.
 
@@ -1543,7 +1543,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F190 Gold futures roll pressure
 
-`AF-04525864be5c2d39` · sign **-** · flow · parent B1-F45
+`AF-800914d454b16819` · sign **-** · flow · parent B1-F45
 
 **Mechanism.** Gold futures holders roll from the expiring active month (February, April, June, August, October, December) in the last sessions of the prior month. Rolling longs cheapen the front against the next contract.
 
@@ -1551,7 +1551,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Delivery mechanics.
 
-**Kill condition.** No pattern forward.
+**Kill condition.** Gold front-minus-next spreads show no pressure before roll dates forward, or most gold positions move to cash-settled or spot products.
 
 **Tail exposure.** Short front-minus-next spread around rolls.
 
@@ -1721,7 +1721,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F198 Official custody holdings signal Asian currency defence
 
-`AF-587ae7e7f52cddd0` · sign **+** · informational
+`AF-25b20e36e48a58d9` · sign **+** · informational
 
 **Mechanism.** When foreign official holdings in custody at the Fed fall, Asian central banks are selling Treasuries to defend their currencies. The defence signals pressure that continues; their currencies weaken in the following weeks.
 
@@ -1729,7 +1729,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Custody data are weekly and early.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Asian currencies absorb custody changes on release day forward, or Asian central banks stop holding reserves in Fed custody.
 
 **Tail exposure.** Moderate.
 
@@ -1743,7 +1743,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 ## B3-F199 Gold-oil ratio and producer hedging
 
-`AF-ee6bd3189b2ab4a5` · sign **-** · structural
+`AF-e5d181d795959864` · sign **-** · structural
 
 **Mechanism.** Oil is a large share of gold miners' costs. When gold is dear relative to oil, miners' margins are wide and they hedge forward production more, selling gold futures; the ratio then reverts.
 
@@ -1751,7 +1751,7 @@ Generated from `manhattan/families/batch_03.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Miners' hedging responds to margins.
 
-**Kill condition.** No reversion forward.
+**Kill condition.** The gold-oil ratio trends without reverting forward; the named counterparty (hedging miners) is already small, which is why this family is in the self-review.
 
 **Tail exposure.** Short gold / long crude when the ratio is high; crises lift gold alone.
 

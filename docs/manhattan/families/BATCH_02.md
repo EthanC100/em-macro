@@ -539,7 +539,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F75 Syndication concession in euro-area bonds
 
-`AF-848e9f94aeca9ba0` · sign **-** · structural · parent B1-F15
+`AF-3e6a5d9b2bde2e60` · sign **-** · structural · parent B1-F15
 
 **Mechanism.** Euro-area sovereigns announce syndicated deals a few days ahead. Investors and dealers sell existing bonds to make room and the issuer pays a concession; futures cheapen into the syndication and recover after.
 
@@ -547,7 +547,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Syndication practice.
 
-**Kill condition.** No concession forward.
+**Kill condition.** Bund, OAT and BTP futures do not cheapen in the sessions between mandate and pricing in forward observation, or sovereigns move most issuance to auctions.
 
 **Tail exposure.** Short duration a few sessions.
 
@@ -561,7 +561,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F76 Oil shocks reprice the front end
 
-`AF-52309f667941670b` · sign **-** · informational
+`AF-c65a84bd4102d64d` · sign **-** · informational
 
 **Mechanism.** A rise in crude prices raises near-term inflation and the expected policy path. Two-year yields adjust over days as inflation expectations and policy pricing catch up.
 
@@ -569,7 +569,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Gradual learning; energy pass-through takes months.
 
-**Kill condition.** Same-day adjustment forward.
+**Kill condition.** Two-year futures absorb oil moves on the same day, with nothing left in the following sessions, or energy's weight in inflation expectations collapses.
 
 **Tail exposure.** Short TU after oil rallies; growth scares are the loss case.
 
@@ -716,7 +716,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F83 Tax-date liquidity drains cheapen the front end
 
-`AF-15f8a5d3fbff1514` · sign **-** · structural
+`AF-04235dffecea0fc2` · sign **-** · structural
 
 **Mechanism.** On US tax dates, payments move cash from banks and money funds into the Treasury's account at the Fed, draining reserves and money-market liquidity. Two-year futures cheapen into the dates and recover after.
 
@@ -724,7 +724,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Tax dates are statutory.
 
-**Kill condition.** No pattern forward.
+**Kill condition.** Two-year futures show no cheapening into tax dates forward, or the Treasury's account stops absorbing tax receipts from reserves (for example under ample-reserve regimes where drains do not move rates).
 
 **Tail exposure.** Short TU a few sessions five times a year.
 
@@ -849,7 +849,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F89 Mexican tax dates drain peso liquidity
 
-`AF-79adf7d1481e7f4b` · sign **-** · structural
+`AF-19b9d2057cf1af11` · sign **-** · structural
 
 **Mechanism.** On monthly tax deadlines, payments move pesos from banks to the government's account, tightening interbank liquidity. Short-dated peso rates cheapen into the deadline and recover after.
 
@@ -857,7 +857,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Statutory dates.
 
-**Kill condition.** No pattern forward.
+**Kill condition.** MXN 2-year rates show no cheapening into tax deadlines forward, or Banxico offsets tax-day drains fully with liquidity operations.
 
 **Tail exposure.** Paying MXN 2-year a few sessions a month.
 
@@ -871,7 +871,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F90 Argentine farmers sell soybeans when the peso weakens
 
-`AF-1adfc3be59aa8d0f` · sign **+** · structural · parent B1-F47
+`AF-ed54490d430c774d` · sign **+** · structural · parent B1-F47
 
 **Mechanism.** Argentine farmers hoard soybeans as a store of value and sell when the peso they receive buys more, after devaluations or export-tax changes. Their sales weigh on soybean and meal futures.
 
@@ -879,7 +879,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Argentina's share of meal exports and its recurring currency regimes.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Soybean and meal prices do not fall after peso strength reverses (a weaker peso) in forward observation, or Argentina removes export taxes and currency controls so farmers stop hoarding.
 
 **Tail exposure.** Short soy complex after devaluations; US weather dominates.
 
@@ -1048,7 +1048,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F98 Hurricane shut-ins support Gulf energy
 
-`AF-5cd2bdfe41f873b6` · sign **+** · informational
+`AF-49e654cf2fbb8a72` · sign **+** · informational
 
 **Mechanism.** When storms shut in Gulf of Mexico production, supply is lost for days to weeks. Prices underreact to the reported shut-in share while it persists.
 
@@ -1056,7 +1056,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Weather is exogenous; reports arrive daily.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Gulf energy prices do not rise while shut-ins are reported, or Gulf of Mexico output falls below a few per cent of US supply.
 
 **Tail exposure.** Long energy during storms; demand destruction (refinery outages) can dominate for crude.
 
@@ -1180,7 +1180,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F104 Cushing stocks set WTI against Brent
 
-`AF-a2797c975f304e2e` · sign **-** · structural
+`AF-3971a58504637ac5` · sign **-** · structural
 
 **Mechanism.** WTI is delivered at Cushing. When Cushing stocks are high relative to their norm, WTI is weak against waterborne Brent; low stocks strengthen it. The spread adjusts to stock data over days.
 
@@ -1188,7 +1188,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Physical storage and pipeline constraints.
 
-**Kill condition.** No relation forward.
+**Kill condition.** The WTI-Brent spread does not respond to Cushing stock deviations forward, or new pipeline capacity removes Cushing as a bottleneck.
 
 **Tail exposure.** Spread trade; pipeline changes.
 
@@ -1224,7 +1224,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F106 Distillates underreact to realised cold
 
-`AF-ad4840c67c7a5cf5` · sign **+** · informational · parent B1-F44
+`AF-bc63511022b7aaa5` · sign **+** · informational · parent B1-F44
 
 **Mechanism.** Cold weeks raise heating-oil demand in the US Northeast and draw distillate stocks. Heating-oil futures adjust over the following week.
 
@@ -1232,7 +1232,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Weather is exogenous.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Heating-oil futures absorb degree-day anomalies on publication day forward, or heating oil's share of Northeast heating falls to a level that no longer moves the market.
 
 **Tail exposure.** Moderate.
 
@@ -1246,7 +1246,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F107 Rig counts foreshadow supply
 
-`AF-97d5acc55aa10db1` · sign **-** · informational
+`AF-dd25e71b510a7163` · sign **-** · informational
 
 **Mechanism.** More drilling rigs mean more oil and gas production months later. Deferred prices underreact to the weekly rig count and drift lower after increases.
 
@@ -1254,7 +1254,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Supply lags of six to nine months.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Deferred energy prices do not drift lower after rig additions forward, or the rig-to-production link breaks (efficiency gains make rig counts uninformative).
 
 **Tail exposure.** Short energy after rig additions.
 
@@ -1269,7 +1269,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F108 The Shanghai gold premium signals Chinese demand
 
-`AF-fd8b689da27844b0` · sign **+** · informational
+`AF-682de34a0056deb5` · sign **+** · informational
 
 **Mechanism.** When gold in Shanghai trades at a premium to London, Chinese buyers are bidding for metal and imports follow. The premium leads global prices over the following weeks.
 
@@ -1277,7 +1277,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Capital controls and import quotas keep the premium informative.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Gold does not rise after high Shanghai premia forward, or China removes the import quotas that keep the premium informative.
 
 **Tail exposure.** Long gold when the premium is high.
 
@@ -1357,7 +1357,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F112 Index reweighting flows in commodities
 
-`AF-c700eee53c38b373` · sign **+** · flow
+`AF-69f1589253bc9923` · sign **+** · flow
 
 **Mechanism.** The Bloomberg Commodity Index announces new target weights each autumn and implements them over the January roll. Index funds buy commodities whose weights rise; those futures are bid until implementation.
 
@@ -1365,7 +1365,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Index rules.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Commodities with announced weight increases do not rise between announcement and implementation forward, or index assets fall below a level where the reweighting flow is material.
 
 **Tail exposure.** Long commodities with weight increases for two to three months.
 
@@ -1379,7 +1379,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F113 Scheduled SPR sales weigh on crude
 
-`AF-c46ee19880b93154` · sign **-** · flow
+`AF-c5ae50b9fae29905` · sign **-** · flow
 
 **Mechanism.** When the Strategic Petroleum Reserve sells barrels on a schedule, the extra supply arrives over weeks. Prices underreact to the announced schedule.
 
@@ -1387,7 +1387,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Policy-driven; the schedule is public.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Crude does not weaken during scheduled SPR sales forward, or sales are offset one-for-one by OPEC cuts announced with them.
 
 **Tail exposure.** Short crude during sales; OPEC offsets are the loss case.
 
@@ -1401,7 +1401,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F114 Retail coin demand supports gold
 
-`AF-640f777f74870543` · sign **+** · flow
+`AF-58585007a8612c72` · sign **+** · flow
 
 **Mechanism.** Retail bullion-coin buying is persistent once it starts (fear of inflation, crises) and draws on refined supply. Rising year-on-year coin sales lead gold over the following month.
 
@@ -1409,7 +1409,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Retail demand waves are persistent.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Gold does not rise after high coin-sales months forward, or retail coin demand becomes negligible relative to ETF flows.
 
 **Tail exposure.** Long gold when retail demand is high.
 
@@ -1423,7 +1423,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F115 China's imports confirm demand
 
-`AF-b293787366ab0462` · sign **+** · informational
+`AF-ffeb1fa2dc2a99c1` · sign **+** · informational
 
 **Mechanism.** Monthly customs data on copper and soybean imports confirm Chinese demand. Rising imports lead prices over the following weeks as physical tightness is recognised.
 
@@ -1431,7 +1431,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** China's share of demand; monthly data.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Copper and soybeans absorb China's import data on release day forward, or China's share of imports falls sharply.
 
 **Tail exposure.** Moderate.
 
@@ -1445,7 +1445,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F116 Ethanol grind drives domestic corn demand
 
-`AF-50f7ff4a4d494a7a` · sign **+** · informational
+`AF-285683249cf85594` · sign **+** · informational
 
 **Mechanism.** Ethanol plants consume about a third of US corn. Weekly ethanol production above its seasonal norm reveals stronger grind demand, and corn adjusts over days.
 
@@ -1453,7 +1453,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Cross-market attention limits (the data are in an energy report).
 
-**Kill condition.** No drift forward.
+**Kill condition.** Corn absorbs ethanol-production data on release day forward, or ethanol's share of corn use falls (mandate changes, electric vehicles).
 
 **Tail exposure.** Moderate.
 
@@ -1467,7 +1467,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F117 Refining margins pull crude
 
-`AF-954a5918467cc22b` · sign **+** · structural
+`AF-1993f417827b7aab` · sign **+** · structural
 
 **Mechanism.** High refining margins make refiners bid for crude to raise runs. Crude prices rise over the following weeks when cracks are high relative to their history.
 
@@ -1475,7 +1475,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Refiners' run decisions respond to margins.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Crude does not rise after high crack spreads forward, or refinery capacity is so constrained that margins cannot raise runs.
 
 **Tail exposure.** Long crude when cracks are high; product-demand collapses are the loss case.
 
@@ -1489,7 +1489,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F118 Certified stocks in softs
 
-`AF-ac02956fef3c1466` · sign **-** · informational · parent B1-F43
+`AF-52cfb297db26648f` · sign **-** · informational · parent B1-F43
 
 **Mechanism.** Falling exchange-certified stocks of coffee, cocoa and sugar reveal scarce deliverable supply; prices rise after drawdowns and fall after builds.
 
@@ -1497,7 +1497,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Attention.
 
-**Kill condition.** No lead forward.
+**Kill condition.** Soft prices do not move against certified-stock changes forward, or exchanges change grading rules so certified stocks stop tracking deliverable supply.
 
 **Tail exposure.** Moderate.
 
@@ -1511,7 +1511,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F119 Chinese reserve auctions weigh on cotton
 
-`AF-6118ec56a5516a18` · sign **-** · flow
+`AF-38afcaca2e3ddcf0` · sign **-** · flow
 
 **Mechanism.** When China auctions state cotton reserves, domestic mills buy reserve cotton instead of imports. World cotton prices weaken while auctions run.
 
@@ -1519,7 +1519,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Reserve policy.
 
-**Kill condition.** No relation forward.
+**Kill condition.** Cotton does not weaken during reserve auctions forward, or China ends its state reserve system.
 
 **Tail exposure.** Short cotton during auctions.
 
@@ -1533,7 +1533,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 ## B2-F120 Equity drawdowns and gold's safe-haven bid
 
-`AF-77e56f975ad07682` · sign **-** · behavioural
+`AF-8ec73a0aeacdcf97` · sign **-** · behavioural
 
 **Mechanism.** In equity drawdowns lasting weeks, multi-asset funds raise gold allocations gradually through committee decisions, so gold outperforms in the weeks after a drawdown deepens.
 
@@ -1541,7 +1541,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 
 **Why it should persist.** Governance lags.
 
-**Kill condition.** No drift forward.
+**Kill condition.** Gold does not outperform in the weeks after deepening equity drawdowns forward, or allocators systematically sell gold to meet margin calls in drawdowns (as in 2008).
 
 **Tail exposure.** Long gold after drawdowns; forced liquidation of gold in crashes (2008) is the loss case.
 

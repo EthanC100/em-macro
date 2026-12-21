@@ -13,6 +13,8 @@ Freezes are Ethan's (hard rule 4).
 | [BATCH_02_CENSUS.md](BATCH_02_CENSUS.md) | batch-2 counts at both candidate grid densities; duplicates across batches 1 and 2 (generated) |
 | [BATCH_03.md](BATCH_03.md) | 79 family cards, B3-F121 to B3-F199 (generated from `manhattan/families/batch_03.yaml`) |
 | [BATCH_03_CENSUS.md](BATCH_03_CENSUS.md) | batch-3 counts at both densities; duplicates across batches 1 to 3 (generated) |
+| [BATCH_04.md](BATCH_04.md) | 34 family cards, B4-F200 to B4-F233 (generated from `manhattan/families/batch_04.yaml`) |
+| [BATCH_04_CENSUS.md](BATCH_04_CENSUS.md) | batch-4 counts at both densities; duplicates across batches 1 to 4 (generated) |
 | `manhattan/families/kinds.py` | signal kinds `series_ts`, `series_xs`, `spread_ts`, `signed_window`; rule anchors |
 | `manhattan/families/catalogue.py`, `census.py` | schema, identities, mapping, census (`python -m manhattan.families.census`) |
 
@@ -50,12 +52,53 @@ data; ARCHITECTURE section 3).
 | batch 1 | 50 | 74 | 1,962 | 18,882 |
 | batch 2 | 70 | 79 | 1,863 / 5,005 | 13,344 / 34,812 |
 | batch 3 | 79 | 100 | 2,319 / 7,250 | 15,030 / 45,972 |
-| together | 199 (199 classes; no duplicate or mirror across batches) | 253 | | 47,256 / 99,666 |
+| batch 4 | 34 | 36 | 864 / 1,926 | 7,920 / 17,280 |
+| together | 233 (233 classes; no duplicate or mirror across batches) | 289 | | 55,176 / 116,946 |
 
 **Batch 3 follows the data path.** 79 of its 100 hypotheses need only Norgate futures (settlements, volume, open
 interest), H.10 FX spot or rule calendars. The other 21 use public series (FRED, CPI, policy rates, USDA, NOAA,
 CME margin notices, IMD, Drought Monitor) or public record calendars. None needs EM swaps, and none uses licensed data
 beyond Norgate. 27 of its families name a parent in batch 1 or 2.
+
+**Batch 4 fills coverage gaps, and is smaller on purpose.** The coverage table of batches 1 to 3 showed few
+risk-premium families (12, one of them in FX), few behavioural ones (8), little gold (15), and almost no
+cross-sectional (`series_xs`, 3 hypotheses), conditioned-window (`signed_window`, 4) or event (`event_window`, 5)
+hypotheses. Batch 4 is aimed at those gaps. Ideas without a nameable counterparty or a real kill condition were
+dropped instead of being written up, so it has 34 families rather than about 80.
+
+| | risk premium | behavioural | gold families | `series_xs` | `signed_window` | `event_window` |
+|---|---|---|---|---|---|---|
+| batches 1 to 3 | 12 (FX: 1) | 8 | 15 | 3 | 4 | 5 |
+| batches 1 to 4 | 20 (FX: 4) | 13 | 20 | 11 | 7 | 8 |
+
+EM rates stay thin (12 families) because no source exists for EM swaps (03-D9).
+
+## Self-review: the ten weakest families (flagged for Ethan to cut)
+
+Judged on the economics and the testability of each mechanism only. No outcome was seen. Cutting a family before
+its freeze costs nothing; keeping a weak one costs screening power for every other family in its batch (S13 E4).
+
+| family | why it is weak | suggestion |
+|---|---|---|
+| B1-F22 Asynchronous-close spillover | No economic counterparty: it is a measurement effect of closing times. The capturable part happens at the foreign open, which daily data cannot see. It needs intraday data (licensed) | cut, or keep only as a control that other families must beat |
+| B1-F50 Copper weak into China's quarter-end credit tightening | Depends on commodity-financing deals whose size has been much smaller since about 2014 (UNVERIFIED). The kill condition may already hold | cut |
+| B2-F51 Tokyo gotobi importer dollar demand | Real, but intraday: it acts at the 09:55 Tokyo fix and is gone by a daily close. Costs dominate at daily resolution | cut unless intraday fixes become available |
+| B2-F67 Tourist season inflows | Tourism receipts are spread over months and small relative to FX turnover; TRY policy shocks swamp them. Seasonality is public and is likely priced | cut |
+| B3-F123 Weekend jump-risk premium in energy | One-day windows, 52 a year: the premium per window is small and costs are large. The tail is heavy (weekend OPEC decisions) | keep only if 02-D10 sizing is VT10 with a declared stress loss; otherwise cut |
+| B3-F125 Golden Week lull in Chinese metal buying | Gold and copper are global markets and Chinese buyers pre-position; the counterparty's size is unclear | cut |
+| B3-F128 Japanese bonus-season retail carry buying | Anecdotal flow, small relative to AUD and NZD turnover, and timing varies by employer | cut |
+| B3-F164 Feed costs pass into milk prices | Class III milk is illiquid, the lag is long and uncertain, and policy (dairy margin programmes) interferes | cut |
+| B3-F199 Gold-oil ratio and producer hedging | Gold miners have hedged little since the 2000s, so the named counterparty barely exists | cut |
+| B4-F209 Anchoring on the 52-week high | Its positions are likely close to time-series trend (a core factor) and to T26. The core hedge may leave nothing, and the critic may block it as a near-duplicate of T26 | cut unless S13 M3 on positions shows it is distinct |
+
+**Kill conditions sharpened.** 72 families in batches 2 to 4 had one-line kill conditions such as "No lead
+forward." Each now names the observable failure and a structural change that would end the mechanism, and a test
+requires every counterparty and kill condition to say something specific. Kill conditions are part of a family's
+identity, so the IDs of 19 batch-2 and 39 batch-3 families changed (including batch-3 families whose batch-2
+parent changed). Nothing had been frozen. Batch 1 is unchanged.
+
+Runners-up: B3-F172 (new-year allocation outflows: no sized counterparty), B3-F186 (limit moves: limits now rarely
+bind), B4-F206 (model term premium: close to the bond value and carry core factors).
 
 ## 2. Relation to earlier drafts
 
@@ -101,7 +144,14 @@ beyond Norgate. 27 of its families name a parent in batch 1 or 2.
    index. Public series: STLFSI4, BAA10Y, HOUST, MORTGAGE30US, CME margin advisories, IMD monsoon, US Drought
    Monitor. Record sources: ECB and BoE meeting dates, refunding dates, EIA petroleum report dates, Eurosystem
    purchase calendars.
-6. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
+6. **Batch 4 adds** Norgate-derived columns (skewness, Amihud illiquidity, inflation betas, 52-week-high ratio,
+   capital-gains overhang, low-volume returns, ES-TY correlation, month- and quarter-to-date differentials;
+   02-D13), H.10-derived columns (skewness, FX-volatility and downside betas, partner baskets, holiday returns), the
+   ACM term premium, T10YIE, SOFR and IORB, payrolls, the Philadelphia and Empire surveys, SLOOS, central bank
+   balance sheets (Fed, ECB, BoJ, BoE, SNB and Riksbank), PBoC gold, China TSF, USDA cutouts and cash bids, and the
+   EIA storage level. New record sources: unscheduled policy moves, grain export bans, copper mine disruptions. The
+   last two need a documented collection rule.
+7. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
    WASDE; OPEC; purchase-operation schedules; pension-contribution dates; index-inclusion dates; rating actions;
    festival and Lunar New Year dates; RVP transition dates; first notice days.
 

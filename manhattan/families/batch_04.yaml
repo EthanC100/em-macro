@@ -1,0 +1,689 @@
+# Manhattan family catalogue, batch 4 (chat 02): families B4-F200 to B4-F233.
+#
+# CHANNEL: adaptive. Same rules: no outcome seen, nothing backtested or ranked, no results/ file read. Zero
+# evidential weight on reserve history. Nothing frozen. Grids are ladders (02-D1 open).
+#
+# GAPS FILLED. Batches 1 to 3 had 12 risk-premium families (one in FX), 8 behavioural ones, 15 in gold, and almost no
+# cross-sectional (series_xs), conditioned-window (signed_window) or event (event_window) hypotheses. Batch 4 is
+# aimed at those gaps. It is smaller than asked on purpose: ideas without a nameable counterparty or a real kill
+# condition were dropped rather than written.
+#
+# Data path as batch 3: Norgate futures (derived columns runner-side, 02-D9 and 02-D13), H.10, rule calendars, then
+# public series. No EM swaps; EM rates stay thin because there is no source (03-D9).
+
+batch: 4
+channel: adaptive
+inherit: batch_03.yaml
+
+x-ladders:
+  xs_slow: &xs_slow {lookback: [1, 5, 10, 21, 42, 63], n_long: [1, 2, 3, 4], max_age_days: [4, 7]}
+  w_sig_month: &w_sig_month {entry_sessions: [1, 2, 3, 4, 5, 7], exit_offset: [0, 1, 2], lookback: [1], threshold: [0.0, 0.01, 0.02, 0.03, 0.05], max_age_days: [5]}
+  w_sig_quarter: &w_sig_quarter {entry_sessions: [1, 2, 3, 5, 7, 10], exit_offset: [0, 1, 2], lookback: [1], threshold: [0.0, 0.02, 0.04, 0.06, 0.08], max_age_days: [5]}
+  ev: &ev {entry_delay_sessions: [0, 1, 2, 3, 5, 7, 10], hold_sessions: [2, 3, 5, 7, 10, 15, 20, 30, 40, 60]}
+  r_slow: &r_slow {lookback: [5, 10, 21, 42, 63, 84, 126], threshold: [0.0, 0.01, 0.02, 0.04, 0.06, 0.1], max_age_days: [4, 7]}
+
+universes:
+  U_H10_14:     {domain: fx_daily, track: null, instruments: [EUR, JPY, GBP, CHF, AUD, CAD, NZD, NOK, SEK, BRL, MXN, ZAR, KRW, INR]}
+  U_H10_9:      {domain: fx_daily, track: null, instruments: [EUR, JPY, GBP, CHF, AUD, CAD, NZD, NOK, SEK]}
+  U_CBBS5:      {domain: fx_daily, track: null, instruments: [EUR, JPY, GBP, CHF, SEK]}
+  U_DM4_EVT:    {domain: dm_rates_daily, track: null, instruments: [TY, RX, G, CGB]}
+  U_ZQ1:        {domain: dm_rates_daily, track: null, instruments: [ZQ2]}
+  U_HG1:        {domain: commodities_daily, track: commodities, instruments: [HG]}
+  U_GOLDONLY1:  {domain: gold_daily, track: commodities, instruments: [GC]}
+  U_COMMODQ8:   {domain: commodities_daily, track: commodities, instruments: [CL, CO, NG, ZC, ZW, ZS, HG, SB]}
+
+data:
+  fx_risk_betas:
+    description: "per currency, rolling statistics of daily H.10 returns: downside beta to the S&P 500 e-mini on days it falls (needs Norgate ES, so computed runner-side) and beta to innovations in global FX volatility (H.10 only), columns downbeta:<ccy> and volbeta:<ccy>"
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: derived from H.10 and Norgate settlements by a declared derivation (02-D13)", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: licensed
+  acm_term_premium:
+    description: New York Fed Adrian-Crump-Moench 10-year term premium estimate, daily
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: NY Fed publishes with a lag and re-estimates the model; first-release vintages needed", day_mapping: "usable from the first close after publication"}
+    publication_lag_days: 7
+    licence: public
+  fred_macro_daily:
+    description: "FRED daily series: 10-year breakeven inflation (T10YIE), and SOFR minus the interest rate on reserve balances floored at zero, max(SOFR - IORB, 0), so that only repo spikes register (columns t10yie and sofr_iorb_pos)"
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: FRED publication timing", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  us_surveys:
+    description: "US monthly and quarterly releases, first release: nonfarm payrolls change (PAYEMS), the Philadelphia and New York Fed manufacturing indices, and the SLOOS net share of banks tightening C&I standards (columns payrolls, philly, empire, sloos)"
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: BLS, Philadelphia Fed, New York Fed and Federal Reserve release calendars; vintages needed", day_mapping: "usable from the first close after the release"}
+    licence: public
+  cb_balance_sheets:
+    description: total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP, first release; columns per central bank and relative to the Fed
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: H.4.1, ECB weekly financial statement, BoJ accounts, BoE and SNB monthly data", day_mapping: "usable from the first close after the latest of the releases used"}
+    licence: public
+  pboc_gold:
+    description: PBoC official gold holdings (tonnes), monthly
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: PBoC reserve data release on about the 7th", day_mapping: "usable from the first close after the release"}
+    licence: public
+  china_tsf:
+    description: China total social financing stock, year-on-year growth, first release
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: PBoC monthly release, irregular day", day_mapping: "usable from the first close after the release"}
+    licence: public
+  usda_meat_cutout:
+    description: USDA AMS boxed beef (Choice) and pork cutout values, daily, columns beef and pork, log
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: USDA AMS afternoon reports", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  usda_cash_basis:
+    description: average interior cash bid minus nearby futures for corn, soybeans and wheat (USDA AMS daily grain reports)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: USDA AMS daily state grain reports", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  eia_gas_storage_level:
+    description: working gas in storage minus its 5-year same-week average, per cent
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: EIA WNGSR Thursday 10:30 ET", day_mapping: "usable from the first close after the release"}
+    licence: public
+  unscheduled_cb_moves:
+    description: intermeeting (unscheduled) policy-rate changes by the Fed, ECB, BoE and BoC, with announcement time
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: central bank statements", day_mapping: "usable at or after the first close after the announcement"}
+    licence: public
+    record_source: true
+  export_bans:
+    description: announcements of grain export bans or quotas by major exporters (Russia, Ukraine, India, Argentina), with dates
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: government decrees as reported; a hand-built list needs a documented collection rule", day_mapping: "usable at or after the first close after the announcement"}
+    licence: unknown
+    record_source: true
+  mine_disruptions:
+    description: announced strikes, force majeure and unplanned stoppages at copper mines above 1% of world supply, with dates
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: company and union announcements; collection rule to be documented", day_mapping: "usable at or after the first close after the announcement"}
+    licence: unknown
+    record_source: true
+
+families:
+
+# ================================================================== risk premia (gap: 12 families before, 1 in FX)
+- key: B4-F200
+  title: Crash-risk premium in currencies
+  mechanism: >-
+    Currencies whose returns are most negatively skewed crash when funding dries up. Investors who hold them
+    bear risk that cannot be diversified, and are paid for it. Long the most negatively skewed currencies and short
+    the least negatively skewed earns that premium.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Investors who avoid crash exposure (hedgers, mandate-constrained funds) and pay to shed it."
+  why_persist: "Compensation for a priced, non-diversifiable risk."
+  kill_condition: "No premium for skewness after the core (carry) hedge in forward observation; the core hedge removes the part that is carry."
+  tail_exposure: "Long crash-prone currencies; a global funding crisis is the stress loss (declare it, 6.11)."
+  data_note: "H.10 daily returns; skewness over a rolling window (derived, public inputs)."
+  near_existing: "Correlated with carry (a core factor). B1-F09 (crowded positioning) is a related crash channel."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_14, alt_universes: [U_H10_9], data: [h10_logfx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "h10_logfx:skew126:EUR", JPY: "h10_logfx:skew126:JPY", GBP: "h10_logfx:skew126:GBP", CHF: "h10_logfx:skew126:CHF", AUD: "h10_logfx:skew126:AUD", CAD: "h10_logfx:skew126:CAD", NZD: "h10_logfx:skew126:NZD", NOK: "h10_logfx:skew126:NOK", SEK: "h10_logfx:skew126:SEK", BRL: "h10_logfx:skew126:BRL", MXN: "h10_logfx:skew126:MXN", ZAR: "h10_logfx:skew126:ZAR", KRW: "h10_logfx:skew126:KRW", INR: "h10_logfx:skew126:INR"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F201
+  title: Downside-beta premium in currencies
+  mechanism: >-
+    Currencies that fall most when equities fall deliver losses in bad times and must offer higher expected returns.
+    Long the currencies with the highest downside beta to equities against those with the lowest earns the premium.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Investors who hedge equity drawdowns by avoiding or shorting high-downside-beta currencies."
+  why_persist: "Compensation for downside risk."
+  kill_condition: "No downside-beta premium forward after the core hedge."
+  tail_exposure: "Long high-beta currencies; equity crashes are the stress loss."
+  data_note: "H.10 returns and Norgate ES (runner-side derivation)."
+  near_existing: "B4-F200 (skewness) and B4-F202 (volatility beta) are other risk measures; the critic should check whether the three are one class (S13 M3 on positions)."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_14, alt_universes: [U_H10_9], data: [fx_risk_betas], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "fx_risk_betas:downbeta:EUR", JPY: "fx_risk_betas:downbeta:JPY", GBP: "fx_risk_betas:downbeta:GBP", CHF: "fx_risk_betas:downbeta:CHF", AUD: "fx_risk_betas:downbeta:AUD", CAD: "fx_risk_betas:downbeta:CAD", NZD: "fx_risk_betas:downbeta:NZD", NOK: "fx_risk_betas:downbeta:NOK", SEK: "fx_risk_betas:downbeta:SEK", BRL: "fx_risk_betas:downbeta:BRL", MXN: "fx_risk_betas:downbeta:MXN", ZAR: "fx_risk_betas:downbeta:ZAR", KRW: "fx_risk_betas:downbeta:KRW", INR: "fx_risk_betas:downbeta:INR"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F202
+  title: Currencies that hedge FX volatility earn less
+  mechanism: >-
+    Currencies that appreciate when global FX volatility jumps are insurance against volatility shocks; investors
+    accept lower returns for holding them. Short the best hedges and long the worst earns the volatility premium.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Investors paying for volatility insurance through safe-haven currencies."
+  why_persist: "Compensation for volatility risk."
+  kill_condition: "No premium forward after the core hedge."
+  tail_exposure: "Short safe havens in volatility shocks."
+  data_note: "H.10 returns only (derived volatility innovations)."
+  near_existing: "B4-F201 and B4-F200; B1-F25 (flight to quality) trades the shock itself."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_14, alt_universes: [U_H10_9], data: [fx_risk_betas], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "fx_risk_betas:volbeta:EUR", JPY: "fx_risk_betas:volbeta:JPY", GBP: "fx_risk_betas:volbeta:GBP", CHF: "fx_risk_betas:volbeta:CHF", AUD: "fx_risk_betas:volbeta:AUD", CAD: "fx_risk_betas:volbeta:CAD", NZD: "fx_risk_betas:volbeta:NZD", NOK: "fx_risk_betas:volbeta:NOK", SEK: "fx_risk_betas:volbeta:SEK", BRL: "fx_risk_betas:volbeta:BRL", MXN: "fx_risk_betas:volbeta:MXN", ZAR: "fx_risk_betas:volbeta:ZAR", KRW: "fx_risk_betas:volbeta:KRW", INR: "fx_risk_betas:volbeta:INR"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F203
+  title: Illiquidity premium across commodity futures
+  mechanism: >-
+    Thinly traded commodity futures cost more to trade and to exit in stress. Holders demand compensation, so the
+    least liquid contracts earn more than the most liquid ones.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Investors who need liquidity and pay for it by concentrating in liquid contracts."
+  why_persist: "Compensation for illiquidity."
+  kill_condition: "No premium after costs forward: the cost model must use each contract's own spread, so this family must be run under C10BP at least."
+  tail_exposure: "Long illiquid contracts; liquidity crises."
+  data_note: "Norgate settlements and volume; Amihud illiquidity (derived runner-side)."
+  near_existing: "None."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C10BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:amihud:CL", CO: "norgate_logpx:amihud:CO", HO: "norgate_logpx:amihud:HO", RB: "norgate_logpx:amihud:RB", NG: "norgate_logpx:amihud:NG", ZC: "norgate_logpx:amihud:ZC", ZW: "norgate_logpx:amihud:ZW", ZS: "norgate_logpx:amihud:ZS", KC: "norgate_logpx:amihud:KC", SB: "norgate_logpx:amihud:SB", CC: "norgate_logpx:amihud:CC", CT: "norgate_logpx:amihud:CT", HG: "norgate_logpx:amihud:HG", SI: "norgate_logpx:amihud:SI", LE: "norgate_logpx:amihud:LE", HE: "norgate_logpx:amihud:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F204
+  title: Inflation hedges are expensive
+  mechanism: >-
+    Commodities that move most with inflation are bought as inflation insurance by real-money investors, who
+    accept lower expected returns for the hedge. Short the highest inflation betas and long the lowest.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Inflation hedgers paying for insurance."
+  why_persist: "Persistent demand for inflation hedges."
+  kill_condition: "No negative premium for inflation beta forward."
+  tail_exposure: "Short the best inflation hedges in inflation shocks (the stress loss)."
+  data_note: "Norgate settlements and US CPI first releases (inherited); betas derived runner-side over five years."
+  near_existing: "B3-F178 (inflation-hedge buying) trades the flow after inflation rises; this is the long-run price of the hedge. They should be reviewed together."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx, cpi_yoy], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:inflbeta:CL", CO: "norgate_logpx:inflbeta:CO", HO: "norgate_logpx:inflbeta:HO", RB: "norgate_logpx:inflbeta:RB", NG: "norgate_logpx:inflbeta:NG", ZC: "norgate_logpx:inflbeta:ZC", ZW: "norgate_logpx:inflbeta:ZW", ZS: "norgate_logpx:inflbeta:ZS", KC: "norgate_logpx:inflbeta:KC", SB: "norgate_logpx:inflbeta:SB", CC: "norgate_logpx:inflbeta:CC", CT: "norgate_logpx:inflbeta:CT", HG: "norgate_logpx:inflbeta:HG", SI: "norgate_logpx:inflbeta:SI", LE: "norgate_logpx:inflbeta:LE", HE: "norgate_logpx:inflbeta:HE"}}, grid_ladder: {lookback: [1, 21, 63], n_long: [2, 3, 4, 5], max_age_days: [4, 7, 35]}, horizon_sessions: 63}
+
+- key: B4-F205
+  title: Bonds pay more when they stop hedging equities
+  mechanism: >-
+    When the stock-bond correlation is negative, Treasuries hedge equity losses and investors accept a low term
+    premium. When it turns positive (inflation regimes), bonds lose their hedging value and must pay more, so long
+    duration earns more after the correlation turns positive.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Investors who hold bonds as equity hedges and demand compensation when the hedge fails."
+  why_persist: "Compensation for risk that depends on the regime."
+  kill_condition: "No difference in duration returns between correlation regimes forward."
+  tail_exposure: "Long duration in positive-correlation regimes, which are inflationary; an inflation shock is the stress loss."
+  data_note: "Norgate ES and TY settlements (rolling correlation, derived)."
+  near_existing: "B1-F25 (flight to quality) and B3-F140 (equity sell-offs steepen) use equity moves; this uses the correlation regime."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_logpx:corr63_ES_TY", FV: "norgate_logpx:corr63_ES_TY", TY: "norgate_logpx:corr63_ES_TY", US: "norgate_logpx:corr63_ES_TY"}}, grid_ladder: {lookback: [1, 5, 10, 21, 42], threshold: [0.0, 0.1, 0.2, 0.3], max_age_days: [4, 7]}, horizon_sessions: 63}
+
+- key: B4-F206
+  title: A high model term premium predicts duration returns
+  mechanism: >-
+    When the estimated term premium is high, investors demand more compensation for duration risk, and long
+    Treasury futures earn more over the following months.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Duration-averse investors who pay others to hold duration."
+  why_persist: "Compensation for duration risk."
+  kill_condition: "No relation forward. The estimate is a model (re-estimated by the NY Fed), and only first-release vintages may be used."
+  tail_exposure: "Long duration when the term premium is high, which happens in sell-offs."
+  data_note: "NY Fed ACM term premium (public; vintages needed)."
+  near_existing: "Close to the value and carry core factors for bonds, which the hedge removes. The critic should ask whether anything is left."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [acm_term_premium], cost_model: C2BP, signal: {kind: series_ts, transform: zscore, series: {TU: acm_term_premium, FV: acm_term_premium, TY: acm_term_premium, US: acm_term_premium}}, grid_ladder: {lookback: [63, 126, 189, 252, 378, 504], threshold: [0.0, 0.5, 1.0, 1.5], max_age_days: [10, 15]}, horizon_sessions: 126}
+
+- key: B4-F207
+  title: The fed funds futures premium is countercyclical
+  mechanism: >-
+    Fed funds futures embed a risk premium: their implied rates exceed the realised average rate on average, more so
+    when the economy is weak, because cuts come in bad states. Long fed funds futures when payroll growth is weak
+    earns the larger premium.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Hedgers of rising short rates (borrowers, banks) who pay for protection."
+  why_persist: "Compensation for business-cycle risk."
+  kill_condition: "No premium after weak payrolls forward."
+  tail_exposure: "Long rate-cut exposure; surprise hikes are the loss case."
+  data_note: "BLS payrolls (public, vintages); Norgate ZQ (second contract). Weak payroll growth (low change) predicts a high premium, so the sign is minus."
+  near_existing: "B3-F141 uses ZQ as a driver; this family trades ZQ itself."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_ZQ1, data: [us_surveys], cost_model: C2BP, signal: {kind: series_ts, transform: zscore, series: {ZQ2: "us_surveys:payrolls"}}, grid_ladder: {lookback: [6, 12, 24, 36], threshold: [0.0, 0.25, 0.5, 1.0], max_age_days: [35, 45]}, horizon_sessions: 42}
+
+# ================================================================== behavioural (gap: 8 families before)
+- key: B4-F208
+  title: Commodity lottery preference
+  mechanism: >-
+    Investors overpay for commodities with positively skewed returns because they like lottery-like payoffs.
+    Positively skewed contracts earn less and negatively skewed ones more.
+  mechanism_class: behavioural
+  sign: "-"
+  counterparty: "Speculators with a preference for lottery-like payoffs."
+  why_persist: "A documented preference that limits to arbitrage do not remove."
+  kill_condition: "No skewness effect forward."
+  tail_exposure: "Long negatively skewed contracts; their crashes are the loss case."
+  data_note: "Norgate settlements (rolling skewness, derived)."
+  near_existing: "B4-F200 is the same statistic in currencies with a risk-premium reading. Same sign, different market."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:skew252:CL", CO: "norgate_logpx:skew252:CO", HO: "norgate_logpx:skew252:HO", RB: "norgate_logpx:skew252:RB", NG: "norgate_logpx:skew252:NG", ZC: "norgate_logpx:skew252:ZC", ZW: "norgate_logpx:skew252:ZW", ZS: "norgate_logpx:skew252:ZS", KC: "norgate_logpx:skew252:KC", SB: "norgate_logpx:skew252:SB", CC: "norgate_logpx:skew252:CC", CT: "norgate_logpx:skew252:CT", HG: "norgate_logpx:skew252:HG", SI: "norgate_logpx:skew252:SI", LE: "norgate_logpx:skew252:LE", HE: "norgate_logpx:skew252:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F209
+  title: Anchoring on the 52-week high
+  mechanism: >-
+    Traders anchor on the 52-week high and are reluctant to bid prices through it, so good news is absorbed slowly
+    when prices are near the high. Contracts near their high keep rising, and those far below keep falling.
+  mechanism_class: behavioural
+  sign: "+"
+  counterparty: "Traders who use the 52-week high as a reference point."
+  why_persist: "A persistent cognitive bias."
+  kill_condition: "No effect beyond plain trend forward. The core trend hedge removes most overlap; what is left must be positive."
+  tail_exposure: "Long near highs; reversals."
+  data_note: "Norgate settlements (price over its 52-week high, derived); H.10 for currencies."
+  near_existing: "Strongly correlated with time-series trend (core) and T26. The critic must check it is not a restatement of T26 (it is a different statistic, but the positions may be close). The self-review lists it among the weakest."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:w52:CL", CO: "norgate_logpx:w52:CO", HO: "norgate_logpx:w52:HO", RB: "norgate_logpx:w52:RB", NG: "norgate_logpx:w52:NG", ZC: "norgate_logpx:w52:ZC", ZW: "norgate_logpx:w52:ZW", ZS: "norgate_logpx:w52:ZS", KC: "norgate_logpx:w52:KC", SB: "norgate_logpx:w52:SB", CC: "norgate_logpx:w52:CC", CT: "norgate_logpx:w52:CT", HG: "norgate_logpx:w52:HG", SI: "norgate_logpx:w52:SI", LE: "norgate_logpx:w52:LE", HE: "norgate_logpx:w52:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F210
+  title: Disposition effect in futures
+  mechanism: >-
+    Traders sell winners too early and hold losers too long. Contracts with large unrealised gains for their
+    holders (price above the volume-weighted reference price) are held back by selling, then drift up as the
+    overhang clears; contracts with losses drift down.
+  mechanism_class: behavioural
+  sign: "+"
+  counterparty: "Traders subject to the disposition effect."
+  why_persist: "A persistent bias."
+  kill_condition: "No capital-gains-overhang effect forward."
+  tail_exposure: "Moderate."
+  data_note: "Norgate settlements and volume (capital-gains overhang, derived)."
+  near_existing: "Correlated with trend; B4-F209 is another reference-point effect."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, alt_universes: [U_CMDTY8], data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_logpx:cgo:CL", CO: "norgate_logpx:cgo:CO", HO: "norgate_logpx:cgo:HO", RB: "norgate_logpx:cgo:RB", NG: "norgate_logpx:cgo:NG", ZC: "norgate_logpx:cgo:ZC", ZW: "norgate_logpx:cgo:ZW", ZS: "norgate_logpx:cgo:ZS", KC: "norgate_logpx:cgo:KC", SB: "norgate_logpx:cgo:SB", CC: "norgate_logpx:cgo:CC", CT: "norgate_logpx:cgo:CT", HG: "norgate_logpx:cgo:HG", SI: "norgate_logpx:cgo:SI", LE: "norgate_logpx:cgo:LE", HE: "norgate_logpx:cgo:HE"}}, grid_ladder: *xs_slow, horizon_sessions: 21}
+
+- key: B4-F211
+  title: Moves on thin sessions revert
+  mechanism: >-
+    On sessions with unusually low volume (holiday weeks, half days) a few orders move prices more than the
+    information warrants. When normal participation returns, the move partly reverts.
+  mechanism_class: behavioural
+  sign: "-"
+  counterparty: "Traders who must trade on thin days and pay the impact."
+  why_persist: "Calendar-driven thin liquidity recurs."
+  kill_condition: "No reversal of low-volume moves forward."
+  tail_exposure: "Fading moves on thin days; news on holidays is the loss case."
+  data_note: "Norgate settlements and volume (the day's return times an indicator of volume below a fixed share of normal, derived)."
+  near_existing: "B3-F185 (abnormal-volume moves revert) is the high-volume case; the two are different conditions, but the critic should review them together."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY8, data: [norgate_logpx], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "norgate_logpx:lowvol_ret:CL", CO: "norgate_logpx:lowvol_ret:CO", NG: "norgate_logpx:lowvol_ret:NG", ZC: "norgate_logpx:lowvol_ret:ZC", ZW: "norgate_logpx:lowvol_ret:ZW", ZS: "norgate_logpx:lowvol_ret:ZS", HG: "norgate_logpx:lowvol_ret:HG", SB: "norgate_logpx:lowvol_ret:SB"}}, grid_ladder: {lookback: [1, 2], threshold: [0.005, 0.01, 0.015, 0.02, 0.03], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
+  - {domain: dm_rates_daily, universe: U_UST4, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "norgate_logpx:lowvol_ret:TU", FV: "norgate_logpx:lowvol_ret:FV", TY: "norgate_logpx:lowvol_ret:TY", US: "norgate_logpx:lowvol_ret:US"}}, grid_ladder: {lookback: [1, 2], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
+
+# ================================================================== gold (gap: 15 families before)
+- key: B4-F212
+  title: Indian demand responds to the rupee gold price
+  mechanism: >-
+    India's gold demand is highly sensitive to the local price. When the rupee weakens, the rupee gold price rises,
+    Indian buyers hold back and imports fall, which weighs on the world price over the following weeks.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Indian households whose demand responds to the local price."
+  why_persist: "India's share of physical demand."
+  kill_condition: "Gold does not fall after rupee weakness forward, or India's share of physical demand falls below a fifth."
+  tail_exposure: "Short gold after rupee weakness."
+  data_note: "H.10 INR (public)."
+  near_existing: "B3-F174 is the reverse channel (gold weighs on the rupee). Both can hold, but the pair should be reviewed for a loop."
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [h10_logfx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "h10_logfx:INR"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+
+- key: B4-F213
+  title: Euro-area yields set gold's opportunity cost in Europe
+  mechanism: >-
+    For euro-area investors, gold's opportunity cost is the Bund yield. When Bund yields fall (Bund futures rise),
+    European allocation to gold rises over the following weeks.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "European allocators adjusting gold holdings slowly."
+  why_persist: "Allocation lags."
+  kill_condition: "No lead forward beyond US real yields."
+  tail_exposure: "Long gold after Bund rallies."
+  data_note: "Norgate RX settlements."
+  near_existing: "Same mechanism as B1-F37 (gold and US real yields) for euro investors; parent B1-F37."
+  parent: B1-F37
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [norgate_logpx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "norgate_logpx:RX"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+
+- key: B4-F214
+  title: Yuan weakness drives Chinese gold buying
+  mechanism: >-
+    Chinese households buy gold as a hedge when they expect the renminbi to weaken, and capital controls leave few
+    alternatives. Gold rises over the following weeks after yuan depreciation.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Liquidity providers absorbing Chinese hedging demand."
+  why_persist: "Capital controls."
+  kill_condition: "Gold does not rise after yuan weakness forward, or China liberalises capital flows so households have other hedges."
+  tail_exposure: "Long gold after yuan weakness."
+  data_note: "H.10 CNY (public). A fall in the yuan's USD value predicts higher gold, so the sign is minus."
+  near_existing: "B3-F169 (a weak yuan cuts copper and soybean imports) has the opposite consumption effect on other goods; gold is the hedge asset."
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [h10_logfx], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "h10_logfx:CNY"}}, grid_ladder: {lookback: [5, 10, 21, 42, 63], threshold: [0.0, 0.002, 0.005, 0.01, 0.02], max_age_days: [4, 7]}, horizon_sessions: 42}
+
+- key: B4-F215
+  title: PBoC gold purchases signal official demand
+  mechanism: >-
+    The PBoC reports its gold holdings monthly, earlier than the IMF data. Reported additions signal continued
+    official buying in the following months.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Official buyers (the PBoC) who purchase to reserve targets regardless of price."
+  why_persist: "Reserve-diversification policy."
+  kill_condition: "Gold does not rise after reported PBoC additions forward, or the PBoC stops reporting monthly."
+  tail_exposure: "Long gold when the PBoC buys."
+  data_note: "PBoC monthly reserve data (public)."
+  near_existing: "Same mechanism as B1-F38 (official buying, IMF data) on a timelier source; parent B1-F38."
+  parent: B1-F38
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [pboc_gold], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: pboc_gold}}, grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 5.0, 10.0, 20.0], max_age_days: [35, 45, 65]}, horizon_sessions: 42}
+
+- key: B4-F216
+  title: Central-bank balance-sheet expansion lifts gold
+  mechanism: >-
+    Rapid growth of the Fed's balance sheet raises investors' fears of currency debasement. Allocations to gold follow
+    over the next months.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Allocators acting on debasement concerns with a lag."
+  why_persist: "Allocation lags; recurring QE episodes."
+  kill_condition: "Gold does not rise after Fed balance-sheet growth forward, or quantitative easing stops being used as a policy tool."
+  tail_exposure: "Long gold during QE."
+  data_note: "H.4.1 total assets as a share of GDP (public)."
+  near_existing: "B2-F79 (SOMA and term premia) uses the same data for bonds."
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [cb_balance_sheets], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {GC: "cb_balance_sheets:fed"}}, grid_ladder: {lookback: [4, 8, 13, 26, 52], threshold: [0.0, 0.5, 1.0, 2.0], max_age_days: [8, 15]}, horizon_sessions: 63}
+
+# ================================================================== FX structural and informational
+- key: B4-F217
+  title: Relative balance-sheet expansion weakens a currency
+  mechanism: >-
+    When a central bank expands its balance sheet faster than the Fed, it adds domestic liquidity and lowers
+    expected returns on its currency's assets. The currency weakens over the following months.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Domestic investors pushed abroad by abundant liquidity."
+  why_persist: "Portfolio-balance effects of central bank asset purchases."
+  kill_condition: "Currencies of faster-expanding central banks do not weaken forward, or central banks coordinate balance-sheet policy so relative expansion disappears."
+  tail_exposure: "Short currencies of expanding central banks."
+  data_note: "Central bank balance sheets relative to the Fed (public)."
+  near_existing: "B2-F59 (Fed reserves and the dollar) uses the US side only."
+  hypotheses:
+  - {domain: fx_daily, universe: U_CBBS5, data: [cb_balance_sheets], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {EUR: "cb_balance_sheets:ecb_rel", JPY: "cb_balance_sheets:boj_rel", GBP: "cb_balance_sheets:boe_rel", CHF: "cb_balance_sheets:snb_rel", SEK: "cb_balance_sheets:riks_rel"}}, grid_ladder: {lookback: [4, 8, 13, 26, 52], threshold: [0.0, 0.5, 1.0, 2.0], max_age_days: [8, 15, 35]}, horizon_sessions: 63}
+
+- key: B4-F218
+  title: Currencies follow their trading partners
+  mechanism: >-
+    A country's trading partners' currencies carry information about its export demand and competitiveness. FX
+    investors focused on single pairs incorporate moves in the partner basket slowly, so a currency follows its
+    trade-weighted partners with a lag.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "FX participants with limited attention to linked currencies."
+  why_persist: "Limited attention; economic links change slowly."
+  kill_condition: "Currencies absorb partner-basket moves the same day forward, or trade links weaken so partner currencies carry no information."
+  tail_exposure: "Moderate."
+  data_note: "H.10 returns and fixed, one-year-lagged trade weights (UN Comtrade, public)."
+  near_existing: "B1-F14 (commodity currencies lead commodities) and B2-F62 (CNY fixing) are narrower links."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_14, alt_universes: [U_H10_9], data: [h10_logfx], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {EUR: "h10_logfx:partners:EUR", JPY: "h10_logfx:partners:JPY", GBP: "h10_logfx:partners:GBP", CHF: "h10_logfx:partners:CHF", AUD: "h10_logfx:partners:AUD", CAD: "h10_logfx:partners:CAD", NZD: "h10_logfx:partners:NZD", NOK: "h10_logfx:partners:NOK", SEK: "h10_logfx:partners:SEK", BRL: "h10_logfx:partners:BRL", MXN: "h10_logfx:partners:MXN", ZAR: "h10_logfx:partners:ZAR", KRW: "h10_logfx:partners:KRW", INR: "h10_logfx:partners:INR"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21], threshold: [0.0, 0.002, 0.005, 0.01, 0.02], max_age_days: [4, 6]}, horizon_sessions: 21}
+
+# ================================================================== conditioned windows (gap: signed_window used 4 times)
+- key: B4-F219
+  title: Month-end hedge rebalancing by foreign holders of US bonds
+  mechanism: >-
+    Foreign holders of Treasuries with fixed hedge ratios re-size their USD hedges at month end. When Treasuries
+    outperformed foreign bonds in the month, their hedges are too small and they sell dollars forward in the last
+    sessions.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Hedged foreign bond holders who rebalance on a calendar."
+  why_persist: "Hedge-ratio policies and fixing-based execution."
+  kill_condition: "The month-to-date bond-return differential does not predict the window's FX move forward."
+  tail_exposure: "A few sessions a month."
+  data_note: "Norgate TY, RX, G and JB settlements (month-to-date differential, derived); H.10 spot."
+  near_existing: "Same mechanism as B1-F01 (foreign holders of US equities) for bond holders; parent B1-F01. Both may fire in one month; the critic should check the overlap."
+  parent: B1-F01
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_9, alt_universes: [U_G10FX_CORE4], data: [norgate_logpx], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_logpx:TY_vs_world_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
+
+- key: B4-F220
+  title: Risk-parity quarter-end rebalancing out of commodities
+  mechanism: >-
+    Risk-parity and balanced funds with fixed risk budgets rebalance at quarter end. After commodities outperformed
+    bonds in the quarter, they sell commodities in the last sessions; after underperformance they buy.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Rule-based rebalancers who trade into a known window."
+  why_persist: "Rebalancing policies."
+  kill_condition: "The quarter-to-date differential does not predict the window's move forward."
+  tail_exposure: "A few sessions a quarter."
+  data_note: "Norgate settlements (quarter-to-date commodity basket minus TY, derived)."
+  near_existing: "B1-F23 (pension rebalancing into bonds) is the same rebalancing seen in bonds and equities."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_COMMODQ8, data: [norgate_logpx], cost_model: C5BP, signal: {kind: signed_window, anchor: quarter_end_last_session, driver: "norgate_logpx:cmdty_vs_ty_qtd", transform: level}, grid_ladder: *w_sig_quarter, horizon_sessions: 13}
+
+- key: B4-F221
+  title: Month-end balanced-fund rebalancing into bonds
+  mechanism: >-
+    Balanced mutual funds rebalance to target weights monthly. After equities outperformed bonds in the month, they
+    buy Treasuries in the last sessions.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Balanced funds rebalancing on a calendar."
+  why_persist: "Fund rebalancing policies."
+  kill_condition: "The month-to-date equity-bond differential does not predict the window's Treasury move forward, or balanced funds switch to continuous or threshold rebalancing."
+  tail_exposure: "A few sessions a month."
+  data_note: "Norgate ES and TY (month-to-date differential, derived)."
+  near_existing: "Same mechanism as B1-F23 (quarterly pension rebalancing) at monthly frequency; parent B1-F23."
+  parent: B1-F23
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [norgate_logpx], cost_model: C2BP, signal: {kind: signed_window, anchor: month_end_last_session, driver: "norgate_logpx:ES_vs_TY_mtd", transform: level}, grid_ladder: *w_sig_month, horizon_sessions: 8}
+
+# ================================================================== DM rates informational and structural
+- key: B4-F222
+  title: Breakevens lead nominal yields
+  mechanism: >-
+    Inflation compensation (breakevens) responds first to inflation news. Nominal futures underreact, so rising
+    breakevens predict falling Treasury futures over the following days.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Nominal-bond investors who wait for confirmation."
+  why_persist: "Segmentation between TIPS and nominal investors."
+  kill_condition: "Nominal futures absorb breakeven moves the same day forward, or TIPS and nominal investors become the same marginal holders."
+  tail_exposure: "Short duration after breakevens rise."
+  data_note: "FRED T10YIE (public)."
+  near_existing: "B2-F76 (oil reprices the front end) is an upstream driver."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [fred_macro_daily], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TU: "fred_macro_daily:t10yie", FV: "fred_macro_daily:t10yie", TY: "fred_macro_daily:t10yie", US: "fred_macro_daily:t10yie"}}, grid_ladder: {lookback: [1, 2, 3, 5, 10, 21], threshold: [0.0, 0.02, 0.05, 0.1, 0.15], max_age_days: [4, 6]}, horizon_sessions: 21}
+
+- key: B4-F223
+  title: Regional Fed surveys lead yields
+  mechanism: >-
+    The Philadelphia and New York Fed manufacturing surveys are the earliest monthly reads of activity. Bond futures
+    adjust to them over the following weeks as later data confirm them.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Investors who wait for the ISM and payrolls."
+  why_persist: "Attention concentrates on headline releases."
+  kill_condition: "No drift after surveys forward."
+  tail_exposure: "Short duration after strong surveys."
+  data_note: "Philadelphia and New York Fed surveys (public, vintages)."
+  near_existing: "B2-F77 (jobless claims) is another early indicator with the opposite sign convention (claims up means weaker)."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [us_surveys], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TU: "us_surveys:philly", FV: "us_surveys:philly", TY: "us_surveys:philly", US: "us_surveys:philly"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 3.0, 5.0, 10.0, 15.0], max_age_days: [10, 20, 35]}, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [us_surveys], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TU: "us_surveys:empire", FV: "us_surveys:empire", TY: "us_surveys:empire", US: "us_surveys:empire"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 3.0, 5.0, 10.0, 15.0], max_age_days: [10, 20, 35]}, horizon_sessions: 21}
+
+- key: B4-F224
+  title: Tighter lending standards lift bonds
+  mechanism: >-
+    When banks tighten lending standards (Senior Loan Officer Survey), credit supply contracts and growth slows
+    months later. Treasuries rally over the following quarter as the slowdown is priced.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who discount slow-moving credit data."
+  why_persist: "Quarterly data; long transmission lags."
+  kill_condition: "No drift after tightening forward."
+  tail_exposure: "Long duration when standards tighten."
+  data_note: "SLOOS (public, quarterly)."
+  near_existing: "None."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [us_surveys], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TU: "us_surveys:sloos", FV: "us_surveys:sloos", TY: "us_surveys:sloos", US: "us_surveys:sloos"}}, grid_ladder: {lookback: [1, 2], threshold: [0.0, 5.0, 10.0, 20.0], max_age_days: [45, 70, 95]}, horizon_sessions: 63}
+
+- key: B4-F225
+  title: Repo stress forces basis-trade unwinds
+  mechanism: >-
+    Leveraged funds hold Treasuries financed in repo against short futures (the basis trade). When repo rates spike
+    above the rate on reserves, the trade is squeezed and funds unwind by buying back futures and selling cash.
+    Futures cheapen relative to cash, and outright futures fall with the selling pressure.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Leveraged basis traders forced to unwind."
+  why_persist: "The basis trade is large and repo-dependent."
+  kill_condition: "No futures weakness after repo spikes forward."
+  tail_exposure: "Short futures in repo stress; Fed liquidity injections reverse it."
+  data_note: "FRED SOFR and IORB (public; SOFR exists from 2018, so history is short). The series is floored at zero, so the family is only ever short or flat."
+  near_existing: "B2-F60 (funding stress and EM FX) and B2-F83 (tax-date liquidity) are related funding channels."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [fred_macro_daily], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: "fred_macro_daily:sofr_iorb_pos", FV: "fred_macro_daily:sofr_iorb_pos", TY: "fred_macro_daily:sofr_iorb_pos", US: "fred_macro_daily:sofr_iorb_pos"}}, grid_ladder: {lookback: [1, 2, 3, 5], threshold: [0.05, 0.1, 0.15, 0.25], max_age_days: [3, 5, 8]}, horizon_sessions: 10}
+
+# ================================================================== events (gap: event_window used 5 times)
+- key: B4-F226
+  title: Drift after unscheduled policy moves
+  mechanism: >-
+    An intermeeting rate change signals that the central bank sees a serious shock and will act further. Markets
+    underreact to the signal, and bond futures keep rallying in the weeks after an unscheduled move (nearly all are
+    cuts).
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who underestimate the follow-through of emergency policy."
+  why_persist: "Emergency moves come in crises, when attention and balance sheets are stretched."
+  kill_condition: "No post-event drift forward. Unscheduled hikes, which are rare, would need the sign reversed; their direction is not read (PR #115 question 7), so they are recorded and flagged."
+  tail_exposure: "Long duration after emergency moves; rare events mean slow evidence."
+  data_note: "Unscheduled decisions (record source, public)."
+  near_existing: "B1-F21 (follow-through after FOMC surprises) is for scheduled meetings."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_DM4_EVT, data: [unscheduled_cb_moves], cost_model: C2BP, signal: {kind: event_window, event_source: unscheduled_cb_moves, anchor_rule: availability, instruments: {fed: TY, ecb: RX, boe: G, boc: CGB}}, grid_ladder: *ev, horizon_sessions: 70}
+
+- key: B4-F227
+  title: Grain export bans keep prices up
+  mechanism: >-
+    When a major exporter bans or restricts grain exports, importers scramble for other origins and buyers stock
+    up. Prices keep rising for weeks after the announcement as the trade reroutes.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Importers forced to buy elsewhere at any price."
+  why_persist: "Recurring food-security policies."
+  kill_condition: "No post-ban drift forward."
+  tail_exposure: "Long grains after bans; a quick reversal of the ban is the loss case."
+  data_note: "Export-ban announcements (record source; collection rule to be documented, licence unknown)."
+  near_existing: "B2-F91 (export demand news) uses US export data."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_GRAINS3, data: [export_bans], cost_model: C5BP, signal: {kind: event_window, event_source: export_bans, anchor_rule: availability, instruments: {wheat: ZW, corn: ZC, soybeans: ZS}}, grid_ladder: *ev, horizon_sessions: 70}
+
+- key: B4-F228
+  title: Mine disruptions are underpriced at onset
+  mechanism: >-
+    When a major copper mine stops (strike, force majeure), markets first expect a quick resolution. Disruptions
+    usually last longer than first priced, and copper drifts up in the weeks after the announcement.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Traders who underestimate disruption length."
+  why_persist: "Optimism about resolution; a recurring pattern in labour disputes."
+  kill_condition: "No post-announcement drift forward."
+  tail_exposure: "Long copper after disruptions; quick settlements are the loss case."
+  data_note: "Mine disruption announcements (record source; collection rule to be documented, licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_HG1, data: [mine_disruptions], cost_model: C5BP, signal: {kind: event_window, event_source: mine_disruptions, anchor_rule: availability, instruments: {copper: HG}}, grid_ladder: *ev, horizon_sessions: 70}
+
+# ================================================================== commodities: physical data
+- key: B4-F229
+  title: Chinese credit growth leads copper
+  mechanism: >-
+    Chinese credit growth finances construction and manufacturing, which consume copper months later. Copper
+    adjusts to credit data over months.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants who wait for activity data."
+  why_persist: "China's share of demand; long lags."
+  kill_condition: "Copper absorbs credit data on release day forward, or Chinese credit stops financing metal-intensive activity."
+  tail_exposure: "Long copper when credit accelerates."
+  data_note: "PBoC total social financing (public, vintages)."
+  near_existing: "B2-F99 (PMI) and B2-F115 (imports) are other China signals for the same metal."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_HG1, data: [china_tsf], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {HG: china_tsf}}, grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 0.2, 0.5, 1.0], max_age_days: [20, 35, 50]}, horizon_sessions: 63}
+
+- key: B4-F230
+  title: Wholesale meat prices lead livestock futures
+  mechanism: >-
+    Boxed beef and pork cutout values are what packers earn. Rising cutouts let packers bid more for cattle and hogs,
+    and futures follow over days.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Futures traders slow to translate wholesale prices into packer demand."
+  why_persist: "Daily data in a thin market."
+  kill_condition: "Livestock futures absorb cutout moves the same day forward, or packer capacity limits break the link between cutouts and bids."
+  tail_exposure: "Moderate."
+  data_note: "USDA AMS cutouts (public)."
+  near_existing: "B2-F92 and B2-F93 (supply reports) are the supply side."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_LIVE2, data: [usda_meat_cutout], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {LE: "usda_meat_cutout:beef", HE: "usda_meat_cutout:pork"}}, grid_ladder: *r_slow, horizon_sessions: 42}
+
+- key: B4-F231
+  title: Strong cash basis signals demand
+  mechanism: >-
+    When interior cash bids strengthen relative to futures, elevators and processors are short grain and bidding
+    for it. Futures follow the cash market over the following weeks.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Futures traders who watch the board rather than cash bids."
+  why_persist: "Cash data are dispersed and harder to follow."
+  kill_condition: "Futures absorb cash-basis moves the same day forward, or cash bids become as widely followed as the board."
+  tail_exposure: "Moderate."
+  data_note: "USDA AMS cash bids minus nearby futures (public)."
+  near_existing: "Not basis momentum (T25), which uses the futures term structure; this is the cash-futures basis. The critic should confirm the positions are not close to T25's."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_GRAINS3, data: [usda_cash_basis], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {ZC: "usda_cash_basis:corn", ZS: "usda_cash_basis:soybeans", ZW: "usda_cash_basis:wheat"}}, grid_ladder: {lookback: [5, 10, 21, 42], threshold: [0.0, 0.02, 0.05, 0.1], max_age_days: [4, 7]}, horizon_sessions: 21}
+
+- key: B4-F232
+  title: Storage deficits support natural gas
+  mechanism: >-
+    When working gas in storage is below its seasonal norm, the market must price enough to attract injections and
+    ration winter demand. Prices rise while the deficit persists; they fall in a surplus.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Consumers and utilities who must secure winter supply."
+  why_persist: "Storage economics."
+  kill_condition: "No relation forward beyond the curve's carry, which the core hedge removes."
+  tail_exposure: "Long gas in deficits; a warm winter is the loss case."
+  data_note: "EIA storage level relative to the 5-year average (public). A surplus (positive) predicts lower prices, so the sign is minus."
+  near_existing: "B1-F34 uses the weekly change; this uses the level. Close to carry (backwardation in deficits)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_NG1, data: [eia_gas_storage_level], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {NG: eia_gas_storage_level}}, grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 3.0, 5.0, 10.0, 15.0], max_age_days: [8, 15]}, horizon_sessions: 21}
+
+- key: B4-F233
+  title: Low-liquidity holiday sessions in FX revert
+  mechanism: >-
+    On days when a major centre is closed (US, UK or Japanese holidays), FX liquidity is thin and moves overshoot.
+    They partly revert when the closed centre reopens.
+  mechanism_class: behavioural
+  sign: "-"
+  counterparty: "Traders who must trade on thin days."
+  why_persist: "Holiday calendars."
+  kill_condition: "Thin-day FX moves continue rather than revert forward, or electronic liquidity removes the holiday thinning."
+  tail_exposure: "Fading thin-day moves."
+  data_note: "H.10 spot and a holiday indicator from the rule calendars (derived, public)."
+  near_existing: "Same reversal as B4-F211 in futures; separate family because the counterparty and data differ. Review together."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_9, alt_universes: [U_G10FX_CORE4], data: [h10_logfx], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {EUR: "h10_logfx:holiday_ret:EUR", JPY: "h10_logfx:holiday_ret:JPY", GBP: "h10_logfx:holiday_ret:GBP", CHF: "h10_logfx:holiday_ret:CHF", AUD: "h10_logfx:holiday_ret:AUD", CAD: "h10_logfx:holiday_ret:CAD", NZD: "h10_logfx:holiday_ret:NZD", NOK: "h10_logfx:holiday_ret:NOK", SEK: "h10_logfx:holiday_ret:SEK"}}, grid_ladder: {lookback: [1, 2], threshold: [0.002, 0.004, 0.006, 0.01], max_age_days: [3, 4, 6, 8]}, horizon_sessions: 5}
