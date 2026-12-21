@@ -40,6 +40,8 @@ def components_of(row: Row) -> list[str]:
     """The components a required row decides."""
     if row.criterion in ("V1", "V4"):           # "candidate (i)" is not a substring of "candidate (ii)"
         return [c for c in COMPONENTS[:2] if c.split(", ")[1] in row.what]
+    if row.criterion == "V2" and "E-ALL" in row.what and "equal" in row.what:
+        return ["forward test, E-ALL"]
     if row.criterion == "V2":
         return [c for c in COMPONENTS[2:5] if "enrolment by " + c.split(", ")[-1].replace("enrolment by ", "") in row.what]
     if row.criterion == "V5":
@@ -64,6 +66,24 @@ def rows_for(scenario: str, size: str, reps: list[dict]) -> list[Row]:
     return rows
 
 
+def rows_route_a(scenario: str, size: str, reps: list[dict]) -> list[Row]:
+    """Route A's rows (``report_v3.rows_for``), with V2 required where version 1 requires it in a held-out scenario
+    (every STD and LONG run but H08x), plus M10. Every V2 and V5 row decides the component F/E."""
+    from . import report_v3
+    rows = report_v3.rows_for(reps, scenario, size)
+    for r in rows:
+        if r.criterion == "V2" and "E-ALL" in r.what:
+            r.required = cr.required("V2", scenario, size)
+            if not r.required and r.verdict in ("pass", "FAIL"):
+                r.verdict = "reported (" + ("within" if r.verdict == "pass" else "outside") + ")"
+    if "m10_den" in reps[0]:
+        den = col(reps, "m10_den")
+        e, lo, hi = ratio_ci(col(reps, "m10_num_all"), den)
+        rows.append(Row("M10", "rare-event null families formally supported by the end, enrolment E-ALL", e, lo, hi,
+                        int(den.sum()), "ratio", "V9", "", False, "reported (SIM_PREREG §5, V9: no threshold)"))
+    return rows
+
+
 def _state(verdict: str) -> str:
     if verdict == "pass" or verdict == "FAIL":
         return verdict
@@ -74,21 +94,24 @@ def _state(verdict: str) -> str:
     return "no data"
 
 
-def collect(k: int, out: Path = run.OUT) -> dict:
-    """``{(scenario, size): records}`` of set ``k`` for the held-out code now checked out."""
+def collect(k: int, out: Path = run.OUT, version: str = "heldout") -> dict:
+    """``{(scenario, size): records}`` of set ``k`` for the held-out code now checked out (``version``:
+    ``"heldout"``, or ``"heldout-a"`` for route A of simulation pre-registration v3)."""
     branch = seeds.confirmation_branch(k)
     found = {}
     for scenario, size in pipeline_heldout.plan():
         if (scenario, size) not in pipeline_heldout.READY:
             continue
-        reps = run.load_reps(scenario, size, branch, out, run.code_hash(size, version="heldout"), "heldout")
+        reps = run.load_reps(scenario, size, branch, out, run.code_hash(size, version=version), version)
         if reps:
             found[(scenario, size)] = reps
     return found
 
 
-def build(k: int, out: Path = run.OUT) -> tuple[str, dict]:
-    found = collect(k, out)
+def build(k: int, out: Path = run.OUT, route_a: bool = False) -> tuple[str, dict]:
+    """``route_a``: SIM_PREREG_v3's set 1. Only component F/E is decided (V2 on E-ALL enrolment, V5, V9's M10
+    reported); candidate (ii) is reported; nothing of the SPA exists to report."""
+    found = collect(k, out, "heldout-a" if route_a else "heldout")
     tally = {c: Counter() for c in COMPONENTS}
     failures: list[str] = []
     elig = {"i": Counter(), "ii": Counter()}
@@ -104,7 +127,7 @@ def build(k: int, out: Path = run.OUT) -> tuple[str, dict]:
         if not reps:
             sections += [head, "", f"No records on file (0 of {need}).", ""]
             continue
-        rows = rows_for(scenario, size, reps)
+        rows = rows_route_a(scenario, size, reps) if route_a else rows_for(scenario, size, reps)
         req = pipeline_heldout.required_criteria(scenario, size)
         sections += [f"{head} ({len(reps)} of {need} replications)", "",
                      f"Criteria required here: {', '.join(req) or 'none'}.", "", table(rows), ""]
@@ -156,13 +179,15 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--set", type=int, choices=[1, 2, 3], required=True, dest="k")
     ap.add_argument("--out", type=Path, default=run.OUT)
+    ap.add_argument("--route-a", action="store_true", help="SIM_PREREG_v3's route A records (set 1, no SPA)")
     a = ap.parse_args(argv)
-    text, summary = build(a.k, a.out)
+    text, summary = build(a.k, a.out, a.route_a)
     folder = a.out / "heldout"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"REPORT_set{a.k}.md").write_text(text, encoding="utf-8")
-    (folder / f"summary_set{a.k}.json").write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
-    print(f"wrote {folder / f'REPORT_set{a.k}.md'}")
+    tag = "_route_A" if a.route_a else ""
+    (folder / f"REPORT_set{a.k}{tag}.md").write_text(text, encoding="utf-8")
+    (folder / f"summary_set{a.k}{tag}.json").write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
+    print(f"wrote {folder / f'REPORT_set{a.k}{tag}.md'}")
     return 0
 
 

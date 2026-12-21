@@ -30,7 +30,7 @@ import numpy as np
 
 from manhattan.stats import screening, spa, spa_hedged
 
-from . import pipeline, pipeline_v2, seeds, world
+from . import pipeline, pipeline_v2, pipeline_v3, seeds, world
 from . import world_heldout as wh
 
 SIZES = ("STD", "LONG")
@@ -97,9 +97,11 @@ def _h12_tests(fam: world.Family, streams: seeds.Streams, v30: spa.SpaResult) ->
 
 
 def run_replication(scenario_id: str, size_name: str, rep: int, params: dict, *, branch: int, sha: str,
-                    size: world.Size | None = None) -> dict:
+                    size: world.Size | None = None, route_a: bool = False) -> dict:
     """One replication of held-out world ``scenario_id`` with the set's parameters ``params``. ``size`` replaces
-    the size's dimensions (tests only)."""
+    the size's dimensions (tests only). ``route_a``: SIM_PREREG_v3's route A on set 1. No SPA is computed (neither
+    candidate (i) nor W, so set 1 reveals nothing about them), candidate (ii) is reported, and the forward test
+    enrols every family at freeze with simultaneous enrolments sharing γ equally (``pipeline_v3``)."""
     if (scenario_id, size_name) not in READY:
         raise ValueError(f"{scenario_id} at {size_name} is not a held-out run this module makes")
     t0 = time.time()
@@ -113,6 +115,12 @@ def run_replication(scenario_id: str, size_name: str, rep: int, params: dict, *,
         batch_evals = []
         for fam in fams:
             seen = as_seen(fam)
+            if route_a:
+                ev = pipeline_v3.evaluate_family(seen)
+                if fam.extra.get("rare_event"):
+                    rare[ev.idx] = True
+                batch_evals.append(ev)
+                continue
             ev = pipeline.evaluate_family(seen, streams)
             if scenario_id == "H12":
                 res = _h12_tests(fam, streams, ev.spa)
@@ -123,19 +131,31 @@ def run_replication(scenario_id: str, size_name: str, rep: int, params: dict, *,
             if fam.extra.get("rare_event"):
                 rare[ev.idx] = True
             batch_evals.append(ev)
-        pipeline.decide_batch(batch_evals, procs)
+        if route_a:
+            dec = procs["ii"].step(np.array([e.E for e in batch_evals]))
+            for e, rej in zip(batch_evals, dec.rejected):
+                e.passed, e.admission = {"i": False, "ii": bool(rej)}, {"i": 0.0, "ii": dec.admission if rej else 0.0}
+                e.rw_adm_null, e.rw_adm_any = {"i": False, "ii": False}, {"i": False, "ii": False}
+        else:
+            pipeline.decide_batch(batch_evals, procs)
         evals.extend(batch_evals)
-    forward = {c: pipeline.forward_test(evals, c, size.N_F) for c in pipeline.CANDIDATES}
-    if size_name in scn.e_all:
-        forward["all"] = pipeline.forward_test(evals, None, size.N_F_all)
+    if route_a:
+        forward = {"ii": pipeline_v3.forward_test(evals, "ii", size.N_F),
+                   "all": pipeline_v3.forward_test(evals, None, size.N_F_all)}
+    else:
+        forward = {c: pipeline.forward_test(evals, c, size.N_F) for c in pipeline.CANDIDATES}
+        if size_name in scn.e_all:
+            forward["all"] = pipeline.forward_test(evals, None, size.N_F_all)
     out = pipeline.summarise(evals, scn, size, forward)
-    if scenario_id == "H12":
+    if route_a:
+        out = {k: v for k, v in out.items() if not k.startswith(pipeline_v3.DROP_PREFIXES)}
+    if scenario_id == "H12" and not route_a:
         extra = pipeline_v2._spa_counts(rows)
         out.update({k: v for k, v in extra.items() if k not in out})
     if scenario_id in RARE:
         out["m10_den"] = len(rare)
         for key, fw in forward.items():
             out[f"m10_num_{key}"] = sum(1 for e, d in zip(fw["families"], fw["reject_day"]) if d >= 0 and e.idx in rare)
-    out.update(scenario=scenario_id, size=size_name, rep=rep, branch=branch, kind="heldout",
+    out.update(scenario=scenario_id, size=size_name, rep=rep, branch=branch, kind="heldout-a" if route_a else "heldout",
                heldout_params=params, seconds=round(time.time() - t0, 2))
     return out

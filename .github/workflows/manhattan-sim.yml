@@ -47,6 +47,12 @@ on:
         description: "Run ids of earlier runs of this workflow whose pieces count (comma-separated); empty means none"
         required: false
         default: ""
+      prereg:
+        description: "Simulation pre-registration: v2 (the development programme) or v3 (route A; refused until SIM_PREREG_v3 is adopted)"
+        required: false
+        type: choice
+        options: ["v2", "v3"]
+        default: "v2"
 
 permissions:
   contents: read
@@ -57,6 +63,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  PREREG: ${{ inputs.prereg || 'v2' }}     # a choice input: v2 or v3; read from the environment, never interpolated
   PYTHONDONTWRITEBYTECODE: "1"
   OMP_NUM_THREADS: "1"                # one thread per worker: the workers are the parallelism
   OPENBLAS_NUM_THREADS: "1"
@@ -93,6 +100,7 @@ jobs:
         run: |
           python -m manhattan.prereg verify
           python -m manhattan.prereg_v2 verify
+          case "$PREREG" in v2) ;; v3) python -m manhattan.sim.pipeline_v3 verify ;; *) echo "prereg must be v2 or v3" >&2; exit 1 ;; esac
 
       - name: Records of earlier runs
         env:
@@ -108,7 +116,7 @@ jobs:
             gh run download "$id" --repo "$GITHUB_REPOSITORY" --pattern 'manhattan-sim-piece-*' \
               --dir "$RUNNER_TEMP/earlier/$id"
           done
-          python -m manhattan.sim.collect merge "$RUNNER_TEMP/earlier" --out results/manhattan_sim
+          python -m manhattan.sim.collect merge "$RUNNER_TEMP/earlier" --out results/manhattan_sim --prereg "$PREREG"
 
       - name: Plan the pieces
         id: plan
@@ -116,7 +124,7 @@ jobs:
           SIZES: ${{ inputs.sizes }}
           ONLY: ${{ inputs.only }}
         run: |
-          python -m manhattan.sim.collect plan --out results/manhattan_sim --sizes "$SIZES" --only "$ONLY" \
+          python -m manhattan.sim.collect plan --out results/manhattan_sim --prereg "$PREREG" --sizes "$SIZES" --only "$ONLY" \
             --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/plan.json"
           {
             echo "### Pieces planned from ${GITHUB_SHA::7}"
@@ -178,7 +186,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/piece"
           pip freeze > "$RUNNER_TEMP/piece/pip-freeze.txt"
-          python -m manhattan.sim.run --prereg v2 --scenario "$SCENARIO" --size "$SIZE" --first "$FIRST" --reps "$REPS" \
+          python -m manhattan.sim.run --prereg "$PREREG" --scenario "$SCENARIO" --size "$SIZE" --first "$FIRST" --reps "$REPS" \
             --label part --workers "$WORKERS" --time-budget-minutes 285 --out "$RUNNER_TEMP/piece" 2>&1 \
             | tee "$RUNNER_TEMP/piece/log.txt"
 
@@ -224,9 +232,9 @@ jobs:
         id: merge
         run: |
           mkdir -p "$RUNNER_TEMP/pieces"
-          python -m manhattan.sim.collect merge "$RUNNER_TEMP/pieces" --out results/manhattan_sim
+          python -m manhattan.sim.collect merge "$RUNNER_TEMP/pieces" --out results/manhattan_sim --prereg "$PREREG"
           set +e
-          python -m manhattan.sim.collect status --out results/manhattan_sim > "$RUNNER_TEMP/status.md"
+          python -m manhattan.sim.collect status --out results/manhattan_sim --prereg "$PREREG" > "$RUNNER_TEMP/status.md"
           echo "missing=$?" >> "$GITHUB_OUTPUT"
           set -e
           {
@@ -242,6 +250,7 @@ jobs:
           path: |
             results/manhattan_sim/reps
             results/manhattan_sim/v2/reps
+            results/manhattan_sim/v3/reps
             results/manhattan_sim/runs.jsonl
           overwrite: true
           if-no-files-found: warn

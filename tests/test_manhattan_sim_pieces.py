@@ -314,7 +314,11 @@ def test_every_job_runs_from_main_only_under_six_hours_with_pipefail():
     run_step = next(s for s in piece["steps"] if s.get("name") == "Run the piece")["run"]
     budget = int(re.search(r"--time-budget-minutes (\d+)", run_step).group(1))
     assert budget == collect.JOB_MINUTES and budget + 60 <= piece["timeout-minutes"]  # an hour to install and to finish what is in flight
-    assert '--first "$FIRST" --reps "$REPS"' in run_step and "--label part" in run_step and "--prereg v2" in run_step
+    assert '--first "$FIRST" --reps "$REPS"' in run_step and "--label part" in run_step and '--prereg "$PREREG"' in run_step
+    # the pre-registration is a choice input (v2 by default, v3 for route A once adopted), read from the environment
+    prereg_input = doc[True]["workflow_dispatch"]["inputs"]["prereg"]
+    assert prereg_input["type"] == "choice" and prereg_input["options"] == ["v2", "v3"] and prereg_input["default"] == "v2"
+    assert doc["env"]["PREREG"] == "${{ inputs.prereg || 'v2' }}" and "${{ inputs.prereg }}" not in run_step
     assert "--confirm" not in WF.read_text(encoding="utf-8")                         # never a held-out scenario
 
 

@@ -46,7 +46,8 @@ FILL = 0.6                          # a piece is sized to this share of what a j
 #                                     the timings' machine and never idle: a slower runner then still finishes it
 # seconds of one core per replication where no record of the run is on file yet (the session's machine, idle:
 # results/manhattan_sim/v2/COMPUTE_OPTIONS.md; HB with quarterly reviews: the pilot of session 10M)
-DEFAULT_SECONDS = {"v1-STD": 110.0, "v1-LONG": 70.0, "D11": 380.0, "twin": 320.0, "HB": 1500.0}
+DEFAULT_SECONDS = {"v1-STD": 110.0, "v1-LONG": 70.0, "D11": 380.0, "twin": 320.0, "HB": 1500.0,
+                   "v3-A": 5.0, "v3-B": 300.0}       # v3 route A has no bootstrap (about 2 s measured); D12 has 1,050 families
 TIMING_KEYS = ("seconds",)          # any key containing one of these is a timing, not a result
 IDENTITY_KEYS = ("run_id", "commit")
 
@@ -58,6 +59,8 @@ class Refused(RuntimeError):
 def kind(scenario: str, size: str, prereg_version: str = "v2") -> str:
     if run.route(scenario, size, prereg_version) == "v1":
         return f"v1-{size}"
+    if run.route(scenario, size, prereg_version) == "v3":
+        return "v3-B" if size == "CAMP" else "v3-A"
     return "twin" if criteria_v2.is_twin(scenario) else ("HB" if size == "HB" else "D11")
 
 
@@ -68,7 +71,7 @@ def missing(out: Path = run.OUT, prereg_version: str = "v2") -> dict:
     for scenario, size in run.development_plan(prereg_version):
         version = run.route(scenario, size, prereg_version)
         have = {r["rep"] for r in run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version=version), version)}
-        left[(scenario, size)] = [r for r in range(criteria_v2.replications(scenario, size)) if r not in have]
+        left[(scenario, size)] = [r for r in range(run.replications(scenario, size)) if r not in have]
     return left
 
 
@@ -138,8 +141,9 @@ def _read(path: Path) -> list[dict]:
 def find_pieces(root: Path) -> list[Path]:
     """Every directory under ``root`` (itself included) that holds a ``reps`` or ``v2/reps`` directory."""
     root = Path(root)
-    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name != "v2"}
+    found = {p.parent for p in root.rglob("reps") if p.is_dir() and p.parent.name not in ("v2", "v3")}
     found |= {p.parent.parent for p in root.rglob("v2/reps") if p.is_dir()}
+    found |= {p.parent.parent for p in root.rglob("v3/reps") if p.is_dir()}
     return sorted(found)
 
 
@@ -153,7 +157,7 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
     logs: list[dict] = []
     pieces = find_pieces(pieces_root)
     for piece in pieces:
-        for version, folder in (("v1", piece / "reps"), ("v2", piece / "v2" / "reps")):
+        for version, folder in (("v1", piece / "reps"), ("v2", piece / "v2" / "reps"), ("v3", piece / "v3" / "reps")):
             if not folder.is_dir():
                 continue
             for path in sorted(folder.glob("*.jsonl*")):
@@ -174,7 +178,7 @@ def merge(pieces_root: Path, out: Path = run.OUT, prereg_version: str = "v2", dr
                 if run.route(scenario, size, prereg_version) != version:
                     problems.append(f"{where}: {scenario} at {size} belongs to the other pre-registration version's folder")
                     continue
-                code, need = run.code_hash(size, version=version), criteria_v2.replications(scenario, size)
+                code, need = run.code_hash(size, version=version), run.replications(scenario, size)
                 rows = _read(path)
                 if size == "HB" and version == "v2":
                     try:
@@ -244,7 +248,7 @@ def status(out: Path = run.OUT, prereg_version: str = "v2") -> tuple[str, int]:
     lines = ["| scenario | size | code | on file | pre-registered | missing |", "|---|---|---|---|---|---|"]
     total = 0
     for (scenario, size), left in missing(out, prereg_version).items():
-        need = criteria_v2.replications(scenario, size)
+        need = run.replications(scenario, size)
         total += len(left)
         gaps = ", ".join(f"{a} to {b - 1}" if b - a > 1 else str(a) for a, b in _ranges(left)) or "none"
         lines.append(f"| {scenario} | {size} | {run.route(scenario, size, prereg_version)} | {need - len(left)} | {need} | {gaps} |")

@@ -122,11 +122,11 @@ tag, dispatch) are counted at days to two weeks each and dominate.
 | step | work | owner | compute |
 |---|---|---|---|
 | finalise Protocol v4.0 C1–C4 and this file's route A text | 2–3 days | adopt both (1–2 weeks) | – |
-| route A development runner (E-ALL everywhere, no SPA) and D13 | 3–5 days | – | – |
-| route A development runs: 18 × 2,000 without the bootstrap, plus D13 | – | dispatch | under a day |
-| route A held-out runner mode (no SPA) and report filter | 1–2 days | – | – |
-| confirmation run 1: 14 held-out runs without the bootstrap | – | tag, dispatch | under a day |
-| **total** | | | **about 3–4 weeks**, mostly owner steps |
+| route A development runner (E-ALL everywhere, no SPA) and D13 | **built** (`pipeline_v3.py`) | – | – |
+| route A development runs: 18 × 2,000 without the bootstrap, plus D13 and D13null | – | dispatch | about 20 core-hours (about 2 s a replication): 1–2 hours on the runners |
+| route A held-out runner mode (no SPA) and report | **built** (`pipeline_heldout.py`, `report_heldout.py --route-a`) | – | – |
+| confirmation run 1: 14 held-out runs without the bootstrap | – | tag, run | about 5–6 hours on a 4-core machine |
+| **total** | | | **about 2–3 weeks**, mostly owner steps ([../ROUTE_A_OWNER_STEPS.md](../ROUTE_A_OWNER_STEPS.md)) |
 
 **Route B, to S(i), W and the selection (set 2):**
 

@@ -101,7 +101,7 @@ def start(*, scenario: str, size: str, is_heldout: bool, confirm: int | None, la
     common = dict(run_id=uuid.uuid4().hex[:12], scenario=scenario, size=size, heldout_set=confirm, label=label,
                   replications={"first": reps.start, "requested": len(reps), "completed": 0},
                   seed_info={"master": seeds.master_seed(sha), "branch": branch,
-                             "scenario_key": seeds.scenario_key(scenario), "size_key": seeds.SIZE_KEY[size]},
+                             "scenario_key": seeds.scenario_key(scenario), "size_key": seeds.SIZE_KEY.get(size, seeds.SIZE_KEY["STD"])},   # campaign sizes: STD's key
                   git=git, sha=sha, root=root, extra={"options": options or {}})
     try:
         check_heldout(is_heldout, confirm, git)

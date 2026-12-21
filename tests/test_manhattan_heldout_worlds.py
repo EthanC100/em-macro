@@ -355,3 +355,40 @@ def test_components_of_rows():
     assert rh.components_of(mk("V4", "linked average error, candidate (i) (3 families passed)")) == ["screening, candidate (i)"]
     assert rh.components_of(mk("V2", "forward FDR, enrolment by E-ALL, year 3")) == ["forward test, E-ALL"]
     assert rh.components_of(mk("V3", "SPA size at 0.05")) == ["screening, candidate (i)", "within-family SPA test"]
+
+
+# ------------------------------------------------------------------ route A of simulation pre-registration v3 (set 1)
+
+def test_route_a_held_out_runs_compute_no_spa_and_enrol_every_family(monkeypatch):
+    out = ph.run_replication("H08m", "STD", 0, HAND["H08m"], branch=seeds.DEVELOPMENT, sha=FAKE1, size=SMALL, route_a=True)
+    assert out["kind"] == "heldout-a" and out["fwd_enrolled_all"] == out["n_families"] == 8
+    assert not [k for k in out if k.startswith(("m3_", "m4_", "m1_i_", "v31_", "oracle_"))]
+    assert "m10_num_all" in out and "m2_all_y10" in out and "m1_ii_b4" in out
+    h12 = ph.run_replication("H12", "STD", 0, HAND["H12"], branch=seeds.DEVELOPMENT, sha=FAKE1, size=SMALL, route_a=True)
+    assert not [k for k in h12 if k.startswith(("v31_", "oracle_", "m3_"))]
+    assert run.route("H01", "STD", "v3") == "heldout-a" and run.route("H01", "STD", "v2") == "heldout"
+    assert "manhattan/sim/pipeline_v3.py" in run.CODE_FILES_HELDOUT_A
+    assert run.code_hash("STD", version="heldout-a") != run.code_hash("STD", version="heldout")
+
+
+def test_route_a_held_out_runs_need_the_adopted_pre_registration(tmp_path, monkeypatch):
+    monkeypatch.setattr(runlog, "check_heldout", lambda *a, **k: None)          # as if on the tagged commit
+    with pytest.raises(SystemExit, match="adopted"):
+        run.run_scenario("H01", "STD", 2000, confirm=1, prereg_version="v3", out=tmp_path, quiet=True)
+
+
+def test_the_route_a_held_out_report(tmp_path, monkeypatch):
+    import json as _json
+    from manhattan.sim import report_heldout as rh
+    monkeypatch.setitem(world.SIZES, "STD", SMALL)
+    path = run.reps_path("H08m", "STD", seeds.confirmation_branch(1), tmp_path, "heldout-a")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as f:
+        for r in range(2):
+            rec = ph.run_replication("H08m", "STD", r, HAND["H08m"], branch=1, sha=FAKE1, route_a=True)
+            rec["code"] = run.code_hash("STD", version="heldout-a")
+            f.write(_json.dumps(rec, default=float) + "\n")
+    text, summary = rh.build(1, tmp_path, route_a=True)
+    assert "### H08m at STD (2 of 2000 replications)" in text and "M10" in text and "SPA size" not in text
+    assert summary["components"]["forward test, E-ALL"].get("pilot", 0) >= 3
+    assert summary["components"]["within-family SPA test"] == {}
