@@ -1,0 +1,27 @@
+# DRAFT, not a workflow: the additions to .github/workflows/manhattan-ops-runner.yml that forward recording needs
+# (docs/manhattan/ops/FORWARD_RECORDING_READINESS.md section 4). Ethan applies them on main when he enables
+# recording; no session edits the workflow or dispatches it (CLAUDE.md rule 16).
+
+# 1. In the nightly job's env (values from the manhattan-ledger environment):
+#      MANHATTAN_REQUIRE_SEAL: "1"                                          # refuse to record in the clear
+#      MANHATTAN_OUTCOME_PUBLIC_KEY: ${{ vars.MANHATTAN_OUTCOME_PUBLIC_KEY }}  # the custodian's public key
+#      MANHATTAN_SEAL_PEPPER: ${{ secrets.MANHATTAN_SEAL_PEPPER }}            # environment secret
+
+# 2. In the install step, after requirements.txt:
+#      python -m pip install cryptography opentimestamps-client
+#    pinned to exact versions with hashes when the runner lock is adopted (requirements-manhattan-runner.lock, R06)
+
+# 3. After the nightly step (the ledger is verified and unlocked):
+      - name: Enrolment check (counts only)
+        run: >-
+          python -m manhattan.ops.enrol --ledger-dir "$RUNNER_TEMP/private/ledger" --remote "$LEDGER_REMOTE"
+          --batches data/manhattan/batches --sources "fred_DEXBZUS,fred_DEXMXUS,fred_DEXSFUS"
+          --asof "${ASOF:-$(date -u +%F)}"
+        env:
+          ASOF: ${{ inputs.asof }}
+      - name: Anchor tonight's ledger head (OpenTimestamps)
+        run: >-
+          python -m manhattan.ops.anchor --ledger-dir "$RUNNER_TEMP/private/ledger" --remote "$LEDGER_REMOTE"
+          --out "$RUNNER_TEMP/private/anchors"
+      # then push $RUNNER_TEMP/private/anchors to the anchor custodian's repository (section 4, step 6) with its own
+      # deploy key; the statements hold lengths and hashes only.

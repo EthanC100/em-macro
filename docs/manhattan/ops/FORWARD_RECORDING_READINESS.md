@@ -1,0 +1,78 @@
+# Forward recording: readiness (route A)
+
+**Status:** 21 December 2026, worker 03. Route A ends in live forward recording: the frozen families' predictions are
+observed every night on public data, and the observations are timestamped, anchored and sealed until evaluation
+under the validated protocol (FORWARD_RECORDING_CAMPAIGN.md section 2, "Prepare early forward recording"). This page
+covers four things:
+- what exists on main;
+- what session N1 left on its unmerged branch `claude/manhattan-runner-n1-continuation-6it28z`;
+- what this round built;
+- what only Ethan can do. That part is one checklist (section 4), with recommended defaults.
+
+## 1. What exists on main, and works (tested on synthetic data)
+
+| piece | where | what it does |
+|---|---|---|
+| nightly runner | `manhattan/ops/runner.py` (`nightly`, `register`, `issue-body`) | in order: open and verify the chain, reconcile, lock, recover attempts, missed runs, capture before evaluate, one registered forward attempt per prediction per night, observations and terminals in one journalled write, heartbeat, unlock, mirror and verify |
+| observation plan | `manhattan/ops/forward.py` `plan` | `observation` and `missed_observation` records with eligibility, reconstruction and weight flags; `manhattan.access` recomputes and refuses anything else |
+| private ledger | `manhattan/ops/store.py` | hash-chained records with nonces and provenance, a write-ahead journal, a lock, a mirror; crash-tested at every stage |
+| registration timing | `manhattan/ops/timing.py` | registration time is the later of GitHub's `merged_at` and the witness time; `provisional` without a verified witness; weight 1 only if eligible and witnessed |
+| blinding | `manhattan/ops/blinding.py` | public output is one fixed-schema health record; stdout and stderr are redirected to the private log |
+| workflow | `.github/workflows/manhattan-ops-runner.yml` | dispatch-only from main, environment `manhattan-ledger`, `contents: read`, no artifacts; the schedule is commented out |
+| owner steps | `docs/manhattan/ops/ETHAN_OPS_ACTIONS.md` | ledger repository, deploy keys, environment, mirror, blind repository, CODEOWNERS, first run |
+
+## 2. What is missing, and what this round built
+
+| gap (survey, 21 December) | state now |
+|---|---|
+| **Performance sealed from the owner in the freeze role.** Today the separation is only procedural ("Ethan can read everything", `blinding.py`), and the campaign's required test did not exist | **Built:** `manhattan/ops/seal.py`. Forward outcome values are encrypted to the outcome custodian's X25519 key before they exist anywhere in the ledger: records, journal, mirror and git history. The writer holds only the public key and a pepper. Sealing is deterministic, so nightly re-planning dedupes and `access` checks still compare equal. With `MANHATTAN_REQUIRE_SEAL=1` the runner refuses to record in the clear. Tests: a sealed run holds no value anywhere in the ledger repository's history, only the custodian opens it, a wrong key or a forged record is refused, and opened values equal an unsealed run's |
+| **External anchoring.** The OpenTimestamps head anchor was "not built" (LEDGER.md) | **Built:** `manhattan/ops/anchor.py`. A nightly statement `{records, head}` holds no outcome; it is stamped with OpenTimestamps (`ots`), and `verify` proves every anchored head is still a prefix of the chain. Tests: removed or rewritten history is detected. CLI: `python -m manhattan.ops.anchor` |
+| **Recording at freeze for every enrolled family.** The runner skips, without a record, a prediction that is unregistered or whose sources are not served | **Built:** `manhattan/ops/enrol.py`. Every frozen prediction is `recording`, `awaiting_first_session`, `not_registered`, `source_not_served`, `late_start` (not started at its first eligible session) or `gap` (sessions due without a record). Counts only. Tests cover each status |
+| registration witness verification (RFC 3161), the registration workflow, the anchor audit, the paper-runner readiness table R01-R14 | on N1's branch (`witness.py`, `registration.py`, `audit.py`, `paper_readiness.py`, `patches/install-register-workflow.patch`), **not merged**. Merging it is a review step (section 4, step 1) |
+| workflow wiring for sealing, enrolment and anchors | drafted in `docs/manhattan/ops/drafts/manhattan-ops-runner.forward-steps.yml` (environment values, installs, two steps). Ethan applies it; no session edits the workflow |
+| frozen batches | none yet (`data/manhattan/batches` is absent). The first 10-20 families come from chat 02's catalogue, frozen by Ethan |
+
+The agent side of recording is ready on synthetic data. What remains is custody, credentials and switches.
+
+## 3. Recommended defaults
+
+| choice | recommendation | why |
+|---|---|---|
+| host of the writer | **the existing GitHub Actions runner** (`manhattan-ops-runner`, private ledger by deploy key) | The data is public (H.10), and the job is scheduled, restartable and logged. With sealing on, the VM holds no key that opens an outcome. The iMac and AWS add a machine to keep up and change no guarantee. Keep the iMac for the custodian's offline checks |
+| timestamping | **OpenTimestamps** for the nightly ledger head | Free, no account, anchored in Bitcoin, and verifiable by anyone with `ots verify` |
+| registration witness | **RFC 3161 via N1's `witness.py`**, with DigiCert's public TSA (`http://timestamp.digicert.com`) as the TSA. Or route A: an OpenTimestamps stamp of the batch manifest in the freeze PR | Either dates the freeze independently of GitHub. Pin the CA in `config/manhattan_witness_policy.json` (N1) |
+| outcome custodian (holds the private key) | **a named person who is not Ethan and not an agent**, for example a trusted friend or an accountant. The default if nobody is available: Ethan keeps the private key in an envelope or offline USB with a co-signed seal, opened only at evaluation, and records that in the ledger | The campaign requires that the owner in the freeze role cannot read outcomes |
+| anchor custodian | **Ethan, or anyone, plus a public copy.** Statements hold lengths and hashes only, and OpenTimestamps makes their time trustless. A public repository `EthanC100/manhattan-anchors` written by its own deploy key is enough | The custodian only needs to keep copies the writer cannot later remove |
+| G02's cost mode | the packet's conservative cost model and sizing, not the C0 or EW fixtures (`G02_DEPLOYMENT_PACKET.md` on N1's branch) | Fixtures are for tests; recorded observations need the declared model |
+
+## 4. Ethan's checklist (plain language; about 2.5 hours in total, spread over a week)
+
+1. **Review and merge N1's branch** (`claude/manhattan-runner-n1-continuation-6it28z`), then this branch's forward-recording files. About 45 minutes; reviewers can be agents, the merge is yours.
+2. **Create the private ledger** `EthanC100/manhattan-ledger`, its deploy keys and the `manhattan-ledger` environment (main only), exactly as `ETHAN_OPS_ACTIONS.md` steps 1-4. About 30 minutes. Keep the Claude GitHub App off that repository.
+3. **Choose the outcome custodian** and generate the key on a machine they control, not an agent session. About 15 minutes:
+   ```
+   python -c "from manhattan.ops import seal; print(seal.generate_keypair())"
+   python -c "import os,base64; print(base64.b64encode(os.urandom(32)).decode())"
+   ```
+   - The custodian keeps the private key (first value) and the pepper.
+   - You put the **public** key in the environment variable `MANHATTAN_OUTCOME_PUBLIC_KEY`, and the pepper in the environment secret `MANHATTAN_SEAL_PEPPER`.
+   - Never keep the private key yourself while you hold the freeze role.
+4. **Set** `MANHATTAN_REQUIRE_SEAL=1` on the `manhattan-ledger` environment. About 2 minutes.
+5. **Apply the draft workflow steps** (`docs/manhattan/ops/drafts/manhattan-ops-runner.forward-steps.yml`) on main, and pin `cryptography` and `opentimestamps-client` in the runner lock (R06). About 20 minutes.
+6. **Anchor custody:** create `EthanC100/manhattan-anchors` (public or private) with its own deploy key, and add the push step under the anchor step. About 15 minutes. Alternatively, email yourself the weekly `anchor-*.json` and `.ots` files.
+7. **Witness:** commit `config/manhattan_witness_policy.json` (N1) with the DigiCert TSA, and add its CODEOWNERS line. About 10 minutes.
+8. **Freeze the first batch:** merge the freeze PR of the first 10-20 families. Recording then starts at each prediction's first eligible session. Then run the registration workflow once. About 15 minutes.
+9. **Start the nightly schedule:** run the workflow once by hand from main, check that the health record shows `status: ok` and the enrolment check shows `passed: true`, then uncomment the schedule (`ETHAN_OPS_ACTIONS.md` step 9). About 10 minutes.
+10. **Weekly, 2 minutes:** open the health issue if one appears. Run `python -m manhattan.ops.anchor --check` on the iMac against the anchors.
+
+What you will never see while you hold the freeze role: any forward outcome. The ledger shows sealed records,
+the public log shows counts and hashes, and only the custodian can open the values at evaluation.
+
+## 5. Tests
+
+`tests/test_manhattan_ops_forward_recording.py` (synthetic families, local bare repositories):
+- the outcomes are sealed everywhere, and only the custodian opens them;
+- sealing is off by default, and half a configuration is refused;
+- a required seal refuses to record in the clear;
+- anchored heads detect a later rewrite;
+- every frozen prediction is recording, or its gap is named.

@@ -85,7 +85,7 @@ def plan(fs: D.FirstSeen, reg: dict, exe, asof: date, res) -> tuple[list, int]:
                                                   registration_weight=reg["evidential_weight"],
                                                   reconstructed=recon, channel=reg.get("channel", "blind"))
             payload = {"prediction": reg["prediction"], "executable": exe.id, "date": ds,
-                       **A.observation_values(res, at[ds]),
+                       **A.observation_values(res, at[ds], label=f"{reg['prediction']}|{ds}"),
                        "eligible": bool(reg["eligible"]), "reconstructed": recon, "evidential_weight": weight,
                        "registration_status": reg["registration_status"], "role": "forward"}
             out.append(ST.Intent("observation", ("observation", reg["prediction"], ds), payload,
