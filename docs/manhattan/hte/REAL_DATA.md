@@ -240,9 +240,39 @@ packages of a real-data run, or files from the private directories.
 | **03-D5** | Data identity for real data (A-3) | **(b) reads through PIT windows**, as built: the panel binds each window's PIT store hash and its own arrays. Binding by hash alone (A-3 (a)) stays synthetic-only | connecting real-data HTE to the accounting bridge |
 | **03-D6** | The owner switch | Keep **off** until 03-D1, D2, D3, D5 and D7 are answered; then flip it on main in one reviewed commit and add `manhattan/hte/realdata.py` to CODEOWNERS | any real-data run |
 | **03-D7** | Pre-register the execution methodology of the screen (lag 1, research clock 17:00 New York, front contract until 5 weekdays before notice, cost model and sources, window, capital) | Pre-register before any real-data run whose returns are read; the engineering pilot (timing only, nothing opened) can precede it | using any real-data result (hard rule 4, C9) |
+| **03-D9** | A source for EM interest-rate swaps (2y/5y/10y, 9 currencies) used by batch 1 | Defer: run batch 1's other families first; if needed, price a vendor curve history separately (a spend, like 03-D4) | every swap family in batch 1 |
+| **03-D10** | Build order for free sources (section 8) | First the H.10/FRED spot FX adapter and FX-spot domain, then per-vintage capture (CFTC, EIA, CPI, policy rates), then the event table | the FX-spot, positioning, macro and calendar families |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
 
-## 8. Limitations and next steps
+## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
+
+The table sorts what batch 1's 50 families declare into what this path reads today, what needs new capture, and the licence. **Covered** means an adapter exists and the HTE panel can be built from it. **Schema only** means the market-data schema holds the series but no adapter exists yet. **New capture** means neither exists.
+
+| need | count | source | licence | this path today |
+|---|---|---|---|---|
+| Treasury futures TU FV TY US; Bund, Gilt, JGB, ACGB, CGB futures | 9 | Norgate futures (em-macro-data) or Databento | licensed | **covered** (futures roots in an HTE domain; 03-D1, D2) |
+| commodity futures (20 named + aluminium) | 21 | Norgate (LME aluminium: check that Norgate carries it) | licensed | **covered** for exchange-traded roots; aluminium unverified |
+| M1-M2 spread instruments (CL CO NG HO ZC ZS ZW HG) | 8 | derived from the same contracts | licensed (derived) | **partly**: the panel builds front and next per root (carry uses them). A spread as its own tradable column, with two-leg costs, is a small extension. Derived values stay runner-side (02-D9) |
+| G10 FX spot (9) and EM FX spot (16) | 25 | FRED H.10 (free; daily, posted weekly), plus a fixing source for EM pairs H.10 lacks (COP, PEN, CLP, TRY, HUF, CZK, PHP, IDR); BCB PTAX for BRL (free) | public / free | **schema only**: no FX-spot HTE domain and no H.10 adapter to the schema (`manhattan.ops.data` captures H.10 for three pairs). FX futures roots via Norgate are the covered alternative for the G10 pairs |
+| EM swaps 2y/5y (9 ccys) and 10y (MXN, ZAR) | 20 | no free daily point-in-time source in the project; vendor curves (Bloomberg, Refinitiv) or a paid feed | licensed, not held | **new capture and a data decision**: no source, no adapter |
+| daily declared series: equity indices, 2y differentials, H.15 10y and TIPS, PTAX, foreign net buying, ETF gold holdings, exchange stocks, Treasury returns at foreign closes | about 10 | H.15 and FRED (free); exchanges and ETF sponsors (free, scraping terms vary); equity indices (licensed for history) | mixed | **schema only** (an observation per session with `published_at`); one thin adapter per source. Derived settlement series (margins, ratios) are computed runner-side from covered futures (02-D9) |
+| weekly or slower per-vintage series: CFTC TFF and Disaggregated, EIA storage, MBA, USDA Crop Progress, NOAA degree days, TIC holdings, FX reserves, CPI, policy rates, fiscal, coupon sizes, IMF gold, ONI, dividends | 15 | agency releases; ALFRED for revisions where it exists | public / free (MBA: licensed) | **new capture**. The market-data layer already models vintages (a revision is a new version with its own availability), so these need adapters plus release-date tables per source. HTE's panel has no non-daily input today; such series would enter as feature-view columns forward-filled from their availability day |
+| record sources: auction calendars (Treasury, DMO, EM), release calendars, WASDE, OPEC, purchase operations, pension dates, index inclusions, rating actions, festivals and Lunar New Year, RVP dates, first notice days | 12 | agencies, exchanges and public calendars; rating actions and index inclusions are often licensed | mostly free | **new capture**, except first notice days: they come from contract reference data (03-D2). They need an event table (date, announced-at, source), which the schema does not have yet (`AdjustmentEvent` is the closest model) |
+
+**What this means for the plan.**
+
+- The licensed futures half of batch 1 (38 instruments) is the part this branch makes runnable once 03-D1 to D3 are answered. Everything licensed stays on the iMac (section 6).
+- The free sources are the larger build:
+  - an H.10/FRED spot adapter and an FX-spot HTE domain;
+  - adapters for the daily declared series;
+  - per-vintage capture for the 15 non-daily series;
+  - an event-table type for the record sources.
+
+  These can be built and tested on synthetic fixtures in the public repo, like this branch.
+- EM swaps have no source at all: a new decision (03-D9) is needed before any family that uses them can run.
+- Settlement-derived series stay runner-side, in line with chat 02's 02-D9. Nothing in this path writes them to the repository.
+
+## 9. Limitations and next steps
 
 - **Reconstructed history.** A Norgate snapshot is all backfill: exploration material with evidential weight 0
   (`PitStore.require_historical_evidence` refuses it). The vendor panel records `reconstructed: true`.
@@ -259,7 +289,7 @@ packages of a real-data run, or files from the private directories.
 - **The vendor screen is ~2x the synthetic screen's CPU** (roll-aware cost path); fine at 10^6, optimisable.
 - **Fixture prices** are SHA-256 noise on a sinusoid; they test plumbing and timing, never returns.
 
-## 9. Tests
+## 10. Tests
 
 `python -m pytest -q tests/test_manhattan_hte_realdata.py` (19 tests, about 40 s): panel identity and tamper
 detection; same-contract returns and roll marks; feature shift from the declared delay; preliminary-then-final
