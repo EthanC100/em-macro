@@ -78,7 +78,7 @@ bindings.
 
 ## 5. Cost model and its sources
 
-E15. Fees per contract per side are taken from the recorded schedules in `docs/manhattan/hte/COST_SOURCES.md`
+E15. Fees per contract per side are taken from the recorded schedules in `docs/manhattan/hte/INSTRUMENTS_AND_COSTS_DRAFT.md` section 5 and `reference/cost_sources_draft.json`
 (03-D8), with each schedule's date range. Spread and slippage are in ticks, from the cited public estimates, and
 the conservative defaults there apply where nothing public exists. The impact coefficient is a scenario value
 [ETHAN].
@@ -124,5 +124,5 @@ dated version of this document. That version must state the reason and list the 
 | E8 | roll rule (5 weekdays before notice proposed) |
 | E10 | holiday calendars, or weekdays |
 | E12 | capital (sets impact and contract rounding) |
-| E15 | impact coefficient and spread defaults; accept COST_SOURCES.md |
+| E15 | impact coefficient and spread defaults; accept INSTRUMENTS_AND_COSTS_DRAFT.md section 5 |
 | window | first date per instrument; whether 2010-2019 is the screen window |

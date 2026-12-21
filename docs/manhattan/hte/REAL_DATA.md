@@ -242,6 +242,9 @@ packages of a real-data run, or files from the private directories.
 | **03-D7** | Pre-register the execution methodology of the screen (lag 1, research clock 17:00 New York, front contract until 5 weekdays before notice, cost model and sources, window, capital) | Pre-register before any real-data run whose returns are read; the engineering pilot (timing only, nothing opened) can precede it | using any real-data result (hard rule 4, C9) |
 | **03-D9** | A source for EM interest-rate swaps (2y/5y/10y, 9 currencies) used by batch 1 | Defer: run batch 1's other families first; if needed, price a vendor curve history separately (a spend, like 03-D4) | every swap family in batch 1 |
 | **03-D10** | Build order for free sources (section 8) | First the H.10/FRED spot FX adapter and FX-spot domain, then per-vintage capture (CFTC, EIA, CPI, policy rates), then the event table | the FX-spot, positioning, macro and calendar families |
+| **03-D11** | Aluminium: LME (3-month rolling prompt, or the third-Wednesday monthly prompts) or COMEX ALI (monthly, thin) | The LME third-Wednesday monthly prompt, if the snapshot carries it; otherwise drop aluminium from batch 1 | the aluminium families |
+| **03-D12** | Licensed non-price series (SGE/LBMA premium, IG issuance, BCOM weights) | Defer, as with 03-D9; run the public-source families first | the families that use them |
+| **03-D13** | Accept the instrument draft (`INSTRUMENTS_AND_COSTS_DRAFT.md`, `reference/instruments_draft.json`) as the 03-D2 file after checking its unverified fields | Accept the verified rows now; have a person read CME's fee PDFs, LME's specs and the JGB/ASX settlement times | building real panels; the SHA-256 in the authorization |
 | **03-D8** | Cost terms for real roots (C5): published exchange fee schedules and the broker's commission, with dates | Record them as `published_schedule` sources; spread, slippage and impact stay `scenario` until estimated | any label above `screening_net` |
 
 ## 8. Coverage against batch 1's data needs (chat 02, draft PR #122, families README section 3)
@@ -258,6 +261,33 @@ The table sorts what batch 1's 50 families declare into what this path reads tod
 | daily declared series: equity indices, 2y differentials, H.15 10y and TIPS, PTAX, foreign net buying, ETF gold holdings, exchange stocks, Treasury returns at foreign closes | about 10 | H.15 and FRED (free); exchanges and ETF sponsors (free, scraping terms vary); equity indices (licensed for history) | mixed | **schema only** (an observation per session with `published_at`); one thin adapter per source. Derived settlement series (margins, ratios) are computed runner-side from covered futures (02-D9) |
 | weekly or slower per-vintage series: CFTC TFF and Disaggregated, EIA storage, MBA, USDA Crop Progress, NOAA degree days, TIC holdings, FX reserves, CPI, policy rates, fiscal, coupon sizes, IMF gold, ONI, dividends | 15 | agency releases; ALFRED for revisions where it exists | public / free (MBA: licensed) | **new capture**. The market-data layer already models vintages (a revision is a new version with its own availability), so these need adapters plus release-date tables per source. HTE's panel has no non-daily input today; such series would enter as feature-view columns forward-filled from their availability day |
 | record sources: auction calendars (Treasury, DMO, EM), release calendars, WASDE, OPEC, purchase operations, pension dates, index inclusions, rating actions, festivals and Lunar New Year, RVP dates, first notice days | 12 | agencies, exchanges and public calendars; rating actions and index inclusions are often licensed | mostly free | **new capture**, except first notice days: they come from contract reference data (03-D2). They need an event table (date, announced-at, source), which the schema does not have yet (`AdjustmentEvent` is the closest model) |
+
+
+**Batch 2 additions** (chat 02, families README section 3 item 4):
+
+| need | source | licence | Norgate | this path |
+|---|---|---|---|---|
+| Schatz (FGBS), OAT (FOAT), BTP (FBTP) futures | Eurex specs fully verified (instrument draft) | licensed prices | expected in Norgate's Eurex set; **check** the snapshot's market list (em-macro-data `COVERAGE.md`) | covered once in the snapshot |
+| platinum (PL), palladium (PA) futures | NYMEX specs (search text; fees unknown) | licensed prices | expected (NYMEX metals); **check** | covered once in the snapshot |
+| H.4.1, CP rates, H.15 2y/5y/10y, TIC, MTS, jobless claims, Treasury bill announcements | Federal Reserve, Treasury, DoL (ALFRED where it has vintages) | public | no | `vintages` (`fred_realtime` or `canonical_vintage`) + calendar |
+| Bundesbank 10y, SNB sight deposits, Norges Bank FX announcements, MoF weekly flows, PBoC parity, BCRA rate, reserve requirements, published intervention, current accounts, IP, external debt service | central banks and ministries | public | no | `canonical_vintage` adapters per source (new) |
+| EIA daily WTI spot and weekly petroleum items, rig counts, SPR notices, BSEE shut-ins | EIA, Baker Hughes (rig counts: free to view, terms to check), DoE, BSEE | public (rig counts: check) | no | `weekly_table` / `canonical_vintage` + release calendars |
+| USDA exports, flash sales, cattle on feed, hogs and pigs, crop condition and planting progress | USDA FAS/NASS | public | no | `canonical_vintage` + `commodity_calendar` |
+| NBS PMI, China customs, China cotton auctions, cocoa arrivals, UNICA, southern-hemisphere harvest, load-shedding stages, US Mint sales, GPR index, ICE certified stocks | agencies and publishers | mostly public; ICE stocks: free reports, terms to check | no | `canonical_vintage` adapters (new) |
+| SGE premium (LBMA prices), IG issuance, BCOM weights | SGE/LBMA, dealers or data vendors, Bloomberg | **licensed** | no | not without a licence decision (03-D12) |
+| PGM settlements | derived from the PL/PA futures above | licensed (derived) | yes (derived) | runner-side only (02-D9) |
+| record sources: buybacks, syndications, lifer plans, Eurobond pricings, IG upgrades, remittance peaks, mining tax dates, tourism seasons, MSCI reviews, weather windows, EIA gas report dates, `mx_tax_deadlines` | issuers, debt offices, agencies; MSCI review dates are public, constituents licensed; `mx_tax_deadlines` is PR #115's | mostly public | no | `canonical_event` (event table); `mx_tax_deadlines` stays PR #115's |
+
+**Build order (03-D10, as the master relayed):**
+1. H.10 spot FX adapter and FX-spot HTE domain: **done**. `marketdata.adapters.fred_h10`, `fx_spot` domains in
+   `vendor_panel`, spot returns from fixings, domain costs. H.10's weekly publication gives a feature shift of 6
+   rows under the test assumption.
+2. Rule calendars (02-D12): **done for TARGET, Tokyo and EM listed calendars, and gotobi**
+   (`manhattan/ops/rule_calendars.py`). They follow PR #115's `BusinessDays` convention without touching #115's
+   branch. Japan and EM holiday lists still need capturing, as published lists with their publication dates.
+3. Release-dated capture (CFTC, EIA, CPI vintages): **done** (section 9). Next come per-source adapters for the
+   central-bank and agency series above.
+4. Event table: **done** (section 9). Next come the record-source captures.
 
 **What this means for the plan.**
 

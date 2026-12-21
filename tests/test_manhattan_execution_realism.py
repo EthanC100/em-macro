@@ -599,6 +599,7 @@ AUTHORISED_TEST_DIRS = ("tests/acceptance/",)
 # cost terms and contract-level execution; each is named, so a new importer anywhere else still fails
 HTE_EXECUTION_FILES = tuple(ROOT / p for p in ("manhattan/hte/execution.py", "manhattan/hte/contract_stage.py",
                                                "manhattan/hte/bench_execution.py",
+                                               "manhattan/hte/cost_reference.py", "tests/test_manhattan_reference_drafts.py",
                                                "tests/test_manhattan_hte_realdata.py"))
 
 
