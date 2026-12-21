@@ -124,4 +124,4 @@ value.
 
 | id | question | recommendation | what it blocks |
 |---|---|---|---|
-| 01-D13 | Stage (a)'s cost cap: drop an executable whose average annual cost, under 03's E11 model at multiplier 1 and the 10% volatility target, is above 10% of capital | adopt (sign-blind; it drops what needs a gross Sharpe ratio above 1 just to break even) | freezing the million-screen pre-registration |
+| 01-D13 | Stage (a)'s cost cap: drop an executable whose average annual cost, under 03's E11 model at multiplier 1 and the 10% volatility target, is above 10% of capital | adopt (sign-blind; it drops what needs a gross Sharpe ratio above 1 just to break even) | freezing the million-screen pre-registration. **Adopted by master under Ethan's delegation, 2026-12-21.** |

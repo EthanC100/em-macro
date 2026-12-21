@@ -16,6 +16,13 @@ worlds. The rules in force say nothing can be confirmed until all of that is fix
 the **forward test** (the live-data test that can say "Formally supported"), which passed everything, can be
 confirmed first.
 
+> **The one thing to keep in mind.** Under these drafts, **nothing computed on history is evidence.** Every
+> historical statistic (the pre-screen's correlation floor, any screening result, your `p ≤ 0.01` flag) is either a
+> **filter** that decides which families are recorded, or a **report** that decides nothing. **Significance comes
+> only from the forward test**, on data recorded after each family's freeze, at a 5% error rate that holds however
+> often you look. For your present catalogue no historical significance test is even computed: its families were
+> written outside the blind environment, so they are never evaluated on the reserve.
+
 ## 2. What you commit to by adopting
 
 1. **Protocol v4.0** replaces 3.1 for batches frozen after adoption. It is a *major* version because it changes the
@@ -25,8 +32,9 @@ confirmed first.
 3. **Route A first.** Every family that survives the screen's three non-statistical stages (§5 below) is **enrolled
    in the forward test at its freeze**. Families enrolled on the same day share the error budget equally. Before, the
    budget went by family ID, so the first family's bar was about 2,000 and the 300th's about 11,000 for no reason.
-4. **No screening method is chosen yet.** Both screening methods are computed and **reported**, but neither
-   promotes a family. Choosing one waits for held-out set 2 (route B).
+4. **No screening method is chosen yet.** Where a batch may be screened on the reserve (blind families only), both
+   screening methods are computed and **reported**, but neither promotes a family. Choosing one waits for held-out
+   set 2 (route B). Your present catalogue is not screened at all (see the box above).
 5. **The model and its tiers stay off** ("Statistically supported", live experiment, scale, dormancy). They wait
    for chat 04's repair and held-out set 3.
 6. **You void 407 earlier simulation passes.** A new pre-registration version cancels the passes it re-requires.
@@ -42,7 +50,7 @@ confirmed first.
 | forward error level `α_F` | **0.05 (unchanged)** | at most 5% of "Formally supported" expected to be false, at any time, whatever the dependence |
 | smallest edge that matters `θ_min` | **0.25 Sharpe (unchanged)** | |
 | screening schedule `N_S` | **1.2 × the planned number of screening batches** (4 for 3 batches) | how the 20% is spread over batches. It was 120: built for about 100 small batches, it wasted the budget on a few big ones |
-| forward schedule `N_F` | **300 (unchanged)** | how the 5% is spread over enrolled families |
+| forward schedule `N_F` | **300 (unchanged), fixed before the first freeze and never refitted** | how the 5% is spread over enrolled families; 125–275 enrolments expected, the unspent part waits for later batches |
 | simultaneous enrolment | **equal split of the γ positions** | same total spend, so validity is unchanged |
 | simulated replications | **2,000** for each standard and campaign run; **400** for each twin and model run (unchanged) | |
 | new test worlds | **D12**: 3 batches of 300–400 families, `N_S = 4`. **D13**: 300 families enrolled at once, `N_F = 300` | they measure the rules at *your* batch size; the old ones held 4–16 families a batch |
@@ -51,7 +59,7 @@ confirmed first.
 | stage (b) floor `ρ_min` | **0.25 / √(periods per year)**: 0.0157 daily, 0.0347 weekly, 0.0722 monthly | the correlation a signal needs to imply a Sharpe ratio of 0.25 |
 | stage (b) window | **exploration dates only, ending 2019-12-31**; start per instrument is yours (2010-01-01 proposed by chat 03) | the same fence `config/manhattan.yaml` already enforces |
 | stage (c) alias cutoff | **daily gross-return correlation ≥ 0.98** within a family | near-duplicates; the earliest-registered one is kept (ties: by identity), never the best |
-| stage (a) cost cap (01-D13) | **average annual cost > 10% of capital** at the 10% volatility target, with chat 03's cost model | drops what needs a Sharpe ratio above 1 just to break even; sign-blind |
+| stage (a) cost cap (01-D13, adopted) | **average annual cost > 10% of capital** at the 10% volatility target, with chat 03's cost model | drops what needs a Sharpe ratio above 1 just to break even; sign-blind |
 | what is screened | **primary executables** (17,205 in batches 1–6); the other ~98% are robustness runs | robustness runs never enter a portfolio, a test or a count |
 | unit of enrolment | **the family**, with the surviving primary executables fixed as its portfolio at freeze | about 285 planned (259 families + 26 equity units), inside `N_F = 300` |
 | your flag | **p ≤ 0.01**, reported only | shown with the number expected by chance |

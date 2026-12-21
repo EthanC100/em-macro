@@ -3,14 +3,18 @@
  "reps": [
   {
    "seed": 20261221,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1695,
    "stage_a_reasons": {
-    "exact alias": 1327,
-    "missing > 5%": 196,
-    "cost cap": 107,
+    "exact alias of an earlier executable": 1316,
+    "more than 5% of periods missing": 196,
+    "cost above the cap (01-D13)": 118,
     "never holds a position": 65
    },
    "stage_b": 11799,
@@ -120,27 +124,30 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 2.8,
+    "stage_abc": 3.1,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 11.7,
+    "eprocess": 0.6,
+    "spa": 10.5,
     "forward": 0.0
    },
-   "wall_seconds": 16.6
+   "wall_seconds": 17.6
   },
   {
    "seed": 20261222,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1641,
    "stage_a_reasons": {
-    "exact alias": 1298,
-    "missing > 5%": 174,
+    "exact alias of an earlier executable": 1287,
+    "more than 5% of periods missing": 174,
     "never holds a position": 91,
-    "cost cap": 78
+    "cost above the cap (01-D13)": 89
    },
    "stage_b": 11599,
    "stage_c": 331,
@@ -251,27 +258,30 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 2.7,
-    "stage_ab": 0.0,
-    "stage_c": 0.1,
+    "generate": 2.8,
+    "stage_abc": 3.1,
     "robustness": 0.0,
     "eprocess": 0.6,
-    "spa": 8.9,
+    "spa": 9.1,
     "forward": 0.0
    },
-   "wall_seconds": 12.7
+   "wall_seconds": 16.4
   },
   {
    "seed": 20261223,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1745,
    "stage_a_reasons": {
-    "exact alias": 1357,
-    "missing > 5%": 151,
+    "exact alias of an earlier executable": 1343,
+    "more than 5% of periods missing": 151,
     "never holds a position": 87,
-    "cost cap": 150
+    "cost above the cap (01-D13)": 164
    },
    "stage_b": 12014,
    "stage_c": 380,
@@ -383,25 +393,28 @@
    },
    "cpu_seconds": {
     "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.1,
+    "stage_abc": 3.1,
     "robustness": 0.0,
     "eprocess": 0.6,
-    "spa": 12.1,
+    "spa": 10.9,
     "forward": 0.0
    },
-   "wall_seconds": 16.6
+   "wall_seconds": 18.4
   },
   {
    "seed": 20261224,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1734,
    "stage_a_reasons": {
-    "exact alias": 1267,
-    "missing > 5%": 178,
-    "cost cap": 197,
+    "exact alias of an earlier executable": 1254,
+    "more than 5% of periods missing": 178,
+    "cost above the cap (01-D13)": 210,
     "never holds a position": 92
    },
    "stage_b": 12175,
@@ -513,27 +526,30 @@
     "flag_false": 2
    },
    "cpu_seconds": {
-    "generate": 3.1,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.0,
+    "stage_abc": 3.3,
     "robustness": 0.0,
     "eprocess": 0.7,
-    "spa": 11.0,
+    "spa": 10.0,
     "forward": 0.0
    },
-   "wall_seconds": 16.5
+   "wall_seconds": 18.7
   },
   {
    "seed": 20261225,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1857,
    "stage_a_reasons": {
-    "exact alias": 1347,
-    "missing > 5%": 189,
+    "exact alias of an earlier executable": 1317,
+    "more than 5% of periods missing": 189,
     "never holds a position": 80,
-    "cost cap": 241
+    "cost above the cap (01-D13)": 271
    },
    "stage_b": 11670,
    "stage_c": 398,
@@ -644,27 +660,30 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 2.9,
+    "stage_abc": 3.2,
     "robustness": 0.0,
     "eprocess": 0.7,
-    "spa": 11.8,
+    "spa": 10.8,
     "forward": 0.0
    },
-   "wall_seconds": 16.5
+   "wall_seconds": 18.5
   },
   {
    "seed": 20261226,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1612,
    "stage_a_reasons": {
-    "exact alias": 1269,
-    "missing > 5%": 148,
+    "exact alias of an earlier executable": 1259,
+    "more than 5% of periods missing": 148,
     "never holds a position": 76,
-    "cost cap": 119
+    "cost above the cap (01-D13)": 129
    },
    "stage_b": 11812,
    "stage_c": 317,
@@ -775,27 +794,30 @@
     "flag_false": 3
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.4,
+    "stage_abc": 4.5,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 13.6,
-    "forward": 0.0
+    "eprocess": 0.8,
+    "spa": 14.8,
+    "forward": 0.1
    },
-   "wall_seconds": 18.5
+   "wall_seconds": 24.8
   },
   {
    "seed": 20261227,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1751,
    "stage_a_reasons": {
-    "exact alias": 1339,
-    "missing > 5%": 146,
+    "exact alias of an earlier executable": 1325,
+    "more than 5% of periods missing": 146,
     "never holds a position": 75,
-    "cost cap": 191
+    "cost above the cap (01-D13)": 205
    },
    "stage_b": 11838,
    "stage_c": 409,
@@ -906,26 +928,29 @@
     "flag_false": 2
    },
    "cpu_seconds": {
-    "generate": 3.1,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.6,
+    "stage_abc": 5.2,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 11.2,
+    "eprocess": 0.8,
+    "spa": 12.0,
     "forward": 0.0
    },
-   "wall_seconds": 16.2
+   "wall_seconds": 22.8
   },
   {
    "seed": 20261228,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1658,
    "stage_a_reasons": {
-    "missing > 5%": 184,
-    "exact alias": 1263,
-    "cost cap": 120,
+    "more than 5% of periods missing": 184,
+    "exact alias of an earlier executable": 1249,
+    "cost above the cap (01-D13)": 134,
     "never holds a position": 91
    },
    "stage_b": 12062,
@@ -1037,27 +1062,30 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 3.1,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.2,
+    "stage_abc": 4.1,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 13.2,
-    "forward": 0.0
+    "eprocess": 0.8,
+    "spa": 12.6,
+    "forward": 0.1
    },
-   "wall_seconds": 18.8
+   "wall_seconds": 21.6
   },
   {
    "seed": 20261229,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1700,
    "stage_a_reasons": {
-    "exact alias": 1341,
-    "missing > 5%": 164,
+    "exact alias of an earlier executable": 1333,
+    "more than 5% of periods missing": 164,
     "never holds a position": 94,
-    "cost cap": 101
+    "cost above the cap (01-D13)": 109
    },
    "stage_b": 11681,
    "stage_c": 322,
@@ -1168,27 +1196,30 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.9,
+    "stage_abc": 6.5,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 9.4,
-    "forward": 0.0
+    "eprocess": 1.0,
+    "spa": 12.1,
+    "forward": 0.1
    },
-   "wall_seconds": 14.1
+   "wall_seconds": 24.2
   },
   {
    "seed": 20261230,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1702,
    "stage_a_reasons": {
-    "missing > 5%": 169,
-    "exact alias": 1308,
+    "more than 5% of periods missing": 169,
+    "exact alias of an earlier executable": 1291,
     "never holds a position": 88,
-    "cost cap": 137
+    "cost above the cap (01-D13)": 154
    },
    "stage_b": 11926,
    "stage_c": 386,
@@ -1299,26 +1330,29 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 3.1,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.8,
+    "stage_abc": 6.1,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 7.7,
+    "eprocess": 0.9,
+    "spa": 9.4,
     "forward": 0.0
    },
-   "wall_seconds": 12.6
+   "wall_seconds": 20.7
   },
   {
    "seed": 20261231,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1669,
    "stage_a_reasons": {
-    "missing > 5%": 157,
-    "exact alias": 1372,
-    "cost cap": 73,
+    "exact alias of an earlier executable": 1365,
+    "more than 5% of periods missing": 157,
+    "cost above the cap (01-D13)": 80,
     "never holds a position": 67
    },
    "stage_b": 11855,
@@ -1430,27 +1464,30 @@
     "flag_false": 2
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.2,
+    "stage_abc": 4.1,
     "robustness": 0.0,
     "eprocess": 0.7,
-    "spa": 13.6,
+    "spa": 13.8,
     "forward": 0.0
    },
-   "wall_seconds": 18.7
+   "wall_seconds": 23.3
   },
   {
    "seed": 20261232,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1594,
    "stage_a_reasons": {
     "never holds a position": 79,
-    "missing > 5%": 164,
-    "exact alias": 1248,
-    "cost cap": 103
+    "exact alias of an earlier executable": 1238,
+    "more than 5% of periods missing": 164,
+    "cost above the cap (01-D13)": 113
    },
    "stage_b": 11608,
    "stage_c": 526,
@@ -1561,26 +1598,29 @@
     "flag_false": 3
    },
    "cpu_seconds": {
-    "generate": 2.8,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.5,
+    "stage_abc": 5.1,
     "robustness": 0.0,
-    "eprocess": 0.6,
-    "spa": 9.3,
+    "eprocess": 0.9,
+    "spa": 11.4,
     "forward": 0.0
    },
-   "wall_seconds": 13.5
+   "wall_seconds": 21.9
   },
   {
    "seed": 20261233,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1674,
    "stage_a_reasons": {
-    "exact alias": 1297,
-    "missing > 5%": 181,
-    "cost cap": 110,
+    "exact alias of an earlier executable": 1288,
+    "more than 5% of periods missing": 181,
+    "cost above the cap (01-D13)": 119,
     "never holds a position": 86
    },
    "stage_b": 11704,
@@ -1692,27 +1732,30 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.1,
+    "stage_abc": 3.8,
     "robustness": 0.0,
-    "eprocess": 0.6,
-    "spa": 9.0,
-    "forward": 0.0
+    "eprocess": 0.7,
+    "spa": 9.4,
+    "forward": 0.1
    },
-   "wall_seconds": 13.4
+   "wall_seconds": 18.1
   },
   {
    "seed": 20261234,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1672,
    "stage_a_reasons": {
-    "exact alias": 1359,
-    "missing > 5%": 193,
+    "exact alias of an earlier executable": 1357,
+    "more than 5% of periods missing": 193,
     "never holds a position": 84,
-    "cost cap": 36
+    "cost above the cap (01-D13)": 38
    },
    "stage_b": 12003,
    "stage_c": 331,
@@ -1823,27 +1866,30 @@
     "flag_false": 2
    },
    "cpu_seconds": {
-    "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.1,
+    "generate": 3.1,
+    "stage_abc": 3.6,
     "robustness": 0.0,
-    "eprocess": 0.6,
-    "spa": 11.4,
-    "forward": 0.0
+    "eprocess": 0.7,
+    "spa": 12.0,
+    "forward": 0.1
    },
-   "wall_seconds": 16.3
+   "wall_seconds": 20.7
   },
   {
    "seed": 20261235,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1622,
    "stage_a_reasons": {
+    "exact alias of an earlier executable": 1253,
     "never holds a position": 68,
-    "exact alias": 1259,
-    "missing > 5%": 170,
-    "cost cap": 125
+    "more than 5% of periods missing": 170,
+    "cost above the cap (01-D13)": 131
    },
    "stage_b": 11887,
    "stage_c": 355,
@@ -1954,27 +2000,30 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.8,
+    "stage_abc": 5.9,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 12.3,
+    "eprocess": 1.0,
+    "spa": 15.0,
     "forward": 0.0
    },
-   "wall_seconds": 17.3
+   "wall_seconds": 26.3
   },
   {
    "seed": 20261236,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1687,
    "stage_a_reasons": {
-    "exact alias": 1315,
+    "exact alias of an earlier executable": 1311,
     "never holds a position": 74,
-    "missing > 5%": 172,
-    "cost cap": 126
+    "more than 5% of periods missing": 172,
+    "cost above the cap (01-D13)": 130
    },
    "stage_b": 11919,
    "stage_c": 397,
@@ -2085,27 +2134,30 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.5,
+    "stage_abc": 4.6,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 11.2,
+    "eprocess": 0.8,
+    "spa": 12.8,
     "forward": 0.0
    },
-   "wall_seconds": 15.9
+   "wall_seconds": 22.7
   },
   {
    "seed": 20261237,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1692,
    "stage_a_reasons": {
-    "exact alias": 1350,
-    "missing > 5%": 170,
+    "exact alias of an earlier executable": 1341,
+    "more than 5% of periods missing": 170,
     "never holds a position": 84,
-    "cost cap": 88
+    "cost above the cap (01-D13)": 97
    },
    "stage_b": 11896,
    "stage_c": 365,
@@ -2216,26 +2268,29 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.8,
+    "stage_abc": 5.7,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 12.8,
-    "forward": 0.0
+    "eprocess": 0.9,
+    "spa": 15.6,
+    "forward": 0.1
    },
-   "wall_seconds": 17.5
+   "wall_seconds": 26.9
   },
   {
    "seed": 20261238,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1731,
    "stage_a_reasons": {
-    "exact alias": 1315,
-    "cost cap": 191,
-    "missing > 5%": 153,
+    "exact alias of an earlier executable": 1302,
+    "cost above the cap (01-D13)": 204,
+    "more than 5% of periods missing": 153,
     "never holds a position": 72
    },
    "stage_b": 11984,
@@ -2345,27 +2400,30 @@
     "flag_false": 1
    },
    "cpu_seconds": {
-    "generate": 2.9,
-    "stage_ab": 0.0,
-    "stage_c": 0.1,
+    "generate": 3.9,
+    "stage_abc": 6.1,
     "robustness": 0.0,
-    "eprocess": 0.6,
-    "spa": 11.7,
-    "forward": 0.0
+    "eprocess": 1.0,
+    "spa": 15.2,
+    "forward": 0.1
    },
-   "wall_seconds": 16.4
+   "wall_seconds": 26.6
   },
   {
    "seed": 20261239,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1718,
    "stage_a_reasons": {
-    "exact alias": 1332,
-    "missing > 5%": 164,
+    "exact alias of an earlier executable": 1314,
+    "more than 5% of periods missing": 164,
     "never holds a position": 77,
-    "cost cap": 145
+    "cost above the cap (01-D13)": 163
    },
    "stage_b": 11240,
    "stage_c": 291,
@@ -2476,27 +2534,30 @@
     "flag_false": 2
    },
    "cpu_seconds": {
-    "generate": 3.0,
-    "stage_ab": 0.0,
-    "stage_c": 0.2,
+    "generate": 3.7,
+    "stage_abc": 5.9,
     "robustness": 0.0,
-    "eprocess": 0.7,
-    "spa": 11.9,
-    "forward": 0.1
+    "eprocess": 1.0,
+    "spa": 13.7,
+    "forward": 0.0
    },
-   "wall_seconds": 17.1
+   "wall_seconds": 25.1
   },
   {
    "seed": 20261240,
+   "grid_corr": [
+    0.9,
+    0.995
+   ],
    "families": 259,
    "variants": 17205,
    "executables": 1000080,
    "stage_a": 1649,
    "stage_a_reasons": {
     "never holds a position": 84,
-    "exact alias": 1260,
-    "missing > 5%": 167,
-    "cost cap": 138
+    "exact alias of an earlier executable": 1251,
+    "more than 5% of periods missing": 167,
+    "cost above the cap (01-D13)": 147
    },
    "stage_b": 11906,
    "stage_c": 399,
@@ -2607,28 +2668,31 @@
     "flag_false": 0
    },
    "cpu_seconds": {
-    "generate": 2.8,
-    "stage_ab": 0.0,
-    "stage_c": 0.1,
+    "generate": 3.7,
+    "stage_abc": 5.8,
     "robustness": 0.0,
-    "eprocess": 0.6,
-    "spa": 10.7,
-    "forward": 0.0
+    "eprocess": 0.8,
+    "spa": 14.3,
+    "forward": 0.1
    },
-   "wall_seconds": 14.7
+   "wall_seconds": 25.3
   }
  ],
  "full": {
   "seed": 20261220,
+  "grid_corr": [
+   0.9,
+   0.995
+  ],
   "families": 259,
   "variants": 17205,
   "executables": 1000080,
   "stage_a": 1729,
   "stage_a_reasons": {
+   "exact alias of an earlier executable": 1329,
+   "more than 5% of periods missing": 166,
    "never holds a position": 78,
-   "missing > 5%": 166,
-   "exact alias": 1342,
-   "cost cap": 143
+   "cost above the cap (01-D13)": 156
   },
   "stage_b": 12052,
   "stage_c": 351,
@@ -2739,15 +2803,14 @@
    "flag_false": 4
   },
   "cpu_seconds": {
-   "generate": 3.1,
-   "stage_ab": 0.0,
-   "stage_c": 0.2,
-   "robustness": 11.6,
-   "eprocess": 0.7,
-   "spa": 11.1,
+   "generate": 3.0,
+   "stage_abc": 3.2,
+   "robustness": 10.8,
+   "eprocess": 0.6,
+   "spa": 10.3,
    "forward": 0.0
   },
-  "wall_seconds": 27.8,
+  "wall_seconds": 29.0,
   "robustness": {
    "executables_computed": 1000080,
    "over_cost_cap": 246118,

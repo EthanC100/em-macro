@@ -56,7 +56,11 @@ know: it is a filter, never evidence (C4).
 **Families enrolled at the same time share the γ mass of their positions equally.** 3.1 orders ties by family ID. For
 a batch of about 300 that gives the first family a bar of about 2,039 and the 300th one of about 11,364, for no
 reason but its ID. Here each of the `n` families enrolled at one time gets `γ̄ = (1/n) Σ_{i=r+1}^{r+n} γ(i; N_F)`,
-where `r` is the number already enrolled. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
+where `r` is the number already enrolled. **`N_F = 300` is fixed before the first batch is frozen and is never refitted**, whatever the number enrolled turns out
+to be (a small first batch, an undershoot after stage (b), or later batches): the synthetic dry run at the catalogue's
+scale enrols 125–250 families ([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)), and the unspent γ waits for later
+enrolments. Enrolment may be staged (a first forward batch of 15, 02-D5): the equal split applies within each
+enrolment time. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
 the same positions spends the same total (Appendix A.2 goes through with `γ_i` replaced by `γ̄`).
 
 **Why the forward test may be confirmed with this route.** Enrolment by history or by a pre-screen does not harm
@@ -150,6 +154,43 @@ F, S or W reads a posterior; the dependence runs the other way (C1). Keeping M o
 Set 2 should not wait for it.
 
 ---
+
+### C8. §6.3–§6.4, daily test periods (01-D14: adopted by master, then **suspended by its pre-check; not in v4.0**)
+
+> **Status, 2026-12-21.** Master adopted 01-D14 under delegation, on the condition that an exploratory pre-check of
+> D07a (serial correlation +0.2) came out clean. **It did not.** Over 20 exploratory replications, the daily forward
+> test's false discovery proportion at year 10 averaged **0.092 (0.005 to 0.179)** against V2's 0.06. The weekly test
+> on the same families gave 0. Null components reaching a tracking wealth of 20 were 4.6% (weekly 0.2%). Daily bets
+> on serially correlated returns are not a supermartingale under the "mean at most zero" null: the conditional mean
+> given yesterday is not zero, and the VR rule stops betting on only 57% of days. Weekly sums dilute the correlation.
+> **C8 is not part of v4.0**: route A keeps 3.1's weekly e-process. See
+> [../DAILY_EPROCESS_PRECHECK.md](../DAILY_EPROCESS_PRECHECK.md). The text below is kept as the record of what was
+> proposed.
+
+**As proposed:** The forward e-process bets on
+**daily** standardised returns instead of weekly ones, with the **three largest** fractions of 3.1's grid:
+
+- test period: one trading day. `Z_d = P_d / s_d`, with `s_d` the EWMA scale of §6.3 from days before `d`;
+  `Y_d = max(Z_d, −c)`, `c = 6`;
+- fractions `Λ = {0.15, 0.075, 0.0375}` (3.1's `0.9/c · 2^(−j)`, `j = 0, 1, 2`);
+- the VR rule is decided before each day over the 252 standardised daily returns before it (limit 1.25, unchanged);
+- the guard of §6.3 runs on the daily `Z`, with start `m = 252` days;
+- e-LOND (§6.8) is still evaluated once a week, on the wealth at the week's end. Checking less often keeps validity.
+
+Unchanged: the components (hypothesis portfolios plus the family portfolio), the scale, the truncation, the guard's
+form, the tail-risk check, `α_F = 0.05`, `N_F = 300` and the equal split.
+
+**Why.** At Sharpe 2 the optimal weekly fraction (about 0.28) is above 3.1's largest (0.15), so weekly betting
+underbets. A day's optimal fraction (about 0.13) is inside the grid. On the million-screen harness
+([../FORWARD_POWER.md](../FORWARD_POWER.md)), the median time to "Formally supported" at Sharpe 2 falls from about
+7.1 to about 5.0 years (4.8 with varying volatility and t(4) shocks); the limit for any valid design at this bar is
+about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to about 23%. False rejections stayed at
+0–2 per about 7,000 null-family enrolments.
+
+**What it requires: route A's checks must be run with it.** It changes component F. Route A's development checks
+(V2 and V5 in D01, D04, D07a, D12 and D13) and held-out set 1 must use it, with D07a (serial correlation) the one to
+watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
+records.
 
 ## Change-log row (to add to §10 on adoption)
 

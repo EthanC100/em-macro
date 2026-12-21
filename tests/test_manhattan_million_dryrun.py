@@ -18,16 +18,10 @@ def test_the_structure_is_chat_02s_census():
     assert sum(M.planted_sharpe(fams) > 0) == sum(k for _, k in M.PLANTED)
 
 
-def test_rho_min_and_the_alias_rule():
-    assert abs(M.RHO_MIN - 0.25 / math.sqrt(252)) < 1e-12 and round(M.RHO_MIN, 4) == 0.0157
-    rng = np.random.default_rng(0)
-    base = rng.standard_normal(500)
-    X = np.vstack([base, base + 0.01 * rng.standard_normal(500), rng.standard_normal(500),
-                   base + 0.01 * rng.standard_normal(500)])
-    keep = M.near_alias_groups(X, np.arange(4))
-    assert keep.tolist() == [True, False, True, False]            # the earliest-registered founder is kept
-    keep_rev = M.near_alias_groups(X, np.array([3, 2, 1, 0]))
-    assert keep_rev.tolist() == [False, False, True, True]       # registration order, never performance, decides
+def test_the_dry_run_uses_the_production_stages():
+    from manhattan.screen import stages
+    assert M.RULES == stages.Rules() and abs(M.RULES.rho_min("daily") - M.RHO_MIN) < 1e-15
+    assert M.KNOWN[-1] == np.datetime64("2019-12-31") and M.KNOWN.size == M.T_X
 
 
 def test_a_slice_accounts_for_every_executable_and_respects_the_schedule():

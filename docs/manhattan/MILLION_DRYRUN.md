@@ -3,7 +3,8 @@
 **Synthetic data only: nothing here is market evidence.** Worker chat 01, 2026-12-21, at the master chat's request. The
 code is `manhattan/sim/million_dryrun.py` and the tests are `tests/test_manhattan_million_dryrun.py`. Results are in
 `results/manhattan_sim/million_dryrun/`. No adopted or protected file was changed. The dry run applies the drafts as
-corrected by the [consistency audit](drafts/CONSISTENCY_AUDIT.md): stages (a)–(c) on primary executables, stage (d)
+corrected by the [consistency audit](drafts/CONSISTENCY_AUDIT.md), through the production module of stages (a)–(c),
+`manhattan/screen/stages.py` (the one chat 03 calls): stages (a)–(c) on primary executables, stage (d)
 as if the families were blind, then E-ALL forward e-LOND with `N_F = 300` and the equal split.
 
 ## What was simulated
@@ -29,7 +30,7 @@ as if the families were blind, then E-ALL forward e-LOND with `N_F = 300` and th
 | stage | primary executables retired | left |
 |---|---|---|
 | registered | – | 17,205 |
-| (a) sign-blind: 1,311 exact aliases, 170 missing > 5%, 129 cost cap, 81 never hold | 1,690 (1,594–1,857) | 15,515 |
+| (a) sign-blind: 1,300 exact aliases, 170 missing > 5%, 140 cost cap, 81 never hold | 1,690 (1,594–1,857) | 15,515 |
 | (b) `ρ_e < 0.0157` on the exploration window | 11,829 (11,240–12,175) | 3,686 |
 | (c) near-aliases at 0.98, founder kept | 377 (273–526) | **3,309 (3,023–3,956)** |
 | families with at least one survivor = **enrolled at freeze** | | **193 of 259 (179–206)** |
@@ -106,12 +107,12 @@ Measured here: one core of this container, BLAS limited to one thread, numbers p
 | part | CPU seconds here | on the iMac (8 cores, parallel by family) |
 |---|---|---|
 | synthetic generation (no real counterpart) | 3.0 | – |
-| stages (a)–(c) on 17,205 primary executables | 0.2 | < 0.1 s |
+| stages (a)–(c) on 17,205 primary executables (the production module `manhattan/screen/stages.py`) | 3.2 | about 0.4 s |
 | all 1,000,080 executables on the exploration window (robustness pass) | 11.6 | about 1.5 s |
 | reserve and forward e-processes (193 families) | 0.7 | < 0.1 s |
 | prewhitened SPA for candidate (i), 259 families (blind only; does not run for the present catalogue) | 11.2 | about 1.5 s |
 | forward e-LOND, ten years | < 0.1 | < 0.1 s |
-| **the dry run itself** | **about 27** | **about 4 s** |
+| **the dry run itself** | **about 30** | **about 4 s** |
 
 These stage costs are negligible next to producing the returns. In the real screen that is chat 03's HTE on real
 panels, measured at 1,024,272 executables × 3.64 ms: 1.0 CPU-hour, 0.15 hours wall (REAL_DATA.md, lagged
