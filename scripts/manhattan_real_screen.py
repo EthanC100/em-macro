@@ -566,6 +566,26 @@ def screen(a, rep: Report) -> dict:
     return out
 
 
+def screen_stages(a, rep: Report, out: dict) -> dict:
+    """Chat 01's stages (a)-(c) over the closed run (``hte.screen_stages``): one Terminal per executable in the
+    attempt log. They replace HTE's stage-1 gates as the pre-screen decision; the contract stage runs on the primary
+    executables that passed."""
+    from manhattan.hte import screen_stages as SS
+    from manhattan.hte.runner import Runner, Workspace
+    t = _now()
+    load_template_modules(a.bundles)
+    panel = load_panel(a.root)
+    r = Runner(Workspace(a.root / "workspace"), panel, _policy(), contract_costs=cost_model(panel),
+               real_data=None if a.rehearsal else _auth(a))
+    if r.run_id != out["run_id"]:
+        raise SystemExit(f"screen stages: rebuilt run {r.run_id} is not the screened run {out['run_id']}")
+    summ = SS.screen(r, out["run_id"])
+    rep.step("6c_screen_stages", _now() - t, module="manhattan.screen.stages (chat 01, 6f52767c)",
+             census=summ["census"], families_passed=len(summ["families_passed"]),
+             passed_primary=len(summ["passed_primary_indices"]), terminals_sha256=summ["terminals_sha256"])
+    return summ
+
+
 def _contract_worker(args):
     root, rehearsal, idxs, bundles = args
     load_template_modules(bundles)
@@ -608,7 +628,11 @@ def contract(a, rep: Report, out: dict) -> None:
     run_dir = ws.run_dir(out["run_id"])
     rec = [json.loads(ln) for ln in ws.log_path.read_text().splitlines() if '"run_closed"' in ln]
     tab = store.read_arrays(run_dir / "results.bin", rec[-1]["payload"]["results_sha256"])
-    reps = np.flatnonzero(tab["s3"] == S3["computed"])
+    reps = np.asarray(out["stages"]["passed_primary_indices"], dtype=np.int64) if out.get("stages") else \
+        np.flatnonzero(tab["s3"] == S3["computed"])
+    if reps.size == 0:
+        rep.step("7_contract_stage", _now() - t, representatives=0, note="no primary executable passed stages (a)-(c)")
+        return
     if a.contract_limit:
         reps = reps[np.linspace(0, reps.size - 1, min(a.contract_limit, reps.size)).astype(int)]
     parts = [reps[k::a.workers].tolist() for k in range(a.workers)]
@@ -673,6 +697,7 @@ def main(argv=None) -> int:
     attach_declared(a, rep)
     register(a, rep)
     out = screen(a, rep)
+    out["stages"] = screen_stages(a, rep, out)
     contract(a, rep, out)
     rep.data["wall_seconds"] = round(_now() - t0, 1)
     d = rep.write()

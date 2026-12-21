@@ -32,6 +32,21 @@ covers four things:
 | workflow wiring for sealing, enrolment and anchors | drafted in `docs/manhattan/ops/drafts/manhattan-ops-runner.forward-steps.yml` (environment values, installs, two steps). Ethan applies it; no session edits the workflow |
 | frozen batches | none yet (`data/manhattan/batches` is absent). The first 10-20 families come from chat 02's catalogue, frozen by Ethan |
 
+**What a frozen prediction is (R5, aligned with chat 01's stages module and the million-screen pre-registration).**
+- **A frozen prediction** is one surviving **primary executable** of an enrolled family. It is a `passed` Terminal
+  of `manhattan.screen.stages`, written to the attempt log by `manhattan.hte.screen_stages`. Robustness bindings
+  are never predictions.
+- **A family's portfolio `P_f`** is `stages.portfolio_members(...)[family]`. It is fixed at freeze and never
+  changes afterwards.
+- **Retired executables** appear in the freeze manifest with their terminal stage and reason (`a`, `b` or `c`).
+  They are never in `P_f` and are never recorded forward.
+
+**Batch size and N_F (R7).**
+- The first forward batch may be small, for example 15 families.
+- `N_F = 300` is fixed before the first freeze and never refitted (v4.0 C2).
+- The equal γ split applies within each enrolment time: the families enrolled at one freeze share that time's γ
+  equally. A later, larger batch does not change an earlier batch's split.
+
 The agent side of recording is ready on synthetic data. What remains is custody, credentials and switches.
 
 ## 3. Recommended defaults
@@ -125,7 +140,7 @@ A named custodian alone is the weakest choice when no trusted person exists, bec
 5. **Apply the draft workflow steps** (`docs/manhattan/ops/drafts/manhattan-ops-runner.forward-steps.yml`) on main, and pin `cryptography` and `opentimestamps-client` in the runner lock (R06). About 20 minutes.
 6. **Anchor custody:** create `EthanC100/manhattan-anchors` (public or private) with its own deploy key, and add the push step under the anchor step. About 15 minutes. Alternatively, email yourself the weekly `anchor-*.json` and `.ots` files.
 7. **Witness:** commit `config/manhattan_witness_policy.json` (N1) with the DigiCert TSA, and add its CODEOWNERS line. About 10 minutes.
-8. **Freeze the first batch:** merge the freeze PR of the first 10-20 families. Recording then starts at each prediction's first eligible session. Then run the registration workflow once. About 15 minutes.
+8. **Freeze the first batch:** merge the freeze PR of the first batch of families (it may be small, for example 15; `N_F = 300` is already fixed and is not refitted). The manifest lists every executable with its terminal stage. The frozen predictions are the surviving primary executables, and each family's `P_f` is fixed here. Recording then starts at each prediction's first eligible session. Then run the registration workflow once. About 15 minutes.
 9. **Start the nightly schedule:** run the workflow once by hand from main, check that the health record shows `status: ok` and the enrolment check shows `passed: true`, then uncomment the schedule (`ETHAN_OPS_ACTIONS.md` step 9). About 10 minutes.
 10. **Weekly, 2 minutes:** open the health issue if one appears. Run `python -m manhattan.ops.anchor --check` on the iMac against the anchors.
 

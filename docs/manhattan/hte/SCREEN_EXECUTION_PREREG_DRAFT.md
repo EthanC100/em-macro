@@ -6,6 +6,12 @@ Ethan freezes a pre-registration (CLAUDE.md hard rule 4; FORWARD_RECORDING_CAMPA
 edits it, moves it to the location the protocol prescribes and records its SHA-256 there. Items marked **[ETHAN]**
 are choices this draft does not make. Code references point at branch `claude/m03-data-fills` (PR #124).
 
+**Governing texts on adoption (R1).** On adoption, Protocol v4.0 C2-C4 and the million-screen pre-registration
+govern. This text is limited to execution. Its stage decisions are those of chat 01's `manhattan.screen.stages`
+(stages (a)-(c)), which the real screen calls through `manhattan.hte.screen_stages`. **Stage (d) does not run for
+adaptive families.** All current families are adaptive, and `reserve.evaluate_adaptive` is false, so no current
+family reaches stage (d).
+
 It governs **how a candidate's positions become returns** in the screen: timing, clock, contracts and rolls,
 costs, sizing, window and missing data. It does not govern which families, hypotheses or variants are screened
 (chat 02), the screening statistic or its threshold (SIM_PREREG_v2 / Protocol v3.1), or the counting unit (D-1).
@@ -14,7 +20,9 @@ costs, sizing, window and missing data. It does not govern which families, hypot
 
 E1. The screen runs on exploration-role dates only, with the market-data fence of main's `config/manhattan.yaml`
 (exploration to 2019-12-31). No reserve, forward or embargoed date is read. Results carry evidential weight 0 and
-are screening material (Protocol v3.1).
+are screening material. On adoption, Protocol v4.0 C2-C4 and the million-screen pre-registration replace the
+Protocol v3.1 references of this draft. Stages (a)-(c) decide the pre-screen, and stage (d) does not run for
+adaptive families (all current families; `reserve.evaluate_adaptive` is false).
 
 E2. Data: unadjusted per-contract daily settlements from the sources Ethan authorizes (03-D1, 03-D3, 03-D4),
 ingested by `manhattan.marketdata` and read only through PIT windows (`manhattan.hte.vendor_panel`). A Norgate
@@ -36,10 +44,13 @@ Offset: `k = a + L − 1 + e` (REAL_DATA.md section 3). **Same-close fills are n
 E6. **Publication delay** of each end-of-day source: the value answered in 03-D1 (960 minutes, decided by master under Ethan's delegation, 2026-12-21), stated in minutes after the
 exchange close [ETHAN]. Receipt-time sources use their receipt timestamps.
 
-E7. **Vol scaling:** a 10% annualised target, a 20-day half-life EWMA of the candidate's own net returns over its
+E7. **Vol scaling (VT10, the primary sizing; R3):** a 10% annualised target, a 20-day half-life EWMA of the candidate's own net returns over its
 active days, a minimum of 20 observations, and leverage capped at 5 (HTE `Policy` defaults). Period `i` uses the
 scale of period `i − (k − a + m)`, where `m` is the mark shift: the scale never uses a return before its mark is
 published.
+- Chat 02's `VT10` is E7, and it is the primary sizing. `EW` is HTE's `equal` sizing under E7.
+- `unit_risk`, `VT5` and `VT20` are robustness bindings.
+- A variant's primary executable is its `c1` × `equal` binding under E7 (`hte.screen_stages.PRIMARY_BINDING`).
 
 ## 3. Contracts and rolls
 
@@ -57,7 +68,7 @@ weekday calendar if Ethan supplies them [ETHAN].
 
 ## 4. Costs and sizing
 
-E11. **Screen costs (vectorised tier):** per row and contract, from the cost model of section 5, evaluated at the
+E11. **Screen costs (vectorised tier; at multiplier 1, the primary cost model, R2):** per row and contract, from the cost model of section 5, evaluated at the
 price, ADV (20-day EWMA of volume) and volatility (20-day EWMA of settlement changes) known at the decision:
 
 - linear cost `c = (half-spread + slippage) × tick / |price| + fees / (|price| × point value)`;
@@ -75,6 +86,11 @@ stage-3 representative, with no outcome-based subset.
 
 E14. **Cost multipliers per candidate:** `c1 = 1×` and `c2 = 2×` of the model (HTE `COST_MODELS`), registered as
 bindings.
+- **E11 at multiplier 1 (`c1`) is the primary cost model of every primary executable (R2).**
+- `c2` and chat 02's XB- cost levels (`C2`, `C5`, `C10` and `C20` bp) are **robustness bindings**.
+- Each XB- cost id names exactly one of them.
+- A robustness binding follows its primary executable's stage decision. Its own cost against the cap is recorded
+  and decides nothing (chat 01's stages module).
 
 ## 5. Cost model and its sources
 

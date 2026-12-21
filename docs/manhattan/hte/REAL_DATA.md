@@ -823,3 +823,31 @@ Owner checks before a real capture:
 | us_mint_sales, unica_mix | no machine-readable history found | manual capture |
 | gold_etf_holdings | the GLD archive is free, but its terms are unchecked | **Ethan:** read the terms before a capture |
 | pboc_gold | via IMF IRFCL (see fx_reserves) | release + 15 days |
+
+## 14. Stages (a)-(c) in the real screen (master item 11)
+
+- **Module.** Chat 01's `manhattan/screen/stages.py` (and its `__init__.py` and tests) is picked up
+  **byte-identical** from `claude/m01-sim-recovery` at `6f52767c`, with `git checkout 6f52767c -- <files>`. It was
+  not cherry-picked and not edited. When chat 01's branch merges, the files are identical and the merge is clean;
+  a later change there supersedes this copy.
+- **The bridge** (`manhattan/hte/screen_stages.py`) builds one `Executable` per HTE candidate and one `Series` per
+  executable from the closed run's own arrays (positions, mark-view returns, vol-scaled gross P&L, cost, known
+  dates). It calls `stages.run` once per family and writes every `Terminal` (`stages.to_ledger`) to the run's
+  hash-chained attempt log as `screen_terminal`.
+  - The pass is bracketed by `screen_stages_started` and `screen_stages_completed`.
+  - An interrupted pass is marked `screen_stages_interrupted` and redone, and no record is deleted.
+  - A completed pass is reused.
+- **What it replaces.** HTE's stage-1 codes are no longer gates in the real screen. `failed` becomes `run_ok =
+  False` and `dominated` becomes `dominated = True`, both inputs to stage (a). The contract stage now runs on the
+  primary executables that passed, not on every stage-3 representative. HTE's stage 2-4 statistics are still
+  computed and are descriptive only.
+- **Primary versus robustness** (R2, R3): the primary executable of a variant is its `c1` × `equal` binding under
+  the 10% volatility target; `c2` and `unit_risk` bindings are robustness. A variant registered without its
+  primary binding is refused (`StageInputError`).
+- **Script:** `scripts/manhattan_real_screen.py` step `6c_screen_stages` (census, families passed, terminals hash in
+  the report).
+- **Cost:** about 9 ms per executable in one process (rehearsal, 1,632 executables in 15 s), so about 2.6 hours at
+  10^6. One fsynced log record per executable; one family in memory at a time, with the position arrays
+  recomputed on read (`LazySeries`).
+- **Tests:** `tests/test_manhattan_hte_screen_stages.py` (synthetic run) and chat 01's
+  `tests/test_manhattan_screen_stages.py`.
