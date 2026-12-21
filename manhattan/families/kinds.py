@@ -87,6 +87,16 @@ ANCHORS = {
     "quarter_end_last_session": ((3, 6, 9, 12), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "year_end_last_session": ((12,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "march_end_last_session": ((3,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "june_end_last_session": ((6,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    # Tokyo "gotobi": the 5th, 10th, 15th, 20th, 25th and the month end, on or before (preceding business day)
+    "gotobi": (tuple(range(1, 13)), lambda c, y, m: sorted({_last_session_on_or_before(c, d) for d in
+                                                            [date(y, m, x) for x in (5, 10, 15, 20, 25)]
+                                                            + [_month_end(y, m)]})),
+    # US estimated-tax and filing dates (15 January, April, June, September, December), on or after
+    "us_tax_15": ((1, 4, 6, 9, 12), lambda c, y, m: _first_session_on_or_after(c, date(y, m, 15))),
+    # the last session before each holiday of the universe's rule calendar that falls on a weekday
+    "holiday_eve": (tuple(range(1, 13)), lambda c, y, m: sorted(
+        c.prev_session(h) for h in c.holidays(y) if h.month == m and h.weekday() < 5)),
     "month_session_05": (tuple(range(1, 13)), lambda c, y, m: _nth_session(c, y, m, 5)),
     "month_mid_15": (tuple(range(1, 13)), lambda c, y, m: _first_session_on_or_after(c, date(y, m, 15))),
     "third_friday_month": (tuple(range(1, 13)), lambda c, y, m: _last_session_on_or_before(c, _third_friday(y, m))),
@@ -103,10 +113,12 @@ def anchors(name: str, cal: Calendar, start: date, end: date) -> list[date]:
     while (y, m) <= (end.year, end.month):
         if m in months:
             a = rule(cal, y, m)
-            if a is not None:
+            if isinstance(a, list):
+                out.extend(a)
+            elif a is not None:
                 out.append(a)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    return sorted(out)
+    return sorted(set(out))
 
 
 def back(cal: Calendar, d: date, n: int) -> date:

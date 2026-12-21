@@ -54,6 +54,7 @@ Batch 1 is counted. The rest is a plan (`manhattan/families/campaign_plan.yaml`,
 | | families | hypotheses | variants = primary executables | executables |
 |---|---|---|---|---|
 | batch 1 (counted) | 50 | 74 | 1,962 | 18,882 |
+| batch 2 (counted, coarse / dense grids, 02-D1 open) | 70 | 79 | 1,863 / 5,005 | 13,344 / 34,812 |
 | plan, all batches | 410 | 985 | 98,500 | **985,000** |
 
 Per domain (plan): FX 110 families, DM rates 70, EM rates 60, commodities 110, gold 20, equities 40 (the TE and NT

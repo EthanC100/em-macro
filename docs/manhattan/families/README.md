@@ -9,6 +9,8 @@ Freezes are Ethan's (hard rule 4).
 | [THE_MILLION.md](THE_MILLION.md) | definition of the million, the versioned mapping, the honest census |
 | [BATCH_01.md](BATCH_01.md) | 50 family cards (generated from `manhattan/families/batch_01.yaml`) |
 | [BATCH_01_CENSUS.md](BATCH_01_CENSUS.md) | counts per family, domain, kind; the campaign plan (generated) |
+| [BATCH_02.md](BATCH_02.md) | 70 family cards, B2-F51 to B2-F120 (generated from `manhattan/families/batch_02.yaml`) |
+| [BATCH_02_CENSUS.md](BATCH_02_CENSUS.md) | batch-2 counts at both candidate grid densities; duplicates across batches 1 and 2 (generated) |
 | `manhattan/families/kinds.py` | signal kinds `series_ts`, `series_xs`, `spread_ts`, `signed_window`; rule anchors |
 | `manhattan/families/catalogue.py`, `census.py` | schema, identities, mapping, census (`python -m manhattan.families.census`) |
 
@@ -30,6 +32,20 @@ reserve history.** Its forward record after its own freeze carries weight.
 | 02-D8 | Count the 40 TE/NT equity catalogue families in the million as authored elsewhere | **Yes**, one plan row, not re-authored by chat 02 | the equities row of the plan |
 | 02-D9 | Series derived from licensed settlements (crush and crack margins, gold-silver and wheat-corn ratios, Treasury returns at foreign closes) | **Allowed only as runner-side derived series inside em-macro-data custody, never committed** (hard rule 7) | B1-F22, F35, F40, F49 |
 | 02-D10 | Primary sizing of window hypotheses, given `VT10`'s cap on mostly-flat strategies (PR #115 section 8) | **Keep VT10 as primary sizing; EW as the second binding**, so the cap's effect is visible in the robustness set | primary binding of 31 window hypotheses |
+| 02-D11 | Families that take a batch-1 mechanism to a new market or data source (`parent`, 12 in batch 2): separate scientific classes? | **Yes, separate classes with `parent_family`** (ARCHITECTURE section 3); the critic sees the link. Merging them would need M2/M3 evidence on data, which is outcome-blind only on positions | class counts of batch 2 |
+| 02-D12 | Anchors on non-US calendars: `gotobi` (Tokyo), `holiday_eve` and the tax-date anchors read the universe's rule calendar, which only has US calendars today | **Add Tokyo, TARGET and the EM calendars to `manhattan.ops.timing` before those hypotheses compile** (chat 03 / #115) | B2-F51, F78, F83, F89 |
+
+**Batch 2 and grid density.** Batch 2's grids are *ladders*: every value an axis may take. `catalogue.with_density`
+turns them into grids of about 26 (`coarse`) or about 100 (`dense`) points, so either answer to 02-D1 fills them
+without rewriting a family. Family IDs do not depend on the density. Batch 2 inherits batch 1's universes and data
+contracts unchanged, and 12 of its families name a batch-1 `parent` (the same mechanism in a new market or on new
+data; ARCHITECTURE section 3).
+
+| | families | hypotheses | variants (coarse / dense) | executables (coarse / dense) |
+|---|---|---|---|---|
+| batch 1 | 50 | 74 | 1,962 | 18,882 |
+| batch 2 | 70 | 79 | 1,863 / 5,005 | 13,344 / 34,812 |
+| together | 120 (120 classes; no duplicate or mirror across batches) | 153 | | 32,226 / 53,694 |
 
 ## 2. Relation to earlier drafts
 
@@ -50,7 +66,8 @@ reserve history.** Its forward record after its own freeze carries weight.
 1. **Universes** (82 instruments): G10 FX spot (9); EM FX spot (BRL MXN CLP COP PEN KRW TWD INR IDR PHP THB ZAR TRY
    PLN HUF CZK); Treasury futures TU FV TY US; Bund, Gilt, JGB, ACGB and CGB futures; EM swaps 2y/5y (BRL MXN CLP COP
    ZAR PLN HUF CZK KRW) and 10y (MXN ZAR); commodity futures CL CO HO RB NG ZC ZW KE ZS ZM ZL KC SB CC CT HG SI GC LE
-   HE and aluminium; front-minus-second spread instruments for CL CO NG HO ZC ZS ZW HG.
+   HE and aluminium; front-minus-second spread instruments for CL CO NG HO ZC ZS ZW HG. Batch 2 adds Schatz (DU), OAT
+   and BTP futures, MXN 2y on its own, and platinum and palladium futures.
 2. **Declared series** (daily): equity index levels and month/quarter-to-date differentials, 2-year yield
    differentials, H.15 10-year nominal and TIPS yields, exporter FX basket, PTAX, foreign equity net buying, ETF gold
    holdings, exchange stocks, settlement-derived margins and ratios (02-D9), Treasury returns at foreign closes.
@@ -58,7 +75,17 @@ reserve history.** Its forward record after its own freeze carries weight.
    refinancing, USDA Crop Progress, NOAA degree days, foreign bond holdings, FX reserves, CPI, policy rates, fiscal
    balances, coupon sizes, IMF gold holdings, ONI, dividend calendars. Capture of non-daily sources does not exist
    (`manhattan.ops.data` captures daily-lag sources only).
-4. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
+4. **Batch 2 adds**: H.4.1 (reserves, swap lines, custody, SOMA), CP rates, H.15 2y/5y/10y, Bundesbank 10y,
+   EIA daily WTI spot and the weekly petroleum report's items, MoF weekly flows, SNB sight deposits, Norges Bank FX
+   announcements, published intervention, current accounts, industrial production, external debt service, PBoC
+   parity, Chilean AFP forwards, BCRA rate, Treasury bill announcements, TIC, IG issuance (licensed), jobless claims,
+   MTS, reserve requirements, EM real yields and spot, USDA exports, flash sales, cattle on feed, hogs and pigs, crop
+   condition, planting progress, southern-hemisphere harvest, BSEE shut-ins, NBS PMI, load-shedding stages, cocoa
+   arrivals, UNICA, rig counts, SGE premium (LBMA licensed), the GPR index, PGM settlements, BCOM weights, SPR
+   notices, US Mint sales, China customs, ICE certified stocks, China cotton auctions. New record sources: buybacks,
+   syndications, lifer plans, Eurobond pricings, IG upgrades, `mx_tax_deadlines` (PR #115's), remittance peaks, mining
+   tax dates, tourism seasons, MSCI reviews, weather windows, EIA gas report dates.
+5. **Record sources** (date lists for anchors and events): Treasury, DMO and EM auction dates; US release calendars;
    WASDE; OPEC; purchase-operation schedules; pension-contribution dates; index-inclusion dates; rating actions;
    festival and Lunar New Year dates; RVP transition dates; first notice days.
 

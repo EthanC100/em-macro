@@ -1,0 +1,2091 @@
+# Manhattan family catalogue, batch 2 (chat 02): families B2-F51 to B2-F120.
+#
+# CHANNEL: adaptive. Same rule as batch 1: no outcome was seen, nothing was backtested or ranked, no results/ file
+# was read. Zero evidential weight on reserve history. Nothing frozen.
+#
+# GRIDS ARE LADDERS. 02-D1 (grid density) is open, so every hypothesis declares `grid_ladder`: every value each axis
+# may take. `catalogue.with_density(doc, "coarse" | "dense")` picks an evenly spaced subset (both ends kept) of about
+# 26 or 100 points. Either answer fills the grids without rewriting a family. Family IDs do not depend on density;
+# hypothesis, variant and executable IDs do, until 02-D1 is decided.
+#
+# Inherits batch 1's universes and data contracts (`inherit`); `parent` names a batch-1 family whose mechanism this
+# family takes to a new domain or data (ARCHITECTURE section 3: a new family with parent_family).
+# Sign convention as batch 1: FX instruments are the local currency's value in USD; rates instruments are long
+# duration; spreads are long the first-named leg.
+
+batch: 2
+channel: adaptive
+inherit: batch_01.yaml
+
+x-ladders:
+  w_short: &w_short {entry_sessions: [0, 1, 2, 3, 4, 5, 7, 10], exit_offset: [0, 1, 2, 3, 5], reversal_sessions: [0, 1, 2, 3, 5, 8]}
+  w_long: &w_long {entry_sessions: [2, 5, 7, 10, 15, 20, 25, 30], exit_offset: [0, 1, 2, 5, 10], reversal_sessions: [0, 5, 10, 15, 20]}
+  ev: &ev {entry_delay_sessions: [0, 1, 2, 3, 5, 7, 10], hold_sessions: [2, 3, 5, 7, 10, 15, 20, 30, 40, 60]}
+  z_weekly: &z_weekly {lookback: [13, 26, 39, 52, 78, 104, 156, 208], threshold: [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0], max_age_days: [4, 7, 10, 14]}
+  z_daily: &z_daily {lookback: [21, 42, 63, 126, 189, 252, 378, 504], threshold: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5], max_age_days: [3, 4, 6]}
+  z_monthly: &z_monthly {lookback: [6, 9, 12, 18, 24, 36, 48, 60], threshold: [0.0, 0.25, 0.5, 0.75, 1.0, 1.5], max_age_days: [35, 45, 60, 75]}
+
+universes:
+  U_CHF1:        {domain: fx_daily, track: null, instruments: [CHF]}
+  U_NOK1:        {domain: fx_daily, track: null, instruments: [NOK]}
+  U_AUD1:        {domain: fx_daily, track: null, instruments: [AUD]}
+  U_CLP1:        {domain: fx_daily, track: null, instruments: [CLP]}
+  U_EMFX_INTV5:  {domain: fx_daily, track: null, instruments: [BRL, COP, IDR, INR, TRY]}
+  U_EMFX_REMIT2: {domain: fx_daily, track: null, instruments: [MXN, PHP]}
+  U_EMFX_MINE2:  {domain: fx_daily, track: null, instruments: [CLP, PEN]}
+  U_EMFX_EXTD4:  {domain: fx_daily, track: null, instruments: [TRY, IDR, ZAR, BRL]}
+  U_EMFX_OILM5:  {domain: fx_daily, track: null, instruments: [INR, TRY, KRW, THB, PHP]}
+  U_EMFX_CNY4:   {domain: fx_daily, track: null, instruments: [KRW, TWD, THB, IDR]}
+  U_EMFX_TOUR2:  {domain: fx_daily, track: null, instruments: [THB, TRY]}
+  U_EMFX_EQIX6:  {domain: fx_daily, track: null, instruments: [KRW, TWD, INR, IDR, BRL, ZAR]}
+  U_TU1:         {domain: dm_rates_daily, track: rates, instruments: [TU]}
+  U_UST_LONG2:   {domain: dm_rates_daily, track: rates, instruments: [TY, US]}
+  U_SHORTCOLL2:  {domain: dm_rates_daily, track: null, instruments: [DU, TU]}
+  U_DU1:         {domain: dm_rates_daily, track: null, instruments: [DU]}
+  U_EGB3:        {domain: dm_rates_daily, track: null, instruments: [RX, OAT, BTP]}
+  U_USDE2:       {domain: dm_rates_daily, track: null, instruments: [TY, RX]}
+  U_FLY3:        {domain: dm_rates_daily, track: rates, instruments: [TU, FV, TY]}
+  U_JGBSL1:      {domain: dm_rates_daily, track: null, instruments: [JB]}
+  U_EMR2Y_OILM5: {domain: em_rates_daily, track: null, instruments: [KRW2Y, PLN2Y, HUF2Y, CZK2Y, CLP2Y]}
+  U_MX2Y1:       {domain: em_rates_daily, track: null, instruments: [MXN2Y]}
+  U_EMR5Y_EB5:   {domain: em_rates_daily, track: null, instruments: [MXN5Y, COP5Y, ZAR5Y, PLN5Y, HUF5Y]}
+  U_GRAINEXP4:   {domain: commodities_daily, track: commodities, instruments: [ZC, ZS, ZW, CT]}
+  U_LIVE2:       {domain: commodities_daily, track: commodities, instruments: [LE, HE]}
+  U_LE1:         {domain: commodities_daily, track: commodities, instruments: [LE]}
+  U_HE1:         {domain: commodities_daily, track: commodities, instruments: [HE]}
+  U_ROWCROP3:    {domain: commodities_daily, track: commodities, instruments: [ZC, ZS, ZW]}
+  U_SOY2:        {domain: commodities_daily, track: commodities, instruments: [ZS, ZM]}
+  U_CL1:         {domain: commodities_daily, track: commodities, instruments: [CL]}
+  U_GULF2:       {domain: commodities_daily, track: commodities, instruments: [NG, CL]}
+  U_METAL_CN2:   {domain: commodities_daily, track: commodities, instruments: [HG, ALI]}
+  U_PGM2:        {domain: commodities_daily, track: commodities, instruments: [PL, PA]}
+  U_PL1:         {domain: commodities_daily, track: commodities, instruments: [PL]}
+  U_CC1:         {domain: commodities_daily, track: commodities, instruments: [CC]}
+  U_WXPREM2:     {domain: commodities_daily, track: commodities, instruments: [KC, ZC]}
+  U_SB1:         {domain: commodities_daily, track: commodities, instruments: [SB]}
+  U_RB1:         {domain: commodities_daily, track: commodities, instruments: [RB]}
+  U_HO1:         {domain: commodities_daily, track: commodities, instruments: [HO]}
+  U_ZC1:         {domain: commodities_daily, track: commodities, instruments: [ZC]}
+  U_CT1:         {domain: commodities_daily, track: commodities, instruments: [CT]}
+  U_SOFTSCERT3:  {domain: commodities_daily, track: commodities, instruments: [KC, CC, SB]}
+  U_CHINAIMP2:   {domain: commodities_daily, track: commodities, instruments: [HG, ZS]}
+
+data:
+  h41:
+    description: "Federal Reserve H.4.1 weekly items: reserve balances, central bank liquidity swaps, securities held in custody for foreign official accounts, SOMA holdings (columns)"
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: H.4.1 Thursday 16:30 ET; holiday shifts", day_mapping: "usable from the first close after the release"}
+    licence: public
+  us_de_10y:
+    description: 10-year US Treasury yield (H.15) minus 10-year German Bund yield (Bundesbank), daily
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: H.15 and Bundesbank daily yield publication times", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  ust_fly_h15:
+    description: 2 x 5-year minus 2-year minus 10-year constant-maturity Treasury yields (H.15), daily
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "H.15 / FRED DGS2, DGS5, DGS10; release timing UNVERIFIED", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  cp_spread:
+    description: 3-month AA financial commercial paper rate minus the 3-month Treasury bill rate (Federal Reserve)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: Fed CP release timing", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  jp_mof_flows:
+    description: Japan MoF weekly international transactions in securities, residents' net purchases of foreign bonds (JPY)
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: MoF Thursday 08:50 JST release", day_mapping: "usable from the first close after the release"}
+    licence: public
+  snb_sight_deposits:
+    description: SNB weekly total sight deposits (CHF)
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: SNB Monday release", day_mapping: "usable from the first close after the release"}
+    licence: public
+  norges_fx:
+    description: Norges Bank's announced daily NOK purchase (+) or sale (-) amount for the coming month on behalf of the government (NOK millions)
+    frequency: monthly
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: announced on the last business day of the previous month", day_mapping: "usable from the first close after the announcement"}
+    licence: public
+  fx_intervention:
+    description: official net FX intervention amounts (purchases of local currency positive) where published (BCB, BanRep, BI, RBI, CBRT)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: publication lags differ by country, from same day to months", day_mapping: "usable from the first close after publication"}
+    licence: unknown
+  current_account:
+    description: rolling four-quarter current account balance as a share of GDP, first release
+    frequency: quarterly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: national release calendars; vintages needed", day_mapping: "usable from the first close after the release"}
+    licence: public
+  industrial_production:
+    description: industrial production, year-on-year, first release per country
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: national release calendars; vintages needed", day_mapping: "usable from the first close after the release"}
+    licence: public
+  remittance_peak_dates:
+    description: dates of remittance peaks (Mexican and Philippine Mother's Day, Christmas, school-year start) as a rule calendar
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: rule-generated from fixed holidays", day_mapping: "known in advance"}
+    licence: public
+    record_source: true
+  mining_tax_dates:
+    description: statutory annual and provisional income-tax payment dates of mining companies (Chile April, Peru March) as a rule calendar
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: SII and SUNAT rules", day_mapping: "known in advance"}
+    licence: public
+    record_source: true
+  ext_debt_service:
+    description: scheduled external debt amortisation of the private and public sector in the next month as a share of reserves
+    frequency: monthly
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: central bank external-debt-service schedules (CBRT, BI, SARB, BCB)", day_mapping: "usable from the first close after publication"}
+    licence: unknown
+  wti_spot:
+    description: WTI Cushing spot price (EIA)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: EIA daily spot series publication lag", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  cny_fix_gap:
+    description: "value of the CNY implied by the PBoC central parity minus its value at the previous day's 16:30 onshore close, in per cent (positive: the parity is stronger)"
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: CFETS publishes the parity at 09:15 Beijing", day_mapping: "usable at the close of the same session (Asian afternoon)"}
+    publication_lag_days: 0
+    licence: unknown
+  afp_forwards:
+    description: Chilean pension funds' net forward USD sales (hedge position), weekly, Superintendencia de Pensiones
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: SP publication schedule", day_mapping: "usable from the first close after publication"}
+    licence: public
+  tourism_season_dates:
+    description: start dates of the peak foreign-tourist seasons (Thailand November, Turkey June) as a rule calendar
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: rule calendar from tourism-ministry seasonality", day_mapping: "known in advance"}
+    licence: public
+    record_source: true
+  equity_index_review_dates:
+    description: effective dates of MSCI Emerging Markets index reviews with announced weight changes per country
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: MSCI announcements; licence of history unknown", day_mapping: "a date is usable from the first close after its announcement"}
+    licence: unknown
+    record_source: true
+  ars_official:
+    description: Argentine peso official wholesale rate (BCRA Com. A 3500), inverted to USD per ARS
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: BCRA publication", day_mapping: "usable from the close of the same session"}
+    publication_lag_days: 0
+    licence: public
+  bill_supply:
+    description: announced net Treasury bill issuance for the coming week (offering amounts minus maturities)
+    frequency: weekly
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: Treasury auction announcements", day_mapping: "usable from the first close after the announcement"}
+    licence: public
+  buyback_dates:
+    description: US Treasury buyback operation dates and sectors (since 2024)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: Treasury quarterly buyback schedules", day_mapping: "a date is usable from the first close after the schedule"}
+    licence: public
+    record_source: true
+  tic_official:
+    description: TIC monthly net foreign official purchases of long-term Treasuries
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: TIC release about six weeks after month end", day_mapping: "usable from the first close after the release"}
+    licence: public
+  ig_issuance:
+    description: weekly US investment-grade corporate bond issuance (USD)
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: commercial data providers", day_mapping: "usable from the first close after the week ends"}
+    licence: licensed
+  jp_lifer_plan_dates:
+    description: dates of Japanese life insurers' semi-annual investment-plan announcements (April and October)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: press reports", day_mapping: "a date is usable from the first close after its announcement"}
+    licence: unknown
+    record_source: true
+  syndication_dates:
+    description: announced euro-area sovereign syndication dates (mandate announcements)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: DMO mandate announcements, usually days ahead", day_mapping: "a date is usable from the first close after the mandate"}
+    licence: unknown
+    record_source: true
+  jobless_claims:
+    description: US initial jobless claims, four-week average, first release
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: DOL Thursday 08:30 ET", day_mapping: "usable from the first close after the release"}
+    licence: public
+  us_fiscal:
+    description: US federal deficit, 12-month rolling, as a share of GDP (Monthly Treasury Statement), first release
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: MTS eighth business day", day_mapping: "usable from the first close after the release"}
+    licence: public
+  rrr_changes:
+    description: required reserve ratio of commercial banks per country (level after each decision)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: central bank decisions", day_mapping: "usable from the first close after the decision"}
+    licence: public
+  em_eurobond_dates:
+    description: pricing dates of hard-currency sovereign bond issues by countries in the universe
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: ministry press releases", day_mapping: "usable from the first close after the pricing"}
+    licence: unknown
+    record_source: true
+  rating_upgrades_ig:
+    description: sovereign rating upgrades that cross into investment grade at an agency, with announcement time
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: agency press releases", day_mapping: "usable at or after the first close after the announcement"}
+    licence: unknown
+    record_source: true
+  mx_tax_deadlines:
+    description: Mexican monthly tax deadlines; the record source of PR #115 (A01), whose contract is UNVERIFIED there
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: see docs/manhattan/ops/SIGNAL_KINDS.md section 6 on PR #115", day_mapping: "as PR #115's contract"}
+    licence: public
+    record_source: true
+  em_real_5y:
+    description: 5-year local government yield minus headline CPI year-on-year (latest first release), per country
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: constructed from curves and cpi_yoy first releases", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: unknown
+  em_fx_spot:
+    description: EM spot rates as USD per unit of local currency (public fixings)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: central bank fixings", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  usda_exports:
+    description: USDA weekly export inspections (grains) and export sales (cotton), minus the 5-year same-week average
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA Monday and Thursday releases", day_mapping: "usable from the first close after the release"}
+    licence: public
+  usda_flash_sales:
+    description: USDA daily flash export sales (at least 100,000 t), tonnes per commodity per day
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: USDA 09:00 ET announcements", day_mapping: "usable at the close of the same session"}
+    publication_lag_days: 0
+    licence: public
+  cattle_on_feed:
+    description: USDA Cattle on Feed placements, year-on-year, first release
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA NASS monthly release", day_mapping: "usable from the first close after the release"}
+    licence: public
+  hogs_pigs:
+    description: USDA Quarterly Hogs and Pigs, total inventory year-on-year, first release
+    frequency: quarterly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA NASS quarterly release", day_mapping: "usable from the first close after the release"}
+    licence: public
+  crop_condition:
+    description: USDA Crop Progress share of the crop rated good or excellent, change on the week
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA NASS Monday 16:00 ET", day_mapping: "usable from the first close after the release"}
+    licence: public
+  south_harvest:
+    description: indicator, +1 while 10% to 90% of the Brazilian or Argentine soybean crop is harvested (CONAB, Buenos Aires Grain Exchange)
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: weekly harvest-progress reports", day_mapping: "usable from the first close after publication"}
+    licence: unknown
+  planting_progress:
+    description: USDA Crop Progress share of corn planted minus its 5-year average for the week
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA NASS Monday 16:00 ET, April to June", day_mapping: "usable from the first close after the release"}
+    licence: public
+  eia_weekly:
+    description: "EIA Weekly Petroleum Status Report items: refinery utilisation, Cushing stocks, gasoline and distillate product supplied, fuel ethanol production (columns), each minus its 5-year same-week average"
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: EIA Wednesday 10:30 ET; holiday shifts", day_mapping: "usable from the first close after the release"}
+    licence: public
+  gulf_shutins:
+    description: BSEE share of Gulf of Mexico oil and gas production shut in, during tropical-storm events (0 otherwise)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: BSEE storm reports", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  nbs_pmi:
+    description: China NBS official manufacturing PMI, first release
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: NBS last day of the month 09:30 Beijing", day_mapping: "usable from the first close after the release"}
+    licence: public
+  loadshedding:
+    description: Eskom load-shedding stage in force (0 to 8), daily
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: Eskom announcements; history reconstructed from press", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: unknown
+  cocoa_arrivals:
+    description: Ivory Coast cumulative cocoa port arrivals, season-to-date, versus the previous season (per cent)
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: exporter estimates reported by news agencies", day_mapping: "usable from the first close after publication"}
+    licence: unknown
+  weather_windows:
+    description: critical weather windows by crop (Brazil coffee frost season 1 June to 31 August; US corn pollination 1 to 31 July)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: agronomic calendars; fixed rule dates", day_mapping: "known in advance; anchor at the window end"}
+    licence: public
+    record_source: true
+  unica_mix:
+    description: UNICA centre-south Brazil sugar mix (share of cane to sugar), change versus the same fortnight a year earlier
+    frequency: irregular
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: UNICA fortnightly reports", day_mapping: "usable from the first close after publication"}
+    licence: unknown
+  rig_counts:
+    description: Baker Hughes US oil and gas rotary rig counts (columns), weekly
+    frequency: weekly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: Friday 13:00 ET; licence of history unknown", day_mapping: "usable from the first close after the release"}
+    licence: unknown
+  sge_premium:
+    description: Shanghai Gold Exchange Au9999 price minus London PM fix converted at USD/CNY, per cent
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: SGE and LBMA publication; LBMA licence", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: licensed
+  gpr_index:
+    description: Caldara-Iacoviello daily geopolitical risk index
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: authors' website; revised when the method changes (vintages)", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: public
+  pgm_ratio:
+    description: log ratio of palladium to platinum settlement prices
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "constructed from settlements (licensed)", day_mapping: "usable at the close of the same session"}
+    publication_lag_days: 0
+    licence: licensed
+  eia_gas_report_dates:
+    description: release dates of the EIA Weekly Natural Gas Storage Report
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: EIA annual schedule", day_mapping: "known in advance"}
+    licence: public
+    record_source: true
+  bcom_weight_change:
+    description: announced target-weight change per commodity at the Bloomberg Commodity Index annual reweighting (percentage points), held until its January effective dates
+    frequency: annual
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: index provider announcement, usually October/November", day_mapping: "usable from the first close after the announcement"}
+    licence: unknown
+  spr_sales:
+    description: DOE Strategic Petroleum Reserve scheduled sales minus purchases for the coming month (barrels per day)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: DOE notices of sale and solicitations", day_mapping: "usable from the first close after the notice"}
+    licence: public
+  us_mint_sales:
+    description: US Mint American Eagle gold bullion coin sales, ounces, year-on-year
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: US Mint sales reports", day_mapping: "usable from the first close after publication"}
+    licence: public
+  china_imports:
+    description: China customs imports of unwrought copper and of soybeans, year-on-year, first release
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: GACC preliminary releases", day_mapping: "usable from the first close after the release"}
+    licence: public
+  certified_stocks:
+    description: ICE certified stocks of arabica coffee, cocoa and sugar No. 11 deliverable warehouses
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: ICE daily reports", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: unknown
+  cn_cotton_auctions:
+    description: scheduled daily volume of China state cotton reserve auctions (tonnes offered), zero outside auction periods
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: China National Cotton Reserves notices", day_mapping: "usable from the first close after the notice"}
+    licence: unknown
+
+families:
+
+# ================================================================== FX (B2-F51 to B2-F66)
+- key: B2-F51
+  title: Tokyo gotobi importer dollar demand
+  mechanism: >-
+    Japanese importers settle trade bills on the 5th, 10th, 15th, 20th and 25th and at month end ("gotobi"), buying
+    dollars at the Tokyo 09:55 fix. Concentrated dollar buying weakens the yen into the fix on those days.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Japanese corporates who settle on a conventional calendar and buy at the fix whatever the price."
+  why_persist: "Settlement conventions are embedded in commercial contracts and bank practice."
+  kill_condition: "No gotobi weakness in forward observation, or settlement moves away from fixed dates."
+  tail_exposure: "Short yen for a session or two on about six days a month; a risk-off yen rally is the loss case."
+  data_note: "Calendar only (rule anchor gotobi; preceding business day)."
+  near_existing: "Same currency as B1-F12 (fiscal year end) with a different calendar and flow."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_JPY1
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: gotobi}
+    grid_ladder: {entry_sessions: [0, 1, 2], exit_offset: [0, 1], reversal_sessions: [0, 1, 2]}
+    horizon_sessions: 6
+
+- key: B2-F52
+  title: Official intervention signals the direction of policy
+  mechanism: >-
+    When a central bank intervenes, it reveals its preferred direction for the currency and its willingness to use
+    reserves and policy to get there. Markets underweight the signal at first, and the currency keeps moving in the
+    intervention's direction in the following weeks.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors positioned against the central bank who unwind gradually."
+  why_persist: "Central banks intervene for policy reasons and repeat; the signalling channel needs only that they persist."
+  kill_condition: "Currencies revert after intervention (it fails) in forward observation."
+  tail_exposure: "Long currencies defended by intervention; a failed defence (devaluation) is the tail."
+  data_note: "Published intervention amounts where they exist (licence and lags differ by country)."
+  near_existing: "B1-F13 has official reserve accumulation resisting appreciation. That is a different reading of official flows; review the two together."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_INTV5
+    data: [fx_intervention]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: level, series: {BRL: "fx_intervention:BR", COP: "fx_intervention:CO", IDR: "fx_intervention:ID", INR: "fx_intervention:IN", TRY: "fx_intervention:TR"}}
+    grid_ladder: {lookback: [1, 2, 3, 5, 10], threshold: [0.0, 0.0001, 0.0005, 0.001, 0.002], max_age_days: [5, 10, 20, 30, 45, 60]}
+    horizon_sessions: 40
+
+- key: B2-F53
+  title: Currencies underreact to current-account improvements
+  mechanism: >-
+    An improving current account reduces a country's need for foreign financing. FX investors update slowly from
+    noisy quarterly releases, so the currency appreciates over the following months after improvements.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who discount slow-moving external data."
+  why_persist: "Quarterly data are noisy and late; attention concentrates on higher-frequency news."
+  kill_condition: "No drift after releases in forward observation."
+  tail_exposure: "Long currencies with improving balances; improvement through import collapse in a recession is the case where it fails."
+  data_note: "Current account first releases (quarterly; vintages needed)."
+  near_existing: "None."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_IT10
+    alt_universes: [U_EMFX_IT5]
+    data: [current_account]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL: "current_account:BR", MXN: "current_account:MX", CLP: "current_account:CL", COP: "current_account:CO", ZAR: "current_account:ZA", PLN: "current_account:PL", HUF: "current_account:HU", CZK: "current_account:CZ", KRW: "current_account:KR", THB: "current_account:TH"}}
+    grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 0.1, 0.25, 0.5, 1.0], max_age_days: [30, 60, 95, 130]}
+    horizon_sessions: 63
+  - domain: fx_daily
+    universe: U_G10FX9
+    alt_universes: [U_G10FX_CORE4]
+    data: [current_account]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {EUR: "current_account:EA", JPY: "current_account:JP", GBP: "current_account:GB", CHF: "current_account:CH", AUD: "current_account:AU", CAD: "current_account:CA", NZD: "current_account:NZ", NOK: "current_account:NO", SEK: "current_account:SE"}}
+    grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 0.1, 0.25, 0.5, 1.0], max_age_days: [30, 60, 95, 130]}
+    horizon_sessions: 63
+
+- key: B2-F54
+  title: Currencies follow domestic activity news
+  mechanism: >-
+    Stronger industrial production raises expected growth and the expected policy rate. FX investors absorb
+    monthly activity data with a lag, so currencies follow activity surprises over the following weeks.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors with limited attention to monthly activity data across many countries."
+  why_persist: "Information processing costs across many countries."
+  kill_condition: "No drift after releases forward."
+  tail_exposure: "Moderate."
+  data_note: "Industrial production first releases (vintages needed)."
+  near_existing: "G12_econ_momentum (trials) used macro momentum on sovereign bonds; this is a currency hypothesis on one release. Flag for review."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_IT10
+    alt_universes: [U_EMFX_IT5]
+    data: [industrial_production]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL: "industrial_production:BR", MXN: "industrial_production:MX", CLP: "industrial_production:CL", COP: "industrial_production:CO", ZAR: "industrial_production:ZA", PLN: "industrial_production:PL", HUF: "industrial_production:HU", CZK: "industrial_production:CZ", KRW: "industrial_production:KR", THB: "industrial_production:TH"}}
+    grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 0.5, 1.0, 2.0, 3.0], max_age_days: [10, 20, 35, 50]}
+    horizon_sessions: 35
+
+- key: B2-F55
+  title: Remittance peaks support recipient currencies
+  mechanism: >-
+    Migrant workers send more money home before Mother's Day, Christmas and the school year. Recipients convert it
+    into local currency, so the peso and the Philippine peso get seasonal support before those dates.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Households converting remittances regardless of the exchange rate."
+  why_persist: "Cultural calendars; remittances are large relative to FX turnover in these markets."
+  kill_condition: "No seasonal support in forward observation."
+  tail_exposure: "Long MXN and PHP for a few weeks a year."
+  data_note: "Rule calendar of remittance peaks (record source)."
+  near_existing: "None."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_REMIT2
+    data: [remittance_peak_dates]
+    cost_model: C10BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:remittance_peak_dates"}
+    grid_ladder: *w_long
+    horizon_sessions: 61
+
+- key: B2-F56
+  title: Mining tax payments support the Chilean and Peruvian pesos
+  mechanism: >-
+    Mining companies earn dollars and pay their annual income taxes in local currency on statutory dates. They
+    sell dollars in the days before those dates, which supports the currency.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Miners converting for statutory payments regardless of price."
+  why_persist: "Tax law fixes the dates and the currency of payment."
+  kill_condition: "No pre-deadline strength forward."
+  tail_exposure: "Long CLP and PEN a few weeks a year."
+  data_note: "Statutory payment dates (record source, rule-generated)."
+  near_existing: "A01 (Mexican tax deadlines, PR #115) uses the same mechanism on MXN. This family is a different country and taxpayer; flag the pair."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_MINE2
+    data: [mining_tax_dates]
+    cost_model: C10BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:mining_tax_dates"}
+    grid_ladder: *w_long
+    horizon_sessions: 61
+
+- key: B2-F57
+  title: Heavy external amortisations weaken the currency
+  mechanism: >-
+    In months with large scheduled external-debt repayments, borrowers who cannot roll over must buy foreign
+    currency. The schedule is published but its FX impact is spread over the month and not fully pre-positioned.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Domestic borrowers that must buy dollars to repay on contractual dates."
+  why_persist: "Amortisation schedules are contractual; rollover risk varies with conditions."
+  kill_condition: "No weakness in heavy months forward."
+  tail_exposure: "Short currencies in heavy months; easy rollover conditions are the loss case."
+  data_note: "Central bank external-debt-service schedules (availability and licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_EXTD4
+    data: [ext_debt_service]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: level, series: {TRY: "ext_debt_service:TR", IDR: "ext_debt_service:ID", ZAR: "ext_debt_service:ZA", BRL: "ext_debt_service:BR"}}
+    grid_ladder: {lookback: [1], threshold: [0.01, 0.02, 0.03, 0.05, 0.08], max_age_days: [20, 30, 40, 50]}
+    horizon_sessions: 21
+
+- key: B2-F58
+  title: Oil importers' currencies lag oil price rises
+  mechanism: >-
+    A rise in crude prices raises the oil import bill of India, Turkey, Korea, Thailand and the Philippines.
+    Importers' dollar demand rises over the following weeks as cargoes are paid, so their currencies weaken after
+    oil rallies.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Oil importers who buy dollars when cargoes are paid, not when prices move."
+  why_persist: "Payment terms create a lag between price moves and dollar demand."
+  kill_condition: "No lag forward (currencies move with oil the same day)."
+  tail_exposure: "Short importer currencies after oil rallies."
+  data_note: "WTI spot (EIA, public)."
+  near_existing: "B1-F05 is the exporter side through terms-of-trade indices. Different universe and driver."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_OILM5
+    data: [wti_spot]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {INR: wti_spot, TRY: wti_spot, KRW: wti_spot, THB: wti_spot, PHP: wti_spot}}
+    grid_ladder: {lookback: [5, 10, 15, 21, 42, 63], threshold: [0.0, 1.0, 2.0, 4.0, 6.0, 8.0], max_age_days: [4, 7]}
+    horizon_sessions: 42
+
+- key: B2-F59
+  title: Dollar liquidity drains strengthen the dollar
+  mechanism: >-
+    When bank reserves at the Fed fall (balance-sheet runoff, a rising Treasury cash balance), dollar liquidity
+    tightens for global borrowers. The dollar strengthens over the following weeks, especially against currencies
+    that depend on dollar funding.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Global dollar borrowers who must pay up for scarcer dollars."
+  why_persist: "Dollar funding dependence of the world economy is structural."
+  kill_condition: "Reserve changes have no relation to the dollar forward."
+  tail_exposure: "Direction set by liquidity; policy reversals are the loss case."
+  data_note: "H.4.1 reserve balances (weekly, public). A rise in reserves predicts a weaker dollar (long foreign currencies)."
+  near_existing: "B2-F60 (funding stress) is related; it uses price-based stress rather than quantities."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_G10FX9
+    alt_universes: [U_G10FX_CORE4]
+    data: [h41]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {EUR: "h41:reserves", JPY: "h41:reserves", GBP: "h41:reserves", CHF: "h41:reserves", AUD: "h41:reserves", CAD: "h41:reserves", NZD: "h41:reserves", NOK: "h41:reserves", SEK: "h41:reserves"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 0.01, 0.02, 0.04, 0.06], max_age_days: [8, 15]}
+    horizon_sessions: 21
+  - domain: fx_daily
+    universe: U_EMFX_DEBT8
+    alt_universes: [U_EMFX_DEBT4]
+    data: [h41]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL: "h41:reserves", MXN: "h41:reserves", COP: "h41:reserves", IDR: "h41:reserves", ZAR: "h41:reserves", PLN: "h41:reserves", HUF: "h41:reserves", THB: "h41:reserves"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 0.01, 0.02, 0.04, 0.06], max_age_days: [8, 15]}
+    horizon_sessions: 21
+
+- key: B2-F60
+  title: Funding stress strengthens the dollar against EM
+  mechanism: >-
+    When unsecured dollar funding becomes expensive (commercial paper over bills widens, or central banks draw on
+    Fed swap lines), leveraged holders of EM assets deleverage over days to weeks and buy dollars to repay.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Leveraged holders of EM assets who must cut positions when funding costs rise."
+  why_persist: "Leverage and funding fragility recur across cycles."
+  kill_condition: "Stress indicators stop leading EM currency weakness forward."
+  tail_exposure: "Short EM currencies when stress rises; a policy rescue (rate cuts, swap lines) is the loss case."
+  data_note: "Fed CP rates and T-bills (public), H.4.1 liquidity swaps (public)."
+  near_existing: "B2-F59 (reserve quantities). B1-F02 (quarter-end funding) is calendar-only."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_DEBT8
+    alt_universes: [U_EMFX_DEBT4]
+    data: [cp_spread]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL: cp_spread, MXN: cp_spread, COP: cp_spread, IDR: cp_spread, ZAR: cp_spread, PLN: cp_spread, HUF: cp_spread, THB: cp_spread}}
+    grid_ladder: {lookback: [5, 10, 21, 42], threshold: [0.0, 0.05, 0.1, 0.2, 0.3], max_age_days: [4, 7]}
+    horizon_sessions: 21
+  - domain: fx_daily
+    universe: U_EMFX_DEBT8
+    alt_universes: [U_EMFX_DEBT4]
+    data: [h41]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL: "h41:swaps", MXN: "h41:swaps", COP: "h41:swaps", IDR: "h41:swaps", ZAR: "h41:swaps", PLN: "h41:swaps", HUF: "h41:swaps", THB: "h41:swaps"}}
+    grid_ladder: {lookback: [1, 2, 4, 8], threshold: [0.0, 1.0, 5.0, 10.0, 25.0], max_age_days: [8, 15]}
+    horizon_sessions: 21
+
+- key: B2-F61
+  title: Japanese foreign-bond buying weakens the yen
+  mechanism: >-
+    Japanese investors buy foreign bonds with yen, often unhedged at the margin. Their weekly net purchases are
+    persistent and still partly to be executed when published, so the yen weakens after heavy buying weeks.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Liquidity providers absorbing persistent outflows."
+  why_persist: "Allocation decisions of Japanese institutions are made in plans executed over months."
+  kill_condition: "Flows follow rather than lead the yen forward."
+  tail_exposure: "Short yen after outflows; repatriation in crises is the loss case."
+  data_note: "MoF weekly portfolio flows (public)."
+  near_existing: "B1-F08 has the same mechanism (portfolio flows persist) for flows into EM; parent B1-F08."
+  parent: B1-F08
+  hypotheses:
+  - domain: fx_daily
+    universe: U_JPY1
+    data: [jp_mof_flows]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {JPY: jp_mof_flows}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 200.0, 500.0, 1000.0, 2000.0], max_age_days: [8, 15]}
+    horizon_sessions: 10
+
+- key: B2-F62
+  title: Asian currencies follow the CNY fixing signal
+  mechanism: >-
+    The PBoC's daily central parity, set away from the previous close, signals the authorities' preference for the
+    renminbi. Asian currencies that trade as renminbi proxies follow the signal over the following sessions.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who use the regional proxies and update to the signal gradually."
+  why_persist: "The fixing mechanism and the region's trade linkages to China."
+  kill_condition: "No follow-through after fixing surprises forward."
+  tail_exposure: "Moderate."
+  data_note: "PBoC parity and onshore close (licence unknown). A parity stronger than the close predicts stronger regional currencies."
+  near_existing: "None."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_CNY4
+    data: [cny_fix_gap]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: level, series: {KRW: cny_fix_gap, TWD: cny_fix_gap, THB: cny_fix_gap, IDR: cny_fix_gap}}
+    grid_ladder: {lookback: [1, 2, 3, 5, 10], threshold: [0.0, 0.05, 0.1, 0.2, 0.3], max_age_days: [3, 5]}
+    horizon_sessions: 5
+
+- key: B2-F63
+  title: Norges Bank's pre-announced krone purchases
+  mechanism: >-
+    Norges Bank announces each month how many krone it will buy or sell every day on behalf of the government
+    (petroleum revenue transfers). The announced daily amount is a predictable flow that moves the krone in its
+    direction over the month.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "The central bank acting for the government, with no price objective."
+  why_persist: "The fiscal rule and the transfer mechanism are institutional."
+  kill_condition: "The announced amount does not predict the month's NOK move forward."
+  tail_exposure: "Long or short NOK for a month; oil shocks dominate."
+  data_note: "Monthly announcements by Norges Bank (public)."
+  near_existing: "None."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_NOK1
+    data: [norges_fx]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {NOK: norges_fx}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 100.0, 300.0, 600.0, 1000.0, 1500.0], max_age_days: [25, 35]}
+    horizon_sessions: 23
+
+- key: B2-F64
+  title: SNB franc sales show up in sight deposits
+  mechanism: >-
+    When the SNB sells francs to cap appreciation, sight deposits at the SNB rise. The intervention is persistent,
+    so the franc underperforms after weeks of rising sight deposits.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "The SNB, which pursues a policy objective regardless of trading profit."
+  why_persist: "The SNB's exchange-rate policy changes slowly."
+  kill_condition: "No relation forward, or the SNB abandons intervention."
+  tail_exposure: "Short CHF; abandonment of a floor (January 2015) is the extreme tail. Declare it as the stress loss."
+  data_note: "SNB weekly sight deposits (public)."
+  near_existing: "Same mechanism as B1-F13 (official resistance through reserves) in a G10 currency; parent B1-F13."
+  parent: B1-F13
+  hypotheses:
+  - domain: fx_daily
+    universe: U_CHF1
+    data: [snb_sight_deposits]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {CHF: snb_sight_deposits}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 0.5, 1.0, 2.0, 4.0], max_age_days: [8, 15]}
+    horizon_sessions: 21
+
+- key: B2-F65
+  title: Australian fiscal-year-end repatriation
+  mechanism: >-
+    Australian companies and funds repatriate foreign income and realise positions before the 30 June fiscal year
+    end. The Australian dollar is supported in the weeks before and the flow reverses after.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Australian institutions with fiscal-year accounting objectives."
+  why_persist: "Accounting calendars."
+  kill_condition: "No June pattern forward."
+  tail_exposure: "One window a year."
+  data_note: "Calendar only (rule anchor june_end_last_session)."
+  near_existing: "Same mechanism as B1-F12 (Japan, March); parent B1-F12."
+  parent: B1-F12
+  hypotheses:
+  - domain: fx_daily
+    universe: U_AUD1
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: june_end_last_session}
+    grid_ladder: *w_long
+    horizon_sessions: 61
+
+- key: B2-F66
+  title: Chilean pensions' hedge changes move the peso
+  mechanism: >-
+    Chilean pension funds hold large foreign assets and hedge part of them by selling dollars forward. Changes in
+    their published forward position are large, executed over weeks, and move the peso in their direction.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Liquidity providers absorbing pension-fund hedging flows."
+  why_persist: "Pension regulation and fund sizes are structural."
+  kill_condition: "Hedge changes do not lead CLP forward."
+  tail_exposure: "Moderate."
+  data_note: "Superintendencia de Pensiones weekly forward positions (public). An increase in net USD sales predicts a stronger peso."
+  near_existing: "B1-F08 (flows persist) is in other markets. This is a single, identified counterparty."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_CLP1
+    data: [afp_forwards]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {CLP: afp_forwards}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 100.0, 300.0, 600.0, 1000.0], max_age_days: [8, 15]}
+    horizon_sessions: 21
+
+- key: B2-F67
+  title: Tourist season inflows
+  mechanism: >-
+    Thailand and Turkey earn large services receipts in their peak tourist seasons. Hotels and operators sell
+    foreign currency as visitors arrive, which supports the currency in the weeks after the season starts.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Tourism businesses converting receipts on arrival."
+  why_persist: "Seasons are climatic and cultural."
+  kill_condition: "No seasonal support forward."
+  tail_exposure: "Long THB and TRY in season; TRY's policy shocks dominate."
+  data_note: "Season start dates (record source, rule calendar)."
+  near_existing: "B2-F55 (remittance peaks) is another seasonal transfer flow, in different currencies."
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_TOUR2
+    data: [tourism_season_dates]
+    cost_model: C10BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:tourism_season_dates"}
+    grid_ladder: {entry_sessions: [0, 2, 5, 10], exit_offset: [5, 10, 20, 30, 40, 60], reversal_sessions: [0, 10, 20]}
+    horizon_sessions: 91
+
+- key: B2-F68
+  title: Equity-index weight increases bring currency inflows
+  mechanism: >-
+    When a country's weight in the MSCI Emerging Markets index rises at a review, passive equity funds buy its
+    stocks, and its currency, around the effective date.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Passive equity funds that must hold index weights at the effective date."
+  why_persist: "Index rules; the share of passive EM equity assets."
+  kill_condition: "No pre-effective support forward."
+  tail_exposure: "Long the currency into the date."
+  data_note: "MSCI review effective dates and weight changes (record source; licence unknown)."
+  near_existing: "Same mechanism as B1-F06 (bond-index inclusion) for equity indices; parent B1-F06."
+  parent: B1-F06
+  hypotheses:
+  - domain: fx_daily
+    universe: U_EMFX_EQIX6
+    data: [equity_index_review_dates]
+    cost_model: C10BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:equity_index_review_dates"}
+    grid_ladder: *w_short
+    horizon_sessions: 24
+
+# ================================================================== DM rates (B2-F69 to B2-F81)
+- key: B2-F69
+  title: Bill supply cheapens the front end
+  mechanism: >-
+    Large net bill issuance absorbs money-fund and bank cash that would otherwise buy short coupons. Two-year
+    yields rise relative to longer maturities in weeks of heavy bill supply.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Cash investors with limited capacity who must be paid to absorb supply."
+  why_persist: "Treasury financing needs and money-fund capacity."
+  kill_condition: "No relation between announced bill supply and 2-year futures forward."
+  tail_exposure: "Short TU in heavy-supply weeks; a rally on policy news is the loss case."
+  data_note: "Weekly auction announcements (public)."
+  near_existing: "B1-F20 (coupon supply steepens) is about coupons and the curve; this is bills and the front end."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_TU1
+    data: [bill_supply]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {TU: bill_supply}}
+    grid_ladder: {lookback: [1, 2, 4, 8], threshold: [0.0, 10.0, 25.0, 50.0, 75.0, 100.0], max_age_days: [5, 8]}
+    horizon_sessions: 5
+
+- key: B2-F70
+  title: Treasury buybacks richen bought sectors
+  mechanism: >-
+    Scheduled Treasury buybacks retire off-the-run bonds in announced sectors on announced dates. Dealers
+    pre-position, and the bought sectors richen into the operations.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "The issuer, buying to a schedule."
+  why_persist: "The programme is policy. History is short (since 2024): evidence will be slow."
+  kill_condition: "No pre-operation richening forward."
+  tail_exposure: "Long duration a few sessions around operations."
+  data_note: "Treasury buyback schedules (record source)."
+  near_existing: "B1-F24 (official purchase operations) has the same flow from a central bank; parent B1-F24."
+  parent: B1-F24
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST_LONG2
+    data: [buyback_dates]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:buyback_dates"}
+    grid_ladder: {entry_sessions: [0, 1, 2, 3, 5], exit_offset: [0, 1], reversal_sessions: [0, 1, 2, 3]}
+    horizon_sessions: 9
+
+- key: B2-F71
+  title: Foreign official demand for Treasuries
+  mechanism: >-
+    Foreign central banks' reserve managers buy and sell Treasuries for policy reasons (defending or managing
+    their currencies). Their purchases, visible in custody holdings and TIC data, persist and support long
+    Treasuries.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Official holders with non-price objectives."
+  why_persist: "Reserve-management policies change slowly."
+  kill_condition: "Custody and TIC changes do not lead Treasury futures forward."
+  tail_exposure: "Long duration when officials buy."
+  data_note: "H.4.1 custody holdings (weekly) and TIC official flows (monthly), public."
+  near_existing: "None."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST_LONG2
+    data: [h41]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {TY: "h41:custody", US: "h41:custody"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13], threshold: [0.0, 5.0, 10.0, 20.0, 40.0], max_age_days: [8, 15]}
+    horizon_sessions: 21
+  - domain: dm_rates_daily
+    universe: U_UST_LONG2
+    data: [tic_official]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {TY: tic_official, US: tic_official}}
+    grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 5.0, 10.0, 20.0, 40.0], max_age_days: [35, 50, 65]}
+    horizon_sessions: 21
+
+- key: B2-F72
+  title: Corporate issuance rate locks cheapen Treasuries
+  mechanism: >-
+    Corporate issuers and the dealers underwriting them hedge pending fixed-rate deals by selling Treasuries (rate
+    locks). In heavy issuance weeks this selling cheapens intermediate Treasuries, which recover when the hedges are
+    lifted at pricing.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Issuers and underwriters hedging pipeline rate risk, insensitive to the cost."
+  why_persist: "Issuance hedging is standard practice."
+  kill_condition: "No relation between issuance and Treasuries forward."
+  tail_exposure: "Short duration in heavy weeks."
+  data_note: "Weekly IG issuance volumes (licensed)."
+  near_existing: "None."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST2
+    data: [ig_issuance]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: zscore, series: {FV: ig_issuance, TY: ig_issuance}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+
+- key: B2-F73
+  title: Japanese lifers' investment plans and super-long JGBs
+  mechanism: >-
+    Japanese life insurers announce semi-annual investment plans. Plans to add super-long JGBs to match
+    liabilities are executed over the following months, but buying starts around the announcements and the long
+    end richens.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Liability-driven insurers with regulatory duration needs."
+  why_persist: "Solvency regulation (ESR) drives their duration demand."
+  kill_condition: "No richening after plan announcements forward."
+  tail_exposure: "Long JGBs; BoJ policy shifts are the loss case."
+  data_note: "Plan announcement dates (record source; press, licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_JGBSL1
+    data: [jp_lifer_plan_dates]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:jp_lifer_plan_dates"}
+    grid_ladder: {entry_sessions: [0, 1, 2, 3, 5], exit_offset: [0, 2, 5, 10, 15, 20], reversal_sessions: [0, 5]}
+    horizon_sessions: 31
+
+- key: B2-F74
+  title: Collateral demand at balance-sheet dates richens short government paper
+  mechanism: >-
+    At quarter and year ends, banks and money funds want high-quality collateral and short government paper to
+    window-dress and meet liquidity ratios. Schatz and 2-year Treasury futures richen into those dates.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Banks constrained by snapshot ratios."
+  why_persist: "Snapshot regulation."
+  kill_condition: "No richening into balance-sheet dates forward."
+  tail_exposure: "Long short-dated futures a few sessions a quarter."
+  data_note: "Calendar only."
+  near_existing: "B1-F31 (EM front ends cheapen) and B1-F02 (dollar squeeze) share the anchor; different markets and sign."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_DU1
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: quarter_end_last_session}
+    grid_ladder: *w_short
+    horizon_sessions: 24
+  - domain: dm_rates_daily
+    universe: U_TU1
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: year_end_last_session}
+    grid_ladder: *w_short
+    horizon_sessions: 24
+
+- key: B2-F75
+  title: Syndication concession in euro-area bonds
+  mechanism: >-
+    Euro-area sovereigns announce syndicated deals a few days ahead. Investors and dealers sell existing bonds to
+    make room and the issuer pays a concession; futures cheapen into the syndication and recover after.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Issuers who accept a concession for size and certainty."
+  why_persist: "Syndication practice."
+  kill_condition: "No concession forward."
+  tail_exposure: "Short duration a few sessions."
+  data_note: "Mandate announcements (record source)."
+  near_existing: "Same mechanism as B1-F15 (auction concession) for syndications; parent B1-F15."
+  parent: B1-F15
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_EGB3
+    data: [syndication_dates]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:syndication_dates"}
+    grid_ladder: {entry_sessions: [0, 1, 2, 3, 4], exit_offset: [0], reversal_sessions: [0, 1, 2, 3, 5]}
+    horizon_sessions: 10
+
+- key: B2-F76
+  title: Oil shocks reprice the front end
+  mechanism: >-
+    A rise in crude prices raises near-term inflation and the expected policy path. Two-year yields adjust over
+    days as inflation expectations and policy pricing catch up.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Investors who update policy expectations slowly."
+  why_persist: "Gradual learning; energy pass-through takes months."
+  kill_condition: "Same-day adjustment forward."
+  tail_exposure: "Short TU after oil rallies; growth scares are the loss case."
+  data_note: "WTI spot (EIA, public)."
+  near_existing: "B2-F58 uses the same driver for importers' currencies."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_TU1
+    data: [wti_spot]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {TU: wti_spot}}
+    grid_ladder: {lookback: [5, 10, 15, 21, 42, 63], threshold: [0.0, 1.0, 2.0, 4.0, 6.0, 8.0], max_age_days: [4, 7]}
+    horizon_sessions: 21
+  - domain: em_rates_daily
+    universe: U_EMR2Y_OILM5
+    data: [wti_spot]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {KRW2Y: wti_spot, PLN2Y: wti_spot, HUF2Y: wti_spot, CZK2Y: wti_spot, CLP2Y: wti_spot}}
+    grid_ladder: {lookback: [5, 10, 15, 21, 42, 63], threshold: [0.0, 1.0, 2.0, 4.0, 6.0, 8.0], max_age_days: [4, 7]}
+    horizon_sessions: 21
+
+- key: B2-F77
+  title: Bonds underreact to jobless claims
+  mechanism: >-
+    Rising initial claims are the earliest hard signal of a weakening labour market and of policy easing.
+    Treasuries rally over the following weeks as the signal is confirmed by later data.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who wait for the monthly employment report."
+  why_persist: "Attention concentrates on the monthly report."
+  kill_condition: "No drift after claims changes forward."
+  tail_exposure: "Long duration when claims rise."
+  data_note: "DOL weekly claims, four-week average (public)."
+  near_existing: "G12_econ_momentum (trials). Flag."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST4
+    alt_universes: [U_UST2]
+    data: [jobless_claims]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: zscore, series: {TU: jobless_claims, FV: jobless_claims, TY: jobless_claims, US: jobless_claims}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 21
+
+- key: B2-F78
+  title: Holiday-eve de-risking lifts bonds
+  mechanism: >-
+    Before market holidays, risk managers cut exposure to avoid holding risk through closed sessions. Safe assets
+    are bought and bond futures richen into the holiday eve.
+  mechanism_class: behavioural
+  sign: "+"
+  counterparty: "Risk-averse holders who pay to reduce exposure before illiquid periods."
+  why_persist: "Risk limits are applied to calendar exposure."
+  kill_condition: "No pre-holiday richening forward."
+  tail_exposure: "Long duration a session or two before holidays."
+  data_note: "Calendar only (rule anchor holiday_eve on the universe's calendar)."
+  near_existing: "None."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST4
+    alt_universes: [U_UST2]
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: holiday_eve}
+    grid_ladder: {entry_sessions: [0, 1, 2, 3], exit_offset: [0, 1], reversal_sessions: [0, 1, 2]}
+    horizon_sessions: 7
+
+- key: B2-F79
+  title: Fed balance-sheet runoff lifts term premia
+  mechanism: >-
+    When the Fed's securities holdings shrink, private investors must absorb more duration and are paid a higher
+    term premium. Long Treasury futures cheapen in periods of runoff and richen in periods of purchases.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Private duration holders with limited risk capacity."
+  why_persist: "Preferred-habitat limits to arbitrage."
+  kill_condition: "SOMA changes do not lead long futures forward."
+  tail_exposure: "Long duration during purchases; policy reversal is the loss case."
+  data_note: "H.4.1 SOMA holdings (public)."
+  near_existing: "B1-F20 (coupon supply) is the issuer side of the same duration-supply channel; flag."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST_LONG2
+    data: [h41]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {TY: "h41:soma", US: "h41:soma"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13, 26], threshold: [0.0, 10.0, 25.0, 50.0, 100.0], max_age_days: [8, 15]}
+    horizon_sessions: 21
+
+- key: B2-F80
+  title: US-Bund spread converges
+  mechanism: >-
+    Global bond investors arbitrage the 10-year spread between Treasuries and Bunds, after hedging, when it moves
+    far from its recent range. The spread therefore mean-reverts over weeks.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Domestic investors in each market whose demand is home-biased and temporary dislocations' sources."
+  why_persist: "Home bias and hedging costs limit arbitrage to slow-moving global investors."
+  kill_condition: "The spread trends (policy divergence) without reverting forward."
+  tail_exposure: "Long TY / short RX when the US spread is wide; diverging policy cycles are the loss case."
+  data_note: "The driver is the z-score of the 10-year US minus German government yield spread (H.15 and Bundesbank, public). Legs are approximate duration weights."
+  near_existing: "B1-F22 (asynchronous closes) uses the same pair for a different effect."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_USDE2
+    data: [us_de_10y]
+    cost_model: C2BP
+    signal: {kind: spread_ts, transform: zscore, driver: us_de_10y, legs: {TY: 1.0, RX: -1.0}}
+    grid_ladder: *z_daily
+    horizon_sessions: 63
+
+- key: B2-F81
+  title: The belly of the curve mean-reverts
+  mechanism: >-
+    Dealers and relative-value funds supply liquidity in the 5-year sector against the 2- and 10-year sectors. When
+    supply or flows cheapen the belly relative to the wings, their capital brings the butterfly back.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Flows that dislocate one sector (supply, hedging) and pay relative-value capital to absorb them."
+  why_persist: "Segmented demand by maturity; arbitrage capital is limited."
+  kill_condition: "The butterfly trends forward."
+  tail_exposure: "Long FV against TU and TY; policy repricing of the belly is the loss case."
+  data_note: "The driver is the z-score of 2 x 5y - 2y - 10y yields (H.15, public). Legs are approximate duration weights."
+  near_existing: "None."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_FLY3
+    data: [ust_fly_h15]
+    cost_model: C2BP
+    signal: {kind: spread_ts, transform: zscore, driver: ust_fly_h15, legs: {FV: 2.0, TU: -2.0, TY: -0.6}}
+    grid_ladder: *z_daily
+    horizon_sessions: 63
+
+- key: B2-F82
+  title: US fiscal slippage steepens the curve
+  mechanism: >-
+    A widening 12-month federal deficit raises expected issuance and fiscal risk premia, which load on long
+    maturities. The curve steepens over the following weeks.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Long-bond holders who reprice fiscal risk slowly."
+  why_persist: "Fiscal data are noisy and monthly."
+  kill_condition: "No steepening after deteriorations forward."
+  tail_exposure: "Steepener; flight to quality flattens."
+  data_note: "Monthly Treasury Statement (public). The series is the balance as a share of GDP; a fall (deterioration), with sign minus, gives the steepener."
+  near_existing: "Same mechanism as B1-F29 (EM fiscal slippage) in the US; parent B1-F29. B1-F20 (coupon supply) is related through issuance."
+  parent: B1-F29
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_UST4
+    data: [us_fiscal]
+    cost_model: C2BP
+    signal: {kind: spread_ts, transform: change, driver: us_fiscal, legs: {TU: 4.0, TY: -1.0}}
+    grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 0.1, 0.2, 0.4], max_age_days: [35, 50, 70]}
+    horizon_sessions: 42
+
+- key: B2-F83
+  title: Tax-date liquidity drains cheapen the front end
+  mechanism: >-
+    On US tax dates, payments move cash from banks and money funds into the Treasury's account at the Fed, draining
+    reserves and money-market liquidity. Two-year futures cheapen into the dates and recover after.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Cash investors who lose liquidity on tax dates."
+  why_persist: "Tax dates are statutory."
+  kill_condition: "No pattern forward."
+  tail_exposure: "Short TU a few sessions five times a year."
+  data_note: "Calendar only (rule anchor us_tax_15)."
+  near_existing: "B1-F17 uses the 15th for coupon reinvestment with the opposite sign on a wider universe; the windows overlap in five months. Flag the pair."
+  hypotheses:
+  - domain: dm_rates_daily
+    universe: U_TU1
+    data: [calendar_only]
+    cost_model: C2BP
+    signal: {kind: scheduled_window, instruments: all, anchor: us_tax_15}
+    grid_ladder: *w_short
+    horizon_sessions: 24
+
+# ================================================================== EM rates (B2-F84 to B2-F90)
+- key: B2-F84
+  title: Reserve requirement cuts lift local bonds
+  mechanism: >-
+    A cut in required reserves frees bank liquidity, much of which buys local government bonds. The demand arrives
+    over weeks after the decision.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Banks redeploying freed liquidity mechanically."
+  why_persist: "Banks' balance-sheet composition rules."
+  kill_condition: "No rally after cuts forward."
+  tail_exposure: "Long local duration after cuts."
+  data_note: "Reserve requirement ratios (public). A cut (negative change) predicts a rally, so the sign is minus."
+  near_existing: "B1-F26 (easing cycles) is about policy rates."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_EMR5Y9
+    alt_universes: [U_EMR5Y4]
+    data: [rrr_changes]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL5Y: "rrr_changes:BR", MXN5Y: "rrr_changes:MX", CLP5Y: "rrr_changes:CL", COP5Y: "rrr_changes:CO", ZAR5Y: "rrr_changes:ZA", PLN5Y: "rrr_changes:PL", HUF5Y: "rrr_changes:HU", CZK5Y: "rrr_changes:CZ", KRW5Y: "rrr_changes:KR"}}
+    grid_ladder: {lookback: [1, 2], threshold: [0.0, 0.25, 0.5, 1.0], max_age_days: [20, 40, 60, 90, 120]}
+    horizon_sessions: 84
+
+- key: B2-F85
+  title: Real-yield value across EM local markets
+  mechanism: >-
+    High real yields compensate investors for inflation and policy risk that, on average, does not materialise in
+    full. Receiving the markets with the highest real yields against the lowest earns the premium.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Domestic savers in high-inflation-risk markets who demand a premium."
+  why_persist: "Inflation risk premia are compensation for risk."
+  kill_condition: "No premium forward after the core hedge."
+  tail_exposure: "Long the highest-real-yield markets; inflation crises are the tail."
+  data_note: "Constructed real yields (licence unknown). Close to the value and carry core factors, which the protocol hedges."
+  near_existing: "G05_sovereign_fair_value (trials) modelled fair value in sovereigns. Flag."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_EMR5Y9
+    alt_universes: [U_EMR5Y4]
+    data: [em_real_5y]
+    cost_model: C10BP
+    signal: {kind: series_xs, transform: level, series: {BRL5Y: "em_real_5y:BR", MXN5Y: "em_real_5y:MX", CLP5Y: "em_real_5y:CL", COP5Y: "em_real_5y:CO", ZAR5Y: "em_real_5y:ZA", PLN5Y: "em_real_5y:PL", HUF5Y: "em_real_5y:HU", CZK5Y: "em_real_5y:CZ", KRW5Y: "em_real_5y:KR"}}
+    grid_ladder: {lookback: [1, 5, 10, 21, 42, 63], n_long: [1, 2, 3, 4], max_age_days: [4, 7]}
+    horizon_sessions: 21
+
+- key: B2-F86
+  title: Currency weakness feeds into front-end rates
+  mechanism: >-
+    A falling currency raises import prices and expected inflation, so the central bank is expected to tighten.
+    Front-end rates rise over the following weeks as pass-through becomes visible.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who wait for inflation data to confirm pass-through."
+  why_persist: "Pass-through takes months; policy reacts with a lag."
+  kill_condition: "No lagged front-end move forward."
+  tail_exposure: "Paying 2-year rates after depreciation; a dovish central bank is the loss case."
+  data_note: "EM spot (public), in USD per local unit; a fall predicts paying, so with sign plus the position is long duration after appreciation."
+  near_existing: "B1-F30 (inflation news) acts through released inflation; this through the currency."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_EMR2Y9
+    alt_universes: [U_EMR2Y4]
+    data: [em_fx_spot]
+    cost_model: C10BP
+    signal: {kind: series_ts, transform: change, series: {BRL2Y: "em_fx_spot:BRL", MXN2Y: "em_fx_spot:MXN", CLP2Y: "em_fx_spot:CLP", COP2Y: "em_fx_spot:COP", ZAR2Y: "em_fx_spot:ZAR", PLN2Y: "em_fx_spot:PLN", HUF2Y: "em_fx_spot:HUF", CZK2Y: "em_fx_spot:CZK", KRW2Y: "em_fx_spot:KRW"}}
+    grid_ladder: {lookback: [5, 10, 21, 42, 63], threshold: [0.0, 0.01, 0.02, 0.03, 0.05], max_age_days: [4, 7]}
+    horizon_sessions: 42
+
+- key: B2-F87
+  title: Eurobond issuance relieves local supply
+  mechanism: >-
+    When a sovereign raises money in hard currency, it needs to issue less local debt. Local bonds richen in the
+    weeks after a Eurobond is priced.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Local investors who face less supply."
+  why_persist: "Financing mixes are decided by debt managers."
+  kill_condition: "No local richening after issues forward."
+  tail_exposure: "Long local duration after issues."
+  data_note: "Eurobond pricing dates (record source; licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_EMR5Y_EB5
+    data: [em_eurobond_dates]
+    cost_model: C10BP
+    signal: {kind: event_window, event_source: em_eurobond_dates, anchor_rule: availability, instruments: {MXN5Y: MXN5Y, COP5Y: COP5Y, ZAR5Y: ZAR5Y, PLN5Y: PLN5Y, HUF5Y: HUF5Y}}
+    grid_ladder: *ev
+    horizon_sessions: 70
+
+- key: B2-F88
+  title: Investment-grade upgrades bring index-eligible inflows
+  mechanism: >-
+    An upgrade into investment grade makes a sovereign's bonds eligible for mandates that require it. New buyers
+    arrive over weeks after the upgrade, richening local bonds and supporting the currency.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Mandate-constrained investors who can buy only after the upgrade."
+  why_persist: "Rating-based mandates."
+  kill_condition: "No post-upgrade drift forward."
+  tail_exposure: "Long after upgrades; rare events mean slow evidence."
+  data_note: "Upgrades into investment grade with timestamps (record source)."
+  near_existing: "B1-F03 is the mirror-image event (forced selling after downgrades) with the same sign of position; not a mirror pair under S13 (different events)."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_EMR5Y9
+    alt_universes: [U_EMR5Y4]
+    data: [rating_upgrades_ig]
+    cost_model: C10BP
+    signal: {kind: event_window, event_source: rating_upgrades_ig, anchor_rule: availability, instruments: {BRL5Y: BRL5Y, MXN5Y: MXN5Y, CLP5Y: CLP5Y, COP5Y: COP5Y, ZAR5Y: ZAR5Y, PLN5Y: PLN5Y, HUF5Y: HUF5Y, CZK5Y: CZK5Y, KRW5Y: KRW5Y}}
+    grid_ladder: *ev
+    horizon_sessions: 70
+  - domain: fx_daily
+    universe: U_EMFX_DEBT8
+    alt_universes: [U_EMFX_DEBT4]
+    data: [rating_upgrades_ig]
+    cost_model: C10BP
+    signal: {kind: event_window, event_source: rating_upgrades_ig, anchor_rule: availability, instruments: {BRL: BRL, MXN: MXN, COP: COP, IDR: IDR, ZAR: ZAR, PLN: PLN, HUF: HUF, THB: THB}}
+    grid_ladder: *ev
+    horizon_sessions: 70
+
+- key: B2-F89
+  title: Mexican tax dates drain peso liquidity
+  mechanism: >-
+    On monthly tax deadlines, payments move pesos from banks to the government's account, tightening interbank
+    liquidity. Short-dated peso rates cheapen into the deadline and recover after.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Banks losing liquidity on tax dates."
+  why_persist: "Statutory dates."
+  kill_condition: "No pattern forward."
+  tail_exposure: "Paying MXN 2-year a few sessions a month."
+  data_note: "PR #115's mx_tax_deadlines record source (UNVERIFIED contract)."
+  near_existing: "A01 (PR #115) uses the same calendar on MXN spot with a different mechanism (corporate peso demand). Same input; flag the pair. B2-F83 is the US analogue."
+  hypotheses:
+  - domain: em_rates_daily
+    universe: U_MX2Y1
+    data: [mx_tax_deadlines]
+    cost_model: C10BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:mx_tax_deadlines"}
+    grid_ladder: *w_short
+    horizon_sessions: 24
+
+- key: B2-F90
+  title: Argentine farmers sell soybeans when the peso weakens
+  mechanism: >-
+    Argentine farmers hoard soybeans as a store of value and sell when the peso they receive buys more, after
+    devaluations or export-tax changes. Their sales weigh on soybean and meal futures.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Argentine farmers whose selling depends on the local-currency price and policy."
+  why_persist: "Argentina's share of meal exports and its recurring currency regimes."
+  kill_condition: "No relation forward."
+  tail_exposure: "Short soy complex after devaluations; US weather dominates."
+  data_note: "BCRA official rate (public), inverted to USD per ARS; a stronger peso (rise) predicts higher prices."
+  near_existing: "Same mechanism as B1-F47 (Brazilian producers and the real) in another country and crop; parent B1-F47."
+  parent: B1-F47
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_SOY2
+    data: [ars_official]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: change, series: {ZS: ars_official, ZM: ars_official}}
+    grid_ladder: {lookback: [5, 10, 21, 42, 63], threshold: [0.0, 0.01, 0.03, 0.05, 0.1], max_age_days: [4, 7]}
+    horizon_sessions: 42
+
+# ================================================================== Commodities and gold (B2-F91 to B2-F120)
+- key: B2-F91
+  title: Export demand news is underreacted
+  mechanism: >-
+    Weekly export inspections and sales above the seasonal norm reveal foreign demand for US crops. Prices adjust
+    over days because traders wait for confirmation in later reports.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Traders slow to update balance sheets from weekly data."
+  why_persist: "Noisy weekly data; attention."
+  kill_condition: "Full adjustment on release day forward."
+  tail_exposure: "Moderate."
+  data_note: "USDA weekly export inspections and sales, and daily flash sales (public)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_GRAINEXP4
+    data: [usda_exports]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {ZC: "usda_exports:corn", ZS: "usda_exports:soybeans", ZW: "usda_exports:wheat", CT: "usda_exports:cotton"}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+  - domain: commodities_daily
+    universe: U_GRAINEXP4
+    data: [usda_flash_sales]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {ZC: "usda_flash_sales:corn", ZS: "usda_flash_sales:soybeans", ZW: "usda_flash_sales:wheat", CT: "usda_flash_sales:cotton"}}
+    grid_ladder: {lookback: [1, 2, 3, 5, 10], threshold: [100000.0, 200000.0, 300000.0, 500000.0], max_age_days: [2, 4, 7, 10]}
+    horizon_sessions: 7
+
+- key: B2-F92
+  title: Cattle placements predict deferred supply
+  mechanism: >-
+    More cattle placed on feed means more finished cattle five to six months later. Deferred live cattle futures
+    underreact to the placements report and fall over the following weeks.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Traders anchored on current cash prices."
+  why_persist: "Biological lags are fixed."
+  kill_condition: "No drift after reports forward."
+  tail_exposure: "Short cattle after high placements; demand shocks."
+  data_note: "USDA Cattle on Feed (public)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_LE1
+    data: [cattle_on_feed]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {LE: cattle_on_feed}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 1.0, 2.0, 4.0, 6.0], max_age_days: [10, 20, 30, 40]}
+    horizon_sessions: 21
+
+- key: B2-F93
+  title: Hog inventories predict lean hog supply
+  mechanism: >-
+    A larger hog inventory in the quarterly report means more slaughter in coming months. Lean hog futures adjust
+    to the report over weeks rather than at once.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Traders anchored on current cash prices."
+  why_persist: "Biological lags."
+  kill_condition: "No drift after reports forward."
+  tail_exposure: "Short hogs after large inventories; disease outbreaks abroad are the loss case."
+  data_note: "USDA Quarterly Hogs and Pigs (public)."
+  near_existing: "B2-F92 in cattle; different species and report."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_HE1
+    data: [hogs_pigs]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {HE: hogs_pigs}}
+    grid_ladder: {lookback: [1, 2], threshold: [0.0, 0.5, 1.0, 2.0, 3.0], max_age_days: [20, 40, 60, 90]}
+    horizon_sessions: 42
+
+- key: B2-F94
+  title: Crop condition ratings lead prices
+  mechanism: >-
+    Weekly crop condition ratings anticipate yields. Improving conditions mean larger crops; prices fall over the
+    following week as private yield models are updated.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants slow to update yield expectations."
+  why_persist: "Weekly updates and noisy ratings."
+  kill_condition: "Full adjustment on release forward."
+  tail_exposure: "Short grains after improvements; weather reversals."
+  data_note: "USDA Crop Progress conditions (public)."
+  near_existing: "B1-F36 (harvest pressure) uses the same report for timing, not condition."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_ROWCROP3
+    data: [crop_condition]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {ZC: "crop_condition:corn", ZS: "crop_condition:soybeans", ZW: "crop_condition:spring_wheat"}}
+    grid_ladder: {lookback: [1, 2, 3, 4], threshold: [0.0, 1.0, 2.0, 3.0, 5.0], max_age_days: [4, 7, 10]}
+    horizon_sessions: 7
+
+- key: B2-F95
+  title: Southern-hemisphere harvest pressure on soybeans
+  mechanism: >-
+    During the Brazilian and Argentine harvest, farmers sell and hedge new crop, concentrating short hedging in a
+    few months. Soybean and meal futures are depressed while that harvest is active.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "South American farmers and exporters who must sell or hedge at harvest."
+  why_persist: "Harvest timing and storage constraints."
+  kill_condition: "No harvest-period weakness forward."
+  tail_exposure: "Short soy complex during the southern harvest."
+  data_note: "CONAB and Buenos Aires Grain Exchange progress (licence unknown)."
+  near_existing: "Same mechanism as B1-F36 (US harvest) in the southern hemisphere; parent B1-F36."
+  parent: B1-F36
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_SOY2
+    data: [south_harvest]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {ZS: south_harvest, ZM: south_harvest}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.5], max_age_days: [8, 11, 15, 22, 30]}
+    horizon_sessions: 21
+
+- key: B2-F96
+  title: Planting delays raise acreage risk
+  mechanism: >-
+    When corn planting runs behind its average pace, the risk of lower acreage and yield rises. Prices rise in the
+    following weeks as the delay is confirmed and switching to soybeans is priced.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants waiting for the June acreage report."
+  why_persist: "Planting progress is the first hard data; the acreage report comes later."
+  kill_condition: "No drift after delays forward."
+  tail_exposure: "Long corn when planting is late; a fast catch-up is the loss case."
+  data_note: "USDA Crop Progress planting pace minus the 5-year average (public). Behind pace is negative, so the sign is minus."
+  near_existing: "B2-F94 (conditions) uses the same report later in the season."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_ZC1
+    data: [planting_progress]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {ZC: planting_progress}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 3.0, 5.0, 10.0, 15.0], max_age_days: [4, 7, 10, 14]}
+    horizon_sessions: 10
+
+- key: B2-F97
+  title: Refinery runs lead crude demand
+  mechanism: >-
+    Refinery utilisation above its seasonal norm means refiners are buying crude. Crude prices underreact to the
+    weekly utilisation data and rise over the following days.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Traders focused on headline inventories."
+  why_persist: "Attention to headline numbers."
+  kill_condition: "No drift after utilisation changes forward."
+  tail_exposure: "Moderate."
+  data_note: "EIA weekly refinery utilisation minus its seasonal norm (public)."
+  near_existing: "B1-F34 (inventory surprises) uses headline stocks from the same report."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CL1
+    data: [eia_weekly]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {CL: "eia_weekly:refinery_util"}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+
+- key: B2-F98
+  title: Hurricane shut-ins support Gulf energy
+  mechanism: >-
+    When storms shut in Gulf of Mexico production, supply is lost for days to weeks. Prices underreact to the
+    reported shut-in share while it persists.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants waiting for damage assessments."
+  why_persist: "Weather is exogenous; reports arrive daily."
+  kill_condition: "No relation forward."
+  tail_exposure: "Long energy during storms; demand destruction (refinery outages) can dominate for crude."
+  data_note: "BSEE shut-in reports (public)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_GULF2
+    data: [gulf_shutins]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {NG: "gulf_shutins:gas", CL: "gulf_shutins:oil"}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.01, 0.05, 0.1, 0.2, 0.3], max_age_days: [2, 4, 7, 10]}
+    horizon_sessions: 7
+
+- key: B2-F99
+  title: China's official PMI leads base metals
+  mechanism: >-
+    China consumes about half of world base metals. Its official manufacturing PMI signals near-term demand.
+    Metals adjust over weeks as physical demand confirms it.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants waiting for import and production data."
+  why_persist: "China's share of demand."
+  kill_condition: "No drift after PMI releases forward."
+  tail_exposure: "Moderate."
+  data_note: "NBS official PMI (public)."
+  near_existing: "B2-F118 (China imports) is the later, harder confirmation."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_METAL_CN2
+    data: [nbs_pmi]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: change, series: {HG: nbs_pmi, ALI: nbs_pmi}}
+    grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 0.2, 0.5, 1.0, 1.5], max_age_days: [10, 20, 30, 35]}
+    horizon_sessions: 21
+
+- key: B2-F100
+  title: South African power cuts curb platinum supply
+  mechanism: >-
+    South Africa mines most of the world's platinum. Load-shedding stages force smelters and mines to cut output,
+    and platinum prices rise while severe stages persist.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Users of platinum facing lost supply."
+  why_persist: "Supply concentration; power-grid problems are persistent."
+  kill_condition: "No relation forward, or the grid stabilises."
+  tail_exposure: "Long platinum during load-shedding; demand weakness dominates."
+  data_note: "Eskom load-shedding stages (history reconstructed from press, licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_PL1
+    data: [loadshedding]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {PL: loadshedding}}
+    grid_ladder: {lookback: [1, 5, 10, 21, 42], threshold: [0.5, 1.5, 2.5, 3.5, 4.5], max_age_days: [4, 7]}
+    horizon_sessions: 21
+
+- key: B2-F101
+  title: Cocoa port arrivals reveal the crop
+  mechanism: >-
+    Ivory Coast port arrivals running above last season reveal a larger crop than expected. Prices adjust over
+    weeks because official crop estimates come late.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants waiting for official estimates."
+  why_persist: "Official estimates are infrequent."
+  kill_condition: "No drift after arrivals data forward."
+  tail_exposure: "Short cocoa after high arrivals; weather later in the season."
+  data_note: "Weekly arrivals estimates (licence unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CC1
+    data: [cocoa_arrivals]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {CC: cocoa_arrivals}}
+    grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 2.0, 5.0, 10.0, 15.0], max_age_days: [8, 15, 22]}
+    horizon_sessions: 21
+
+- key: B2-F102
+  title: Weather premia decay after critical windows
+  mechanism: >-
+    Before a critical weather window (Brazilian frost season for coffee, US pollination for corn), hedgers buy
+    protection and prices carry a weather premium. When the window passes without damage the premium decays.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Hedgers who buy weather protection through futures."
+  why_persist: "Compensation for bearing weather risk."
+  kill_condition: "No post-window decline forward."
+  tail_exposure: "Short coffee or corn through the end of the window; a frost or heat wave is the stress loss."
+  data_note: "Window end dates (record source, fixed agronomic rules)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_WXPREM2
+    data: [weather_windows]
+    cost_model: C5BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:weather_windows"}
+    grid_ladder: *w_long
+    horizon_sessions: 61
+
+- key: B2-F103
+  title: Brazil's sugar mix moves sugar
+  mechanism: >-
+    Brazilian mills choose how much cane to turn into sugar versus ethanol. A higher sugar mix in the fortnightly
+    UNICA reports means more sugar supply, and prices fall over the following weeks.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants slow to translate mill data into supply."
+  why_persist: "Brazil's dominance; fortnightly data."
+  kill_condition: "No drift after reports forward."
+  tail_exposure: "Short sugar after high mixes."
+  data_note: "UNICA reports (licence unknown)."
+  near_existing: "B1-F47 (BRL and softs)."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_SB1
+    data: [unica_mix]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {SB: unica_mix}}
+    grid_ladder: {lookback: [1, 2, 3, 4], threshold: [0.0, 0.5, 1.0, 2.0, 3.0], max_age_days: [8, 15, 22]}
+    horizon_sessions: 15
+
+- key: B2-F104
+  title: Cushing stocks set WTI against Brent
+  mechanism: >-
+    WTI is delivered at Cushing. When Cushing stocks are high relative to their norm, WTI is weak against
+    waterborne Brent; low stocks strengthen it. The spread adjusts to stock data over days.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Participants trading the flat price rather than the location spread."
+  why_persist: "Physical storage and pipeline constraints."
+  kill_condition: "No relation forward."
+  tail_exposure: "Spread trade; pipeline changes."
+  data_note: "EIA Cushing stocks (public)."
+  near_existing: "B1-F34 (inventory surprises) uses total US stocks on the flat price."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CRUDE2
+    data: [eia_weekly]
+    cost_model: C5BP
+    signal: {kind: spread_ts, transform: zscore, driver: "eia_weekly:cushing", legs: {CL: 1.0, CO: -1.0}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+
+- key: B2-F105
+  title: Gasoline demand surprises
+  mechanism: >-
+    Product supplied (implied demand) of gasoline above its seasonal norm reveals strong demand. RBOB futures
+    adjust over the following days.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants slow to update demand estimates."
+  why_persist: "Noisy weekly data."
+  kill_condition: "Full adjustment on release forward."
+  tail_exposure: "Moderate."
+  data_note: "EIA weekly product supplied (public)."
+  near_existing: "B1-F34 and B2-F97 use the same report."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_RB1
+    data: [eia_weekly]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {RB: "eia_weekly:gasoline_supplied"}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+
+- key: B2-F106
+  title: Distillates underreact to realised cold
+  mechanism: >-
+    Cold weeks raise heating-oil demand in the US Northeast and draw distillate stocks. Heating-oil futures adjust
+    over the following week.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants slow to translate weather into balances."
+  why_persist: "Weather is exogenous."
+  kill_condition: "No drift forward."
+  tail_exposure: "Moderate."
+  data_note: "NOAA degree days minus normal (public)."
+  near_existing: "Same mechanism as B1-F44 (natural gas and weather) in distillates; parent B1-F44."
+  parent: B1-F44
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_HO1
+    data: [hdd_anomaly]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {HO: hdd_anomaly}}
+    grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 10.0, 20.0, 30.0, 40.0], max_age_days: [5, 8, 12]}
+    horizon_sessions: 8
+
+- key: B2-F107
+  title: Rig counts foreshadow supply
+  mechanism: >-
+    More drilling rigs mean more oil and gas production months later. Deferred prices underreact to the weekly rig
+    count and drift lower after increases.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants focused on current balances."
+  why_persist: "Supply lags of six to nine months."
+  kill_condition: "No drift forward."
+  tail_exposure: "Short energy after rig additions."
+  data_note: "Baker Hughes weekly counts (licence of history unknown)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CL1
+    data: [rig_counts]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: change, series: {CL: "rig_counts:oil"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13, 26], threshold: [0.0, 5.0, 10.0, 20.0, 40.0], max_age_days: [8, 15]}
+    horizon_sessions: 42
+  - domain: commodities_daily
+    universe: U_NG1
+    data: [rig_counts]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: change, series: {NG: "rig_counts:gas"}}
+    grid_ladder: {lookback: [1, 2, 4, 8, 13, 26], threshold: [0.0, 2.0, 5.0, 10.0, 20.0], max_age_days: [8, 15]}
+    horizon_sessions: 42
+
+- key: B2-F108
+  title: The Shanghai gold premium signals Chinese demand
+  mechanism: >-
+    When gold in Shanghai trades at a premium to London, Chinese buyers are bidding for metal and imports follow.
+    The premium leads global prices over the following weeks.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Western participants who do not watch the Chinese physical market."
+  why_persist: "Capital controls and import quotas keep the premium informative."
+  kill_condition: "No lead forward."
+  tail_exposure: "Long gold when the premium is high."
+  data_note: "SGE and LBMA prices (LBMA licensed)."
+  near_existing: "B1-F39 (festival demand) is calendar-based."
+  hypotheses:
+  - domain: gold_daily
+    universe: U_GOLD1
+    data: [sge_premium]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {GC: sge_premium}}
+    grid_ladder: {lookback: [1, 5, 10, 21, 42], threshold: [0.0, 0.2, 0.5, 1.0, 2.0], max_age_days: [4, 7]}
+    horizon_sessions: 21
+
+- key: B2-F109
+  title: Geopolitical risk lifts gold with a lag
+  mechanism: >-
+    Spikes in geopolitical risk raise demand for gold as an asset without counterparty risk. Official and
+    household buying follows over weeks, so gold keeps rising after spikes.
+  mechanism_class: behavioural
+  sign: "+"
+  counterparty: "Slow allocators reacting to geopolitical news."
+  why_persist: "Governance lags."
+  kill_condition: "No drift after spikes forward."
+  tail_exposure: "Long gold after spikes; resolution of the crisis is the loss case."
+  data_note: "Caldara-Iacoviello daily GPR (public; method revisions need vintages)."
+  near_existing: "B1-F25 (flight to quality) uses equity falls."
+  hypotheses:
+  - domain: gold_daily
+    universe: U_GOLD1
+    data: [gpr_index]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: zscore, series: {GC: gpr_index}}
+    grid_ladder: *z_daily
+    horizon_sessions: 21
+
+- key: B2-F110
+  title: Palladium-platinum substitution
+  mechanism: >-
+    Autocatalyst makers substitute platinum for palladium when palladium is expensive relative to platinum, and
+    back. The ratio reverts over months as substitution changes demand.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Manufacturers whose substitution responds with a lag."
+  why_persist: "Engineering substitution is physical."
+  kill_condition: "The ratio trends forward (structural change such as electric vehicles)."
+  tail_exposure: "Short palladium / long platinum when the ratio is high; supply shocks (sanctions on Russia) are the loss case."
+  data_note: "Settlements (licensed). Legs value-weighted 1:1."
+  near_existing: "Same reversion shape as B1-F40 and B1-F49."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_PGM2
+    data: [pgm_ratio]
+    cost_model: C5BP
+    signal: {kind: spread_ts, transform: zscore, driver: pgm_ratio, legs: {PA: 1.0, PL: -1.0}}
+    grid_ladder: *z_daily
+    horizon_sessions: 63
+
+- key: B2-F111
+  title: Announcement premium on gas storage reports
+  mechanism: >-
+    Natural gas jumps on the weekly storage report. Holders through the release demand compensation, so gas earns a
+    premium concentrated on report days.
+  mechanism_class: risk_premium
+  sign: "+"
+  counterparty: "Hedgers who reduce exposure before the report."
+  why_persist: "Compensation for jump risk."
+  kill_condition: "No report-day premium forward."
+  tail_exposure: "Long gas through the release; declare the stress loss."
+  data_note: "EIA report schedule (record source)."
+  near_existing: "Same mechanism as B1-F18 (announcement premium) in natural gas; parent B1-F18."
+  parent: B1-F18
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_NG1
+    data: [eia_gas_report_dates]
+    cost_model: C5BP
+    signal: {kind: scheduled_window, instruments: all, anchor: "record:eia_gas_report_dates"}
+    grid_ladder: {entry_sessions: [0, 1, 2], exit_offset: [0, 1], reversal_sessions: [0, 1]}
+    horizon_sessions: 5
+
+- key: B2-F112
+  title: Index reweighting flows in commodities
+  mechanism: >-
+    The Bloomberg Commodity Index announces new target weights each autumn and implements them over the January
+    roll. Index funds buy commodities whose weights rise; those futures are bid until implementation.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Index funds that must reach new weights on set dates."
+  why_persist: "Index rules."
+  kill_condition: "No relation forward."
+  tail_exposure: "Long commodities with weight increases for two to three months."
+  data_note: "Announced weight changes (licence unknown)."
+  near_existing: "B1-F32 (monthly roll) is the same counterparty on a different flow."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CMDTY16
+    alt_universes: [U_CMDTY8]
+    data: [bcom_weight_change]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {CL: "bcom_weight_change:CL", CO: "bcom_weight_change:CO", HO: "bcom_weight_change:HO", RB: "bcom_weight_change:RB", NG: "bcom_weight_change:NG", ZC: "bcom_weight_change:ZC", ZW: "bcom_weight_change:ZW", ZS: "bcom_weight_change:ZS", KC: "bcom_weight_change:KC", SB: "bcom_weight_change:SB", CC: "bcom_weight_change:CC", CT: "bcom_weight_change:CT", HG: "bcom_weight_change:HG", SI: "bcom_weight_change:SI", LE: "bcom_weight_change:LE", HE: "bcom_weight_change:HE"}}
+    grid_ladder: {lookback: [1], threshold: [0.0, 0.1, 0.25, 0.5, 1.0], max_age_days: [60, 75, 90, 105, 120]}
+    horizon_sessions: 84
+
+- key: B2-F113
+  title: Scheduled SPR sales weigh on crude
+  mechanism: >-
+    When the Strategic Petroleum Reserve sells barrels on a schedule, the extra supply arrives over weeks. Prices
+    underreact to the announced schedule.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "The government selling for policy reasons."
+  why_persist: "Policy-driven; the schedule is public."
+  kill_condition: "No relation forward."
+  tail_exposure: "Short crude during sales; OPEC offsets are the loss case."
+  data_note: "DOE notices (public)."
+  near_existing: "None."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CL1
+    data: [spr_sales]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {CL: spr_sales}}
+    grid_ladder: {lookback: [1], threshold: [0.0, 50000.0, 100000.0, 200000.0, 400000.0], max_age_days: [20, 35, 50, 65]}
+    horizon_sessions: 42
+
+- key: B2-F114
+  title: Retail coin demand supports gold
+  mechanism: >-
+    Retail bullion-coin buying is persistent once it starts (fear of inflation, crises) and draws on refined
+    supply. Rising year-on-year coin sales lead gold over the following month.
+  mechanism_class: flow
+  sign: "+"
+  counterparty: "Physical suppliers absorbing retail demand."
+  why_persist: "Retail demand waves are persistent."
+  kill_condition: "No lead forward."
+  tail_exposure: "Long gold when retail demand is high."
+  data_note: "US Mint monthly sales (public)."
+  near_existing: "B1-F41 (ETF flows) is the investment-vehicle analogue."
+  hypotheses:
+  - domain: gold_daily
+    universe: U_GOLD1
+    data: [us_mint_sales]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: level, series: {GC: us_mint_sales}}
+    grid_ladder: {lookback: [1, 2, 3, 6], threshold: [0.0, 10.0, 25.0, 50.0, 100.0], max_age_days: [20, 35, 50]}
+    horizon_sessions: 21
+
+- key: B2-F115
+  title: China's imports confirm demand
+  mechanism: >-
+    Monthly customs data on copper and soybean imports confirm Chinese demand. Rising imports lead prices over the
+    following weeks as physical tightness is recognised.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants waiting for inventory data."
+  why_persist: "China's share of demand; monthly data."
+  kill_condition: "No drift forward."
+  tail_exposure: "Moderate."
+  data_note: "GACC customs releases (public)."
+  near_existing: "B2-F99 (PMI) is the earlier, softer signal."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CHINAIMP2
+    data: [china_imports]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {HG: "china_imports:copper", ZS: "china_imports:soybeans"}}
+    grid_ladder: {lookback: [1, 2, 3], threshold: [0.0, 5.0, 10.0, 20.0, 30.0], max_age_days: [10, 20, 30, 40]}
+    horizon_sessions: 21
+
+- key: B2-F116
+  title: Ethanol grind drives domestic corn demand
+  mechanism: >-
+    Ethanol plants consume about a third of US corn. Weekly ethanol production above its seasonal norm reveals
+    stronger grind demand, and corn adjusts over days.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants slow to update demand from weekly energy data."
+  why_persist: "Cross-market attention limits (the data are in an energy report)."
+  kill_condition: "No drift forward."
+  tail_exposure: "Moderate."
+  data_note: "EIA weekly fuel-ethanol production (public)."
+  near_existing: "B2-F91 (export demand) is the foreign-demand analogue."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_ZC1
+    data: [eia_weekly]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {ZC: "eia_weekly:ethanol"}}
+    grid_ladder: *z_weekly
+    horizon_sessions: 10
+
+- key: B2-F117
+  title: Refining margins pull crude
+  mechanism: >-
+    High refining margins make refiners bid for crude to raise runs. Crude prices rise over the following weeks
+    when cracks are high relative to their history.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Crude sellers who adjust offers slowly to refiners' demand."
+  why_persist: "Refiners' run decisions respond to margins."
+  kill_condition: "No lead forward."
+  tail_exposure: "Long crude when cracks are high; product-demand collapses are the loss case."
+  data_note: "3-2-1 crack from settlements (licensed)."
+  near_existing: "B1-F35 uses the same driver for the crack spread itself (mean reversion). Same input, different instrument; the two are consistent (high cracks: crude up, products down) and should be reviewed together."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CL1
+    data: [crack_margin]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {CL: crack_margin}}
+    grid_ladder: *z_daily
+    horizon_sessions: 21
+
+- key: B2-F118
+  title: Certified stocks in softs
+  mechanism: >-
+    Falling exchange-certified stocks of coffee, cocoa and sugar reveal scarce deliverable supply; prices rise after
+    drawdowns and fall after builds.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants who track prices but not deliverable stocks."
+  why_persist: "Attention."
+  kill_condition: "No lead forward."
+  tail_exposure: "Moderate."
+  data_note: "ICE certified stocks (licence unknown). A build predicts a fall."
+  near_existing: "Same mechanism as B1-F43 (metal exchange stocks) in softs; parent B1-F43."
+  parent: B1-F43
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_SOFTSCERT3
+    data: [certified_stocks]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: zscore, series: {KC: "certified_stocks:KC", CC: "certified_stocks:CC", SB: "certified_stocks:SB"}}
+    grid_ladder: *z_daily
+    horizon_sessions: 21
+
+- key: B2-F119
+  title: Chinese reserve auctions weigh on cotton
+  mechanism: >-
+    When China auctions state cotton reserves, domestic mills buy reserve cotton instead of imports. World cotton
+    prices weaken while auctions run.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "The Chinese state selling for policy reasons."
+  why_persist: "Reserve policy."
+  kill_condition: "No relation forward."
+  tail_exposure: "Short cotton during auctions."
+  data_note: "Auction notices (licence unknown)."
+  near_existing: "B2-F113 (SPR sales) is the same official-supply logic in crude."
+  hypotheses:
+  - domain: commodities_daily
+    universe: U_CT1
+    data: [cn_cotton_auctions]
+    cost_model: C5BP
+    signal: {kind: series_ts, transform: level, series: {CT: cn_cotton_auctions}}
+    grid_ladder: {lookback: [1, 5, 10, 21], threshold: [0.0, 10000.0, 30000.0, 60000.0], max_age_days: [4, 7, 14, 21]}
+    horizon_sessions: 21
+
+- key: B2-F120
+  title: Equity drawdowns and gold's safe-haven bid
+  mechanism: >-
+    In equity drawdowns lasting weeks, multi-asset funds raise gold allocations gradually through committee
+    decisions, so gold outperforms in the weeks after a drawdown deepens.
+  mechanism_class: behavioural
+  sign: "-"
+  counterparty: "Allocators whose de-risking is slowed by governance."
+  why_persist: "Governance lags."
+  kill_condition: "No drift forward."
+  tail_exposure: "Long gold after drawdowns; forced liquidation of gold in crashes (2008) is the loss case."
+  data_note: "US equity index (licence unknown). The driver is the change over weeks (longer than B1-F25's days)."
+  near_existing: "B1-F25 (flight to quality, gold hypothesis) uses the same driver over 1-10 days. Overlap in lookbacks is avoided (21-126 here); the critic should decide whether this is one class."
+  hypotheses:
+  - domain: gold_daily
+    universe: U_GOLD1
+    data: [eq_index_ret]
+    cost_model: C2BP
+    signal: {kind: series_ts, transform: change, series: {GC: eq_index_ret}}
+    grid_ladder: {lookback: [21, 42, 63, 84, 126], threshold: [0.0, 0.03, 0.05, 0.08, 0.12], max_age_days: [4, 7]}
+    horizon_sessions: 42

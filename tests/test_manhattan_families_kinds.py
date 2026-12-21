@@ -46,6 +46,18 @@ def P(**kw):
 
 # ---------------------------------------------------------------- schema
 
+def test_grid_ladders_resolve_deterministically_to_either_density():
+    from manhattan.families.catalogue import resolve_grid
+    ladder = {"lookback": [1, 2, 3, 5, 8, 13, 21, 34], "threshold": [0, 1, 2, 3, 4, 5], "max_age_days": [3, 5, 8, 13]}
+    for target in (26, 100):
+        g = resolve_grid(ladder, target)
+        n = len(g["lookback"]) * len(g["threshold"]) * len(g["max_age_days"])
+        assert n <= target and n >= target * 0.6
+        assert all(v[0] == ladder[a][0] and v[-1] == ladder[a][-1] for a, v in g.items() if len(v) > 1)
+        assert resolve_grid(dict(reversed(list(ladder.items()))), target) == g
+    assert resolve_grid({"a": [1, 2]}, 100) == {"a": [1, 2]}
+
+
 def test_every_parameter_must_be_stated_and_in_range():
     assert K.check_params("series_ts", P()) == []
     assert any("missing" in e for e in K.check_params("series_ts", {"transform": "level"}))
@@ -158,6 +170,14 @@ def test_rule_anchors_by_hand():
     # month end on a Saturday moves back to Friday
     assert K.anchors("month_end_last_session", CAL, date(2015, 10, 1), date(2015, 10, 31)) == [date(2015, 10, 30)]
     assert K.anchors("month_mid_15", CAL, date(2015, 11, 1), date(2015, 11, 30)) == [date(2015, 11, 16)]
+    # gotobi in May 2015: 5th (Tue), 8th (the 10th is a Sunday), 15th, 20th, 25th is Memorial Day so the 22nd, 29th
+    assert K.anchors("gotobi", CAL, date(2015, 5, 1), date(2015, 5, 31)) == [
+        date(2015, 5, 5), date(2015, 5, 8), date(2015, 5, 15), date(2015, 5, 20), date(2015, 5, 22), date(2015, 5, 29)]
+    assert K.anchors("us_tax_15", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [
+        date(2015, 1, 15), date(2015, 4, 15), date(2015, 6, 15), date(2015, 9, 15), date(2015, 12, 15)]
+    # November 2015 on the Fed calendar: Veterans Day (Wed 11th) and Thanksgiving (Thu 26th)
+    assert K.anchors("holiday_eve", CAL, date(2015, 11, 1), date(2015, 11, 30)) == [date(2015, 11, 10), date(2015, 11, 25)]
+    assert K.anchors("june_end_last_session", CAL, date(2015, 1, 1), date(2015, 12, 31)) == [date(2015, 6, 30)]
     with pytest.raises(K.KindError):
         K.anchors("easter", CAL, D0, D0)
 

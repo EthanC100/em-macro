@@ -28,8 +28,10 @@ Nothing here reads data, registers, freezes or runs anything.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -71,12 +73,87 @@ def _h(obj) -> str:
 # ---------------------------------------------------------------- loading and checking
 
 def load(path: Path) -> dict:
+    """Read a catalogue. ``inherit: batch_01.yaml`` takes that file's universes and data (a key defined in both
+    with different content is refused) and its families' hashes, so ``parent`` can name an earlier family."""
     raw = Path(path).read_bytes()
     doc = yaml.safe_load(raw)
     if not isinstance(doc, dict):
         raise CatalogueError("a catalogue is a mapping")
     doc["_sha256"] = hashlib.sha256(raw).hexdigest()
+    doc["_parents"] = {}
+    doc["_own_data"] = sorted(doc.get("data") or {})
+    doc["_base_families"] = []
+    if doc.get("inherit"):
+        base = load(Path(path).parent / doc["inherit"])
+        for part in ("universes", "data"):
+            own = doc.get(part) or {}
+            for k, v in base.get(part, {}).items():
+                if k in own and own[k] != v:
+                    raise CatalogueError(f"{part} {k} is redefined differently from {doc['inherit']}")
+            doc[part] = {**base.get(part, {}), **own}
+        doc["_inherited_sha256"] = base["_sha256"]
+        doc["_base_families"] = base["_base_families"] + [{**f, "_batch": base["batch"]} for f in base["families"]]
+        doc["_base_density"] = None
+        doc["_parents"] = {**base["_parents"],
+                           **{f["key"]: S.spec_hash(family_spec(f, base["batch"])) for f in base["families"]}}
     return doc
+
+
+# 02-D1 is open: a batch may declare ``grid_ladder`` (every value an axis may take, in order) instead of ``grid``.
+# ``with_density`` picks an evenly spaced subset of every ladder so that each grid has about ``DENSITIES[d]`` points
+# (never more), deterministically. Either answer to 02-D1 fills the grids without rewriting a family.
+DENSITIES = {"coarse": 26, "dense": 100}
+
+
+def _pick(values: list, k: int) -> list:
+    n = len(values)
+    if k >= n:
+        return list(values)
+    if k == 1:
+        return [values[(n - 1) // 2]]
+    idx = sorted({round(i * (n - 1) / (k - 1)) for i in range(k)})
+    return [values[i] for i in idx]
+
+
+def resolve_grid(ladder: dict, target: int) -> dict:
+    """Counts per axis grown one at a time (the axis least filled in proportion first, ties by name) while the
+    product stays at or under ``target``; each axis then takes evenly spaced values including both ends."""
+    names = sorted(ladder)
+    k = {a: 1 for a in names}
+    while True:
+        best = None
+        for a in names:
+            if k[a] >= len(ladder[a]):
+                continue
+            prod = math.prod(k[b] + (b == a) for b in names)
+            if prod > target:
+                continue
+            key = (k[a] / len(ladder[a]), a)
+            if best is None or key < best[0]:
+                best = (key, a)
+        if best is None:
+            break
+        k[best[1]] += 1
+    return {a: _pick(list(ladder[a]), k[a]) for a in names}
+
+
+def with_density(doc: dict, density: str | None) -> dict:
+    """A copy of ``doc`` whose ladder hypotheses have a ``grid`` at ``density`` (``coarse`` or ``dense``)."""
+    out = copy.deepcopy(doc)
+    if density is None:
+        return out
+    if density not in DENSITIES:
+        raise CatalogueError(f"density must be one of {sorted(DENSITIES)}")
+    for f in out.get("families") or []:
+        for h in f.get("hypotheses") or []:
+            if "grid_ladder" in h:
+                h["grid"] = resolve_grid(h["grid_ladder"], DENSITIES[density])
+    out["_density"] = density
+    return out
+
+
+def uses_ladders(doc: dict) -> bool:
+    return any("grid_ladder" in h for f in doc.get("families") or [] for h in f.get("hypotheses") or [])
 
 
 def _check_pr115(kind: str, params: dict) -> list[str]:
@@ -131,6 +208,8 @@ def check(doc: dict) -> list[str]:
         for fld in ("title", "why_persist", "data_note"):
             if not f.get(fld):
                 errs.append(f"{key}: {fld} required")
+        if f.get("parent") and f["parent"] not in doc.get("_parents", {}):
+            errs.append(f"{key}: parent {f['parent']} is not a family of an inherited batch")
         for i, h in enumerate(f.get("hypotheses") or []):
             errs += [f"{key}.h{i}: {e}" for e in _check_hypothesis(h, data, unis, record_sources)]
         if not f.get("hypotheses"):
@@ -190,6 +269,8 @@ def _check_hypothesis(h: dict, data: dict, unis: dict, record_sources: set) -> l
             errs.append(f"signed_window.anchor {sig['anchor']!r} is not a rule anchor")
     if kind == "event_window" and sig.get("event_source") not in record_sources:
         errs.append("event_window.event_source must be a declared record source")
+    if "grid" not in h and "grid_ladder" in h:
+        return errs + ["grid_ladder needs a density (02-D1): build with with_density(doc, 'coarse' or 'dense')"]
     grid = h.get("grid")
     try:
         points = S.enumerate_grid(grid)
@@ -220,8 +301,9 @@ class Built:
     hypotheses: list = field(default_factory=list)          # (hypothesis spec, [variant specs], [binding tuples])
 
 
-def family_spec(f: dict, batch: int) -> dict:
-    return S.family(
+def family_spec(f: dict, batch: int, parents: dict | None = None) -> dict:
+    extra = {"parent_family": parents[f["parent"]]} if f.get("parent") else {}
+    return S.family(**extra,
         mechanism=f["mechanism"].strip(), mechanism_class=f["mechanism_class"], sign=f["sign"],
         counterparty=f["counterparty"].strip(), kill_condition=f["kill_condition"].strip(),
         tail_exposure=f["tail_exposure"].strip(), title=f["title"].strip(), why_persist=f["why_persist"].strip(),
@@ -278,7 +360,7 @@ def build(doc: dict) -> list[Built]:
         raise CatalogueError("; ".join(errs[:20]) + (f" (+{len(errs) - 20} more)" if len(errs) > 20 else ""))
     out = []
     for f in doc["families"]:
-        fam = family_spec(f, doc["batch"])
+        fam = family_spec(f, f.get("_batch", doc["batch"]), doc.get("_parents"))
         b = Built(f["key"], fam)
         for h in f["hypotheses"]:
             hyp = hypothesis_spec(fam, h, doc)

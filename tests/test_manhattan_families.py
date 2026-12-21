@@ -136,3 +136,63 @@ def test_the_plan_reaches_about_a_million_and_batch_1_is_counted_not_projected(c
     assert 950_000 <= p["totals"]["executables"] <= 1_050_000
     assert p["totals"]["batch1_executables"] == cen["totals"]["executables"]
     assert all(r["variants_per_hypothesis"] <= S.MAX_GRID for r in p["rows"])
+
+
+# ---------------------------------------------------------------- batch 2: ladders, inheritance, parents
+
+BATCH2 = C.HERE / "batch_02.yaml"
+
+
+@pytest.fixture(scope="module")
+def doc2():
+    return C.load(BATCH2)
+
+
+def test_batch_2_builds_at_both_densities_and_family_ids_do_not_depend_on_density(doc2):
+    assert len(doc2["families"]) == 70
+    assert [f["key"] for f in doc2["families"]] == [f"B2-F{i}" for i in range(51, 121)]
+    by = {d: N.census(C.with_density(doc2, d)) for d in C.DENSITIES}
+    for d, c in by.items():
+        assert C.check(C.with_density(doc2, d)) == []
+        assert c["totals"]["identity_duplicates"] == 0
+        for m in c["mapping"].values():
+            assert all(h["variants"] <= C.DENSITIES[d] for h in m["hypotheses"])
+    fam = {d: {k: m["family"] for k, m in c["mapping"].items()} for d, c in by.items()}
+    assert fam["coarse"] == fam["dense"]
+    assert by["dense"]["totals"]["variants"] > by["coarse"]["totals"]["variants"]
+
+
+def test_a_ladder_without_a_density_is_refused(doc2):
+    assert any("density" in e for e in C.check(doc2))
+    with pytest.raises(C.CatalogueError):
+        C.build(doc2)
+
+
+def test_parents_are_the_full_hashes_of_batch_1_families(doc, doc2):
+    b1 = {b.key: S.spec_hash(b.family) for b in C.build(doc)}
+    built = {b.key: b for b in C.build(C.with_density(doc2, "coarse"))}
+    parented = [f for f in doc2["families"] if f.get("parent")]
+    assert parented
+    for f in parented:
+        assert built[f["key"]].family["parent_family"] == b1[f["parent"]]
+
+
+def test_batch_2_reuses_batch_1_contracts_unchanged_and_adds_no_duplicates_across_batches(doc, doc2):
+    for part in ("universes", "data"):
+        for k, v in doc[part].items():
+            assert doc2[part][k] == v
+    for d in C.DENSITIES:
+        c = N.census(C.with_density(N.merged(doc2), d))
+        assert c["totals"]["families"] == 120
+        assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+        assert c["totals"]["scientific_classes"] == 120
+
+
+def test_batch_1_ids_are_unchanged_by_the_batch_2_machinery(cen):
+    committed = json.loads((C.HERE / "batch_01.mapping.json").read_text())
+    assert committed["mapping"] == cen["mapping"]
+
+
+def test_committed_batch_2_outputs_are_current():
+    for path, text in N.outputs(BATCH2).items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
