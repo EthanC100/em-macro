@@ -417,7 +417,7 @@ def sr1_universes(h: dict, doc: dict) -> list[tuple]:
     the same instruments would be one strategy counted twice)."""
     from . import hte_bundles as HB
     own = [h["universe"], *(h.get("alt_universes") or [])]
-    fam = next((f["hypotheses"] for f in doc["families"] if any(x is h for x in f["hypotheses"])), [h])
+    fam = next((live_hypotheses(f) for f in doc["families"] if any(x is h for x in f["hypotheses"])), [h])
     declared = {frozenset(doc["universes"][u]["instruments"])
                 for x in fam for u in [x["universe"], *(x.get("alt_universes") or [])]}
     out = []
@@ -443,6 +443,23 @@ def sr1_spec(fam: dict, h: dict, doc: dict, u: str, kept: tuple, parent: dict) -
         "dropped": dropped})
 
 
+# Hypotheses retired before any freeze (registered identities are never edited; a retired hypothesis is left out of
+# the census, the converter and every check, and the record says why). Key: (family key, primary universe).
+RETIRED = {
+    ("B1-F25", "U_GOLD1"): "NA/1 near-alias of B2-F120 on U_GOLD1 (both GC on the equity-index change, Jaccard 1.0); "
+                           "retired before any freeze, B2-F120 kept (master, 02-D21, 2026-12-22)",
+}
+
+
+def is_retired(f: dict, h: dict) -> bool:
+    return (f["key"], h["universe"]) in RETIRED
+
+
+def live_hypotheses(f: dict) -> list[dict]:
+    """A family's hypotheses less the retired ones (RETIRED)."""
+    return [h for h in f["hypotheses"] if not is_retired(f, h)]
+
+
 def build(doc: dict) -> list[Built]:
     errs = check(doc)
     if errs:
@@ -451,7 +468,7 @@ def build(doc: dict) -> list[Built]:
     for f in doc["families"]:
         fam = family_spec(f, f.get("_batch", doc["batch"]), doc.get("_parents"))
         b = Built(f["key"], fam)
-        for h in f["hypotheses"]:
+        for h in live_hypotheses(f):
             hyp = hypothesis_spec(fam, h, doc)
             b.hypotheses.append((hyp, variant_specs(hyp)))
             for u, kept in sr1_universes(h, doc):            # SR/1: right after the parent (registration order)

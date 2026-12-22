@@ -144,17 +144,18 @@ def cf1_flags(doc: dict) -> list[dict]:
     out = []
     for f in doc["families"]:
         for i, h in enumerate(f["hypotheses"]):
+            if C.is_retired(f, h):
+                continue
             c = cf1_class(h, h["domain"])
             if c:
                 out.append({"key": f["key"], "hypothesis": i, "domain": h["domain"], "class": c})
     return out
 
 
-# NA/1 pairs among hypotheses already registered: reported to the master (02-D21), never dropped automatically.
-# A pair not listed here fails the census test, so a new near-alias cannot enter unseen.
-NA1_REPORTED = frozenset({
-    ("B1-F25 U_GOLD1", "B2-F120 U_GOLD1"),     # both: GC on the equity-index change (reported 2026-12-22)
-})
+# NA/1 pairs among hypotheses already registered: reported to the master (02-D21), never dropped automatically. The
+# one pair found (B1-F25 / B2-F120 on U_GOLD1) was decided by retiring B1-F25's gold hypothesis (catalogue.RETIRED),
+# so the set is empty and any pair fails the census test.
+NA1_REPORTED: frozenset = frozenset()
 
 
 def report(doc: dict) -> str:
@@ -168,6 +169,9 @@ def report(doc: dict) -> str:
     for p in pairs:
         st = "reported (registered)" if (p["a"], p["b"]) in NA1_REPORTED else "NEW"
         out.append(f"| {p['a']} | {p['b']} | {p['kind']} | {p['jaccard']} | {p['relation']} | {st} |")
+    out += ["", "**Retired before any freeze** (`catalogue.RETIRED`; left out of the census, the converter and these "
+            "checks):", ""]
+    out += [f"- {k} {u}: {why}" for (k, u), why in sorted(C.RETIRED.items())] or ["- none"]
     out += ["", f"**CF/1 core-factor replicas: {len(flags)}.**", ""]
     out += [f"- {x['key']} h{x['hypothesis']} ({x['domain']}): {x['class']}" for x in flags] or ["- none"]
     return "\n".join(out) + "\n"

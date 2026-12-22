@@ -50,8 +50,8 @@ def test_conversion_is_deterministic_and_lists_every_hypothesis():
     from manhattan.families import catalogue as C, census as N
     doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
     n_uni = sum(1 + (len(h.get("alt_universes") or []) if h["domain"] in HB.HTE_DOMAIN else 0)
-                for f in doc["families"] for h in f["hypotheses"])
-    n_sr1 = sum(len(C.sr1_universes(h, doc)) for f in doc["families"] for h in f["hypotheses"])
+                for f in doc["families"] for h in C.live_hypotheses(f))
+    n_sr1 = sum(len(C.sr1_universes(h, doc)) for f in doc["families"] for h in C.live_hypotheses(f))
     assert n_sr1 == 7 and len(m1["rows"]) == n_uni + n_sr1
     assert all(r["converted"] or r["reason"] for r in m1["rows"])
 

@@ -44,21 +44,21 @@ Two executable counts are shown: with each hypothesis's **declared** bindings (i
 
 | density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
 |---|---|---|---|---|---|---|---|---|---|
-| coarse | 289 | 369 | 8,834 | 68,268 | 546,144 | 7.73 | 23.9 | 24 (192) | 2.52 |
-| coarse without the 10 weakest | 279 | 357 | 8,596 | 66,624 | 532,992 | 7.75 | 24.1 | 24 (192) | 2.52 |
-| dense | 289 | 369 | 19,668 | 142,248 | 1,137,984 | 7.23 | 53.3 | 60 (360) | 2.86 |
-| dense without the 10 weakest | 279 | 357 | 19,154 | 138,804 | 1,110,432 | 7.25 | 53.7 | 60 (360) | 2.86 |
-| cap 200 | 289 | 369 | 25,938 | 181,128 | 1,449,024 | 6.98 | 70.3 | 60 (600) | 2.86 |
-| cap 200 without the 10 weakest | 279 | 357 | 25,346 | 177,216 | 1,417,728 | 6.99 | 71.0 | 60 (600) | 2.86 |
+| coarse | 289 | 368 | 8,814 | 68,148 | 545,184 | 7.73 | 24.0 | 24 (192) | 2.52 |
+| coarse without the 10 weakest | 279 | 356 | 8,576 | 66,504 | 532,032 | 7.75 | 24.1 | 24 (192) | 2.52 |
+| dense | 289 | 368 | 19,648 | 142,128 | 1,137,024 | 7.23 | 53.4 | 60 (360) | 2.86 |
+| dense without the 10 weakest | 279 | 356 | 19,134 | 138,684 | 1,109,472 | 7.25 | 53.7 | 60 (360) | 2.86 |
+| cap 200 | 289 | 368 | 25,918 | 181,008 | 1,448,064 | 6.98 | 70.4 | 60 (600) | 2.86 |
+| cap 200 without the 10 weakest | 279 | 356 | 25,326 | 177,096 | 1,416,768 | 6.99 | 71.1 | 60 (600) | 2.86 |
 
-**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 289 families, 19,668 variants (= primary executables), **1,137,984 executables** under `m02-bind/1`, about 58 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
+**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 289 families, 19,648 variants (= primary executables), **1,137,024 executables** under `m02-bind/1`, about 58 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
 
-**Levers from the dense set without the 10 weakest, declared bindings** (279 families, 19,154 variants, 138,804 executables). Each lever is applied alone.
+**Levers from the dense set without the 10 weakest, declared bindings** (279 families, 19,134 variants, 138,684 executables). Each lever is applied alone.
 
 | lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |
 |---|---|---|---|---|
-| (a) more families | 2,011 families at 498 executables each, so 1,732 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
-| (b) denser grids | 387 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 177,216 | on average about 495 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
+| (a) more families | 2,012 families at 497 executables each, so 1,733 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
+| (b) denser grids | 388 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 177,096 | on average about 495 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
 | (c) more bindings | 52 bindings per variant at dense (39 at the cap), against 7.2 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
 
 Compute per one million executables, whichever lever produces them:
@@ -139,7 +139,8 @@ data; ARCHITECTURE section 3).
 | SR/1 restricted hypotheses (02-D19; campaign bindings) | 0 (within their parents' families) | 7 | 152 / 298 | 7,296 / 14,304 |
 | running total, batches 1 to 6 with SR/1, campaign bindings | 259 (259 classes; no duplicate or mirror) | 323 | 7,759 / 17,503 | 485,328 / 1,014,384 |
 | batch 7, the back-fill (02-D20; campaign bindings) | 30 | 46 | | 123,600 at dense |
-| **running total, batches 1 to 7, campaign bindings** | **289** (289 classes; no duplicate, mirror, NA/1 pair in batch 7 or CF/1 replica) | 369 | **19,668** at dense | **1,137,984** |
+| B1-F25 on U_GOLD1 retired (NA/1; 02-D21) | | −1 | −20 | −960 |
+| **running total, batches 1 to 7, campaign bindings** | **289** (289 classes; no duplicate, mirror, NA/1 pair or CF/1 replica) | 368 | **19,648** at dense | **1,137,024** |
 
 **Batch 6** adds:
 - an external-imbalance risk premium in FX;
@@ -760,8 +761,10 @@ stays awaiting.
 
 **Distinctness (02-D20, 02-D21): NA/1 and CF/1**, `manhattan/families/distinct.py`, report in
 [DISTINCTNESS.md](DISTINCTNESS.md). Both checks are structural: no data and no returns are read.
-- NA/1 flags one registered pair: B1-F25 on U_GOLD1 and B2-F120, both GC on the equity-index change. It is
-  reported to the master and not dropped. Any new pair fails the census test.
+- NA/1 flagged one registered pair: B1-F25 on U_GOLD1 and B2-F120, both GC on the equity-index change. The master
+  decided to retire B1-F25's gold hypothesis before any freeze (`catalogue.RETIRED`; recorded with its reason in
+  the batch-1 mapping, the bundle manifest and DISTINCTNESS.md). B2-F120 and B1-F25's UST and FX hypotheses are
+  kept. `NA1_REPORTED` is empty, so any near-alias pair fails the census test.
 - CF/1 (no core-factor replica: carry, trend, value or buy-and-hold on its own domain) flags none of the 323
   hypotheses.
 
@@ -787,15 +790,15 @@ column.
   moved B7-F280 (disposition) to bond futures.
 - Chat 03 is asked, through the master, to type these refs as characteristics rather than `cum` roots.
 
-**Coverage of batches 1 to 7 (SR/1, served refs at 21fd6ae, vintage guard), today:**
+**Coverage of batches 1 to 7 (SR/1, served refs at 21fd6ae, vintage guard, B1-F25 gold retired), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 369 | 197 | 53.4% |
-| variants | 19,668 | 11,072 | 56.3% |
-| executables | 1,137,984 | 616,800 | 54.2% |
+| hypotheses | 368 | 196 | 53.3% |
+| variants | 19,648 | 11,052 | 56.2% |
+| executables | 1,137,024 | 615,840 | 54.2% |
 
-170 families, 239 HTE specs, 41,704 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+170 families, 238 HTE specs, 41,624 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -818,11 +821,11 @@ column.
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 369 | 272 | 73.7% |
-| variants | 19,668 | 15,536 | 79.0% |
-| executables | 1,137,984 | 875,472 | 76.9% |
+| hypotheses | 368 | 271 | 73.6% |
+| variants | 19,648 | 15,516 | 79.0% |
+| executables | 1,137,024 | 874,512 | 76.9% |
 
-222 families, 334 HTE specs, 59,080 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+222 families, 333 HTE specs, 59,000 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|

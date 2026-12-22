@@ -571,7 +571,6 @@ Generated from `manhattan/families/batch_01.yaml` by `python -m manhattan.famili
 |---|---|---|---|---|---|
 | dm_rates_daily | U_UST4+U_UST2 | series_ts | transform=change | lookback [1, 2, 3, 5, 10]; max_age_days [4]; threshold [0.0, 0.01, 0.02, 0.03] | eq_index_ret |
 | fx_daily | U_FXSAFE2 | series_ts | transform=change | lookback [1, 2, 3, 5, 10]; max_age_days [4]; threshold [0.0, 0.01, 0.02, 0.03] | eq_index_ret |
-| gold_daily | U_GOLD1 | series_ts | transform=change | lookback [1, 2, 3, 5, 10]; max_age_days [4]; threshold [0.0, 0.01, 0.02, 0.03] | eq_index_ret |
 
 ## B1-F26 Easing cycles are longer than priced
 

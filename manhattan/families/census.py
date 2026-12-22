@@ -84,7 +84,9 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
         keys[fid] = fam_keys
         owner_of[fid] = b.key
         mapping[b.key] = {"family": fid, "family_sha256": S.spec_hash(b.family), "sign": b.family["sign"],
-                          "hypotheses": hyps}
+                          "hypotheses": hyps,
+                          **({"retired": [{"universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())
+                                          if k == b.key]} if any(k == b.key for k, _ in C.RETIRED) else {})}
         rows.append({"key": b.key, "title": b.family["title"], "family": fid, "sign": b.family["sign"],
                      "domain": b.hypotheses[0][0]["domain"],
                      "mechanism_class": b.family["mechanism_class"], "hypotheses": len(b.hypotheses),
@@ -252,7 +254,7 @@ def cards_markdown(doc: dict, c: dict) -> str:
         if f.get("near_existing"):
             out += [f"**Near existing work.** {f['near_existing'].strip()}", ""]
         rows = []
-        for h in f["hypotheses"]:
+        for h in C.live_hypotheses(f):
             sig = h["signal"]
             g = h.get("grid_ladder", h.get("grid"))
             grid = ("ladder: " if "grid_ladder" in h else "") + "; ".join(f"{k} {v}" for k, v in sorted(g.items()))

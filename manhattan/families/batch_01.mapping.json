@@ -711,17 +711,12 @@
      "track": null,
      "universe": "U_FXSAFE2",
      "variants": 20
-    },
+    }
+   ],
+   "retired": [
     {
-     "bindings_per_variant": 48,
-     "domain": "gold_daily",
-     "executables": 960,
-     "executables_sha256": "6c8801943360149bc23e15606faa0ac2231b0bd769015e42cc844fdae3c1fc1d",
-     "id": "AH-5d166ca676fd3235",
-     "kind": "series_ts",
-     "track": "commodities",
-     "universe": "U_GOLD1",
-     "variants": 20
+     "reason": "NA/1 near-alias of B2-F120 on U_GOLD1 (both GC on the equity-index change, Jaccard 1.0); retired before any freeze, B2-F120 kept (master, 02-D21, 2026-12-22)",
+     "universe": "U_GOLD1"
     }
    ],
    "sign": "-"
@@ -1234,13 +1229,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 154896,
-  "executables_unique": 154896,
+  "executables": 153936,
+  "executables_unique": 153936,
   "families": 50,
-  "hypotheses": 78,
+  "hypotheses": 77,
   "identity_duplicates": 0,
-  "primary_executables": 2042,
+  "primary_executables": 2022,
   "scientific_classes": 50,
-  "variants": 2042
+  "variants": 2022
  }
 }

@@ -1618,7 +1618,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
         af = S.spec_id(fam_spec)
         density_label = "sparse" if all(h["signal"]["kind"] == "scheduled_window" for h in f["hypotheses"]) else "dense"
         hfam = R.family(f"{f['key']} {af} {f['title']}", f["mechanism"].strip(), f["sign"], density_label)
-        for h in f["hypotheses"]:
+        for h in C.live_hypotheses(f):
             hyp_spec = C.hypothesis_spec(fam_spec, h, doc)
             ah = S.spec_id(hyp_spec)
             dom = HTE_DOMAIN.get(h["domain"])
@@ -1689,6 +1689,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
+    manifest["retired"] = [{"key": k, "universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())]
     manifest["sr1"] = {"rule": C.SR1_RULE, "rule_sha256": hashlib.sha256(C.SR1_RULE.encode()).hexdigest(),
                        "restricted": [{"parent": r["restricted"]["parent"], "hypothesis": r["hypothesis"],
                                        "universe": r["universe"], "kept": r["restricted"]["kept"],
@@ -1912,7 +1913,7 @@ def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, 
     hyps, per = {}, {}
     for f in doc["families"]:
         fs = C.family_spec(f, f.get("_batch", doc["batch"]), doc.get("_parents"))
-        for h in f["hypotheses"]:
+        for h in C.live_hypotheses(f):
             hs = C.hypothesis_spec(fs, h, doc)
             vs = C.variant_specs(hs)
             U = len(hs["bindings"]["universe_id"])

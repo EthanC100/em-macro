@@ -209,8 +209,8 @@ The master decided on 22 December 2026:
 - 02-D23: NO 2-year by interpolation.
 
 **Batch 7 as authored** (`manhattan/families/batch_07.yaml`, cards in `BATCH_07.md`): **30 families, 46
-hypotheses, 123,600 executables** at dense under `m02-bind/1`. The census becomes **289 families, 369 hypotheses,
-19,668 variants and 1,137,984 executables**, with no duplicate, mirror, NA/1 pair or CF/1 replica in batch 7.
+hypotheses, 123,600 executables** at dense under `m02-bind/1`. With B1-F25's gold hypothesis retired (NA/1),
+the census is **289 families, 368 hypotheses, 19,648 variants and 1,137,024 executables**, with no duplicate, mirror, NA/1 pair or CF/1 replica in batch 7.
 
 Changes from the approved list, each for a stated reason:
 - **Parts A and C are new families with a `parent`**, not new hypotheses inside the old families. A batch cannot

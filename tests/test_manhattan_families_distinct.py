@@ -58,3 +58,21 @@ def test_cf1_catches_core_factor_replicas_in_any_form():
     assert D.cf1_class(basis_mom, "commodities_daily") is None          # basis-momentum is not the slope level
     assert D.cf1_class(short, "commodities_daily") is None              # under a month: not the trend factor
     assert D.cf1_class(xs_mom, "em_rates_daily") is None                # EM rates: carry and buy-and-hold only
+
+
+def test_retired_hypothesis_is_out_of_census_and_converter_and_recorded():
+    """02-D21's decision: B1-F25's U_GOLD1 hypothesis (the NA/1 near-alias of B2-F120) is retired before any freeze.
+    It leaves the census and the converter, the batch-1 mapping and the bundle manifest record it, and B1-F25's
+    other hypotheses keep their ids."""
+    import json
+    doc = _doc()
+    assert ("B1-F25", "U_GOLD1") in C.RETIRED
+    built = {b.key: b for b in C.build(doc)}
+    assert all("U_GOLD1" not in h["bindings"]["universe_id"] for h, _ in built["B1-F25"].hypotheses)
+    assert any("U_GOLD1" in h["bindings"]["universe_id"] for h, _ in built["B2-F120"].hypotheses)
+    mp = json.loads((C.HERE / "batch_01.mapping.json").read_text())["mapping"]["B1-F25"]
+    assert mp["retired"][0]["universe"] == "U_GOLD1" and "NA/1" in mp["retired"][0]["reason"]
+    assert len(mp["hypotheses"]) == len(built["B1-F25"].hypotheses)
+    _, man = HB.convert(density="coarse", keys={"B1-F25"})
+    assert all(r["universe"] != "U_GOLD1" for r in man["rows"])
+    assert {"key": "B1-F25", "universe": "U_GOLD1", "reason": C.RETIRED[("B1-F25", "U_GOLD1")]} in man["retired"]
