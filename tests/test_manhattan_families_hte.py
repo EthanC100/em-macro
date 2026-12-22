@@ -838,7 +838,7 @@ def test_fx_spot_characteristics_are_computed_on_the_panel_not_read_as_misparsed
     refuses one no template computes (seasonality), and refuses volume or open-interest characteristics on spot."""
     b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B4-F200", "B7-F270", "B7-F285"})
-    assert HB.spot_characteristic("h10_logfx:skew126:FX_EURUSD")
+    assert HB.spot_characteristic("h10_logfx:skew126:EUR")
     by = {(r["key"], r["universe"]): r for r in man["rows"]}
     assert by[("B4-F200", "U_H10_14")]["template"] == "fam_xs"
     assert not by[("B7-F270", "U_H10_14")]["converted"]

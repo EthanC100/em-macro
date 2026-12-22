@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "3ba3a6f",
+ "commit": "aa0405c",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -681,6 +681,7 @@
  "refs": {
   "acm_term_premium": {
    "key": "acm_term_premium",
+   "keying": "none",
    "kind": "series",
    "name": "acm_term_premium",
    "ref": "acm_term_premium",
@@ -691,6 +692,7 @@
   "afp_forwards": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "afp_forwards",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "afp_forwards"
@@ -698,20 +700,15 @@
   "ars_official": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "ars_official",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ars_official"
   },
-  "bcom_weight_change:B": {
-   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
-   "key": "bcom_weight_change",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "bcom_weight_change:B"
-  },
   "bcom_weight_change:CC": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:CC"
@@ -719,13 +716,24 @@
   "bcom_weight_change:CL": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:CL"
   },
+  "bcom_weight_change:CO": {
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
+   "key": "bcom_weight_change",
+   "keying": "instrument",
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "bcom_weight_change:CO",
+   "root_alias": "CO"
+  },
   "bcom_weight_change:CT": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:CT"
@@ -733,6 +741,7 @@
   "bcom_weight_change:HE": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:HE"
@@ -740,6 +749,7 @@
   "bcom_weight_change:HG": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:HG"
@@ -747,6 +757,7 @@
   "bcom_weight_change:HO": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:HO"
@@ -754,6 +765,7 @@
   "bcom_weight_change:KC": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:KC"
@@ -761,6 +773,7 @@
   "bcom_weight_change:LE": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:LE"
@@ -768,6 +781,7 @@
   "bcom_weight_change:NG": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:NG"
@@ -775,6 +789,7 @@
   "bcom_weight_change:RB": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:RB"
@@ -782,6 +797,7 @@
   "bcom_weight_change:SB": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:SB"
@@ -789,6 +805,7 @@
   "bcom_weight_change:SI": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:SI"
@@ -796,6 +813,7 @@
   "bcom_weight_change:ZC": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:ZC"
@@ -803,6 +821,7 @@
   "bcom_weight_change:ZS": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:ZS"
@@ -810,12 +829,14 @@
   "bcom_weight_change:ZW": {
    "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "bcom_weight_change:ZW"
   },
   "bill_supply": {
    "key": "bill_supply",
+   "keying": "none",
    "kind": "series",
    "name": "bill_supply",
    "ref": "bill_supply",
@@ -826,12 +847,14 @@
   "brl_usd": {
    "detail": "PTAX (BCB) needs an adapter like fred_h10 (next step)",
    "key": "brl_usd",
+   "keying": "none",
    "kind": "unserved",
    "reason": "no_adapter",
    "ref": "brl_usd"
   },
   "cattle_on_feed": {
    "key": "cattle_on_feed",
+   "keying": "none",
    "kind": "series",
    "name": "cattle_on_feed",
    "ref": "cattle_on_feed",
@@ -842,6 +865,7 @@
   "cb_balance_sheets:boe_rel": {
    "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cb_balance_sheets:boe_rel"
@@ -855,6 +879,7 @@
     "op": "diff"
    },
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "derived",
    "name": "cb_balance_sheets:boj_rel",
    "ref": "cb_balance_sheets:boj_rel",
@@ -892,6 +917,7 @@
     "op": "diff"
    },
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "derived",
    "name": "cb_balance_sheets:ecb_rel",
    "ref": "cb_balance_sheets:ecb_rel",
@@ -930,6 +956,7 @@
     "scale": 0.001
    },
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "derived",
    "name": "cb_balance_sheets:fed",
    "ref": "cb_balance_sheets:fed"
@@ -937,6 +964,7 @@
   "cb_balance_sheets:riks_rel": {
    "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cb_balance_sheets:riks_rel"
@@ -944,6 +972,7 @@
   "cb_balance_sheets:snb_rel": {
    "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
    "key": "cb_balance_sheets",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cb_balance_sheets:snb_rel"
@@ -951,12 +980,14 @@
   "cb_gold_holdings": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "cb_gold_holdings",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cb_gold_holdings"
   },
   "cb_policy_rate:AU": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=AU",
    "ref": "cb_policy_rate:AU",
@@ -966,6 +997,7 @@
   },
   "cb_policy_rate:CA": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=CA",
    "ref": "cb_policy_rate:CA",
@@ -975,6 +1007,7 @@
   },
   "cb_policy_rate:CH": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=CH",
    "ref": "cb_policy_rate:CH",
@@ -984,6 +1017,7 @@
   },
   "cb_policy_rate:EA": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=EA",
    "ref": "cb_policy_rate:EA",
@@ -993,6 +1027,7 @@
   },
   "cb_policy_rate:GB": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=GB",
    "ref": "cb_policy_rate:GB",
@@ -1002,6 +1037,7 @@
   },
   "cb_policy_rate:JP": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=JP",
    "ref": "cb_policy_rate:JP",
@@ -1011,6 +1047,7 @@
   },
   "cb_policy_rate:NO": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=NO",
    "ref": "cb_policy_rate:NO",
@@ -1020,6 +1057,7 @@
   },
   "cb_policy_rate:NZ": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=NZ",
    "ref": "cb_policy_rate:NZ",
@@ -1029,6 +1067,7 @@
   },
   "cb_policy_rate:SE": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=SE",
    "ref": "cb_policy_rate:SE",
@@ -1038,6 +1077,7 @@
   },
   "cb_policy_rate:US": {
    "key": "cb_policy_rate",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:policy_rate:rate@country=US",
    "ref": "cb_policy_rate:US",
@@ -1048,6 +1088,7 @@
   "certified_stocks:CC": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "certified_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "certified_stocks:CC"
@@ -1055,6 +1096,7 @@
   "certified_stocks:KC": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "certified_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "certified_stocks:KC"
@@ -1062,12 +1104,14 @@
   "certified_stocks:SB": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "certified_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "certified_stocks:SB"
   },
   "china_imports:copper": {
    "key": "china_imports",
+   "keying": "none",
    "kind": "series",
    "name": "china_imports:copper",
    "ref": "china_imports:copper",
@@ -1077,6 +1121,7 @@
   },
   "china_imports:soybeans": {
    "key": "china_imports",
+   "keying": "none",
    "kind": "series",
    "name": "china_imports:soybeans",
    "ref": "china_imports:soybeans",
@@ -1087,12 +1132,14 @@
   "china_tsf": {
    "detail": "PBoC aggregate financing releases",
    "key": "china_tsf",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "china_tsf"
   },
   "ci_farmgate": {
    "key": "ci_farmgate",
+   "keying": "none",
    "kind": "event",
    "name": "event:commodity_policy_events:farmgate_price:change_pct",
    "ref": "ci_farmgate",
@@ -1102,6 +1149,7 @@
   },
   "cleveland_nowcast": {
    "key": "cleveland_nowcast",
+   "keying": "none",
    "kind": "series",
    "name": "cleveland_nowcast",
    "ref": "cleveland_nowcast",
@@ -1111,6 +1159,7 @@
   },
   "cme_margin_changes:CL": {
    "key": "cme_margin_changes",
+   "keying": "instrument",
    "kind": "event",
    "name": "event:cme_margins:margin_change:pct_change@root=CL",
    "ref": "cme_margin_changes:CL",
@@ -1120,6 +1169,7 @@
   },
   "cme_margin_changes:GC": {
    "key": "cme_margin_changes",
+   "keying": "instrument",
    "kind": "event",
    "name": "event:cme_margins:margin_change:pct_change@root=GC",
    "ref": "cme_margin_changes:GC",
@@ -1129,6 +1179,7 @@
   },
   "cme_margin_changes:NG": {
    "key": "cme_margin_changes",
+   "keying": "instrument",
    "kind": "event",
    "name": "event:cme_margins:margin_change:pct_change@root=NG",
    "ref": "cme_margin_changes:NG",
@@ -1138,6 +1189,7 @@
   },
   "cme_margin_changes:SI": {
    "key": "cme_margin_changes",
+   "keying": "instrument",
    "kind": "event",
    "name": "event:cme_margins:margin_change:pct_change@root=SI",
    "ref": "cme_margin_changes:SI",
@@ -1147,6 +1199,7 @@
   },
   "cn_cotton_auctions": {
    "key": "cn_cotton_auctions",
+   "keying": "none",
    "kind": "event",
    "name": "event:china_events:cotton_auction:tonnes_offered",
    "ref": "cn_cotton_auctions",
@@ -1157,6 +1210,7 @@
   "cny_fix_gap": {
    "detail": "PBoC parity (CFETS publication)",
    "key": "cny_fix_gap",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cny_fix_gap"
@@ -1164,21 +1218,14 @@
   "cocoa_arrivals": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "cocoa_arrivals",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "cocoa_arrivals"
   },
-  "cot_disagg:mm:B": {
-   "key": "cot_disagg",
-   "kind": "series",
-   "name": "cot_disagg:mm:B",
-   "ref": "cot_disagg:mm:B",
-   "sources": [
-    "cftc_disagg"
-   ]
-  },
   "cot_disagg:mm:CC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:CC",
    "ref": "cot_disagg:mm:CC",
@@ -1188,6 +1235,7 @@
   },
   "cot_disagg:mm:CL": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:CL",
    "ref": "cot_disagg:mm:CL",
@@ -1195,8 +1243,20 @@
     "cftc_disagg"
    ]
   },
+  "cot_disagg:mm:CO": {
+   "key": "cot_disagg",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_disagg:mm:B",
+   "ref": "cot_disagg:mm:CO",
+   "root_alias": "CO",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
   "cot_disagg:mm:CT": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:CT",
    "ref": "cot_disagg:mm:CT",
@@ -1206,6 +1266,7 @@
   },
   "cot_disagg:mm:HE": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:HE",
    "ref": "cot_disagg:mm:HE",
@@ -1215,6 +1276,7 @@
   },
   "cot_disagg:mm:HG": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:HG",
    "ref": "cot_disagg:mm:HG",
@@ -1224,6 +1286,7 @@
   },
   "cot_disagg:mm:HO": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:HO",
    "ref": "cot_disagg:mm:HO",
@@ -1233,6 +1296,7 @@
   },
   "cot_disagg:mm:KC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:KC",
    "ref": "cot_disagg:mm:KC",
@@ -1242,6 +1306,7 @@
   },
   "cot_disagg:mm:LE": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:LE",
    "ref": "cot_disagg:mm:LE",
@@ -1251,6 +1316,7 @@
   },
   "cot_disagg:mm:NG": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:NG",
    "ref": "cot_disagg:mm:NG",
@@ -1260,6 +1326,7 @@
   },
   "cot_disagg:mm:RB": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:RB",
    "ref": "cot_disagg:mm:RB",
@@ -1269,6 +1336,7 @@
   },
   "cot_disagg:mm:SB": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:SB",
    "ref": "cot_disagg:mm:SB",
@@ -1278,6 +1346,7 @@
   },
   "cot_disagg:mm:SI": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:SI",
    "ref": "cot_disagg:mm:SI",
@@ -1287,6 +1356,7 @@
   },
   "cot_disagg:mm:ZC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:ZC",
    "ref": "cot_disagg:mm:ZC",
@@ -1296,6 +1366,7 @@
   },
   "cot_disagg:mm:ZS": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:ZS",
    "ref": "cot_disagg:mm:ZS",
@@ -1305,6 +1376,7 @@
   },
   "cot_disagg:mm:ZW": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:mm:ZW",
    "ref": "cot_disagg:mm:ZW",
@@ -1312,17 +1384,9 @@
     "cftc_disagg"
    ]
   },
-  "cot_disagg:pm:B": {
-   "key": "cot_disagg",
-   "kind": "series",
-   "name": "cot_disagg:pm:B",
-   "ref": "cot_disagg:pm:B",
-   "sources": [
-    "cftc_disagg"
-   ]
-  },
   "cot_disagg:pm:CC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:CC",
    "ref": "cot_disagg:pm:CC",
@@ -1332,6 +1396,7 @@
   },
   "cot_disagg:pm:CL": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:CL",
    "ref": "cot_disagg:pm:CL",
@@ -1339,8 +1404,20 @@
     "cftc_disagg"
    ]
   },
+  "cot_disagg:pm:CO": {
+   "key": "cot_disagg",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_disagg:pm:B",
+   "ref": "cot_disagg:pm:CO",
+   "root_alias": "CO",
+   "sources": [
+    "cftc_disagg"
+   ]
+  },
   "cot_disagg:pm:CT": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:CT",
    "ref": "cot_disagg:pm:CT",
@@ -1350,6 +1427,7 @@
   },
   "cot_disagg:pm:HE": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:HE",
    "ref": "cot_disagg:pm:HE",
@@ -1359,6 +1437,7 @@
   },
   "cot_disagg:pm:HG": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:HG",
    "ref": "cot_disagg:pm:HG",
@@ -1368,6 +1447,7 @@
   },
   "cot_disagg:pm:HO": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:HO",
    "ref": "cot_disagg:pm:HO",
@@ -1377,6 +1457,7 @@
   },
   "cot_disagg:pm:KC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:KC",
    "ref": "cot_disagg:pm:KC",
@@ -1386,6 +1467,7 @@
   },
   "cot_disagg:pm:LE": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:LE",
    "ref": "cot_disagg:pm:LE",
@@ -1395,6 +1477,7 @@
   },
   "cot_disagg:pm:NG": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:NG",
    "ref": "cot_disagg:pm:NG",
@@ -1404,6 +1487,7 @@
   },
   "cot_disagg:pm:RB": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:RB",
    "ref": "cot_disagg:pm:RB",
@@ -1413,6 +1497,7 @@
   },
   "cot_disagg:pm:SB": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:SB",
    "ref": "cot_disagg:pm:SB",
@@ -1422,6 +1507,7 @@
   },
   "cot_disagg:pm:SI": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:SI",
    "ref": "cot_disagg:pm:SI",
@@ -1431,6 +1517,7 @@
   },
   "cot_disagg:pm:ZC": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:ZC",
    "ref": "cot_disagg:pm:ZC",
@@ -1440,6 +1527,7 @@
   },
   "cot_disagg:pm:ZS": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:ZS",
    "ref": "cot_disagg:pm:ZS",
@@ -1449,6 +1537,7 @@
   },
   "cot_disagg:pm:ZW": {
    "key": "cot_disagg",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_disagg:pm:ZW",
    "ref": "cot_disagg:pm:ZW",
@@ -1456,8 +1545,49 @@
     "cftc_disagg"
    ]
   },
+  "cot_tff:AUD": {
+   "key": "cot_tff",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_tff:AUD",
+   "ref": "cot_tff:AUD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:CAD": {
+   "key": "cot_tff",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_tff:CAD",
+   "ref": "cot_tff:CAD",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:CHF": {
+   "key": "cot_tff",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_tff:CHF",
+   "ref": "cot_tff:CHF",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
+  "cot_tff:EUR": {
+   "key": "cot_tff",
+   "keying": "instrument",
+   "kind": "series",
+   "name": "cot_tff:EUR",
+   "ref": "cot_tff:EUR",
+   "sources": [
+    "cftc_tff"
+   ]
+  },
   "cot_tff:FV": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_tff:FV",
    "ref": "cot_tff:FV",
@@ -1465,89 +1595,59 @@
     "cftc_tff"
    ]
   },
-  "cot_tff:FX_AUDUSD": {
+  "cot_tff:GBP": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
-   "name": "cot_tff:FX_AUDUSD",
-   "ref": "cot_tff:FX_AUDUSD",
+   "name": "cot_tff:GBP",
+   "ref": "cot_tff:GBP",
    "sources": [
     "cftc_tff"
    ]
   },
-  "cot_tff:FX_EURUSD": {
+  "cot_tff:JPY": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
-   "name": "cot_tff:FX_EURUSD",
-   "ref": "cot_tff:FX_EURUSD",
+   "name": "cot_tff:JPY",
+   "ref": "cot_tff:JPY",
    "sources": [
     "cftc_tff"
    ]
   },
-  "cot_tff:FX_GBPUSD": {
+  "cot_tff:NOK": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
-   "name": "cot_tff:FX_GBPUSD",
-   "ref": "cot_tff:FX_GBPUSD",
+   "name": "cot_tff:NOK",
+   "ref": "cot_tff:NOK",
    "sources": [
     "cftc_tff"
    ]
   },
-  "cot_tff:FX_NZDUSD": {
+  "cot_tff:NZD": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
-   "name": "cot_tff:FX_NZDUSD",
-   "ref": "cot_tff:FX_NZDUSD",
+   "name": "cot_tff:NZD",
+   "ref": "cot_tff:NZD",
    "sources": [
     "cftc_tff"
    ]
   },
-  "cot_tff:FX_USDCAD": {
+  "cot_tff:SEK": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
-   "name": "cot_tff:FX_USDCAD",
-   "ref": "cot_tff:FX_USDCAD",
-   "sources": [
-    "cftc_tff"
-   ]
-  },
-  "cot_tff:FX_USDCHF": {
-   "key": "cot_tff",
-   "kind": "series",
-   "name": "cot_tff:FX_USDCHF",
-   "ref": "cot_tff:FX_USDCHF",
-   "sources": [
-    "cftc_tff"
-   ]
-  },
-  "cot_tff:FX_USDJPY": {
-   "key": "cot_tff",
-   "kind": "series",
-   "name": "cot_tff:FX_USDJPY",
-   "ref": "cot_tff:FX_USDJPY",
-   "sources": [
-    "cftc_tff"
-   ]
-  },
-  "cot_tff:FX_USDNOK": {
-   "key": "cot_tff",
-   "kind": "series",
-   "name": "cot_tff:FX_USDNOK",
-   "ref": "cot_tff:FX_USDNOK",
-   "sources": [
-    "cftc_tff"
-   ]
-  },
-  "cot_tff:FX_USDSEK": {
-   "key": "cot_tff",
-   "kind": "series",
-   "name": "cot_tff:FX_USDSEK",
-   "ref": "cot_tff:FX_USDSEK",
+   "name": "cot_tff:SEK",
+   "ref": "cot_tff:SEK",
    "sources": [
     "cftc_tff"
    ]
   },
   "cot_tff:TU": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_tff:TU",
    "ref": "cot_tff:TU",
@@ -1557,6 +1657,7 @@
   },
   "cot_tff:TY": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_tff:TY",
    "ref": "cot_tff:TY",
@@ -1566,6 +1667,7 @@
   },
   "cot_tff:US": {
    "key": "cot_tff",
+   "keying": "instrument",
    "kind": "series",
    "name": "cot_tff:US",
    "ref": "cot_tff:US",
@@ -1582,12 +1684,14 @@
     "op": "diff"
    },
    "key": "cp_spread",
+   "keying": "none",
    "kind": "derived",
    "name": "cp_spread",
    "ref": "cp_spread"
   },
   "cpi_yoy:BR": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:BR",
    "ref": "cpi_yoy:BR",
@@ -1597,6 +1701,7 @@
   },
   "cpi_yoy:CL": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:CL",
    "ref": "cpi_yoy:CL",
@@ -1606,6 +1711,7 @@
   },
   "cpi_yoy:CO": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:CO",
    "ref": "cpi_yoy:CO",
@@ -1615,6 +1721,7 @@
   },
   "cpi_yoy:CZ": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:CZ",
    "ref": "cpi_yoy:CZ",
@@ -1624,6 +1731,7 @@
   },
   "cpi_yoy:HU": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:HU",
    "ref": "cpi_yoy:HU",
@@ -1633,6 +1741,7 @@
   },
   "cpi_yoy:KR": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:KR",
    "ref": "cpi_yoy:KR",
@@ -1642,6 +1751,7 @@
   },
   "cpi_yoy:MX": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:MX",
    "ref": "cpi_yoy:MX",
@@ -1651,6 +1761,7 @@
   },
   "cpi_yoy:PL": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:PL",
    "ref": "cpi_yoy:PL",
@@ -1660,6 +1771,7 @@
   },
   "cpi_yoy:TH": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:TH",
    "ref": "cpi_yoy:TH",
@@ -1675,12 +1787,14 @@
     "op": "yoy"
    },
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "derived",
    "name": "cpi_yoy:US",
    "ref": "cpi_yoy:US"
   },
   "cpi_yoy:ZA": {
    "key": "cpi_yoy",
+   "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:ZA",
    "ref": "cpi_yoy:ZA",
@@ -1696,11 +1810,13 @@
    },
    "function": "hte.derived.named('crack_321')",
    "key": "crack_margin",
+   "keying": "none",
    "kind": "runner_derived",
    "ref": "crack_margin"
   },
   "crop_condition:corn": {
    "key": "crop_condition",
+   "keying": "none",
    "kind": "series",
    "name": "crop_condition:corn",
    "ref": "crop_condition:corn",
@@ -1710,6 +1826,7 @@
   },
   "crop_condition:soybeans": {
    "key": "crop_condition",
+   "keying": "none",
    "kind": "series",
    "name": "crop_condition:soybeans",
    "ref": "crop_condition:soybeans",
@@ -1719,6 +1836,7 @@
   },
   "crop_condition:spring_wheat": {
    "key": "crop_condition",
+   "keying": "none",
    "kind": "series",
    "name": "crop_condition:spring_wheat",
    "ref": "crop_condition:spring_wheat",
@@ -1734,11 +1852,13 @@
    },
    "function": "hte.derived.named('crush')",
    "key": "crush_margin",
+   "keying": "none",
    "kind": "runner_derived",
    "ref": "crush_margin"
   },
   "current_account:AU": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:AU",
    "ref": "current_account:AU",
@@ -1748,6 +1868,7 @@
   },
   "current_account:BR": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:BR",
    "ref": "current_account:BR",
@@ -1757,6 +1878,7 @@
   },
   "current_account:CA": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:CA",
    "ref": "current_account:CA",
@@ -1766,6 +1888,7 @@
   },
   "current_account:CH": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:CH",
    "ref": "current_account:CH",
@@ -1775,6 +1898,7 @@
   },
   "current_account:CL": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:CL",
    "ref": "current_account:CL",
@@ -1793,6 +1917,7 @@
    },
    "detail": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings included), not first releases; timing is lagged (quarter end + 120 days) but levels and changes are today's. Not for a first-release hypothesis (B2-F53): exclude or report with and without",
    "key": "current_account",
+   "keying": "entity",
    "kind": "derived",
    "name": "current_account:CO",
    "ref": "current_account:CO",
@@ -1830,6 +1955,7 @@
   },
   "current_account:CZ": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:CZ",
    "ref": "current_account:CZ",
@@ -1839,6 +1965,7 @@
   },
   "current_account:EA": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:EA",
    "ref": "current_account:EA",
@@ -1848,6 +1975,7 @@
   },
   "current_account:GB": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:GB",
    "ref": "current_account:GB",
@@ -1857,6 +1985,7 @@
   },
   "current_account:HU": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:HU",
    "ref": "current_account:HU",
@@ -1866,6 +1995,7 @@
   },
   "current_account:JP": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:JP",
    "ref": "current_account:JP",
@@ -1875,6 +2005,7 @@
   },
   "current_account:KR": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:KR",
    "ref": "current_account:KR",
@@ -1884,6 +2015,7 @@
   },
   "current_account:MX": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:MX",
    "ref": "current_account:MX",
@@ -1893,6 +2025,7 @@
   },
   "current_account:NO": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:NO",
    "ref": "current_account:NO",
@@ -1902,6 +2035,7 @@
   },
   "current_account:NZ": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:NZ",
    "ref": "current_account:NZ",
@@ -1911,6 +2045,7 @@
   },
   "current_account:PL": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:PL",
    "ref": "current_account:PL",
@@ -1920,6 +2055,7 @@
   },
   "current_account:SE": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:SE",
    "ref": "current_account:SE",
@@ -1938,6 +2074,7 @@
    },
    "detail": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings included), not first releases; timing is lagged (quarter end + 120 days) but levels and changes are today's. Not for a first-release hypothesis (B2-F53): exclude or report with and without",
    "key": "current_account",
+   "keying": "entity",
    "kind": "derived",
    "name": "current_account:TH",
    "ref": "current_account:TH",
@@ -1975,6 +2112,7 @@
   },
   "current_account:ZA": {
    "key": "current_account",
+   "keying": "entity",
    "kind": "series",
    "name": "current_account:ZA",
    "ref": "current_account:ZA",
@@ -1985,6 +2123,7 @@
   "dividend_calendar:ID": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:ID"
@@ -1992,6 +2131,7 @@
   "dividend_calendar:IN": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:IN"
@@ -1999,6 +2139,7 @@
   "dividend_calendar:KR": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:KR"
@@ -2006,6 +2147,7 @@
   "dividend_calendar:PH": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:PH"
@@ -2013,6 +2155,7 @@
   "dividend_calendar:TH": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:TH"
@@ -2020,12 +2163,14 @@
   "dividend_calendar:TW": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "dividend_calendar",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "dividend_calendar:TW"
   },
   "drought_monitor:corn": {
    "key": "drought_monitor",
+   "keying": "none",
    "kind": "series",
    "name": "drought_monitor:corn",
    "ref": "drought_monitor:corn",
@@ -2035,6 +2180,7 @@
   },
   "drought_monitor:soybeans": {
    "key": "drought_monitor",
+   "keying": "none",
    "kind": "series",
    "name": "drought_monitor:soybeans",
    "ref": "drought_monitor:soybeans",
@@ -2044,6 +2190,7 @@
   },
   "drought_monitor:wheat": {
    "key": "drought_monitor",
+   "keying": "none",
    "kind": "series",
    "name": "drought_monitor:wheat",
    "ref": "drought_monitor:wheat",
@@ -2053,6 +2200,7 @@
   },
   "eia_gas_storage_level": {
    "key": "eia_gas_storage_level",
+   "keying": "none",
    "kind": "series",
    "name": "eia_gas_storage_level",
    "ref": "eia_gas_storage_level",
@@ -2062,6 +2210,7 @@
   },
   "eia_storage:crude": {
    "key": "eia_storage",
+   "keying": "none",
    "kind": "series",
    "name": "eia_storage:crude",
    "ref": "eia_storage:crude",
@@ -2071,6 +2220,7 @@
   },
   "eia_storage:gas": {
    "key": "eia_storage",
+   "keying": "none",
    "kind": "series",
    "name": "eia_storage:gas",
    "ref": "eia_storage:gas",
@@ -2080,6 +2230,7 @@
   },
   "eia_weekly:cushing": {
    "key": "eia_weekly",
+   "keying": "none",
    "kind": "series",
    "name": "eia_weekly:cushing",
    "ref": "eia_weekly:cushing",
@@ -2089,6 +2240,7 @@
   },
   "eia_weekly:ethanol": {
    "key": "eia_weekly",
+   "keying": "none",
    "kind": "series",
    "name": "eia_weekly:ethanol",
    "ref": "eia_weekly:ethanol",
@@ -2098,6 +2250,7 @@
   },
   "eia_weekly:gasoline_supplied": {
    "key": "eia_weekly",
+   "keying": "none",
    "kind": "series",
    "name": "eia_weekly:gasoline_supplied",
    "ref": "eia_weekly:gasoline_supplied",
@@ -2107,6 +2260,7 @@
   },
   "eia_weekly:refinery_util": {
    "key": "eia_weekly",
+   "keying": "none",
    "kind": "series",
    "name": "eia_weekly:refinery_util",
    "ref": "eia_weekly:refinery_util",
@@ -2117,6 +2271,7 @@
   "eq_bond_qtd:GB": {
    "detail": "index levels",
    "key": "eq_bond_qtd",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "eq_bond_qtd:GB"
@@ -2124,6 +2279,7 @@
   "eq_bond_qtd:US": {
    "detail": "index levels",
    "key": "eq_bond_qtd",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "eq_bond_qtd:US"
@@ -2132,6 +2288,7 @@
    "detail": "chat 02's substitute: the ES front-contract return (vendor equity domain)",
    "domain": "equity",
    "key": "eq_index_ret",
+   "keying": "none",
    "kind": "panel",
    "ref": "eq_index_ret",
    "root": "ES",
@@ -2140,6 +2297,7 @@
   "eq_us_vs_world_mtd": {
    "detail": "index levels: licence unknown",
    "key": "eq_us_vs_world_mtd",
+   "keying": "none",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "eq_us_vs_world_mtd"
@@ -2147,6 +2305,7 @@
   "exchange_stocks:ALI": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "exchange_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "exchange_stocks:ALI"
@@ -2154,6 +2313,7 @@
   "exchange_stocks:GC": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "exchange_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "exchange_stocks:GC"
@@ -2161,6 +2321,7 @@
   "exchange_stocks:HG": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "exchange_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "exchange_stocks:HG"
@@ -2168,6 +2329,7 @@
   "exchange_stocks:SI": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "exchange_stocks",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "exchange_stocks:SI"
@@ -2175,6 +2337,7 @@
   "ext_debt_service:BR": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "ext_debt_service",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ext_debt_service:BR"
@@ -2182,6 +2345,7 @@
   "ext_debt_service:ID": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "ext_debt_service",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ext_debt_service:ID"
@@ -2189,6 +2353,7 @@
   "ext_debt_service:TR": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "ext_debt_service",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ext_debt_service:TR"
@@ -2196,6 +2361,7 @@
   "ext_debt_service:ZA": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "ext_debt_service",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ext_debt_service:ZA"
@@ -2212,6 +2378,7 @@
     "op": "event_change"
    },
    "key": "fomc_2y_change",
+   "keying": "none",
    "kind": "derived",
    "name": "fomc_2y_change",
    "ref": "fomc_2y_change"
@@ -2219,6 +2386,7 @@
   "foreign_bond_holdings:BR": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:BR"
@@ -2226,6 +2394,7 @@
   "foreign_bond_holdings:CO": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:CO"
@@ -2233,6 +2402,7 @@
   "foreign_bond_holdings:HU": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:HU"
@@ -2240,6 +2410,7 @@
   "foreign_bond_holdings:ID": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:ID"
@@ -2247,6 +2418,7 @@
   "foreign_bond_holdings:MX": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:MX"
@@ -2254,6 +2426,7 @@
   "foreign_bond_holdings:PL": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:PL"
@@ -2261,6 +2434,7 @@
   "foreign_bond_holdings:TH": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:TH"
@@ -2268,6 +2442,7 @@
   "foreign_bond_holdings:ZA": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_bond_holdings",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_bond_holdings:ZA"
@@ -2275,6 +2450,7 @@
   "foreign_equity_netbuy:ID": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:ID"
@@ -2282,6 +2458,7 @@
   "foreign_equity_netbuy:IN": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:IN"
@@ -2289,6 +2466,7 @@
   "foreign_equity_netbuy:KR": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:KR"
@@ -2296,6 +2474,7 @@
   "foreign_equity_netbuy:PH": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:PH"
@@ -2303,6 +2482,7 @@
   "foreign_equity_netbuy:TH": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:TH"
@@ -2310,12 +2490,14 @@
   "foreign_equity_netbuy:TW": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "foreign_equity_netbuy",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "foreign_equity_netbuy:TW"
   },
   "fred_housing:houst": {
    "key": "fred_housing",
+   "keying": "none",
    "kind": "series",
    "name": "fred_housing:houst",
    "ref": "fred_housing:houst",
@@ -2326,6 +2508,7 @@
   },
   "fred_housing:mortgage30": {
    "key": "fred_housing",
+   "keying": "none",
    "kind": "series",
    "name": "fred_housing:mortgage30",
    "ref": "fred_housing:mortgage30",
@@ -2343,12 +2526,14 @@
     "op": "pos_diff"
    },
    "key": "fred_macro_daily",
+   "keying": "none",
    "kind": "derived",
    "name": "fred_macro_daily:sofr_iorb_pos",
    "ref": "fred_macro_daily:sofr_iorb_pos"
   },
   "fred_macro_daily:t10yie": {
    "key": "fred_macro_daily",
+   "keying": "none",
    "kind": "series",
    "name": "breakeven_10y",
    "ref": "fred_macro_daily:t10yie",
@@ -2358,6 +2543,7 @@
   },
   "fred_stress:baa10y": {
    "key": "fred_stress",
+   "keying": "none",
    "kind": "series",
    "name": "fred_stress:baa10y",
    "ref": "fred_stress:baa10y",
@@ -2368,6 +2554,7 @@
   },
   "fred_stress:stlfsi": {
    "key": "fred_stress",
+   "keying": "none",
    "kind": "series",
    "name": "fred_stress:stlfsi",
    "ref": "fred_stress:stlfsi",
@@ -2379,12 +2566,14 @@
   "fx_exporter_basket": {
    "detail": "CLP has no free daily fixing in the instrument draft",
    "key": "fx_exporter_basket",
+   "keying": "none",
    "kind": "unserved",
    "reason": "no_free_fixing",
    "ref": "fx_exporter_basket"
   },
   "fx_intervention:BR": {
    "key": "fx_intervention",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:fx_intervention:amount@country=BR",
    "ref": "fx_intervention:BR",
@@ -2394,6 +2583,7 @@
   },
   "fx_intervention:CO": {
    "key": "fx_intervention",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:fx_intervention:amount@country=CO",
    "ref": "fx_intervention:CO",
@@ -2403,6 +2593,7 @@
   },
   "fx_intervention:ID": {
    "key": "fx_intervention",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:fx_intervention:amount@country=ID",
    "ref": "fx_intervention:ID",
@@ -2412,6 +2603,7 @@
   },
   "fx_intervention:IN": {
    "key": "fx_intervention",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:fx_intervention:amount@country=IN",
    "ref": "fx_intervention:IN",
@@ -2421,6 +2613,7 @@
   },
   "fx_intervention:TR": {
    "key": "fx_intervention",
+   "keying": "entity",
    "kind": "event",
    "name": "event:cb_decisions:fx_intervention:amount@country=TR",
    "ref": "fx_intervention:TR",
@@ -2431,6 +2624,7 @@
   "fx_reserves:BR": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:BR"
@@ -2438,6 +2632,7 @@
   "fx_reserves:CL": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:CL"
@@ -2445,6 +2640,7 @@
   "fx_reserves:CO": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:CO"
@@ -2452,6 +2648,7 @@
   "fx_reserves:ID": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:ID"
@@ -2459,6 +2656,7 @@
   "fx_reserves:IN": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:IN"
@@ -2466,6 +2664,7 @@
   "fx_reserves:KR": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:KR"
@@ -2473,6 +2672,7 @@
   "fx_reserves:MX": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:MX"
@@ -2480,6 +2680,7 @@
   "fx_reserves:PE": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:PE"
@@ -2487,6 +2688,7 @@
   "fx_reserves:PH": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:PH"
@@ -2494,6 +2696,7 @@
   "fx_reserves:TH": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:TH"
@@ -2501,11 +2704,12 @@
   "fx_reserves:TW": {
    "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "fx_reserves:TW"
   },
-  "fx_risk_betas:downbeta:FX_AUDUSD": {
+  "fx_risk_betas:downbeta:AUD": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2514,12 +2718,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_AUDUSD",
+   "ref": "fx_risk_betas:downbeta:AUD",
    "root": "FX_AUDUSD",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_EURUSD": {
+  "fx_risk_betas:downbeta:BRL": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2528,54 +2733,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "downbeta"
-  },
-  "fx_risk_betas:downbeta:FX_GBPUSD": {
-   "domain": "fx",
-   "feature": {
-    "equity_domain": "equity",
-    "index_root": "ES",
-    "name": "downbeta"
-   },
-   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "downbeta"
-  },
-  "fx_risk_betas:downbeta:FX_NZDUSD": {
-   "domain": "fx",
-   "feature": {
-    "equity_domain": "equity",
-    "index_root": "ES",
-    "name": "downbeta"
-   },
-   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "downbeta"
-  },
-  "fx_risk_betas:downbeta:FX_USDBRL": {
-   "domain": "fx",
-   "feature": {
-    "equity_domain": "equity",
-    "index_root": "ES",
-    "name": "downbeta"
-   },
-   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDBRL",
+   "ref": "fx_risk_betas:downbeta:BRL",
    "root": "FX_USDBRL",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDCAD": {
+  "fx_risk_betas:downbeta:CAD": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2584,12 +2748,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDCAD",
+   "ref": "fx_risk_betas:downbeta:CAD",
    "root": "FX_USDCAD",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDCHF": {
+  "fx_risk_betas:downbeta:CHF": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2598,12 +2763,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDCHF",
+   "ref": "fx_risk_betas:downbeta:CHF",
    "root": "FX_USDCHF",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDINR": {
+  "fx_risk_betas:downbeta:EUR": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2612,12 +2778,43 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDINR",
+   "ref": "fx_risk_betas:downbeta:EUR",
+   "root": "FX_EURUSD",
+   "view": "downbeta"
+  },
+  "fx_risk_betas:downbeta:GBP": {
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:GBP",
+   "root": "FX_GBPUSD",
+   "view": "downbeta"
+  },
+  "fx_risk_betas:downbeta:INR": {
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:INR",
    "root": "FX_USDINR",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDJPY": {
+  "fx_risk_betas:downbeta:JPY": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2626,12 +2823,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDJPY",
+   "ref": "fx_risk_betas:downbeta:JPY",
    "root": "FX_USDJPY",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDKRW": {
+  "fx_risk_betas:downbeta:KRW": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2640,12 +2838,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDKRW",
+   "ref": "fx_risk_betas:downbeta:KRW",
    "root": "FX_USDKRW",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDMXN": {
+  "fx_risk_betas:downbeta:MXN": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2654,12 +2853,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDMXN",
+   "ref": "fx_risk_betas:downbeta:MXN",
    "root": "FX_USDMXN",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDNOK": {
+  "fx_risk_betas:downbeta:NOK": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2668,12 +2868,13 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDNOK",
+   "ref": "fx_risk_betas:downbeta:NOK",
    "root": "FX_USDNOK",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDSEK": {
+  "fx_risk_betas:downbeta:NZD": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2682,12 +2883,28 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDSEK",
+   "ref": "fx_risk_betas:downbeta:NZD",
+   "root": "FX_NZDUSD",
+   "view": "downbeta"
+  },
+  "fx_risk_betas:downbeta:SEK": {
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:SEK",
    "root": "FX_USDSEK",
    "view": "downbeta"
   },
-  "fx_risk_betas:downbeta:FX_USDZAR": {
+  "fx_risk_betas:downbeta:ZAR": {
    "domain": "fx",
    "feature": {
     "equity_domain": "equity",
@@ -2696,181 +2913,197 @@
    },
    "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:downbeta:FX_USDZAR",
+   "ref": "fx_risk_betas:downbeta:ZAR",
    "root": "FX_USDZAR",
    "view": "downbeta"
   },
-  "fx_risk_betas:volbeta:FX_AUDUSD": {
+  "fx_risk_betas:volbeta:AUD": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_AUDUSD",
+   "ref": "fx_risk_betas:volbeta:AUD",
    "root": "FX_AUDUSD",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_EURUSD": {
+  "fx_risk_betas:volbeta:BRL": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "volbeta"
-  },
-  "fx_risk_betas:volbeta:FX_GBPUSD": {
-   "domain": "fx",
-   "feature": {
-    "name": "volbeta"
-   },
-   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "volbeta"
-  },
-  "fx_risk_betas:volbeta:FX_NZDUSD": {
-   "domain": "fx",
-   "feature": {
-    "name": "volbeta"
-   },
-   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "volbeta"
-  },
-  "fx_risk_betas:volbeta:FX_USDBRL": {
-   "domain": "fx",
-   "feature": {
-    "name": "volbeta"
-   },
-   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
-   "key": "fx_risk_betas",
-   "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDBRL",
+   "ref": "fx_risk_betas:volbeta:BRL",
    "root": "FX_USDBRL",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDCAD": {
+  "fx_risk_betas:volbeta:CAD": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDCAD",
+   "ref": "fx_risk_betas:volbeta:CAD",
    "root": "FX_USDCAD",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDCHF": {
+  "fx_risk_betas:volbeta:CHF": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDCHF",
+   "ref": "fx_risk_betas:volbeta:CHF",
    "root": "FX_USDCHF",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDINR": {
+  "fx_risk_betas:volbeta:EUR": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDINR",
+   "ref": "fx_risk_betas:volbeta:EUR",
+   "root": "FX_EURUSD",
+   "view": "volbeta"
+  },
+  "fx_risk_betas:volbeta:GBP": {
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:GBP",
+   "root": "FX_GBPUSD",
+   "view": "volbeta"
+  },
+  "fx_risk_betas:volbeta:INR": {
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:INR",
    "root": "FX_USDINR",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDJPY": {
+  "fx_risk_betas:volbeta:JPY": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDJPY",
+   "ref": "fx_risk_betas:volbeta:JPY",
    "root": "FX_USDJPY",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDKRW": {
+  "fx_risk_betas:volbeta:KRW": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDKRW",
+   "ref": "fx_risk_betas:volbeta:KRW",
    "root": "FX_USDKRW",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDMXN": {
+  "fx_risk_betas:volbeta:MXN": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDMXN",
+   "ref": "fx_risk_betas:volbeta:MXN",
    "root": "FX_USDMXN",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDNOK": {
+  "fx_risk_betas:volbeta:NOK": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDNOK",
+   "ref": "fx_risk_betas:volbeta:NOK",
    "root": "FX_USDNOK",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDSEK": {
+  "fx_risk_betas:volbeta:NZD": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDSEK",
+   "ref": "fx_risk_betas:volbeta:NZD",
+   "root": "FX_NZDUSD",
+   "view": "volbeta"
+  },
+  "fx_risk_betas:volbeta:SEK": {
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
+   "key": "fx_risk_betas",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:SEK",
    "root": "FX_USDSEK",
    "view": "volbeta"
   },
-  "fx_risk_betas:volbeta:FX_USDZAR": {
+  "fx_risk_betas:volbeta:ZAR": {
    "domain": "fx",
    "feature": {
     "name": "volbeta"
    },
    "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "fx_risk_betas:volbeta:FX_USDZAR",
+   "ref": "fx_risk_betas:volbeta:ZAR",
    "root": "FX_USDZAR",
    "view": "volbeta"
   },
   "gdpnow": {
    "key": "gdpnow",
+   "keying": "none",
    "kind": "series",
    "name": "gdpnow",
    "ref": "gdpnow",
@@ -2881,12 +3114,14 @@
   "gold_etf_holdings": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "gold_etf_holdings",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "gold_etf_holdings"
   },
   "gpr_index": {
    "key": "gpr_index",
+   "keying": "none",
    "kind": "series",
    "name": "gpr_index",
    "ref": "gpr_index",
@@ -2896,6 +3131,7 @@
   },
   "gulf_shutins:gas": {
    "key": "gulf_shutins",
+   "keying": "none",
    "kind": "event",
    "name": "event:energy_events:gulf_shutin_report:share@product=gas",
    "ref": "gulf_shutins:gas",
@@ -2905,6 +3141,7 @@
   },
   "gulf_shutins:oil": {
    "key": "gulf_shutins",
+   "keying": "none",
    "kind": "event",
    "name": "event:energy_events:gulf_shutin_report:share@product=oil",
    "ref": "gulf_shutins:oil",
@@ -2916,6 +3153,7 @@
    "currency": "AUD",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:AUD",
    "root": "FX_AUDUSD",
@@ -2925,6 +3163,7 @@
    "currency": "BRL",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:BRL",
    "root": "FX_USDBRL",
@@ -2934,63 +3173,17 @@
    "currency": "CNY",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:CNY",
    "root": "FX_USDCNY",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDINR": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDINR",
-   "root": "FX_USDINR",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDKRW": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDKRW",
-   "root": "FX_USDKRW",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDMYR": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDMYR",
-   "root": "FX_USDMYR",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDSGD": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDSGD",
-   "root": "FX_USDSGD",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDTHB": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDTHB",
-   "root": "FX_USDTHB",
-   "view": "cum"
-  },
-  "h10_logfx:FX_USDTWD": {
-   "domain": "fx",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:FX_USDTWD",
-   "root": "FX_USDTWD",
    "view": "cum"
   },
   "h10_logfx:GBP": {
    "currency": "GBP",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:GBP",
    "root": "FX_GBPUSD",
@@ -3000,6 +3193,7 @@
    "currency": "INR",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:INR",
    "root": "FX_USDINR",
@@ -3009,301 +3203,381 @@
    "currency": "JPY",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:JPY",
    "root": "FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:KRW": {
+   "currency": "KRW",
+   "domain": "fx",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:KRW",
+   "root": "FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:MYR": {
+   "currency": "MYR",
+   "domain": "fx",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:MYR",
+   "root": "FX_USDMYR",
+   "view": "cum"
+  },
+  "h10_logfx:SGD": {
+   "currency": "SGD",
+   "domain": "fx",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:SGD",
+   "root": "FX_USDSGD",
+   "view": "cum"
+  },
+  "h10_logfx:THB": {
+   "currency": "THB",
+   "domain": "fx",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:THB",
+   "root": "FX_USDTHB",
+   "view": "cum"
+  },
+  "h10_logfx:TWD": {
+   "currency": "TWD",
+   "domain": "fx",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:TWD",
+   "root": "FX_USDTWD",
    "view": "cum"
   },
   "h10_logfx:ZAR": {
    "currency": "ZAR",
    "domain": "fx",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
    "ref": "h10_logfx:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_AUDUSD": {
+  "h10_logfx:beta252:AUD": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_AUDUSD",
+   "ref": "h10_logfx:beta252:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_EURUSD": {
+  "h10_logfx:beta252:BRL": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:beta252:FX_GBPUSD": {
-   "characteristic": "beta252",
-   "domain": "fx",
-   "function": "basket_beta over 252 rows (the H.10 basket)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:beta252:FX_NZDUSD": {
-   "characteristic": "beta252",
-   "domain": "fx",
-   "function": "basket_beta over 252 rows (the H.10 basket)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:beta252:FX_USDBRL": {
-   "characteristic": "beta252",
-   "domain": "fx",
-   "function": "basket_beta over 252 rows (the H.10 basket)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDBRL",
+   "ref": "h10_logfx:beta252:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDCAD": {
+  "h10_logfx:beta252:CAD": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDCAD",
+   "ref": "h10_logfx:beta252:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDCHF": {
+  "h10_logfx:beta252:CHF": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDCHF",
+   "ref": "h10_logfx:beta252:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDINR": {
+  "h10_logfx:beta252:EUR": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDINR",
+   "ref": "h10_logfx:beta252:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:beta252:GBP": {
+   "characteristic": "beta252",
+   "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:beta252:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:beta252:INR": {
+   "characteristic": "beta252",
+   "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:beta252:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDJPY": {
+  "h10_logfx:beta252:JPY": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDJPY",
+   "ref": "h10_logfx:beta252:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDKRW": {
+  "h10_logfx:beta252:KRW": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDKRW",
+   "ref": "h10_logfx:beta252:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDMXN": {
+  "h10_logfx:beta252:MXN": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDMXN",
+   "ref": "h10_logfx:beta252:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDNOK": {
+  "h10_logfx:beta252:NOK": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDNOK",
+   "ref": "h10_logfx:beta252:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:beta252:FX_USDSEK": {
+  "h10_logfx:beta252:NZD": {
    "characteristic": "beta252",
    "domain": "fx",
    "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDSEK",
-   "root": "FX_USDSEK",
-   "view": "cum"
-  },
-  "h10_logfx:beta252:FX_USDZAR": {
-   "characteristic": "beta252",
-   "domain": "fx",
-   "function": "basket_beta over 252 rows (the H.10 basket)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:beta252:FX_USDZAR",
-   "root": "FX_USDZAR",
-   "view": "cum"
-  },
-  "h10_logfx:coskew252:FX_AUDUSD": {
-   "characteristic": "coskew252",
-   "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_AUDUSD",
-   "root": "FX_AUDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:coskew252:FX_EURUSD": {
-   "characteristic": "coskew252",
-   "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:coskew252:FX_GBPUSD": {
-   "characteristic": "coskew252",
-   "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:coskew252:FX_NZDUSD": {
-   "characteristic": "coskew252",
-   "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_NZDUSD",
+   "ref": "h10_logfx:beta252:NZD",
    "root": "FX_NZDUSD",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDBRL": {
+  "h10_logfx:beta252:SEK": {
+   "characteristic": "beta252",
+   "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:beta252:SEK",
+   "root": "FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:beta252:ZAR": {
+   "characteristic": "beta252",
+   "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:beta252:ZAR",
+   "root": "FX_USDZAR",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:AUD": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDBRL",
+   "ref": "h10_logfx:coskew252:AUD",
+   "root": "FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:BRL": {
+   "characteristic": "coskew252",
+   "domain": "fx",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDCAD": {
+  "h10_logfx:coskew252:CAD": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDCAD",
+   "ref": "h10_logfx:coskew252:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDCHF": {
+  "h10_logfx:coskew252:CHF": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDCHF",
+   "ref": "h10_logfx:coskew252:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDINR": {
+  "h10_logfx:coskew252:EUR": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDINR",
+   "ref": "h10_logfx:coskew252:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:GBP": {
+   "characteristic": "coskew252",
+   "domain": "fx",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:INR": {
+   "characteristic": "coskew252",
+   "domain": "fx",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDJPY": {
+  "h10_logfx:coskew252:JPY": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDJPY",
+   "ref": "h10_logfx:coskew252:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDKRW": {
+  "h10_logfx:coskew252:KRW": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDKRW",
+   "ref": "h10_logfx:coskew252:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDMXN": {
+  "h10_logfx:coskew252:MXN": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDMXN",
+   "ref": "h10_logfx:coskew252:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDNOK": {
+  "h10_logfx:coskew252:NOK": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDNOK",
+   "ref": "h10_logfx:coskew252:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDSEK": {
+  "h10_logfx:coskew252:NZD": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDSEK",
+   "ref": "h10_logfx:coskew252:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:SEK": {
+   "characteristic": "coskew252",
+   "domain": "fx",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:coskew252:FX_USDZAR": {
+  "h10_logfx:coskew252:ZAR": {
    "characteristic": "coskew252",
    "domain": "fx",
-   "function": "coskewness with the H.10 basket over 252 rows",
+   "function": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:coskew252:FX_USDZAR",
+   "ref": "h10_logfx:coskew252:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:holiday_ret:FX_AUDUSD": {
+  "h10_logfx:holiday_ret:AUD": {
    "centres": [
     "UK",
     "JP"
@@ -3315,12 +3589,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_AUDUSD",
+   "ref": "h10_logfx:holiday_ret:AUD",
    "root": "FX_AUDUSD",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_EURUSD": {
+  "h10_logfx:holiday_ret:BRL": {
    "centres": [
     "UK",
     "JP"
@@ -3332,63 +3607,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "holiday_ret"
-  },
-  "h10_logfx:holiday_ret:FX_GBPUSD": {
-   "centres": [
-    "UK",
-    "JP"
-   ],
-   "domain": "fx",
-   "feature": {
-    "calendar": "calendar:holidays:UK+JP",
-    "name": "holiday_ret"
-   },
-   "function": "derived.holiday_ret",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "holiday_ret"
-  },
-  "h10_logfx:holiday_ret:FX_NZDUSD": {
-   "centres": [
-    "UK",
-    "JP"
-   ],
-   "domain": "fx",
-   "feature": {
-    "calendar": "calendar:holidays:UK+JP",
-    "name": "holiday_ret"
-   },
-   "function": "derived.holiday_ret",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "holiday_ret"
-  },
-  "h10_logfx:holiday_ret:FX_USDBRL": {
-   "centres": [
-    "UK",
-    "JP"
-   ],
-   "domain": "fx",
-   "feature": {
-    "calendar": "calendar:holidays:UK+JP",
-    "name": "holiday_ret"
-   },
-   "function": "derived.holiday_ret",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDBRL",
+   "ref": "h10_logfx:holiday_ret:BRL",
    "root": "FX_USDBRL",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDCAD": {
+  "h10_logfx:holiday_ret:CAD": {
    "centres": [
     "UK",
     "JP"
@@ -3400,12 +3625,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDCAD",
+   "ref": "h10_logfx:holiday_ret:CAD",
    "root": "FX_USDCAD",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDCHF": {
+  "h10_logfx:holiday_ret:CHF": {
    "centres": [
     "UK",
     "JP"
@@ -3417,12 +3643,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDCHF",
+   "ref": "h10_logfx:holiday_ret:CHF",
    "root": "FX_USDCHF",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDCNY": {
+  "h10_logfx:holiday_ret:CNY": {
    "centres": [
     "UK",
     "JP"
@@ -3434,12 +3661,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDCNY",
+   "ref": "h10_logfx:holiday_ret:CNY",
    "root": "FX_USDCNY",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDINR": {
+  "h10_logfx:holiday_ret:EUR": {
    "centres": [
     "UK",
     "JP"
@@ -3451,12 +3679,49 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDINR",
+   "ref": "h10_logfx:holiday_ret:EUR",
+   "root": "FX_EURUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:GBP": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:GBP",
+   "root": "FX_GBPUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:INR": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:INR",
    "root": "FX_USDINR",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDJPY": {
+  "h10_logfx:holiday_ret:JPY": {
    "centres": [
     "UK",
     "JP"
@@ -3468,12 +3733,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDJPY",
+   "ref": "h10_logfx:holiday_ret:JPY",
    "root": "FX_USDJPY",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDKRW": {
+  "h10_logfx:holiday_ret:KRW": {
    "centres": [
     "UK",
     "JP"
@@ -3485,12 +3751,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDKRW",
+   "ref": "h10_logfx:holiday_ret:KRW",
    "root": "FX_USDKRW",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDMXN": {
+  "h10_logfx:holiday_ret:MXN": {
    "centres": [
     "UK",
     "JP"
@@ -3502,12 +3769,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDMXN",
+   "ref": "h10_logfx:holiday_ret:MXN",
    "root": "FX_USDMXN",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDMYR": {
+  "h10_logfx:holiday_ret:MYR": {
    "centres": [
     "UK",
     "JP"
@@ -3519,12 +3787,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDMYR",
+   "ref": "h10_logfx:holiday_ret:MYR",
    "root": "FX_USDMYR",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDNOK": {
+  "h10_logfx:holiday_ret:NOK": {
    "centres": [
     "UK",
     "JP"
@@ -3536,12 +3805,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDNOK",
+   "ref": "h10_logfx:holiday_ret:NOK",
    "root": "FX_USDNOK",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDSEK": {
+  "h10_logfx:holiday_ret:NZD": {
    "centres": [
     "UK",
     "JP"
@@ -3553,12 +3823,31 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDSEK",
+   "ref": "h10_logfx:holiday_ret:NZD",
+   "root": "FX_NZDUSD",
+   "view": "holiday_ret"
+  },
+  "h10_logfx:holiday_ret:SEK": {
+   "centres": [
+    "UK",
+    "JP"
+   ],
+   "domain": "fx",
+   "feature": {
+    "calendar": "calendar:holidays:UK+JP",
+    "name": "holiday_ret"
+   },
+   "function": "derived.holiday_ret",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:holiday_ret:SEK",
    "root": "FX_USDSEK",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDSGD": {
+  "h10_logfx:holiday_ret:SGD": {
    "centres": [
     "UK",
     "JP"
@@ -3570,12 +3859,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDSGD",
+   "ref": "h10_logfx:holiday_ret:SGD",
    "root": "FX_USDSGD",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDTHB": {
+  "h10_logfx:holiday_ret:THB": {
    "centres": [
     "UK",
     "JP"
@@ -3587,12 +3877,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDTHB",
+   "ref": "h10_logfx:holiday_ret:THB",
    "root": "FX_USDTHB",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDTWD": {
+  "h10_logfx:holiday_ret:TWD": {
    "centres": [
     "UK",
     "JP"
@@ -3604,12 +3895,13 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDTWD",
+   "ref": "h10_logfx:holiday_ret:TWD",
    "root": "FX_USDTWD",
    "view": "holiday_ret"
   },
-  "h10_logfx:holiday_ret:FX_USDZAR": {
+  "h10_logfx:holiday_ret:ZAR": {
    "centres": [
     "UK",
     "JP"
@@ -3621,1176 +3913,1298 @@
    },
    "function": "derived.holiday_ret",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:holiday_ret:FX_USDZAR",
+   "ref": "h10_logfx:holiday_ret:ZAR",
    "root": "FX_USDZAR",
    "view": "holiday_ret"
   },
-  "h10_logfx:idvol63:FX_AUDUSD": {
+  "h10_logfx:idvol63:AUD": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_AUDUSD",
+   "ref": "h10_logfx:idvol63:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_EURUSD": {
+  "h10_logfx:idvol63:BRL": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:idvol63:FX_GBPUSD": {
-   "characteristic": "idvol63",
-   "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:idvol63:FX_NZDUSD": {
-   "characteristic": "idvol63",
-   "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:idvol63:FX_USDBRL": {
-   "characteristic": "idvol63",
-   "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDBRL",
+   "ref": "h10_logfx:idvol63:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDCAD": {
+  "h10_logfx:idvol63:CAD": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDCAD",
+   "ref": "h10_logfx:idvol63:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDCHF": {
+  "h10_logfx:idvol63:CHF": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDCHF",
+   "ref": "h10_logfx:idvol63:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDINR": {
+  "h10_logfx:idvol63:EUR": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDINR",
+   "ref": "h10_logfx:idvol63:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:GBP": {
+   "characteristic": "idvol63",
+   "domain": "fx",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:INR": {
+   "characteristic": "idvol63",
+   "domain": "fx",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDJPY": {
+  "h10_logfx:idvol63:JPY": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDJPY",
+   "ref": "h10_logfx:idvol63:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDKRW": {
+  "h10_logfx:idvol63:KRW": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDKRW",
+   "ref": "h10_logfx:idvol63:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDMXN": {
+  "h10_logfx:idvol63:MXN": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDMXN",
+   "ref": "h10_logfx:idvol63:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDNOK": {
+  "h10_logfx:idvol63:NOK": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDNOK",
+   "ref": "h10_logfx:idvol63:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDSEK": {
+  "h10_logfx:idvol63:NZD": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDSEK",
+   "ref": "h10_logfx:idvol63:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:SEK": {
+   "characteristic": "idvol63",
+   "domain": "fx",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:idvol63:FX_USDZAR": {
+  "h10_logfx:idvol63:ZAR": {
    "characteristic": "idvol63",
    "domain": "fx",
-   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+   "function": "residual standard deviation against the equal-weight basket over 63 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:idvol63:FX_USDZAR",
+   "ref": "h10_logfx:idvol63:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:partners:FX_AUDUSD": {
+  "h10_logfx:partners:AUD": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_AUDUSD"
+   "ref": "h10_logfx:partners:AUD"
   },
-  "h10_logfx:partners:FX_EURUSD": {
+  "h10_logfx:partners:BRL": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_EURUSD"
+   "ref": "h10_logfx:partners:BRL"
   },
-  "h10_logfx:partners:FX_GBPUSD": {
+  "h10_logfx:partners:CAD": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_GBPUSD"
+   "ref": "h10_logfx:partners:CAD"
   },
-  "h10_logfx:partners:FX_NZDUSD": {
+  "h10_logfx:partners:CHF": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_NZDUSD"
+   "ref": "h10_logfx:partners:CHF"
   },
-  "h10_logfx:partners:FX_USDBRL": {
+  "h10_logfx:partners:EUR": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDBRL"
+   "ref": "h10_logfx:partners:EUR"
   },
-  "h10_logfx:partners:FX_USDCAD": {
+  "h10_logfx:partners:GBP": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDCAD"
+   "ref": "h10_logfx:partners:GBP"
   },
-  "h10_logfx:partners:FX_USDCHF": {
+  "h10_logfx:partners:INR": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDCHF"
+   "ref": "h10_logfx:partners:INR"
   },
-  "h10_logfx:partners:FX_USDINR": {
+  "h10_logfx:partners:JPY": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDINR"
+   "ref": "h10_logfx:partners:JPY"
   },
-  "h10_logfx:partners:FX_USDJPY": {
+  "h10_logfx:partners:KRW": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDJPY"
+   "ref": "h10_logfx:partners:KRW"
   },
-  "h10_logfx:partners:FX_USDKRW": {
+  "h10_logfx:partners:MXN": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDKRW"
+   "ref": "h10_logfx:partners:MXN"
   },
-  "h10_logfx:partners:FX_USDMXN": {
+  "h10_logfx:partners:NOK": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDMXN"
+   "ref": "h10_logfx:partners:NOK"
   },
-  "h10_logfx:partners:FX_USDNOK": {
+  "h10_logfx:partners:NZD": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDNOK"
+   "ref": "h10_logfx:partners:NZD"
   },
-  "h10_logfx:partners:FX_USDSEK": {
+  "h10_logfx:partners:SEK": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDSEK"
+   "ref": "h10_logfx:partners:SEK"
   },
-  "h10_logfx:partners:FX_USDZAR": {
+  "h10_logfx:partners:ZAR": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "not_captured",
-   "ref": "h10_logfx:partners:FX_USDZAR"
+   "ref": "h10_logfx:partners:ZAR"
   },
-  "h10_logfx:resmom:FX_AUDUSD": {
+  "h10_logfx:resmom:AUD": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_AUDUSD",
+   "ref": "h10_logfx:resmom:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_EURUSD": {
+  "h10_logfx:resmom:BRL": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:resmom:FX_GBPUSD": {
-   "characteristic": "resmom",
-   "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:resmom:FX_NZDUSD": {
-   "characteristic": "resmom",
-   "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:resmom:FX_USDBRL": {
-   "characteristic": "resmom",
-   "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDBRL",
+   "ref": "h10_logfx:resmom:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDCAD": {
+  "h10_logfx:resmom:CAD": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDCAD",
+   "ref": "h10_logfx:resmom:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDCHF": {
+  "h10_logfx:resmom:CHF": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDCHF",
+   "ref": "h10_logfx:resmom:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDINR": {
+  "h10_logfx:resmom:EUR": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDINR",
+   "ref": "h10_logfx:resmom:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:GBP": {
+   "characteristic": "resmom",
+   "domain": "fx",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:INR": {
+   "characteristic": "resmom",
+   "domain": "fx",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDJPY": {
+  "h10_logfx:resmom:JPY": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDJPY",
+   "ref": "h10_logfx:resmom:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDKRW": {
+  "h10_logfx:resmom:KRW": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDKRW",
+   "ref": "h10_logfx:resmom:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDMXN": {
+  "h10_logfx:resmom:MXN": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDMXN",
+   "ref": "h10_logfx:resmom:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDNOK": {
+  "h10_logfx:resmom:NOK": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDNOK",
+   "ref": "h10_logfx:resmom:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDSEK": {
+  "h10_logfx:resmom:NZD": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDSEK",
+   "ref": "h10_logfx:resmom:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:SEK": {
+   "characteristic": "resmom",
+   "domain": "fx",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:resmom:FX_USDZAR": {
+  "h10_logfx:resmom:ZAR": {
    "characteristic": "resmom",
    "domain": "fx",
-   "function": "residual momentum (returns net of the basket beta)",
+   "function": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the 126 rows before",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:resmom:FX_USDZAR",
+   "ref": "h10_logfx:resmom:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_AUDUSD": {
+  "h10_logfx:ret5:AUD": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_AUDUSD",
+   "ref": "h10_logfx:ret5:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_EURUSD": {
+  "h10_logfx:ret5:BRL": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:ret5:FX_GBPUSD": {
-   "characteristic": "ret5",
-   "domain": "fx",
-   "function": "5-row return",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:ret5:FX_NZDUSD": {
-   "characteristic": "ret5",
-   "domain": "fx",
-   "function": "5-row return",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:ret5:FX_USDBRL": {
-   "characteristic": "ret5",
-   "domain": "fx",
-   "function": "5-row return",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDBRL",
+   "ref": "h10_logfx:ret5:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDCAD": {
+  "h10_logfx:ret5:CAD": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDCAD",
+   "ref": "h10_logfx:ret5:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDCHF": {
+  "h10_logfx:ret5:CHF": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDCHF",
+   "ref": "h10_logfx:ret5:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDINR": {
+  "h10_logfx:ret5:EUR": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDINR",
+   "ref": "h10_logfx:ret5:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:GBP": {
+   "characteristic": "ret5",
+   "domain": "fx",
+   "function": "5-row return",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:INR": {
+   "characteristic": "ret5",
+   "domain": "fx",
+   "function": "5-row return",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDJPY": {
+  "h10_logfx:ret5:JPY": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDJPY",
+   "ref": "h10_logfx:ret5:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDKRW": {
+  "h10_logfx:ret5:KRW": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDKRW",
+   "ref": "h10_logfx:ret5:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDMXN": {
+  "h10_logfx:ret5:MXN": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDMXN",
+   "ref": "h10_logfx:ret5:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDNOK": {
+  "h10_logfx:ret5:NOK": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDNOK",
+   "ref": "h10_logfx:ret5:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDSEK": {
+  "h10_logfx:ret5:NZD": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDSEK",
+   "ref": "h10_logfx:ret5:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:SEK": {
+   "characteristic": "ret5",
+   "domain": "fx",
+   "function": "5-row return",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:ret5:FX_USDZAR": {
+  "h10_logfx:ret5:ZAR": {
    "characteristic": "ret5",
    "domain": "fx",
    "function": "5-row return",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:ret5:FX_USDZAR",
+   "ref": "h10_logfx:ret5:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:rvol20:FX_AUDUSD": {
+  "h10_logfx:rvol20:AUD": {
    "characteristic": "rvol20",
    "domain": "fx",
    "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_AUDUSD",
+   "ref": "h10_logfx:rvol20:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:rvol20:FX_EURUSD": {
+  "h10_logfx:rvol20:CAD": {
    "characteristic": "rvol20",
    "domain": "fx",
    "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:rvol20:FX_GBPUSD": {
-   "characteristic": "rvol20",
-   "domain": "fx",
-   "function": "realised volatility over 20 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:rvol20:FX_NZDUSD": {
-   "characteristic": "rvol20",
-   "domain": "fx",
-   "function": "realised volatility over 20 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:rvol20:FX_USDCAD": {
-   "characteristic": "rvol20",
-   "domain": "fx",
-   "function": "realised volatility over 20 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_USDCAD",
+   "ref": "h10_logfx:rvol20:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:rvol20:FX_USDCHF": {
+  "h10_logfx:rvol20:CHF": {
    "characteristic": "rvol20",
    "domain": "fx",
    "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_USDCHF",
+   "ref": "h10_logfx:rvol20:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:rvol20:FX_USDJPY": {
+  "h10_logfx:rvol20:EUR": {
    "characteristic": "rvol20",
    "domain": "fx",
    "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_USDJPY",
-   "root": "FX_USDJPY",
-   "view": "cum"
-  },
-  "h10_logfx:rvol20:FX_USDNOK": {
-   "characteristic": "rvol20",
-   "domain": "fx",
-   "function": "realised volatility over 20 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_USDNOK",
-   "root": "FX_USDNOK",
-   "view": "cum"
-  },
-  "h10_logfx:rvol20:FX_USDSEK": {
-   "characteristic": "rvol20",
-   "domain": "fx",
-   "function": "realised volatility over 20 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:rvol20:FX_USDSEK",
-   "root": "FX_USDSEK",
-   "view": "cum"
-  },
-  "h10_logfx:seas:FX_AUDUSD": {
-   "characteristic": "seas",
-   "domain": "fx",
-   "function": "same-calendar-month return seasonality",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:seas:FX_AUDUSD",
-   "root": "FX_AUDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:seas:FX_EURUSD": {
-   "characteristic": "seas",
-   "domain": "fx",
-   "function": "same-calendar-month return seasonality",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:seas:FX_EURUSD",
+   "ref": "h10_logfx:rvol20:EUR",
    "root": "FX_EURUSD",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_GBPUSD": {
-   "characteristic": "seas",
+  "h10_logfx:rvol20:GBP": {
+   "characteristic": "rvol20",
    "domain": "fx",
-   "function": "same-calendar-month return seasonality",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_GBPUSD",
+   "ref": "h10_logfx:rvol20:GBP",
    "root": "FX_GBPUSD",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_NZDUSD": {
-   "characteristic": "seas",
+  "h10_logfx:rvol20:JPY": {
+   "characteristic": "rvol20",
    "domain": "fx",
-   "function": "same-calendar-month return seasonality",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_NZDUSD",
+   "ref": "h10_logfx:rvol20:JPY",
+   "root": "FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:rvol20:NOK": {
+   "characteristic": "rvol20",
+   "domain": "fx",
+   "function": "realised volatility over 20 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:rvol20:NOK",
+   "root": "FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:rvol20:NZD": {
+   "characteristic": "rvol20",
+   "domain": "fx",
+   "function": "realised volatility over 20 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:rvol20:NZD",
    "root": "FX_NZDUSD",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDBRL": {
+  "h10_logfx:rvol20:SEK": {
+   "characteristic": "rvol20",
+   "domain": "fx",
+   "function": "realised volatility over 20 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:rvol20:SEK",
+   "root": "FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:seas:AUD": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDBRL",
+   "ref": "h10_logfx:seas:AUD",
+   "root": "FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:seas:BRL": {
+   "characteristic": "seas",
+   "domain": "fx",
+   "function": "same-calendar-month return seasonality",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:seas:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDCAD": {
+  "h10_logfx:seas:CAD": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDCAD",
+   "ref": "h10_logfx:seas:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDCHF": {
+  "h10_logfx:seas:CHF": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDCHF",
+   "ref": "h10_logfx:seas:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDINR": {
+  "h10_logfx:seas:EUR": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDINR",
+   "ref": "h10_logfx:seas:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:seas:GBP": {
+   "characteristic": "seas",
+   "domain": "fx",
+   "function": "same-calendar-month return seasonality",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:seas:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:seas:INR": {
+   "characteristic": "seas",
+   "domain": "fx",
+   "function": "same-calendar-month return seasonality",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:seas:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDJPY": {
+  "h10_logfx:seas:JPY": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDJPY",
+   "ref": "h10_logfx:seas:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDKRW": {
+  "h10_logfx:seas:KRW": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDKRW",
+   "ref": "h10_logfx:seas:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDMXN": {
+  "h10_logfx:seas:MXN": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDMXN",
+   "ref": "h10_logfx:seas:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDNOK": {
+  "h10_logfx:seas:NOK": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDNOK",
+   "ref": "h10_logfx:seas:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDSEK": {
+  "h10_logfx:seas:NZD": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDSEK",
+   "ref": "h10_logfx:seas:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:seas:SEK": {
+   "characteristic": "seas",
+   "domain": "fx",
+   "function": "same-calendar-month return seasonality",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:seas:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:seas:FX_USDZAR": {
+  "h10_logfx:seas:ZAR": {
    "characteristic": "seas",
    "domain": "fx",
    "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:seas:FX_USDZAR",
+   "ref": "h10_logfx:seas:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_AUDUSD": {
+  "h10_logfx:skew126:AUD": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_AUDUSD",
+   "ref": "h10_logfx:skew126:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_EURUSD": {
+  "h10_logfx:skew126:BRL": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew126:FX_GBPUSD": {
-   "characteristic": "skew126",
-   "domain": "fx",
-   "function": "return skewness over 126 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew126:FX_NZDUSD": {
-   "characteristic": "skew126",
-   "domain": "fx",
-   "function": "return skewness over 126 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew126:FX_USDBRL": {
-   "characteristic": "skew126",
-   "domain": "fx",
-   "function": "return skewness over 126 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDBRL",
+   "ref": "h10_logfx:skew126:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDCAD": {
+  "h10_logfx:skew126:CAD": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDCAD",
+   "ref": "h10_logfx:skew126:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDCHF": {
+  "h10_logfx:skew126:CHF": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDCHF",
+   "ref": "h10_logfx:skew126:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDINR": {
+  "h10_logfx:skew126:EUR": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDINR",
+   "ref": "h10_logfx:skew126:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:GBP": {
+   "characteristic": "skew126",
+   "domain": "fx",
+   "function": "return skewness over 126 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:INR": {
+   "characteristic": "skew126",
+   "domain": "fx",
+   "function": "return skewness over 126 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDJPY": {
+  "h10_logfx:skew126:JPY": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDJPY",
+   "ref": "h10_logfx:skew126:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDKRW": {
+  "h10_logfx:skew126:KRW": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDKRW",
+   "ref": "h10_logfx:skew126:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDMXN": {
+  "h10_logfx:skew126:MXN": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDMXN",
+   "ref": "h10_logfx:skew126:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDNOK": {
+  "h10_logfx:skew126:NOK": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDNOK",
+   "ref": "h10_logfx:skew126:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDSEK": {
+  "h10_logfx:skew126:NZD": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDSEK",
+   "ref": "h10_logfx:skew126:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew126:SEK": {
+   "characteristic": "skew126",
+   "domain": "fx",
+   "function": "return skewness over 126 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew126:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:skew126:FX_USDZAR": {
+  "h10_logfx:skew126:ZAR": {
    "characteristic": "skew126",
    "domain": "fx",
    "function": "return skewness over 126 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew126:FX_USDZAR",
+   "ref": "h10_logfx:skew126:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_AUDUSD": {
+  "h10_logfx:skew252:AUD": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_AUDUSD",
+   "ref": "h10_logfx:skew252:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_EURUSD": {
+  "h10_logfx:skew252:BRL": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew252:FX_GBPUSD": {
-   "characteristic": "skew252",
-   "domain": "fx",
-   "function": "return skewness over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew252:FX_NZDUSD": {
-   "characteristic": "skew252",
-   "domain": "fx",
-   "function": "return skewness over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:skew252:FX_USDBRL": {
-   "characteristic": "skew252",
-   "domain": "fx",
-   "function": "return skewness over 252 rows",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDBRL",
+   "ref": "h10_logfx:skew252:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDCAD": {
+  "h10_logfx:skew252:CAD": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDCAD",
+   "ref": "h10_logfx:skew252:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDCHF": {
+  "h10_logfx:skew252:CHF": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDCHF",
+   "ref": "h10_logfx:skew252:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDINR": {
+  "h10_logfx:skew252:EUR": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDINR",
+   "ref": "h10_logfx:skew252:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew252:GBP": {
+   "characteristic": "skew252",
+   "domain": "fx",
+   "function": "return skewness over 252 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew252:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew252:INR": {
+   "characteristic": "skew252",
+   "domain": "fx",
+   "function": "return skewness over 252 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew252:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDJPY": {
+  "h10_logfx:skew252:JPY": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDJPY",
+   "ref": "h10_logfx:skew252:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDKRW": {
+  "h10_logfx:skew252:KRW": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDKRW",
+   "ref": "h10_logfx:skew252:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDMXN": {
+  "h10_logfx:skew252:MXN": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDMXN",
+   "ref": "h10_logfx:skew252:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDNOK": {
+  "h10_logfx:skew252:NOK": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDNOK",
+   "ref": "h10_logfx:skew252:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDSEK": {
+  "h10_logfx:skew252:NZD": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDSEK",
+   "ref": "h10_logfx:skew252:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:skew252:SEK": {
+   "characteristic": "skew252",
+   "domain": "fx",
+   "function": "return skewness over 252 rows",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:skew252:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:skew252:FX_USDZAR": {
+  "h10_logfx:skew252:ZAR": {
    "characteristic": "skew252",
    "domain": "fx",
    "function": "return skewness over 252 rows",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:skew252:FX_USDZAR",
+   "ref": "h10_logfx:skew252:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_AUDUSD": {
+  "h10_logfx:streak:AUD": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_AUDUSD",
+   "ref": "h10_logfx:streak:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_EURUSD": {
+  "h10_logfx:streak:BRL": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:streak:FX_GBPUSD": {
-   "characteristic": "streak",
-   "domain": "fx",
-   "function": "signed run of same-sign returns",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:streak:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:streak:FX_NZDUSD": {
-   "characteristic": "streak",
-   "domain": "fx",
-   "function": "signed run of same-sign returns",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:streak:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:streak:FX_USDBRL": {
-   "characteristic": "streak",
-   "domain": "fx",
-   "function": "signed run of same-sign returns",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDBRL",
+   "ref": "h10_logfx:streak:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDCAD": {
+  "h10_logfx:streak:CAD": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDCAD",
+   "ref": "h10_logfx:streak:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDCHF": {
+  "h10_logfx:streak:CHF": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDCHF",
+   "ref": "h10_logfx:streak:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDINR": {
+  "h10_logfx:streak:EUR": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDINR",
+   "ref": "h10_logfx:streak:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:streak:GBP": {
+   "characteristic": "streak",
+   "domain": "fx",
+   "function": "signed run of same-sign returns",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:streak:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:streak:INR": {
+   "characteristic": "streak",
+   "domain": "fx",
+   "function": "signed run of same-sign returns",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:streak:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDJPY": {
+  "h10_logfx:streak:JPY": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDJPY",
+   "ref": "h10_logfx:streak:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDKRW": {
+  "h10_logfx:streak:KRW": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDKRW",
+   "ref": "h10_logfx:streak:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDMXN": {
+  "h10_logfx:streak:MXN": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDMXN",
+   "ref": "h10_logfx:streak:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDNOK": {
+  "h10_logfx:streak:NOK": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDNOK",
+   "ref": "h10_logfx:streak:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDSEK": {
+  "h10_logfx:streak:NZD": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDSEK",
+   "ref": "h10_logfx:streak:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:streak:SEK": {
+   "characteristic": "streak",
+   "domain": "fx",
+   "function": "signed run of same-sign returns",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:streak:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:streak:FX_USDZAR": {
+  "h10_logfx:streak:ZAR": {
    "characteristic": "streak",
    "domain": "fx",
    "function": "signed run of same-sign returns",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:streak:FX_USDZAR",
+   "ref": "h10_logfx:streak:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
@@ -4802,147 +5216,162 @@
     "op": "log"
    },
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "derived",
    "name": "h10_logfx:usd_broad",
    "ref": "h10_logfx:usd_broad"
   },
-  "h10_logfx:w52:FX_AUDUSD": {
+  "h10_logfx:w52:AUD": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_AUDUSD",
+   "ref": "h10_logfx:w52:AUD",
    "root": "FX_AUDUSD",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_EURUSD": {
+  "h10_logfx:w52:BRL": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_EURUSD",
-   "root": "FX_EURUSD",
-   "view": "cum"
-  },
-  "h10_logfx:w52:FX_GBPUSD": {
-   "characteristic": "w52",
-   "domain": "fx",
-   "function": "52-week-high proximity (252 rows) of the cum view",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:w52:FX_GBPUSD",
-   "root": "FX_GBPUSD",
-   "view": "cum"
-  },
-  "h10_logfx:w52:FX_NZDUSD": {
-   "characteristic": "w52",
-   "domain": "fx",
-   "function": "52-week-high proximity (252 rows) of the cum view",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:w52:FX_NZDUSD",
-   "root": "FX_NZDUSD",
-   "view": "cum"
-  },
-  "h10_logfx:w52:FX_USDBRL": {
-   "characteristic": "w52",
-   "domain": "fx",
-   "function": "52-week-high proximity (252 rows) of the cum view",
-   "key": "h10_logfx",
-   "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDBRL",
+   "ref": "h10_logfx:w52:BRL",
    "root": "FX_USDBRL",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDCAD": {
+  "h10_logfx:w52:CAD": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDCAD",
+   "ref": "h10_logfx:w52:CAD",
    "root": "FX_USDCAD",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDCHF": {
+  "h10_logfx:w52:CHF": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDCHF",
+   "ref": "h10_logfx:w52:CHF",
    "root": "FX_USDCHF",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDINR": {
+  "h10_logfx:w52:EUR": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDINR",
+   "ref": "h10_logfx:w52:EUR",
+   "root": "FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:w52:GBP": {
+   "characteristic": "w52",
+   "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:w52:GBP",
+   "root": "FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:w52:INR": {
+   "characteristic": "w52",
+   "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:w52:INR",
    "root": "FX_USDINR",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDJPY": {
+  "h10_logfx:w52:JPY": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDJPY",
+   "ref": "h10_logfx:w52:JPY",
    "root": "FX_USDJPY",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDKRW": {
+  "h10_logfx:w52:KRW": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDKRW",
+   "ref": "h10_logfx:w52:KRW",
    "root": "FX_USDKRW",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDMXN": {
+  "h10_logfx:w52:MXN": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDMXN",
+   "ref": "h10_logfx:w52:MXN",
    "root": "FX_USDMXN",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDNOK": {
+  "h10_logfx:w52:NOK": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDNOK",
+   "ref": "h10_logfx:w52:NOK",
    "root": "FX_USDNOK",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDSEK": {
+  "h10_logfx:w52:NZD": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDSEK",
+   "ref": "h10_logfx:w52:NZD",
+   "root": "FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:w52:SEK": {
+   "characteristic": "w52",
+   "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
+   "key": "h10_logfx",
+   "keying": "instrument",
+   "kind": "panel",
+   "ref": "h10_logfx:w52:SEK",
    "root": "FX_USDSEK",
    "view": "cum"
   },
-  "h10_logfx:w52:FX_USDZAR": {
+  "h10_logfx:w52:ZAR": {
    "characteristic": "w52",
    "domain": "fx",
    "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
+   "keying": "instrument",
    "kind": "panel",
-   "ref": "h10_logfx:w52:FX_USDZAR",
+   "ref": "h10_logfx:w52:ZAR",
    "root": "FX_USDZAR",
    "view": "cum"
   },
@@ -4955,12 +5384,14 @@
     "op": "diff"
    },
    "key": "h15_curve",
+   "keying": "none",
    "kind": "derived",
    "name": "h15_curve:slope_10y_2y",
    "ref": "h15_curve:slope_10y_2y"
   },
   "h15_curve:tips10": {
    "key": "h15_curve",
+   "keying": "none",
    "kind": "series",
    "name": "tips_10y",
    "ref": "h15_curve:tips10",
@@ -4970,6 +5401,7 @@
   },
   "h41:custody": {
    "key": "h41",
+   "keying": "none",
    "kind": "series",
    "name": "h41_custody",
    "ref": "h41:custody",
@@ -4979,6 +5411,7 @@
   },
   "h41:reserves": {
    "key": "h41",
+   "keying": "none",
    "kind": "series",
    "name": "h41_reserves",
    "ref": "h41:reserves",
@@ -4988,6 +5421,7 @@
   },
   "h41:soma": {
    "key": "h41",
+   "keying": "none",
    "kind": "series",
    "name": "h41_soma_treasuries",
    "ref": "h41:soma",
@@ -4997,6 +5431,7 @@
   },
   "h41:swaps": {
    "key": "h41",
+   "keying": "none",
    "kind": "series",
    "name": "h41_swaps",
    "ref": "h41:swaps",
@@ -5006,6 +5441,7 @@
   },
   "harvest_active:corn": {
    "key": "harvest_active",
+   "keying": "none",
    "kind": "series",
    "name": "harvest_active:corn",
    "ref": "harvest_active:corn",
@@ -5015,6 +5451,7 @@
   },
   "harvest_active:cotton": {
    "key": "harvest_active",
+   "keying": "none",
    "kind": "series",
    "name": "harvest_active:cotton",
    "ref": "harvest_active:cotton",
@@ -5024,6 +5461,7 @@
   },
   "harvest_active:soybeans": {
    "key": "harvest_active",
+   "keying": "none",
    "kind": "series",
    "name": "harvest_active:soybeans",
    "ref": "harvest_active:soybeans",
@@ -5033,6 +5471,7 @@
   },
   "harvest_active:winter_wheat": {
    "key": "harvest_active",
+   "keying": "none",
    "kind": "series",
    "name": "harvest_active:winter_wheat",
    "ref": "harvest_active:winter_wheat",
@@ -5049,12 +5488,14 @@
     "op": "sum"
    },
    "key": "hdd_anomaly",
+   "keying": "none",
    "kind": "derived",
    "name": "hdd_anomaly",
    "ref": "hdd_anomaly"
   },
   "hogs_pigs": {
    "key": "hogs_pigs",
+   "keying": "none",
    "kind": "series",
    "name": "hogs_pigs",
    "ref": "hogs_pigs",
@@ -5065,6 +5506,7 @@
   "ig_issuance": {
    "detail": "vendors",
    "key": "ig_issuance",
+   "keying": "none",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "ig_issuance"
@@ -5072,12 +5514,14 @@
   "imd_monsoon": {
    "detail": "IMD weekly rainfall statements",
    "key": "imd_monsoon",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "imd_monsoon"
   },
   "india_gold_duty": {
    "key": "india_gold_duty",
+   "keying": "none",
    "kind": "event",
    "name": "event:commodity_policy_events:import_duty_change:change_pp",
    "ref": "india_gold_duty",
@@ -5087,6 +5531,7 @@
   },
   "industrial_production:BR": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:BR",
    "ref": "industrial_production:BR",
@@ -5096,6 +5541,7 @@
   },
   "industrial_production:CL": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:CL",
    "ref": "industrial_production:CL",
@@ -5106,12 +5552,14 @@
   "industrial_production:CO": {
    "detail": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only xlsx (not built); the ALFRED manufacturing proxy (COLPRMNTO01IXOBM) was rejected by master: it ends in February 2024, so it cannot feed forward recording",
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "industrial_production:CO"
   },
   "industrial_production:CZ": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:CZ",
    "ref": "industrial_production:CZ",
@@ -5121,6 +5569,7 @@
   },
   "industrial_production:HU": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:HU",
    "ref": "industrial_production:HU",
@@ -5130,6 +5579,7 @@
   },
   "industrial_production:KR": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:KR",
    "ref": "industrial_production:KR",
@@ -5139,6 +5589,7 @@
   },
   "industrial_production:MX": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:MX",
    "ref": "industrial_production:MX",
@@ -5148,6 +5599,7 @@
   },
   "industrial_production:PL": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:PL",
    "ref": "industrial_production:PL",
@@ -5158,12 +5610,14 @@
   "industrial_production:TH": {
    "detail": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated downloads and the BOT API needs a free key the owner would hold",
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "industrial_production:TH"
   },
   "industrial_production:ZA": {
    "key": "industrial_production",
+   "keying": "entity",
    "kind": "series",
    "name": "industrial_production:ZA",
    "ref": "industrial_production:ZA",
@@ -5173,6 +5627,7 @@
   },
   "jobless_claims": {
    "key": "jobless_claims",
+   "keying": "none",
    "kind": "series",
    "name": "jobless_claims",
    "ref": "jobless_claims",
@@ -5182,6 +5637,7 @@
   },
   "jp_intervention": {
    "key": "jp_intervention",
+   "keying": "none",
    "kind": "series",
    "name": "jp_intervention",
    "ref": "jp_intervention",
@@ -5191,6 +5647,7 @@
   },
   "jp_mof_flows": {
    "key": "jp_mof_flows",
+   "keying": "none",
    "kind": "series",
    "name": "jp_mof_flows",
    "ref": "jp_mof_flows",
@@ -5201,6 +5658,7 @@
   "levetf_rebalance:CL": {
    "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
    "key": "levetf_rebalance",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "levetf_rebalance:CL"
@@ -5208,6 +5666,7 @@
   "levetf_rebalance:GC": {
    "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
    "key": "levetf_rebalance",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "levetf_rebalance:GC"
@@ -5215,6 +5674,7 @@
   "levetf_rebalance:NG": {
    "detail": "issuer daily holdings of leveraged and inverse commodity ETFs: licence and 2010-2019 history unverified (03-D12); the formula is runner-side",
    "key": "levetf_rebalance",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "levetf_rebalance:NG"
@@ -5222,6 +5682,7 @@
   "loadshedding": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "loadshedding",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "loadshedding"
@@ -5229,12 +5690,14 @@
   "mba_refi": {
    "detail": "MBA history licence unknown",
    "key": "mba_refi",
+   "keying": "none",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "mba_refi"
   },
   "nbs_pmi": {
    "key": "nbs_pmi",
+   "keying": "none",
    "kind": "series",
    "name": "nbs_pmi",
    "ref": "nbs_pmi",
@@ -5244,6 +5707,7 @@
   },
   "nfa_gdp:AU": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:AU",
    "ref": "nfa_gdp:AU",
@@ -5253,6 +5717,7 @@
   },
   "nfa_gdp:BR": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:BR",
    "ref": "nfa_gdp:BR",
@@ -5262,6 +5727,7 @@
   },
   "nfa_gdp:CA": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:CA",
    "ref": "nfa_gdp:CA",
@@ -5271,6 +5737,7 @@
   },
   "nfa_gdp:CH": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:CH",
    "ref": "nfa_gdp:CH",
@@ -5280,6 +5747,7 @@
   },
   "nfa_gdp:EA": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:EA",
    "ref": "nfa_gdp:EA",
@@ -5289,6 +5757,7 @@
   },
   "nfa_gdp:GB": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:GB",
    "ref": "nfa_gdp:GB",
@@ -5298,6 +5767,7 @@
   },
   "nfa_gdp:IN": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:IN",
    "ref": "nfa_gdp:IN",
@@ -5307,6 +5777,7 @@
   },
   "nfa_gdp:JP": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:JP",
    "ref": "nfa_gdp:JP",
@@ -5316,6 +5787,7 @@
   },
   "nfa_gdp:KR": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:KR",
    "ref": "nfa_gdp:KR",
@@ -5325,6 +5797,7 @@
   },
   "nfa_gdp:MX": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:MX",
    "ref": "nfa_gdp:MX",
@@ -5334,6 +5807,7 @@
   },
   "nfa_gdp:NO": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:NO",
    "ref": "nfa_gdp:NO",
@@ -5343,6 +5817,7 @@
   },
   "nfa_gdp:NZ": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:NZ",
    "ref": "nfa_gdp:NZ",
@@ -5352,6 +5827,7 @@
   },
   "nfa_gdp:SE": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:SE",
    "ref": "nfa_gdp:SE",
@@ -5361,6 +5837,7 @@
   },
   "nfa_gdp:ZA": {
    "key": "nfa_gdp",
+   "keying": "entity",
    "kind": "series",
    "name": "nfa_gdp:ZA",
    "ref": "nfa_gdp:ZA",
@@ -5370,6 +5847,7 @@
   },
   "norges_fx": {
    "key": "norges_fx",
+   "keying": "none",
    "kind": "series",
    "name": "norges_fx",
    "ref": "norges_fx",
@@ -5379,6 +5857,7 @@
   },
   "oni_index": {
    "key": "oni_index",
+   "keying": "none",
    "kind": "series",
    "name": "oni_index",
    "ref": "oni_index",
@@ -5388,6 +5867,7 @@
   },
   "opec_quota_change": {
    "key": "opec_quota_change",
+   "keying": "none",
    "kind": "event",
    "name": "event:commodity_policy_events:production_target:change_kbd",
    "ref": "opec_quota_change",
@@ -5398,6 +5878,7 @@
   "pboc_gold": {
    "detail": "PBoC monthly reserve template",
    "key": "pboc_gold",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "pboc_gold"
@@ -5410,11 +5891,13 @@
    },
    "function": "hte.derived.named('pgm')",
    "key": "pgm_ratio",
+   "keying": "none",
    "kind": "runner_derived",
    "ref": "pgm_ratio"
   },
   "planting_progress": {
    "key": "planting_progress",
+   "keying": "none",
    "kind": "series",
    "name": "planting_progress",
    "ref": "planting_progress",
@@ -5424,6 +5907,7 @@
   },
   "primary_dealer_positions": {
    "key": "primary_dealer_positions",
+   "keying": "none",
    "kind": "series",
    "name": "primary_dealer_positions",
    "ref": "primary_dealer_positions",
@@ -5439,7 +5923,9 @@
     ],
     "op": "diff"
    },
+   "history_note": "history as revised 2023, not as issued: values before September 2013 come from rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at month end + 10 business days, 18:00 New York",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:AU",
    "ref": "rate_diff_2y:AU"
@@ -5447,6 +5933,7 @@
   "rate_diff_2y:BR": {
    "detail": "no free official daily 2-year series found (Tesouro Direto prices are a possible route)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:BR"
@@ -5460,6 +5947,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:CA",
    "ref": "rate_diff_2y:CA"
@@ -5473,6 +5961,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:CH",
    "ref": "rate_diff_2y:CH"
@@ -5480,6 +5969,7 @@
   "rate_diff_2y:CL": {
    "detail": "BCCh API (free registration needed)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CL"
@@ -5487,6 +5977,7 @@
   "rate_diff_2y:CO": {
    "detail": "BanRep TES curve (not verified)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CO"
@@ -5494,6 +5985,7 @@
   "rate_diff_2y:CZ": {
    "detail": "CNB ARAD (free API key needed)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CZ"
@@ -5507,6 +5999,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:EU",
    "ref": "rate_diff_2y:EU"
@@ -5520,6 +6013,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:GB",
    "ref": "rate_diff_2y:GB"
@@ -5527,6 +6021,7 @@
   "rate_diff_2y:HU": {
    "detail": "AKK benchmark yields (page moved; not found)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:HU"
@@ -5540,6 +6035,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:JP",
    "ref": "rate_diff_2y:JP"
@@ -5547,6 +6043,7 @@
   "rate_diff_2y:KR": {
    "detail": "BOK ECOS (free API key needed; owner registers)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:KR"
@@ -5554,6 +6051,7 @@
   "rate_diff_2y:MX": {
    "detail": "Banxico SIE (free token needed)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:MX"
@@ -5567,6 +6065,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:NO",
    "ref": "rate_diff_2y:NO"
@@ -5574,6 +6073,7 @@
   "rate_diff_2y:NZ": {
    "detail": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:NZ"
@@ -5581,6 +6081,7 @@
   "rate_diff_2y:PL": {
    "detail": "no free official daily 2-year series found",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:PL"
@@ -5594,6 +6095,7 @@
     "op": "diff"
    },
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "derived",
    "name": "rate_diff_2y:SE",
    "ref": "rate_diff_2y:SE"
@@ -5601,6 +6103,7 @@
   "rate_diff_2y:TH": {
    "detail": "BOT API (free API key needed)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:TH"
@@ -5608,6 +6111,7 @@
   "rate_diff_2y:ZA": {
    "detail": "SARB (not verified)",
    "key": "rate_diff_2y",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:ZA"
@@ -5615,6 +6119,7 @@
   "rig_counts:gas": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "rig_counts",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "rig_counts:gas"
@@ -5622,6 +6127,7 @@
   "rig_counts:oil": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "rig_counts",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "rig_counts:oil"
@@ -5634,6 +6140,7 @@
     "op": "sahm_rule"
    },
    "key": "sahm_realtime",
+   "keying": "none",
    "kind": "derived",
    "name": "sahm_realtime",
    "ref": "sahm_realtime"
@@ -5646,18 +6153,21 @@
    },
    "function": "hte.derived.named('sep_dots_gap')",
    "key": "sep_dots_gap",
+   "keying": "none",
    "kind": "runner_derived",
    "ref": "sep_dots_gap"
   },
   "sge_premium": {
    "detail": "SGE and LBMA (03-D12)",
    "key": "sge_premium",
+   "keying": "none",
    "kind": "unserved",
    "reason": "licensed",
    "ref": "sge_premium"
   },
   "snb_sight_deposits": {
    "key": "snb_sight_deposits",
+   "keying": "none",
    "kind": "series",
    "name": "snb_sight_deposits",
    "ref": "snb_sight_deposits",
@@ -5667,6 +6177,7 @@
   },
   "snowpack": {
    "key": "snowpack",
+   "keying": "none",
    "kind": "series",
    "name": "snowpack",
    "ref": "snowpack",
@@ -5677,12 +6188,14 @@
   "south_harvest": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "south_harvest",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "south_harvest"
   },
   "spr_sales": {
    "key": "spr_sales",
+   "keying": "none",
    "kind": "event",
    "name": "event:energy_events:spr_sale:net_bpd",
    "ref": "spr_sales",
@@ -5690,43 +6203,49 @@
     "energy_events"
    ]
   },
-  "tfx_retail_fx:FX_AUDUSD": {
+  "tfx_retail_fx:AUD": {
    "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
    "key": "tfx_retail_fx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
-   "ref": "tfx_retail_fx:FX_AUDUSD"
+   "ref": "tfx_retail_fx:AUD"
   },
-  "tfx_retail_fx:FX_NZDUSD": {
+  "tfx_retail_fx:MXN": {
    "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
    "key": "tfx_retail_fx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
-   "ref": "tfx_retail_fx:FX_NZDUSD"
+   "ref": "tfx_retail_fx:MXN"
   },
-  "tfx_retail_fx:FX_USDMXN": {
+  "tfx_retail_fx:NZD": {
    "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
    "key": "tfx_retail_fx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
-   "ref": "tfx_retail_fx:FX_USDMXN"
+   "ref": "tfx_retail_fx:NZD"
   },
-  "tfx_retail_fx:FX_USDZAR": {
+  "tfx_retail_fx:ZAR": {
    "detail": "TFX Click 365 open positions by currency (weekly); licence of the history to check before capture (03-D12)",
    "key": "tfx_retail_fx",
+   "keying": "instrument",
    "kind": "unserved",
    "reason": "manual_capture",
-   "ref": "tfx_retail_fx:FX_USDZAR"
+   "ref": "tfx_retail_fx:ZAR"
   },
   "tic_official": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "tic_official",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "tic_official"
   },
   "tips10_yield": {
    "key": "tips10_yield",
+   "keying": "none",
    "kind": "series",
    "name": "tips_10y",
    "ref": "tips10_yield",
@@ -5737,6 +6256,7 @@
   "tot_index:AU": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:AU"
@@ -5744,6 +6264,7 @@
   "tot_index:BR": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:BR"
@@ -5751,6 +6272,7 @@
   "tot_index:CA": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:CA"
@@ -5758,6 +6280,7 @@
   "tot_index:CL": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:CL"
@@ -5765,6 +6288,7 @@
   "tot_index:NO": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:NO"
@@ -5772,6 +6296,7 @@
   "tot_index:NZ": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:NZ"
@@ -5779,6 +6304,7 @@
   "tot_index:ZA": {
    "detail": "public commodity prices and lagged Comtrade export weights are not captured",
    "key": "tot_index",
+   "keying": "entity",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "tot_index:ZA"
@@ -5786,12 +6312,14 @@
   "unica_mix": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "unica_mix",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "unica_mix"
   },
   "us_de_10y": {
    "key": "us_de_10y",
+   "keying": "none",
    "kind": "series",
    "name": "us_de_10y",
    "ref": "us_de_10y",
@@ -5802,6 +6330,7 @@
   "us_fiscal": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "us_fiscal",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "us_fiscal"
@@ -5809,12 +6338,14 @@
   "us_mint_sales": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
    "key": "us_mint_sales",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "us_mint_sales"
   },
   "us_surveys:empire": {
    "key": "us_surveys",
+   "keying": "none",
    "kind": "series",
    "name": "us_surveys:empire",
    "ref": "us_surveys:empire",
@@ -5827,6 +6358,7 @@
   },
   "us_surveys:payrolls": {
    "key": "us_surveys",
+   "keying": "none",
    "kind": "series",
    "name": "us_surveys:payrolls",
    "ref": "us_surveys:payrolls",
@@ -5839,6 +6371,7 @@
   },
   "us_surveys:philly": {
    "key": "us_surveys",
+   "keying": "none",
    "kind": "series",
    "name": "us_surveys:philly",
    "ref": "us_surveys:philly",
@@ -5851,6 +6384,7 @@
   },
   "us_surveys:sloos": {
    "key": "us_surveys",
+   "keying": "none",
    "kind": "series",
    "name": "us_surveys:sloos",
    "ref": "us_surveys:sloos",
@@ -5863,6 +6397,7 @@
   },
   "usda_cash_basis:corn": {
    "key": "usda_cash_basis",
+   "keying": "none",
    "kind": "series",
    "name": "usda_cash_basis:corn",
    "ref": "usda_cash_basis:corn",
@@ -5872,6 +6407,7 @@
   },
   "usda_cash_basis:soybeans": {
    "key": "usda_cash_basis",
+   "keying": "none",
    "kind": "series",
    "name": "usda_cash_basis:soybeans",
    "ref": "usda_cash_basis:soybeans",
@@ -5881,6 +6417,7 @@
   },
   "usda_cash_basis:wheat": {
    "key": "usda_cash_basis",
+   "keying": "none",
    "kind": "series",
    "name": "usda_cash_basis:wheat",
    "ref": "usda_cash_basis:wheat",
@@ -5890,6 +6427,7 @@
   },
   "usda_exports:corn": {
    "key": "usda_exports",
+   "keying": "none",
    "kind": "series",
    "name": "usda_exports:corn",
    "ref": "usda_exports:corn",
@@ -5899,6 +6437,7 @@
   },
   "usda_exports:cotton": {
    "key": "usda_exports",
+   "keying": "none",
    "kind": "series",
    "name": "usda_exports:cotton",
    "ref": "usda_exports:cotton",
@@ -5908,6 +6447,7 @@
   },
   "usda_exports:soybeans": {
    "key": "usda_exports",
+   "keying": "none",
    "kind": "series",
    "name": "usda_exports:soybeans",
    "ref": "usda_exports:soybeans",
@@ -5917,6 +6457,7 @@
   },
   "usda_exports:wheat": {
    "key": "usda_exports",
+   "keying": "none",
    "kind": "series",
    "name": "usda_exports:wheat",
    "ref": "usda_exports:wheat",
@@ -5926,6 +6467,7 @@
   },
   "usda_flash_sales:corn": {
    "key": "usda_flash_sales",
+   "keying": "none",
    "kind": "series",
    "name": "usda_flash_sales:corn",
    "ref": "usda_flash_sales:corn",
@@ -5935,6 +6477,7 @@
   },
   "usda_flash_sales:cotton": {
    "key": "usda_flash_sales",
+   "keying": "none",
    "kind": "series",
    "name": "usda_flash_sales:cotton",
    "ref": "usda_flash_sales:cotton",
@@ -5944,6 +6487,7 @@
   },
   "usda_flash_sales:soybeans": {
    "key": "usda_flash_sales",
+   "keying": "none",
    "kind": "series",
    "name": "usda_flash_sales:soybeans",
    "ref": "usda_flash_sales:soybeans",
@@ -5953,6 +6497,7 @@
   },
   "usda_flash_sales:wheat": {
    "key": "usda_flash_sales",
+   "keying": "none",
    "kind": "series",
    "name": "usda_flash_sales:wheat",
    "ref": "usda_flash_sales:wheat",
@@ -5962,6 +6507,7 @@
   },
   "usda_meat_cutout:beef": {
    "key": "usda_meat_cutout",
+   "keying": "none",
    "kind": "series",
    "name": "usda_meat_cutout:beef",
    "ref": "usda_meat_cutout:beef",
@@ -5971,6 +6517,7 @@
   },
   "usda_meat_cutout:pork": {
    "key": "usda_meat_cutout",
+   "keying": "none",
    "kind": "series",
    "name": "usda_meat_cutout:pork",
    "ref": "usda_meat_cutout:pork",
@@ -5981,12 +6528,14 @@
   "ust_coupon_sizes": {
    "detail": "the quarterly refunding statements (treasury.gov, free) are prose whose wording changes across 2000-2019 and often gives no size for the monthly tenors ('maintain at current levels', 'rise in a gradual manner'): not reliably parsable per tenor. Chat 02 rejected the proxy. Exact and automatic instead: fiscal_auctions ust_refunding_size_change (the 3y, 10y and 30y refunding sizes announced on the statement day, change from the previous refunding), offered as an alternative",
    "key": "ust_coupon_sizes",
+   "keying": "none",
    "kind": "unserved",
    "reason": "manual_capture",
    "ref": "ust_coupon_sizes"
   },
   "ust_fly_h15": {
    "key": "ust_fly_h15",
+   "keying": "none",
    "kind": "series",
    "name": "ust_fly_h15",
    "ref": "ust_fly_h15",
@@ -6004,10 +6553,11 @@
    },
    "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
+   "keying": "instrument",
    "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:CN"
   },
-  "ust_ret_since_foreign_close:FGBL": {
+  "ust_ret_since_foreign_close:G": {
    "domain": "rates",
    "feature": {
     "col": "ust_ret_since_foreign_close",
@@ -6015,8 +6565,9 @@
    },
    "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
+   "keying": "instrument",
    "kind": "runner_derived",
-   "ref": "ust_ret_since_foreign_close:FGBL"
+   "ref": "ust_ret_since_foreign_close:G"
   },
   "ust_ret_since_foreign_close:JB": {
    "domain": "rates",
@@ -6026,10 +6577,11 @@
    },
    "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
+   "keying": "instrument",
    "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:JB"
   },
-  "ust_ret_since_foreign_close:R": {
+  "ust_ret_since_foreign_close:RX": {
    "domain": "rates",
    "feature": {
     "col": "ust_ret_since_foreign_close",
@@ -6037,8 +6589,9 @@
    },
    "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
+   "keying": "instrument",
    "kind": "runner_derived",
-   "ref": "ust_ret_since_foreign_close:R"
+   "ref": "ust_ret_since_foreign_close:RX"
   },
   "ust_ret_since_foreign_close:XM": {
    "domain": "rates",
@@ -6048,11 +6601,13 @@
    },
    "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
+   "keying": "instrument",
    "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:XM"
   },
   "wasde_stocks_revision:corn": {
    "key": "wasde_stocks_revision",
+   "keying": "none",
    "kind": "series",
    "name": "wasde_stocks_revision:corn",
    "ref": "wasde_stocks_revision:corn",
@@ -6062,6 +6617,7 @@
   },
   "wasde_stocks_revision:soybeans": {
    "key": "wasde_stocks_revision",
+   "keying": "none",
    "kind": "series",
    "name": "wasde_stocks_revision:soybeans",
    "ref": "wasde_stocks_revision:soybeans",
@@ -6071,6 +6627,7 @@
   },
   "wasde_stocks_revision:wheat": {
    "key": "wasde_stocks_revision",
+   "keying": "none",
    "kind": "series",
    "name": "wasde_stocks_revision:wheat",
    "ref": "wasde_stocks_revision:wheat",
@@ -6080,6 +6637,7 @@
   },
   "wti_spot": {
    "key": "wti_spot",
+   "keying": "none",
    "kind": "series",
    "name": "wti_spot",
    "ref": "wti_spot",

@@ -878,6 +878,30 @@ if chat 03 serves the Excel history (`columns.py`). It is still unserved at 6f09
 
 Served refs at chat 03's 3ba3a6f (rba_2y history from 1995). Coverage and totals are unchanged.
 
+**Keying on chat 03's catalogue (aa0405c).** References go to chat 03 as written; `panel_ref` no longer rewrites
+them. Chat 03 reads each by its namespace's keying (instrument or entity) and applies its `ROOT_ALIASES` itself:
+`cot_disagg:mm:CO` is served as Brent's `cot_disagg:mm:B` with `root_alias` CO, while `current_account:CO` stays
+Colombia. `INSTRUMENT_KEYED` and `ROOT_ALIASES` mirror chat 03's, and a test checks them against every served
+entry's `keying` and `root_alias`. The declared request now lists the references as written, so the old
+export-root renaming is gone. Coverage and totals are unchanged.
+
+**Chat 03's coverage table (`scripts/manhattan_coverage_table.py`) and its 574 `needs_definition` refs** (run on
+chat 03's own snapshot of the catalogue at 601d746), mapped to the hypotheses that read them, after the re-export:
+
+| group | refs | hypothesis-universes | executables | status here |
+|---|---|---|---|---|
+| `norgate_cumret:<char>:<root>`: characteristics chat 02's templates compute on the panel | 451 | 85 | 269,424 | converts |
+| event refs (ratings, IG upgrades, eurobond dates, unscheduled moves, mine disruptions, export bans, tariffs, hurricanes, LNG trains): served through chat 03's event_window_name, not panel_name | 32 | 11 | 30,720 | converts |
+| read only by EM-swap hypotheses (em_fx_spot, em_real_5y, rrr_changes, ratings and eurobond dates on EM rates, one record calendar) | 51 | 7 | 15,744 | never servable (03-D9), already counted |
+| read only by universes outside the subscription (`norgate_cumret` on JB/ALI, one record calendar) | 4 | 5 | 18,240 | never servable, already counted |
+| return seasonality (`seas`) | 41 | 2 | 4,608 | long-history engine (02-D24) |
+| one `norgate_cumret` ref on a hypothesis waiting for a declared series | 1 | 2 | 3,840 | temporary |
+
+A ref read in several places is counted under each. No `needs_definition` ref is a missing definition on the
+≥ 990k servable path. The table and the coverage figures agree once the table classifies:
+- `norgate_cumret:<char>:<root>` as a chat-02 runner characteristic;
+- event refs through `event_window_name`, and `record:` refs through `calendar_name`.
+
 **Coverage of batches 1 to 8 (served refs at d5ee778; unchanged at 3ba3a6f), today:**
 
 | | total | convertible today | share |

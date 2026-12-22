@@ -125,32 +125,27 @@ def _series_refs(h: dict):
     return None
 
 
-# Namespaces keyed by instrument (their last part names a traded instrument, rewritten to its draft root). Every
-# other namespace is keyed by an entity (a country, a bank, a commodity name): its last part is never rewritten, even
-# when it equals an instrument label (cb_policy_rate:US is the United States, not the T-bond; chat 04's B8-7). A test
-# checks that the catalogue's refs agree with this split.
+# Namespaces keyed by instrument (their last part names a traded instrument) and chat 03's root aliases, mirrored
+# from chat 03's source catalogue (aa0405c: source_catalogue.INSTRUMENT_KEYED, ROOT_ALIASES). Every other namespace
+# is keyed by an entity (a country, a bank, a commodity name): cb_policy_rate:US is the United States, CO in an
+# entity-keyed namespace is Colombia (chat 04's B8-7). References go to chat 03 as written: its panel_name reads them
+# by the namespace's keying and applies ROOT_ALIASES itself (cot_disagg:mm:CO is served under Brent's root B, with
+# root_alias CO). A test checks both mirrors against the keying and root_alias fields of the served snapshot.
 INSTRUMENT_KEYED = frozenset({"norgate_cumret", "h10_logfx", "cot_disagg", "cot_tff", "bcom_weight_change",
                               "certified_stocks", "cme_margin_changes", "exchange_stocks", "fx_risk_betas",
                               "levetf_rebalance", "tfx_retail_fx", "ust_ret_since_foreign_close"})
+ROOT_ALIASES = {"CO": "B"}                  # chat 03's; ICE Brent in instrument-keyed namespaces only
 
 
 def panel_ref(ref: str, label: str) -> str:
-    """The reference as chat 03 serves it (declared_series.json): in an instrument-keyed namespace, a last part
-    naming the instrument is the draft Norgate root (the data's name, whatever panel layout the bundle is converted
-    for); an entity-keyed namespace is never rewritten."""
-    parts = ref.split(":")
-    if len(parts) > 1 and parts[0] in INSTRUMENT_KEYED and parts[-1] == label and label in DRAFT_NORGATE_ROOTS:
-        parts[-1] = DRAFT_NORGATE_ROOTS[label]
-    return ":".join(parts)
+    """The reference as chat 03 serves it (declared_series.json): as written. Chat 03 resolves an instrument-keyed
+    name through ROOT_ALIASES itself, and never rewrites an entity-keyed one."""
+    return ref
 
 
 def served_key(ref: str, label: str) -> str:
-    """The key chat 03 serves a reference under: the draft-root form (``panel_ref``), or the catalogue-label form
-    that the declared request keeps for roots outside the 2026-11 export (``cot_tff:TU``, not ``cot_tff:ZT``)."""
-    pref = panel_ref(ref, label)
-    if pref in SERVED or pref in DECLARED_NAMES:
-        return pref
-    return ref if (ref in SERVED or ref in DECLARED_NAMES) else pref
+    """The key chat 03 serves a reference under: the reference as written (panel_ref)."""
+    return panel_ref(ref, label)
 
 
 # Declared series enter in one vintage: every observation with its first-published value (chat 01's review F6,
@@ -2039,9 +2034,8 @@ def read(path: Path) -> list:
 def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS,
                      *, density: str = "dense") -> dict:
     """Every declared (non-price) series key the catalogue's hypotheses read, by data source, with the catalogue's
-    publication contract and what each source blocks. A key's last part is renamed to the panel root where it names
-    an instrument the panel holds (``<source>:<column>:<root>``), which is the naming the declared-series domain is
-    asked to use."""
+    publication contract and what each source blocks. Keys are the catalogue's references as written: chat 03 reads
+    each by its namespace's keying (instrument or entity) and applies its ROOT_ALIASES (CO is Brent's B) itself."""
     from . import census as N
     _, man = convert(path, layout, root_map, density=density)
     doc = C.with_density(N.merged(C.load(path)), density)
@@ -2078,14 +2072,7 @@ def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, 
             for x in refs:
                 if x.split(":")[0] != src:
                     continue
-                parts = x.split(":")
-                inst = {i for u in [h["universe"], *(h.get("alt_universes") or [])]
-                        for i in doc["universes"][u]["instruments"]}
-                hit, _ = _locate(layout, root_map, parts[-1]) if len(parts) > 1 and parts[-1] in inst \
-                    else (None, None)
-                if hit is not None:
-                    parts[-1] = layout[hit[0]][hit[1]]
-                o["keys"].add(":".join(parts))
+                o["keys"].add(x)               # as written: chat 03 reads it by its keying and root aliases
     for o in out.values():
         o["keys"], o["families"] = sorted(o["keys"]), sorted(o["families"])
     return dict(sorted(out.items(), key=lambda kv: -kv[1]["executables"]))

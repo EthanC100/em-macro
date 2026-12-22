@@ -97,10 +97,26 @@ def test_no_card_cites_a_post_2019_result():
             assert not cite.findall(str(f.get(fld) or "")), (f["key"], fld)
 
 
-def test_instrument_keyed_namespaces_are_complete_and_entity_keys_are_never_rewritten():
-    """Chat 04's B8-7: a namespace whose refs end in the instrument's own label is instrument-keyed (rewritten to the
-    draft root); every other namespace is entity-keyed and never rewritten (cb_policy_rate:US stays the US)."""
+def test_instrument_keyed_namespaces_and_root_aliases_agree_with_chat_03():
+    """Chat 04's B8-7, on chat 03's keying (aa0405c): every served entry's ``keying`` agrees with INSTRUMENT_KEYED, the
+    root aliases chat 03 applied are ROOT_ALIASES, references go out as written (cb_policy_rate:US stays the US;
+    cot_disagg:mm:CO is served as Brent's B by chat 03), and a namespace whose refs always end in the instrument's own
+    label is instrument-keyed."""
     from collections import defaultdict
+    keyings = defaultdict(set)
+    for x in HB.SERVED.values():
+        if x.get("key") and x.get("keying"):
+            keyings[x["key"]].add(x["keying"])
+    assert keyings
+    for k, ks in keyings.items():
+        assert len(ks) == 1, (k, ks)
+        assert (ks == {"instrument"}) == (k in HB.INSTRUMENT_KEYED), k
+    aliases = {x["root_alias"]: x["name"].rsplit(":", 1)[1] for x in HB.SERVED.values()
+               if x.get("root_alias") and x.get("name")}
+    assert aliases and all(HB.ROOT_ALIASES[a] == r for a, r in aliases.items())
+    assert HB.SERVED["current_account:CO"]["keying"] == "entity"
+    assert HB.panel_ref("cb_policy_rate:US", "US") == "cb_policy_rate:US"
+    assert HB.panel_ref("cot_disagg:mm:CO", "CO") == "cot_disagg:mm:CO"
     ends = defaultdict(set)
     for f in _doc()["families"]:
         for h in f["hypotheses"]:
@@ -111,7 +127,3 @@ def test_instrument_keyed_namespaces_are_complete_and_entity_keys_are_never_rewr
     for ns, own in ends.items():
         if own == {True}:
             assert ns in HB.INSTRUMENT_KEYED, ns
-        if ns not in HB.INSTRUMENT_KEYED:
-            assert HB.panel_ref(f"{ns}:US", "US") == f"{ns}:US"
-    assert HB.panel_ref("cb_policy_rate:US", "US") == "cb_policy_rate:US"
-    assert HB.panel_ref("cot_tff:TU", "TU") == "cot_tff:ZT"
