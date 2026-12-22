@@ -1042,6 +1042,16 @@
    "commits": [],
    "note": "refused: tests 29 collection errors, Ledger rebuild differs (no private store clone, em-macro-data 403)",
    "session": "https://claude.ai/code/session_01Ayx8qbShQj4Hgq4hAnkBYr"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-22T23:01:31+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merged 06d72abc, no auto-resolved files; full suite 4261 passed, 167 skipped, exit 0); triage (no shell, no code audit): 0 findings; filed 0, approved 0, blocked 0; Actions runs readable with gh api (WebFetch gets 403): no failed writer run on main in the latest 60 runs (22 Dec 05:20-14:43Z); Q046 note: with requirements.txt installed the suite has no collection errors here; chain stopped, nothing fired",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
