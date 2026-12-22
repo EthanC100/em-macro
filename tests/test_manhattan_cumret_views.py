@@ -70,3 +70,30 @@ def test_chat_02s_refs_resolve_to_commodity_views_with_their_declared_inputs():
         assert (ib["view"], ib["declared"], ib["feature"]["L"]) == ("inflbeta", ["breakeven_10y"], 252)
         assert (db["view"], db["feature"]["index_root"]) == ("downbeta", "ES") and "ES" in db["needs"]
     assert "limit_reset" in V.EVENT_SOURCES["cme_price_limits"].event_types
+
+
+def test_the_cme_limit_schedule_covers_the_five_roots_and_marks_its_gaps_unknown():
+    """Master's queue item 3: the 2010-2019 schedule for B3-F186's roots, sourced per row. A reset whose value was
+    not found is an entry with an empty limit, so the view is NaN from it until the next known reset (never the
+    previous value)."""
+    import math
+    from manhattan.hte.declared import _number
+    from manhattan.ops import calendar_adapters as CA
+    ev = V.parse_events(V.EVENT_SOURCES["cme_price_limits"], CA.canonical(CA.cme_price_limit_events()))
+    by = {}
+    for e in ev:
+        a = dict(e.attributes)
+        by.setdefault(a["root"], []).append((e.event_date, e.announced, a))
+        assert e.announced <= e.event_date and a["source"] and a["confidence"]
+        if _number(a["limit_points"]) and _number(a["expanded_points"]):
+            assert float(a["expanded_points"]) >= float(a["limit_points"]) > 0
+    assert set(by) == set(LIMIT)
+
+    def in_force(root, d):
+        past = [x for x in sorted(by[root], key=lambda x: x[0]) if x[0] <= d and x[1] <= d]
+        v = past[-1][2]["limit_points"]
+        return float(v) if _number(v) else math.nan
+    assert in_force("ZC", date(2012, 6, 1)) == 40.0 and in_force("ZS", date(2014, 6, 2)) == 100.0
+    assert math.isnan(in_force("ZW", date(2017, 6, 1)))                     # the 2016-11 .. 2017-11 gap
+    assert in_force("ZW", date(2018, 6, 1)) == 35.0 and in_force("LE", date(2016, 1, 4)) == 3.0
+    assert all(in_force(r, date(2010, 1, 4)) > 0 for r in LIMIT)             # every root known from 2010

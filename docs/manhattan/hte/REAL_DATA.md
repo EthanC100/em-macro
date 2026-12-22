@@ -1044,8 +1044,7 @@ result names the declared inputs the panel must carry (`declared`). The views ar
 **The limit schedule is the gap.** The instrument draft has `daily_limit: null` for all five roots, and the
 limits move: CBOT grain limits have been reset twice a year (May, November) from prices since 2014, and the livestock
 limits changed by notice. The view therefore reads a dated schedule, `cme_price_limits`, a public canonical_event
-source of CME notices. The 2010-2019 schedule still has to be collected. Until it is, `limit` is NaN (unknown),
-never 0.
+source of CME notices. The 2010-2019 schedule is collected in section 23. Where a reset's value is unknown, `limit` is NaN, never 0.
 
 **Calendars, chat 04's look-ahead audit C3.** `boe_meeting`'s "Published on" fallback (pages with no "held on" date)
 is accepted only from 2015. Before then the minutes came about two weeks after the decision, so the fallback is
@@ -1062,4 +1061,32 @@ refused rather than dated late.
 - Both are rule calendars (`ops.record_calendars.events`): the window's start (the 1st) and end (the month's last day)
   per country, attributes `country` and `edge`, known from the rule. A column names one country
   (`record:payout_months:kr` → `event:rule_calendars:payout_months@country=KR`). The bare name serves both countries.
+
+## 23. The CME daily price-limit schedule, 2010-2019 (master's queue item 3, 22 December 2026)
+
+`calendar_adapters.CME_PRICE_LIMITS` holds 44 entries for ZC, ZS, ZW, HE and LE. Each entry has an effective day, an
+announcement day, the initial and expanded limits (cents per bushel, cents per pound), a source and a confidence
+tag. `cme_price_limit_events()` turns them into the `cme_price_limits` / `limit_reset` events the `limit` view
+reads. The event date is the effective day. An event is known from its announcement, or from its effective day when
+no announcement day was found.
+
+- **Grains.**
+  - Fixed limits until April 2014: corn 30c, then 40c from 22 August 2011; soybeans 70c; wheat 60c.
+  - From May 2014, semi-annual resets (7 % of the average settlement, rounded to 5c, with floors), effective the
+    first trading day of May and of November. Values come from CME Special Executive Reports and press quoting
+    CME.
+- **Livestock.**
+  - Lean hogs: 3c, with an expanded 4.5c from 31 August 2015.
+  - Live cattle: 3c, with an expanded 4.5c from 19 December 2014 (CME emergency action).
+  - No change in 2016-2019 for either.
+- **Gaps, not guessed:** the grain resets of 1 November 2016 (SER-7766), 1 May 2017 (SER-7900) and 1 November 2017
+  (SER not found). Each is an entry with an empty limit, so `limit` is NaN for ZC, ZS and ZW from 1 November 2016 to
+  30 April 2018. A person reading those three SERs in a browser closes it (cmegroup.com refuses automated
+  downloads).
+- **How the sources were read.** cmegroup.com refused automated fetches. CME documents were read from CFTC-hosted
+  filings, from full CME releases, and from search extracts of SER PDFs. For the extracts, the column order was
+  checked against the 1.5x expansion rule and against the next SER's "current" column. Rows tagged "by rule" give
+  the expanded limit from that rule.
+- **Known simplification of the view.** The view compares the change with the initial limit. On the day after a
+  limit settlement, when the expanded limit applies, a move between the two limits counts as a limit move.
 

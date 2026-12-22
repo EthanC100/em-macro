@@ -339,3 +339,75 @@ def ust_announcement_events(*event_lists) -> list[tuple]:
             if et in ("cpi", "employment", "fomc"):
                 out.append(("ust_announcement", f"{et}-{eid}", d, known, {**attrs, "kind": et}))
     return sorted(out, key=lambda e: (e[2], e[1]))
+
+
+# --------------------------------------------------------------------------------------- CME daily price limits
+
+# (root, effective day, announced day or None, initial limit, expanded limit or None, source, confidence).
+# Price points as quoted: cents per bushel (ZC, ZS, ZW), cents per pound (HE, LE). The initial limit is the limit in
+# force; the expanded one applies only on the day after a limit settlement. None for the initial limit = a reset
+# whose value was not found: the view is NaN (unknown) until the next known entry, never the previous value.
+# Collected 22 December 2026 (master's queue item 3) from CME Special Executive Reports, CBOT/CME filings at
+# cftc.gov and press quoting CME; cmegroup.com refused direct fetches, so some SER values come from extracts whose
+# column order was checked against the 1.5x expansion rule and the next SER's "current" column.
+_SER = "cmegroup.com/notices/ser/"
+CME_PRICE_LIMITS = (
+    ("ZC", "2010-01-01", None, 30, 45, "in force on 1 Jan 2010; CME release 9 Aug 2011 (mondovisione)", "CME doc"),
+    ("ZC", "2011-08-22", "2011-08-09", 40, 60, "CME release 9 Aug 2011; SER-5885; CBOT 14-062 (cftc.gov)", "CME doc"),
+    ("ZS", "2008-03-28", "2008-03-10", 70, 105, "CBOT 14-062 rule text; CME 2008 releases", "CME doc"),
+    ("ZW", "2010-01-01", None, 60, 90, "in force on 1 Jan 2010 (since 2008); CBOT 14-062 rule text", "CME doc"),
+    ("ZC", "2014-05-01", "2014-04-22", 35, 55, "SER-7075/7082; producer.com", "CME doc (extract) + press"),
+    ("ZS", "2014-05-01", "2014-04-22", 100, 150, "SER-7082; producer.com", "CME doc (extract) + press"),
+    ("ZW", "2014-05-01", "2014-04-22", 45, 70, "producer.com; agweb", "press"),
+    ("ZC", "2014-11-03", "2014-10-21", 25, 40, "SER-7220; country-guide.ca", "CME doc (extract) + press"),
+    ("ZS", "2014-11-03", "2014-10-21", 70, 105, "SER-7220; country-guide.ca", "CME doc (extract) + press"),
+    ("ZW", "2014-11-03", "2014-10-21", 35, 55, "country-guide.ca (Reuters)", "press; expanded by the 1.5x rule"),
+    ("ZC", "2015-05-01", "2015-04-23", 30, 45, "SER-7347; grainews.ca", "CME doc (extract) + press"),
+    ("ZS", "2015-05-01", "2015-04-23", 70, 105, "SER-7347; grainews.ca", "CME doc (extract) + press"),
+    ("ZW", "2015-05-01", "2015-04-23", 40, 60, "grainews.ca; SER-7500 current column", "press; expanded by rule"),
+    ("ZC", "2015-11-02", "2015-10-20", 25, 40, _SER + "SER-7500", "CME doc (extract)"),
+    ("ZS", "2015-11-02", "2015-10-20", 60, 90, _SER + "SER-7500", "CME doc (extract)"),
+    ("ZW", "2015-11-02", "2015-10-20", 35, 55, _SER + "SER-7500", "CME doc (extract)"),
+    ("ZC", "2016-05-02", "2016-04-20", 25, 40, _SER + "2016/04 SER-7644", "CME doc (extract)"),
+    ("ZS", "2016-05-02", "2016-04-20", 65, 100, _SER + "2016/04 SER-7644", "CME doc (extract)"),
+    ("ZW", "2016-05-02", "2016-04-20", 35, 55, _SER + "2016/04 SER-7644", "CME doc (extract)"),
+    ("ZC", "2016-11-01", "2016-10-19", None, None, _SER + "2016/10 SER-7766 (value not found)", "gap"),
+    ("ZS", "2016-11-01", "2016-10-19", None, None, _SER + "2016/10 SER-7766 (value not found)", "gap"),
+    ("ZW", "2016-11-01", "2016-10-19", None, None, _SER + "2016/10 SER-7766 (value not found)", "gap"),
+    ("ZC", "2017-05-01", "2017-04-20", None, None, _SER + "2017/04 SER-7900 (value not found)", "gap"),
+    ("ZS", "2017-05-01", "2017-04-20", None, None, _SER + "2017/04 SER-7900 (value not found)", "gap"),
+    ("ZW", "2017-05-01", "2017-04-20", None, None, _SER + "2017/04 SER-7900 (value not found)", "gap"),
+    ("ZC", "2017-11-01", None, None, None, "SER not found", "gap"),
+    ("ZS", "2017-11-01", None, None, None, "SER not found", "gap"),
+    ("ZW", "2017-11-01", None, None, None, "SER not found", "gap"),
+    ("ZC", "2018-05-01", "2018-04-13", 25, 40, "SER-8128; SER-8270 current column", "CME doc (extract); exp. by rule"),
+    ("ZS", "2018-05-01", "2018-04-13", 75, 115, "SER-8128; SER-8270 current column", "CME doc (extract); exp. by rule"),
+    ("ZW", "2018-05-01", "2018-04-13", 35, 55, "SER-8128; SER-8270 current column", "CME doc (extract); exp. by rule"),
+    ("ZC", "2018-11-01", "2018-10-25", 25, 40, _SER + "2018/10 SER-8270", "CME doc (extract)"),
+    ("ZS", "2018-11-01", "2018-10-25", 60, 90, _SER + "2018/10 SER-8270", "CME doc (extract)"),
+    ("ZW", "2018-11-01", "2018-10-25", 35, 55, _SER + "2018/10 SER-8270", "CME doc (extract)"),
+    ("ZC", "2019-05-01", "2019-04-18", 25, 40, _SER + "2019/04 SER-8368R", "CME doc (extract)"),
+    ("ZS", "2019-05-01", "2019-04-18", 65, 100, _SER + "2019/04 SER-8368R", "CME doc (extract)"),
+    ("ZW", "2019-05-01", "2019-04-18", 35, 55, _SER + "2019/04 SER-8368R", "CME doc (extract)"),
+    ("ZC", "2019-11-01", "2019-10-23", 25, 40, _SER + "2019/10 SER-8468", "CME doc (extract)"),
+    ("ZS", "2019-11-01", "2019-10-23", 60, 90, _SER + "2019/10 SER-8468; SER-8590, SER-8674", "CME doc (extract)"),
+    ("ZW", "2019-11-01", "2019-10-23", 35, 55, _SER + "2019/10 SER-8468", "CME doc (extract); columns inferred"),
+    ("HE", "2010-01-01", None, 3.0, None, "in force since 2006 (CFTC approval 25 Apr 2006); CME 15-306", "CME doc"),
+    ("HE", "2015-08-31", "2015-07-16", 3.0, 4.5, "CME 15-306 (cftc.gov ptc071715cmedcm001); SER-7419", "CME doc"),
+    ("LE", "2004-02-23", None, 3.0, None, "CFTC approval Feb 2004; K-State/AgManager table quoting CME", "academic"),
+    ("LE", "2014-12-19", "2014-12-17", 3.0, 4.5, "CME emergency action, release 17 Dec 2014; CME-14-0061", "CME doc"),
+)
+
+
+def cme_price_limit_events() -> list[tuple]:
+    """``cme_price_limits`` / ``limit_reset`` events from :data:`CME_PRICE_LIMITS` (the 2010-2019 schedule for
+    chat 02's B3-F186 roots). The event date is the effective day; known from the announcement (or the effective
+    day when the announcement is unknown). A gap entry has an empty ``limit_points``: the view reads it as unknown."""
+    out = []
+    for root, eff, ann, lim, exp, src, conf in CME_PRICE_LIMITS:
+        d = date.fromisoformat(eff)
+        known = date.fromisoformat(ann) if ann else d
+        out.append(("limit_reset", f"limit-{root}-{eff}", d, min(known, d),
+                    {"root": root, "limit_points": "" if lim is None else float(lim),
+                     "expanded_points": "" if exp is None else float(exp), "source": src, "confidence": conf}))
+    return sorted(out, key=lambda e: (e[2], e[1]))
