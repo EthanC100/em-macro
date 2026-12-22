@@ -362,7 +362,7 @@ def test_batch_7_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_7()
     assert c["totals"]["families"] == 289 and c["totals"]["scientific_classes"] == 289
     assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
     assert D.cf1_flags(full) == []
-    assert {(p["a"], p["b"]) for p in D.na1_pairs(full) if "B7-" in p["a"] + p["b"]} <= set(D.NA1_REPORTED)
+    assert not [p for p in D.na1_pairs(full) if "B7-" in p["a"] + p["b"] and not p.get("exempt")]
     for path, text in N.outputs(C.HERE / "batch_07.yaml").items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
 
@@ -378,7 +378,7 @@ def test_batch_8_passes_cf1_and_na1_and_reversal_stays_below_the_trend_threshold
     full = C.with_density(N.merged(doc8), "dense")
     c = N.census(full, None)
     assert c["totals"]["families"] == 297 and c["economic_duplicates"] == [] and c["mirror_pairs"] == []
-    assert D.cf1_flags(full) == [] and {(p["a"], p["b"]) for p in D.na1_pairs(full)} == set(D.NA1_REPORTED)
+    assert D.cf1_flags(full) == [] and not [p for p in D.na1_pairs(full) if not p.get("exempt")]
     assert not [p for p in D.na1_pairs(full) if "B8-" in p["a"] + p["b"]]
     rev = next(f for f in doc8["families"] if f["key"] == "B8-F293")
     assert all(next(iter(h["signal"]["series"].values())).split(":")[1] == "ret5" for h in rev["hypotheses"])

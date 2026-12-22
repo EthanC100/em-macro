@@ -64,8 +64,9 @@ Batch 1 is counted. The rest is a plan (`manhattan/families/campaign_plan.yaml`,
 | with the SR/1 restricted hypotheses (02-D19) | 259 | 323 | 17,503 | 1,014,384 |
 | with batch 7, the back-fill (02-D20), B1-F25 gold retired | 289 | 368 | 19,648 | 1,137,024 |
 | with batch 8, the CF/1 replacements (02-D25) | 297 | 386 | 20,473 | 1,176,624 |
-| **registered (B7-F266 split)** | **297** | 387 | **20,518** | **1,178,784** |
-| **screened by HTE** (B7-F270 out, 02-D24) | **296** | 384 | **20,374** | **1,171,872** |
+| registered (B7-F266 split) | 297 | 387 | 20,518 | 1,178,784 |
+| **registered (R4 look-backs cut, B8-1)** | **297** | 387 | **20,470** | **1,176,480** |
+| **screened by HTE** (B7-F270 out, 02-D24) | **296** | 384 | **20,326** | **1,169,568** |
 | plan, all batches | 410 | 985 | 98,500 | **985,000** |
 
 Per domain (plan): FX 110 families, DM rates 70, EM rates 60, commodities 110, gold 20, equities 40 (the TE and NT

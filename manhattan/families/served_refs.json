@@ -116,9 +116,9 @@
   },
   "record:purchase_ops_dates": {
    "calendar": "record:purchase_ops_dates",
-   "detail": "unknown calendar purchase_ops_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "the New York Fed's outright Treasury purchase operations (calendar_adapters.fed_purchase_events, markets API from 2008), each known on the previous weekday; the BoJ leg (record:purchase_ops_dates:boj) is not built: JB is not in the subscription",
+   "kind": "event",
+   "name": "event:cb_decisions:purchase_operation@bank=fed"
   },
   "record:remittance_peak_dates": {
    "calendar": "record:remittance_peak_dates",
@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "6f09419",
+ "commit": "d5ee778",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -5447,10 +5447,16 @@
    "ref": "rate_diff_2y:MX"
   },
   "rate_diff_2y:NO": {
-   "detail": "Norges Bank GOVT_GENERIC_RATES has 3, 5 and 10 years and bills, no 2-year tenor: a proxy or interpolation is chat 02's choice",
+   "derivation": {
+    "inputs": [
+     "y2:NO",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:NO",
    "ref": "rate_diff_2y:NO"
   },
   "rate_diff_2y:NZ": {

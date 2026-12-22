@@ -81,11 +81,14 @@ def test_d1_the_census_reports_registered_and_screened_totals_with_a_hash():
     assert sc["families"] == c["totals"]["families"] - 1
 
 
-def test_n1_reported_pairs_are_parent_and_child_and_nothing_else_is_flagged():
-    """N1's stricter rule flags only batch-7 re-expressions against their own blocked parents (reported, not dropped)."""
+def test_n1_pairs_with_a_permanently_unservable_member_are_exempt_by_rule(monkeypatch):
+    """Master's decision on N1's two pairs: a pair with a permanently unservable member (outside the subscription,
+    unmapped, or licensed) is exempt by rule, and the exemption lifts by itself if that member becomes servable."""
     doc = _doc()
-    pairs = {(p["a"], p["b"]) for p in D.na1_pairs(doc)}
-    assert pairs == set(D.NA1_REPORTED)
-    parents = {f["key"]: f.get("parent") for f in doc["families"]}
-    for a, b in pairs:
-        assert parents[b.split()[0]] == a.split()[0]
+    pairs = D.na1_pairs(doc)
+    assert D.NA1_REPORTED == frozenset()
+    assert {(p["a"], p["b"]) for p in pairs if p.get("exempt")} == {("B1-F46 U_BASEMET2", "B7-F261 U_CNDEM4"),
+                                                                    ("B2-F99 U_METAL_CN2", "B7-F262 U_CNDEM4")}
+    assert not [p for p in pairs if not p.get("exempt")]
+    monkeypatch.setattr(HB, "NOT_IN_SUBSCRIPTION", frozenset({"JB", "AH", "LBS"}))      # ALI subscribed
+    assert not any(p.get("exempt") for p in D.na1_pairs(doc) if "B7-F261" in p["b"])

@@ -32,7 +32,7 @@ reason the reference is not served, tested over every key in `declared_series.js
 
 | source | keys | frequency | availability (lag days or release rule) | licence | hypothesis-universes | executables | families |
 |---|---|---|---|---|---|---|---|
-| `h10_logfx` | 196 | daily | 1 d | public | 29 | 77,664 | B3-F133, B3-F134, B3-F143, B3-F167 ... |
+| `h10_logfx` | 196 | daily | 1 d | public | 29 | 76,896 | B3-F133, B3-F134, B3-F143, B3-F167 ... |
 | `us_surveys` | 4 | monthly | release_dates | public | 16 | 31,920 | B4-F207, B4-F223, B4-F224, B7-F271 |
 | `h41` | 4 | weekly | release_dates | public | 9 | 21,120 | B2-F59, B2-F60, B2-F71, B2-F79 ... |
 | `jobless_claims` | 1 | weekly | release_dates | public | 5 | 17,280 | B2-F77, B7-F272 |

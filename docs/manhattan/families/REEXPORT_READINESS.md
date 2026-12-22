@@ -7,14 +7,14 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 78.7% of executables (927,792 of 1,178,784 registered; 79.2% of the 1,171,872 screened), 295 of 387 hypotheses and 80.7% of variants, up from 54.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 78.9% of executables (927,792 of 1,176,480 registered; 79.3% of the 1,169,568 screened), 296 of 387 hypotheses and 80.8% of variants, up from 54.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
-| ZN | 53 |
-| ZB | 46 |
-| ZT | 45 |
-| ZF | 40 |
+| ZN | 54 |
+| ZB | 47 |
+| ZT | 46 |
+| ZF | 41 |
 | CGB | 16 |
 | XT | 16 |
 | FGBS | 12 |
@@ -40,6 +40,7 @@ spelling (for example R is LLG, XT is YXT).
 | B1-F20 | ZB, ZF, ZN, ZT | fam_series | 1 | 72 |
 | B1-F21 | ZB, ZF, ZN, ZT | fam_series | 1 | 100 |
 | B1-F22 | CGB, XT, ZN | fam_series | 2 | 96 |
+| B1-F24 | ZB, ZF, ZN, ZT | fam_recwin | 2 | 192 |
 | B1-F25 | ZB, ZF, ZN, ZT | fam_series | 2 | 160 |
 | B2-F69 | ZT | fam_series | 1 | 192 |
 | B2-F70 | ZB, ZN | fam_recwin | 1 | 160 |
@@ -104,5 +105,5 @@ spelling (for example R is LLG, XT is YXT).
 | B8-F290 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |
 | B8-F291 | C, DC, OJ, RC, W, ZO | fam_xs | 1 | 96 |
 | B8-F292 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |
-| B8-F293 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 192 |
+| B8-F293 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 128 |
 | B8-F295 | ZB, ZF, ZN, ZT | fam_series | 1 | 180 |

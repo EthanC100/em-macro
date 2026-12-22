@@ -263,6 +263,33 @@ COLUMNS = {
         "licence": "public", "decision": "keep",
         "note": "NZ has no automated source (RBNZ refuses fetches): awaiting, not substituted.",
     },
+    "cot_disagg": {
+        "used_as": "cot_disagg:<category>:<root> (series_ts and series_xs; level, z-score or change)",
+        "formula": [
+            "value(w) = (long - short) of the category (mm managed money, pm producer/merchant) in the contract's "
+            "CFTC Disaggregated report for the Tuesday of week w, divided by the contract's total open interest that "
+            "Tuesday: a FRACTION of open interest (0.10 = 10 percentage points), as first released",
+            "change (the transform) is the difference of that fraction between reports, so a threshold of 0.05 is a "
+            "5-percentage-point shift of open interest",
+        ],
+        "params": {"unit": "fraction of open interest", "categories": ["mm", "pm"]},
+        "inputs": ["CFTC Disaggregated COT (futures only), first release (chat 03: cftc_disagg)"],
+        "licence": "public", "decision": "keep",
+        "note": "Pins the unit for B8-5 (chat 04's batch-8 review): the 0 to 0.2 thresholds of B8-F294 and the "
+                "z-scores of B1-F09 and B1-F33 read this fraction.",
+    },
+    "cot_tff": {
+        "used_as": "cot_tff:<root> (series_ts; z-score or change)",
+        "formula": [
+            "value(w) = (long - short) of leveraged funds in the contract's CFTC Traders in Financial Futures report "
+            "for the Tuesday of week w, divided by the contract's total open interest that Tuesday: a FRACTION of "
+            "open interest, as first released",
+        ],
+        "params": {"unit": "fraction of open interest", "category": "leveraged funds"},
+        "inputs": ["CFTC TFF (futures only), first release (chat 03: cftc_tff)"],
+        "licence": "public", "decision": "keep",
+        "note": "Pins the unit for B8-5: the 0 to 0.2 thresholds of B8-F295 and the z-scores of B1-F09 read it.",
+    },
     "beta252": {
         "used_as": "norgate_cumret:beta252:<root> (series_xs, level)",
         "formula": [
@@ -279,7 +306,7 @@ COLUMNS = {
 # Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
 # bound to them by this list (name -> family keys) and its hashes, not by their identity.
 BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",),
-                   "rate_diff_2y": ("B1-F11",)}
+                   "rate_diff_2y": ("B1-F11",), "cot_disagg": ("B1-F09", "B1-F33"), "cot_tff": ("B1-F09",)}
 
 
 # Event rules of batch-1 families whose AH ids are fixed (02-D5): the rule is stated in the family's data description

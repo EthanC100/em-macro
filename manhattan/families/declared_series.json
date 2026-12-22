@@ -1233,7 +1233,7 @@
    "reference": "H.10 is published the next business day in the afternoon (manhattan.ops.timing us_fed_fx)"
   },
   "description": "log of the USD value of one unit of each currency, Federal Reserve H.10 noon buying rates (FRED DEX*), plus the broad trade-weighted dollar index (DTWEXBGS) as column usd_broad",
-  "executables": 77664,
+  "executables": 76896,
   "families": [
    "B3-F133",
    "B3-F134",

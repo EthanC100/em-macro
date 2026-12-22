@@ -15,7 +15,7 @@ def _doc():
 
 def test_census_has_no_unreported_near_alias_and_no_core_factor_replica():
     doc = _doc()
-    assert {(p["a"], p["b"]) for p in D.na1_pairs(doc)} == set(D.NA1_REPORTED)
+    assert {(p["a"], p["b"]) for p in D.na1_pairs(doc) if not p.get("exempt")} == set(D.NA1_REPORTED) == set()
     assert D.cf1_flags(doc) == []
     assert (N.REPO / "docs/manhattan/families/DISTINCTNESS.md").read_text() == D.report(doc)
 
@@ -76,3 +76,42 @@ def test_retired_hypothesis_is_out_of_census_and_converter_and_recorded():
     _, man = HB.convert(density="coarse", keys={"B1-F25"})
     assert all(r["universe"] != "U_GOLD1" for r in man["rows"])
     assert {"key": "B1-F25", "universe": "U_GOLD1", "reason": C.RETIRED[("B1-F25", "U_GOLD1")]} in man["retired"]
+
+
+def test_cf1_reads_the_effective_horizon_of_an_own_return():
+    """Chat 04's B8-1: ret<N> averaged over L rows (level) spans N + L - 1 rows; from 21 rows it is trend."""
+    def h(L):
+        return {"signal": {"kind": "series_xs", "transform": "level",
+                           "series": {"CL": "norgate_cumret:ret5:CL", "HG": "norgate_cumret:ret5:HG"}},
+                "grid": {"lookback": L}}
+    assert D.cf1_class(h([1, 5, 10, 16]), "commodities_daily") is None          # 20 rows
+    assert D.cf1_class(h([1, 17]), "commodities_daily") == "trend"               # 21 rows
+
+
+def test_no_card_cites_a_post_2019_result():
+    """Chat 04's B8-2: every citation on a card predates 2020 (a decision's date stamp, 2026-12-22, is not one)."""
+    import re
+    cite = re.compile(r"\((?:[^()]*?, )?(20[2-9]\d)(?=[,)])")
+    for f in _doc()["families"]:
+        for fld in ("mechanism", "near_existing", "data_note", "why_persist", "counterparty", "kill_condition"):
+            assert not cite.findall(str(f.get(fld) or "")), (f["key"], fld)
+
+
+def test_instrument_keyed_namespaces_are_complete_and_entity_keys_are_never_rewritten():
+    """Chat 04's B8-7: a namespace whose refs end in the instrument's own label is instrument-keyed (rewritten to the
+    draft root); every other namespace is entity-keyed and never rewritten (cb_policy_rate:US stays the US)."""
+    from collections import defaultdict
+    ends = defaultdict(set)
+    for f in _doc()["families"]:
+        for h in f["hypotheses"]:
+            for lab, r in (h["signal"].get("series") or {}).items():
+                p = r.split(":")
+                if len(p) > 1:
+                    ends[p[0]].add(p[-1] == lab)
+    for ns, own in ends.items():
+        if own == {True}:
+            assert ns in HB.INSTRUMENT_KEYED, ns
+        if ns not in HB.INSTRUMENT_KEYED:
+            assert HB.panel_ref(f"{ns}:US", "US") == f"{ns}:US"
+    assert HB.panel_ref("cb_policy_rate:US", "US") == "cb_policy_rate:US"
+    assert HB.panel_ref("cot_tff:TU", "TU") == "cot_tff:ZT"

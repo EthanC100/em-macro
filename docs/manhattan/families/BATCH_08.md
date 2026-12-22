@@ -89,15 +89,15 @@ Generated from `manhattan/families/batch_08.yaml` by `python -m manhattan.famili
 
 **Tail exposure.** Fading the week's moves; news-driven continuation is the loss case.
 
-**Data.** Same-contract returns and FX spot (runner-side characteristic ret5: the 5-row log return).
+**Data.** Same-contract returns and FX spot (runner-side characteristic ret5: the 5-row log return, averaged over the lookback).
 
-**Near existing work.** Strictly below CF/1's 21-session trend threshold (the core trend factor is 1 to 12 months). B4-F211 and B3-F185 are reversals conditioned on thin or heavy volume. Lehmann (1990, QJE); Bianchi, Drew and Fan (2016, JBF).
+**Near existing work.** The ranked span is 5 + lookback - 1 rows, at most 20 (lookbacks 1 to 16), strictly below CF/1's 21-session trend threshold (the core trend factor is 1 to 12 months; chat 04's B8-1). B4-F211 and B3-F185 are reversals conditioned on thin or heavy volume. Lehmann (1990, QJE); Bianchi, Drew and Fan (2016, JBF).
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_CMDTY30 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_cumret |
-| fx_daily | U_H10_14 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | h10_logfx |
-| dm_rates_daily | U_DMBOND11 | series_xs | transform=level | ladder: lookback [1, 5, 10, 21, 42, 63]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_cumret |
+| commodities_daily | U_CMDTY30 | series_xs | transform=level | ladder: lookback [1, 5, 10, 16]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_cumret |
+| fx_daily | U_H10_14 | series_xs | transform=level | ladder: lookback [1, 5, 10, 16]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | h10_logfx |
+| dm_rates_daily | U_DMBOND11 | series_xs | transform=level | ladder: lookback [1, 5, 10, 16]; max_age_days [4, 7]; n_long [2, 3, 4, 5] | norgate_cumret |
 
 ## B8-F294 Speculators pay for immediacy in commodity futures
 
@@ -115,7 +115,7 @@ Generated from `manhattan/families/batch_08.yaml` by `python -m manhattan.famili
 
 **Data.** CFTC disaggregated managed-money net positions, weekly (public, served). Their change, not their level.
 
-**Near existing work.** B1-F09 reads the level of the same positions (crowding, the level class); this reads the weekly change (NA/1: another transform class). B1-F33 reads producers' positions. Kang, Rouwenhorst and Tang (2020, JF).
+**Near existing work.** B1-F09 reads the level of the same positions (crowding, the level class); this reads the weekly change (NA/1: another transform class). B1-F33 reads producers' positions. Bessembinder (1992, RFS); De Roon, Nijman and Veld (2000, JF).
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
@@ -138,7 +138,7 @@ Generated from `manhattan/families/batch_08.yaml` by `python -m manhattan.famili
 
 **Data.** CFTC traders in financial futures, leveraged-fund net positions, weekly (public, served). Their change, not their level.
 
-**Near existing work.** B1-F09 reads the TFF level on the same instruments (the level class). Kang, Rouwenhorst and Tang (2020, JF), on commodity futures; applied here to financial futures by analogy.
+**Near existing work.** B1-F09 reads the TFF level on the same instruments (the level class). De Roon, Nijman and Veld (2000, JF) find hedging-pressure effects in financial as well as commodity futures; Bessembinder (1992, RFS).
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|

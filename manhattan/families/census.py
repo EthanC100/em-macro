@@ -44,7 +44,7 @@ REPO = C.HERE.parent.parent
 def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
     built = C.build(doc)
     rows, xb_seen, xb_dup = [], set(), 0
-    scr, scr_ids, scr_fams = {"hypotheses": 0, "variants": 0}, set(), set()
+    scr, scr_ids, scr_fams, scr_map = {"hypotheses": 0, "variants": 0}, set(), set(), {}
     keys, owner_of = {}, {}
     exact, mirror = defaultdict(set), []
     by_domain = Counter()
@@ -73,6 +73,7 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                 scr["hypotheses"] += 1
                 scr["variants"] += len(variants)
                 scr_ids.update(ids)
+                scr_map[S.spec_id(hyp)] = hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
             by_domain[hyp["domain"]] += len(ids)
             per_kind[hyp["signal"]["kind"]] += 1
             hyps.append({"id": S.spec_id(hyp), "domain": hyp["domain"], "track": hyp["track"],
@@ -123,7 +124,9 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                executables_unique=len(xb_seen), identity_duplicates=xb_dup)
     screened = {"families": len(scr_fams), **scr, "executables": len(scr_ids),
                 "executables_sha256": hashlib.sha256("\n".join(sorted(scr_ids)).encode()).hexdigest(),
-                "not_screened": sorted(set(C.LONG_HISTORY) & set(owner_of.values()))}
+                "not_screened": sorted(set(C.LONG_HISTORY) & set(owner_of.values())),
+                # chat 01's screen/census_check: {census hypothesis id (spec_id): sha256 of its sorted XB ids}
+                "hypotheses_sha256": dict(sorted(scr_map.items()))}
     return {"mapping_version": C.MAPPING_VERSION, "catalogue_sha256": doc["_sha256"], "batch": doc["batch"],
             "channel": doc["channel"], "rows": rows, "totals": tot, "screened": screened,
             "by_domain": dict(sorted(by_domain.items())),

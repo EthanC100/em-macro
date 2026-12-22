@@ -125,11 +125,21 @@ def _series_refs(h: dict):
     return None
 
 
+# Namespaces keyed by instrument (their last part names a traded instrument, rewritten to its draft root). Every
+# other namespace is keyed by an entity (a country, a bank, a commodity name): its last part is never rewritten, even
+# when it equals an instrument label (cb_policy_rate:US is the United States, not the T-bond; chat 04's B8-7). A test
+# checks that the catalogue's refs agree with this split.
+INSTRUMENT_KEYED = frozenset({"norgate_cumret", "h10_logfx", "cot_disagg", "cot_tff", "bcom_weight_change",
+                              "certified_stocks", "cme_margin_changes", "exchange_stocks", "fx_risk_betas",
+                              "levetf_rebalance", "tfx_retail_fx", "ust_ret_since_foreign_close"})
+
+
 def panel_ref(ref: str, label: str) -> str:
-    """The reference as chat 03 serves it (declared_series.json): a last part naming the instrument is the draft
-    Norgate root (the data's name, whatever panel layout the bundle is converted for)."""
+    """The reference as chat 03 serves it (declared_series.json): in an instrument-keyed namespace, a last part
+    naming the instrument is the draft Norgate root (the data's name, whatever panel layout the bundle is converted
+    for); an entity-keyed namespace is never rewritten."""
     parts = ref.split(":")
-    if len(parts) > 1 and parts[-1] == label and label in DRAFT_NORGATE_ROOTS:
+    if len(parts) > 1 and parts[0] in INSTRUMENT_KEYED and parts[-1] == label and label in DRAFT_NORGATE_ROOTS:
         parts[-1] = DRAFT_NORGATE_ROOTS[label]
     return ":".join(parts)
 

@@ -101,7 +101,7 @@ def na1_pairs(doc: dict) -> list[dict]:
             parent = (hyp.get("restricted") or {}).get("parent")
             for u in hyp["bindings"]["universe_id"]:
                 items.append((b.key, hid, parent, u, _instruments(doc, u, hyp), driver_key(hyp),
-                              b.family["sign"]))
+                              b.family["sign"], hyp))
     by_driver = defaultdict(list)
     for it in items:
         by_driver[it[5]].append(it)
@@ -113,10 +113,21 @@ def na1_pairs(doc: dict) -> list[dict]:
             inter, union = len(a[4] & c[4]), len(a[4] | c[4])
             small = min(len(a[4]), len(c[4]))
             if union and (inter / union >= NA1_JACCARD or (small and inter / small >= NA1_OVERLAP)):
+                exempt = permanently_unservable(doc, a[7], a[3]) or permanently_unservable(doc, c[7], c[3])
                 out.append({"a": f"{a[0]} {a[3]}", "b": f"{c[0]} {c[3]}", "kind": drv[0],
                             "jaccard": round(inter / union, 3), "overlap": round(inter / small, 3),
-                            "relation": "mirror" if a[6] != c[6] else "same sign"})
+                            "relation": "mirror" if a[6] != c[6] else "same sign",
+                            **({"exempt": "a member is permanently unservable"} if exempt else {})})
     return sorted(out, key=lambda r: (r["a"], r["b"]))
+
+
+def effective_horizon(window: int, h: dict, tc: str) -> int:
+    """The longest return span a ret<window> signal ranks on (chat 04's B8-1): the level transform averages the
+    window-row return over ``lookback`` rows, so it spans window + lookback - 1 rows; the change transform differences
+    it over ``lookback`` rows, so window + lookback."""
+    g = h.get("grid") or h.get("grid_ladder") or {}
+    L = max(g.get("lookback") or [1])
+    return window + L - 1 if tc == "level" else window + L
 
 
 def _is_own(label: str, ref: str) -> bool:
@@ -169,7 +180,7 @@ def cf1_class(h: dict, domain: str) -> str | None:
         for m in mids:
             cls = cls or CF1_CHARACTERISTICS.get(m)
             ret = re.fullmatch(r"ret(\d+)", m)                # an own N-row return: trend from 21 rows up
-            if ret and int(ret.group(1)) >= TREND_MIN_LOOKBACK:
+            if ret and effective_horizon(int(ret.group(1)), h, tc) >= TREND_MIN_LOOKBACK:
                 cls = cls or "trend"
         srcs = {r.split(":")[0] for _, r in refs}
         if srcs <= CF1_CARRY_LEVEL_SERIES and tc == "level":
@@ -197,15 +208,24 @@ def cf1_flags(doc: dict) -> list[dict]:
 
 
 # NA/1 pairs among hypotheses already registered: reported to the master (02-D21), never dropped automatically. The
-# one pair found (B1-F25 / B2-F120 on U_GOLD1) was decided by retiring B1-F25's gold hypothesis (catalogue.RETIRED),
-# so the set is empty and any pair fails the census test.
-NA1_REPORTED: frozenset = frozenset({
-    # chat 04's N1 (overlap coefficient) flags batch-7 re-expressions against their own blocked parents, which share
-    # HG with them: the parents hold ALI, outside the subscription, so the screen never runs both. Reported to the
-    # master 2026-12-22, awaiting a decision; not dropped.
-    ("B1-F46 U_BASEMET2", "B7-F261 U_CNDEM4"),
-    ("B2-F99 U_METAL_CN2", "B7-F262 U_CNDEM4"),
-})
+# manual list is empty: pairs with a permanently unservable member are exempt by rule (na1_exempt), and any other pair
+# fails the census test.
+NA1_REPORTED: frozenset = frozenset()
+
+
+def permanently_unservable(doc: dict, hyp: dict, universe: str) -> bool:
+    """A hypothesis-universe that can never run, structurally: an instrument whose root is outside the Norgate
+    subscription (or unmapped, such as the delisted LBS), or a declared series chat 03 serves only under licence.
+    Computed from the current sets, so the exemption lifts by itself if the member becomes servable."""
+    from . import hte_bundles as HB
+    for ins in _instruments(doc, universe, hyp):
+        if ins in HB.UNMAPPED or HB.DRAFT_NORGATE_ROOTS.get(ins) in HB.NOT_IN_SUBSCRIPTION:
+            return True
+    for lab, ref in _refs(hyp["signal"]):
+        x = HB.SERVED.get(HB.served_key(ref, lab)) or {}
+        if x.get("kind") == "unserved" and x.get("reason") == "licensed":
+            return True
+    return False
 
 
 def report(doc: dict) -> str:
@@ -217,7 +237,8 @@ def report(doc: dict) -> str:
            "and never dropped automatically (02-D21).", "",
            "| hypothesis-universe | hypothesis-universe | kind | Jaccard | relation | status |", "|---|---|---|---|---|---|"]
     for p in pairs:
-        st = "reported (registered)" if (p["a"], p["b"]) in NA1_REPORTED else "NEW"
+        st = ("exempt: " + p["exempt"]) if p.get("exempt") else \
+            ("reported (registered)" if (p["a"], p["b"]) in NA1_REPORTED else "NEW")
         out.append(f"| {p['a']} | {p['b']} | {p['kind']} | {p['jaccard']} | {p['relation']} | {st} |")
     tx = ts_xs_pairs(doc)
     out += ["", f"**N5 (report only): a series_ts and a series_xs on the same driver: {len(tx)} pairs.** Different "

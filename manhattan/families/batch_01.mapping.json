@@ -224,6 +224,9 @@
      "domain": "fx_daily",
      "executables": 2304,
      "executables_sha256": "da9fe777d11ba4fdb10770728f23e2a56b2a26a7ceedeb5313ac9d0d520e2ed4",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
      "id": "AH-6297af8fb5165bfc",
      "kind": "series_ts",
      "track": null,
@@ -235,6 +238,9 @@
      "domain": "commodities_daily",
      "executables": 2304,
      "executables_sha256": "5cd95a9ebeddad4cbb8487c766744a46b3f22f65ea611cc32342cc0430ca795a",
+     "formulas": {
+      "cot_disagg": "8742be233eb044f7be54386c4cd2ebb2cc430309f323710e8c2b786e267f9e86"
+     },
      "id": "AH-13513cc2aedd036d",
      "kind": "series_ts",
      "track": "commodities",
@@ -246,6 +252,9 @@
      "domain": "dm_rates_daily",
      "executables": 2304,
      "executables_sha256": "90bd920531ec8e2e80b68e3a84449f89a31dbbd75b4a25dfc9c7ec8183c7f5e8",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
      "id": "AH-7f8759c872cf0765",
      "kind": "series_ts",
      "track": "rates",
@@ -878,6 +887,9 @@
      "domain": "commodities_daily",
      "executables": 2304,
      "executables_sha256": "8d85b8cd0109b86aa2a89bb8141201e47d053ac0991e446c876e44be2453643b",
+     "formulas": {
+      "cot_disagg": "8742be233eb044f7be54386c4cd2ebb2cc430309f323710e8c2b786e267f9e86"
+     },
      "id": "AH-d4d25eb4323cf3e0",
      "kind": "series_ts",
      "track": "commodities",
@@ -889,6 +901,9 @@
      "domain": "commodities_daily",
      "executables": 2304,
      "executables_sha256": "8ea5b684c11857cadbf35fb7de49bfb2ec164c170812dcbd7cbde608f6b9d144",
+     "formulas": {
+      "cot_disagg": "8742be233eb044f7be54386c4cd2ebb2cc430309f323710e8c2b786e267f9e86"
+     },
      "id": "AH-619f399c306ecb1d",
      "kind": "series_xs",
      "track": "commodities",

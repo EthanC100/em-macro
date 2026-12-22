@@ -911,3 +911,28 @@ def test_batch_8_bundles_run_on_the_post_reexport_panel():
     for x in b:
         p, _, _ = RG_point(x.spec)
         assert np.isfinite(HB.TEMPLATES[x.spec["template"]].build(cache, x.hypothesis["domain"], p)).all()
+
+
+def test_screened_map_matches_the_screen_input():
+    """Chat 01's screen/census_check: census ``screened.hypotheses_sha256`` maps each census hypothesis id (spec_id)
+    the screen takes to sha256 of its sorted XB ids; the converter's rows (what the screen reads, Executable.hypothesis
+    = spec_id) cover exactly those hypotheses, and no long-history one."""
+    import hashlib
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "coarse")
+    c = N.census(doc)
+    mp = c["screened"]["hypotheses_sha256"]
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS)
+    screen = {r["hypothesis"] for r in man["rows"] if r["key"] not in C.LONG_HISTORY}
+    assert set(mp) == screen
+    long = {r["hypothesis"] for r in man["rows"] if r["key"] in C.LONG_HISTORY}
+    assert long and not long & set(mp)
+    for b in C.build(doc):
+        for hyp, vs in b.hypotheses:
+            hid = S.spec_id(hyp)
+            if hid in mp:
+                xb = sorted(C.binding_id(x) for v in vs for x in C.bindings_of(hyp, v))
+                assert mp[hid] == hashlib.sha256("\n".join(xb).encode()).hexdigest()
+    for cnd in man["candidate_map"]:
+        if cnd["campaign"]:
+            r = next(r for r in man["rows"] if r.get("hte_spec") == cnd["hte_spec"])
+            assert r["hypothesis"] in mp

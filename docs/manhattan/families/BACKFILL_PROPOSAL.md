@@ -257,8 +257,8 @@ buy-and-hold definition of chat 01's CORE_FACTORS_DRAFT on its domain. Counts us
 | R2 | Idiosyncratic volatility in futures and currencies | risk / behavioural | 63-row residual volatility against the domain basket, ranked → U_CMDTY30, U_H10_14 | series_xs | 4,608 | Investors overpay for volatile, lottery-like markets; the high-idiosyncratic-volatility markets earn less | Fuertes, Miffre and Fernandez-Perez (2015, JFM) | B4-F208 and B7-F279 rank skewness, not volatility |
 | R3 | Coskewness with equities | risk premium | 252-row coskewness with ES returns, ranked → U_CMDTY30, U_H10_14, U_DMBOND11 | series_xs | 6,912 | Assets that crash when equities crash pay a premium; this is the third-moment version of downside beta | Harvey and Siddique (2000, JF) | B4-F201 and B5-F244 use downside beta, the second moment, and only on FX and commodities |
 | R4 | Short-term reversal across futures and currencies | liquidity provision | minus the 5-row return, ranked → U_CMDTY30, U_H10_14, U_DMBOND11 | series_xs | 6,912 | Liquidity providers are paid for absorbing a week's order imbalance, which reverses | Lehmann (1990, QJE); Bianchi, Drew and Fan (2016, JBF) | The core trend factor is 1 to 12 months (CF/1: a lookback under 21 rows is not trend). B4-F211 and B3-F185 are conditional reversals (thin or heavy volume) |
-| R5 | Speculators pay for immediacy | hedging pressure (flow) | the weekly change in managed-money net positions, ranked (`cot_disagg:mm`, change) → U_CMDTY16; and per market → U_CMDTY8 | series_xs, series_ts | 4,704 | Speculators who trade demand liquidity from hedgers; the price concession reverses over the next weeks | Kang, Rouwenhorst and Tang (2020, JF) | B1-F09 reads the level of the same positions (crowding, the level class); this reads the change (NA/1: another transform class). B1-F33 reads producers' positions |
-| R6 | Leveraged funds' flows in Treasury and currency futures | hedging pressure (flow) | the weekly change in leveraged-fund net positions (`cot_tff`, change) → U_UST4, U_G10FX9 | series_ts | 4,800 | Hedge funds' position changes demand liquidity from dealers and asset managers and partly reverse | Kang, Rouwenhorst and Tang (2020, JF), on financial futures by analogy | B1-F09 reads the TFF level on the same instruments (the level class) |
+| R5 | Speculators pay for immediacy | hedging pressure (flow) | the weekly change in managed-money net positions, ranked (`cot_disagg:mm`, change) → U_CMDTY16; and per market → U_CMDTY8 | series_xs, series_ts | 4,704 | Speculators who trade demand liquidity from hedgers; the price concession reverses over the next weeks | Bessembinder (1992, RFS); De Roon, Nijman and Veld (2000, JF) (a 2020 citation replaced, §13) | B1-F09 reads the level of the same positions (crowding, the level class); this reads the change (NA/1: another transform class). B1-F33 reads producers' positions |
+| R6 | Leveraged funds' flows in Treasury and currency futures | hedging pressure (flow) | the weekly change in leveraged-fund net positions (`cot_tff`, change) → U_UST4, U_G10FX9 | series_ts | 4,800 | Hedge funds' position changes demand liquidity from dealers and asset managers and partly reverse | De Roon, Nijman and Veld (2000, JF), financial futures included (a 2020 citation replaced, §13) | B1-F09 reads the TFF level on the same instruments (the level class) |
 | R7 | Seasonal calendar spreads | seasonality (term structure) | the NG M1M2 spread into the withdrawal season (October end); the corn and soybean M1M2 spreads through the old-crop/new-crop switch (August end); the HO M1M2 spread into winter (September end) | scheduled_window | 6,480 | Storage cycles make the front-against-next spread swing on fixed seasonal dates, and hedgers pay to roll across them | Working (1949, AER); Fama and French (1987, JB) | B3-F194 (NG outright in spring) and B3-F191 (the heating oil to gasoline spread) trade other instruments. The instruments here are calendar spreads, not the carry factor's ranked slope |
 | **total** | | | | | **41,328** | | | |
 
@@ -286,7 +286,7 @@ The master decided:
 | B8-F291 idiosyncratic volatility | R2 | commodities 30, H.10 14 | 4,608 |
 | B8-F292 coskewness with ES returns | R3 | commodities 30, H.10 14, DM bonds 11 | 6,912 |
 | B8-F293 short-term reversal (5 rows) | R4 | commodities 30, H.10 14, DM bonds 11 | 6,912 |
-| B8-F294 speculators pay for immediacy | R5 | cross-section on CMDTY16, time series on CMDTY8 | 3,456 |
+| B8-F294 speculators pay for immediacy (Bessembinder 1992; De Roon, Nijman and Veld 2000) | R5 | cross-section on CMDTY16, time series on CMDTY8 | 3,456 |
 | B8-F295 leveraged funds' flows reverse | R6 | UST4, G10FX9 | 4,320 |
 | B8-F296 heating-season calendar spreads | R7 | NG M1M2 (October end), HO M1M2 (September end) | 4,320 |
 | B8-F297 old-crop premium at the crop switch | R7 | corn and soybean M1M2 (August end) | 2,160 |
@@ -318,3 +318,13 @@ HTE-servable** once the temporary blocks clear. That is 980,304 if the partial-c
 - **Screened by HTE:** 296 families, 384 hypotheses, 20,374 variants, **1,171,872** executables.
 - **Coverage:** 54.8% today and 78.7% after the re-export, of the registered total.
 - **HTE-servable ceiling:** **993,408**.
+
+## 13. After chat 04's batch-8 review
+
+- **B8-1:** R4's look-backs are cut to 1, 5, 10 and 16 rows (−2,304 executables).
+- **B8-2:** the post-2019 citation is replaced. R5 and R6 now cite Bessembinder (1992, RFS) and De Roon, Nijman and
+  Veld (2000, JF); the 2020 citation in §10 is withdrawn.
+- **Registered:** 297 families, 387 hypotheses, 20,470 variants, **1,176,480** executables.
+- **Screened:** 296 families, 384 hypotheses, 20,326 variants, **1,169,568** executables.
+- **Coverage:** 54.8% today and 78.9% after the re-export.
+- **HTE-servable ceiling:** **991,104**.
