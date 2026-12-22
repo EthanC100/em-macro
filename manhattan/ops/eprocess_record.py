@@ -148,7 +148,9 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
                   factors: dict, *, core_factors: dict | None = None, unhedged_for_life: bool = False) -> dict:
     """``families``: [{"family", "members": [{"executable", "hypothesis"}]}] (the surviving primary executables);
     ``startup``: {executable: {"dates": [...], "net": [...]}} (at least 252 days before the freeze);
-    ``factors``: {"dates": [...], "returns": {factor: [...]}} over the hedge window (at least 252, up to 756 days).
+    ``factors``: {"dates": [...], "returns": {factor: [...]}} over the hedge window (at least 252, up to 756 days),
+    or {"by_family": {family: that}} with one window per family on its own calendar (review U8-2); the public
+    ``hedge_window_days`` is then the shortest, with ``hedge_window_days_by_family``.
     Families are numbered in id order within the batch (ties broken by family id, section 6.8).
 
     **Freeze order (adopted from chat 01's CORE_FACTORS_DRAFT):** no batch is frozen before the core factors. A
@@ -182,9 +184,13 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
         pub.append({"family": f["family"], "enrolment_time": enrolment_time, "gamma_position": p,
                     "hypotheses": hyps, "members": members, "burn_in": burn,
                     "unhedged_for_life": bool(unhedged_for_life)})
-    nf = len(factors.get("dates", []))
-    if factors.get("returns") and not L_BETA_MIN <= nf <= L_BETA:
-        raise ValueError(f"the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor returns, not {nf}")
+    slots = factors.get("by_family") if "by_family" in factors else {"": factors}
+    nfs = {k: len(v.get("dates", [])) for k, v in slots.items()}
+    for k, v in slots.items():
+        if v.get("returns") and not L_BETA_MIN <= nfs[k] <= L_BETA:
+            raise ValueError(f"{k or 'the batch'}: the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor "
+                             f"returns, not {nfs[k]}")
+    nf = min(nfs.values()) if nfs else 0
     private = {"startup": startup, "factors": factors}
     return {"batch": batch, "N_F": N_F, "families": pub,
             "core_factors_sha256": core_factors["sha256"] if core_factors else None,
@@ -196,7 +202,9 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
             "startup_days": {x: startup_recorded(v) for x, v in sorted(startup.items())},
             "startup_reconstructed_days": {x: int(sum(bool(r) for r in v.get("reconstructed", [])))
                                            for x, v in sorted(startup.items())},
-            "hedge_window_days": nf, **sealed_payload(private, f"eprocess_freeze|{batch}")}
+            "hedge_window_days": nf,
+            **({"hedge_window_days_by_family": dict(sorted(nfs.items()))} if "by_family" in factors else {}),
+            **sealed_payload(private, f"eprocess_freeze|{batch}")}
 
 
 def startup_recorded(s: dict | None) -> int:

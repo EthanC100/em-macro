@@ -47,9 +47,11 @@ def _series():
 
 
 class StubFactors:
-    """chat 01's API, as described in CORE_FACTORS_BUILD.md: hedge_matrix -> (C, closed, live); regression_set ->
-    (factor set, row mask) with the factors live at t-1, rows where all are live and closed, and the newest factor
-    dropped while fewer than 252 rows remain."""
+    """chat 01's API at 5a7003a2 (master, 22 December 2026): ``hedge_matrix(series, names, days) -> (C, closed,
+    live)`` with C NaN unless closed, closed = isfinite(C), live = days >= live_from; ``regression_set(series,
+    names, days, min_rows=252) -> (names, row mask)`` takes the FactorSeries dict, starts from the factors live on
+    days[-1] and drops the newest while the mask holds fewer than min_rows rows and more than one factor remains. It
+    may return fewer than min_rows rows: the caller fails closed."""
 
     def __init__(self, live_from: dict, closed_gaps: set = frozenset()):
         self.live_from = {k: np.datetime64(v) for k, v in live_from.items()}
@@ -59,19 +61,19 @@ class StubFactors:
         days = np.asarray(days, dtype="datetime64[D]")
         C = np.column_stack([series[n][np.searchsorted(np.array(DAYS, dtype="datetime64[D]"), days)] for n in names])
         live = np.column_stack([days >= self.live_from[n] for n in names])
-        closed = np.column_stack([np.array([d not in self.gaps for d in days])] * len(names))
-        return np.where(live & closed, C, np.nan), closed, live
+        gap = np.array([d in self.gaps for d in days])[:, None]
+        C = np.where(live & ~gap, C, np.nan)
+        return C, np.isfinite(C), live
 
-    def regression_set(self, series, names, window_days):
-        t1 = np.asarray(window_days, dtype="datetime64[D]")[-1]
-        chosen = sorted((n for n in names if self.live_from[n] <= t1), key=lambda n: self.live_from[n])
-        while chosen:
-            _, closed, live = self.hedge_matrix(series, chosen, window_days)
-            rows = (closed & live).all(axis=1)
-            if rows.sum() >= ER.L_BETA_MIN:
-                return chosen, rows
-            chosen = chosen[:-1]                                   # drop the newest
-        return [], np.zeros(len(window_days), bool)
+    def regression_set(self, series, names, days, min_rows=252):
+        t1 = np.asarray(days, dtype="datetime64[D]")[-1]
+        use = sorted((n for n in names if self.live_from[n] <= t1), key=lambda n: self.live_from[n])
+        while True:
+            C, closed, live = self.hedge_matrix(series, use, days)
+            mask = (closed & live).all(axis=1)
+            if mask.sum() >= min_rows or len(use) <= 1:
+                return use, mask
+            use = use[:-1]                                         # drop the newest
 
 
 FSER = {n: RNG.normal(0, 0.004, len(DAYS)) for n in ("carry", "trend", "bh", "value")}
@@ -138,11 +140,51 @@ def test_the_factors_slot_uses_live_factors_and_complete_rows(c9):
         fr = EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",),
                              prior_enrolled=0, core_factors=CORE, factor_provider=prov, factor_series=FSER,
                              factor_names=("carry", "trend", "bh", "value")).payload
-    f = fr["values"]["factors"]
+    f = fr["values"]["factors"]["by_family"]["F-A"]
     assert sorted(f["returns"]) == ["bh", "carry", "trend"]           # value dropped: fewer than 252 live rows
     assert len(f["dates"]) == 755 and "2026-06-15" not in f["dates"]   # 756 sessions, one not closed
     assert f["dates"][-1] < FREEZE.isoformat() and fr["hedge_window_days"] == 755
+    assert fr["hedge_window_days_by_family"] == {"F-A": 755, "F-B": 755}
     assert fr["core_factors_sha256"] == CORE["sha256"] and fr["unhedged_for_life"] is False
-    with pytest.raises(EF.FreezeError, match="factor provider"):
+    with pytest.raises(EF.FreezeError, match="factor series"):
         EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
                         core_factors=CORE)
+
+
+def test_the_factors_slot_fails_closed_below_252_rows(c9):
+    """regression_set may return fewer than 252 rows (one factor left, live 200 days): the caller refuses, and never
+    fills a missing value."""
+    late = (FREEZE - timedelta(days=200)).isoformat()
+    prov = StubFactors({n: late for n in ("carry", "trend", "bh", "value")})
+    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="fewer than 252"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                        core_factors=CORE, factor_provider=prov, factor_series=FSER,
+                        factor_names=("carry", "trend", "bh", "value"))
+    rows = np.ones(756, bool)
+    class Holey(StubFactors):                                          # a regression row with a NaN: refused
+        def regression_set(self, series, names, days, min_rows=252):
+            return list(names), rows
+    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="nothing is filled"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                        core_factors=CORE, factor_provider=Holey({"carry": "2022-01-03"}, {"2026-06-15"}),
+                        factor_series=FSER, factor_names=("carry",))
+
+
+def test_an_older_core_factor_api_is_a_freeze_error(c9):
+    class Old:                                                         # c7046542: (C, closed), no regression_set
+        def hedge_matrix(self, series, names, days):
+            return np.zeros((len(days), len(names))), np.ones((len(days), len(names)), bool)
+    with pytest.raises(EF.FreezeError, match="5a7003a2"):
+        EF.core_api(Old())
+    class TwoTuple(StubFactors):
+        def regression_set(self, series, names, days, min_rows=252):
+            return list(names), np.ones(len(days), bool)
+
+        def hedge_matrix(self, series, names, days):
+            return super().hedge_matrix(series, names, days)[:2]
+    with pytest.raises(EF.FreezeError, match="5a7003a2"):
+        EF.factors_slot(TwoTuple({"carry": "2022-01-03"}), FSER, ["carry"], DAYS[:756])
+    import importlib.util
+    if importlib.util.find_spec("manhattan.factors.core") is None:   # not merged here: a clear refusal
+        with pytest.raises(EF.FreezeError, match="not installed"):
+            EF.core_api(None)

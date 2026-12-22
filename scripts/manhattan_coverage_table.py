@@ -24,8 +24,8 @@ sys.path.insert(0, str(ROOT))
 from manhattan.ops import record_calendars as RC  # noqa: E402,F401  (registers the calendars)
 from manhattan.ops import source_catalogue as SC  # noqa: E402
 
-COLUMNS = ("ref", "key", "keying", "kind", "reason", "vintage", "capture", "sources", "history_from",
-           "name_or_view")
+COLUMNS = ("ref", "key", "keying", "kind", "reason", "vintage", "capture", "intermediate", "sources",
+           "history_from", "name_or_view")
 
 
 def _refs(path: Path) -> list[str]:
@@ -60,13 +60,41 @@ def _leaf_sources(name: str) -> list[str]:
                          for pat in V.LAYOUT_SERIES.get(src.layout, ())))
 
 
-def row(ref: str) -> dict:
+def _intermediates() -> dict:
+    """Names chat 03 computes inside a chain ({name: derivation}): the ``requires`` steps of every derived answer
+    (the IMF current-account chain, cb_share, gdp_4q, ...)."""
+    out = {}
+    for chain in SC._CHAINS.values():
+        for nm, d in chain[:-1]:
+            out.setdefault(nm, dict(d))
+    return out
+
+
+def _answer(ref: str) -> dict:
+    """``panel_name``, except that a served name that is not one of chat 02's keys (review U8-6) is reported as what
+    it is: a series a source emits (``y2:AU``) or a chain intermediate (``gdp_usd:CO``), marked intermediate."""
     p = SC.panel_name(ref)
+    if p.get("reason") != "unknown_key":
+        return p
+    leaf = _leaf_sources(ref)
+    if leaf:
+        return {"ref": ref, "key": ref.partition(":")[0], "kind": "series", "name": ref, "sources": leaf,
+                "keying": p.get("keying", ""), "intermediate": True}
+    inter = _intermediates()
+    if ref in inter:
+        return {"ref": ref, "key": ref.partition(":")[0], "kind": "derived", "name": ref,
+                "derivation": inter[ref], "keying": p.get("keying", ""), "intermediate": True}
+    return p
+
+
+def row(ref: str) -> dict:
+    p = _answer(ref)
     sources = _sources(p)
     starts = [f"{s} {SC.HISTORY_FROM[s]}" for s in sources if s in SC.HISTORY_FROM]
     return {"ref": ref, "key": p.get("key") or ref.partition(":")[0], "keying": p.get("keying", ""),
             "kind": p.get("kind", ""), "reason": p.get("reason", ""), "vintage": "; ".join(x for x in (p.get("vintage", ""), "revised history" if p.get("history_note") else "") if x),
-            "capture": p.get("capture", "").partition(":")[0], "sources": " ".join(sources),
+            "capture": p.get("capture", "").partition(":")[0], "intermediate": "yes" if p.get("intermediate") else "",
+            "sources": " ".join(sources),
             "history_from": "; ".join(starts),
             "name_or_view": p.get("name") or (f"{p.get('domain')}:{p.get('root')}" if p.get("root") else "")
             or p.get("function", "")}
@@ -88,9 +116,15 @@ def render(rows: list[dict], fmt: str) -> str:
     kinds = collections.Counter((r["kind"], r["reason"]) for r in rows)
     out += ["", f"**{len(rows)} references.** By kind:", ""]
     out += [f"- {k}{' (' + why + ')' if why else ''}: {n}" for (k, why), n in sorted(kinds.items())]
-    latest = sorted({r["key"] for r in rows if r["vintage"]})
+    latest = sorted({r["key"] for r in rows if "latest-only" in r["vintage"]})
+    revised = sorted({r["key"] for r in rows if "revised history" in r["vintage"]})
     if latest:
         out += ["", "Latest-only (not for first-release hypotheses): " + ", ".join(latest)]
+    if revised:
+        out += ["", "Revised history, not as issued (not for first-release hypotheses): " + ", ".join(revised)]
+    n_int = sum(1 for r in rows if r["intermediate"])
+    if n_int:
+        out += ["", f"{n_int} rows are served intermediates (a source's own series or a chain step), not chat 02 keys"]
     return "\n".join(out) + "\n"
 
 
@@ -100,7 +134,7 @@ def main(argv=None) -> int:
     ap.add_argument("--format", choices=("md", "csv"), default="md")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
-    path = a.refs or sorted((ROOT / "tests" / "data").glob("chat02_refs_*.json"))[-1]
+    path = a.refs or max((ROOT / "tests" / "data").glob("chat02_refs_*.json"), key=lambda p: p.stat().st_mtime)
     text = render(table(_refs(path)), a.format)
     if a.out:
         a.out.write_text(text)
