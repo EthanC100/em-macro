@@ -65,7 +65,11 @@ H10 = "h10_logfx:"
 SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", "ZC"), "oilshare": ("ZL", "ZM")}
 # series_xs characteristics a futures or spot panel serves: column name -> (char, window)
 XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252),
-            "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252), "amihud": ("amihud", 21)}
+            "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252), "amihud": ("amihud", 21),
+            # chat 03's per-column feature views, queued (inflbeta: beta on T10YIE changes; downbeta: on ES-down days)
+            "inflbeta": ("view:inflbeta", 1), "downbeta": ("view:downbeta", 1)}
+# Feature views chat 03 has queued; a characteristic reading one converts once its name is here (flipped when served).
+PANEL_VIEWS_SERVED: frozenset = frozenset()
 SERVED_PATH = C.HERE / "served_refs.json"
 SERVED = json.loads(SERVED_PATH.read_text())["refs"] if SERVED_PATH.exists() else {}
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
@@ -110,7 +114,8 @@ def _series_refs(h: dict):
     if sig["kind"] in ("series_ts", "series_xs") and sig.get("transform") in ("level", "change", "zscore"):
         return {k: v for k, v in sig["series"].items()}, {k: 1.0 for k in sig["series"]}
     drv = sig.get("driver") or ""
-    panel_spread = drv.startswith(DRIVER) and sig.get("transform") == "zscore" and "_minus_" in drv
+    panel_spread = drv.startswith(DRIVER) and sig.get("transform") == "zscore" and "_minus_" in drv \
+        and drv[len(DRIVER):] not in DC.COLUMNS                 # a named column (columns.py) is a feature
     if sig["kind"] == "spread_ts" and drv and not panel_spread:
         legs = sig["legs"]
         g = sum(abs(float(w)) for w in legs.values())
@@ -197,6 +202,23 @@ def _driver_feature(col: str, root_map: dict):
         return (d, r) if d else None
     if ":" in col:
         return None
+    prm = (DC.COLUMNS.get(col) or {}).get("params") or {}
+    if isinstance(prm.get("fx_legs"), dict) and isinstance(prm.get("legs"), dict):
+        # a leg quoted in another currency is converted to USD inside the spread: + w x h_ccy (the fx domain's
+        # cum of FX_<ccy>USD, read with its own feature shift), as columns.py states
+        parts = []
+        for lab, w in sorted(prm["legs"].items()):
+            loc = where(lab)
+            if not loc:
+                return None
+            parts.append(f"{loc[1]}@{loc[0]}*{w:g}")
+            ccy = prm["fx_legs"].get(lab)
+            if ccy:
+                fxr = DRAFT_NORGATE_ROOTS.get(ccy)
+                if not fxr or ROOT_DOMAIN.get(fxr) != "fx":
+                    return None
+                parts.append(f"{fxr}@fx*{w:g}")
+        return "feat:mlin:" + ",".join(parts)
     if "_minus_" in col:
         a, b = col.split("_minus_", 1)
         wa, wb = where(a), where(b)
@@ -260,8 +282,12 @@ def series_sets(path: Path = LATEST, *, with_events: bool = False, names: dict |
     for f in doc["families"]:
         for h in f["hypotheses"]:
             for u in [h["universe"], *(h.get("alt_universes") or [])]:
-                for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS):
-                    ins = doc["universes"][u]["instruments"]
+                variants = [(rm, doc["universes"][u]["instruments"]) for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS)]
+                for lay in (EXPORT_2026_11_LAYOUT, POST_REEXPORT_LAYOUT):     # SR/1 restricted universes
+                    sub = _sr1_subset(h, lay, DRAFT_NORGATE_ROOTS, doc["universes"][u]["instruments"])
+                    if sub is not None:
+                        variants.append((DRAFT_NORGATE_ROOTS, list(sub)))
+                for rm, ins in variants:
                     if h["signal"]["kind"] == "event_window":
                         e, _ = _event_entries(h, rm, ins, names)
                         if e:
@@ -286,7 +312,7 @@ SIGNED_BASKETS = {"TY_vs_world_mtd": (("TY",), ("RX", "G", "JB"), "M"),
                   "ES_vs_TY_mtd": (("ES",), ("TY",), "M")}
 # series_ts on each root's own characteristic (fam_own): column name -> (char, window)
 OWN_CHARS = {"rvol20": ("rvol", 20), "streak": ("streak", 1), "abvol_ret": ("abvol", 20), "lowvol_ret": ("lowvol", 20),
-             "cover_ret": ("cover", 1)}
+             "cover_ret": ("cover", 1), "limit": ("view:limit", 1)}      # limit: 1 on a limit-move row (view)
 WINDOW_ANCHORS = tuple(sorted(a for a in K.ANCHORS if a != "holiday_eve"))
 COST_MODELS, SIZINGS = ("c1", "c2"), ("equal", "unit_risk")
 
@@ -330,11 +356,12 @@ DRAFT_NORGATE_ROOTS = {
 SPREADS = {"CL_M1M2": ("CL",), "CO_M1M2": ("B",), "NG_M1M2": ("NG",), "HO_M1M2": ("HO",), "ZC_M1M2": ("ZC",),
            "ZS_M1M2": ("ZS",), "ZW_M1M2": ("ZW",), "HG_M1M2": ("HG",), "TY_M1M2": ("ZN",), "FV_M1M2": ("ZF",),
            "US_M1M2": ("ZB",), "RX_M1M2": ("FGBL",), "DU_M1M2": ("FGBS",), "GC_M1M2": ("GC",),
-           "HO_RB": ("HO", "RB"), "RB_CL": ("RB", "CL")}
+           "HO_RB": ("HO", "RB"), "RB_CL": ("RB", "CL"),
+           # chat 03's SpreadSpec with one rank-2 leg (+1): the second 30-day fed funds contract (columns.py ZQ2)
+           "ZQ2": ("ZQ",)}
 DRAFT_NORGATE_ROOTS.update({k: k for k in SPREADS})
 DRAFT_NORGATE_ROOTS["ES"] = "ES"       # chat 03's equity domain (b60e9c5): ES only
 UNMAPPED = {
-    "ZQ2": "the second Fed funds contract: the panel's ZQ is a front-contract series, another meaning (03 review)",
     "LBS": "not in subscription: random-length lumber is delisted; LBR is a different contract, not spliced",
 }
 # Roots in instruments_draft.json that the 2026-11 Norgate export does not hold: a hypothesis on them waits for the
@@ -368,7 +395,7 @@ EXPORT_2026_11_LAYOUT = {
 POST_REEXPORT_LAYOUT = {
     "commodity": EXPORT_2026_11_LAYOUT["commodity"] + ("C", "W", "RC", "ZO", "DC", "OJ"),
     "rates": EXPORT_2026_11_LAYOUT["rates"] + ("ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS", "XT", "YT",
-                                              "TY_M1M2", "FV_M1M2", "US_M1M2", "DU_M1M2"),
+                                              "TY_M1M2", "FV_M1M2", "US_M1M2", "DU_M1M2", "ZQ2"),
     "fx": EXPORT_2026_11_LAYOUT["fx"],
     "equity": EXPORT_2026_11_LAYOUT["equity"],
 }
@@ -652,6 +679,19 @@ def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
     return out
 
 
+def _view_or_characteristic(cache, dom, idx, cum, p):
+    """A ``view:<name>`` characteristic is chat 03's per-column feature view (as known at each decision); NaN (flat)
+    on a synthetic panel without it, refused on a vendor panel without it. Anything else: ``_characteristic``."""
+    if str(p["char"]).startswith("view:"):
+        try:
+            return np.asarray(cache.get(dom, p["char"][5:]), float)[:, idx]
+        except (KeyError, AttributeError, TypeError):
+            if _vendor(cache):
+                raise
+            return np.full((cum.shape[0], len(idx)), np.nan)
+    return _characteristic(cum[:, idx], p["char"], int(p["window"]), _activity(cache, dom, idx))
+
+
 def _activity_characteristic(cum, char, W, act):
     """Characteristics that read volume and open interest (chat 03's ``manhattan.hte.derived`` definitions):
 
@@ -737,7 +777,7 @@ def _xs(cache, dom, p):
         if _vendor(cache):
             raise PanelIndexError(f"n_long {n} needs {2 * n} roots, the mask selects {idx.size}")
         return out
-    c = _characteristic(cum[:, idx], p["char"], int(p["window"]), _activity(cache, dom, idx))
+    c = _view_or_characteristic(cache, dom, idx, cum, p)
     L = int(p["lookback"])
     x = np.full_like(c, np.nan)
     if p["transform"] == "level":
@@ -923,6 +963,20 @@ def _series_arrays(cache, dom, name: str, col: int, T: int):
                 v = np.asarray(cache.get(dom, name.split(":", 2)[2]), float)[:, col]
             elif name == "feat:holiday_ret":
                 v = np.asarray(cache.get(dom, "holiday_ret", calendar=HOLIDAY_CALENDAR), float)[:, col]
+            elif name.startswith("feat:mlin:"):           # roots of several domains, each with its own shift
+                v = np.zeros(T)
+                for k, part in enumerate(name.split(":", 2)[2].split(",")):
+                    rd, wgt = part.split("*")
+                    r2, d2 = rd.split("@")
+                    if d2 not in cache.panel.domains():
+                        raise KeyError(d2)
+                    c2 = cache.get(d2, "cum")
+                    roots = [m.root for m in cache.panel.meta[d2]] if _vendor(cache) else None
+                    j = roots.index(r2) if roots is not None else min(k, c2.shape[1] - 1)
+                    sh = driver_shift(cache, d2, dom)
+                    leg = np.full(T, np.nan)
+                    leg[sh:] = c2[: T - sh, j]
+                    v = v + float(wgt) * leg
             elif name.startswith(("feat:diff:", "feat:lin:")):
                 kind, d2, spec = name.split(":", 3)[1:]
                 legs = ([(spec.split(":")[0], 1.0), (spec.split(":")[1], -1.0)] if kind == "diff" else
@@ -1120,7 +1174,7 @@ def _own(cache, dom, p):
     out = np.zeros((T, A))
     if idx.size == 0:
         return out
-    c = _characteristic(cum[:, idx], p["char"], int(p["window"]), _activity(cache, dom, idx))
+    c = _view_or_characteristic(cache, dom, idx, cum, p)
     L = int(p["lookback"])
     x = np.full_like(c, np.nan)
     if p["transform"] == "level":
@@ -1137,9 +1191,9 @@ def _own(cache, dom, p):
 
 
 TEMPLATES["fam_own"] = TP.Template(
-    "fam_own", 2, {"name": "chat-02 own-characteristic signal", "mechanism": "a family's per-root characteristic "
+    "fam_own", 3, {"name": "chat-02 own-characteristic signal", "mechanism": "a family's per-root characteristic "
                    "(catalogue)", "sign": "+", "density": "dense"},
-    {"char": ("choice", ("rvol", "streak", "abvol", "lowvol", "cover")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+    {"char": ("choice", ("rvol", "streak", "abvol", "lowvol", "cover", "view:limit")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "threshold": ("float", 0.0, 100.0), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"] + 1, _own, lambda p: [("cum", {})])
 TEMPLATES["fam_series"] = TP.Template(
@@ -1176,9 +1230,10 @@ TEMPLATES["fam_signed"] = TP.Template(
      "minus_domain": ("choice", DRIVER_DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
     lambda p: 70 + p["lookback"], _signed, lambda p: [("cum", {})])
 TEMPLATES["fam_xs"] = TP.Template(
-    "fam_xs", 3, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
+    "fam_xs", 4, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
                   "(catalogue)", "sign": "+", "density": "dense"},
-    {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo", "amihud")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+    {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo", "amihud", "view:inflbeta",
+                         "view:downbeta")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
 for _t in TEMPLATES.values():
@@ -1293,6 +1348,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         if len(own) == 1 and len(sig["series"]) > 0 and next(iter(own)) in OWN_CHARS \
                 and all(r.startswith(DRIVER) for r in sig["series"].values()):
             char, W = OWN_CHARS[next(iter(own))]
+            if char.startswith("view:") and char[5:] not in PANEL_VIEWS_SERVED:
+                return None, f"series_ts on chat 03's feature view {char[5:]}: queued, not served yet"
             lbs = [v for v in grid["lookback"] if 1 <= v and W + v + 1 <= _LB + 1]
             if not lbs:
                 return None, "every look-back exceeds the warm-up limit"
@@ -1391,6 +1448,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             return None, f"series_xs characteristic {sorted(cols)} needs volume, open interest or another input " \
                          "the panel template does not read yet"
         char, W = XS_CHARS[next(iter(cols))]
+        if char.startswith("view:") and char[5:] not in PANEL_VIEWS_SERVED:
+            return None, f"series_xs on chat 03's feature view {char[5:]}: queued, not served yet"
         N = len(sig["series"])
         lbs = [v for v in grid["lookback"] if 1 <= v and W + v <= _LB + 1]
         ns = [v for v in grid["n_long"] if 2 * v <= N]
@@ -1401,8 +1460,40 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
     return None, f"signal kind {kind} has no HTE template yet"
 
 
+# The served-subset rule (SR/1), fixed before any freeze and reading no returns (chat 02, 22 December). A
+# hypothesis-universe blocked ONLY because some instruments can never be served (not in the Norgate subscription,
+# or delisted) runs on the instruments that can, as a declared restricted variant, when
+#   (a) its signal is separable by instrument (scheduled_window, event_window, series_ts, series_xs; never a
+#       spread, whose legs are the hypothesis);
+#   (b) at least two instruments and at least half of the universe remain (series_xs keeps n_long <= half);
+#   (c) every dropped instrument is blocked for a permanent reason (a temporary one, such as the re-export, waits).
+# The restricted universe is "<universe>~SR1": a new universe id, so its executables are new identities, recorded
+# in the manifest and outside the 1,000,080 census until adopted.
+SR1_PERMANENT = ("not in subscription",)
+SR1_KINDS = ("scheduled_window", "event_window", "series_ts", "series_xs")
+
+
+def _sr1_subset(h: dict, layout: dict, root_map: dict, instruments) -> tuple | None:
+    """The served instruments of a universe under SR/1, or None when the rule does not apply."""
+    if h["signal"]["kind"] not in SR1_KINDS:
+        return None
+    keep, drop = [], []
+    for ins in instruments:
+        hit, why = _locate(layout, root_map, ins)
+        if hit is not None:
+            keep.append(ins)
+        elif why and any(k in why for k in SR1_PERMANENT):
+            drop.append(ins)
+        else:
+            return None                                   # a temporary block: wait, do not restrict
+    if not drop or len(keep) < 2 or 2 * len(keep) < len(instruments):
+        return None
+    return tuple(keep)
+
+
 def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict = REHEARSAL_ROOT_MAP, *,
-            density: str = "dense", keys=None, include_inherited: bool = True) -> tuple[list, dict]:
+            density: str = "dense", keys=None, include_inherited: bool = True,
+            served_subset: bool = False) -> tuple[list, dict]:
     """(HTE bundles, manifest) for every hypothesis of the catalogue (and the batches it inherits) that the panel
     can serve. ``keys`` limits the families converted. The manifest lists every hypothesis, converted or not."""
     from . import census as N
@@ -1434,6 +1525,16 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                     continue
                 tname, grid = _grid_and_template(h, dom, layout, root_map, unis, uni, f["key"])
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
+                if tname is None and served_subset and any(k in grid for k in SR1_PERMANENT):
+                    sub = _sr1_subset(h, layout, root_map, unis[uni]["instruments"])
+                    if sub is not None:
+                        u2 = f"{uni}~SR1"
+                        unis2 = {**unis, u2: {**unis[uni], "instruments": list(sub)}}
+                        t2, g2 = _grid_and_template(h, dom, layout, root_map, unis2, u2, f["key"])
+                        if t2 is not None:
+                            tname, grid = t2, g2
+                            row["restricted"] = {"rule": "SR/1", "universe": u2, "kept": list(sub),
+                                                 "dropped": sorted(set(unis[uni]["instruments"]) - set(sub))}
                 if tname is None:
                     rows.append({**row, "converted": False, "reason": grid})
                     continue
@@ -1446,7 +1547,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 bundles.append(b)
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
                              "candidates": R.grid_size(spec)})
-                links.append((spec, hyp_spec, uni))
+                links.append((spec, hyp_spec, row.get("restricted", {}).get("universe", uni)))
                 formulas.update(DC.used_by(h, unis[uni]["instruments"]))
     manifest_links = links
     reasons = {}
@@ -1567,6 +1668,7 @@ _BUCKETS = (
     ("named column", "runner-side named column whose input roots the panel lacks"),
     ("rejected proxy", "served proxy rejected by chat 02 (mechanism changes)"),
     ("drift:", "held: implemented signal drifts from the stated mechanism (decision pending)"),
+    ("queued, not served yet", "chat 03 feature view queued (limit, inflbeta, commodity downbeta)"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
 
@@ -1579,12 +1681,12 @@ def bucket(reason: str) -> str:
 
 
 def coverage(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS, *,
-             density: str = "dense") -> dict:
+             density: str = "dense", served_subset: bool = False) -> dict:
     """Hypotheses, variants and campaign executables (``m02-bind/1``) the converter serves on ``layout``, against
     the catalogue's totals, with the unconverted ones by reason. A hypothesis counts once per universe: its
     variants and executables are split over its universes as the binding policy splits them."""
     from . import census as N
-    _, man = convert(path, layout, root_map, density=density)
+    _, man = convert(path, layout, root_map, density=density, served_subset=served_subset)
     doc = C.with_density(N.merged(C.load(path)), density)
     per = {}
     for b in C.build(doc):

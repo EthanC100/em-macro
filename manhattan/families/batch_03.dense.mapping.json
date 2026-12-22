@@ -806,11 +806,11 @@
      "bindings_per_variant": 48,
      "domain": "commodities_daily",
      "executables": 4320,
-     "executables_sha256": "f612c23701f3c8ef1b1e208b335f99776e6c5e050b259503c290e909a0b5ab5a",
+     "executables_sha256": "ff3ad1bbe4d07f1ec2e0e80924edca161b7a856a14238b925ec9814947fa84f5",
      "formulas": {
-      "CC_minus_LCC_usd": "397b1af4da0c961317a7d5dd051239c2f84d8f2af86b7409e87700220776dc10"
+      "CC_minus_LCC_usd": "a7b2720a15403061bed97e1db78aba253ca589821409ed67d548cb3d6167620a"
      },
-     "id": "AH-62cc1e896dbe9c8b",
+     "id": "AH-33b5a87b48088f56",
      "kind": "spread_ts",
      "track": "commodities",
      "universe": "U_CCLCC2",

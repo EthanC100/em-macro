@@ -681,6 +681,82 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
+- Step 12: today still **52.3%**; **75.1% expected after the re-export** (751,536 executables; 226 hypotheses).
+  - ZQ2 is chat 03's SpreadSpec with one rank-2 leg (root "ZQ2" on the rates domain).
+  - CC_minus_LCC_usd converts as a multi-domain log index (`feat:mlin`: CC − C − h_GBP, each leg with its own
+    feature shift; `columns.py` `fx_legs`).
+  - Both are tested on a synthetic post-re-export panel.
+  - The queued feature views (limit, inflbeta, commodity downbeta) are pre-wired and gated by
+    `PANEL_VIEWS_SERVED`. The queued series (rate_diff_2y, CO/TH) convert as soon as the served snapshot lists them.
+    A test flips both on and runs the templates.
+
+**The served-subset rule SR/1** (coverage maximisation, fixed before any freeze, reads no returns). A
+hypothesis-universe blocked only because some instruments can never be served runs on the instruments that can, as
+a declared restricted variant, when:
+- (a) its signal is separable by instrument (scheduled_window, event_window, series_ts, series_xs), never a spread,
+  whose legs are the hypothesis;
+- (b) at least two instruments and at least half of the universe remain;
+- (c) every dropped instrument is blocked permanently (not in the subscription). A temporary block, such as the
+  re-export, waits.
+
+The restricted universe is `<universe>~SR1`, a new identity, recorded in the manifest row (`restricted`: kept,
+dropped). Its executables are outside the 1,000,080 census until adopted. `convert(..., served_subset=True)` applies
+it; the default is off.
+
+It adds **12,192 executables today** and **12,768 after the re-export**:
+- B1-F16, B1-F22 and B3-F121 on [RX, G] without JB;
+- B3-F131 and B5-F238 on [CL, CO, HG] without ALI.
+
+It does not apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 163 | 51.6% |
+| variants | 17,205 | 9,473 | 55.1% |
+| executables | 1,000,080 | 522,768 | 52.3% |
+
+146 families, 198 HTE specs, 35,328 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 98 | 264,432 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
+| record calendar or holiday anchor | 5 | 9,840 |
+| chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
+| declared non-price series (capture/vintages: chat 03) | 5 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
+**After the re-export (projected):**
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 226 | 71.5% |
+| variants | 17,205 | 13,364 | 77.7% |
+| executables | 1,000,080 | 751,536 | 75.1% |
+
+191 families, 280 HTE specs, 51,260 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| declared series unserved: manual capture | 34 | 61,680 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
+| declared series unserved: not captured | 10 | 18,240 |
+| declared non-price series (capture/vintages: chat 03) | 9 | 15,744 |
+| record calendar or holiday anchor | 7 | 12,144 |
+| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
+| declared series unserved: licensed | 5 | 10,512 |
+| chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
+| declared series without a served name yet (chat 03 mapping) | 3 | 4,464 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

@@ -80,7 +80,8 @@ COLUMNS = {
             "g(t) = the latest H.10 observation date whose publication (next business day, manhattan.ops.timing "
             "us_fed_fx) is at or before row t's decision time (Vintages.pit_store / EventTable.as_of)",
         ],
-        "params": {"legs": {"CC": 1.0, "LCC": -1.0}, "fx": "GBP", "london_cocoa_root": "C"},
+        "params": {"legs": {"CC": 1.0, "LCC": -1.0}, "fx": "GBP", "fx_legs": {"LCC": "GBP"},
+                   "london_cocoa_root": "C"},
         "inputs": ["norgate_cumret:CC", "norgate_cumret:C", "h10_logfx:GBP"],
         "licence": "runner-side (02-D9); H.10 public", "decision": "keep",
         "note": "The GBP leg converts London cocoa to USD; its value can be a day older than the settlements.",

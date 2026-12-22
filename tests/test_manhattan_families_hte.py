@@ -168,8 +168,8 @@ def test_root_map_follows_chat_03s_instrument_file():
     are not converted."""
     M = HB.DRAFT_NORGATE_ROOTS
     assert (M["G"], M["CO"], M["JB"], M["XM"], M["LGO"]) == ("R", "B", "JB", "XT", "G")
-    for k in ("ZQ2", "LBS"):
-        assert k not in M and k in HB.UNMAPPED
+    assert "LBS" not in M and "LBS" in HB.UNMAPPED
+    assert M["ZQ2"] == "ZQ2" and HB.SPREADS["ZQ2"] == ("ZQ",)       # chat 03's rank-2 SpreadSpec (columns.py ZQ2)
     assert M["ES"] == "ES" and HB.EXPORT_2026_11_LAYOUT["equity"] == ("ES",)     # chat 03's equity domain
     fx = [k for k, v in M.items() if v.startswith("FX_")]
     assert all(M[k] in (f"FX_{k}USD", f"FX_USD{k}") for k in fx) and len(fx) == 28
@@ -178,7 +178,7 @@ def test_root_map_follows_chat_03s_instrument_file():
     _, why = HB._mask(layout, M, ["TY"], "rates")
     assert why.startswith("awaiting re-export")
     _, why = HB._mask(layout, M, ["ZQ2"], "rates")
-    assert "ZQ2" in why
+    assert why.startswith("awaiting re-export")
 
 
 def test_manifest_records_layout_modules_and_the_root_map(tmp_path):
@@ -611,3 +611,72 @@ def test_panel_derived_drivers_convert_as_features():
     d = HB.driver_shift(cache, "commodity", "fx")
     want = c[:, roots.index("CL")] - c[:, roots.index("HG")]
     assert np.allclose(arr[0][d:], want[: cache.panel.T - d])
+
+
+def test_zq2_and_the_usd_cocoa_spread_convert_after_the_reexport():
+    _, now = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F155", "B4-F207"})
+    assert all(not r["converted"] and r["reason"].startswith("awaiting re-export") for r in now["rows"])
+    b, post = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                         keys={"B3-F155", "B4-F207"})
+    assert all(r["converted"] for r in post["rows"])
+    name = HB._driver_feature("CC_minus_LCC_usd", HB.DRAFT_NORGATE_ROOTS)
+    assert name == "feat:mlin:CC@commodity*1,C@commodity*-1,FX_GBPUSD@fx*-1"
+    cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
+    v = HB._series_arrays(cache, "commodity", name, 0, cache.panel.T)[0]
+    pn, lay = cache.panel, HB.POST_REEXPORT_LAYOUT
+    cc = pn.cum["commodity"][:, list(lay["commodity"]).index("CC")]
+    lcc = pn.cum["commodity"][:, list(lay["commodity"]).index("C")]
+    d = HB.driver_shift(cache, "fx", "commodity")
+    gbp = np.full(pn.T, np.nan)
+    gbp[d:] = pn.cum["fx"][: pn.T - d, list(lay["fx"]).index("FX_GBPUSD")]
+    assert np.allclose(v, cc - lcc - gbp, equal_nan=True)
+    for x in b:
+        p, _, _ = RG_point(x.spec)
+        assert np.isfinite(HB.TEMPLATES[x.spec["template"]].build(cache, x.hypothesis["domain"], p)).all()
+
+
+def RG_point(spec):
+    from manhattan.hte import registry as RG
+    return RG.point(spec, 0)
+
+
+def test_queued_views_and_series_flip_on_when_served(monkeypatch):
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F186", "B4-F204", "B1-F11"})
+    assert all(not r["converted"] for r in man["rows"])
+    class All(tuple):
+        def __contains__(self, x):
+            return True
+    monkeypatch.setattr(HB, "PANEL_VIEWS_SERVED", frozenset({"limit", "inflbeta"}))
+    monkeypatch.setattr(HB, "SERIES_SETS", All())
+    served = {k: ({"kind": "series", "name": k} if k.startswith("rate_diff_2y") else v) for k, v in HB.SERVED.items()}
+    monkeypatch.setattr(HB, "SERVED", served)
+    monkeypatch.setattr(HB, "DECLARED_NAMES", {**HB.DECLARED_NAMES, **{k: k for k in served if k.startswith("rate_diff_2y")}})
+    monkeypatch.setattr(HB.R, "validate_bundle", lambda b: [])
+    b, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F186", "B4-F204", "B1-F11"})
+    conv = {(r["key"], r["universe"]): r.get("template") for r in man["rows"] if r["converted"]}
+    assert conv[("B3-F186", "U_LIMIT5")] == "fam_own" and conv[("B4-F204", "U_CMDTY8")] == "fam_xs"
+    assert any(k[0] == "B1-F11" and t == "fam_series" for k, t in conv.items())
+    cache = _PostCache(_PostPanel(HB.EXPORT_2026_11_LAYOUT))
+    for x in b:
+        p, _, _ = RG_point(x.spec)
+        assert np.isfinite(HB.TEMPLATES[x.spec["template"]].build(cache, x.hypothesis["domain"], p)).all()
+
+
+def test_served_subset_rule_sr1():
+    """SR/1: only permanent blocks, separable signals, >= 2 and >= half of the universe kept; off by default."""
+    _, off = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F16", "B3-F152", "B1-F24"})
+    assert not any(r.get("restricted") for r in off["rows"])
+    _, on = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                       keys={"B1-F16", "B3-F152", "B1-F24"}, served_subset=True)
+    r16 = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3")
+    assert r16["converted"] and r16["restricted"] == {"rule": "SR/1", "universe": "U_DMXUS3~SR1",
+                                                      "kept": ["RX", "G"], "dropped": ["JB"]}
+    assert all(not r.get("restricted") for r in on["rows"] if r["key"] in ("B3-F152", "B1-F24"))   # spread; 1 root
+    assert HB._sr1_subset({"signal": {"kind": "spread_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
+                          ["RX", "G", "JB"]) is None
+    assert HB._sr1_subset({"signal": {"kind": "series_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
+                          ["TY", "RX", "JB"]) is None          # TY waits for the re-export: no restriction

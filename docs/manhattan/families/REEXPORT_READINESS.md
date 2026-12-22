@@ -7,24 +7,25 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 74.2% of executables (742,032 of 1,000,080), 222 of 316 hypotheses
-and 76.5% of variants, up from 52.3% today.** The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 75.1% of executables (751,536 of 1,000,080), 226 of 316 hypotheses and 77.7% of variants, up from 52.3% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
-| ZN | 37 |
-| ZB | 30 |
-| ZT | 29 |
-| ZF | 25 |
+| ZN | 38 |
+| ZB | 31 |
+| ZT | 30 |
+| ZF | 26 |
 | XT | 3 |
 | CGB | 3 |
 | FGBS | 2 |
+| ZQ2 | 2 |
 | DU_M1M2 | 1 |
 | FV_M1M2 | 1 |
 | TY_M1M2 | 1 |
 | US_M1M2 | 1 |
 | OJ | 1 |
 | RC | 1 |
+| C | 1 |
 | W | 1 |
 | ZO | 1 |
 | DC | 1 |
@@ -56,11 +57,13 @@ and 76.5% of variants, up from 52.3% today.** The remaining blocks after the re-
 | B3-F130 | XT, ZB, ZN | fam_lead | 2 | 336 |
 | B3-F135 | ZT | fam_lead | 3 | 420 |
 | B3-F140 | ZB, ZF, ZN, ZT | fam_series | 1 | 360 |
+| B3-F141 | ZB, ZF, ZN, ZT | fam_series | 1 | 240 |
 | B3-F142 | CGB | fam_lead | 1 | 168 |
 | B3-F143 | XT | fam_lead | 1 | 168 |
 | B3-F144 | FGBS | fam_series | 1 | 360 |
 | B3-F146 | CGB, XT, ZN | fam_spread | 2 | 160 |
 | B3-F154 | RC | fam_spread | 1 | 80 |
+| B3-F155 | C | fam_series | 1 | 360 |
 | B3-F156 | W | fam_spread | 1 | 80 |
 | B3-F159 | ZO | fam_spread | 1 | 80 |
 | B3-F164 | DC | fam_lead | 1 | 140 |
@@ -70,6 +73,7 @@ and 76.5% of variants, up from 52.3% today.** The remaining blocks after the re-
 | B3-F187 | ZB, ZN | fam_own | 1 | 100 |
 | B3-F196 | ZB, ZN | fam_window | 1 | 384 |
 | B4-F206 | ZB, ZF, ZN, ZT | fam_series | 2 | 384 |
+| B4-F207 | ZQ2 | fam_series | 1 | 128 |
 | B4-F211 | ZB, ZF, ZN, ZT | fam_own | 1 | 40 |
 | B4-F220 | ZN | fam_signed | 1 | 360 |
 | B4-F221 | ZB, ZF, ZN, ZT | fam_signed | 2 | 720 |
@@ -83,3 +87,4 @@ and 76.5% of variants, up from 52.3% today.** The remaining blocks after the re-
 | B5-F240 | ZB, ZF, ZN, ZT | fam_series | 2 | 320 |
 | B5-F247 | ZB, ZF, ZN, ZT | fam_own | 1 | 20 |
 | B6-F251 | ZB, ZF, ZN, ZT | fam_series | 2 | 240 |
+| B6-F257 | ZQ2 | fam_series | 1 | 64 |
