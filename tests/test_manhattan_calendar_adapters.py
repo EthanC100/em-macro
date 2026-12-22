@@ -7,6 +7,7 @@ from datetime import date
 import pytest
 
 from manhattan.ops import calendar_adapters as CA
+from manhattan.ops import record_calendars as RC
 from manhattan.ops import source_catalogue as SC  # noqa: F401  (registers the event sources)
 from manhattan.ops import vintages as V
 
@@ -156,3 +157,36 @@ def test_treasury_calendars_from_fiscal_data():
 def _auc(typ, term, ann, auc, reopen):
     return {"security_type": typ, "security_term": term, "original_security_term": term, "announcemt_date": ann,
             "auction_date": auc, "issue_date": auc, "offering_amt": "1", "reopening": reopen, "cusip": term + ann}
+
+
+def test_fomc_meetings_join_cb_meeting_dates_as_bank_fed():
+    """Chat 02's back-fill: record:cb_meeting_dates:fed. The FOMC decisions of fomc_events become cb_decisions
+    meetings with bank=fed, the same days and known days."""
+    fomc = [("fomc", "fomc-2008-01-22", date(2008, 1, 22), date(2008, 1, 22), {"kind": "unscheduled", "title": "x"}),
+            ("fomc", "fomc-2008-01-30", date(2008, 1, 30), date(2008, 1, 1), {"kind": "scheduled", "title": "y"})]
+    ev = CA.fed_meetings(fomc)
+    assert [(e[0], e[2], e[3], e[4]) for e in ev] == [
+        ("meeting", date(2008, 1, 22), date(2008, 1, 22), {"bank": "fed", "kind": "unscheduled"}),
+        ("meeting", date(2008, 1, 30), date(2008, 1, 1), {"bank": "fed", "kind": "scheduled"})]
+    parsed = V.parse_events(V.EVENT_SOURCES["cb_decisions"], CA.canonical(ev))
+    assert {dict(e.attributes)["bank"] for e in parsed} == {"fed"}
+    assert SC.panel_name("record:cb_meeting_dates:fed")["name"] == "event:cb_decisions:meeting@bank=fed"
+
+
+def test_payout_and_southern_harvest_windows_are_rule_calendars_per_country():
+    """Chat 02's A7 (Korea April; Taiwan July-August) and A8 (Brazil February-April; Argentina April-June) as window
+    edges, known from the rule, one name per country."""
+    ev = RC.events("payout_months", [2019])
+    got = {(e[4]["country"], e[4]["edge"]): e[2] for e in ev}
+    assert got == {("KR", "start"): date(2019, 4, 1), ("KR", "end"): date(2019, 4, 30),
+                   ("TW", "start"): date(2019, 7, 1), ("TW", "end"): date(2019, 8, 31)}
+    ev = RC.events("southern_harvest_months", [2016])
+    got = {(e[4]["country"], e[4]["edge"]): e[2] for e in ev}
+    assert got == {("BR", "start"): date(2016, 2, 1), ("BR", "end"): date(2016, 4, 30),
+                   ("AR", "start"): date(2016, 4, 1), ("AR", "end"): date(2016, 6, 30)}
+    assert all(e[3] == RC.RULE_KNOWN for e in ev)
+    for ref, name in (("record:payout_months:kr", "payout_months@country=KR"),
+                      ("record:southern_harvest_months:ar", "southern_harvest_months@country=AR")):
+        r = SC.panel_name(ref)
+        assert r["kind"] == "event" and r["name"] == f"event:{RC.SOURCE}:{name}"
+    assert {"payout_months", "southern_harvest_months"} <= RC.ALL

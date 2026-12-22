@@ -253,6 +253,14 @@ def ecb_meetings(include: bytes | str, year: int) -> list[tuple]:
     return sorted({e[1]: e for e in out}.values(), key=lambda e: e[2])
 
 
+def fed_meetings(fomc: list[tuple]) -> list[tuple]:
+    """``cb_decisions`` / ``meeting`` (``bank=fed``) for chat 02's ``record:cb_meeting_dates:fed``: the FOMC
+    decisions of :func:`fomc_events` (Fed historical pages), same days and known days (scheduled meetings from 1
+    January, unscheduled ones on their day)."""
+    return sorted((("meeting", f"fed-{d.isoformat()}", d, ann, {"bank": "fed", "kind": a["kind"]})
+                   for t, _, d, ann, a in fomc if t == "fomc"), key=lambda e: e[2])
+
+
 def boe_meeting(page: bytes | str) -> list[tuple]:
     """``cb_decisions`` / ``meeting`` (``bank=boe``) from one MPC page: the minutes title "held on 3 and 4 December
     2008" (decision on the last day), else the summary's "Published on 19 December 2019"."""

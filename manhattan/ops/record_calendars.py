@@ -137,6 +137,10 @@ def _next_business(d: date, closed) -> date:
     return d
 
 
+def _month_end(y: int, m: int) -> date:
+    return (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1))
+
+
 def events(name: str, years) -> list[tuple]:
     """``canonical_event`` tuples of one rule calendar for ``years`` (event type = ``name``)."""
     out = []
@@ -197,6 +201,14 @@ def events(name: str, years) -> list[tuple]:
                 if not any(monday + timedelta(days=k) in fed for k in range(5)):
                     add(d, RULE_KNOWN, rule="standard day (holiday weeks left out)")
                 d += timedelta(days=7)
+        elif name == "payout_months":                               # A7: dividend payout seasons (chat 02)
+            for c, (m0, m1) in (("KR", (4, 4)), ("TW", (7, 8))):
+                add(date(y, m0, 1), RULE_KNOWN, country=c, edge="start")
+                add(_month_end(y, m1), RULE_KNOWN, country=c, edge="end")
+        elif name == "southern_harvest_months":                     # A8: southern-hemisphere soybean harvest
+            for c, (m0, m1) in (("BR", (2, 4)), ("AR", (4, 6))):
+                add(date(y, m0, 1), RULE_KNOWN, country=c, edge="start")
+                add(_month_end(y, m1), RULE_KNOWN, country=c, edge="end")
         elif name == "mining_tax_dates":
             d = date(y, 4, 30)
             while d.weekday() >= 5:
@@ -209,7 +221,9 @@ def events(name: str, years) -> list[tuple]:
 
 RULE_CALENDARS = ("weather_windows", "tourism_season_dates", "remittance_peak_dates", "rvp_transition_dates",
                   "holiday_eve", "equity_index_review_dates", "mining_tax_dates", "lunar_new_year_dates",
-                  "mx_tax_deadlines", "pension_contribution_dates", "eia_wpsr_dates", "eia_gas_report_dates")
+                  "mx_tax_deadlines", "pension_contribution_dates", "eia_wpsr_dates", "eia_gas_report_dates",
+                  "payout_months", "southern_harvest_months")
+WINDOW_CALENDARS = ("payout_months", "southern_harvest_months")     # start/end edges per country: column = country
 # calendars served by the free adapters (ops.calendar_adapters), as event names
 ADAPTED = {
     "ust_announcements": ("event:us_release_calendar:ust_announcement",
@@ -217,9 +231,9 @@ ADAPTED = {
                           "already captured, known from the previous release: each names the next); one combined "
                           "type, attribute kind"),
     "cb_meeting_dates": ("event:cb_decisions:meeting",
-                         "ECB yearly decision lists and the Bank of England MPC pages; columns ecb and boe are "
-                         "@bank=ecb and @bank=boe; scheduled (Thursday) meetings known from 1 January, others on "
-                         "their day"),
+                         "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical "
+                         "pages, calendar_adapters.fed_meetings); columns ecb, boe and fed are @bank=ecb, @bank=boe "
+                         "and @bank=fed; scheduled meetings known from 1 January, others on their day"),
     "wasde_dates": ("event:commodity_calendar:wasde", "USDA ESMIS release list, known from the previous release"),
     "ust_auction_dates": ("event:treasury_ops:auction", "Fiscal Data auctions_query: auction day, known from the "
                                                          "announcement"),
@@ -260,6 +274,10 @@ NOTES = {
     "eia_wpsr_dates": "standard Wednesdays only: EIA's holiday-week shifts are irregular and their history is not "
                       "free to read here, so weeks with a federal holiday are left out (never guessed)",
     "eia_gas_report_dates": "standard Thursdays only, holiday weeks left out (as eia_wpsr_dates)",
+    "payout_months": "chat 02's A7 (B1-F07): fixed dividend payout seasons, Korea April and Taiwan July-August, "
+                     "as window edges (edge start / end) per country (columns kr, tw)",
+    "southern_harvest_months": "chat 02's A8 (B2-F95): southern-hemisphere soybean harvest, Brazil February-April "
+                               "and Argentina April-June, as window edges per country (columns br, ar)",
 }
 ALL = set(RULE_CALENDARS) | set(ADAPTED) | {"first_notice_dates"}
 
@@ -270,9 +288,13 @@ def calendar_name(cal: str) -> dict:
     name, _, column = cal.removeprefix("record:").partition(":")
     if name in ADAPTED:
         ev, why = ADAPTED[name]
-        if name == "cb_meeting_dates" and column in ("ecb", "boe"):
+        if name == "cb_meeting_dates" and column in ("ecb", "boe", "fed"):
             ev = f"{ev}@bank={column}"
         return {"calendar": cal, "kind": "event", "name": ev, "detail": why}
+    if name in WINDOW_CALENDARS and column:
+        return {"calendar": cal, "kind": "event", "name": f"event:{SOURCE}:{name}@country={column.upper()}",
+                "detail": "rule calendar (ops.record_calendars.events): the window's start and end edges for one "
+                          "country, known from the rule's publication; " + NOTES[name]}
     if name in RULE_CALENDARS:
         return {"calendar": cal, "kind": "event", "name": f"event:{SOURCE}:{name}",
                 "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication"

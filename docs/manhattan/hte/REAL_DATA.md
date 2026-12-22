@@ -1051,3 +1051,15 @@ never 0.
 is accepted only from 2015. Before then the minutes came about two weeks after the decision, so the fallback is
 refused rather than dated late.
 
+## 22. Back-fill calendars for chat 02 (master's order, 22 December 2026)
+
+- **`record:cb_meeting_dates:fed`** → `event:cb_decisions:meeting@bank=fed`. `calendar_adapters.fed_meetings` turns
+  the FOMC decisions already parsed from the Fed's historical pages (`fomc_events`) into `cb_decisions` meetings with
+  `bank=fed`, on the same days and known days: scheduled meetings from 1 January, unscheduled ones on their day. The
+  ECB and BoE columns are unchanged.
+- **`record:payout_months`** (A7, B1-F07): Korea April, Taiwan July-August.
+- **`record:southern_harvest_months`** (A8, B2-F95): Brazil February-April, Argentina April-June.
+- Both are rule calendars (`ops.record_calendars.events`): the window's start (the 1st) and end (the month's last day)
+  per country, attributes `country` and `edge`, known from the rule. A column names one country
+  (`record:payout_months:kr` → `event:rule_calendars:payout_months@country=KR`). The bare name serves both countries.
+
