@@ -1,5 +1,5 @@
 {
- "names_sha256": "3f84f201686750403866225d11d822bf32f17bd119ca32e830776cbe1c824960",
+ "names_sha256": "d583d3f6a9e3dd2dcb16bdb362026ecd941fef107b31f7c96aeec261bdbae103",
  "sets": [
   "ALI=h15_curve:slope_10y_2y@1|CL=h15_curve:slope_10y_2y@1|B=h15_curve:slope_10y_2y@1|HG=h15_curve:slope_10y_2y@1",
   "ALI=nbs_pmi@1|HG=nbs_pmi@1",
@@ -140,6 +140,7 @@
   "XR00=bill_supply@1",
   "XR00=cleveland_nowcast@1",
   "XR00=fomc_2y_change@-0.8|XR02=fomc_2y_change@0.2",
+  "XR00=ust_refunding_sizes@0.8|XR02=ust_refunding_sizes@-0.2",
   "XR00=wti_spot@1",
   "XR01=acm_term_premium@1|XR00=acm_term_premium@1|XR02=acm_term_premium@1|XR03=acm_term_premium@1",
   "XR01=acm_term_premium@1|XR02=acm_term_premium@1",
@@ -212,6 +213,7 @@
   "ZT=bill_supply@1",
   "ZT=cleveland_nowcast@1",
   "ZT=fomc_2y_change@-0.8|ZN=fomc_2y_change@0.2",
+  "ZT=ust_refunding_sizes@0.8|ZN=ust_refunding_sizes@-0.2",
   "ZT=wti_spot@1"
  ],
  "event_sets": [

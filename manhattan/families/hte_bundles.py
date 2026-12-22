@@ -138,13 +138,24 @@ NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "p
 # 2026-12-21 (chat 02's drift self-review, README). They are not converted until the master decides; nothing is
 # changed silently.
 DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22 (EVENT_RULES; quote_convention), see README
+_SERVED_DOC = json.loads(SERVED_PATH.read_text()) if SERVED_PATH.exists() else {}
+CALENDARS = {c: x["name"] for c, x in _SERVED_DOC.get("calendars", {}).items() if x["kind"] == "event"}
+CALENDAR_CHOICES = tuple(sorted(set(CALENDARS.values()))) or ("event:placeholder:none",)
+# Served calendars that cover only part of what a hypothesis's calendar names (chat 02's judgement, 22 December):
+# accepted when the mechanism holds for each kept date type, blocked when the served part changes what is tested.
+PARTIAL_CALENDARS = {
+    "record:remittance_peak_dates": ("accept", "Mother's Day and Christmas peaks without school-year starts: each "
+                                     "peak is the same remittance mechanism, so fewer peaks test the same idea"),
+    "record:mining_tax_dates": ("block", "Chile only: the hypothesis trades CLP and PEN on their own statutory dates; "
+                                "without Peru's dates the PEN leg never trades, a different universe"),
+    "record:equity_index_review_dates": ("block", "dates only: the mechanism is weight INCREASES per country; without "
+                                         "the announced changes the sign per currency is unknown"),
+    "record:ust_announcements": ("block", "FOMC only: the hypothesis holds through CPI, employment and FOMC days; "
+                                 "waits for chat 03's BLS schedules rather than registering a reduced event set"),
+}
 # Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
 # reason. They stay unconverted until the named input is served.
-REJECTED_PROXIES = {
-    "ust_coupon_sizes": "the served proxy enters a size change at the tenor's next auction announcement, not on "
-                        "the refunding day, so it misses the refunding-day supply surprise the hypothesis tests; "
-                        "needs each refunding statement's announced per-tenor size changes (03 mapping)",
-}
+REJECTED_PROXIES: dict = {}    # ust_coupon_sizes: the served proxy was rejected; replaced by a declared substitution
 
 
 def feature_name(x) -> str | None:
@@ -950,6 +961,26 @@ def _xsd(cache, dom, p):
     return out
 
 
+def _recwin(cache, dom, p):
+    """scheduled_window on a record calendar served as chat 03's event array: +1 on rows from ``entry_sessions``
+    before an anchor (``rows_to_next``: known future anchors only) to ``exit_offset`` after it (``rows_since``, 0 on
+    the anchor's row), then -1 for ``reversal_sessions`` rows (as fam_window does for rule anchors)."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    out = np.zeros((T, A))
+    d = _declared(cache, p["calendar"])
+    if d is None:
+        return out
+    rs = np.asarray(d["rows_since"], float)[:T]
+    rn = np.asarray(d["rows_to_next"], float)[:T]
+    ent, ex, rev = int(p["entry_sessions"]), int(p["exit_offset"]), int(p["reversal_sessions"])
+    with np.errstate(invalid="ignore"):
+        hold = (np.isfinite(rn) & (rn >= 1) & (rn <= ent)) | (np.isfinite(rs) & (rs >= 0) & (rs <= ex))
+        back = np.isfinite(rs) & (rs > ex) & (rs <= ex + rev) & ~hold
+    rows = np.where(hold, 1.0, np.where(back, -1.0, 0.0))
+    return rows[:, None] * _signs(cache, p["assets"], A)[None, :]
+
+
 def _event(cache, dom, p):
     """event_window on chat 03's declared event arrays: for each entry ``ROOT=event name@w`` hold
     ``w x sign(value)`` (the event's direction attribute; 1 without one) on rows with
@@ -1027,6 +1058,12 @@ TEMPLATES["fam_series"] = TP.Template(
     {"series": ("choice", SERIES_SETS), "transform": ("choice", ("level", "change", "zscore")),
      "lookback": ("int", 1, 520), "threshold": ("float", 0.0, 1e9), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _series, lambda p: [("cum", {})])
+TEMPLATES["fam_recwin"] = TP.Template(
+    "fam_recwin", 1, {"name": "chat-02 record-calendar window", "mechanism": "a family's dated window on a record "
+                      "calendar (catalogue)", "sign": "+", "density": "sparse"},
+    {"calendar": ("choice", CALENDAR_CHOICES), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
+     "reversal_sessions": ("int", 0, 60), "assets": ("int", 1, MASK_MAX)},
+    lambda p: 1, _recwin, lambda p: [("cum", {})])
 TEMPLATES["fam_xsd"] = TP.Template(
     "fam_xsd", 2, {"name": "chat-02 declared cross-section", "mechanism": "a family's ranked declared series "
                    "(catalogue)", "sign": "+", "density": "dense"},
@@ -1102,7 +1139,16 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
     if kind == "scheduled_window":
         a = sig.get("anchor", "")
         if a not in WINDOW_ANCHORS:
-            return None, f"anchor {a} needs a record calendar or holidays (chat 03 / 02-D12)"
+            dec = PARTIAL_CALENDARS.get(a)
+            if dec and dec[0] == "block":
+                return None, f"partial calendar {a}: {dec[1]}"
+            name = CALENDARS.get(a)
+            if name is None:
+                x = _SERVED_DOC.get("calendars", {}).get(a, {})
+                why = f"{x.get('reason')}" if x else "not typed"
+                return None, f"anchor {a} needs a record calendar or holidays (chat 03: {why})"
+            return "fam_recwin", {"calendar": [name], "assets": [mask], "entry_sessions": grid["entry_sessions"],
+                                  "exit_offset": grid["exit_offset"], "reversal_sessions": grid["reversal_sessions"]}
         return "fam_window", {"anchor": [a], "assets": [mask], "entry_sessions": grid["entry_sessions"],
                               "exit_offset": grid["exit_offset"], "reversal_sessions": grid["reversal_sessions"]}
     refs0 = _series_refs(h)
@@ -1332,6 +1378,9 @@ def _declared_names(bundles) -> list:
     out = set()
     for b in bundles:
         t = b.spec["template"]
+        if t == "fam_recwin":
+            out.update(b.spec["grid"]["calendar"])
+            continue
         key = {"fam_series": "series", "fam_xsd": "series", "fam_event": "events"}.get(t)
         if not key:
             continue
@@ -1396,6 +1445,7 @@ _BUCKETS = (
     ("is not in the panel", "root in the instrument draft, not in the export"),
     ("no HTE panel domain", "EM swaps: no HTE domain (03-D9)"),
     ("needs a record calendar", "record calendar or holiday anchor"),
+    ("partial calendar", "record calendar served only in part (blocked by chat 02's judgement)"),
     ("no served name yet", "declared series without a served name yet (chat 03 mapping)"),
     ("unserved: manual_capture", "declared series unserved: manual capture"),
     ("unserved: licensed", "declared series unserved: licensed"),
@@ -1611,6 +1661,12 @@ def write_served_snapshot(commit: str) -> None:
             if sig["kind"] == "event_window":
                 for ent in sig["instruments"]:
                     ev[f"{sig['event_source']}:{ent}"] = SCAT.event_window_name(sig["event_source"], ent)
-    SERVED_PATH.write_text(json.dumps({"source": "manhattan.ops.source_catalogue.panel_name and event_window_name",
+    from manhattan.ops import record_calendars as RCAL
+    cals = sorted({h["signal"]["anchor"] for f in doc["families"] for h in f["hypotheses"]
+                   if h["signal"]["kind"] == "scheduled_window" and h["signal"].get("anchor", "") not in WINDOW_ANCHORS})
+    SERVED_PATH.write_text(json.dumps({"source": "manhattan.ops.source_catalogue.panel_name, event_window_name and "
+                                                 "record_calendars.calendar_name",
                                        "commit": commit, "refs": {r: SCAT.panel_name(r) for r in refs},
-                                       "events": dict(sorted(ev.items()))}, indent=1, sort_keys=True) + "\n")
+                                       "events": dict(sorted(ev.items())),
+                                       "calendars": {c: RCAL.calendar_name(c) for c in cals}}, indent=1,
+                                      sort_keys=True) + "\n")

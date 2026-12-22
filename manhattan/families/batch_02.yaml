@@ -135,7 +135,7 @@ data:
     availability: {kind: release_dates, reference: "UNVERIFIED: national release calendars; vintages needed", day_mapping: "usable from the first close after the release"}
     licence: public
   remittance_peak_dates:
-    description: dates of remittance peaks (Mexican and Philippine Mother's Day, Christmas, school-year start) as a rule calendar
+    description: "dates of remittance peaks (Mexican and Philippine Mother's Day, Christmas, school-year start) as a rule calendar. Served (chat 03, 7184fdc) without the school-year starts; accepted by chat 02 (2026-12-22): each peak is the same remittance mechanism"
     frequency: irregular
     period_label: publication_date
     availability: {kind: release_dates, reference: "UNVERIFIED: rule-generated from fixed holidays", day_mapping: "known in advance"}

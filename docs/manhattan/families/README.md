@@ -226,6 +226,7 @@ bind), B4-F206 (model term premium: close to the bond value and carry core facto
 | `fam_signed` | `signed_window` on a period-to-date basket difference | the baskets' cumulative log returns (`columns.py`) |
 | `fam_series` | `series_ts` / `spread_ts` on declared series | chat 03's `panel.declared(name)` (`served_refs.json`), or a panel feature view (`feat:`: derived crack, crush and pgm, holiday_ret, another domain's cum) |
 | `fam_xsd` | `series_xs` on declared series | the same, ranked across roots |
+| `fam_recwin` | `scheduled_window` on a record calendar | chat 03's calendar event arrays (`rows_to_next`, `rows_since`) |
 | `fam_event` | `event_window` | chat 03's declared event arrays (`rows_since`, the direction attribute) |
 
 - **Registration.** The templates register in `manhattan.hte.templates` when the module is imported, and pass HTE's
@@ -499,6 +500,46 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
 | declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
 | declared series unserved: not captured | 10 | 18,240 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
+- Step 8, on chat 03's 7184fdc: **48.7%**.
+  - `fam_recwin`: a scheduled window on a record calendar served as an event array. It enters `entry_sessions`
+    before a known anchor (`rows_to_next`) and exits `exit_offset` after it (`rows_since`), with the reversal leg as
+    in `fam_window`. Calendars come from `record_calendars.calendar_name`, snapshotted in `served_refs.json`.
+  - Partial calendars (`PARTIAL_CALENDARS`):
+    - remittance peaks without school-year starts: accepted (the same mechanism at each peak; stated in the
+      description);
+    - mining tax, Chile only: blocked (the PEN leg would never trade);
+    - equity-index reviews, dates only: blocked (the sign comes from per-country weight increases);
+    - ust_announcements, FOMC only: blocked until chat 03's BLS schedules land.
+  - `ust_coupon_sizes` → `ust_refunding_sizes` is adopted as a declared substitution. It is the sum of the 3y,
+    10y and 30y sizes announced with each refunding statement, dated on the statement day; with the change
+    transform it is the refunding-day supply news. It is pinned in columns.py (batch 1: BATCH1_FORMULAS), and the
+    rejected proxy is not used.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 149 | 47.2% |
+| variants | 17,205 | 8,768 | 51.0% |
+| executables | 1,000,080 | 487,488 | 48.7% |
+
+136 families, 183 HTE specs, 32,388 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| record calendar or holiday anchor | 13 | 19,488 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar served only in part (blocked by chat 02's judgement) | 4 | 11,808 |
 | derived column, spread instrument or unmapped label | 2 | 8,352 |
 | series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
 | declared series unserved: licensed | 2 | 3,120 |

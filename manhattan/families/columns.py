@@ -222,13 +222,19 @@ COLUMNS = {
     "ust_coupon_sizes": {
         "used_as": "ust_coupon_sizes (spread_ts, change) on TU/TY",
         "formula": [
-            "for each quarterly refunding statement q: the sum of the announced offering sizes of the 2y, 3y, 5y, 7y, "
-            "10y, 20y and 30y nominal coupon auctions planned for the coming quarter (USD bn)",
-            "ust_coupon_sizes(q) = that sum, usable from the first close after the statement; change = quarter on quarter",
+            "declared substitution (chat 02, 2026-12-22): ust_refunding_sizes(q) = the sum of the 3y, 10y and 30y "
+            "auction sizes announced with refunding statement q (USD bn; Fiscal Data auction announcements), dated "
+            "and usable from the first close after the statement day",
+            "change (the hypothesis's transform) = ust_refunding_sizes(q) - ust_refunding_sizes(q-1): the size "
+            "change announced on the refunding day, the supply news the hypothesis tests",
         ],
-        "params": {"tenors": ["2y", "3y", "5y", "7y", "10y", "20y", "30y"], "excludes": "TIPS, FRNs"},
-        "inputs": ["treasury_ops refunding"], "licence": "public", "decision": "keep",
-        "note": "Maps chat 03's refunding event onto one number per quarter.",
+        "params": {"tenors": ["3y", "10y", "30y"], "served_as": "ust_refunding_sizes"},
+        "inputs": ["fiscal_auctions (chat 03, vintages: ust_refunding_sizes)"], "licence": "public",
+        "decision": "keep",
+        "note": "Replaces the 2y-30y quarterly plan (refunding statements are prose and are not parsed reliably). "
+                "The refunding tenors move with the rest of the coupon calendar, and the size is announced on the "
+                "statement day, so the refunding-day supply surprise is kept. The rejected proxy (latest sizes x "
+                "auctions in the previous three months) is not used.",
     },
     "sahm_realtime": {
         "used_as": "sahm_realtime (series_ts, level)",

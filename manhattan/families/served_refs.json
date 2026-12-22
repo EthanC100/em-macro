@@ -1,5 +1,175 @@
 {
- "commit": "6d97146",
+ "calendars": {
+  "holiday_eve": {
+   "calendar": "holiday_eve",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:holiday_eve"
+  },
+  "record:buyback_dates": {
+   "calendar": "record:buyback_dates",
+   "detail": "unknown calendar buyback_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:cb_meeting_dates": {
+   "calendar": "record:cb_meeting_dates",
+   "detail": "ECB and Bank of England meeting calendars (free official pages, published in advance); event source cb_decisions type meeting, adapter not built",
+   "kind": "unserved",
+   "reason": "no_adapter"
+  },
+  "record:dm_auction_dates": {
+   "calendar": "record:dm_auction_dates",
+   "detail": "unknown calendar dm_auction_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:ecb_purchase_dates": {
+   "calendar": "record:ecb_purchase_dates",
+   "detail": "Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions (a short reviewed table)",
+   "kind": "unserved",
+   "reason": "manual_capture"
+  },
+  "record:eia_gas_report_dates": {
+   "calendar": "record:eia_gas_report_dates",
+   "detail": "EIA Weekly Natural Gas Storage Report release dates (EIA archive, free)",
+   "kind": "unserved",
+   "reason": "no_adapter"
+  },
+  "record:eia_wpsr_dates": {
+   "calendar": "record:eia_wpsr_dates",
+   "detail": "EIA Weekly Petroleum Status Report release dates (EIA archive, free)",
+   "kind": "unserved",
+   "reason": "no_adapter"
+  },
+  "record:em_auction_dates": {
+   "calendar": "record:em_auction_dates",
+   "detail": "unknown calendar em_auction_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:equity_index_review_dates": {
+   "calendar": "record:equity_index_review_dates",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:equity_index_review_dates"
+  },
+  "record:first_notice_dates": {
+   "calendar": "record:first_notice_dates",
+   "detail": "contract reference data: the per-contract first notice dates the vendor panel already reads (instrument draft rules, Norgate metadata); a panel column 'rows to the held contract's notice' is the next step",
+   "kind": "unserved",
+   "reason": "no_adapter"
+  },
+  "record:gold_festival_dates": {
+   "calendar": "record:gold_festival_dates",
+   "detail": "Akshaya Tritiya, Dhanteras and Lunar New Year: a published lunisolar table (one-time list for 2000-2019)",
+   "kind": "unserved",
+   "reason": "manual_capture"
+  },
+  "record:index_inclusion_dates": {
+   "calendar": "record:index_inclusion_dates",
+   "detail": "index providers' announcements (JPM GBI-EM, FTSE WGBI, Bloomberg): press releases, licence of the history unchecked",
+   "kind": "unserved",
+   "reason": "manual_capture"
+  },
+  "record:jp_lifer_plan_dates": {
+   "calendar": "record:jp_lifer_plan_dates",
+   "detail": "unknown calendar jp_lifer_plan_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:lunar_new_year_dates": {
+   "calendar": "record:lunar_new_year_dates",
+   "detail": "unknown calendar lunar_new_year_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:mining_tax_dates": {
+   "calendar": "record:mining_tax_dates",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:mining_tax_dates"
+  },
+  "record:mx_tax_deadlines": {
+   "calendar": "record:mx_tax_deadlines",
+   "detail": "unknown calendar mx_tax_deadlines",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:opec_dates": {
+   "calendar": "record:opec_dates",
+   "detail": "OPEC and OPEC+ meeting announcements (irregular, press releases)",
+   "kind": "unserved",
+   "reason": "manual_capture"
+  },
+  "record:pension_contribution_dates": {
+   "calendar": "record:pension_contribution_dates",
+   "detail": "unknown calendar pension_contribution_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:purchase_ops_dates": {
+   "calendar": "record:purchase_ops_dates",
+   "detail": "unknown calendar purchase_ops_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:remittance_peak_dates": {
+   "calendar": "record:remittance_peak_dates",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:remittance_peak_dates"
+  },
+  "record:rvp_transition_dates": {
+   "calendar": "record:rvp_transition_dates",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:rvp_transition_dates"
+  },
+  "record:syndication_dates": {
+   "calendar": "record:syndication_dates",
+   "detail": "euro-area DMO mandate announcements (press releases per agency)",
+   "kind": "unserved",
+   "reason": "manual_capture"
+  },
+  "record:tourism_season_dates": {
+   "calendar": "record:tourism_season_dates",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:tourism_season_dates"
+  },
+  "record:ust_announcements": {
+   "calendar": "record:ust_announcements",
+   "detail": "us_release_calendar (fomc: built, ops.calendar_adapters.fomc_events; cpi and employment: BLS yearly release schedules, free, adapter not built)",
+   "kind": "event",
+   "name": "event:us_release_calendar:fomc"
+  },
+  "record:ust_auction_dates": {
+   "calendar": "record:ust_auction_dates",
+   "detail": "unknown calendar ust_auction_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:ust_refunding_dates": {
+   "calendar": "record:ust_refunding_dates",
+   "detail": "unknown calendar ust_refunding_dates",
+   "kind": "unserved",
+   "reason": "needs_definition"
+  },
+  "record:wasde_dates": {
+   "calendar": "record:wasde_dates",
+   "detail": "USDA WASDE release dates (ESMIS archive and yearly schedules, free)",
+   "kind": "unserved",
+   "reason": "no_adapter"
+  },
+  "record:weather_windows": {
+   "calendar": "record:weather_windows",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:weather_windows"
+  }
+ },
+ "commit": "7184fdc",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -4140,13 +4310,11 @@
    ]
   },
   "ust_coupon_sizes": {
+   "detail": "the quarterly refunding statements (treasury.gov, free) are prose whose wording changes across 2000-2019 and often gives no size for the monthly tenors ('maintain at current levels', 'rise in a gradual manner'): not reliably parsable per tenor. Chat 02 rejected the proxy. Exact and automatic instead: fiscal_auctions ust_refunding_size_change (the 3y, 10y and 30y refunding sizes announced on the statement day, change from the previous refunding), offered as an alternative",
    "key": "ust_coupon_sizes",
-   "kind": "series",
-   "name": "ust_coupon_sizes",
-   "ref": "ust_coupon_sizes",
-   "sources": [
-    "fiscal_auctions"
-   ]
+   "kind": "unserved",
+   "reason": "manual_capture",
+   "ref": "ust_coupon_sizes"
   },
   "ust_fly_h15": {
    "key": "ust_fly_h15",
@@ -4251,5 +4419,5 @@
    ]
   }
  },
- "source": "manhattan.ops.source_catalogue.panel_name and event_window_name"
+ "source": "manhattan.ops.source_catalogue.panel_name, event_window_name and record_calendars.calendar_name"
 }

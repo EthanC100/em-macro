@@ -522,7 +522,7 @@
      "executables": 864,
      "executables_sha256": "5cddfbc223a63214cffa988dd17c8a64ee4b1cc6b5789dda38648cbf2cfcc089",
      "formulas": {
-      "ust_coupon_sizes": "379be42d6bd3922eff79306ea468bcdb1c538be9840e32b42f0e921cb065e00b"
+      "ust_coupon_sizes": "f0ed916b8b3f2efc4864c084caa2d1949ef648ddf07ef2fcbf6a5bf4c30d2a70"
      },
      "id": "AH-3d4ee0ded748f29a",
      "kind": "spread_ts",

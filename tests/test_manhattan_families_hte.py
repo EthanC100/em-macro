@@ -473,3 +473,30 @@ def test_first_forward_batch_follows_the_rule():
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys=set(e[:5]))
     assert all(r["converted"] for r in man["rows"])
+
+
+def test_record_calendar_window_holds_around_known_anchors():
+    stub = _VendorStub({"commodity": 0}, T=40, A=2, seed=1)
+    anchors = [12, 30]
+    rs = np.full(40, np.nan)
+    rn = np.full(40, np.nan)
+    for t in range(40):
+        past = [a for a in anchors if a <= t]
+        fut = [a for a in anchors if a > t]
+        rs[t] = t - past[-1] if past else np.nan
+        rn[t] = fut[0] - t if fut else np.nan
+    stub.declared = lambda n: {"value": np.ones(40), "rows_since": rs, "rows_to_next": rn, "age_days": rs}
+    p = {"calendar": "event:rule_calendars:x", "entry_sessions": 2, "exit_offset": 1, "reversal_sessions": 2,
+         "assets": 0b01}
+    P = HB.TEMPLATES["fam_recwin"].build(_StubCache(stub), "commodity", p)
+    assert list(np.flatnonzero(P[:, 0] == 1)) == [10, 11, 12, 13, 28, 29, 30, 31]
+    assert list(np.flatnonzero(P[:, 0] == -1)) == [14, 15, 32, 33] and (P[:, 1] == 0).all()
+
+
+def test_partial_calendars_and_the_coupon_substitution():
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B2-F55", "B2-F56", "B2-F68"})
+    rows = {r["key"]: r for r in man["rows"]}
+    assert rows["B2-F55"]["converted"] and rows["B2-F55"]["template"] == "fam_recwin"
+    assert all(rows[k]["reason"].startswith("partial calendar") for k in ("B2-F56", "B2-F68"))
+    assert HB.DECLARED_NAMES["ust_coupon_sizes"] == "ust_refunding_sizes" and not HB.REJECTED_PROXIES

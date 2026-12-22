@@ -1596,7 +1596,7 @@ Generated from `manhattan/families/batch_02.yaml` by `python -m manhattan.famili
 | pgm_ratio | log ratio of palladium to platinum settlement prices | daily | daily_lag | licensed | no |
 | planting_progress | USDA Crop Progress share of corn planted minus its 5-year average for the week | weekly | release_dates | public | no |
 | rating_upgrades_ig | sovereign rating upgrades that cross into investment grade at an agency, with announcement time | irregular | release_dates | unknown | no |
-| remittance_peak_dates | dates of remittance peaks (Mexican and Philippine Mother's Day, Christmas, school-year start) as a rule calendar | irregular | release_dates | public | no |
+| remittance_peak_dates | dates of remittance peaks (Mexican and Philippine Mother's Day, Christmas, school-year start) as a rule calendar. Served (chat 03, 7184fdc) without the school-year starts; accepted by chat 02 (2026-12-22): each peak is the same remittance mechanism | irregular | release_dates | public | no |
 | rig_counts | Baker Hughes US oil and gas rotary rig counts (columns), weekly | weekly | release_dates | unknown | no |
 | rrr_changes | required reserve ratio of commercial banks per country (level after each decision) | irregular | release_dates | public | no |
 | sge_premium | Shanghai Gold Exchange Au9999 price minus London PM fix converted at USD/CNY, per cent | daily | daily_lag | licensed | no |
