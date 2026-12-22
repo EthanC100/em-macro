@@ -54,7 +54,7 @@ from . import catalogue as C
 from . import columns as DC
 from . import kinds as K
 
-LATEST = C.HERE / "batch_06.yaml"
+LATEST = C.HERE / "batch_07.yaml"
 HTE_DOMAIN = {"dm_rates_daily": "rates", "commodities_daily": "commodity", "gold_daily": "commodity",
               "fx_daily": "fx"}
 MASK_MAX = 2 ** 53 - 1                       # JSON-exact integers: up to 53 columns per domain
@@ -145,6 +145,14 @@ LATEST_ONLY_REFS = frozenset({"current_account:CO", "current_account:TH"})
 def latest_only(pref: str) -> bool:
     x = SERVED.get(pref) or {}
     return pref in LATEST_ONLY_REFS or str(x.get("vintage", "")).replace("_", "-") == "latest-only"
+
+
+def misparsed_char(pref: str) -> bool:
+    """chat 03's catalogue (21fd6ae) types ``h10_logfx:<char>:<ccy>`` as the ``cum`` view of a root named
+    ``<char>:<ccy>``, which no panel holds. Such a ref is the spot's own characteristic: a template computes it on the
+    fx panel (XS_CHARS, OWN_CHARS), or nothing serves it."""
+    x = SERVED.get(pref) or {}
+    return x.get("kind") == "panel" and x.get("view") == "cum" and ":" in str(x.get("root", ""))
 
 
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
@@ -269,6 +277,9 @@ def _entries(h: dict, root_map: dict, instruments):
         pref = panel_ref(ref, lab)
         if pref in REJECTED_PROXIES:
             return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
+        if misparsed_char(pref):
+            return None, (f"characteristic {pref.split(':')[1]} of fx spot: no template computes it on the panel, "
+                          "and chat 03's catalogue reads the ref as the cum view of a root that does not exist")
         if latest_only(pref):
             return None, (f"declared series served latest-only ({pref}): every hypothesis reads first releases "
                           "(VINTAGE_RULE), so a latest-only ref is refused (chat 04's look-ahead audit A4)")
@@ -811,7 +822,51 @@ def _xs(cache, dom, p):
     return out
 
 
+def _bxs(cache, dom, p):
+    """Basis-momentum (Boons and Prado 2019), ranked: each root's characteristic is the change over ``window`` rows
+    of its first-against-second contract spread (the panel's ``<root>_M1M2`` column: same-contract log returns of
+    M1 minus M2, so the change is M1's momentum minus M2's). ``spreads`` selects the spread columns in the same
+    order as ``assets`` selects the roots; positions are taken on the roots, ranked as in ``_xs``."""
+    cum = cache.get(dom, "cum")
+    T, A = cum.shape
+    idx = np.flatnonzero(_cols(cache, p["assets"], A))
+    sidx = np.flatnonzero(_cols(cache, p["spreads"], A))
+    n, W, L = int(p["n_long"]), int(p["window"]), int(p["lookback"])
+    out = np.zeros((T, A))
+    if _vendor(cache):                                    # pair each root with its own spread column by name
+        names = [m.root for m in cache.panel.meta[dom]]
+        col = {M1M2_ROOT.get(names[j], names[j][:-len("_M1M2")]): j for j in sidx}
+        try:
+            sidx = np.array([col[names[i]] for i in idx], dtype=int)
+        except KeyError as e:
+            raise PanelIndexError(f"basis-momentum: no spread column {e} for a selected root") from None
+    if 2 * n > idx.size or sidx.size != idx.size:
+        if _vendor(cache):
+            raise PanelIndexError(f"basis-momentum needs one spread per root and {2 * n} roots")
+        return out
+    sp = cum[:, sidx]
+    c = np.full_like(sp, np.nan)
+    c[W:] = sp[W:] - sp[:-W]
+    x = np.full_like(c, np.nan)
+    cs = np.concatenate([np.zeros((1, idx.size)), np.cumsum(np.nan_to_num(c), axis=0)])
+    bad = np.concatenate([np.zeros((1, idx.size)), np.cumsum(~np.isfinite(c), axis=0)])
+    t = np.arange(L - 1, T)
+    x[t] = np.where(bad[t + 1] - bad[t + 1 - L] == 0, (cs[t + 1] - cs[t + 1 - L]) / L, np.nan)
+    full = np.isfinite(x).all(axis=1)
+    order = np.argsort(np.where(np.isfinite(x), x, 0.0), axis=1, kind="stable")
+    xs = np.take_along_axis(x, order, axis=1)
+    live = full & (xs[:, n - 1] != xs[:, -n])
+    w = np.zeros_like(x)
+    rows = np.arange(T)[:, None]
+    w[rows, order[:, :n]] = -0.5 / n
+    w[rows, order[:, -n:]] = 0.5 / n
+    out[:, idx] = np.where(live[:, None], w, 0.0)
+    return out
+
+
 _LB = TP.MAX_LOOKBACK - 1
+BASISMOM_WINDOW = 252                       # 12 months, as Boons and Prado (2019)
+M1M2_ROOT = {"CO_M1M2": "B"}                # a spread column whose root is not its prefix (Brent is root B)
 # Domains a driver or basket may come from: HTE's synthetic domains plus chat 03's vendor-only equity domain.
 DRIVER_DOMAINS = tuple(dict.fromkeys((*D.DOMAINS, "equity")))
 TEMPLATES = {
@@ -1247,6 +1302,12 @@ TEMPLATES["fam_xs"] = TP.Template(
                          "view:downbeta")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
+TEMPLATES["fam_bxs"] = TP.Template(
+    "fam_bxs", 1, {"name": "chat-02 basis-momentum", "mechanism": "ranked momentum of the first-against-second "
+                   "contract spread (catalogue)", "sign": "+", "density": "dense"},
+    {"window": ("int", 21, _LB), "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15),
+     "assets": ("int", 1, MASK_MAX), "spreads": ("int", 1, MASK_MAX)},
+    lambda p: p["window"] + p["lookback"], _bxs, lambda p: [("cum", {})])
 for _t in TEMPLATES.values():
     TP.register(_t)
 
@@ -1322,7 +1383,15 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         and next(iter(refs0[0].values()))[len(DRIVER):] in root_map        # one root: fam_lead
     panel_ok = refs0 is not None and all(_driver_feature(r[len(DRIVER):], root_map) is not None
                                          for r in refs0[0].values() if r.startswith(DRIVER))
-    if refs0 is not None and not one_h10_lead and not one_driver_lead and panel_ok:
+    # FX spot's own characteristics (h10_logfx:<char>:<ccy>, the same names as the futures panel's) are computed on
+    # the fx panel by the templates, not read as declared series.
+    spot_char = refs0 is not None and all(
+        r.startswith(H10) and r.count(":") == 2 and r.split(":")[2] == lab
+        and r.split(":")[1] in (XS_CHARS if sig["kind"] == "series_xs" else OWN_CHARS)
+        and panel_ref(r, lab) not in DECLARED_NAMES
+        and (panel_ref(r, lab) not in SERVED or misparsed_char(panel_ref(r, lab)))      # chat 03's real name wins
+        for lab, r in refs0[0].items())
+    if refs0 is not None and not one_h10_lead and not one_driver_lead and panel_ok and not spot_char:
         entries, why = _entries(h, root_map, unis[uni]["instruments"])
         if entries is None:
             return None, why
@@ -1355,10 +1424,12 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                               "max_age_days": [int(v) for v in grid["max_age_days"]]}
     if kind == "series_ts":
         own = {ref.split(":")[1] if ref.count(":") == 2 and ref.split(":")[2] == ins else None
-               for ins, ref in sig["series"].items() if ref.startswith(DRIVER)}
+               for ins, ref in sig["series"].items() if ref.startswith((DRIVER, H10))}
         if len(own) == 1 and len(sig["series"]) > 0 and next(iter(own)) in OWN_CHARS \
-                and all(r.startswith(DRIVER) for r in sig["series"].values()):
+                and all(r.startswith((DRIVER, H10)) for r in sig["series"].values()):
             char, W = OWN_CHARS[next(iter(own))]
+            if dom == "fx" and char in ACTIVITY_CHARS:
+                return None, f"characteristic {char} needs volume or open interest; fx spot has neither"
             if char.startswith("view:") and char[5:] not in PANEL_VIEWS_SERVED:
                 return None, f"series_ts on chat 03's feature view {char[5:]}: queued, not served yet"
             lbs = [v for v in grid["lookback"] if 1 <= v and W + v + 1 <= _LB + 1]
@@ -1455,10 +1526,26 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             if len(parts) != 3 or parts[0] + ":" not in (DRIVER, H10) or parts[2] != ins:
                 return None, "series_xs on a declared series (needs capture: chat 03)"
             cols.add(parts[1])
+        if cols == {"basismom"}:                         # B7-F269: each root's own M1M2 spread column
+            sp = []
+            for ins in sig["series"]:
+                hit, why = _locate(layout, root_map, f"{ins}_M1M2")
+                if hit is None or hit[0] != dom:
+                    return None, f"basis-momentum needs the {ins}_M1M2 spread on the {dom} panel ({why})"
+                sp.append(hit[1])
+            W = BASISMOM_WINDOW
+            lbs = [v for v in grid["lookback"] if 1 <= v and W + v <= _LB + 1]
+            ns = [v for v in grid["n_long"] if 2 * v <= len(sig["series"])]
+            if not lbs or not ns:
+                return None, "every look-back exceeds the warm-up limit"
+            return "fam_bxs", {"window": [W], "lookback": lbs, "n_long": ns, "assets": [mask],
+                               "spreads": [sum(1 << j for j in sp)]}
         if len(cols) != 1 or next(iter(cols)) not in XS_CHARS:
             return None, f"series_xs characteristic {sorted(cols)} needs volume, open interest or another input " \
                          "the panel template does not read yet"
         char, W = XS_CHARS[next(iter(cols))]
+        if dom == "fx" and char in ACTIVITY_CHARS:
+            return None, f"characteristic {char} needs volume or open interest; fx spot has neither"
         if char.startswith("view:") and char[5:] not in PANEL_VIEWS_SERVED:
             return None, f"series_xs on chat 03's feature view {char[5:]}: queued, not served yet"
         N = len(sig["series"])

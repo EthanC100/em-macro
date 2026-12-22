@@ -348,3 +348,20 @@ def test_batch_6_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_6()
     assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
     for path, text in N.outputs(C.HERE / "batch_06.yaml").items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+def test_batch_7_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_7():
+    """The back-fill (02-D20): 30 families; no duplicate, mirror, near-alias (NA/1) or core-factor replica (CF/1)."""
+    from manhattan.families import distinct as D
+    doc7 = C.load(C.HERE / "batch_07.yaml")
+    assert [f["key"] for f in doc7["families"]] == [f"B7-F{i}" for i in range(260, 290)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc7, d)) == []
+    full = C.with_density(N.merged(doc7), "dense")
+    c = N.census(full, None)
+    assert c["totals"]["families"] == 289 and c["totals"]["scientific_classes"] == 289
+    assert c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+    assert D.cf1_flags(full) == []
+    assert not [p for p in D.na1_pairs(full) if "B7-" in p["a"] + p["b"]]
+    for path, text in N.outputs(C.HERE / "batch_07.yaml").items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"

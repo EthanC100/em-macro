@@ -198,3 +198,78 @@ nothing already registered.
 | 02-D21 | Adopt NA/1 as a census check for every batch, not only batch 7 | **Yes** | the distinctness test on all 376 hypotheses |
 | 02-D23 | B1-F11 on `U_G10FX9`: NO has no 2-year government yield (Norges Bank publishes bills and 3, 5 and 10 years) | **Interpolate linearly between the 12-month bill and the 3-year yield, both from Norges Bank's own curve, each day as published.** That keeps the 2-year tenor; a 3-year proxy would change it. NZ stays awaiting (a manual download, not permanent) | B1-F11 on U_G10FX9 (with NZ) |
 | 02-D22 | A3: copper alone in B1-F50, which SR/1 refused for having one root | **Reject** (SR/1's two-root floor exists for a reason) | 2,160 |
+
+## 9. Decisions and what was authored (batch 7)
+
+The master decided on 22 December 2026:
+- 02-D20: approved, with the CF/1 cut. B1, B2, B4, B5, B6, B7 and B8 (core-factor replicas, about 44,544) are
+  dropped.
+- 02-D21: NA/1 census-wide. Registered pairs are reported, never dropped.
+- 02-D22: A3 rejected.
+- 02-D23: NO 2-year by interpolation.
+
+**Batch 7 as authored** (`manhattan/families/batch_07.yaml`, cards in `BATCH_07.md`): **30 families, 46
+hypotheses, 123,600 executables** at dense under `m02-bind/1`. The census becomes **289 families, 369 hypotheses,
+19,668 variants and 1,137,984 executables**, with no duplicate, mirror, NA/1 pair or CF/1 replica in batch 7.
+
+Changes from the approved list, each for a stated reason:
+- **Parts A and C are new families with a `parent`**, not new hypotheses inside the old families. A batch cannot
+  add hypotheses to an inherited family without leaving them out of every batch's committed mapping. `parent` is
+  the catalogue's existing form for "the same mechanism on a new market or new data" (02-D11). Each is its own
+  scientific class.
+- **A10 is dropped.** B2-F71 already has a hypothesis on H.4.1 custody holdings for Treasuries; A10 would have
+  duplicated it.
+- **B7-F262 has no copper-only universe.** NA/1 flagged it against B2-F99 (Jaccard 0.5); it is the single-root
+  case A3 was rejected for.
+- **B12 (FOMC-cycle even weeks) is dropped.** The effect is documented for equities, and ES belongs to the
+  equities track. The catalogue's window kinds cannot express "weeks after an anchor", and the event form needs
+  the FOMC mapping that is still queued.
+- **C11 (thin sessions in EM currencies) is dropped.** Spot FX has no volume, so thin sessions cannot be detected.
+- **B10's jobless claims are their own family (B7-F272).** Rising claims are bad news, so the family's sign is the
+  opposite of B7-F271's.
+- **The FX characteristics are on H.10 currencies only**, because the fx panel serves those spot series under the
+  `h10_logfx` names.
+- **C5 (disposition) is on bond futures, not currencies (B7-F280).** The capital-gains overhang needs turnover,
+  and spot FX has no volume or open interest.
+
+Converter status after the re-export (detail in the README):
+- Converts: every batch-7 hypothesis except the ones below.
+  - Basis-momentum has a new template, `fam_bxs`. It ranks the 252-row change of each root's own M1M2 spread,
+    paired by root name (Brent: root B, spread CO_M1M2).
+  - FX spot characteristics are computed on the panel. Chat 03 types them as `cum` roots that do not exist, so
+    its name is not used (README).
+- Waits on chat 03:
+  - the two rule calendars (B7-F265 and B7-F266, already queued);
+  - EM holiday calendars for `holiday_ret` (B7-F288).
+- **Cannot run in HTE: B7-F270 (return seasonality).** A same-month mean over 5 to 20 years needs years of
+  history, and HTE's warm-up is 260 rows (`manhattan.hte.templates.MAX_LOOKBACK`). The data are served, but only a
+  long-history engine can screen it. It stays in the census unless the master prefers to replace it (02-D24).
+
+## 10. Addendum: factor-distinct replacements for the CF/1 cut (for approval, not in the census)
+
+Replaces the about 44,544 cut by CF/1. The same standard applies: served or re-export data only, NA/1 against
+the census and batch 7, and CF/1 by construction. No characteristic below is the carry, trend, value or
+buy-and-hold definition of chat 01's CORE_FACTORS_DRAFT on its domain. Counts use the dense medians of §2.
+
+| # | proposed family | technique | hypotheses: characteristic → universe | kind | executables | economic rationale | citation | nearest existing; why not a near-alias or a core factor |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Residual momentum | momentum, factor-neutral | the 126-row sum of residual returns after regressing each market on its domain's equal-weight basket over the previous 126 rows, ranked → U_CMDTY30, U_H10_14, U_DMBOND11 | series_xs | 6,912 | Momentum in the part of the return that the common factor does not explain: firm-specific underreaction without the crash risk of raw momentum | Blitz, Huij and Martens (2011, JEF) | The core trend factor is raw own-return momentum. This is the residual of a basket regression, so the hedge does not remove it by construction. NA/1: a new characteristic |
+| R2 | Idiosyncratic volatility in futures and currencies | risk / behavioural | 63-row residual volatility against the domain basket, ranked → U_CMDTY30, U_H10_14 | series_xs | 4,608 | Investors overpay for volatile, lottery-like markets; the high-idiosyncratic-volatility markets earn less | Fuertes, Miffre and Fernandez-Perez (2015, JFM) | B4-F208 and B7-F279 rank skewness, not volatility |
+| R3 | Coskewness with equities | risk premium | 252-row coskewness with ES returns, ranked → U_CMDTY30, U_H10_14, U_DMBOND11 | series_xs | 6,912 | Assets that crash when equities crash pay a premium; this is the third-moment version of downside beta | Harvey and Siddique (2000, JF) | B4-F201 and B5-F244 use downside beta, the second moment, and only on FX and commodities |
+| R4 | Short-term reversal across futures and currencies | liquidity provision | minus the 5-row return, ranked → U_CMDTY30, U_H10_14, U_DMBOND11 | series_xs | 6,912 | Liquidity providers are paid for absorbing a week's order imbalance, which reverses | Lehmann (1990, QJE); Bianchi, Drew and Fan (2016, JBF) | The core trend factor is 1 to 12 months (CF/1: a lookback under 21 rows is not trend). B4-F211 and B3-F185 are conditional reversals (thin or heavy volume) |
+| R5 | Speculators pay for immediacy | hedging pressure (flow) | the weekly change in managed-money net positions, ranked (`cot_disagg:mm`, change) → U_CMDTY16; and per market → U_CMDTY8 | series_xs, series_ts | 4,704 | Speculators who trade demand liquidity from hedgers; the price concession reverses over the next weeks | Kang, Rouwenhorst and Tang (2020, JF) | B1-F09 reads the level of the same positions (crowding, the level class); this reads the change (NA/1: another transform class). B1-F33 reads producers' positions |
+| R6 | Leveraged funds' flows in Treasury and currency futures | hedging pressure (flow) | the weekly change in leveraged-fund net positions (`cot_tff`, change) → U_UST4, U_G10FX9 | series_ts | 4,800 | Hedge funds' position changes demand liquidity from dealers and asset managers and partly reverse | Kang, Rouwenhorst and Tang (2020, JF), on financial futures by analogy | B1-F09 reads the TFF level on the same instruments (the level class) |
+| R7 | Seasonal calendar spreads | seasonality (term structure) | the NG M1M2 spread into the withdrawal season (October end); the corn and soybean M1M2 spreads through the old-crop/new-crop switch (August end); the HO M1M2 spread into winter (September end) | scheduled_window | 6,480 | Storage cycles make the front-against-next spread swing on fixed seasonal dates, and hedgers pay to roll across them | Working (1949, AER); Fama and French (1987, JB) | B3-F194 (NG outright in spring) and B3-F191 (the heating oil to gasoline spread) trade other instruments. The instruments here are calendar spreads, not the carry factor's ranked slope |
+| **total** | | | | | **41,328** | | | |
+
+R1 to R4 need new runner-side characteristics in `hte_bundles` (code only, no data). R1, R2 and R4 fit HTE's
+260-row warm-up (126+126, 63 and 5 rows). R3 needs ES on the panel, which it holds. R5 to R7 use templates that
+exist today.
+
+With the addendum, the replacement total is 123,600 + 41,328 = **164,928**, against the 178,464 that can never be
+served. The servable ceiling becomes about 835,920 + 164,928 = **1,000,848**.
+
+| id | decision | recommended answer | what it blocks |
+|---|---|---|---|
+| 02-D24 | B7-F270 (return seasonality) cannot run in HTE (its history exceeds the 260-row warm-up). Keep it for a long-history engine, or replace it? | **Keep it** in the census, marked "long-history engine", and do not count it as HTE-servable | the HTE coverage count (9,216 executables) |
+| 02-D25 | Approve the addendum R1 to R7 as batch 8 | **Approve all seven (41,328)** | batch 8 authoring and the four new characteristics |

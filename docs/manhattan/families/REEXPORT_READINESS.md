@@ -7,17 +7,17 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 75.4% of executables (765,264 of 1,014,384, the census with SR/1), 232 of 323 hypotheses and 78.0% of variants, up from 52.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 77.0% of executables (875,472 of 1,137,984, batches 1 to 7 with SR/1), 272 of 369 hypotheses and 79.0% of variants, up from 54.2% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
-| ZN | 39 |
-| ZB | 31 |
-| ZT | 30 |
-| ZF | 26 |
-| XT | 3 |
-| CGB | 3 |
-| FGBS | 2 |
+| ZN | 49 |
+| ZB | 40 |
+| ZT | 39 |
+| ZF | 35 |
+| XT | 12 |
+| CGB | 12 |
+| FGBS | 9 |
 | ZQ2 | 2 |
 | DU_M1M2 | 1 |
 | FV_M1M2 | 1 |
@@ -89,3 +89,14 @@ spelling (for example R is LLG, XT is YXT).
 | B5-F247 | ZB, ZF, ZN, ZT | fam_own | 1 | 20 |
 | B6-F251 | ZB, ZF, ZN, ZT | fam_series | 2 | 240 |
 | B6-F257 | ZQ2 | fam_series | 1 | 64 |
+| B7-F260 | ZB, ZF, ZN, ZT | fam_series | 2 | 400 |
+| B7-F273 | CGB, XT | fam_series | 1 | 240 |
+| B7-F274 | ZB, ZF, ZN, ZT | fam_series | 1 | 280 |
+| B7-F278 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 32 |
+| B7-F279 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 32 |
+| B7-F280 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 32 |
+| B7-F281 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 32 |
+| B7-F282 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
+| B7-F283 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
+| B7-F284 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
+| B7-F287 | CGB, XT, ZN | fam_own | 1 | 60 |

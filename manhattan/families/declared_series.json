@@ -6,12 +6,13 @@
    "reference": "UNVERIFIED: NY Fed publishes with a lag and re-estimates the model; first-release vintages needed"
   },
   "description": "New York Fed Adrian-Crump-Moench 10-year term premium estimate, daily",
-  "executables": 4608,
+  "executables": 7488,
   "families": [
-   "B4-F206"
+   "B4-F206",
+   "B7-F273"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "acm_term_premium"
   ],
@@ -321,12 +322,13 @@
    "reference": "UNVERIFIED: Cleveland Fed publishes each business day; history of first-published values needed (vintages)"
   },
   "description": "Cleveland Fed inflation nowcast of the current quarter's CPI (annualised), daily, as first published each day",
-  "executables": 2880,
+  "executables": 8640,
   "families": [
-   "B5-F234"
+   "B5-F234",
+   "B7-F268"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 3,
   "keys": [
    "cleveland_nowcast"
   ],
@@ -685,12 +687,13 @@
    "reference": "UNVERIFIED: USDM Thursday 08:30 ET release"
   },
   "description": "US Drought Monitor share of corn, soybean and wheat area in drought (columns), change on the week",
-  "executables": 1728,
+  "executables": 3456,
   "families": [
-   "B3-F184"
+   "B3-F184",
+   "B7-F276"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
    "drought_monitor:corn",
    "drought_monitor:soybeans",
@@ -707,12 +710,13 @@
    "reference": "UNVERIFIED: EIA WNGSR Thursday 10:30 ET"
   },
   "description": "working gas in storage minus its 5-year same-week average, per cent",
-  "executables": 1440,
+  "executables": 2880,
   "families": [
-   "B4-F232"
+   "B4-F232",
+   "B7-F275"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
    "eia_gas_storage_level"
   ],
@@ -727,12 +731,13 @@
    "reference": "UNVERIFIED: EIA release schedule (Wed 10:30 / Thu 10:30 ET; holiday shifts)"
   },
   "description": "EIA weekly crude oil (WPSR) and natural gas (WNGSR) storage change minus its 5-year same-week average",
-  "executables": 2304,
+  "executables": 4608,
   "families": [
-   "B1-F34"
+   "B1-F34",
+   "B7-F275"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
    "eia_storage:crude",
    "eia_storage:gas"
@@ -955,13 +960,14 @@
    "reference": "UNVERIFIED: Census new residential construction calendar; Freddie Mac Thursday release"
   },
   "description": "US housing starts (HOUST, first release) and the 30-year mortgage rate (MORTGAGE30US, weekly), columns houst and mortgage30",
-  "executables": 5280,
+  "executables": 10080,
   "families": [
    "B3-F165",
-   "B3-F166"
+   "B3-F166",
+   "B7-F260"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 4,
   "keys": [
    "fred_housing:houst",
    "fred_housing:mortgage30"
@@ -1143,12 +1149,13 @@
    "reference": "UNVERIFIED: Atlanta Fed update calendar; archived first-published values"
   },
   "description": "Atlanta Fed GDPNow estimate of current-quarter real GDP growth, as first published on each update day",
-  "executables": 2880,
+  "executables": 9360,
   "families": [
-   "B5-F235"
+   "B5-F235",
+   "B7-F271"
   ],
   "frequency": "irregular",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 4,
   "keys": [
    "gdpnow"
   ],
@@ -1224,7 +1231,7 @@
    "reference": "H.10 is published the next business day in the afternoon (manhattan.ops.timing us_fed_fx)"
   },
   "description": "log of the USD value of one unit of each currency, Federal Reserve H.10 noon buying rates (FRED DEX*), plus the broad trade-weighted dollar index (DTWEXBGS) as column usd_broad",
-  "executables": 49632,
+  "executables": 68448,
   "families": [
    "B3-F133",
    "B3-F134",
@@ -1237,10 +1244,18 @@
    "B4-F212",
    "B4-F214",
    "B4-F218",
-   "B4-F233"
+   "B4-F233",
+   "B7-F267",
+   "B7-F270",
+   "B7-F278",
+   "B7-F279",
+   "B7-F281",
+   "B7-F285",
+   "B7-F286",
+   "B7-F288"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 16,
+  "hypothesis_universes": 25,
   "keys": [
    "h10_logfx:AUD",
    "h10_logfx:BRL",
@@ -1255,15 +1270,39 @@
    "h10_logfx:INR",
    "h10_logfx:JPY",
    "h10_logfx:ZAR",
+   "h10_logfx:beta252:FX_AUDUSD",
+   "h10_logfx:beta252:FX_EURUSD",
+   "h10_logfx:beta252:FX_GBPUSD",
+   "h10_logfx:beta252:FX_NZDUSD",
+   "h10_logfx:beta252:FX_USDBRL",
+   "h10_logfx:beta252:FX_USDCAD",
+   "h10_logfx:beta252:FX_USDCHF",
+   "h10_logfx:beta252:FX_USDINR",
+   "h10_logfx:beta252:FX_USDJPY",
+   "h10_logfx:beta252:FX_USDKRW",
+   "h10_logfx:beta252:FX_USDMXN",
+   "h10_logfx:beta252:FX_USDNOK",
+   "h10_logfx:beta252:FX_USDSEK",
+   "h10_logfx:beta252:FX_USDZAR",
    "h10_logfx:holiday_ret:FX_AUDUSD",
    "h10_logfx:holiday_ret:FX_EURUSD",
    "h10_logfx:holiday_ret:FX_GBPUSD",
    "h10_logfx:holiday_ret:FX_NZDUSD",
+   "h10_logfx:holiday_ret:FX_USDBRL",
    "h10_logfx:holiday_ret:FX_USDCAD",
    "h10_logfx:holiday_ret:FX_USDCHF",
+   "h10_logfx:holiday_ret:FX_USDCNY",
+   "h10_logfx:holiday_ret:FX_USDINR",
    "h10_logfx:holiday_ret:FX_USDJPY",
+   "h10_logfx:holiday_ret:FX_USDKRW",
+   "h10_logfx:holiday_ret:FX_USDMXN",
+   "h10_logfx:holiday_ret:FX_USDMYR",
    "h10_logfx:holiday_ret:FX_USDNOK",
    "h10_logfx:holiday_ret:FX_USDSEK",
+   "h10_logfx:holiday_ret:FX_USDSGD",
+   "h10_logfx:holiday_ret:FX_USDTHB",
+   "h10_logfx:holiday_ret:FX_USDTWD",
+   "h10_logfx:holiday_ret:FX_USDZAR",
    "h10_logfx:partners:FX_AUDUSD",
    "h10_logfx:partners:FX_EURUSD",
    "h10_logfx:partners:FX_GBPUSD",
@@ -1278,6 +1317,29 @@
    "h10_logfx:partners:FX_USDNOK",
    "h10_logfx:partners:FX_USDSEK",
    "h10_logfx:partners:FX_USDZAR",
+   "h10_logfx:rvol20:FX_AUDUSD",
+   "h10_logfx:rvol20:FX_EURUSD",
+   "h10_logfx:rvol20:FX_GBPUSD",
+   "h10_logfx:rvol20:FX_NZDUSD",
+   "h10_logfx:rvol20:FX_USDCAD",
+   "h10_logfx:rvol20:FX_USDCHF",
+   "h10_logfx:rvol20:FX_USDJPY",
+   "h10_logfx:rvol20:FX_USDNOK",
+   "h10_logfx:rvol20:FX_USDSEK",
+   "h10_logfx:seas:FX_AUDUSD",
+   "h10_logfx:seas:FX_EURUSD",
+   "h10_logfx:seas:FX_GBPUSD",
+   "h10_logfx:seas:FX_NZDUSD",
+   "h10_logfx:seas:FX_USDBRL",
+   "h10_logfx:seas:FX_USDCAD",
+   "h10_logfx:seas:FX_USDCHF",
+   "h10_logfx:seas:FX_USDINR",
+   "h10_logfx:seas:FX_USDJPY",
+   "h10_logfx:seas:FX_USDKRW",
+   "h10_logfx:seas:FX_USDMXN",
+   "h10_logfx:seas:FX_USDNOK",
+   "h10_logfx:seas:FX_USDSEK",
+   "h10_logfx:seas:FX_USDZAR",
    "h10_logfx:skew126:FX_AUDUSD",
    "h10_logfx:skew126:FX_EURUSD",
    "h10_logfx:skew126:FX_GBPUSD",
@@ -1292,7 +1354,49 @@
    "h10_logfx:skew126:FX_USDNOK",
    "h10_logfx:skew126:FX_USDSEK",
    "h10_logfx:skew126:FX_USDZAR",
-   "h10_logfx:usd_broad"
+   "h10_logfx:skew252:FX_AUDUSD",
+   "h10_logfx:skew252:FX_EURUSD",
+   "h10_logfx:skew252:FX_GBPUSD",
+   "h10_logfx:skew252:FX_NZDUSD",
+   "h10_logfx:skew252:FX_USDBRL",
+   "h10_logfx:skew252:FX_USDCAD",
+   "h10_logfx:skew252:FX_USDCHF",
+   "h10_logfx:skew252:FX_USDINR",
+   "h10_logfx:skew252:FX_USDJPY",
+   "h10_logfx:skew252:FX_USDKRW",
+   "h10_logfx:skew252:FX_USDMXN",
+   "h10_logfx:skew252:FX_USDNOK",
+   "h10_logfx:skew252:FX_USDSEK",
+   "h10_logfx:skew252:FX_USDZAR",
+   "h10_logfx:streak:FX_AUDUSD",
+   "h10_logfx:streak:FX_EURUSD",
+   "h10_logfx:streak:FX_GBPUSD",
+   "h10_logfx:streak:FX_NZDUSD",
+   "h10_logfx:streak:FX_USDBRL",
+   "h10_logfx:streak:FX_USDCAD",
+   "h10_logfx:streak:FX_USDCHF",
+   "h10_logfx:streak:FX_USDINR",
+   "h10_logfx:streak:FX_USDJPY",
+   "h10_logfx:streak:FX_USDKRW",
+   "h10_logfx:streak:FX_USDMXN",
+   "h10_logfx:streak:FX_USDNOK",
+   "h10_logfx:streak:FX_USDSEK",
+   "h10_logfx:streak:FX_USDZAR",
+   "h10_logfx:usd_broad",
+   "h10_logfx:w52:FX_AUDUSD",
+   "h10_logfx:w52:FX_EURUSD",
+   "h10_logfx:w52:FX_GBPUSD",
+   "h10_logfx:w52:FX_NZDUSD",
+   "h10_logfx:w52:FX_USDBRL",
+   "h10_logfx:w52:FX_USDCAD",
+   "h10_logfx:w52:FX_USDCHF",
+   "h10_logfx:w52:FX_USDINR",
+   "h10_logfx:w52:FX_USDJPY",
+   "h10_logfx:w52:FX_USDKRW",
+   "h10_logfx:w52:FX_USDMXN",
+   "h10_logfx:w52:FX_USDNOK",
+   "h10_logfx:w52:FX_USDSEK",
+   "h10_logfx:w52:FX_USDZAR"
   ],
   "licence": "public",
   "period_label": "observation_date",
@@ -1507,12 +1611,13 @@
    "reference": "UNVERIFIED: DOL Thursday 08:30 ET"
   },
   "description": "US initial jobless claims, four-week average, first release",
-  "executables": 8640,
+  "executables": 17280,
   "families": [
-   "B2-F77"
+   "B2-F77",
+   "B7-F272"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 5,
   "keys": [
    "jobless_claims"
   ],
@@ -1629,13 +1734,14 @@
    "reference": "UNVERIFIED: NBS last day of the month 09:30 Beijing"
   },
   "description": "China NBS official manufacturing PMI, first release",
-  "executables": 7680,
+  "executables": 11520,
   "families": [
    "B2-F99",
-   "B3-F175"
+   "B3-F175",
+   "B7-F262"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "nbs_pmi"
   ],
@@ -1703,13 +1809,14 @@
    "reference": "UNVERIFIED: NOAA CPC monthly ENSO update; later revisions"
   },
   "description": "NOAA Oceanic Nino Index (3-month running SST anomaly), first release",
-  "executables": 2592,
+  "executables": 3456,
   "families": [
    "B1-F48",
-   "B3-F182"
+   "B3-F182",
+   "B7-F277"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "oni_index"
   ],
@@ -2192,14 +2299,15 @@
    "reference": "UNVERIFIED: BLS, Philadelphia Fed, New York Fed and Federal Reserve release calendars; vintages needed"
   },
   "description": "US monthly and quarterly releases, first release: nonfarm payrolls change (PAYEMS), the Philadelphia and New York Fed manufacturing indices, and the SLOOS net share of banks tightening C&I standards (columns payrolls, philly, empire, sloos)",
-  "executables": 12480,
+  "executables": 31920,
   "families": [
    "B4-F207",
    "B4-F223",
-   "B4-F224"
+   "B4-F224",
+   "B7-F271"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 7,
+  "hypothesis_universes": 16,
   "keys": [
    "us_surveys:empire",
    "us_surveys:payrolls",
@@ -2370,12 +2478,13 @@
    "reference": "UNVERIFIED: USDA WASDE reports (first published)"
   },
   "description": "revision of the US ending-stocks estimate in each WASDE versus the previous report, as a share of use, for corn, soybeans and wheat",
-  "executables": 1200,
+  "executables": 2400,
   "families": [
-   "B6-F258"
+   "B6-F258",
+   "B7-F275"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 1,
+  "hypothesis_universes": 2,
   "keys": [
    "wasde_stocks_revision:corn",
    "wasde_stocks_revision:soybeans",

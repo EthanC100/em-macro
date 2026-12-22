@@ -792,3 +792,63 @@ def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):
     _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B2-F53"})
     assert not {r["universe"]: r for r in man["rows"]}["U_EMFX_IT5"]["converted"]
+
+
+def test_basis_momentum_ranks_each_roots_own_spread_change():
+    """fam_bxs (B7-F269): the characteristic is the 252-row change of the root's own M1M2 spread column, paired by
+    root name (the spread columns' order differs from the roots'); the top and bottom n_long are long and short."""
+    lay = HB.POST_REEXPORT_LAYOUT
+    cache = _PostCache(_PostPanel(lay, T=320))
+    names = list(lay["commodity"])
+    roots = ["CL", "B", "NG", "HO", "ZC", "ZS", "ZW", "HG", "GC"]
+    p = {"window": 252, "lookback": 1, "n_long": 2, "assets": sum(1 << names.index(r) for r in roots),
+         "spreads": sum(1 << names.index(f"{r}_M1M2") for r in ["CL", "CO", "NG", "HO", "ZC", "ZS", "ZW", "HG", "GC"])}
+    P9 = HB._bxs(cache, "commodity", p)                           # Brent: root B, spread column CO_M1M2
+    assert np.isfinite(P9).all() and (P9[:, [names.index(f"{r}_M1M2") for r in ["CL", "NG"]]] == 0).all()
+    roots = ["CL", "NG", "HO", "ZC", "ZS", "ZW", "HG", "GC"]
+    p["assets"] = sum(1 << names.index(r) for r in roots)
+    p["spreads"] = sum(1 << names.index(f"{r}_M1M2") for r in roots)
+    P = HB._bxs(cache, "commodity", p)
+    cum = cache.panel.cum["commodity"]
+    t = 300
+    c = np.array([cum[t, names.index(f"{r}_M1M2")] - cum[t - 252, names.index(f"{r}_M1M2")] for r in roots])
+    order = np.argsort(c, kind="stable")
+    want = np.zeros(len(names))
+    for k in order[:2]:
+        want[names.index(roots[k])] = -0.25
+    for k in order[-2:]:
+        want[names.index(roots[k])] = 0.25
+    assert np.allclose(P[t], want)
+    assert (P[:252] == 0).all()                                   # nothing before the window is complete
+
+
+def test_batch_7_bundles_run_on_the_post_reexport_panel():
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={f"B7-F{i}" for i in range(260, 290)})
+    assert len(b) >= 40
+    cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
+    for x in b:
+        p, _, _ = RG_point(x.spec)
+        assert np.isfinite(HB.TEMPLATES[x.spec["template"]].build(cache, x.hypothesis["domain"], p)).all()
+
+
+def test_fx_spot_characteristics_are_computed_on_the_panel_not_read_as_misparsed_columns():
+    """chat 03's catalogue types h10_logfx:<char>:<ccy> as the cum view of a root named "<char>:<ccy>", which no
+    panel holds. The converter computes the characteristic on the fx panel instead (B4-F200's skew126: fam_xs),
+    refuses one no template computes (seasonality), and refuses volume or open-interest characteristics on spot."""
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B4-F200", "B7-F270", "B7-F285"})
+    assert HB.misparsed_char("h10_logfx:skew126:FX_EURUSD")
+    by = {(r["key"], r["universe"]): r for r in man["rows"]}
+    assert by[("B4-F200", "U_H10_14")]["template"] == "fam_xs"
+    assert not by[("B7-F270", "U_H10_14")]["converted"]
+    assert by[("B7-F285", "U_H10_14")]["template"] == "fam_own"
+    for x in b:
+        assert "feat:cum:fx:" not in json.dumps(x.spec["grid"])
+    tname, why = HB._grid_and_template(
+        {"signal": {"kind": "series_xs", "transform": "level",
+                    "series": {c: f"h10_logfx:cgo:{c}" for c in ("EUR", "JPY", "GBP", "CHF")}},
+         "grid": {"lookback": [1], "n_long": [1], "max_age_days": [4]}, "domain": "fx_daily"},
+        "fx", HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
+        {"U": {"instruments": ["EUR", "JPY", "GBP", "CHF"]}}, "U", "test")
+    assert tname is None and "fx spot has neither" in why
