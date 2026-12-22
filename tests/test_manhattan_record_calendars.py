@@ -20,14 +20,17 @@ CHAT02 = ("record:index_inclusion_dates", "record:wasde_dates", "record:opec_dat
 def test_every_calendar_chat_02_lists_has_one_typed_answer():
     for cal in CHAT02:
         x = RC.calendar_name(cal)
-        assert x["kind"] in ("event", "unserved"), cal
+        assert x["kind"] in ("event", "unserved", "panel"), cal
+        assert SC.panel_name(cal)["kind"] == x["kind"]                       # the same answer via panel_name
         if x["kind"] == "event":
             src, typ, _, _ = DC.parse_event_name(x["name"])
             assert typ in V.EVENT_SOURCES[src].event_types, cal
+        elif x["kind"] == "panel":
+            assert x["view"] == "rows_to_notice", cal
         else:
             assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
-    served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] == "event"]
-    assert len(served) == 8
+    served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] in ("event", "panel")]
+    assert len(served) == 9
 
 
 def test_rule_calendars_are_canonical_events_known_before_the_window():
@@ -53,3 +56,24 @@ def test_the_rules_give_the_known_dates():
     assert [e[2] for e in RC.events("mining_tax_dates", [2017])] == [date(2017, 4, 28)]  # 30 April was a Sunday
     sandy = [e for e in RC.events("holiday_eve", [2012]) if e[4].get("unscheduled")]
     assert sandy and sandy[0][3] == date(2012, 10, 28)                                  # known when announced
+
+
+def test_first_notice_rows_come_from_the_contracts_first_notice_days(tmp_path):
+    import numpy as np
+    from manhattan.hte import vendor_panel as VP
+    from manhattan.hte.features import FeatureCache
+    from manhattan.marketdata import fixture_panels as FP
+    fs = FP.fixture_store(tmp_path / "st", ("XA", "XB"), first_year=2016, last_year=2020)
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA", "SYN_XB")),),
+                              date(2017, 1, 2), date(2019, 12, 31), fixture_seed=0)
+    p = VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
+    to, since = p.market("commodity")["rows_to_notice"], p.market("commodity")["rows_since_notice"]
+    days = np.asarray(p.dates).astype("datetime64[D]")
+    fn = sorted({np.datetime64(c.first_notice, "D") for c in fs.contracts.values()
+                 if c.instrument_id == "SYN_XA" and c.first_notice})
+    hits = np.flatnonzero(to[:, 0] == 0)
+    assert hits.size >= 8 and all(days[i] in fn for i in hits)               # zero exactly on a notice day
+    assert np.all(np.diff(to[hits[0] + 1: hits[1] + 1, 0]) == -1)                 # counts down to the next one
+    assert np.array_equal(np.flatnonzero(since[:, 0] == 0), hits)
+    x = FeatureCache(p, enabled=False).get("commodity", "rows_to_notice")
+    assert np.array_equal(x, to, equal_nan=True)

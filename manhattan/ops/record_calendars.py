@@ -150,9 +150,10 @@ TYPED = {
                                    "employment: BLS yearly release schedules, free, adapter not built)"),
     "cb_meeting_dates": ("no_adapter", "ECB and Bank of England meeting calendars (free official pages, published "
                                        "in advance); event source cb_decisions type meeting, adapter not built"),
-    "first_notice_dates": ("no_adapter", "contract reference data: the per-contract first notice dates the vendor "
-                                         "panel already reads (instrument draft rules, Norgate metadata); a panel "
-                                         "column 'rows to the held contract's notice' is the next step"),
+    "first_notice_dates": ("panel", "contract reference data the vendor panel reads (each contract's first notice "
+                                    "day, fixed at listing, so known in advance): market arrays rows_to_notice and "
+                                    "rows_since_notice per root, feature views of the same names; cash-settled "
+                                    "roots have none (NaN); a spread takes its long leg's root"),
     "wasde_dates": ("no_adapter", "USDA WASDE release dates (ESMIS archive and yearly schedules, free)"),
     "eia_wpsr_dates": ("no_adapter", "EIA Weekly Petroleum Status Report release dates (EIA archive, free)"),
     "eia_gas_report_dates": ("no_adapter", "EIA Weekly Natural Gas Storage Report release dates (EIA archive, "
@@ -176,6 +177,9 @@ def calendar_name(cal: str) -> dict:
                 "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication"}
     if name in TYPED:
         kind, why = TYPED[name]
+        if kind == "panel":
+            return {"calendar": cal, "kind": "panel", "view": "rows_to_notice",
+                    "feature": {"name": "rows_to_notice"}, "also": {"name": "rows_since_notice"}, "detail": why}
         if kind == "event":
             return {"calendar": cal, "kind": "event", "name": "event:us_release_calendar:fomc", "detail": why}
         return {"calendar": cal, "kind": "unserved", "reason": kind, "detail": why}

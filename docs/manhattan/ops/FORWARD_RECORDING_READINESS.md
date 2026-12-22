@@ -130,6 +130,13 @@ tests and pass.
 | R13 | noted: short ISO weeks use `√(days)` scaling, per §6.1. The simulation tested only 5-day blocks; chat 01 may add a holiday-week check to the simulation side |
 | R14 | the leading component's ties are broken by component order (hypotheses, then the portfolio), as in the reference |
 
+**Freeze order (adopted 22 December 2026, chat 01's CORE_FACTORS_DRAFT).** `eprocess_record.freeze_record`
+refuses a batch unless `core_factors` is a frozen core-factor record (`core_factor_record`: definitions and their
+SHA-256, stored as `core_factors_sha256`). A family enrolled with β = 0 would stay unhedged for life. The only
+override is an explicit `unhedged_for_life=True`. It is recorded on the freeze record, on each of its families and
+on every weekly snapshot and sealed week record of those families. The β window stays the protocol's literal
+`t − 1` (master's correction: β is `F_{t−1}`-measurable and the recorder evaluates after the fact).
+
 ## 3. Recommended defaults
 
 | choice | recommendation | why |

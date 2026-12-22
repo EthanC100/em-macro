@@ -33,6 +33,9 @@ def test_gamma_positions_split_each_enrolment_times_total_equally():
     assert second[0]["j_first"] == 16 and np.isclose(second[0]["gamma"], gamma(np.arange(16, 56), 300).mean())
 
 
+CORE = ER.core_factor_record([{"id": "carry", "definition": "synthetic test factor"}])
+
+
 def _freeze(n_days=260):
     rng = np.random.default_rng(1)
     days = _weekdays(n_days)
@@ -44,7 +47,7 @@ def _freeze(n_days=260):
                for x in ("XB-1", "XB-2", "XB-3", "XB-4")}
     factors = {"dates": days, "returns": {"carry": rng.normal(0, 0.005, n_days).round(8).tolist()}}
     with ER.rehearsal():
-        return ER.freeze_record("B1", "2026-12-31T21:00:00Z", fams, 0, startup, factors)
+        return ER.freeze_record("B1", "2026-12-31T21:00:00Z", fams, 0, startup, factors, core_factors=CORE)
 
 
 def test_the_freeze_record_holds_positions_members_weights_and_sealed_startup():
@@ -186,7 +189,8 @@ def test_a_component_without_252_start_up_days_runs_a_burn_in():
     startup = {"XB-1": {"dates": days[:100], "net": rng.normal(0, 0.006, 100).tolist(),
                         "reconstructed": [True] * 40 + [False] * 60}}
     with ER.rehearsal():
-        fr = ER.freeze_record("B2", "2026-05-22T21:00:00Z", fams, 15, startup, {})   # a Friday: week 20 is next
+        fr = ER.freeze_record("B2", "2026-05-22T21:00:00Z", fams, 15, startup, {},    # a Friday: week 20 next
+                              unhedged_for_life=True)
     assert fr["families"][0]["burn_in"] == {"h1": True, "portfolio": True}
     assert fr["startup_days"] == {"XB-1": 100} and fr["startup_reconstructed_days"] == {"XB-1": 40}
     assert fr["families"][0]["gamma_position"]["j_first"] == 16
@@ -206,9 +210,9 @@ def test_one_elond_path_spans_every_freeze_on_a_calendar_clock():
     st = lambda xs, n: {x: {"dates": days[:n], "net": [0.0] * n} for x in xs}             # noqa: E731
     with ER.rehearsal():
         b1 = ER.freeze_record("B1", days[259] + "T21:00:00Z", [mk("F1", "X1"), mk("F2", "X2")], 0,
-                              st(["X1", "X2"], 260), {})
+                              st(["X1", "X2"], 260), {}, core_factors=CORE)
         b2 = ER.freeze_record("B2", days[259 + 5 * 40] + "T21:00:00Z", [mk("F3", "X3")], 2,
-                              st(["X3"], 260), {})
+                              st(["X3"], 260), {}, core_factors=CORE)
     net = {"X1": rng.normal(0.01, 0.006, len(days)), "X2": rng.normal(0, 0.006, len(days)),
            "X3": rng.normal(0.01, 0.006, len(days))}
     weeks = {**ER.week_records(b1, days, net), **ER.week_records(b2, days, net)}
@@ -249,3 +253,28 @@ def test_leading_component_ties_follow_component_order():
     assert ER._component_order(snaps) == ["ah", "zh", "portfolio"]
     fr = {"families": [{"family": "F", "gamma_position": {"gamma": 0.01}}]}
     assert ER.elond_path(fr, {"F": [snaps]})[0]["guard"]["F"] is True
+
+
+def test_no_batch_is_frozen_before_the_core_factors_without_the_logged_unhedged_flag():
+    days = _weekdays(300)
+    fams = [{"family": "F", "members": [{"executable": "X", "hypothesis": "h"}]}]
+    st = {"X": {"dates": days[:260], "net": [0.0] * 260}}
+    with ER.rehearsal():
+        with pytest.raises(ValueError, match="core factors"):
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {})
+        with pytest.raises(ValueError, match="frozen core-factor record"):
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {},
+                             core_factors={"definitions": ["carry"], "sha256": "0" * 64})
+        with pytest.raises(ValueError, match="choose one"):
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, core_factors=CORE, unhedged_for_life=True)
+        ok = ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, core_factors=CORE)
+        un = ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, unhedged_for_life=True)
+    assert ok["core_factors_sha256"] == CORE["sha256"] and not ok["unhedged_for_life"]
+    assert un["unhedged_for_life"] and un["families"][0]["unhedged_for_life"] and un["core_factors_sha256"] is None
+    big = _weekdays(260 + 5 * 20)
+    net = {"X": np.random.default_rng(0).normal(0, 0.006, len(big))}
+    fr = {**un, "families": [{**un["families"][0], "enrolment_time": big[259]}]}
+    wk = ER.week_records(fr, big, net)["F"]
+    assert all(c["unhedged_for_life"] for snaps in wk for c in snaps.values())
+    with ER.rehearsal():
+        assert ER.sealed_week("F", wk[0])["unhedged_for_life"] is True

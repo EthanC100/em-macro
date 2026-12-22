@@ -252,6 +252,12 @@ class FeatureCache:
             if kind == "sep_gap":
                 return self._sep_gap(dom, DV.NAMED[p["col"]][2])
             return np.asarray(DV.named(p["col"], self._levels(dom))[0], dtype=float)
+        if name in ("rows_to_notice", "rows_since_notice"):   # record:first_notice_dates (contract data)
+            if hasattr(pn, "market") and hasattr(pn, "meta"):
+                return np.asarray(pn.market(dom)[name], dtype=float)
+            r = pn.returns(dom)                                 # synthetic: a quarterly cycle per column
+            t = (np.arange(r.shape[0])[:, None] + 7 * np.arange(r.shape[1])[None, :]) % 63
+            return (63 - t if name == "rows_to_notice" else t).astype(float)
         if name in ("volbeta", "downbeta"):    # fx_risk_betas (hte.derived.volbeta / fx_downbeta), fx domain
             from . import derived as DV
             if hasattr(pn, "market") and hasattr(pn, "meta"):

@@ -117,12 +117,32 @@ def gamma_positions(prior_enrolled: int, n: int, N: int = N_F) -> list[dict]:
     return [{"j_first": j0, "n": n, "r": r + 1, "gamma": total / n} for r in range(n)]
 
 
+def core_factor_record(definitions) -> dict:
+    """A frozen core-factor record: the definitions and their SHA-256 (chat 01's CORE_FACTORS_DRAFT)."""
+    return {"definitions": definitions, "sha256": _h(definitions)}
+
+
 def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_enrolled: int, startup: dict,
-                  factors: dict) -> dict:
+                  factors: dict, *, core_factors: dict | None = None, unhedged_for_life: bool = False) -> dict:
     """``families``: [{"family", "members": [{"executable", "hypothesis"}]}] (the surviving primary executables);
     ``startup``: {executable: {"dates": [...], "net": [...]}} (at least 252 days before the freeze);
     ``factors``: {"dates": [...], "returns": {factor: [...]}} over the hedge window (at least 252, up to 756 days).
-    Families are numbered in id order within the batch (ties broken by family id, section 6.8)."""
+    Families are numbered in id order within the batch (ties broken by family id, section 6.8).
+
+    **Freeze order (adopted from chat 01's CORE_FACTORS_DRAFT):** no batch is frozen before the core factors. A
+    family enrolled with beta = 0 stays unhedged for life and could pass on factor premia alone. ``core_factors``
+    must be a frozen record (:func:`core_factor_record`: definitions and their hash). The only override is an
+    explicit ``unhedged_for_life=True``, recorded on the freeze record, on each of its families and on every weekly
+    snapshot of those families."""
+    if core_factors is not None:
+        if not isinstance(core_factors, dict) or core_factors.get("sha256") != _h(core_factors.get("definitions")) \
+                or not core_factors.get("definitions"):
+            raise ValueError("core_factors is not a frozen core-factor record (definitions and their SHA-256)")
+        if unhedged_for_life:
+            raise ValueError("unhedged_for_life with frozen core factors: choose one")
+    elif unhedged_for_life is not True:
+        raise ValueError("no batch is frozen before the core factors: pass the frozen core-factor record, or "
+                         "unhedged_for_life=True (recorded on every record of these families)")
     fams = sorted(families, key=lambda f: f["family"])
     pos = gamma_positions(prior_enrolled, len(fams))
     pub = []
@@ -138,12 +158,15 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
         burn = {h: any(m["executable"] in short for m in members if m["hypothesis"] == h) for h in hyps}
         burn["portfolio"] = any(burn.values())
         pub.append({"family": f["family"], "enrolment_time": enrolment_time, "gamma_position": p,
-                    "hypotheses": hyps, "members": members, "burn_in": burn})
+                    "hypotheses": hyps, "members": members, "burn_in": burn,
+                    "unhedged_for_life": bool(unhedged_for_life)})
     nf = len(factors.get("dates", []))
     if factors.get("returns") and not L_BETA_MIN <= nf <= L_BETA:
         raise ValueError(f"the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor returns, not {nf}")
     private = {"startup": startup, "factors": factors}
     return {"batch": batch, "N_F": N_F, "families": pub,
+            "core_factors_sha256": core_factors["sha256"] if core_factors else None,
+            "unhedged_for_life": bool(unhedged_for_life),
             "startup_sha256": {x: public_digest(v) for x, v in sorted(startup.items())},
             "factors_sha256": public_digest(factors),
             "startup_days": {x: startup_recorded(v) for x, v in sorted(startup.items())},
@@ -334,6 +357,10 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | No
         burn = f.get("burn_in", {})
         per = {k: component_weeks(days, v, fw, burn_in=bool(burn.get(k, False))) for k, v in comp.items()}
         n = min(len(v) for v in per.values())
+        if f.get("unhedged_for_life"):                       # carried on every record of the family
+            for v in per.values():
+                for snap in v:
+                    snap["unhedged_for_life"] = True
         out[f["family"]] = [{k: per[k][i] for k in _component_order(per)} for i in range(n)]
     return out
 
@@ -391,6 +418,7 @@ def sealed_week(family: str, snaps: dict) -> dict:
     wk = next(iter(snaps.values()))
     vals = {"family": family, "components": snaps}
     return {"family": family, "week_first_day": wk["first_day"], "week_last_day": wk["last_day"],
+            "unhedged_for_life": bool(wk.get("unhedged_for_life", False)),
             "input_sha256": {k: public_digest(v["input_sha256"]) for k, v in sorted(snaps.items())},
             "payload_sha256": public_digest(vals),
             **sealed_payload(vals, f"eprocess_week|{family}|{wk['last_day']}")}

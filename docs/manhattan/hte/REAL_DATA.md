@@ -909,7 +909,7 @@ From `docs/manhattan/families/NEEDS_CALENDARS_SWAPS.md` (claude/m02-families @ c
 | `record:ecb_purchase_dates` | 4,608 | manual_capture | Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions (a short reviewed table) |
 | `record:index_inclusion_dates` | 3,456 | manual_capture | index providers' announcements (JPM GBI-EM, FTSE WGBI, Bloomberg): press releases, licence of the history unchecked |
 | `record:tourism_season_dates` | 3,456 | event:rule_calendars:tourism_season_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
-| `record:first_notice_dates` | 2,880 | no_adapter | contract reference data: the per-contract first notice dates the vendor panel already reads (instrument draft rules, Norgate metadata); a panel column 'rows to the held contract's notice' is the next step |
+| `record:first_notice_dates` | 2,880 | panel `rows_to_notice` / `rows_since_notice` | each contract's first notice day from the contract data the vendor panel already reads (fixed at listing, known in advance); cash-settled roots have none; a spread takes its long leg |
 | `record:ust_announcements` | 2,592 | event:us_release_calendar:fomc | us_release_calendar (fomc: built, ops.calendar_adapters.fomc_events; cpi and employment: BLS yearly release schedules, free, adapter not built) |
 | `record:cb_meeting_dates` | 2,592 | no_adapter | ECB and Bank of England meeting calendars (free official pages, published in advance); event source cb_decisions type meeting, adapter not built |
 | `record:gold_festival_dates` | 1,728 | manual_capture | Akshaya Tritiya, Dhanteras and Lunar New Year: a published lunisolar table (one-time list for 2000-2019) |
@@ -930,6 +930,8 @@ Notes:
 - `ust_announcements`: only the FOMC part is served (built today). The CPI and employment dates need BLS's yearly
   schedules (adapter not built).
 - Holiday eves: NYSE's rule holidays, plus the unscheduled closures, which count as known from their announcement.
+  CME's own holiday calendars are published per year on cmegroup.com without a free history. For CL and HG, CME's
+  full closures are the NYSE full-day holidays (Good Friday included), so the NYSE rule stands in for them.
 - **EM swaps** (19 hypothesis-universes in chat 02's table) stay **licensed** (`data_access` on the 20 IRS records
   of the instrument draft): no free point-in-time daily swap history exists.
 - **ust_coupon_sizes** (item 18) is manual_capture; see section 15. `ust_refunding_size_change` is offered instead.

@@ -699,6 +699,25 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
             market[ds.name].update({"level2": LV2, "exit_level2": EX2, "known_level2": KL2,
                                     "adv2": _ewm(VO2, spec.ewm_halflife),
                                     "vol_points2": np.sqrt(_ewm(DV2 * DV2, spec.ewm_halflife)), "held2": HELD2})
+        # first notice days of the root's physically delivered contracts (contract reference data, fixed at listing,
+        # so known in advance): trading rows to the next one and since the last one (record:first_notice_dates)
+        TN, SN = np.full((n, A), np.nan), np.full((n, A), np.nan)
+        rows_t = np.arange(n)
+        for j, (inst, cs, *_rest) in enumerate(cols):
+            fn = np.array(sorted({np.datetime64(c.first_notice, "D") for c in cs if c.first_notice}))
+            fn = fn[(fn >= days64[0]) & (fn <= days64[-1])] if fn.size else fn   # inside the panel's dates
+            if fn.size:
+                r = np.searchsorted(days64, fn)                 # first panel row on or after each notice day
+                nxt = np.searchsorted(r, rows_t, side="left")
+                ok = nxt < r.size
+                TN[ok, j] = r[nxt[ok]] - rows_t[ok]
+                last = np.searchsorted(r, rows_t, side="right") - 1
+                ok = last >= 0
+                SN[ok, j] = rows_t[ok] - r[last[ok]]
+        for sk, sp in enumerate(ds.spreads):                    # a spread: its long leg's root
+            long_iid = sorted(sp.legs, key=lambda x: -int(x[2]))[0][0]
+            TN[:, A0 + sk], SN[:, A0 + sk] = TN[:, col_of[long_iid]], SN[:, col_of[long_iid]]
+        market[ds.name]["rows_to_notice"], market[ds.name]["rows_since_notice"] = TN, SN
         for nm, iid, month, ahead in ds.fixed_months:
             j = col_of[iid]
             inst, cs = cols[j][0], cols[j][1]
