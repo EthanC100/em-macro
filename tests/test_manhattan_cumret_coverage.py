@@ -74,9 +74,8 @@ def test_characteristics():
 
 
 def test_event_windows_and_the_typed_rest():
-    rrr = SC.panel_name("rrr_changes:BR")
-    assert rrr["kind"] == "event" and rrr["name"] == "event:cb_decisions:rrr_change:direction@country=BR"
-    assert "capture" not in rrr
+    rrr = SC.panel_name("rrr_changes:BR")                 # chat 04's C2: a ratio series, never the decision event
+    assert rrr["kind"] == "unserved" and rrr["reason"] == "not_captured" and "cb_decisions:rrr_change" in rrr["detail"]
     un = SC.panel_name("unscheduled_cb_moves:boc")
     assert un["name"] == "event:unscheduled_cb_moves:move:direction@bank=boc" and un["sources"] == ["cb_decisions"]
     ra = SC.panel_name("rating_actions:BRL")
@@ -87,3 +86,16 @@ def test_event_windows_and_the_typed_rest():
     assert SC.panel_name("record:dm_auction_dates")["kind"] == "event"          # DE, GB, JP adapters
     assert SC.panel_name("record:em_auction_dates")["reason"] == "manual_capture"
     assert not [r for r in REFS if SC.panel_name(r).get("reason") == "needs_definition"]
+
+
+def test_c1_c4_ambiguous_labels_and_blocked_legs():
+    """Chat 04's C1: G is the gilt label and gasoil's root; refs are read as labels and the answer says so. C4: a
+    leg outside the subscription blocks the answer."""
+    assert SC.AMBIGUOUS_LABELS == {"G"}
+    g = SC.panel_name("norgate_cumret:ret5:G")
+    assert g["root"] == "R" and "LGO" in g["ambiguous"]
+    assert SC.panel_name("norgate_cumret:ret5:LGO")["root"] == "G" and "ambiguous" not in SC.panel_name(
+        "norgate_cumret:ret5:LGO")
+    assert SC.panel_name("norgate_cumret:HG_minus_ALI")["blocked"] == "NOT_IN_SUBSCRIPTION:ALI"
+    assert SC.panel_name("norgate_cumret:TY_vs_world_mtd")["blocked"] == "NOT_IN_SUBSCRIPTION:JB"
+    assert "blocked" not in SC.panel_name("norgate_cumret:RX_minus_G")

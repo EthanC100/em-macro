@@ -12,10 +12,10 @@ free source, (iii) licensed or impossible. Regenerate the table with `python scr
 | norgate_cumret (columns.py indices) | 3 | (i) | view `linear`: cattle_feeding_margin, oilshare, CC_minus_LCC_usd (GBP leg from H.10) |
 | norgate_cumret (period-to-date baskets) | 3 | (i) | view `ptd_basket`: TY_vs_world_mtd, cmdty_vs_ty_qtd, ES_vs_TY_mtd |
 | norgate_cumret:ZQ2 | 1 | (i) | the panel's ZQ2 spread root |
-| norgate_cumret:basismom (9 roots) | 9 | (i) | the root's M1M2 spread column (SPR_KC_M1M2 added for KC) |
+| norgate_cumret:basismom (9 roots) | 9 | (i) | the root's M1M2 spread column |
 | norgate_cumret:corr63_ES_TY | 1 | (i) | view `corr` (63-row correlation of ES and ZN daily returns, each leg at its driver_shift), defined by chat 02 after this table was first written |
 | em_fx_spot | 9 | (i) | panel fx_spot root (FX_USDxxx) |
-| rrr_changes | 9 | (i) | event `cb_decisions:rrr_change:direction@country=XX` |
+| rrr_changes | 9 | not_captured | chat 02 declares the reserve-ratio LEVEL (a series); the decisions stay the separate event `cb_decisions:rrr_change` (country, direction), never mapped to the series (chat 04's C2); read only by EM-swap hypotheses |
 | unscheduled_cb_moves | 4 | (i) | derived event (`vintages.with_unscheduled`) |
 | rating_actions, rating_upgrades_ig | 34 | event name ready; history a manual capture (licence unchecked) | event, `capture: manual` |
 | em_eurobond_dates | 5 | event name ready; manual capture (issuer press releases) | event, `capture: manual` |
@@ -42,3 +42,9 @@ counts decide what is servable today.
 way chat 02's converter reaches it: runner characteristic, panel (one root or multi-leg), event, record calendar,
 series, or `no HTE domain (03-D9)` for keys read only by EM-swap hypotheses (em_fx_spot, em_real_5y, rrr_changes,
 and the EM-rates entities of ratings and eurobond dates). No ref on the servable path needs a definition.
+
+**Chat 04's review (987e6985).** C1: refs travel in chat 02's label space; `AMBIGUOUS_LABELS` ({G}: the gilt label,
+and ICE gasoil's draft root, reached by LGO) are read as labels and their answers carry `ambiguous`. C4: an answer
+with a leg outside the subscription (JB, ALI) carries `blocked = NOT_IN_SUBSCRIPTION:<root>`, and the table's path
+counts it as blocked. C3 (note): `unscheduled_cb_moves` events exist only through `vintages.with_unscheduled`, which
+the serving path must call when it builds the event table.

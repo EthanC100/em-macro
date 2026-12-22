@@ -55,5 +55,7 @@ def test_chat_02s_path_classification():
     assert rows["norgate_cumret:corr63_ES_TY"]["path"] == "panel (multi-leg)"
     assert rows["em_fx_spot:BRL"]["path"] == rows["rating_actions:BRL5Y"]["path"] == "no HTE domain (03-D9)"
     assert rows["norgate_cumret:CL"]["path"] == "panel" and rows["rrr_changes:BR"]["path"].startswith("no HTE")
+    assert rows["norgate_cumret:HG_minus_ALI"]["path"] == "blocked (not in subscription)"
+    assert rows["norgate_cumret:HG_minus_ALI"]["blocked"] == "NOT_IN_SUBSCRIPTION:ALI"
     assert not [r for r in rows.values() if r["reason"] in ("needs_definition", "unknown_key")
                 and r["path"] not in ("runner characteristic (chat 02)",)]

@@ -193,6 +193,7 @@ _ev("cb_decisions", "central banks", ("policy_rate", "rrr_change", "purchase_ope
                                       "purchase_calendar"),
     "decision statements and operation schedules. Capture contract (chat 04's consistency audit Z2): a policy_rate "
     "decision carries both bank (lower case: fed, boc, boe, ecb, ...) and country (ISO2), and a meeting carries bank; "
+    "an rrr_change carries country (ISO2) and direction (+1 raise, -1 cut; chat 04's C2); "
     "vintages.decision_bank fills a missing bank from the country")
 _ev("agency_ratings", "rating agencies (licence of history to check)", ("rating_action", "upgrade_to_ig"),
     "agency press releases")
@@ -682,6 +683,10 @@ _EVENTS = {
     "gulf_shutins": ("energy_events", "gulf_shutin_report", "share", "product"),
 }
 _UNSERVED = {
+    "rrr_changes": ("not_captured", "chat 02 declares the required reserve ratio LEVEL (a series, series_ts change "
+                                    "with 0.25-1.0 point thresholds); no free source of the ratio history is captured. "
+                                    "The decisions are the separate event cb_decisions:rrr_change (attributes country, "
+                                    "direction), never mapped to this series (chat 04's C2)"),
     "em_real_5y": ("not_captured", "local 5-year nominal yield less inflation (cpi_vintages): no free official "
                                    "daily 5-year yield found for BR, CL, CO, CZ, HU, KR, MX, PL or ZA (the same "
                                    "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
@@ -710,6 +715,12 @@ LABEL_ROOTS = {
     "LCC": "C", "CT": "CT", "OJ": "OJ", "LE": "LE", "GF": "GF", "HE": "HE", "DC": "DC", "HG": "HG", "ALI": "ALI",
     "GC": "GC", "SI": "SI", "PL": "PL", "PA": "PA", "ES": "ES",
 }
+# C1 (chat 04, master's rule): instrument-keyed refs travel in chat 02's LABEL space only. A string that is a label
+# and also a different draft root (G: the gilt label, and ICE gasoil's root) is always read as the label; the other
+# instrument is reached only by its own label (LGO). Answers on such a string say so.
+AMBIGUOUS_LABELS = frozenset(r for r in LABEL_ROOTS.values() if LABEL_ROOTS.get(r, r) != r)
+# C4: draft roots the Norgate subscription does not carry (chat 03, 11ea6b9; chat 02's NOT_IN_SUBSCRIPTION)
+NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI"})
 # the vendor panel's calendar-spread roots (vendor_panel.SpreadSpec): name -> (domain, legs); ZQ2 is the second
 # 30-day fed funds contract (one rank-2 leg)
 PANEL_SPREADS = {"CL_M1M2": ("commodity", ("CL",)), "CO_M1M2": ("commodity", ("B",)), "NG_M1M2": ("commodity", ("NG",)),
@@ -943,6 +954,17 @@ def panel_name(ref: str) -> dict:
             out["capture"] = "no adapter: " + UNCAPTURED_EVENT_SOURCES[src0]
     if ref in HISTORY_NOTES:
         out["history_note"] = HISTORY_NOTES[ref]
+    if out.get("kind") == "panel":
+        last = ref.rpartition(":")[2]
+        if last in AMBIGUOUS_LABELS and key == "norgate_cumret":
+            out["ambiguous"] = (f"{last!r} is chat 02's label for {LABEL_ROOTS[last]}, and also the draft root of "
+                                f"another instrument (reached only by its label "
+                                f"{next(k for k, v in LABEL_ROOTS.items() if v == last)}): read as the label")
+        roots = [x["root"] for x in out.get("legs", [])] or [out.get("root")]
+        bad = sorted(r for r in roots if r in NOT_IN_SUBSCRIPTION)
+        if bad:
+            out["blocked"] = ",".join(f"NOT_IN_SUBSCRIPTION:{r}" for r in bad)
+            out["blocked_detail"] = f"leg root(s) {', '.join(bad)} not in the Norgate subscription (no substitution)"
     return out
 
 
@@ -1104,7 +1126,6 @@ _EVENT_WINDOWS = {
     "lng_train_starts": ("commodity_policy_events", "lng_train_start", None, None, lambda x: None),
     "hurricane_landfalls": ("nhc_events", "landfall", "category", None, lambda x: None),
     "tariff_events": ("commodity_policy_events", "tariff", "direction", "commodity", lambda x: x),
-    "rrr_changes": ("cb_decisions", "rrr_change", "direction", "country", lambda x: x),
 }
 # event sources without an automated capture: the name is ready, the history is a manual (rule-based) collection
 MANUAL_EVENT_SOURCES = {

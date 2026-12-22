@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from manhattan.ops import record_calendars as RC  # noqa: E402,F401  (registers the calendars)
 from manhattan.ops import source_catalogue as SC  # noqa: E402
 
-COLUMNS = ("ref", "key", "keying", "kind", "reason", "path", "vintage", "capture", "intermediate", "sources",
+COLUMNS = ("ref", "key", "keying", "kind", "reason", "path", "blocked", "vintage", "capture", "intermediate", "sources",
            "history_from", "name_or_view")
 # chat 02's classification (its README, "Chat 03's coverage table"): keys read only by EM-swap hypotheses have no HTE
 # domain (03-D9), nor do the EM-rates entities (a tenor suffix: BRL5Y) of these event keys
@@ -41,6 +41,8 @@ def path(ref: str, p: dict) -> str:
         return "no HTE domain (03-D9)"
     if p.get("reason") == "unknown_key" and (key in SC.PANEL_CHARACTERISTICS or key in SC.FX_CHARACTERISTICS):
         return "runner characteristic (chat 02)"          # chat 02's internal "<char>:<instrument>" strings
+    if p.get("blocked"):
+        return "blocked (not in subscription)"
     if p.get("characteristic") or (p.get("kind") == "panel" and p.get("view") not in (None, "cum")
                                    and key in ("norgate_cumret", "h10_logfx") and not p.get("legs")):
         return "runner characteristic (chat 02)"
@@ -117,7 +119,7 @@ def row(ref: str) -> dict:
     starts = [f"{s} {SC.HISTORY_FROM[s]}" for s in sources if s in SC.HISTORY_FROM]
     return {"ref": ref, "key": p.get("key") or ref.partition(":")[0], "keying": p.get("keying", ""),
             "kind": p.get("kind", ""), "reason": p.get("reason", ""), "vintage": "; ".join(x for x in (p.get("vintage", ""), "revised history" if p.get("history_note") else "") if x),
-            "path": path(ref, p), "capture": p.get("capture", "").partition(":")[0], "intermediate": "yes" if p.get("intermediate") else "",
+            "path": path(ref, p), "blocked": p.get("blocked", ""), "capture": p.get("capture", "").partition(":")[0], "intermediate": "yes" if p.get("intermediate") else "",
             "sources": " ".join(sources),
             "history_from": "; ".join(starts),
             "name_or_view": p.get("name") or (f"{p.get('domain')}:{p.get('root')}" if p.get("root") else "")
