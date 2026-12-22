@@ -113,6 +113,24 @@ def start(*, scenario: str, size: str, is_heldout: bool, confirm: int | None, la
     return append(_record("start", "started", **common), path)
 
 
+class RunRefused(SystemExit):
+    """A refusal written to the run log before the runner stops (exit status 3 from its command line)."""
+
+
+def refuse(*, scenario: str, size: str, confirm: int | None, label: str | None, branch: int, reason: str,
+           path: Path = RUNS, root: Path = prereg.ROOT, git: dict | None = None) -> None:
+    """Log a refused run (every refused held-out attempt stays on record) and raise :class:`RunRefused`."""
+    git = git or git_state(root)
+    sha = seeds.prereg_hash(root)
+    append(_record("refused", "refused", run_id=uuid.uuid4().hex[:12], scenario=scenario, size=size,
+                   heldout_set=confirm, label=label or "", replications={"first": 0, "requested": 0, "completed": 0},
+                   seed_info={"master": seeds.master_seed(sha), "branch": branch,
+                              "scenario_key": seeds.scenario_key(scenario),
+                              "size_key": seeds.SIZE_KEY.get(size, seeds.SIZE_KEY["STD"])},
+                   git=git, sha=sha, root=root, extra={"options": {}, "reason": reason}), path)
+    raise RunRefused(reason)
+
+
 def finish(start_record: dict, status: str, completed: int, *, path: Path = RUNS, extra: dict | None = None) -> dict:
     """Log the end of a run: ``completed``, ``failed`` or ``interrupted``."""
     if status not in ("completed", "failed", "interrupted"):
