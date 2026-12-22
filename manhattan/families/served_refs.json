@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "d5ee778",
+ "commit": "3ba3a6f",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -3164,115 +3164,143 @@
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_AUDUSD": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_AUDUSD",
-   "root": "coskew252:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_EURUSD": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_EURUSD",
-   "root": "coskew252:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_GBPUSD": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_GBPUSD",
-   "root": "coskew252:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_NZDUSD": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_NZDUSD",
-   "root": "coskew252:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDBRL": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDBRL",
-   "root": "coskew252:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDCAD": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDCAD",
-   "root": "coskew252:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDCHF": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDCHF",
-   "root": "coskew252:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDINR": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDINR",
-   "root": "coskew252:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDJPY": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDJPY",
-   "root": "coskew252:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDKRW": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDKRW",
-   "root": "coskew252:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDMXN": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDMXN",
-   "root": "coskew252:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDNOK": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDNOK",
-   "root": "coskew252:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDSEK": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDSEK",
-   "root": "coskew252:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_USDZAR": {
+   "characteristic": "coskew252",
    "domain": "fx",
+   "function": "coskewness with the H.10 basket over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:coskew252:FX_USDZAR",
-   "root": "coskew252:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:holiday_ret:FX_AUDUSD": {
@@ -3599,115 +3627,143 @@
    "view": "holiday_ret"
   },
   "h10_logfx:idvol63:FX_AUDUSD": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_AUDUSD",
-   "root": "idvol63:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_EURUSD": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_EURUSD",
-   "root": "idvol63:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_GBPUSD": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_GBPUSD",
-   "root": "idvol63:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_NZDUSD": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_NZDUSD",
-   "root": "idvol63:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDBRL": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDBRL",
-   "root": "idvol63:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDCAD": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDCAD",
-   "root": "idvol63:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDCHF": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDCHF",
-   "root": "idvol63:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDINR": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDINR",
-   "root": "idvol63:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDJPY": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDJPY",
-   "root": "idvol63:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDKRW": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDKRW",
-   "root": "idvol63:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDMXN": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDMXN",
-   "root": "idvol63:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDNOK": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDNOK",
-   "root": "idvol63:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDSEK": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDSEK",
-   "root": "idvol63:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:idvol63:FX_USDZAR": {
+   "characteristic": "idvol63",
    "domain": "fx",
+   "function": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:idvol63:FX_USDZAR",
-   "root": "idvol63:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:partners:FX_AUDUSD": {
@@ -3809,227 +3865,283 @@
    "ref": "h10_logfx:partners:FX_USDZAR"
   },
   "h10_logfx:resmom:FX_AUDUSD": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_AUDUSD",
-   "root": "resmom:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_EURUSD": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_EURUSD",
-   "root": "resmom:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_GBPUSD": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_GBPUSD",
-   "root": "resmom:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_NZDUSD": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_NZDUSD",
-   "root": "resmom:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDBRL": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDBRL",
-   "root": "resmom:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDCAD": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDCAD",
-   "root": "resmom:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDCHF": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDCHF",
-   "root": "resmom:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDINR": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDINR",
-   "root": "resmom:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDJPY": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDJPY",
-   "root": "resmom:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDKRW": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDKRW",
-   "root": "resmom:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDMXN": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDMXN",
-   "root": "resmom:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDNOK": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDNOK",
-   "root": "resmom:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDSEK": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDSEK",
-   "root": "resmom:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:resmom:FX_USDZAR": {
+   "characteristic": "resmom",
    "domain": "fx",
+   "function": "residual momentum (returns net of the basket beta)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:resmom:FX_USDZAR",
-   "root": "resmom:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_AUDUSD": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_AUDUSD",
-   "root": "ret5:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_EURUSD": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_EURUSD",
-   "root": "ret5:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_GBPUSD": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_GBPUSD",
-   "root": "ret5:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_NZDUSD": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_NZDUSD",
-   "root": "ret5:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDBRL": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDBRL",
-   "root": "ret5:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDCAD": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDCAD",
-   "root": "ret5:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDCHF": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDCHF",
-   "root": "ret5:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDINR": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDINR",
-   "root": "ret5:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDJPY": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDJPY",
-   "root": "ret5:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDKRW": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDKRW",
-   "root": "ret5:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDMXN": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDMXN",
-   "root": "ret5:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDNOK": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDNOK",
-   "root": "ret5:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDSEK": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDSEK",
-   "root": "ret5:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:ret5:FX_USDZAR": {
+   "characteristic": "ret5",
    "domain": "fx",
+   "function": "5-row return",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ret5:FX_USDZAR",
-   "root": "ret5:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_AUDUSD": {
@@ -4992,7 +5104,7 @@
    ]
   },
   "industrial_production:CO": {
-   "detail": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only xlsx (not built); ALFRED COLPRMNTO01IXOBM has vintages but is manufacturing, not total industry, and ends in February 2024 (a proxy is chat 02's choice)",
+   "detail": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only xlsx (not built); the ALFRED manufacturing proxy (COLPRMNTO01IXOBM) was rejected by master: it ends in February 2024, so it cannot feed forward recording",
    "key": "industrial_production",
    "kind": "unserved",
    "reason": "not_captured",

@@ -868,7 +868,17 @@ if chat 03 serves the Excel history (`columns.py`). It is still unserved at 6f09
 - **NO.** `rate_diff_2y:NO` is served from chat 03's d5ee778 (zero-coupon 2Y, 2015 on). B1-F11 on `U_G10FX9` still
   waits for NZ.
 
-**Coverage of batches 1 to 8 (served refs at d5ee778), today:**
+**Chat 04's K5 and K4:**
+- **K5.** `feature_name` never maps a characteristic ref (chat 03's `characteristic` field, or the old misparsed
+  root) to the spot's `cum` level view. A census-wide test converts every hypothesis that reads one and checks that
+  no bundle reads a pair's level for it.
+- **K4.** `obs_transform` breaks every window at a data gap. Where a series went stale (older than `max_age`) or
+  unknown before a new observation, a new segment starts. The first post-gap rows are NaN until L fresh observations
+  exist, as for rba_2y's 2013 stitch.
+
+Served refs at chat 03's 3ba3a6f (rba_2y history from 1995). Coverage and totals are unchanged.
+
+**Coverage of batches 1 to 8 (served refs at d5ee778; unchanged at 3ba3a6f), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|

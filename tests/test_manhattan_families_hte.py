@@ -936,3 +936,50 @@ def test_screened_map_matches_the_screen_input():
         if cnd["campaign"]:
             r = next(r for r in man["rows"] if r.get("hte_spec") == cnd["hte_spec"])
             assert r["hypothesis"] in mp
+
+
+def test_no_characteristic_ref_ever_maps_to_a_cum_level_feature():
+    """Chat 04's K5: a served ref with a ``characteristic`` field (or the old misparsed form) routes to the
+    characteristic templates, never to the spot's cum (level) view; census-wide, every hypothesis reading one is
+    converted by a characteristic template or refused, and no bundle reads its pair's cum for it."""
+    chars = {k for k, x in HB.SERVED.items() if x.get("characteristic") or HB.spot_characteristic(k)}
+    assert chars
+    assert all(HB.feature_name(HB.SERVED[k]) is None for k in chars)
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "coarse")
+    reads = {}
+    for f in doc["families"]:
+        for h in C.live_hypotheses(f):
+            for lab, r in (h["signal"].get("series") or {}).items():
+                if HB.served_key(r, lab) in chars:
+                    reads[f["key"]] = True
+    assert reads
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys=set(reads))
+    for r in man["rows"]:
+        if r["converted"]:
+            assert r["template"] in ("fam_xs", "fam_own", "fam_bxs", "fam_xsd", "fam_series"), r
+    for x in b:
+        for v in x.spec["grid"].get("series", []):
+            for e in v.split("|"):
+                name = e.split("=", 1)[1].rsplit("@", 1)[0]
+                assert not (name.startswith("feat:cum:fx:") and name.count(":") > 3), e
+                assert "FX_USDFX_" not in name and "FX_FX_" not in name, e
+
+
+def test_a_change_never_spans_a_data_gap():
+    """Chat 04's K4: a gap longer than max_age (the series stale, as rba_2y's 2013-05-17 to 09-02 stitch) breaks
+    every window; the first post-gap rows are NaN until L fresh observations exist."""
+    T = 40
+    value = np.array([float(i) for i in range(T)])
+    period = np.arange(T, dtype=float)
+    age = np.zeros(T)
+    value[10:20] = 9.0
+    period[10:20] = 9.0                                        # nothing new: the last observation goes stale
+    age[10:20] = np.arange(1, 11)
+    ch = HB.obs_transform(value, period, age, "change", 2, 5.0)
+    assert np.isfinite(ch[5]) and np.isnan(ch[15])
+    assert np.isnan(ch[20]) and np.isnan(ch[21]) and np.isfinite(ch[22])   # 2 fresh observations after the gap
+    lv = HB.obs_transform(value, period, age, "level", 3, 5.0)
+    assert np.isnan(lv[20]) and np.isnan(lv[21]) and np.isfinite(lv[22])
+    no_gap = HB.obs_transform(np.arange(T, dtype=float), np.arange(T, dtype=float), np.zeros(T), "change", 2, 5.0)
+    assert np.isfinite(no_gap[2:]).all()

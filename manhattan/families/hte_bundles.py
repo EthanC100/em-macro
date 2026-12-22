@@ -231,6 +231,8 @@ def feature_name(x) -> str | None:
     if x["kind"] == "panel" and x.get("view") == "holiday_ret":
         return "feat:holiday_ret"
     if x["kind"] == "panel" and x.get("view") == "cum":
+        if x.get("characteristic") or ":" in str(x.get("root", "")):
+            return None                     # chat 04's K5: a characteristic is never the spot's cum (level) view
         return f"feat:cum:{x['domain']}:{x['root']}"
     if x["kind"] == "panel" and x.get("view") in ("volbeta", "downbeta"):
         return f"feat:view:{x['view']}"
@@ -1077,7 +1079,11 @@ def obs_transform(value, period, age, how: str, L: int, max_age: float) -> np.nd
     **first-published** value, the value at the first row where its period was known. A later revision of a period
     already seen never moves the transform. A new observation starts where the period differs from the last *known*
     period (review F7: a row with nothing known does not start one). NaN where too few observations are known or
-    the latest is older than ``max_age`` days (fail closed)."""
+    the latest is older than ``max_age`` days (fail closed).
+
+    Gap break (chat 04's K4): where the series went stale (its latest value older than ``max_age``, or nothing known)
+    before a new observation arrived, a new segment starts, and no window (the L observations of level and z-score,
+    or the pair of change) reaches across it: the first post-gap rows are NaN until L fresh observations exist."""
     value, period, age = (np.asarray(x, float) for x in (value, period, age))
     T = value.size
     known = np.isfinite(value) & np.isfinite(period)
@@ -1093,22 +1099,28 @@ def obs_transform(value, period, age, how: str, L: int, max_age: float) -> np.nd
     out = np.full(T, np.nan)
     if n == 0:
         return out
+    rows = np.flatnonzero(new)                               # the row where each observation first appears
+    before = np.maximum(rows - 1, 0)
+    gap = (rows > 0) & (~known[before] | ~(age[before] <= max_age))
+    gap[0] = False
+    seg_start = np.maximum.accumulate(np.where(gap, np.arange(n), 0))   # first observation of each one's segment
     c1 = np.concatenate([[0.0], np.cumsum(first)])
     c2 = np.concatenate([[0.0], np.cumsum(first * first)])
     ok = known & (k >= 0) & (age <= max_age)
     kk = np.where(ok, k, 0)
     cur = first[kk]                                          # the current observation, first-published too
+    start = seg_start[kk]
     if how == "level":
-        ok &= kk + 1 >= L
+        ok &= kk + 1 - L >= start
         lo = np.maximum(kk + 1 - L, 0)
         s = c1[kk] - c1[lo] + cur                            # observations kk-L+1 .. kk (first-published)
         out[ok] = (s / L)[ok]
     elif how == "change":
-        ok &= kk - L >= 0
+        ok &= kk - L >= start
         prev = first[np.maximum(kk - L, 0)]
         out[ok] = (cur - prev)[ok]
     elif how == "zscore":
-        ok &= kk + 1 >= L
+        ok &= kk + 1 - L >= start
         lo = np.maximum(kk + 1 - L, 0)
         s1 = c1[kk] - c1[lo] + cur
         s2 = c2[kk] - c2[lo] + cur * cur
