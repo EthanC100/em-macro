@@ -325,6 +325,27 @@ V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_
                                  "(history from 1979) and latest-yield-curve-data.zip (the current month): UK "
                                  "nominal government spot curve, 2 years (fitted by the Bank; the IADB has no 2-year "
                                  "series); next-day lag"))
+# ---- master's queue (b): current account for CO and TH from the IMF data API (22 December 2026; layouts checked
+# against the live responses that day). Latest-only: no vintages, so a conservative publication-lag rule applies:
+# every quarter is used from its quarter end + 120 days (period start + 213 days), for all three inputs
+_IMF = "api.imf.org/external/sdmx/2.1/data/IMF.STA,{flow}/{key} (SDMX-CSV 1.0; Accept: application/vnd.sdmx.data+csv)"
+_IMF_LAG = 213
+_IMF_TERMS = ("Latest values only, so history is reconstructed, never as issued; IMF terms of use apply "
+              "(imf.org/external/terms.htm; the owner checks them before a real capture)")
+for _sid, _flow, _pairs, _what in (
+        ("imf_bop_ca", "BOP", (("THA.NETCD_T.CAB.USD.Q", "ca_usd:TH"), ("COL.NETCD_T.CAB.USD.Q", "ca_usd:CO")),
+         "current account balance (net), US dollars, quarterly (TH from 1976)"),
+        ("imf_qnea_gdp", "QNEA", (("THA.B1GQ.V.NSA.XDC.Q", "gdp_xdc:TH"), ("COL.B1GQ.V.NSA.XDC.Q", "gdp_xdc:CO")),
+         "nominal GDP, domestic currency, not seasonally adjusted, quarterly"),
+        ("imf_er_q", "ER", (("THA.XDC_USD.PA_RT.Q", "fx_xdc_usd:TH"), ("COL.XDC_USD.PA_RT.Q", "fx_xdc_usd:CO")),
+         "domestic currency per US dollar, period average, quarterly")):
+    V._reg(V.ReleaseSource(_sid, "International Monetary Fund (data API)", "sdmx_csv", "quarterly", "period_start",
+                           "us_fed_fx", ET, LATE, 31, release_lag_days=_IMF_LAG, layout_verified=True,
+                           series_map=_pairs, families=("current_account",),
+                           reference=_IMF.format(flow=_flow, key="+".join(k for k, _ in _pairs)) + ": " + _what +
+                                     ". Used from quarter end + 120 days (conservative: BOT and BanRep publish the "
+                                     "quarter's balance of payments within about 90 days, and the IMF later). "
+                                     + _IMF_TERMS))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
                        "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
@@ -457,7 +478,8 @@ CATALOGUE = {
 }
 # items (9) and (10): keys now served by free adapters (REAL_DATA 13)
 CATALOGUE.update({
-    "current_account": ("capture", "oecd_mei_revisions (CA over B1GQ_V, four quarters, per cent; CO and TH missing)"),
+    "current_account": ("capture", "oecd_mei_revisions (CA over B1GQ_V, four quarters, per cent); CO and TH from the "
+                                   "IMF data API (imf_bop_ca, imf_qnea_gdp, imf_er_q; latest-only, lag rule)"),
     "industrial_production": ("capture", "oecd_mei_revisions (PRVM year on year; CO and TH missing)"),
     "hdd_anomaly": ("derived_public", "cpc_hdd + cpc_cdd (week deviation from normal, summed)"),
     "oni_index": ("capture", "cpc_oni (latest-only; 150-day lag)"),
@@ -568,6 +590,15 @@ _DERIVED = {
 # chained derivations: the intermediates a ref needs, in order (``requires``), then its own derivation. ECB assets are in
 # millions of euro and BoJ assets in 100 millions of yen; gdp_4q is a four-quarter sum in national currency units
 _FED_SHARE = ("cb_balance_sheets:fed", _DERIVED["cb_balance_sheets:fed"])
+def _ca_chain(cc: str) -> list:
+    """current_account:<cc> from the IMF (queue (b)): the OECD definition the other economies use, four-quarter CA
+    over four-quarter GDP, per cent, with GDP turned into US dollars at each quarter's average rate."""
+    return [(f"gdp_usd:{cc}", {"op": "ratio", "inputs": [f"gdp_xdc:{cc}", f"fx_xdc_usd:{cc}"]}),
+            (f"ca_4q:{cc}", {"op": "sum4q", "inputs": [f"ca_usd:{cc}"]}),
+            (f"gdp_usd_4q:{cc}", {"op": "sum4q", "inputs": [f"gdp_usd:{cc}"]}),
+            (f"current_account:{cc}", {"op": "ratio", "inputs": [f"ca_4q:{cc}", f"gdp_usd_4q:{cc}"], "scale": 100.0})]
+
+
 _CHAINS = {
     "cb_balance_sheets:ecb_rel": [("cb_share:ecb", {"op": "ratio_asof", "inputs": ["ecb_assets", "gdp_4q:EA"],
                                                     "scale": 1e6}), _FED_SHARE,
@@ -577,8 +608,15 @@ _CHAINS = {
                                                     "scale": 1e8}), _FED_SHARE,
                                   ("cb_balance_sheets:boj_rel", {"op": "diff",
                                                                  "inputs": ["cb_share:boj", "cb_balance_sheets:fed"]})],
+    "current_account:TH": _ca_chain("TH"),
+    "current_account:CO": _ca_chain("CO"),
 }
 _OECD_GAPS = {"CO", "TH"}          # not in the OECD revisions database (research note, 21 Dec 2026)
+_IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only "
+                  "xlsx (not built); ALFRED COLPRMNTO01IXOBM has vintages but is manufacturing, not total industry, "
+                  "and ends in February 2024 (a proxy is chat 02's choice)",
+            "TH": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated "
+                  "downloads and the BOT API needs a free key the owner would hold"}
 _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
             "NO": "Norges Bank GOVT_GENERIC_RATES has 3, 5 and 10 years and bills, no 2-year tenor: a proxy or "
                   "interpolation is chat 02's choice",
@@ -648,10 +686,8 @@ def panel_name(ref: str) -> dict:
         chain = _CHAINS[ref]
         return {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),
                 "requires": [[nm, dict(d)] for nm, d in chain[:-1]]}
-    if key in ("current_account", "industrial_production") and sub in _OECD_GAPS:
-        return {**base, "kind": "unserved", "reason": "not_captured",
-                "detail": f"{sub} is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in "
-                          "REAL_DATA 13) and not built"}
+    if key == "industrial_production" and sub in _OECD_GAPS:
+        return {**base, "kind": "unserved", "reason": "not_captured", "detail": _IP_PLAN[sub]}
     if key == "rate_diff_2y":
         return {**base, "kind": "unserved", "reason": "not_captured",
                 "detail": _Y2_PLAN.get(sub, "no free official daily 2-year yield found (REAL_DATA 13)")}

@@ -351,6 +351,17 @@ def _name(src: ReleaseSource, raw_id: str) -> str | None:
     return dict(src.series_map).get(raw_id)
 
 
+def _sdmx_period(tp: str) -> date:
+    """An SDMX time period's first day: YYYY-MM-DD, YYYY-MM, YYYY, YYYY-Qn (IMF and others), YYYY-Mmm (IMF)."""
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", tp)
+    if m:
+        return date(int(m[1]), 3 * int(m[2]) - 2, 1)
+    m = re.fullmatch(r"(\d{4})-M(\d{2})", tp)
+    if m:
+        return date(int(m[1]), int(m[2]), 1)
+    return date.fromisoformat(tp if len(tp) == 10 else (tp + "-01" if len(tp) == 7 else tp + "-01-01"))
+
+
 def _mof_jgb(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """Japan MoF JGB interest rates (jgbcme_all.csv, jgbcme.csv): a title line, then ``Date,1Y,2Y,...``; dates
     ``YYYY/M/D``; ``-`` is no value; the file is Shift-JIS (cp932). Several blocks (the history and the current month concatenated) are allowed."""
@@ -500,14 +511,18 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
         if rows and not {"TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
             raise VintageError(f"{src.id}: not an SDMX-CSV layout")
         keycol = next((k for k in ("KEY", "SERIES_KEY") if rows and k in rows[0]), None)
+        dims = []
+        if keycol is None and rows and "DATAFLOW" in rows[0]:
+            # IMF data API (SDMX-CSV 1.0): the series key is the dimension columns between DATAFLOW and TIME_PERIOD
+            cols = list(rows[0])
+            dims = cols[cols.index("DATAFLOW") + 1: cols.index("TIME_PERIOD")]
         for r in rows:
-            name = _name(src, r[keycol].strip() if keycol else "value")
+            key = r[keycol].strip() if keycol else (".".join(r[c].strip() for c in dims) if dims else "value")
+            name = _name(src, key)
             v = _num(r["OBS_VALUE"])
             if name is None or v is None:
                 continue
-            tp = r["TIME_PERIOD"].strip()
-            p = date.fromisoformat(tp if len(tp) == 10 else (tp + "-01" if len(tp) == 7 else tp + "-01-01"))
-            out.append((name, p, v, None))
+            out.append((name, _sdmx_period(r["TIME_PERIOD"].strip()), v, None))
     elif src.layout == "snb_csv":
         # SNB data portal CSV: metadata lines, then a header "Date;D0;Value" (semicolon separated)
         text = raw.decode("utf-8-sig").splitlines()

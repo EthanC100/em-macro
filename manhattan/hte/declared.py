@@ -204,7 +204,7 @@ def _shift_months(d: date, k: int) -> date:
     return date(m // 12, m % 12 + 1, min(d.day, 28) if d.day > 28 else d.day)
 
 
-OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change", "sum", "ratio_asof", "sahm_rule")
+OPS = ("diff", "pos_diff", "ratio", "log", "yoy", "event_change", "sum", "ratio_asof", "sahm_rule", "sum4q")
 
 
 def derive(vs, derived: dict, *, events=None):
@@ -212,7 +212,10 @@ def derive(vs, derived: dict, *, events=None):
 
     Every derived vintage is available on the latest availability of the input vintages it uses, so a derived
     value is never known before its inputs (the serving layer computes it, never a template):
-    - ``diff`` a - b, ``pos_diff`` max(a - b, 0), ``ratio`` a / b: per period, at every vintage change of either;
+    - ``diff`` a - b, ``pos_diff`` max(a - b, 0), ``ratio`` scale x a / b (``scale`` 1 by default): per period, at
+      every vintage change of either;
+    - ``sum4q`` a(p) + a(p - 3 months) + a(p - 6 months) + a(p - 9 months), all four as known at the same time (a
+      quarterly series' four-quarter sum), available once the last of the four is known;
     - ``log`` log(a);
     - ``yoy`` a(p) / a(p - 12 months) - 1, both as known in the same vintage timeline;
     - ``event_change`` a(E) - a(previous period) for each event E of ``(source, type)`` (``events``), known from
@@ -256,6 +259,24 @@ def derive(vs, derived: dict, *, events=None):
                 bv = [x[2] for x in known if x[0] == last_period][-1]
                 if bv:
                     rows.append((p, av, 100.0 * scale * v / bv))
+        elif op == "sum4q":
+            a = _versions(vs, ins[0])
+            byp: dict = {}
+            for p, av, v in a:
+                byp.setdefault(p, []).append((av, v))
+            for p in sorted(byp):
+                qs = [_shift_months(p, -3 * k) for k in range(4)]
+                if not all(q in byp for q in qs):
+                    continue
+                last = None
+                for t in sorted({av for q in qs for av, _ in byp[q]}):
+                    vals = [[v for av, v in byp[q] if av <= t] for q in qs]
+                    if not all(vals):
+                        continue
+                    val = sum(x[-1] for x in vals)
+                    if val != last:
+                        rows.append((p, t, val))
+                        last = val
         elif op in ("diff", "pos_diff", "ratio", "yoy", "log", "sum"):
             a = _versions(vs, ins[0])
             if op == "log":
@@ -288,7 +309,7 @@ def derive(vs, derived: dict, *, events=None):
                         elif op in ("ratio",):
                             if y == 0:
                                 continue
-                            val = x / y
+                            val = float(d.get("scale", 1.0)) * x / y
                         else:                                       # yoy: this period over the same month before
                             if y == 0:
                                 continue

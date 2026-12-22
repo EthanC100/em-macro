@@ -124,7 +124,7 @@ def test_a_derivation_after_event_change_still_reads_the_vintages():
 def test_the_new_keys_resolve_as_planned():
     def kinds(key):
         return Counter((SC.panel_name(r)["kind"], SC.panel_name(r).get("reason")) for r in REFS[key])
-    assert kinds("current_account") == {("series", None): 17, ("unserved", "not_captured"): 2}
+    assert kinds("current_account") == {("series", None): 17, ("derived", None): 2}   # CO, TH: IMF, queue (b)
     assert kinds("industrial_production") == {("series", None): 8, ("unserved", "not_captured"): 2}
     assert kinds("rate_diff_2y") == {("derived", None): 7, ("unserved", "not_captured"): 12}   # queue (a)
     assert kinds("cb_balance_sheets") == {("derived", None): 3, ("unserved", "manual_capture"): 3}
@@ -133,6 +133,7 @@ def test_the_new_keys_resolve_as_planned():
     assert SC.panel_name("oni_index")["sources"] == ["cpc_oni"]
     assert SC.panel_name("hdd_anomaly")["derivation"]["op"] == "sum"
     assert SC.panel_name("current_account:KR")["sources"] == ["oecd_mei_revisions"]
-    for ref in ("current_account:CO", "industrial_production:TH"):
+    for ref in ("industrial_production:CO", "industrial_production:TH"):
         assert "OECD" in SC.panel_name(ref)["detail"]
+    assert SC.panel_name("current_account:CO")["derivation"]["op"] == "ratio"         # IMF chain, queue (b)
     assert "ECOS" in SC.panel_name("rate_diff_2y:KR")["detail"]

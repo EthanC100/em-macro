@@ -810,7 +810,8 @@ Owner checks before a real capture:
 |---|---|---|---|---|
 | fx_reserves (3.1k) | IMF IRFCL (api.imf.org) | latest only | month end + 45 days | the test query returned HTTP 400; query format to work out |
 | rate_diff_2y, other 12 (after section 19) | NZ RBNZ (site refuses automated fetches), NO Norges Bank (no 2-year tenor), KR BOK ECOS, TH BOT, CL BCCh, MX Banxico, CZ CNB ARAD (free key or registration), HU AKK (page moved) | market yields | next day | BR, CO, PL, ZA: no free official daily 2-year source found |
-| current_account / industrial_production CO, TH | IMF IFS or BOP (fallback) | latest only | quarter end + 120 days (CA), month end + 60 days (IP) | adapter not built |
+| current_account CO, TH | IMF data API (section 20) | latest only | quarter end + 120 days (CA, GDP, FX) | **served** (section 20) |
+| industrial_production CO, TH | none built (section 20) | - | - | unserved: not in the IMF production indexes; DANE (CO) latest-only xlsx; OIE (TH) refuses automated downloads, BOT needs a key |
 | tot_index, h10_logfx partners | UN Comtrade API | latest only | year-t weights usable from 1 July of t+2 | **Ethan:** a free Comtrade key (about 500 calls a day); no spending |
 | cb_balance_sheets boe_rel, snb_rel, riks_rel | BoE, SNB and Riksbank balance-sheet files | as issued, per agency | per release | manual capture |
 
@@ -985,4 +986,38 @@ CA, SE and EU.
 
 Sources used for the checks: mof.go.jp, data.snb.ch, rba.gov.au, bankofengland.co.uk and data.norges-bank.no (read
 22 December 2026).
+
+## 20. Current account for CO and TH (master's queue (b), 22 December 2026)
+
+Neither economy is in the OECD revisions database, so there are no vintages. The IMF data API (`api.imf.org`, no key)
+has all three inputs. Its responses are latest-only, so history is reconstructed, never as issued.
+
+| series | IMF dataflow and key (SDMX-CSV) | source id |
+|---|---|---|
+| `ca_usd:<cc>` | `BOP` `{THA,COL}.NETCD_T.CAB.USD.Q`: current account balance, US dollars | `imf_bop_ca` |
+| `gdp_xdc:<cc>` | `QNEA` `{THA,COL}.B1GQ.V.NSA.XDC.Q`: nominal GDP, domestic currency | `imf_qnea_gdp` |
+| `fx_xdc_usd:<cc>` | `ER` `{THA,COL}.XDC_USD.PA_RT.Q`: domestic currency per US dollar, quarterly average | `imf_er_q` |
+
+`current_account:<cc>` uses the definition the OECD economies use (four-quarter CA over four-quarter GDP, per cent),
+as a derivation chain served by `hte.declared.derive`:
+`gdp_usd = gdp_xdc / fx` → `ca_4q = sum4q(ca_usd)` and `gdp_usd_4q = sum4q(gdp_usd)` → `100 × ca_4q / gdp_usd_4q`.
+`sum4q` is a new derive op: the four quarters as known at the same time, available once the last of them is known.
+`ratio` gained an optional `scale`.
+
+**Publication-lag rule (conservative, since the files are latest-only):** every input quarter is used from its
+quarter end + 120 days (`release_lag_days=213` from the quarter's first day). The Bank of Thailand and Banco de la
+República publish a quarter's balance of payments within about 90 days, and the IMF later. GDP (NESDC, DANE: about
+45-60 days) and the exchange rate are earlier, so the current account's lag decides.
+
+**Coverage:** on the live data (22 December 2026) the chain gives TH from 1993-Q4 (GDP starts in 1993) and CO from
+2005-Q4 (GDP starts in 2005), to 2026-Q2. A check run printed plausible levels (TH about +1 to +6 per cent, CO about
+-2 to -2.5 per cent).
+
+**Industrial production for CO and TH stays unserved:**
+- the IMF production indexes (`PI`) have no CO or TH data;
+- CO: DANE's EMMET files are latest-only xlsx (not built). ALFRED `COLPRMNTO01IXOBM` has true vintages, but it is
+  manufacturing, not total industry, and ends in February 2024. A proxy is chat 02's choice;
+- TH: OIE's MPI site refuses automated downloads, and the BOT API needs a free key that the owner would hold.
+
+IMF terms of use apply (imf.org/external/terms.htm); the owner checks them before a real capture.
 
