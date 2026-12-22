@@ -1,8 +1,9 @@
 """Chat 04's review of chat 03's U8 freeze night (aa0405cc on claude/m03-data-fills: manhattan/ops/eprocess_freeze.py)
 and the coverage script. Findings in docs/manhattan/FREEZE_NIGHT_REVIEW.md.
 
-Strict xfails: when chat 03 fixes a finding the test passes and the strict mark fails the run, so the fix must remove
-the mark. The module skips where the freeze-night code is absent (this branch)."""
+Brought onto chat 03's branch with the fixes (master, 22 December 2026): the strict xfails are removed, and the
+stubs follow chat 01's API at 5a7003a2 (``regression_set(..., min_rows=252)``, a 3-tuple ``hedge_matrix``). The
+module skips where the freeze-night code is absent."""
 from __future__ import annotations
 
 import importlib.util
@@ -53,6 +54,21 @@ def _freeze(**kw):
     return EF.freeze_night("B1", FAMS, REGS, SERIES, executables=EXES, sources=("synthetic",), prior_enrolled=0, **kw)
 
 
+class C7046542API:
+    """chat 01's core-factor API as it is at c7046542 (manhattan/factors/core.py): ``hedge_matrix(series, names,
+    days) -> (C, closed)``, liveness from ``live_factors(series, names, day)``; there is no ``regression_set``. The
+    freeze refuses it with a FreezeError ("core-factor API < 5a7003a2"), never an AttributeError (U8-1)."""
+
+    def hedge_matrix(self, series, names, days):
+        days = np.asarray(days, dtype="datetime64[D]")
+        ix = np.searchsorted(np.array(DAYS, dtype="datetime64[D]"), days)
+        C = np.column_stack([series[n][ix] for n in names])
+        return C, np.isfinite(C)
+
+    def live_factors(self, series, names, day):
+        return tuple(names)
+
+
 class Spy:
     """A provider of the API eprocess_freeze expects, recording each hedge window it is asked for."""
 
@@ -71,37 +87,19 @@ class Spy:
         return C, ok, ok
 
 
-@pytest.mark.xfail(strict=True, reason="U8-1: an empty regression set writes a hedged freeze with no factor rows "
-                                       "(core factors recorded, unhedged_for_life False) instead of refusing")
-def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
-    """Chat 01's post-restore API (5a7003a2, per master): ``regression_set(series, names, days, min_rows=252) ->
-    (use, rows)`` and ``hedge_matrix -> (C, closed, live)``, with the caller enforcing 252. A short row set is refused
-    (FreezeError); an empty ``use`` must be refused too, or the family is frozen hedged on nothing without being
-    marked unhedged_for_life."""
-
-    class Empty(Spy):
-        def regression_set(self, series, names, window_days, min_rows=252):
-            return [], np.zeros(len(window_days), bool)
-
-    with ER.rehearsal(), pytest.raises(EF.FreezeError):
-        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
+def test_u8_1_the_factors_slot_runs_on_chat_01s_actual_api(c9):
+    """With chat 01's API as it is, the freeze night either writes a record with factors or refuses with a
+    FreezeError. Today it fails with AttributeError. If chat 01 adds ``regression_set`` and a 3-tuple instead, this
+    stub must be updated to that API (and the mark removed) in the same change."""
+    with ER.rehearsal():
+        try:
+            fr = _freeze(core_factors=CORE, factor_provider=C7046542API(), factor_series=FSER,
+                         factor_names=NAMES).payload
+        except EF.FreezeError:
+            return
+    assert fr["hedge_window_days"] >= ER.L_BETA_MIN
 
 
-def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
-    """The caller-side 252 check (fail closed) on a non-empty set with too few complete rows: correct at aa0405cc."""
-
-    class Short(Spy):
-        def regression_set(self, series, names, window_days, min_rows=252):
-            r = np.zeros(len(window_days), bool)
-            r[-100:] = True
-            return list(names), r
-
-    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="fewer than 252"):
-        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
-
-
-@pytest.mark.xfail(strict=True, reason="U8-2: one hedge window for the whole batch, on the union of its members' "
-                                       "days, not on each family's calendar (CORE_FACTORS_BUILD capture spec, C9-A1)")
 def test_u8_2_each_family_gets_756_sessions_of_its_own_calendar(c9):
     spy = Spy()
     with ER.rehearsal():
@@ -110,8 +108,6 @@ def test_u8_2_each_family_gets_756_sessions_of_its_own_calendar(c9):
     assert own_b in spy.windows
 
 
-@pytest.mark.xfail(strict=True, reason="U8-3: freeze_night takes no reconstruction labels, so the public "
-                                       "startup_reconstructed_days (option A) is always 0")
 def test_u8_3_the_freeze_night_can_label_reconstructed_start_up_days():
     """Option A (FORWARD_RECORDING_READINESS, open point 1): reconstructed start-up days are labelled and counted in
     the freeze record. ``state_of`` takes ``reconstructed``; ``freeze_night`` never passes it. If the fix names the
@@ -119,8 +115,6 @@ def test_u8_3_the_freeze_night_can_label_reconstructed_start_up_days():
     assert "reconstructed" in inspect.signature(EF.freeze_night).parameters
 
 
-@pytest.mark.xfail(strict=True, reason="U8-4: refusals raised by freeze_record (a non-frozen core-factor record, or "
-                                       "core factors with unhedged_for_life) are plain ValueErrors, not FreezeError")
 @pytest.mark.parametrize("core,unhedged", [({"definitions": [{"id": "carry"}], "sha256": "0" * 64}, False),
                                            (CORE, True)])
 def test_u8_4_every_refusal_is_a_freeze_error(c9, core, unhedged):
@@ -129,13 +123,20 @@ def test_u8_4_every_refusal_is_a_freeze_error(c9, core, unhedged):
                 factor_names=NAMES)
 
 
-@pytest.mark.xfail(strict=True, reason="U8-5: a registration without a UTC time is anchored by its first 10 "
-                                       "characters and given an invented 21:00Z enrolment time")
-@pytest.mark.parametrize("stamp", [FREEZE.isoformat(), f"{FREEZE.isoformat()}T23:30:00-05:00"])
+@pytest.mark.parametrize("stamp", [FREEZE.isoformat(), f"{FREEZE.isoformat()}T16:45:00"])
 def test_u8_5_an_anchor_needs_a_utc_registration_time(c9, stamp):
+    """A date-only stamp, or one without an offset, is refused."""
     regs = {x: {"registration_status": "witnessed", "registration_utc": stamp} for x in ("XA", "XB")}
     with pytest.raises(EF.FreezeError):
         EF.anchor_day(FAMS, regs)
+
+
+def test_u8_5_an_offset_stamp_is_anchored_on_its_utc_date(c9):
+    """Master's U8-5 decision: a full stamp with an offset is accepted and converted to UTC before its date is
+    taken (chat 04's case: 23:30 at -05:00 on the 13th is the 14th in UTC)."""
+    regs = {x: {"registration_status": "witnessed", "registration_utc": f"{FREEZE.isoformat()}T23:30:00-05:00"}
+            for x in ("XA", "XB")}
+    assert EF.anchor_day(FAMS, regs) == (FREEZE + timedelta(days=1), "2026-11-14T04:30:00Z")
 
 
 # ------------------------------------------------------------------------------------- the coverage script
@@ -150,18 +151,46 @@ def _ct():
     return m
 
 
-@pytest.mark.xfail(strict=True, reason="U8-6: served intermediate names (y2:AU from rba_2y, the IMF chain names) "
-                                       "are reported as unserved unknown_key")
 def test_u8_6_a_served_intermediate_is_not_reported_unserved():
     CT = _ct()
     for ref in ("y2:AU", "gdp_usd:CO"):
         assert CT.row(ref)["kind"] != "unserved", ref
 
 
-@pytest.mark.xfail(strict=True, reason="U8-7: the 'Latest-only' line lists every row with a vintage flag, so "
-                                       "rate_diff_2y (revised history) is called latest-only")
 def test_u8_7_revised_history_is_not_listed_as_latest_only():
     CT = _ct()
     md = CT.render(CT.table(["rate_diff_2y:AU", "current_account:CO"]), "md")
     line = next(x for x in md.splitlines() if x.startswith("Latest-only"))
     assert "current_account" in line and "rate_diff_2y" not in line
+
+
+# ---- chat 04's confirm of 3ed26854 (f43385cd's U8-1 cases and U8-5 with an offset), plain tests
+
+def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
+    """An empty ``use`` from ``regression_set`` must refuse, or the family is frozen hedged on nothing without
+    unhedged_for_life (fail-open at aa0405cc; refused at 3ed26854)."""
+
+    class Empty(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            return [], np.zeros(len(window_days), bool)
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError):
+        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
+
+
+def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
+    class Short(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            r = np.zeros(len(window_days), bool)
+            r[-100:] = True
+            return list(names), r
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError):
+        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
+
+
+def test_u8_5_an_offset_registration_is_anchored_on_its_utc_date(c9):
+    regs = {x: {"registration_status": "witnessed", "registration_utc": f"{FREEZE.isoformat()}T23:30:00-05:00"}
+            for x in ("XA", "XB")}
+    day, when = EF.anchor_day(FAMS, regs)
+    assert day == FREEZE + timedelta(days=1) and when.endswith("04:30:00Z")

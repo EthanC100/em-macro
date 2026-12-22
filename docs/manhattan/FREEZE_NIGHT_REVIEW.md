@@ -192,3 +192,23 @@ was unchanged.
   but the label is wrong. Test: `test_u8_7_revised_history_is_not_listed_as_latest_only`.
 - Nit (no test): the default snapshot is `sorted(glob("chat02_refs_*.json"))[-1]`. File names carry a commit hash,
   so this picks the last hash in sort order, not the latest snapshot. There is one file today.
+
+## Confirm of 3ed26854 (U8-1..U8-7 fixes)
+
+Run on claude/m03-data-fills @ 3ed26854:
+- 03's own freeze, keying, coverage and review tests: 23 passed.
+- My f43385cd tests with every xfail mark removed: 9 of 10 passed.
+- The one failure (U8-5, offset stamp) is a test that was too narrow, not a defect; see below.
+
+| # | at 3ed26854 |
+|---|---|
+| U8-1 | **fixed.** `core_api` refuses chat 01's pre-5a7003a2 module with a FreezeError instead of an AttributeError. An **empty `use` now refuses** (the fail-open case of f43385cd). A short set is still refused by the caller's 252 check |
+| U8-2 | fixed: a factors slot per family on its own calendar (the MWF family gets its own 756 sessions) |
+| U8-3 | fixed: `freeze_night` takes `reconstructed` |
+| U8-4 | fixed: both refusals are FreezeError, before the computation |
+| U8-5 | fixed. A date-only or naive stamp is refused. A stamp with an offset is **converted to UTC** (`2026-11-13T23:30:00-05:00` → freeze day 2026-11-14, enrolment `04:30:00Z`) rather than refused. That is correct: my test asked for a refusal, which was narrower than the finding (anchored on the local date). 03 replaced that case with a naive stamp, and a plain test now checks the conversion |
+| U8-6, U8-7 | fixed (coverage table) |
+
+The test files on this branch now follow 03's copies (no marks), plus three plain tests:
+- the empty and short regression sets (U8-1);
+- the UTC conversion of an offset stamp (U8-5).
