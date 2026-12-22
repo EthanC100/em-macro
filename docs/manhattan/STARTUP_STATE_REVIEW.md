@@ -98,7 +98,7 @@ CORE_FACTORS concern again, in a weaker form.
 
 No test: this is a decision.
 
-**U4 (E1 inside a family; constrains the E1 fix).** nyse and us_fed_fx differ on 3 or 4 sessions a year (Columbus
+**U4 (E1 inside a family; constrains the E1 fix; fixed at 6d07f1b, see the last section).** nyse and us_fed_fx differ on 3 or 4 sessions a year (Columbus
 Day and Veterans Day on one; Good Friday and 3 July 2026 on the other). On a family's day list, each member is
 missing on the other's sessions, so every 252-day VR window holds a missing day.
 
@@ -193,3 +193,88 @@ reverse-check both patches in reverse order. Otherwise drop both tests in the co
 - The runner patch keys the series by `exe.id`. If one executable were registered in two predictions with
   different first observations, the later series would overwrite the earlier one. That is worth an assertion.
 - `startup_state.warmup_end` is unused.
+
+## E1-E5 fix (claude/m03-data-fills @ 6d07f1b, fixes in c31a8ea): master's four questions
+
+Added on 22 December 2026 at master's request, because the fix is on the same code path. Status of the earlier
+findings:
+- U3 was decided by master as option (a): 756 sessions for the hedge β. Chat 01 updates the C9 text.
+- U4 is **fixed** at 6d07f1b. Re-run of the probe:
+  - one member on nyse and one on us_fed_fx: h1 52 bets, h2 48 and the portfolio 52, over 52 weeks;
+  - control, both on nyse: 52, 51 and 52.
+
+  Its test passes, and its strict xfail mark is removed in this commit.
+- U1, U2, U6 and U7 still fail at 6d07f1b, as expected.
+
+New tests: `tests/test_manhattan_ops_eprocess_fix_review.py`, with one control and three strict xfails (G1 to G3).
+They skip without the fix. At 6d07f1b each fails on its own assertion (checked with `--runxfail`).
+
+**Q1. The E2 test now gets per-day first-seen days. Verdict: fair, and the test still catches the bug.**
+- Lateness can only be known from first-seen metadata. `seen_days` takes it from `fs.available`, the same source
+  as `forward.plan`'s `pit_available`, and the runner patch passes it.
+- The control `test_g0_control_the_e2_test_still_catches_the_original_bug` shows the difference. Without the
+  first-seen days (the old interface), the same nights rewrite the due week. With them, they do not. So the test
+  fails if the step ignores them.
+
+Two caveats for chat 03:
+- `seen_days` returns `None` when a series has no first-seen entry for a day, and `late_shift` reads `None` as
+  "on time". A finite value with an unknown first-seen day should be treated as late (seen tonight), not on time.
+- The rule depends on the runner always passing `seen`. A test on the patched runner should check that it does.
+
+**Q2. `s_w = s_d · √(recorded days) · √(weeks spanned)`. Verdict: it double-counts when an open week is made
+open by late values (G1).**
+- The plain gap case is right. For a week with no value at all, followed by a complete week,
+  `s_d·√5·√2 = s_d·√10`, which is 3.1 §6.6's `s·√k` for the ten days.
+- The late case is wrong. If the week's values exist but are first seen after it was due:
+  - `late_shift` moves them into the next week's first day, so `mult` = 6 and the recorded day count is 10;
+  - the emptied week is also open, so `weeks_spanned` = 2;
+  - so `s_w = s_d·√10·√2`.
+- Probe: `s_w` is 2.05 times the on-time value, where √2 = 1.41 is right. Z is understated by about 30%. That is
+  conservative for validity, but it costs power.
+
+**Fix:** count the days a slot covers once. Either the open-week multiplier only for weeks whose days are not
+carried by `mult`, or `s_w = s_d·√(trading days covered since the last recorded week)`. The second is 3.1's
+reading and also covers a partly recorded receiving week, where `√(recorded)·√k` and `√(days covered)` differ.
+
+Test: `test_g1_a_late_whole_week_is_scaled_once`.
+
+**Q3. Does a differing digest append a conflict, with later weeks built on the STORED week? Verdict: the conflict
+is appended and the stored week is kept. But later weeks are not built on it (G2).**
+- The Store side is right. `store._append_local`, on an existing key with different content, appends a
+  `conflict` record (key, existing hash, rejected content hash) and never replaces the stored record.
+- The step side is the problem. The runner holds only the public key, so it never reads a stored week. Every night
+  it recomputes the whole path from tonight's series.
+- After a conflict at week k, every later week, and every e-LOND step, is computed from the **rejected** week k.
+  The ledger then holds the stored k followed by records that build on a different k, and `verify_weeks` cannot
+  reproduce the stored chain.
+- Probe: one on-time value of a stored week changes between nights. Tonight's run writes 8 later records on top of
+  the rejected week.
+
+**Fix:** after a conflict, write nothing more for that family, and no e-LOND step, until the custodian resolves
+it. Count it publicly; it is already counted in the health record.
+
+Note: `payload_sha256` digests unrounded floats, so a numpy or BLAS change would cause spurious conflicts (as in
+U7). Round before digesting.
+
+Test: `test_g2_no_later_week_is_built_on_a_rejected_week`.
+
+**Q4. E4 blocks every e-LOND step while any family waits. Verdict: yes, indefinitely (G3).**
+- A family waits while any member lacks 252 recorded start-up days in tonight's series.
+- A member that never appears never stops waiting: its predictions failed or were withdrawn, or its captures
+  stopped.
+- From then on `weekly_intents` returns before the e-LOND loop, for every freeze.
+- Probe: two families, one member never in the series. A year after the freeze, F-XA's weeks are written but there
+  is no e-LOND step at all.
+
+**Proposed bound: decide coverage once, at freeze, and never wait after the first test week is due.**
+1. With C9 wired (U8), whether a family has its start-up is a freeze-time fact. The freeze record's `startup_days`
+   and `burn_in` are set at enrolment and checked each night with `matches_freeze`.
+2. Without a frozen start-up, decide by the first-seen data as of the family's first test week's due day (its last
+   day + 7). A family still short then gets 3.1 §2.2's burn-in fallback (C9 rule 4), recorded on a public record.
+   From then on it is written like any other family, its burn-in weeks place no bet, and it never waits again.
+3. A family that waits blocks e-LOND for at most those 7 days. Its weeks enter e-LOND at wealth 1 (no bet), which
+   leaves the e-LOND budget and validity unchanged.
+4. A nightly mismatch with the frozen start-up (U8) is a conflict-type stop for that family only (G2), not for
+   e-LOND.
+
+Test: `test_g3_one_waiting_family_does_not_block_e_lond_for_ever`.

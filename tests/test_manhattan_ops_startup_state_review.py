@@ -1,7 +1,8 @@
 """Chat 04's review of chat 03's C9 start-up window proposal (claude/m03-data-fills @ e549a0a,
 ``manhattan/ops/startup_state.py``). See docs/manhattan/STARTUP_STATE_REVIEW.md.
 
-Each test states the behaviour the proposal should have and is a strict xfail on e549a0a: when a finding is fixed,
+Each test states the behaviour the proposal should have and was a strict xfail on e549a0a (U4 passes from
+6d07f1b): when a finding is fixed,
 its test starts passing and the strict mark fails the run, so the fix must remove the mark. The module is on
 chat 03's branch only; on any branch without it, these tests skip. Synthetic data only."""
 from __future__ import annotations
@@ -82,10 +83,9 @@ def test_u4_control_one_calendar_family_bets():
     assert all(n > 20 for n in bets.values()), bets
 
 
-@pytest.mark.xfail(strict=True, reason="U4 (E1 inside a family): members on nyse and us_fed_fx leave holes on "
-                                       "each other's sessions, so no VR window is ever full and nothing bets")
 def test_u4_a_family_whose_members_use_two_calendars_still_bets():
-    """nyse and us_fed_fx differ on 3-4 sessions a year (Columbus Day, Veterans Day, Good Friday, 3 July). On the
+    """U4 (E1 inside a family), fixed at 6d07f1b (c31a8ea: mean over the members with a value, VR over the last 252
+    recorded days); the strict xfail mark was removed then. Before the fix: nyse and us_fed_fx differ on 3-4 sessions a year (Columbus Day, Veterans Day, Good Friday, 3 July). On the
     family's day list each member is missing on the other's sessions, so every 252-day VR window holds a missing
     day and fails closed for every component, the family portfolio included."""
     bets = _two_calendar_family("nyse", "us_fed_fx")
