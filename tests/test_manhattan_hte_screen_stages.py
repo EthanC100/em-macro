@@ -103,12 +103,15 @@ def test_an_interrupted_stage_pass_is_marked_and_redone_and_a_finished_one_is_re
     assert len(SS.terminals(r2, rid)) == len(r2.view)
 
 
-def test_a_variant_without_its_primary_binding_is_refused(tmp_path):
+def test_a_variant_without_its_primary_binding_is_retired_at_stage_a(tmp_path):
     panel = D.generate(X.SMALL_PANEL)
     ws = Workspace(tmp_path)
     reg = ws.registry()
     reg.submit(X.small_bundles(templates=("trend",), domains=("fx",), sizings=("unit_risk",)))
     reg.freeze()
     rid = Runner(ws, panel, Policy(), chunk_size=64).run()["run_id"]
-    with pytest.raises(ST.StageInputError, match="no primary executable"):
-        SS.screen(_runner(ws, panel), rid)
+    r = _runner(ws, panel)
+    summ = SS.screen(r, rid)                    # stages m01-stages/2: retired with a reason, never a refusal
+    terms = SS.terminals(r, rid)
+    assert len(terms) == len(r.view) and {(t["stage"], t["reason"]) for t in terms} == {("a", "no_primary_binding")}
+    assert summ["families_passed"] == [] and SS.verify(r, rid)["ok"]

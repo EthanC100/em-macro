@@ -124,8 +124,6 @@ def test_point_in_time_fence_and_input_errors(rng):
         S.run([ex(1)], {})
     with pytest.raises(S.StageInputError, match="registered twice"):
         S.run([ex(1), ex(1)], {"XB-1": series(s, r)})
-    with pytest.raises(S.StageInputError, match="no primary"):
-        S.run([ex(2, variant="V9", primary=False)], {})
     with pytest.raises(S.StageInputError, match="periods"):
         S.run([ex(1)], {"XB-1": S.Series(dates(), s, r[:-1], s, s * r, 0.0)})
 
@@ -149,3 +147,27 @@ def test_multi_instrument_executables_pool_instrument_periods(rng):
     ser = S.Series(dates(), sig, ret, position=sig.sum(axis=0), gross_return=(sig * ret).sum(axis=0), annual_cost=0.0)
     assert abs(S.rho(x, ser) - np.corrcoef(sig.ravel(), ret.ravel())[0, 1]) < 1e-12
     assert S.run([x], {"XB-1": ser})[0].passed
+
+
+def test_a_variant_without_its_primary_is_retired_and_the_rest_is_screened(rng):
+    """Version 2 (review finding 8): no c1 x equal primary for a variant -> each of its bindings gets a stage-(a)
+    terminal "no_primary_binding"; the other variants of the batch are screened as usual."""
+    assert S.VERSION == "m01-stages/2"
+    s, r = skilled(rng)
+    xs = [ex(1, variant="V1"), ex(2, variant="V1", primary=False),
+          ex(3, variant="V9", primary=False), ex(4, variant="V9", primary=False, run_ok=False)]
+    ser = {"XB-1": series(s, r), "XB-3": series(s, r, cost=0.5)}
+    recs = S.run(xs, ser)
+    by = {x.id: x for x in recs}
+    assert [x.id for x in recs] == ["XB-1", "XB-2", "XB-3", "XB-4"]               # one terminal each, in order
+    assert by["XB-1"].passed and by["XB-2"].passed
+    assert (by["XB-3"].stage, by["XB-3"].reason) == ("a", "no_primary_binding")
+    assert by["XB-3"].detail["over_cost_cap"] is True and "primary" not in by["XB-3"].detail
+    assert (by["XB-4"].stage, by["XB-4"].reason) == ("a", "no_primary_binding") and by["XB-4"].detail["engine"] == "run failed"
+    assert S.families_passed(recs) == ["F1"] and S.portfolio_members(recs) == {"F1": ["XB-1"]}
+    assert S.census(recs)["by_reason"]["robustness"]["no_primary_binding"] == 2
+    # a batch made only of such bindings is screened too: every one retired, nothing passes
+    only = S.run([ex(5, variant="V5", primary=False)], {})
+    assert len(only) == 1 and only[0].reason == "no_primary_binding" and S.families_passed(only) == []
+    # the rules digest carries the version, so version 1 and version 2 records are never confused
+    assert S.Rules().digest() == S.Rules().digest() and all(x.version == "m01-stages/2" for x in recs)

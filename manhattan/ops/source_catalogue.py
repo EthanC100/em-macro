@@ -195,6 +195,9 @@ _ev("energy_events", "DoE / EIA / BSEE", ("spr_sale", "eia_gas_report", "gulf_sh
     "DoE notices of sale; EIA schedules; BSEE storm reports")
 _ev("china_events", "China Cotton Reserves / GACC", ("cotton_auction", "customs_release"),
     "reserve auction notices; customs release calendar")
+_ev("bis_policy_rates", "Bank for International Settlements", ("rate_change",),
+    "BIS WS_CBPOL daily policy rates (free API, stats.bis.org): effective dates, latest-only; a known-day check of "
+    "cb_decisions (ops.calendar_adapters.check_cb_decisions), never an announcement time")
 _ev("nhc_events", "NOAA National Hurricane Center", ("landfall",),
     "NHC public advisories: the advisory that first reports a landfall, with the category stated then (collection "
     "rule v1). Tropical Cyclone Reports and HURDAT2 are revised later and are never the record")
@@ -438,8 +441,8 @@ CATALOGUE.update({
                                              "announced' (public, late October or early November; one row per "
                                              "commodity per year, announcement day = release date; DJ-UBS before "
                                              "July 2014). Free to read; bloomberg.com's terms for automated "
-                                             "collection are unchecked, so Ethan records it once a year (2012-2019: "
-                                             "about 8 releases)"),
+                                             "collection are unchecked, so it stays a manual capture (not on Ethan's "
+                                             "list; 2012-2019: about 8 releases)"),
     "eq_index_ret": ("panel", "ES in the vendor equity domain (item 15; chat 02's substitute for index levels)"),
     "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
                                       "refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days "

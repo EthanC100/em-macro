@@ -138,6 +138,12 @@ first collector checks each one and logs the check.
   cyclone update that first reports it. That advisory's issue time is `announced`.
 - **Not used:** later reanalysis (Tropical Cyclone Reports, HURDAT2) changes neither the category nor the time.
 - **Sources:** the NHC advisory archive (https://www.nhc.noaa.gov/archive/).
+- **Rule v2 (automated, `ops.calendar_adapters.nhc_landfalls`, 22 Dec 2026):** the Tropical Cyclone Update that
+  first reports a landfall is not in NHC's archive. The record is therefore the first public advisory whose headline
+  reports a landfall as having happened ("MAKES/MADE LANDFALL", not a forecast clause), with its centre between
+  97.4°W and 88.0°W. Its category is the one the advisory states ("AS A CATEGORY n"); otherwise it is the
+  Saffir-Simpson category of the maximum sustained wind in the last advisory issued before it. Category 1+ only.
+  `announced` is the advisory's issue date.
 
 ### import_duty_change (`india_gold_duty`)
 

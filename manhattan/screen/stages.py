@@ -31,6 +31,9 @@ window only; stage (c) reads gross returns only, so a cost model cannot split or
 that decides enrolment, act on primary executables. A robustness binding gets stage (a)'s engine checks (run, PIT,
 licence) for the census; otherwise it **follows its variant's primary executable**: same stage, reason
 ``"follows its primary executable"``. Its own cost against the cap is recorded in ``detail`` and decides nothing.
+A variant that has robustness bindings but **no primary executable** (for example no ``c1`` × ``equal`` binding
+registered) cannot be screened: each of its bindings is retired at stage (a) with reason ``"no_primary_binding"``,
+and the rest of the batch is screened as usual (version 2; version 1 refused the whole batch).
 
 A family **passed the pre-screen** if at least one of its primary executables passed (:func:`families_passed`);
 v4.0 C2 enrols exactly those families at freeze.
@@ -53,7 +56,7 @@ from datetime import date
 
 import numpy as np
 
-VERSION = "m01-stages/1"
+VERSION = "m01-stages/2"          # /2: a variant without its primary executable is retired, not refused
 
 
 class StageInputError(ValueError):
@@ -224,7 +227,9 @@ def run(executables: Iterable[Executable], series: Mapping[str, Series], rules: 
     ``series`` maps an executable's id to its :class:`Series`. A primary executable must have one; a robustness
     binding needs one only for the census detail (its cost), and is decided without it. Raises
     :class:`StageInputError`, deciding nothing, if a series breaches the fence, is misaligned, or is missing for a
-    primary executable, or if an id is registered twice or a binding has no primary executable."""
+    primary executable, or if an id is registered twice or a variant has two primary executables. A robustness
+    binding whose variant has no primary executable is not an error: it gets a stage-(a) terminal,
+    ``"no_primary_binding"``."""
     xs = sorted(executables, key=_order_key)
     ids = [x.id for x in xs]
     if len(set(ids)) != len(ids):
@@ -241,9 +246,6 @@ def run(executables: Iterable[Executable], series: Mapping[str, Series], rules: 
             rules.rho_min(x.frequency)
         if x.id in series:
             _check_series(x, series[x.id], fence)
-    for x in xs:
-        if not x.primary and (x.family, x.variant) not in primary_of:
-            raise StageInputError(f"{x.id}: a robustness binding whose variant has no primary executable")
     digest = rules.digest()
     out: dict[str, Terminal] = {}
 
@@ -300,6 +302,11 @@ def run(executables: Iterable[Executable], series: Mapping[str, Series], rules: 
         if x.id in series:
             detail["annual_cost"] = float(series[x.id].annual_cost)
             detail["over_cost_cap"] = bool(not series[x.id].annual_cost <= rules.cost_cap)    # recorded, decides nothing
+        if (x.family, x.variant) not in primary_of:       # nothing to follow: the variant cannot be screened
+            if failed:
+                detail["engine"] = failed
+            rec(x, "a", "no_primary_binding", detail)
+            continue
         if failed:
             rec(x, "a", failed, detail)
             continue

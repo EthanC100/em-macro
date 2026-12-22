@@ -46,8 +46,6 @@ def srun(tmp_path_factory):
     return ws, panel, out["run_id"]
 
 
-@pytest.mark.xfail(reason="F8: chat 01 changes stages.run to retire a variant without its c1/equal primary at stage "
-                          "(a); passes once its module is picked up again", strict=False)
 def test_a_vendor_run_without_equal_sizing_cannot_be_screened_at_all(vrun):
     """FINDING (availability) if it fails: one variant without its c1/equal binding makes ``screen`` raise for the
     whole run, every family included, instead of retiring that variant's bindings with a reason."""

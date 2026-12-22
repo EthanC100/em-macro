@@ -827,7 +827,7 @@ Owner checks before a real capture:
 ## 14. Stages (a)-(c) in the real screen (master item 11)
 
 - **Module.** Chat 01's `manhattan/screen/stages.py` (and its `__init__.py` and tests) is picked up
-  **byte-identical** from `claude/m01-sim-recovery` at `6f52767c`, with `git checkout 6f52767c -- <files>`. It was
+  **byte-identical** from `claude/m01-sim-recovery` at `6f52767c` (updated to `ee3177d9`, m01-stages/2), with `git checkout 6f52767c -- <files>`. It was
   not cherry-picked and not edited. When chat 01's branch merges, the files are identical and the merge is clean;
   a later change there supersedes this copy.
 - **The bridge** (`manhattan/hte/screen_stages.py`) builds one `Executable` per HTE candidate and one `Series` per
@@ -843,7 +843,8 @@ Owner checks before a real capture:
   computed and are descriptive only.
 - **Primary versus robustness** (R2, R3): the primary executable of a variant is its `c1` × `equal` binding under
   the 10% volatility target; `c2` and `unit_risk` bindings are robustness. A variant registered without its
-  primary binding is refused (`StageInputError`).
+  primary binding has all its bindings retired at stage (a), `no_primary_binding` (stages m01-stages/2, picked up
+  byte-identical from `ee3177d9`, blob `ca95f33d`).
 - **Script:** `scripts/manhattan_real_screen.py` step `6c_screen_stages` (census, families passed, terminals hash in
   the report).
 - **Cost:** about 9 ms per executable in one process (rehearsal, 1,632 executables in 15 s), so about 2.6 hours at
@@ -888,7 +889,7 @@ are unchanged, and the PIT probe needs no equity class because templates are dom
 
 | blocker | finding | state |
 |---|---|---|
-| "record calendars" | Every event window resolves to an event name. What remains is recording the event sources, all `canonical_event`. Automatable from free official sources: policy-rate changes from the BIS central bank policy rates dataset (`stats.bis.org` API, CSV, free; checked). It gives **effective** dates, so it suits a known-day rule but not announcement timing, and is usable as a check of the recorded decisions. FOMC dates come from the Fed's historical FOMC pages (free). NHC landfalls come from the NHC advisory archive (as issued). Auctions come from Fiscal Data (built, item 12). Not automatable: agency rating actions (no free history), commodity policy events and EM eurobond pricings (judgement rules, EVENT_COLLECTION_RULES) | proposal; adapters not built |
+| "record calendars" | Every event window resolves to an event name. What remains is recording the event sources, all `canonical_event`. Automatable from free official sources: policy-rate changes from the BIS central bank policy rates dataset (`stats.bis.org` API, CSV, free; checked). It gives **effective** dates, so it suits a known-day rule but not announcement timing, and is usable as a check of the recorded decisions. FOMC dates come from the Fed's historical FOMC pages (free). NHC landfalls come from the NHC advisory archive (as issued). Auctions come from Fiscal Data (built, item 12). Not automatable: agency rating actions (no free history), commodity policy events and EM eurobond pricings (judgement rules, EVENT_COLLECTION_RULES) | **built** (`ops.calendar_adapters`, decided by master 2026-12-22): `fomc_events` (scheduled meetings known from 1 January of their year, unscheduled ones on their day), `nhc_landfalls` (rule v2 below), `bis_policy_rate_changes` with `check_cb_decisions`; they write `canonical_event` CSV for the existing capture path. Sanity-checked on the live 2001, 2008 and 2019 FOMC pages, Barry 2019 (category 1, 13 July, advisory 13A) and BIS Brazil 2019 |
 | EM swaps | No free point-in-time daily history of EM swap rates found: vendors (Bloomberg, LSEG, ICE) and CME's historical settlements are paid | typed **licensed** in the instrument draft (`data_access` on the 20 `irs` records) |
-| bcom_weight_change | BCOM target weights are announced each year in a public Bloomberg press release (October or November). That is one capture a year, about 8 for 2012-2019. Terms for automated collection of bloomberg.com are unchecked | retyped from licensed to **manual_capture**: Ethan records it once a year |
+| bcom_weight_change | BCOM target weights are announced each year in a public Bloomberg press release (October or November). That is one capture a year, about 8 for 2012-2019. Terms for automated collection of bloomberg.com are unchecked | retyped from licensed to **manual_capture** (one capture a year; not on Ethan's list, decided by master) |
 | rig_counts | EIA republishes the Baker Hughes count, free, but only **monthly** (averages of the weekly counts, from 1973; `eia.gov/dnav/ng/ng_enr_drill_s1_m.htm`, reachable from here) and latest-only. Conservative lag: month end + 45 days. Baker Hughes' own site refuses automated fetches (403) | needs chat 02's acceptance of monthly granularity; with it, a small adapter replaces the weekly manual download |
