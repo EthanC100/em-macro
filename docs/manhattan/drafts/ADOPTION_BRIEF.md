@@ -1,15 +1,19 @@
 # Adoption brief: what you are signing
 
 > **Status: ready for adoption (2026-12-21).**
-> - **The drafts are final.** Protocol v4.0 (C1–C5, C7; C6 is route B's later v4.1; C8 is recorded as reversed),
->   SIM_PREREG v3 and route A's code, runner and workflow are finished. Every technical decision delegated to the
+> - **The drafts are final.** Protocol v4.0 (C1–C5, C7, C9 and Annex A, the pre-screen stages; C6 is "not specified
+>   in 4.0"; C8 is unused, with its history in a separate notes file that is not frozen), SIM_PREREG v3 and route A's
+>   code, runner and workflow are finished. Chat 04's independent review of route A is fixed: sets bound to routes,
+>   no run beyond its count, the fence and verdict code guarded by the adoption record, and "confirmed" a strict
+>   yes/no. Every technical decision delegated to the
 >   master chat is made and recorded.
 > - **Nothing on route A waits for another chat.** The forward e-process stays 3.1's weekly one: a faster daily
 >   version failed its serial-correlation pre-check and was reversed. No other change to it was both valid and
 >   meaningfully faster ([../FORWARD_POWER.md](../FORWARD_POWER.md)).
 > - **What remains is yours,** in [../ROUTE_A_OWNER_STEPS.md](../ROUTE_A_OWNER_STEPS.md):
 >   1. Merge PR #125 first (it fixes a pre-existing test error) and PR #123.
->   2. Move the two drafts into place, write their hash record and protect the files.
+>   2. Move the two drafts into place, write the adoption record (`pipeline_v3 record`) and protect the files it
+>      lists.
 >   3. Run route A's development runs, then tag and run confirmation run 1.
 > - **The million-screen pre-registration is a separate, later signature,** once data, windows and the execution
 >   rules of chat 03 are fixed.
@@ -56,15 +60,16 @@ confirmed first.
    nothing for it runs on held-out set 3. **The only forward label is "Formally supported."**
 6. **You void 407 earlier simulation passes.** A new pre-registration version cancels the passes it re-requires.
    Route A re-runs its own checks, cheaply (about 20 core-hours).
-7. **The million-screen pre-registration** commits you to its four stages and its counting rules, once you freeze
-   it. That is a separate, later signature, after data and windows are chosen.
+7. **The pre-screen stages (a)–(c) are frozen with v4.0** (its Annex A), so the enrolment rule cannot change after you
+   sign. The rest of the million-screen pre-registration (data, windows, stage (d), the execution rules) is a
+   separate, later signature, after data and windows are chosen.
 
 ## 3. Every number you are fixing
 
 | what | value | plain meaning |
 |---|---|---|
 | screening error level `α_S` | **0.20 (unchanged)** | at most 20% of screen passes expected to be false |
-| forward error level `α_F` | **0.05 (unchanged)** | at most 5% of "Formally supported" expected to be false, at any time, whatever the dependence |
+| forward error level `α_F` | **0.05 (unchanged)** | at most 5% of "Formally supported" expected to be false, at any time, under any dependence between families, **provided each no-edge family's betting process is a supermartingale for the shared filtration** (3.1 §6.8; the variance-ratio rule protects it, and the reversed daily design broke it) |
 | smallest edge that matters `θ_min` | **0.25 Sharpe (unchanged)** | |
 | screening schedule `N_S` | **1.2 × the planned number of screening batches** (4 for 3 batches) | how the 20% is spread over batches. It was 120: built for about 100 small batches, it wasted the budget on a few big ones |
 | forward schedule `N_F` | **300 (unchanged), fixed before the first freeze and never refitted** | how the 5% is spread over enrolled families; 125–275 enrolments expected, the unspent part waits for later batches |
@@ -79,6 +84,9 @@ confirmed first.
 | stage (a) cost cap (01-D13, adopted) | **average annual cost > 10% of capital** at the 10% volatility target, with chat 03's cost model | drops what needs a Sharpe ratio above 1 just to break even; sign-blind |
 | what is screened | **primary executables** (17,205 in batches 1–6); the other ~98% are robustness runs | robustness runs never enter a portfolio, a test or a count |
 | forward start-up state (C9, adopted) | **scale, variance-ratio window and hedge are computed by the sealed runner from pre-freeze captures**, never shown and never evidence. A week with fewer than 252 recorded days in its window places no bet. The 252-day burn-in applies only where no start-up history exists | the days just before a freeze (2020 onwards) are protected; this avoids a year's delay and is what the simulations assumed |
+| first forward batch (if enrolment is staged) | **eligible = every source served at that freeze; then registration order** up to the batch size | fixed before the first freeze; reads no return, so nobody hand-picks who gets the larger share |
+| held-out set binding | **set 1 → route A only, set 2 → route B only, set 3 → nothing** (M closed); a failed set is burned and a retry needs a new pre-registration | enforced by the runner and the workflow |
+| "confirmed" on a set | **every run at its count and every required row "pass"**, given as a yes/no in the report | no FAIL is not enough: a missing or short run also has no FAIL |
 | unit of enrolment | **the family**, with the surviving primary executables fixed as its portfolio at freeze | about 285 planned (259 families + 26 equity units), inside `N_F = 300` |
 | your flag | **p ≤ 0.01**, reported only | shown with the number expected by chance |
 | SPA repair (route B, not yet adopted) | one-sided prewhitening: filter out *positive* day-to-day correlation before the bootstrap | adopted later as v4.1, only if route B's runs pass |
@@ -115,11 +123,11 @@ stay unavailable under this protocol version.
 
 **Forward confirmation, with about 300 families enrolled at once** (protocol arithmetic):
 
-| true hedged Sharpe | years to "Formally supported" | "Statistically supported" with a repaired model (rough; **M is now closed, so this column no longer applies**) |
-|---|---|---|
-| 0.5 | about 68 | essentially never within 10 years |
-| 1.0 | about 18 | 0–8% of such families by 4 years, 2–34% by 10 |
-| 2.0 | about 5.6 | about a quarter by 4 years, more than half by 7–10 |
+| true hedged Sharpe | years to "Formally supported" |
+|---|---|
+| 0.5 | about 68 |
+| 1.0 | about 18 |
+| 2.0 | about 5.6 |
 
 Every confirmation lowers the bar for the rest, so these are worst cases at the start. The years are the protocol's
 arithmetic. With the betting process as it really runs, the synthetic dry run took about **7 years** at Sharpe 2
@@ -154,11 +162,11 @@ serially correlated records ([../FORWARD_POWER.md](../FORWARD_POWER.md)).
 
 ## 8. What you must still read yourself
 
-- **Protocol v4.0 draft, C2 and C5** (enrolment and the schedule): the two rules that change what happens to your
-  families. About 15 minutes.
+- **Protocol v4.0 draft, C2, C5 and Annex A** (enrolment, the schedule and the pre-screen stages frozen with it):
+  the rules that change what happens to your families. About 20 minutes.
 - **SIM_PREREG v3 draft, §2 and §3** (which checks decide each part, and which set serves which route, with the burn
   rules). About 15 minutes.
-- **Million-screen draft, §2 and §3** (the ledger rule and the four stages), before you freeze it.
+- **Million-screen draft, §3(d) and §4**, before you freeze it later (its stages (a)–(c) are now v4.0's Annex A).
 - **[../ROUTE_A_OWNER_STEPS.md](../ROUTE_A_OWNER_STEPS.md)**: what you do, in order. About 5 minutes.
 
 The rest is background, which a session can walk you through.
