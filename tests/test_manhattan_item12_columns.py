@@ -133,7 +133,7 @@ def test_the_seven_refs_resolve_and_zq_is_in_the_reexport():
     kinds = {r: SC.panel_name(r)["kind"] for r in ("sahm_realtime", "bill_supply", "ust_coupon_sizes", "sep_dots_gap",
                                                     "ust_ret_since_foreign_close", "ust_ret_since_foreign_close:CN",
                                                     "ust_ret_since_foreign_close:FGBL")}
-    assert kinds == {"sahm_realtime": "derived", "bill_supply": "series", "ust_coupon_sizes": "series",
+    assert kinds == {"sahm_realtime": "derived", "bill_supply": "series", "ust_coupon_sizes": "unserved",
                      "sep_dots_gap": "runner_derived", "ust_ret_since_foreign_close": "runner_derived",
                      "ust_ret_since_foreign_close:CN": "runner_derived",
                      "ust_ret_since_foreign_close:FGBL": "runner_derived"}
@@ -210,3 +210,20 @@ def test_equity_is_a_vendor_panel_domain_and_downbeta_eq_index_ret_resolve(tmp_p
     assert SC.panel_name("fx_risk_betas:downbeta:FX_EURUSD")["view"] == "downbeta"
     syn = D.generate(X.SMALL_PANEL)
     assert np.isfinite(FeatureCache(syn, enabled=False).get("fx", "downbeta")[300:]).any()
+
+
+def test_refunding_size_change_is_exact_on_the_statement_day():
+    """Item (18): ust_coupon_sizes is manual (statements are prose); the refunding auctions' sizes are exact."""
+    rows = []
+    for q, sizes in (("2018-10-31", (37, 25, 17)), ("2019-01-30", (38, 27, 19)), ("2019-05-01", (38, 27, 19))):
+        auc = {"2018-10-31": "2018-11-0", "2019-01-30": "2019-02-0", "2019-05-01": "2019-05-0"}[q]
+        for (ten, size), d in zip(zip(("3-Year", "10-Year", "30-Year"), sizes), (6, 7, 8)):
+            rows.append(_auction("Note" if ten != "30-Year" else "Bond", ten, ten, q, f"{auc}{d}", f"{auc}{d}", size, 1))
+    out = {(s, p): v for s, p, v, _ in V.parse_vintage(V.SOURCES["fiscal_auctions"],
+                                                       json.dumps({"data": rows}).encode())}
+    assert out[("ust_refunding_sizes", date(2019, 1, 30))] == 84
+    assert out[("ust_refunding_size_change", date(2019, 1, 30))] == 84 - 79
+    assert out[("ust_refunding_size_change", date(2019, 5, 1))] == 0
+    assert ("ust_refunding_size_change", date(2018, 10, 31)) not in out          # no earlier refunding
+    assert SC.panel_name("ust_coupon_sizes")["reason"] == "manual_capture"
+    assert "refunding_size_change" in SC.panel_name("ust_coupon_sizes")["detail"]

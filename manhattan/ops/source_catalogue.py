@@ -195,6 +195,11 @@ _ev("energy_events", "DoE / EIA / BSEE", ("spr_sale", "eia_gas_report", "gulf_sh
     "DoE notices of sale; EIA schedules; BSEE storm reports")
 _ev("china_events", "China Cotton Reserves / GACC", ("cotton_auction", "customs_release"),
     "reserve auction notices; customs release calendar")
+from . import record_calendars as _RC                                    # noqa: E402
+_ev("rule_calendars", "published rules (ops.record_calendars)", _RC.RULE_CALENDARS,
+    "calendars fixed by a rule published before the exploration window (weather windows, tourism seasons, "
+    "remittance peaks, RBOB summer grade, NYSE holiday eves, MSCI review dates, Chile's tax deadline); generated, "
+    "never collected (master item 17)")
 _ev("bis_policy_rates", "Bank for International Settlements", ("rate_change",),
     "BIS WS_CBPOL daily policy rates (free API, stats.bis.org): effective dates, latest-only; a known-day check of "
     "cb_decisions (ops.calendar_adapters.check_cb_decisions), never an announcement time")
@@ -431,7 +436,13 @@ CATALOGUE.update({
     "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets alfred_gdp oecd_mei_revisions "
                                      "(BoE, SNB, Riksbank: manual)"),    "bill_supply": ("capture", "fiscal_auctions (bills offered minus public-held bills maturing, per announcement "
                                "day)"),
-    "ust_coupon_sizes": ("capture", "fiscal_auctions (nominal coupon sizes per refunding day)"),
+    "ust_coupon_sizes": ("manual_capture", "the quarterly refunding statements (treasury.gov, free) are prose whose "
+                                           "wording changes across 2000-2019 and often gives no size for the monthly "
+                                           "tenors ('maintain at current levels', 'rise in a gradual manner'): not "
+                                           "reliably parsable per tenor. Chat 02 rejected the proxy. Exact and "
+                                           "automatic instead: fiscal_auctions ust_refunding_size_change (the 3y, "
+                                           "10y and 30y refunding sizes announced on the statement day, change from "
+                                           "the previous refunding), offered as an alternative"),
     "sahm_realtime": ("derived_public", "alfred_unrate -> hte.declared.derive op sahm_rule (FRED's rule within each "
                                         "vintage, first value per month); alfred_sahm (from 2019-09-06) cross-checks"),
     "sep_dots_gap": ("derived_runner", "fed_sep (fed_funds_dot:next_year) and the Dec-next-year ZQ settlement "

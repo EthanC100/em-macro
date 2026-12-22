@@ -858,7 +858,7 @@ Owner checks before a real capture:
 | ref | served as | source and point-in-time rule |
 |---|---|---|
 | `bill_supply` | series | Fiscal Data `auctions_query` (free, no key; `fiscal_auctions`, layout `fiscaldata_auctions`). Per announcement day: bills offered (CMBs included) minus the public-held bills maturing on their issue dates (`est_pub_held_mat_by_type_amt`). Each issue date's maturities count once, on the first announcement that names it, so a 4-week and a 13-week auction settling on the same Thursday do not subtract it twice. Released on the announcement day with a late time, so it is used from the next close: one day conservative, as the announcement times are not checked |
-| `ust_coupon_sizes` | series | same file. On each refunding day (the announcement of a new 10-year note auctioned in Feb, May, Aug or Nov): Σ over 2y, 3y, 5y, 7y, 10y, 20y and 30y nominal coupons (TIPS and FRNs excluded) of the latest announced size × the number of the tenor's auctions in the previous three months. **A proxy** for "the sizes planned for the coming quarter": a size change stated only in the refunding statement's text enters at the tenor's next announcement. The exact version needs the statements captured by hand |
+| `ust_coupon_sizes` | **manual_capture** (item 18: chat 02 rejected the proxy below; the refunding statements are prose whose wording changes across 2000-2019 and often gives no size for the monthly tenors, so they are not reliably parsable per tenor). Offered instead: series `ust_refunding_size_change`, the sizes of the new 3y, 10y and 30y refunding auctions announced on the statement day minus the previous refunding's, exact and known on the statement day | was: same file. On each refunding day (the announcement of a new 10-year note auctioned in Feb, May, Aug or Nov): Σ over 2y, 3y, 5y, 7y, 10y, 20y and 30y nominal coupons (TIPS and FRNs excluded) of the latest announced size × the number of the tenor's auctions in the previous three months. **A proxy** for "the sizes planned for the coming quarter": a size change stated only in the refunding statement's text enters at the tenor's next announcement. The exact version needs the statements captured by hand |
 | `sahm_realtime` | derived (`sahm_rule` on ALFRED `unrate`) | FRED's rule, computed within each UNRATE vintage, keeping the first value per month (never a revision). FRED's own SAHMREALTIME has vintages only from 2019-09-06, so before that date "as first published" is reproduced from UNRATE's vintages. `alfred_sahm` (first-seen) cross-checks from 2019-09-06 |
 | `sep_dots_gap` | runner_derived (rates) | `fed_sep` rows `fed_funds_dot:next_year` (the SEP day, 14:00 ET) and the settlement of ZQ for December of next year. That contract is a new vendor-panel column, `DomainSpec.fixed_months` (`fixed_settle:ZQ_dec_next`, feature view; the script adds it to the rates domain when ZQ is in it). The value applies from the row at which the SEP day's settlement is known, until the next SEP. ZQ is in the re-export (`additions`, ETHAN_NORGATE_REEXPORT) |
 | `ust_ret_since_foreign_close[:X]` | runner_derived (rates) | ZN's same-contract feature-view return on every root of the domain. The screen's decision after the US settlement plus lag 1 applies it at each foreign root's next close. JB is not in the Norgate subscription, so its column cannot trade |
@@ -893,3 +893,43 @@ are unchanged, and the PIT probe needs no equity class because templates are dom
 | EM swaps | No free point-in-time daily history of EM swap rates found: vendors (Bloomberg, LSEG, ICE) and CME's historical settlements are paid | typed **licensed** in the instrument draft (`data_access` on the 20 `irs` records) |
 | bcom_weight_change | BCOM target weights are announced each year in a public Bloomberg press release (October or November). That is one capture a year, about 8 for 2012-2019. Terms for automated collection of bloomberg.com are unchecked | retyped from licensed to **manual_capture** (one capture a year; not on Ethan's list, decided by master) |
 | rig_counts | EIA republishes the Baker Hughes count, free, but only **monthly** (averages of the weekly counts, from 1973; `eia.gov/dnav/ng/ng_enr_drill_s1_m.htm`, reachable from here) and latest-only. Conservative lag: month end + 45 days. Baker Hughes' own site refuses automated fetches (403) | needs chat 02's acceptance of monthly granularity; with it, a small adapter replaces the weekly manual download |
+
+## 17. Chat 02's record calendars and EM swaps (master items 17 and 18, 22 December 2026)
+
+From `docs/manhattan/families/NEEDS_CALENDARS_SWAPS.md` (claude/m02-families @ c8e97ff), in order of executables:
+`ops.record_calendars.calendar_name` gives each calendar's typed answer, and `events` generates the rule calendars
+(event source `rule_calendars`, known from the rule's publication, so `rows_to_next` works before the anchor).
+
+| calendar | executables (chat 02) | answer | how |
+|---|---|---|---|
+| `record:remittance_peak_dates` | 4,608 | event:rule_calendars:remittance_peak_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:mining_tax_dates` | 4,608 | event:rule_calendars:mining_tax_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:equity_index_review_dates` | 4,608 | event:rule_calendars:equity_index_review_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:weather_windows` | 4,608 | event:rule_calendars:weather_windows | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:ecb_purchase_dates` | 4,608 | manual_capture | Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions (a short reviewed table) |
+| `record:index_inclusion_dates` | 3,456 | manual_capture | index providers' announcements (JPM GBI-EM, FTSE WGBI, Bloomberg): press releases, licence of the history unchecked |
+| `record:tourism_season_dates` | 3,456 | event:rule_calendars:tourism_season_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:first_notice_dates` | 2,880 | no_adapter | contract reference data: the per-contract first notice dates the vendor panel already reads (instrument draft rules, Norgate metadata); a panel column 'rows to the held contract's notice' is the next step |
+| `record:ust_announcements` | 2,592 | event:us_release_calendar:fomc | us_release_calendar (fomc: built, ops.calendar_adapters.fomc_events; cpi and employment: BLS yearly release schedules, free, adapter not built) |
+| `record:cb_meeting_dates` | 2,592 | no_adapter | ECB and Bank of England meeting calendars (free official pages, published in advance); event source cb_decisions type meeting, adapter not built |
+| `record:gold_festival_dates` | 1,728 | manual_capture | Akshaya Tritiya, Dhanteras and Lunar New Year: a published lunisolar table (one-time list for 2000-2019) |
+| `holiday_eve` | 1,296 | event:rule_calendars:holiday_eve | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:eia_wpsr_dates` | 1,296 | no_adapter | EIA Weekly Petroleum Status Report release dates (EIA archive, free) |
+| `record:syndication_dates` | 1,200 | manual_capture | euro-area DMO mandate announcements (press releases per agency) |
+| `record:rvp_transition_dates` | 960 | event:rule_calendars:rvp_transition_dates | rule calendar (ops.record_calendars.events), known from the rule's publication |
+| `record:wasde_dates` | 576 | no_adapter | USDA WASDE release dates (ESMIS archive and yearly schedules, free) |
+| `record:opec_dates` | 576 | manual_capture | OPEC and OPEC+ meeting announcements (irregular, press releases) |
+| `record:eia_gas_report_dates` | 576 | no_adapter | EIA Weekly Natural Gas Storage Report release dates (EIA archive, free) |
+
+Notes:
+- Remittance peaks: the school-year starts are not a fixed rule (Mexico's SEP calendar moves every year), so they
+  are left out.
+- Mining tax: Peru follows SUNAT's yearly schedule by taxpayer number, so only Chile's 30 April date is generated.
+- MSCI reviews: the review dates are served. Which countries had announced weight changes is MSCI's content, so
+  the country filter is not served.
+- `ust_announcements`: only the FOMC part is served (built today). The CPI and employment dates need BLS's yearly
+  schedules (adapter not built).
+- Holiday eves: NYSE's rule holidays, plus the unscheduled closures, which count as known from their announcement.
+- **EM swaps** (19 hypothesis-universes in chat 02's table) stay **licensed** (`data_access` on the 20 IRS records
+  of the instrument draft): no free point-in-time daily swap history exists.
+- **ust_coupon_sizes** (item 18) is manual_capture; see section 15. `ust_refunding_size_change` is offered instead.

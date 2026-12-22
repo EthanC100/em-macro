@@ -86,7 +86,8 @@ OECD_ISO2 = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "C
 # series names a layout emits itself (no ``series_map``); "<prefix>:*" stands for one name per area
 LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*"),
                  "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",),
-                 "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes")}
+                 "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes", "ust_refunding_sizes",
+                                         "ust_refunding_size_change")}
 
 
 def layout_emits(name: str) -> bool:
@@ -163,6 +164,21 @@ def _fiscaldata_auctions(raw: bytes) -> list:
             k = sum(1 for r in mine if lo.isoformat() < r.get("auction_date", "") <= dq.isoformat())
             total += amt(mine[-1]["offering_amt"]) * k
         out.append(("ust_coupon_sizes", dq, round(total / 1e9, 6), dq))
+    # the refunding auctions themselves (new 3y, 10y, 30y announced on the statement day): their total size, and
+    # its change from the previous refunding, exact and known on the statement day
+    prev = None
+    for q in refund:
+        dq = date.fromisoformat(q[:10])
+        same = [r for r in cps if r["announcemt_date"] == q and r.get("reopening", "No") == "No"
+                and r["original_security_term"] in ("3-Year", "10-Year", "30-Year")]
+        if len(same) != 3:
+            prev = None
+            continue
+        tot = sum(amt(r["offering_amt"]) for r in same) / 1e9
+        out.append(("ust_refunding_sizes", dq, round(tot, 6), dq))
+        if prev is not None:
+            out.append(("ust_refunding_size_change", dq, round(tot - prev, 6), dq))
+        prev = tot
     return out
 
 

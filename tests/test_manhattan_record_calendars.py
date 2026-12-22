@@ -1,0 +1,55 @@
+"""Item (17): chat 02's 22 calendar universes (NEEDS_CALENDARS_SWAPS.md @ c8e97ff) typed, and the rule calendars
+generated as canonical events known from the rule's publication. Rules only; no market data."""
+from __future__ import annotations
+
+from datetime import date
+
+from manhattan.hte import declared as DC
+from manhattan.ops import calendar_adapters as CA
+from manhattan.ops import record_calendars as RC
+from manhattan.ops import source_catalogue as SC  # noqa: F401  (registers rule_calendars)
+from manhattan.ops import vintages as V
+
+CHAT02 = ("record:index_inclusion_dates", "record:wasde_dates", "record:opec_dates", "record:gold_festival_dates",
+          "record:rvp_transition_dates", "record:first_notice_dates", "record:remittance_peak_dates",
+          "record:mining_tax_dates", "record:tourism_season_dates", "record:equity_index_review_dates",
+          "record:syndication_dates", "record:weather_windows", "record:eia_gas_report_dates", "holiday_eve",
+          "record:ust_announcements", "record:cb_meeting_dates", "record:eia_wpsr_dates", "record:ecb_purchase_dates")
+
+
+def test_every_calendar_chat_02_lists_has_one_typed_answer():
+    for cal in CHAT02:
+        x = RC.calendar_name(cal)
+        assert x["kind"] in ("event", "unserved"), cal
+        if x["kind"] == "event":
+            src, typ, _, _ = DC.parse_event_name(x["name"])
+            assert typ in V.EVENT_SOURCES[src].event_types, cal
+        else:
+            assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
+    served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] == "event"]
+    assert len(served) == 8
+
+
+def test_rule_calendars_are_canonical_events_known_before_the_window():
+    src = V.EVENT_SOURCES["rule_calendars"]
+    for name in RC.RULE_CALENDARS:
+        ev = RC.events(name, range(2000, 2020))
+        parsed = V.parse_events(src, CA.canonical(ev))
+        assert parsed and all(e.event_type == name for e in parsed), name
+        assert all(e.announced <= date(1999, 12, 31) for e in parsed if not dict(e.attributes).get("unscheduled"))
+
+
+def test_the_rules_give_the_known_dates():
+    assert date(2019, 7, 3) in [e[2] for e in RC.events("holiday_eve", [2019])]       # before Independence Day
+    assert date(2019, 4, 18) in [e[2] for e in RC.events("holiday_eve", [2019])]      # before Good Friday
+    assert RC.nyse_rule_holidays(2019)[0] == date(2019, 1, 1) and date(2019, 11, 28) in RC.nyse_rule_holidays(2019)
+    rvp = RC.events("rvp_transition_dates", [2019, 2020])
+    assert [e[2] for e in rvp] == [date(2019, 2, 28), date(2020, 2, 28)]
+    msci = [e[2] for e in RC.events("equity_index_review_dates", [2019])]
+    assert msci == [date(2019, 2, 28), date(2019, 5, 31), date(2019, 8, 30), date(2019, 11, 29)]
+    ph = [e for e in RC.events("remittance_peak_dates", [2019]) if e[4]["country"] == "PH"
+          and e[4]["occasion"] == "mothers_day"]
+    assert ph[0][2] == date(2019, 5, 12)                                                 # second Sunday of May
+    assert [e[2] for e in RC.events("mining_tax_dates", [2017])] == [date(2017, 4, 28)]  # 30 April was a Sunday
+    sandy = [e for e in RC.events("holiday_eve", [2012]) if e[4].get("unscheduled")]
+    assert sandy and sandy[0][3] == date(2012, 10, 28)                                  # known when announced
