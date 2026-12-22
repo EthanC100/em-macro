@@ -103,3 +103,50 @@ about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to a
 watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
 records.
 
+
+## Pending amendment C9-A1: the start-up window in sessions (decided 2026-12-22; for after adoption)
+
+**Status: decided by master under Ethan's delegation (chat 04's STARTUP_STATE_REVIEW, finding U3, option (a));
+not in the text Ethan adopts tonight.** PROTOCOL_v4.0 becomes a file guarded by the adoption record
+(`manhattan/sim/v3_guard.py`, TEXTS), and the reviewed head is `35ac6c34`. Changing the draft now would change what
+was reviewed. This amendment is therefore kept here, to be adopted as Protocol 4.0.1 by Ethan after 4.0, with the
+adoption record written again (`python -m manhattan.sim.pipeline_v3 record`) and a row in the change log. It changes
+no route A criterion (see "Why", below).
+
+**What it fixes.** C9 says the start-up state comes from sealed pre-freeze captures, but not how long that window is,
+on which calendar it is counted, or where it ends. Chat 04 found three gaps in chat 03's first implementation:
+- U1: the window was anchored to the first observation, which can fall after the freeze;
+- U3: 3.1 §2.2 regresses the executable's own returns `r_x` on the factors `C` over `L_β = 756` days, so the hedge
+  needs 756 days of the executable's returns, not 252;
+- U5: a window of 380 calendar days leaves only a few sessions of margin, and fewer on calendars with about 244
+  sessions a year.
+
+**Amendment: C9, a new rule 6** (after rule 5):
+
+> 6. **The start-up window.** It is counted in **sessions of the family's calendar**: the calendar on which the
+>    family's test is recorded (for one executable, its own; for a family of several, the family's day list of
+>    chat 03's E1 rule). It **ends at the last session strictly before the freeze day** (the family's registration
+>    and enrolment day), whatever the first observation. It is never anchored to the first observation. Calendar
+>    days are derived from sessions, never the reverse.
+>    - **The hedge** (3.1 §2.2): `β` and its ridge `κ` use the last **756 sessions** of the executable's returns and
+>      of the factors' returns. If fewer than 756 are captured, they use those available, and at least 252 (§2.2's
+>      minimum). Below 252, rule 4's fallback applies.
+>    - **The EWMA scale (§2.4) and the variance-ratio window (§6.7)** use the last **252 recorded sessions** of the
+>      same window. Rule 3 applies: a week whose window holds fewer than 252 recorded sessions places no bet.
+>    - At freeze, the runner records for every member the number of captured sessions in the window. A member with
+>      fewer than 756 is listed in the batch manifest, with its count.
+
+**Why.**
+- **Validity is unchanged.** Every window ends before the freeze, so every bet is still a function of data known
+  before its period.
+- **It is what the simulations did.** `sim/pipeline_v2` and route A hedge the full contiguous history with the
+  rolling 756-day `β`. With a 252-session window, `β` would grow from 252 to 756 sessions over about two forward
+  years, with more shrinkage, so more factor premium would leak into the first years (CORE_FACTORS_DRAFT.md). That
+  was not modelled. With 756 sessions, C9's sentence "C9 is therefore what the simulations did" holds for the hedge
+  too.
+- **Cost:** about 1,100 calendar days of sealed captures before a freeze instead of about 380. Captures from 2020
+  onwards cover it for every freeze from 2027.
+
+**Until it is adopted.** Adopted 4.0 leaves the window's length unstated. The forward recorder (chat 03) should
+already implement rule 6. No forward batch is frozen before the core factors are frozen (C9 rule 5), and the
+factors are frozen after 4.0, so 4.0.1 can be adopted before any family's start-up state is first used.
