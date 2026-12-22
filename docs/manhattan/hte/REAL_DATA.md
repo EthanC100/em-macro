@@ -1021,3 +1021,20 @@ República publish a quarter's balance of payments within about 90 days, and the
 
 IMF terms of use apply (imf.org/external/terms.htm); the owner checks them before a real capture.
 
+## 21. Commodity feature views: limit, inflbeta, downbeta (master's queue (c), 22 December 2026)
+
+Chat 02's refs `norgate_cumret:<view>:<root>` now resolve (`panel_name` → `kind: panel`, domain `commodity`). Each
+result names the declared inputs the panel must carry (`declared`). The views are computed in `hte.features`.
+
+| view | refs | definition | inputs |
+|---|---|---|---|
+| `limit` (B3-F186) | `norgate_cumret:limit:{HE,LE,ZC,ZS,ZW}` | `derived.limit_sign`: +1 where the same-contract settlement change reaches the daily limit in force that row, -1 downward, 0 otherwise; NaN where either is unknown. The point change is `S(t)·r/(1+r)` from the feature-view settlement and same-contract return (the panel's own point change is not stored, and adding it would change every panel hash) | event `cme_price_limits` (`limit_reset`, attributes `root`, `limit_points`; event date = effective day), read as `value`: the latest schedule entry already known and in effect |
+| `inflbeta` (B4-F204) | `norgate_cumret:inflbeta:<16 roots>` | `rolling_beta` (252 rows) of root returns on the daily change of the declared `breakeven_10y` (T10YIE, ALFRED), the value known at each row | `breakeven_10y` |
+| `downbeta` (B5-F244) | `norgate_cumret:downbeta:<16 roots>` | `fx_downbeta` on the commodity domain: `downside_beta` (252) of root returns on ES returns over ES-down rows, ES delayed by the difference in feature shifts | ES in the vendor panel's equity domain (the December additions, 03-D23) |
+
+**The limit schedule is the gap.** The instrument draft has `daily_limit: null` for all five roots, and the
+limits move: CBOT grain limits have been reset twice a year (May, November) from prices since 2014, and the livestock
+limits changed by notice. The view therefore reads a dated schedule, `cme_price_limits`, a public canonical_event
+source of CME notices. The 2010-2019 schedule still has to be collected. Until it is, `limit` is NaN (unknown),
+never 0.
+

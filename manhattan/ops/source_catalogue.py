@@ -180,6 +180,11 @@ _ev("commodity_policy_events", "governments, companies (collection rule: EVENT_C
     ("export_ban", "export_quota", "mine_disruption", "import_duty_change", "farmgate_price", "production_target",
      "tariff", "lng_train_start"),
     "outcome-blind collection rule, draft for Ethan; announcement time = first public statement")
+_ev("cme_price_limits", "CME Group (price limit notices)", ("limit_reset",),
+    "CME/CBOT daily price limits per root (attributes root, limit_points), event date = the effective day, known "
+    "from the notice's date. Grains reset semi-annually (May, November) from prices since 2014; livestock limits "
+    "changed by notice. Public notices (cmegroup.com price limits page and clearing advisories); the 2010-2019 "
+    "schedule is to collect (queue (c), B3-F186)")
 _ev("cme_margins", "CME Clearing", ("margin_change",),
     "CME Clearing performance-bond advisories (effective date and announcement date per change); UNVERIFIED")
 _ev("cb_decisions", "central banks", ("policy_rate", "rrr_change", "purchase_operation", "fx_intervention", "meeting",
@@ -647,6 +652,14 @@ _UNSERVED = {
     "cb_balance_sheets": ("manual_capture", "BoE, SNB and Riksbank total assets are not captured (agency files, "
                                             "manual); the Fed, ECB and BoJ shares are derived"),
 }
+_CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root> feature views (commodity domain)
+    "limit": ({"name": "limit", "source": "cme_price_limits"},
+              "derived.limit_sign against the dated limit schedule (event cme_price_limits; schedule to collect)"),
+    "inflbeta": ({"name": "inflbeta", "series": "breakeven_10y", "L": 252},
+                 "derived.rolling_beta (252) of root returns on daily changes of the declared breakeven_10y"),
+    "downbeta": ({"name": "downbeta", "equity_domain": "equity", "index_root": "ES"},
+                 "derived.fx_downbeta on the commodity domain: downside_beta (252) on ES returns, ES-down rows"),
+}
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
            "pgm_ratio": ("commodity", "pgm"), "sep_dots_gap": ("rates", "sep_dots_gap"),
            "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
@@ -703,6 +716,19 @@ def panel_name(ref: str) -> dict:
         dom, col = _RUNNER[key]
         return {**base, "kind": "runner_derived", "domain": dom, "feature": {"name": "derived", "col": col},
                 "function": f"hte.derived.named('{col}')"}
+    if key == "norgate_cumret" and sub.partition(":")[0] in _CUMRET_VIEWS:
+        view, _, root = sub.partition(":")
+        feat, fn = _CUMRET_VIEWS[view]
+        out = {**base, "kind": "panel", "domain": "commodity", "root": root, "view": view, "feature": dict(feat),
+               "function": fn}
+        if view == "inflbeta":                 # the declared inputs the panel must carry for the view
+            out["declared"] = [feat["series"]]
+        elif view == "limit":
+            from manhattan.hte.declared import event_name
+            out["declared"] = [event_name(feat["source"], "limit_reset", "limit_points", f"root={root}")]
+        elif view == "downbeta":
+            out["needs"] = "ES in the vendor panel's equity domain (December additions, 03-D23)"
+        return out
     if key == "fx_risk_betas":
         kind, _, root = sub.partition(":")
         if kind == "volbeta":

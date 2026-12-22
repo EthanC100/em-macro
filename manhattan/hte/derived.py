@@ -98,6 +98,15 @@ def oi_growth(oi: np.ndarray, L: int = 20) -> np.ndarray:
     return out
 
 
+def limit_sign(points: np.ndarray, limit_points: np.ndarray) -> np.ndarray:
+    """Chat 02's ``limit`` (B3-F186): +1 where the same-contract settlement change (points) reaches the daily price
+    limit in force that row, -1 where it reaches it downward, 0 otherwise; NaN where the change or the limit is
+    unknown. ``limit_points`` is ``(rows, roots)``: the limit known and in effect on each row (a dated schedule)."""
+    pts, lim = np.asarray(points, float), np.asarray(limit_points, float)
+    out = np.where(np.abs(pts) >= lim - 1e-9, np.sign(pts), 0.0)
+    return np.where(np.isfinite(pts) & np.isfinite(lim) & (lim > 0), out, np.nan)
+
+
 def limit_move(level: np.ndarray, limit_points) -> np.ndarray:
     """``limit_points``: one daily limit per column (points), or NaN where the market has no limit."""
     level = np.asarray(level, float)
@@ -433,8 +442,11 @@ COLUMN_RULES = (
     ("logoi", "log open interest", "built"),
     ("w52", "w52 over 252 rows", "built"),
     ("cgo", "cgo over 252 rows, turnover = volume / open interest", "built"),
-    ("limit", "limit_move with the instrument file's daily limits", "built (limits per root: 03-D2)"),
-    ("inflbeta", "rolling_beta (252) of returns on daily changes of T10YIE (fred_macro_daily)", "built (input public)"),
+    ("limit", "limit_sign: +1/-1 where the same-contract settlement change reaches the limit in force (event "
+              "cme_price_limits: limit_points per root, dated), else 0", "built (the 2010-2019 schedule is to "
+                                                                          "collect)"),
+    ("inflbeta", "rolling_beta (252) of returns on daily changes of the declared breakeven_10y (T10YIE)",
+                 "built (input public)"),
     ("corr<L>_<A>_<B>", "rolling_corr over L rows of the two roots' returns", "built"),
     ("<A>_vs_<B>_mtd / _qtd", "period_to_date difference of the two roots (or baskets)", "built for roots; "
                                                                                        "'world' and 'cmdty' baskets "

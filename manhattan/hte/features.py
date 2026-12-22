@@ -258,6 +258,45 @@ class FeatureCache:
             r = pn.returns(dom)                                 # synthetic: a quarterly cycle per column
             t = (np.arange(r.shape[0])[:, None] + 7 * np.arange(r.shape[1])[None, :]) % 63
             return (63 - t if name == "rows_to_notice" else t).astype(float)
+        if name == "downbeta" and dom != "fx":   # B5-F244: root returns on ES returns, on ES-down rows (commodity)
+            from . import derived as DV
+            y = np.asarray(pn.returns(dom), dtype=float)
+            if hasattr(pn, "market") and hasattr(pn, "meta"):
+                eqd = p.get("equity_domain", "equity")
+                j = next(k for k, m in enumerate(pn.meta[eqd]) if m.root == p.get("index_root", "ES"))
+                eq = np.asarray(pn.returns(eqd)[:, j], dtype=float)
+                lag = max(0, int(pn.timing[eqd].feature_shift) - int(pn.timing[dom].feature_shift))
+            else:                                 # synthetic and probe panels: another domain's first column
+                other = next(d for d in pn.domains() if d != dom)
+                eq, lag = np.asarray(pn.returns(other)[:, 0], dtype=float), 0
+            return DV.fx_downbeta(y, eq[: y.shape[0]], lag)
+        if name == "inflbeta":                 # B4-F204: rolling beta of returns on daily breakeven changes
+            from . import derived as DV
+            y = np.asarray(pn.returns(dom), dtype=float)
+            be = np.asarray(pn.declared(p.get("series", "breakeven_10y"))["value"], dtype=float)[: y.shape[0]]
+            x = np.full(y.shape[0], np.nan)
+            x[1: be.size] = be[1:] - be[:-1]                   # the change in the value known at each row
+            return DV.rolling_beta(y, x, int(p.get("L", 252)))
+        if name == "limit":                    # B3-F186: signed limit moves against the dated limit schedule
+            from . import derived as DV
+            from .declared import event_name
+            r = np.asarray(pn.returns(dom), dtype=float)
+            if hasattr(pn, "market") and hasattr(pn, "meta"):
+                roots = [m.root for m in pn.meta[dom]]
+                lvl = np.asarray(pn.market(dom)["known_level"], dtype=float)
+            else:                                 # synthetic and probe panels
+                roots = [f"R{k}" for k in range(r.shape[1])]
+                lvl = 100.0 * np.exp(np.cumsum(np.nan_to_num(r), axis=0))
+            with np.errstate(invalid="ignore", divide="ignore"):
+                pts = lvl * r / (1.0 + r)                       # same-contract change: S(t) - S(t) / (1 + r)
+            lim = np.full_like(r, np.nan)
+            for j, root in enumerate(roots):
+                nm = event_name(p.get("source", "cme_price_limits"), "limit_reset", "limit_points", f"root={root}")
+                try:
+                    lim[:, j] = np.asarray(pn.declared(nm)["value"], dtype=float)[: r.shape[0]]
+                except KeyError:
+                    pass                                         # no schedule for this root: unknown, never 0
+            return DV.limit_sign(pts, lim)
         if name in ("volbeta", "downbeta"):    # fx_risk_betas (hte.derived.volbeta / fx_downbeta), fx domain
             from . import derived as DV
             if hasattr(pn, "market") and hasattr(pn, "meta"):
