@@ -3,8 +3,8 @@
   "v1.0": "2026-12",
   "v1.1": "2026-12"
  },
- "as_of": "2026-12-21",
- "at": "2026-12-21T13:46:46+00:00",
+ "as_of": "2026-12-22",
+ "at": "2026-12-22T13:12:36+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,10 +77,10 @@
   }
  },
  "index": {
-  "algorithm v1.0": 103.139,
-  "algorithm v1.1": 100.983,
-  "janus": 99.3099,
-  "me": 98.199
+  "algorithm v1.0": 102.596,
+  "algorithm v1.1": 100.8341,
+  "janus": 99.2833,
+  "me": 98.224
  },
  "janus": {
   "J001": {
@@ -1640,9 +1640,9 @@
   "J223": {
    "direction": "short",
    "instrument": "BRL",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0589,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J224": {
    "direction": "short",
@@ -1696,9 +1696,9 @@
   "J231": {
    "direction": "short",
    "instrument": "DE10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0105,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J232": {
    "direction": "short",
@@ -1710,30 +1710,30 @@
   "J233": {
    "direction": "long",
    "instrument": "EUR",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0077,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J234": {
    "direction": "short",
    "instrument": "GBP",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0034,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J235": {
    "direction": "short",
    "instrument": "JPY",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0019,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J236": {
    "direction": "short",
    "instrument": "AUD",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": -0.0109,
+   "reason": "C08 rebalance",
+   "status": "closed"
   },
   "J237": {
    "direction": "long",
@@ -1859,44 +1859,107 @@
    "instrument": "MXN",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J255": {
    "direction": "long",
    "instrument": "US10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J256": {
    "direction": "long",
    "instrument": "GB10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J257": {
    "direction": "short",
    "instrument": "JP10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "cancelled"
   },
   "J258": {
    "direction": "long",
    "instrument": "JPY",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J259": {
    "direction": "short",
    "instrument": "AUD",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J260": {
+   "direction": "long",
+   "instrument": "BRL",
+   "net": null,
+   "reason": null,
+   "status": "open"
+  },
+  "J261": {
+   "direction": "long",
+   "instrument": "US10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J262": {
+   "direction": "long",
+   "instrument": "GB10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J263": {
+   "direction": "short",
+   "instrument": "DE10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J264": {
+   "direction": "short",
+   "instrument": "JP10Y",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J265": {
+   "direction": "long",
+   "instrument": "EUR",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J266": {
+   "direction": "short",
+   "instrument": "GBP",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J267": {
+   "direction": "short",
+   "instrument": "JPY",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J268": {
+   "direction": "short",
+   "instrument": "AUD",
+   "net": null,
+   "reason": null,
+   "status": "pending"
+  },
+  "J269": {
    "direction": "long",
    "instrument": "BRL",
    "net": null,
@@ -1905,5 +1968,5 @@
   }
  },
  "janus_no_trades": 8,
- "latest_mark": "2026-12-21"
+ "latest_mark": "2026-12-22"
 }
