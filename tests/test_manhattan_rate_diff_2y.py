@@ -1,0 +1,99 @@
+"""Master's queue (a): more 2-year government yields for rate_diff_2y (B1-F11). The four new layouts are parsed from
+synthetic files in the vendors' layouts (fictitious values), and the catalogue serves each new country as a
+point-in-time diff against the US 2-year, with the countries still unserved named with their reason."""
+from __future__ import annotations
+
+import io
+import zipfile
+from datetime import date, datetime
+
+import pytest
+
+from manhattan.ops import source_catalogue as C
+from manhattan.ops import vintages as V
+
+SERVED = ("CA", "SE", "EU", "JP", "CH", "AU", "GB")
+ALL = ("AU", "BR", "CA", "CH", "CL", "CO", "CZ", "EU", "GB", "HU", "JP", "KR", "MX", "NO", "NZ", "PL", "SE", "TH",
+       "ZA")
+
+
+def test_mof_jgb_csv_reads_both_blocks_and_skips_dashes_and_the_shift_jis_footnote():
+    raw = ("Interest Rate,,,(Unit : %)\r\nDate,1Y,2Y,3Y\r\n1974/9/24,9.1,8.2,-\r\n2019/1/4,0.11,-,0.13\r\n"
+           "Interest Rate (January 2019),,,(Unit : %)\r\nDate,1Y,2Y,3Y\r\n2019/1/7,0.12,0.21,0.14\r\n,,,\r\n"
+           '"  ※If you cannot download the latest csv data, please clear the cache"\r\n').encode("cp932")
+    rows = V.parse_vintage(V.SOURCES["mof_jgb_2y"], raw)
+    assert rows == [("y2:JP", date(1974, 9, 24), 8.2, None), ("y2:JP", date(2019, 1, 7), 0.21, None)]
+    assert V.SOURCES["mof_jgb_2y_hist"].series_map == (("2Y", "y2:JP"),)
+    with pytest.raises(V.VintageError, match="Date"):
+        V.parse_vintage(V.SOURCES["mof_jgb_2y"], b"nothing\n")
+
+
+def test_snb_csv_with_two_dimensions_keys_on_both():
+    raw = ('\ufeff"CubeId";"rendeiduebd"\n"PublishingDate";"2019-02-01 14:30"\n\n"Date";"D0";"D1";"Value"\n'
+           '"2019-01-04";"CHF";"2J";"-0.71"\n"2019-01-04";"EUR";"2J";"-0.6"\n"2019-01-04";"CHF";"5J";"-0.4"\n'
+           '"2019-01-07";"CHF";"2J";\n').encode("utf-8")
+    assert V.parse_vintage(V.SOURCES["snb_2y"], raw) == [("y2:CH", date(2019, 1, 4), -0.71, None)]
+
+
+def test_rba_csv_reads_the_series_id_row():
+    raw = ("\ufeffF2 CAPITAL MARKET YIELDS - GOVERNMENT BONDS - DAILY\nTitle,2 year,3 year\n"
+           "Units,Per cent per annum,Per cent per annum\n\nSeries ID,FCMYGBAG2D,FCMYGBAG3D\n"
+           "02-Jan-2019,1.80,1.85\n03-Jan-2019,,1.82\n").encode("utf-8")
+    assert V.parse_vintage(V.SOURCES["rba_2y"], raw) == [("y2:AU", date(2019, 1, 2), 1.8, None)]
+    with pytest.raises(V.VintageError, match="Series ID"):
+        V.parse_vintage(V.SOURCES["rba_2y"], b"Title,x\n02-Jan-2019,1\n")
+
+
+def _glc_zip(files: dict) -> bytes:
+    from openpyxl import Workbook
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, (sheet, rows) in files.items():
+            wb = Workbook()
+            wb.active.title = "info"
+            ws = wb.create_sheet(sheet)
+            ws.append([None, "UK nominal spot curve"])
+            ws.append([])
+            ws.append(["Maturity"])
+            ws.append(["years:", 0.5, 1, 1.5, 2, 2.5])
+            for r in rows:
+                ws.append(r)
+            b = io.BytesIO()
+            wb.save(b)
+            z.writestr(name, b.getvalue())
+    return buf.getvalue()
+
+
+def test_boe_glc_zip_reads_the_two_year_spot_from_old_and_new_sheet_names():
+    raw = _glc_zip({
+        "GLC Nominal daily data_1979 to 1984.xlsx": ("4. nominal spot curve",
+                                                     [[datetime(1979, 1, 2), None, 11.4, 11.7, 11.9, 12.1]]),
+        "GLC Nominal daily data_2025 to present.xlsx": ("4. spot curve",
+                                                        [["Refresh"] * 6, [datetime(2025, 1, 1)],
+                                                         [datetime(2025, 1, 2), 4.4, 4.3, 4.2, 4.19, 4.18]]),
+        "GLC Real daily data_2025 to present.xlsx": ("4. spot curve", [[datetime(2025, 1, 2), 9, 9, 9, 9, 9]]),
+    })
+    assert V.parse_vintage(V.SOURCES["boe_glc_2y"], raw) == [("y2:GB", date(1979, 1, 2), 11.9, None),
+                                                            ("y2:GB", date(2025, 1, 2), 4.19, None)]
+    with pytest.raises(V.VintageError, match="Nominal"):
+        V.parse_vintage(V.SOURCES["boe_glc_2y"], _glc_zip({"other.xlsx": ("4. spot curve", [])}))
+
+
+def test_every_new_source_is_a_next_day_market_yield():
+    for sid in ("mof_jgb_2y_hist", "mof_jgb_2y", "snb_2y", "rba_2y", "boe_glc_2y"):
+        s = V.SOURCES[sid]
+        assert s.release_lag_days == 1 and s.layout_verified and s.families == ("rate_diff_2y",)
+        assert s.licence == "public" and s.revisions == "first_seen_only"
+
+
+def test_the_catalogue_serves_seven_of_nineteen_and_names_why_the_rest_are_not():
+    got = {cc: C.panel_name(f"rate_diff_2y:{cc}") for cc in ALL}
+    served = {cc for cc, r in got.items() if r["kind"] == "derived"}
+    assert served == set(SERVED)
+    for cc in SERVED:
+        d = got[cc]["derivation"]
+        assert d == {"op": "diff", "inputs": [f"y2:{cc}", "ust_2y"]}
+        assert any(f"y2:{cc}" in [n for _, n in s.series_map] for s in V.SOURCES.values())
+    for cc in set(ALL) - set(SERVED):
+        assert got[cc]["kind"] == "unserved" and got[cc]["reason"] == "not_captured" and got[cc]["detail"]
+    assert "3, 5 and 10" in got["NO"]["detail"] and "key" in got["KR"]["detail"]

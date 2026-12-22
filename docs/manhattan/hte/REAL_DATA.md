@@ -788,7 +788,7 @@ spread evenly over the entities, which I have not checked.
 | industrial_production (7.7k) | same dataflow, PRVM (ACTIVITY BTE), year on year within one edition | vintages | as above | 8 of 10 (CO, TH missing) |
 | hdd_anomaly (3.9k) | NOAA CPC weekly degree-day summaries, `cpc_hdd` + `cpc_cdd` (layout `cpc_degree_days`); derived `sum` of the national week deviations | **as issued**: the weekly archive files are the original issues | the Wednesday after the Saturday week end (lag 4 days) | 1 of 1 |
 | oni_index | NOAA CPC `oni.ascii.txt` (`cpc_oni`) | **latest only**: revised up to two months after posting, no archive | conservative: the season's middle month + 150 days (two months after the season ends, plus the revision window); history is reconstructed | 1 of 1 |
-| rate_diff_2y | Bank of Canada Valet (`boc_2y`), Riksbank SWEA (`riksbank_2y`), ECB AAA curve 2-year (`ecb_yc_2y`); derived `diff` against H.15 `ust_2y` | market yields, not revised | next day (lag 1) | CA, SE, EU (3 of 19) |
+| rate_diff_2y | Bank of Canada Valet (`boc_2y`), Riksbank SWEA (`riksbank_2y`), ECB AAA curve 2-year (`ecb_yc_2y`); derived `diff` against H.15 `ust_2y` | market yields, not revised | next day (lag 1) | CA, SE, EU (3 of 19); JP, CH, AU, GB added in section 19 (7 of 19) |
 | cb_balance_sheets | Fed share: WALCL (millions) over ALFRED GDP (`alfred_gdp`, billions SAAR), `ratio_asof`. ECB and BoJ: assets over OECD `gdp_4q` (national currency units), minus the Fed share (chained derivation, `requires`) | vintages (ALFRED, OECD editions) | the latest GDP known when the asset value was released | fed, ecb_rel, boj_rel (3 of 6) |
 
 New serving ops in `hte.declared.derive`:
@@ -809,7 +809,7 @@ Owner checks before a real capture:
 | key | free source found | vintages? | lag rule when built | blocker |
 |---|---|---|---|---|
 | fx_reserves (3.1k) | IMF IRFCL (api.imf.org) | latest only | month end + 45 days | the test query returned HTTP 400; query format to work out |
-| rate_diff_2y, other 16 | AU RBA F2 xls, JP MoF csv, CH SNB portal (free, adapters not built); GB BoE, NZ RBNZ, NO Norges Bank, TH BOT, CZ CNB, HU AKK (unverified); KR BOK ECOS, CL BCCh, MX Banxico (free key or registration) | market yields | next day | BR, CO, ID, IN, PL, ZA: no free official daily 2-year source found |
+| rate_diff_2y, other 12 (after section 19) | NZ RBNZ (site refuses automated fetches), NO Norges Bank (no 2-year tenor), KR BOK ECOS, TH BOT, CL BCCh, MX Banxico, CZ CNB ARAD (free key or registration), HU AKK (page moved) | market yields | next day | BR, CO, PL, ZA: no free official daily 2-year source found |
 | current_account / industrial_production CO, TH | IMF IFS or BOP (fallback) | latest only | quarter end + 120 days (CA), month end + 60 days (IP) | adapter not built |
 | tot_index, h10_logfx partners | UN Comtrade API | latest only | year-t weights usable from 1 July of t+2 | **Ethan:** a free Comtrade key (about 500 calls a day); no spending |
 | cb_balance_sheets boe_rel, snb_rel, riks_rel | BoE, SNB and Riksbank balance-sheet files | as issued, per agency | per release | manual capture |
@@ -955,3 +955,34 @@ Every calendar key (bare, `record:<name>`, or `<key>:<column>`) resolves through
 | `mining_tax_dates` | rule calendar | Chile only. Peru's deadlines are set each December by a SUNAT resolution (a PDF schedule by RUC digit), which is not reliably parsable: manual, as a 20-row table for 2000-2019 |
 | `jp_lifer_plan_dates`, `gold_festival_dates` (Hindu festivals), `index_inclusion_dates`, `syndication_dates`, `opec_dates`, `ecb_purchase_dates` | manual_capture | judgement rules or one-time tables (not on Ethan's list) |
 | `equity_index_review_dates`, country weights | licensed | MSCI's announcement content; the review dates themselves are served |
+
+## 19. More 2-year yields for rate_diff_2y (master's queue (a), 22 December 2026)
+
+Chat 02's B1-F11 uses `rate_diff_2y:<cc>` for 19 economies: the foreign 2-year government yield minus the US 2-year
+(H.15 `ust_2y`, ALFRED), as a point-in-time `diff`. Four more are served, so 7 of 19. Layouts were checked against
+the live files on 22 December 2026; the tests use synthetic files in the same layouts.
+
+| cc | source (`ops.vintages`) | layout | history |
+|---|---|---|---|
+| JP | Ministry of Finance JGB yields, 2Y: `mof_jgb_2y_hist` (jgbcme_all.csv) and `mof_jgb_2y` (jgbcme.csv, the current month) | `mof_jgb_csv` (Shift-JIS footnote) | daily from 1974 |
+| CH | SNB data portal, cube `rendeiduebd`, Confederation bonds, 2 years (`CHF:2J`): `snb_2y` | `snb_csv` (now keyed on every D dimension) | weekly from 1988, then daily; the older cubes stopped in July 2025 |
+| AU | RBA table F2 daily, `FCMYGBAG2D`: `rba_2y` | `rba_csv` | daily from September 2013 only (see below) |
+| GB | Bank of England fitted nominal spot curve, 2 years: `boe_glc_2y` (glcnominalddata.zip for history, latest-yield-curve-data.zip for the month) | `boe_glc_zip` (xlsx, openpyxl) | daily from 1979 |
+
+All four are market yields, not revised (`first_seen_only`), used from the next day (`release_lag_days=1`), as for
+CA, SE and EU.
+
+**Gaps:**
+- **AU before September 2013** is only in `xls-hist/f02dhist.xls`, an old-format Excel file. Reading it needs `xlrd`,
+  which the environment does not have. The screen's history starts in about mid-2003, so AU is short by about ten years
+  until an xls reader is added (a dependency decision) or the file is converted once by hand.
+- **GB** is the Bank's fitted curve, not a traded bond's yield. The Bank's database (IADB) has 5, 10 and 20 years
+  only.
+- **Still unserved (12):** NZ (RBNZ refuses automated downloads), NO (Norges Bank publishes 3, 5 and 10 years and
+  bills, no 2-year: a proxy is chat 02's choice), KR, TH, CL, MX, CZ (free API keys or registrations that the
+  owner would hold), HU (the AKK page has moved), and BR, CO, PL, ZA (no free official daily 2-year series found).
+  The catalogue gives each its reason (`panel_name` → `unserved`, `not_captured`).
+
+Sources used for the checks: mof.go.jp, data.snb.ch, rba.gov.au, bankofengland.co.uk and data.norges-bank.no (read
+22 December 2026).
+

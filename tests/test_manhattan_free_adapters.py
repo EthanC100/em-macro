@@ -126,7 +126,7 @@ def test_the_new_keys_resolve_as_planned():
         return Counter((SC.panel_name(r)["kind"], SC.panel_name(r).get("reason")) for r in REFS[key])
     assert kinds("current_account") == {("series", None): 17, ("unserved", "not_captured"): 2}
     assert kinds("industrial_production") == {("series", None): 8, ("unserved", "not_captured"): 2}
-    assert kinds("rate_diff_2y") == {("derived", None): 3, ("unserved", "not_captured"): 16}
+    assert kinds("rate_diff_2y") == {("derived", None): 7, ("unserved", "not_captured"): 12}   # queue (a)
     assert kinds("cb_balance_sheets") == {("derived", None): 3, ("unserved", "manual_capture"): 3}
     assert kinds("fx_reserves") == {("unserved", "manual_capture"): 11}
     assert "IRFCL" in SC.panel_name("fx_reserves:BR")["detail"]

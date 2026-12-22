@@ -65,9 +65,10 @@ from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
-           "riksbank_json", "fiscaldata_auctions")
+           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip")
 NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
-                     "cpc_oni_ascii", "boc_valet_json", "riksbank_json")
+                     "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip")
+BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv")      # not UTF-8 CSV: parsed by their own readers
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
@@ -350,9 +351,87 @@ def _name(src: ReleaseSource, raw_id: str) -> str | None:
     return dict(src.series_map).get(raw_id)
 
 
+def _mof_jgb(src: ReleaseSource, raw: bytes) -> list[tuple]:
+    """Japan MoF JGB interest rates (jgbcme_all.csv, jgbcme.csv): a title line, then ``Date,1Y,2Y,...``; dates
+    ``YYYY/M/D``; ``-`` is no value; the file is Shift-JIS (cp932). Several blocks (the history and the current month concatenated) are allowed."""
+    out, cols = [], None
+    for line in raw.decode("cp932").lstrip("\ufeff").splitlines():         # Shift-JIS footnotes (※)
+        f = [x.strip() for x in line.split(",")]
+        if f and f[0] == "Date":
+            cols = f
+            continue
+        if cols is None or not f or not re.fullmatch(r"\d{4}/\d{1,2}/\d{1,2}", f[0]):
+            continue
+        y, m, d = map(int, f[0].split("/"))
+        for c, v in zip(cols[1:], f[1:]):
+            name = _name(src, c)
+            if name is None or v in ("-", ""):
+                continue
+            out.append((name, date(y, m, d), float(v), None))
+    if cols is None:
+        raise VintageError(f"{src.id}: no 'Date,...' header in the MoF file")
+    return out
+
+
+def _rba_csv(src: ReleaseSource, raw: bytes) -> list[tuple]:
+    """RBA statistical table CSV (e.g. F2 daily): metadata rows, a ``Series ID`` row naming the columns, then
+    ``DD-Mon-YYYY`` rows."""
+    out, ids = [], None
+    for f in csv.reader(io.StringIO(raw.decode("utf-8-sig"))):
+        if not f:
+            continue
+        if f[0].strip() == "Series ID":
+            ids = [x.strip() for x in f]
+            continue
+        if ids is None or not re.fullmatch(r"\d{2}-[A-Za-z]{3}-\d{4}", f[0].strip()):
+            continue
+        p = datetime.strptime(f[0].strip(), "%d-%b-%Y").date()
+        for c, v in zip(ids[1:], f[1:]):
+            name, val = _name(src, c), _num(v)
+            if name is not None and val is not None:
+                out.append((name, p, val, None))
+    if ids is None:
+        raise VintageError(f"{src.id}: no 'Series ID' row in the RBA file")
+    return out
+
+
+def _boe_glc(src: ReleaseSource, raw: bytes) -> list[tuple]:
+    """Bank of England yield-curve archive (a zip of ``GLC Nominal daily data*.xlsx``): sheet ``4. spot curve`` (``4. nominal spot curve`` in the older files), a
+    ``years:`` row of maturities, then one row per day. ``series_map`` keys are maturities in years ("2")."""
+    import zipfile
+    from openpyxl import load_workbook
+    want = {float(k): v for k, v in src.series_map} if src.series_map else {}
+    out, sheets = [], 0
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for nm in sorted(z.namelist()):
+            if not (nm.endswith(".xlsx") and "Nominal" in nm and "daily" in nm):
+                continue
+            wb = load_workbook(io.BytesIO(z.read(nm)), read_only=True, data_only=True)
+            sheet = next((x for x in wb.sheetnames if x.startswith("4.") and x.endswith("spot curve")), None)
+            if sheet is None:                       # "4. spot curve" (recent files) or "4. nominal spot curve"
+                raise VintageError(f"{src.id}: {nm} has no '4. ... spot curve' sheet")
+            sheets += 1
+            mats = None
+            for row in wb[sheet].iter_rows(values_only=True):
+                if row and row[0] == "years:":
+                    mats = {i: float(x) for i, x in enumerate(row) if i and isinstance(x, (int, float))}
+                    continue
+                if mats is None or not row or not isinstance(row[0], datetime):
+                    continue
+                for i, m in mats.items():
+                    name = want.get(m) if want else str(m)
+                    v = row[i] if i < len(row) else None
+                    if name is not None and isinstance(v, (int, float)) and v == v:
+                        out.append((name, row[0].date(), round(float(v), 10), None))
+            wb.close()
+    if not sheets:
+        raise VintageError(f"{src.id}: no 'GLC Nominal daily data' workbook in the archive")
+    return out
+
+
 def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """(series, period, value, release_date | None) rows. A missing value is no row."""
-    rows = _csv(raw)
+    rows = [] if src.layout in BINARY_LAYOUTS else _csv(raw)
     out = []
     if src.layout == "canonical_vintage":
         need = {"series", "period", "value", "release_date"}
@@ -436,12 +515,19 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
         if start is None:
             raise VintageError(f"{src.id}: no 'Date;...' header in the SNB file")
         for r in csv.DictReader(text[start:], delimiter=";"):
-            name = _name(src, (r.get("D0") or "value").strip())
+            dims = [r[k].strip() for k in sorted(k for k in r if k and re.fullmatch(r"D\d+", k)) if r[k]]
+            name = _name(src, ":".join(dims) or "value")         # one dimension: "2J"; two: "CHF:2J"
             v = _num(r.get("Value", ""))
             if name is None or v is None:
                 continue
             dd = r["Date"].strip()
             out.append((name, date.fromisoformat(dd if len(dd) == 10 else dd + "-01"), v, None))
+    elif src.layout == "mof_jgb_csv":
+        out += _mof_jgb(src, raw)
+    elif src.layout == "rba_csv":
+        out += _rba_csv(src, raw)
+    elif src.layout == "boe_glc_zip":
+        out += _boe_glc(src, raw)
     elif src.layout == "oecd_revisions":
         out += _oecd_revisions(rows)
     elif src.layout == "fiscaldata_auctions":

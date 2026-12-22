@@ -296,6 +296,35 @@ V._reg(V.ReleaseSource("ecb_yc_2y", "European Central Bank (data API)", "sdmx_cs
                        series_map=(("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "y2:EU"),), families=("rate_diff_2y",),
                        reference="data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y "
                                  "(format=csvdata): euro area AAA spot curve, 2 years; next-day lag"))
+# ---- master's queue (a): more 2-year government yields for rate_diff_2y (22 December 2026; layouts checked against
+# the live files that day). Market yields: not revised; next-day lag
+for _sid, _url in (("mof_jgb_2y_hist", "historical/jgbcme_all.csv (1974 to the last month end)"),
+                   ("mof_jgb_2y", "jgbcme.csv (the current month)")):
+    V._reg(V.ReleaseSource(_sid, "Ministry of Finance Japan", "mof_jgb_csv", "daily", "observation_date",
+                           "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                           series_map=(("2Y", "y2:JP"),), families=("rate_diff_2y",),
+                           reference="mof.go.jp/english/policy/jgbs/reference/interest_rate/" + _url + ": JGB "
+                                     "constant-maturity yields, 2 years; next-day lag. MoF terms: free reuse with "
+                                     "attribution (government standard terms of use)"))
+V._reg(V.ReleaseSource("snb_2y", "Swiss National Bank (data portal)", "snb_csv", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("CHF:2J", "y2:CH"),), families=("rate_diff_2y",),
+                       reference="data.snb.ch/api/cube/rendeiduebd/data/csv/en: spot rates on Swiss Confederation "
+                                 "bonds, 2 years (weekly in the early years, daily later); next-day lag. The older "
+                                 "cubes rendoblid/rendoblim stopped in July 2025"))
+V._reg(V.ReleaseSource("rba_2y", "Reserve Bank of Australia (table F2)", "rba_csv", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("FCMYGBAG2D", "y2:AU"),), families=("rate_diff_2y",),
+                       reference="rba.gov.au/statistics/tables/csv/f2-data.csv: Australian Government 2-year bond, "
+                                 "interpolated, daily from September 2013 (CC BY 4.0); next-day lag. Earlier days are "
+                                 "only in xls-hist/f02dhist.xls, which needs an xls reader (not built)"))
+V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("2", "y2:GB"),), families=("rate_diff_2y",),
+                       reference="bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip "
+                                 "(history from 1979) and latest-yield-curve-data.zip (the current month): UK "
+                                 "nominal government spot curve, 2 years (fitted by the Bank; the IADB has no 2-year "
+                                 "series); next-day lag"))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
                        "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
@@ -432,7 +461,8 @@ CATALOGUE.update({
     "industrial_production": ("capture", "oecd_mei_revisions (PRVM year on year; CO and TH missing)"),
     "hdd_anomaly": ("derived_public", "cpc_hdd + cpc_cdd (week deviation from normal, summed)"),
     "oni_index": ("capture", "cpc_oni (latest-only; 150-day lag)"),
-    "rate_diff_2y": ("derived_public", "fred_dgs2 + boc_2y riksbank_2y ecb_yc_2y (other economies: REAL_DATA 13)"),
+    "rate_diff_2y": ("derived_public", "fred_dgs2 + boc_2y riksbank_2y ecb_yc_2y mof_jgb_2y snb_2y rba_2y boe_glc_2y "
+                                       "(other economies: REAL_DATA 19)"),
     "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets alfred_gdp oecd_mei_revisions "
                                      "(BoE, SNB, Riksbank: manual)"),    "bill_supply": ("capture", "fiscal_auctions (bills offered minus public-held bills maturing, per announcement "
                                "day)"),
@@ -522,6 +552,10 @@ _DERIVED = {
     "rate_diff_2y:CA": {"op": "diff", "inputs": ["y2:CA", "ust_2y"]},
     "rate_diff_2y:SE": {"op": "diff", "inputs": ["y2:SE", "ust_2y"]},
     "rate_diff_2y:EU": {"op": "diff", "inputs": ["y2:EU", "ust_2y"]},
+    "rate_diff_2y:JP": {"op": "diff", "inputs": ["y2:JP", "ust_2y"]},
+    "rate_diff_2y:CH": {"op": "diff", "inputs": ["y2:CH", "ust_2y"]},
+    "rate_diff_2y:AU": {"op": "diff", "inputs": ["y2:AU", "ust_2y"]},
+    "rate_diff_2y:GB": {"op": "diff", "inputs": ["y2:GB", "ust_2y"]},
     # Fed assets (millions) over nominal GDP (billions, SAAR), per cent
     "cb_balance_sheets:fed": {"op": "ratio_asof", "inputs": ["fed_assets", "us_gdp"], "scale": 0.001},
     "cp_spread": {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]},
@@ -545,12 +579,15 @@ _CHAINS = {
                                                                  "inputs": ["cb_share:boj", "cb_balance_sheets:fed"]})],
 }
 _OECD_GAPS = {"CO", "TH"}          # not in the OECD revisions database (research note, 21 Dec 2026)
-_Y2_PLAN = {"AU": "RBA table F2 (free xls; adapter not built)", "JP": "MoF JGB yields csv (free; adapter not built)",
-            "CH": "SNB data portal (free; adapter not built)", "GB": "BoE yield curve files (free; layout unverified)",
-            "NZ": "RBNZ table B2 (terms and layout unverified)", "NO": "Norges Bank (2-year tenor unverified)",
-            "KR": "BOK ECOS (free key needed)", "TH": "BOT API (unverified)", "CL": "BCCh API (free registration)",
-            "MX": "Banxico SIE (free token; 2-year tenor unverified)", "CZ": "CNB ARAD (unverified)",
-            "HU": "AKK (unverified)"}
+_Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
+            "NO": "Norges Bank GOVT_GENERIC_RATES has 3, 5 and 10 years and bills, no 2-year tenor: a proxy or "
+                  "interpolation is chat 02's choice",
+            "KR": "BOK ECOS (free API key needed; owner registers)", "TH": "BOT API (free API key needed)",
+            "CL": "BCCh API (free registration needed)", "MX": "Banxico SIE (free token needed)",
+            "CZ": "CNB ARAD (free API key needed)", "HU": "AKK benchmark yields (page moved; not found)",
+            "PL": "no free official daily 2-year series found", "BR": "no free official daily 2-year series "
+                  "found (Tesouro Direto prices are a possible route)", "CO": "BanRep TES curve (not verified)",
+            "ZA": "SARB (not verified)"}
 
 # event references: (source, type, attribute, where key or None); the attribute names are the capture contract of
 # the event rows (EVENT_COLLECTION_RULES_DRAFT.md for the judgement-based ones)
