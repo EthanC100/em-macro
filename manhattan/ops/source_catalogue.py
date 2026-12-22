@@ -25,6 +25,8 @@ both conservative, so a value is never usable before it could have been publishe
 """
 from __future__ import annotations
 
+import re
+
 from datetime import date, time
 
 from . import vintages as V
@@ -55,7 +57,7 @@ FAMILY_COUNTS = {
     "spr_sales": 1, "syndication_dates": 1, "tic_official": 1, "tips10_yield": 1, "tot_index": 1,
     "tourism_season_dates": 1, "unica_mix": 1, "unscheduled_cb_moves": 1, "us_de_10y": 1, "us_fiscal": 1,
     "us_mint_sales": 1, "us_surveys": 3, "usda_cash_basis": 1, "usda_exports": 1, "usda_flash_sales": 1,
-    "usda_meat_cutout": 1, "ust10_yield": 1, "ust_announcements": 1, "ust_auction_dates": 1, "ust_coupon_sizes": 1,
+    "usda_meat_cutout": 1, "ust10_yield": 1, "ust_announcements": 1, "ust_auction_dates": 1, "ust_coupon_sizes": 1, "ust_refunding_sizes": 1,
     "ust_fly_h15": 1, "ust_refunding_dates": 1, "ust_ret_since_foreign_close": 1, "wasde_dates": 1,
     "weather_windows": 1, "wheat_corn_ratio": 1, "wti_spot": 2,
     # batches 5-6 (c8c485d)
@@ -328,7 +330,8 @@ V._reg(V.ReleaseSource("rba_2y", "Reserve Bank of Australia (table F2)", "rba_cs
                        reference="rba.gov.au/statistics/tables/csv/f2-data.csv: Australian Government 2-year bond, "
                                  "interpolated, daily from September 2013 (CC BY 4.0). F2 is updated weekly, on Fridays, "
                                  "for yields up to 2 business days earlier (RBA release schedule; chat 04's look-ahead "
-                                 "audit A1): lag 12 calendar days (at least 8 business days, after every such Friday). "
+                                 "audit A1): lag 12 calendar days (at least 8 business days, after every such Friday), 16 for values "
+                                 "dated 20 December to 2 January (Z5: the Christmas release may be skipped). "
                                  "Earlier days are only in xls-hist/f02dhist.xls, which needs an xls reader (not built)"))
 V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
@@ -500,6 +503,9 @@ CATALOGUE.update({
     "cb_balance_sheets": ("capture", "fred_walcl fred_ecbassetsw fred_jpnassets alfred_gdp oecd_mei_revisions "
                                      "(BoE, SNB, Riksbank: manual)"),    "bill_supply": ("capture", "fiscal_auctions (bills offered minus public-held bills maturing, per announcement "
                                "day)"),
+    "ust_refunding_sizes": ("capture", "fiscal_auctions (fiscaldata_auctions layout): the coupon sizes announced on "
+                                       "each quarterly refunding statement day, released that day; chat 02's declared "
+                                       "substitute for ust_coupon_sizes (chat 04's consistency audit Z3)"),
     "ust_coupon_sizes": ("manual_capture", "the quarterly refunding statements (treasury.gov, free) are prose whose "
                                            "wording changes across 2000-2019 and often gives no size for the monthly "
                                            "tenors ('maintain at current levels', 'rise in a gradual manner'): not "
@@ -673,6 +679,12 @@ _CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root>
     "downbeta": ({"name": "downbeta", "equity_domain": "equity", "index_root": "ES"},
                  "derived.fx_downbeta on the commodity domain: downside_beta (252) on ES returns, ES-down rows"),
 }
+# chat 02's FX characteristics on the H.10 panel (hte_bundles computes them from the pair's cum view; no other data)
+FX_CHARACTERISTICS = {
+    "w52": "52-week-high proximity (252 rows) of the cum view", "streak": "signed run of same-sign returns",
+    "skew252": "return skewness over 252 rows", "skew126": "return skewness over 126 rows",
+    "seas": "same-calendar-month return seasonality", "beta252": "basket_beta over 252 rows (the H.10 basket)",
+    "rvol20": "realised volatility over 20 rows"}
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
            "pgm_ratio": ("commodity", "pgm"), "sep_dots_gap": ("rates", "sep_dots_gap"),
            "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
@@ -765,6 +777,13 @@ def panel_name(ref: str) -> dict:
             return {**base, "kind": "panel", "domain": "fx", "root": sub.split(":", 1)[1], "view": "holiday_ret",
                     "feature": {"name": "holiday_ret", "calendar": "calendar:holidays:UK+JP"},
                     "function": "derived.holiday_ret", "centres": ["UK", "JP"]}
+        char, _, pair = sub.partition(":")
+        if char in FX_CHARACTERISTICS and pair:
+            return {**base, "kind": "panel", "domain": "fx", "root": pair, "view": "cum",
+                    "characteristic": char, "function": FX_CHARACTERISTICS[char]}
+        if re.fullmatch(r"[A-Z]{3}", sub):                  # a currency: its H.10 pair against the dollar
+            pair = f"FX_{sub}USD" if sub in ("EUR", "GBP", "AUD", "NZD") else f"FX_USD{sub}"
+            return {**base, "kind": "panel", "domain": "fx", "root": pair, "view": "cum", "currency": sub}
         return {**base, "kind": "panel", "domain": "fx", "root": sub, "view": "cum"}
     if status == "capture":
         srv = serving(key)

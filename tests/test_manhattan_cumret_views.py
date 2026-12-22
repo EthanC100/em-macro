@@ -97,3 +97,18 @@ def test_the_cme_limit_schedule_covers_the_five_roots_and_marks_its_gaps_unknown
     assert math.isnan(in_force("ZW", date(2017, 6, 1)))                     # the 2016-11 .. 2017-11 gap
     assert in_force("ZW", date(2018, 6, 1)) == 35.0 and in_force("LE", date(2016, 1, 4)) == 3.0
     assert all(in_force(r, date(2010, 1, 4)) > 0 for r in LIMIT)             # every root known from 2010
+
+
+def test_h10_logfx_characteristics_and_currencies_are_typed():
+    """Master's item 3: chat 02's h10_logfx:<characteristic>:<pair> refs are characteristics of the pair's cum view
+    (computed in hte_bundles), and h10_logfx:<CCY> is the currency's H.10 pair against the dollar; Z3:
+    ust_refunding_sizes is catalogued."""
+    for char in ("w52", "streak", "skew252", "skew126", "seas", "beta252", "rvol20"):
+        r = SC.panel_name(f"h10_logfx:{char}:FX_USDMXN")
+        assert (r["kind"], r["domain"], r["root"], r["view"], r["characteristic"]) == ("panel", "fx", "FX_USDMXN",
+                                                                                       "cum", char)
+    assert SC.panel_name("h10_logfx:CNY")["root"] == "FX_USDCNY" and SC.panel_name("h10_logfx:GBP")["root"] == "FX_GBPUSD"
+    assert SC.panel_name("h10_logfx:partners:FX_EURUSD")["kind"] == "unserved"
+    assert SC.panel_name("h10_logfx:usd_broad")["kind"] == "derived"
+    z3 = SC.panel_name("ust_refunding_sizes")
+    assert z3["kind"] == "series" and z3["sources"] == ["fiscal_auctions"]

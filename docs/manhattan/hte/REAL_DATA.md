@@ -1106,3 +1106,16 @@ day before. Two changes stop it flagging every Fed and BoC decision:
   filters on `country` and `unscheduled_cb_moves` on `bank`. `vintages.decision_bank` lower-cases the bank, or
   fills it from the country (US→fed, CA→boc, GB→boe, EA→ecb, ...).
 
+## 25. FX characteristic refs, Z3 and Z5 (master's item 3, 22 December 2026)
+
+- **`h10_logfx:<characteristic>:<pair>`** (`w52`, `streak`, `skew252`, `skew126`, `seas`, `beta252`, `rvol20`) now
+  resolve as the pair's fx-panel `cum` view with a `characteristic` field. Chat 02's `hte_bundles` computes the
+  characteristic from that view, so no other data is needed (`source_catalogue.FX_CHARACTERISTICS`). Before, they
+  resolved to a root such as `w52:FX_EURUSD`. `partners` stays unserved: it needs Comtrade weights.
+- **`h10_logfx:<CCY>`** (CNY, JPY, GBP, ...) is the currency's H.10 pair against the dollar (`FX_USDCNY`,
+  `FX_GBPUSD`), with a `currency` field.
+- **Z3.** `ust_refunding_sizes` is catalogued as a `capture` of `fiscal_auctions`. It is released on the refunding
+  statement day, and it is chat 02's declared substitute for `ust_coupon_sizes`.
+- **Z5.** `rba_2y` values dated 20 December to 2 January use a lag of 16 days, in case RBA F2 skips its Christmas
+  Friday release; all other dates keep 12 (`vintages.YEAR_END_LAG`, `lag_days`).
+

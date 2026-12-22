@@ -100,3 +100,12 @@ def test_the_catalogue_serves_seven_of_nineteen_and_names_why_the_rest_are_not()
     for cc in set(ALL) - set(SERVED):
         assert got[cc]["kind"] == "unserved" and got[cc]["reason"] == "not_captured" and got[cc]["detail"]
     assert "3, 5 and 10" in got["NO"]["detail"] and "key" in got["KR"]["detail"]
+
+
+def test_z5_the_rba_lag_widens_over_the_year_end():
+    """Chat 04's consistency audit Z5: values dated 20 December to 2 January take 16 days (the Christmas Friday
+    release may be skipped); the rest keep 12."""
+    s = V.SOURCES["rba_2y"]
+    assert [V.lag_days(s, date(2019, m, d)) for m, d in ((12, 19), (12, 20), (12, 31), (1, 2), (1, 3))] == \
+        [12, 16, 16, 16, 12]
+    assert V.lag_days(V.SOURCES["mof_jgb_2y"], date(2019, 12, 24)) == 1          # other sources unchanged

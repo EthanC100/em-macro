@@ -735,6 +735,19 @@ def _meeting_days(tab: EventTable, bank: str | None, day: date, source: str) -> 
     return days
 
 
+# Sources whose publication pauses over the year end: values dated 20 December to 2 January take this lag instead of
+# ``release_lag_days`` (chat 04's consistency audit Z5: RBA F2 may skip the Christmas Friday).
+YEAR_END_LAG = {"rba_2y": 16}
+
+
+def lag_days(src: ReleaseSource, period: date) -> int:
+    """The declared lag of a row without a release date: ``release_lag_days``, or :data:`YEAR_END_LAG` for a period
+    dated 20 December to 2 January."""
+    if src.id in YEAR_END_LAG and ((period.month == 12 and period.day >= 20) or (period.month == 1 and period.day <= 2)):
+        return max(YEAR_END_LAG[src.id], src.release_lag_days or 0)
+    return src.release_lag_days
+
+
 def unscheduled_moves(tab: EventTable, source: str = "cb_decisions") -> list[tuple]:
     """Policy-rate decisions not on the bank's meeting calendar as it was known the day before the decision:
     [(bank, decision date, event_id, known_day)]. Calendars come from ``meeting`` events with a ``bank`` attribute
@@ -843,7 +856,7 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
         first_local.setdefault(src.id, retrieved.astimezone(ZoneInfo(cal.tz)).date())
         for s, p, v, rel in parse_vintage(src, raw):
             if rel is None and src.release_calendar is None:
-                rel = p + timedelta(days=src.release_lag_days)      # the declared conservative lag
+                rel = p + timedelta(days=lag_days(src, p))           # the declared conservative lag
             if rel is None:
                 if events is None:
                     raise VintageError(f"{src.id}: release dates come from {src.release_calendar}; pass the events")
