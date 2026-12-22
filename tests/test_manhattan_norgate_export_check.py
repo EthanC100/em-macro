@@ -107,3 +107,51 @@ def test_on_the_server_a_plain_parent_folder_is_not_a_repository(tmp_path):
     out, md = _export(tmp_path, markets=(("ZN", "ZN"),))
     r = C.check(out, md, ["ZN"], repo=tmp_path)                       # no .git: the Windows server's layout
     assert r["passed"], r["fix"]
+
+
+def _rewrite_manifest(out: Path):
+    rows = list(csv.DictReader(open(out / "manifest.csv")))
+    for e in rows:
+        p = out / e["file"]
+        e["bytes"], e["sha256"] = p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()
+    with open(out / "manifest.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_a_header_only_metadata_file_is_a_fix_not_a_pass(tmp_path):
+    out, md = _export(tmp_path)
+    hdr = (md / "metadata.csv").read_text().splitlines()[0]
+    (md / "metadata.csv").write_text(hdr + "\n")
+    r = C.check(out, md, ["ZN", "LBR"], repo=tmp_path / "repo")
+    assert not r["passed"]
+    assert any("metadata.csv has no rows" in x for x in r["fix"])
+    assert C.main([str(out), "--metadata", str(md), "--markets", "additions"]) == 1
+
+
+def test_a_market_with_no_metadata_rows_is_a_fix(tmp_path):
+    out, md = _export(tmp_path)
+    lines = (md / "metadata.csv").read_text().splitlines()
+    (md / "metadata.csv").write_text("\n".join(l for l in lines if not l.startswith("LBR,")) + "\n")
+    r = C.check(out, md, ["ZN", "LBR"], repo=tmp_path / "repo")
+    assert not r["passed"]
+    assert any(x.startswith("LBR: no metadata rows") for x in r["fix"])
+    assert any(x.startswith("ZN:") for x in r["ok"])
+
+
+def test_malformed_csvs_are_fixes_not_tracebacks(tmp_path, capsys):
+    out, md = _export(tmp_path)
+    (out / "contracts" / "ZN" / "ZN-2003H.csv").write_text(
+        "date,open,high,low,close,volume,open_interest\n2002-01-02,1,1,1\n")              # short row
+    (out / "contracts" / "LBR" / "LBR-2003H.csv").write_bytes(
+        b"date,open,high,low,close,volume,open_interest\n2022-09-01,1,1,1,1,\xff\xfe,2\n")  # not UTF-8
+    _rewrite_manifest(out)
+    r = C.check(out, md, ["ZN", "LBR"], repo=tmp_path / "repo")
+    text = " | ".join(r["fix"])
+    assert "ZN: contracts/ZN/ZN-2003H.csv is not a readable CSV (re-export)" in text
+    assert "LBR: contracts/LBR/LBR-2003H.csv is not a readable CSV (re-export)" in text
+    (md / "metadata.csv").write_bytes(b"\xff\xfe\x00bad")
+    (out / "coverage.csv").write_bytes(b"\xff\xfe\x00bad")
+    assert C.main([str(out), "--metadata", str(md), "--markets", "all"]) == 1
+    assert "not a readable CSV" in capsys.readouterr().out

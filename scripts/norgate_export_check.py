@@ -69,6 +69,25 @@ def _inside(path: Path, root: Path) -> bool:
         return False
 
 
+class _Unreadable(Exception):
+    pass
+
+
+def _rows(p: Path, need: tuple = ()) -> list[dict]:
+    """Every row of a CSV as dicts; a file that is not UTF-8, is malformed, or lacks a needed column raises
+    _Unreadable (the caller prints a FIX, never a traceback)."""
+    try:
+        with open(p, encoding="utf-8-sig", newline="") as f:
+            rd = csv.DictReader(f)
+            rows = list(rd)
+            cols = rd.fieldnames or []
+    except (UnicodeDecodeError, csv.Error, OSError) as e:
+        raise _Unreadable(p.name) from e
+    if any(c not in cols for c in need):
+        raise _Unreadable(p.name)
+    return rows
+
+
 def check(folder: Path, metadata: Path | None, markets: list[str], first_decision: date = FIRST_DECISION,
           repo: Path = REPO, verify_hashes: bool = True) -> dict:
     folder = Path(folder)
@@ -101,8 +120,12 @@ def check(folder: Path, metadata: Path | None, markets: list[str], first_decisio
     if not man_p.exists() or not cov_p.exists():
         fix.append("manifest.csv or coverage.csv is missing: run the export again with the 'all' command.")
         return {"fix": fix, "note": note, "ok": ok, "passed": False}
-    manifest = list(csv.DictReader(open(man_p, encoding="utf-8-sig", newline="")))
-    coverage = {r["market"]: r for r in csv.DictReader(open(cov_p, encoding="utf-8-sig", newline=""))}
+    try:
+        manifest = _rows(man_p, ("file",))
+        coverage = {r["market"]: r for r in _rows(cov_p, ("market",))}
+    except _Unreadable as e:
+        fix.append(f"{e} is not a readable CSV: run the export again into an empty folder.")
+        return {"fix": fix, "note": note, "ok": ok, "passed": False, "needed_start": need.isoformat()}
     bad_files = []
     for r in manifest:
         p = folder / r["file"]
@@ -134,10 +157,17 @@ def check(folder: Path, metadata: Path | None, markets: list[str], first_decisio
         if not mp.exists():
             fix.append(f"No metadata.csv in {metadata}: run 'norgate_export.py metadata' for the same markets.")
         else:
-            meta_rows = list(csv.DictReader(open(mp, encoding="utf-8-sig", newline="")))
-            if meta_rows and "first_notice_date" not in meta_rows[0]:
-                fix.append("metadata.csv has no first_notice_date column: run the current norgate_export.py "
-                           "metadata command.")
+            try:
+                meta_rows = _rows(mp, ("market", "contract"))
+            except _Unreadable:
+                fix.append("metadata.csv is not a readable CSV: run the metadata command again for the same "
+                           "markets.")
+            else:
+                if not meta_rows:
+                    fix.append("metadata.csv has no rows: run the metadata command for the same markets.")
+                elif "first_notice_date" not in meta_rows[0]:
+                    fix.append("metadata.csv has no first_notice_date column: run the current norgate_export.py "
+                               "metadata command.")
     else:
         fix.append("No --metadata folder given: the screen needs each contract's first notice date. Run "
                    "'norgate_export.py metadata' and pass its folder.")
@@ -145,11 +175,13 @@ def check(folder: Path, metadata: Path | None, markets: list[str], first_decisio
     for code in markets:
         if code in NE.NOT_IN_SUBSCRIPTION:
             continue
+        n_fix = len(fix)
         cov = coverage.get(code)
         want = NE.TARGETS[code]
         if cov is None or cov.get("status") in ("MISSING", "NO_CONTRACTS", ""):
             fix.append(f"{code}: not exported (coverage says {cov.get('status') if cov else 'nothing'}). Check "
-                       f"all_markets.csv for Norgate's spelling of the same contract (expected {', '.join(want)}).")
+                       f"all_markets.csv for Norgate's spelling of the same contract (expected {', '.join(want)}), or "
+                       "--markets is not the group you exported.")
             continue
         if cov.get("norgate_symbol") not in want:
             fix.append(f"{code}: exported as {cov.get('norgate_symbol')!r}, expected {', '.join(want)}: a "
@@ -164,32 +196,40 @@ def check(folder: Path, metadata: Path | None, markets: list[str], first_decisio
         if cont:
             fix.append(f"{code}: {len(cont)} file(s) are not individual contracts (first: {cont[0]}); the screen "
                        "needs raw contracts only, never continuous or back-adjusted series.")
-        empty, no_act, bad_hdr = [], 0, []
+        empty, no_act, bad_hdr, unreadable = [], 0, [], []
         for r in rows:
             p = folder / r["file"]
             if not p.exists():
                 continue
-            with open(p, encoding="utf-8-sig", newline="") as f:
-                rd = csv.reader(f)
-                hdr = next(rd, [])
-                if hdr != NE.OUT_COLUMNS:
-                    bad_hdr.append(r["file"])
-                    continue
-                n = vol = oi = 0
-                for line in rd:
-                    n += 1
-                    vol += bool(line[5].strip())
-                    oi += bool(line[6].strip())
+            try:
+                with open(p, encoding="utf-8-sig", newline="") as f:
+                    rd = csv.reader(f)
+                    hdr = next(rd, [])
+                    if hdr != NE.OUT_COLUMNS:
+                        bad_hdr.append(r["file"])
+                        continue
+                    n = vol = oi = 0
+                    for line in rd:
+                        if len(line) != len(NE.OUT_COLUMNS):
+                            raise ValueError("short or long row")
+                        n += 1
+                        vol += bool(line[5].strip())
+                        oi += bool(line[6].strip())
+            except (UnicodeDecodeError, csv.Error, ValueError):
+                unreadable.append(r["file"])
+                continue
             if n == 0:
                 empty.append(r["file"])
             if n and not (vol and oi):
                 no_act += 1
+        for u in unreadable:
+            fix.append(f"{code}: {u} is not a readable CSV (re-export).")
         if bad_hdr:
             fix.append(f"{code}: {len(bad_hdr)} file(s) without the columns {','.join(NE.OUT_COLUMNS)} "
                        f"(first: {bad_hdr[0]}).")
         if empty:
             fix.append(f"{code}: {len(empty)} contract file(s) have no rows (first: {empty[0]}).")
-        if no_act == len(rows):
+        if no_act and no_act == len(rows) - len(unreadable) - len(bad_hdr):
             fix.append(f"{code}: volume or open interest is empty in every contract (the screen's costs and "
                        "activity columns need them).")
         elif no_act:
@@ -207,13 +247,15 @@ def check(folder: Path, metadata: Path | None, markets: list[str], first_decisio
                             "(that is Norgate's own start; nothing to re-export).")
         if meta_rows:
             missing_meta = [r["contract"] for r in rows if (code, r.get("contract")) not in meta_by]
-            if missing_meta:
+            if not any(mk == code for mk, _ in meta_by):
+                fix.append(f"{code}: no metadata rows at all. Run the metadata command for the same markets.")
+            elif missing_meta:
                 fix.append(f"{code}: {len(missing_meta)} contract(s) have no metadata row (first: "
                            f"{missing_meta[0]}). Run the metadata command for the same markets.")
             fn = sum(bool(meta_by.get((code, r.get("contract")), {}).get("first_notice_date")) for r in rows)
             if fn == 0:
                 note.append(f"{code}: no first notice date in the metadata (normal for a cash-settled market).")
-        if not any(code in x for x in fix):
+        if len(fix) == n_fix:
             ok.append(f"{code}: {len(rows)} contracts under {cov['norgate_symbol']}, {cov['status']}, from {first}.")
     return {"fix": fix, "note": note, "ok": ok, "passed": not fix, "needed_start": need.isoformat()}
 

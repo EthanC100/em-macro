@@ -40,6 +40,9 @@ folder names. The server costs its normal hourly rate while it is on, so stop it
    ```
 3. **Copy the current scripts** from main to `C:\horizons-norgate\`: `norgate_export.py` and, beside it,
    `norgate_export_check.py`, as in the November run (for example, base64 inside an SSM command).
+Each SSM command runs in a new PowerShell session, so variables from one step don't carry over. Every command
+below sets its own variables (`$py`, `$out`, `$meta`); paste each block whole.
+
 4. **Export the additions**, about 20–40 minutes for 17 markets. This is an estimate: the November runs
    were not timed. Output: `C:\norgate-export\2026-12_additions\`.
    ```powershell
@@ -53,26 +56,32 @@ folder names. The server costs its normal hourly rate while it is on, so stop it
 5. **Export their metadata into its own folder**, about 5–10 minutes. Output:
    `C:\norgate-export\2026-12_additions_metadata\`.
    ```powershell
-   & $py -I C:\horizons-norgate\norgate_export.py metadata --markets additions --out C:\norgate-export\2026-12_additions_metadata
+   $py = 'C:\Program Files\Python312\python.exe'
+   $meta = 'C:\norgate-export\2026-12_additions_metadata'
+   & $py -I C:\horizons-norgate\norgate_export.py metadata --markets additions --out $meta
    ```
-6. **Push both folders to em-macro-data.** Use step 4 of "Rerunning" in `docs/infra/norgate_pipeline.md`, running
-   the `robocopy`, `add`, `commit` and `push` lines once per folder:
-   - `$out` → `norgate\2026-12_additions`
+6. **Check the export before pushing anything** (a minute; it prints PASS, or a FIX list in plain English):
+   ```powershell
+   $py = 'C:\Program Files\Python312\python.exe'
+   $out = 'C:\norgate-export\2026-12_additions'
+   $meta = 'C:\norgate-export\2026-12_additions_metadata'
+   & $py -I C:\horizons-norgate\norgate_export_check.py $out --metadata $meta --markets additions
+   ```
+   Go on only after PASS. Each FIX line says what to re-run; re-run it, then run this check again. NOTE lines are
+   fine: for example, LBR starts in 2022 because Norgate's own history does.
+7. **Push both folders to em-macro-data** (only after step 6 printed PASS). Use step 4 of "Rerunning" in
+   `docs/infra/norgate_pipeline.md`, running the `robocopy`, `add`, `commit` and `push` lines once per folder,
+   with full paths (not `$out`, which that session doesn't have):
+   - `C:\norgate-export\2026-12_additions` → `norgate\2026-12_additions`
    - `C:\norgate-export\2026-12_additions_metadata` → `norgate\2026-12_additions_metadata`
 
    About 5 minutes. **Never `/MIR` over the November folders** (`2026-11_futures`, `2026-11_financials`,
    `2026-11_metadata`): T20–T26 depend on them.
-6b. **Run this before stopping the server** (a minute; it prints PASS, or a FIX list in plain English):
-   ```powershell
-   & $py -I C:\horizons-norgate\norgate_export_check.py $out --metadata C:\norgate-export\2026-12_additions_metadata --markets additions
-   ```
-   PASS means safe to stop. Each FIX line says what to re-run. NOTE lines are fine: for example, LBR starts in
-   2022 because Norgate's own history does.
-7. **Stop the server:**
+8. **Stop the server:**
    ```bash
    scripts/aws_server.sh stop
    ```
-8. **Tell the master chat which markets came out MISSING.** Send the market codes and statuses from step 4's table
+9. **Tell the master chat which markets came out MISSING.** Send the market codes and statuses from step 4's table
    only, with no prices. A MISSING ICE code may only need another spelling of the same contract;
    `all_markets.csv` in the folder lists Norgate's names for that.
 
