@@ -1,0 +1,39 @@
+# Coverage: chat 02's needs_definition references (chat 03, 22 December 2026)
+
+Master's item: of chat 02's 1,462 references (snapshot `tests/data/chat02_refs_601d746.json`), 574 were answered
+`needs_definition`. Grouped by key, then classified: (i) derivable now from what chat 03 serves, (ii) needs a new
+free source, (iii) licensed or impossible. Regenerate the table with `python scripts/manhattan_coverage_table.py`.
+
+| key | refs | class | now |
+|---|---:|---|---|
+| norgate_cumret (characteristics, 13 kinds) | 455 | (i) | panel: the root's cum view + `characteristic` (chat 02's XS_CHARS / OWN_CHARS definitions, `PANEL_CHARACTERISTICS`); coskew252 needs ES (equity domain); activity characteristics need volume and open interest; seas is long-history only (B7-F270) |
+| norgate_cumret (two-root spreads `A_minus_B`) | 18 | (i) | panel view `diff`, legs +1 / -1 |
+| norgate_cumret (single roots) | 11 | (i) | panel view `cum` |
+| norgate_cumret (columns.py indices) | 3 | (i) | view `linear`: cattle_feeding_margin, oilshare, CC_minus_LCC_usd (GBP leg from H.10) |
+| norgate_cumret (period-to-date baskets) | 3 | (i) | view `ptd_basket`: TY_vs_world_mtd, cmdty_vs_ty_qtd, ES_vs_TY_mtd |
+| norgate_cumret:ZQ2 | 1 | (i) | the panel's ZQ2 spread root |
+| norgate_cumret:basismom (9 roots) | 9 | (i) for CL, CO, NG, HO, ZC, ZS, ZW, HG, GC; KC is (ii) | the root's M1M2 spread column; KC has no M1M2 spread in the panel |
+| norgate_cumret:corr63_ES_TY | 1 | undefined | not in chat 02's columns.py: chat 02 to define |
+| em_fx_spot | 9 | (i) | panel fx_spot root (FX_USDxxx) |
+| rrr_changes | 9 | (i) | event `cb_decisions:rrr_change:direction@country=XX` |
+| unscheduled_cb_moves | 4 | (i) | derived event (`vintages.with_unscheduled`) |
+| rating_actions, rating_upgrades_ig | 34 | event name ready; history a manual capture (licence unchecked) | event, `capture: manual` |
+| em_eurobond_dates | 5 | event name ready; manual capture (issuer press releases) | event, `capture: manual` |
+| export_bans, mine_disruptions, tariff_events, lng_train_starts | 6 | event name ready; manual capture (outcome-blind collection rule, for Ethan) | event, `capture: manual` |
+| hurricane_landfalls | 1 | (ii) NOAA HURDAT2 (free) | event, `capture: no adapter` |
+| record:dm_auction_dates | 1 | (ii) Finanzagentur, UK DMO, MoF JGB auction calendars (free) | unserved `not_captured` |
+| record:em_auction_dates | 1 | manual capture (one site per country) | unserved `manual_capture` |
+| em_real_5y | 9 | (ii)/(iii): no free official daily EM 5-year yield found | unserved `not_captured` |
+
+Labels map to the vendor panel's roots by `source_catalogue.LABEL_ROOTS` (03-D2), adopted from chat 02's
+`DRAFT_NORGATE_ROOTS` after checking each root against `instruments_draft.json`: G is the gilt (R), LGO is ICE
+gasoil (G), CO is Brent (B), TY is ZN, RX is FGBL, DU is FGBS, XM is XT, LCC is C, LSU is W.
+
+**Availability (no look-ahead).** Every panel value is computed runner-side from licensed settlements as known at
+the decision; a multi-leg view is known only when its latest leg is, each leg read at the traded domain's decision
+(hte_bundles.driver_shift). Each multi-leg answer lists its legs with their domains and says whether they cross
+domains. Values never enter this repository.
+
+**Still blocked by the panel, not by a definition:** roots awaiting the re-export (ZT, ZF, ZN, ZB, ZQ, CGB, FGBS, C,
+W, RC, XT, ZO, DC, OJ) and roots outside the subscription (JB, ALI). The answers name them; chat 02's executable
+counts decide what is servable today.

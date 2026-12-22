@@ -254,6 +254,11 @@ TYPED = {
                                     "roots have none (NaN); a spread takes its long leg's root"),
     "index_inclusion_dates": ("manual_capture", "index providers' announcements (JPM GBI-EM, FTSE WGBI, "
                                                 "Bloomberg): press releases, licence of the history unchecked"),
+    "dm_auction_dates": ("not_captured", "the DMOs' published auction calendars and results (Finanzagentur "
+                                         "Emissionsplanung, UK DMO gilt operations, MoF JGB auction results), all "
+                                         "free; event source dmo_calendars has no adapter yet (a new source)"),
+    "em_auction_dates": ("manual_capture", "EM debt offices' auction calendars (one site per country, PDFs and "
+                                           "press releases)"),
     "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),
     "opec_dates": ("manual_capture", "OPEC and OPEC+ meeting announcements (irregular, press releases)"),
     "ecb_purchase_dates": ("manual_capture", "Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions "

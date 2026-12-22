@@ -682,6 +682,9 @@ _EVENTS = {
     "gulf_shutins": ("energy_events", "gulf_shutin_report", "share", "product"),
 }
 _UNSERVED = {
+    "em_real_5y": ("not_captured", "local 5-year nominal yield less inflation (cpi_vintages): no free official "
+                                   "daily 5-year yield found for BR, CL, CO, CZ, HU, KR, MX, PL or ZA (the same "
+                                   "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
     "tot_index": ("not_captured", "public commodity prices and lagged Comtrade export weights are not captured"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
@@ -696,6 +699,176 @@ _CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root>
     "downbeta": ({"name": "downbeta", "equity_domain": "equity", "index_root": "ES"},
                  "derived.fx_downbeta on the commodity domain: downside_beta (252) on ES returns, ES-down rows"),
 }
+# 03-D2: chat 02's catalogue labels -> the vendor panel's roots (a Norgate root, or the instrument id for FX spot),
+# adopted from chat 02's DRAFT_NORGATE_ROOTS (claude/m02-families, hte_bundles.py) after checking every root against
+# instruments_draft.json. G is the gilt (R; ICE gasoil is LGO -> G), CO is Brent (B), TY is ZN, CN is CGB.
+LABEL_ROOTS = {
+    "TU": "ZT", "FV": "ZF", "TY": "ZN", "US": "ZB", "RX": "FGBL", "DU": "FGBS", "OAT": "FOAT", "BTP": "FBTP",
+    "G": "R", "JB": "JB", "XM": "XT", "CGB": "CGB", "CN": "CGB",
+    "CL": "CL", "CO": "B", "HO": "HO", "RB": "RB", "NG": "NG", "LGO": "G", "ZC": "ZC", "ZW": "ZW", "KE": "KE",
+    "ZS": "ZS", "ZM": "ZM", "ZL": "ZL", "ZO": "ZO", "KC": "KC", "RC": "RC", "SB": "SB", "LSU": "W", "CC": "CC",
+    "LCC": "C", "CT": "CT", "OJ": "OJ", "LE": "LE", "GF": "GF", "HE": "HE", "DC": "DC", "HG": "HG", "ALI": "ALI",
+    "GC": "GC", "SI": "SI", "PL": "PL", "PA": "PA", "ES": "ES",
+}
+# the vendor panel's calendar-spread roots (vendor_panel.SpreadSpec): name -> (domain, legs); ZQ2 is the second
+# 30-day fed funds contract (one rank-2 leg)
+PANEL_SPREADS = {"CL_M1M2": ("commodity", ("CL",)), "CO_M1M2": ("commodity", ("B",)), "NG_M1M2": ("commodity", ("NG",)),
+                 "HO_M1M2": ("commodity", ("HO",)), "ZC_M1M2": ("commodity", ("ZC",)),
+                 "ZS_M1M2": ("commodity", ("ZS",)), "ZW_M1M2": ("commodity", ("ZW",)),
+                 "HG_M1M2": ("commodity", ("HG",)), "GC_M1M2": ("commodity", ("GC",)),
+                 "TY_M1M2": ("rates", ("ZN",)), "FV_M1M2": ("rates", ("ZF",)), "US_M1M2": ("rates", ("ZB",)),
+                 "RX_M1M2": ("rates", ("FGBL",)), "DU_M1M2": ("rates", ("FGBS",)), "ZQ2": ("rates", ("ZQ",))}
+# chat 02's characteristics of a root's cumulative-return view (hte_bundles XS_CHARS / OWN_CHARS, columns.py), computed
+# runner-side on the licensed panel: name -> (window in rows, definition, extra inputs)
+_ACT = "volume and open interest (the panel's activity view)"
+PANEL_CHARACTERISTICS = {
+    **{k: (None, v, None) for k, v in {
+        "w52": "log distance below the trailing 252-row high of the cumulative log return (<= 0)",
+        "skew252": "population skewness of daily log returns over 252 rows (all present)",
+        "skew126": "population skewness of daily log returns over 126 rows (all present)",
+        "beta252": "OLS beta of daily log returns on the equal-weight basket of the given roots over 252 rows",
+        "rvol20": "annualised standard deviation (ddof 1) of daily log returns over 20 rows",
+        "streak": "signed length of the current run of same-sign daily returns (0 after a zero or missing return)",
+        "ret5": "5-row log return",
+        "resmom": "sum of r - b m over the last 126 rows, b the OLS slope of r on the equal-weight basket m over the "
+                  "126 rows before",
+        "idvol63": "standard deviation (ddof 1) of OLS residuals of r on the equal-weight basket over 63 rows",
+        "seas": "same-calendar-month mean return over 5 to 20 years: beyond HTE's 260-row warm-up, so a "
+                "long-history engine only (chat 02's B7-F270, 02-D24)"}.items()},
+    "coskew252": (252, "coskewness of daily log returns with ES returns over 252 rows, E[(r-mu)(m-mu_m)^2] / "
+                       "(sd_r var_m); ES moved by the cross-domain timing rule", "ES on the equity domain"),
+    "turnover63": (63, "mean of volume / open interest over 63 rows", _ACT),
+    "logoi": (1, "ln open interest", _ACT),
+    "cgo": (252, "(P - RP) / P, P = exp(cum), RP the Grinblatt-Han turnover-weighted price over 252 rows", _ACT),
+    "amihud": (21, "mean of |r| / dollar volume over 21 rows, x 1e6 (Amihud illiquidity)", _ACT),
+    "abvol_ret": (20, "r(t) where volume(t) is above 2x its mean over the 20 rows before, else 0", _ACT),
+    "lowvol_ret": (20, "r(t) where volume(t) is below 0.5x its mean over the 20 rows before, else 0", _ACT),
+    "cover_ret": (1, "r(t) where open interest falls (OI(t) < OI(t-1)), else 0; NaN on the row after a roll", _ACT),
+    "basismom": (None, "basis momentum on the root's own M1M2 calendar-spread column (B7-F269)", "<root>_M1M2"),
+}
+# period-to-date basket differences (columns.py): name -> (plus labels, minus labels, period)
+SIGNED_BASKETS = {"TY_vs_world_mtd": (("TY",), ("RX", "G", "JB"), "M"),
+                  "cmdty_vs_ty_qtd": (("CL", "CO", "NG", "ZC", "ZW", "ZS", "HG", "SB"), ("TY",), "Q"),
+                  "ES_vs_TY_mtd": (("ES",), ("TY",), "M")}
+# fixed-weight log indices of roots (columns.py): name -> ({label: weight}, {label: currency converted to USD})
+LINEAR_COLUMNS = {"cattle_feeding_margin": ({"LE": 1.0, "GF": -0.6, "ZC": -0.4}, {}),
+                  "oilshare": ({"ZL": 1.0, "ZM": -1.0}, {}),
+                  "CC_minus_LCC_usd": ({"CC": 1.0, "LCC": -1.0}, {"LCC": "GBP"})}
+_AVAIL = ("known at the latest leg's settlement: each leg is read as known at the decision of the traded domain "
+          "(the cross-domain timing rule, hte_bundles.driver_shift); never earlier than any input")
+
+
+def _draft_domains() -> dict:
+    import json
+    from pathlib import Path
+    d = json.loads((Path(__file__).resolve().parents[2] / "docs/manhattan/hte/reference/instruments_draft.json")
+                   .read_text())
+    out = {}
+    for i in d["instruments"]:
+        for k in (i.get("root"), i.get("id")):
+            if k and i.get("hte_domain"):
+                out.setdefault(k, i["hte_domain"])
+    out.update({k: v[0] for k, v in PANEL_SPREADS.items()})
+    return out
+
+
+_DOMAINS: dict = {}
+
+
+def panel_root(label: str):
+    """(domain, root) of a chat-02 label or a panel root, or None: LABEL_ROOTS, a draft root or id, a spread root."""
+    if not _DOMAINS:
+        _DOMAINS.update(_draft_domains())
+    root = LABEL_ROOTS.get(label, label)
+    if root not in _DOMAINS and re.fullmatch(r"[A-Z]{3}", label):
+        root = fx_pair(label)
+    return (_DOMAINS[root], root) if root in _DOMAINS else None
+
+
+def _legs(weights: dict, fx: dict | None = None):
+    """[{label, domain, root, weight}] (+ FX conversion legs), or the first unknown label."""
+    out = []
+    for lab, w in weights.items():
+        hit = panel_root(lab)
+        if not hit:
+            return lab
+        out.append({"label": lab, "domain": hit[0], "root": hit[1], "weight": w})
+        if fx and fx.get(lab):
+            fxh = panel_root(fx[lab])
+            if not fxh:
+                return fx[lab]
+            out.append({"label": fx[lab], "domain": fxh[0], "root": fxh[1], "weight": w})
+    return out
+
+
+def cumret_answer(base: dict, sub: str) -> dict | None:
+    """A ``norgate_cumret:<sub>`` reference as a view of the vendor panel (chat 02's hte_bundles definitions), or
+    None for the caller's default. Kinds: one root's cum view; a characteristic of it; a two-root log spread
+    (``A_minus_B``), a fixed-weight index (LINEAR_COLUMNS) or a period-to-date basket difference (SIGNED_BASKETS),
+    each with its legs; all runner-side on licensed settlements (no value in this repository)."""
+    def unserved(why, reason="needs_definition"):
+        return {**base, "kind": "unserved", "reason": reason, "detail": why}
+
+    def multi(view, legs, **kw):
+        if isinstance(legs, str):
+            return unserved(f"leg {legs!r} is not a panel root (LABEL_ROOTS / instruments_draft.json)")
+        doms = sorted({x["domain"] for x in legs})
+        return {**base, "kind": "panel", "view": view, "legs": legs, "domain": legs[0]["domain"],
+                "cross_domain": len(doms) > 1, "availability": _AVAIL, **kw}
+    char, _, lab = sub.partition(":")
+    if lab:
+        if char not in PANEL_CHARACTERISTICS:
+            return None
+        W, fn, needs = PANEL_CHARACTERISTICS[char]
+        if char == "basismom":
+            own = panel_root(lab)
+            sp = next((k for k, (_, legs) in PANEL_SPREADS.items() if k.endswith("_M1M2") and own
+                       and legs == (own[1],)), f"{lab}_M1M2")
+            hit = panel_root(sp)
+            if not hit:
+                return unserved(f"basis momentum needs the {sp} calendar spread, which the panel does not build",
+                                "not_captured")
+            return {**base, "kind": "panel", "domain": hit[0], "root": hit[1], "view": "cum", "characteristic": char,
+                    "function": fn, "availability": _AVAIL}
+        hit = panel_root(lab)
+        if not hit:
+            return unserved(f"{lab!r} is not a panel root (LABEL_ROOTS / instruments_draft.json)")
+        out = {**base, "kind": "panel", "domain": hit[0], "root": hit[1], "view": "cum", "characteristic": char,
+               "function": fn, "availability": _AVAIL}
+        if char == "seas":
+            out["long_history"] = True
+        if W:
+            out["window"] = W
+        if needs:
+            out["needs"] = needs
+        if lab != hit[1]:
+            out["label"] = lab
+        return out
+    if sub in SIGNED_BASKETS:
+        plus, minus, period = SIGNED_BASKETS[sub]
+        lp = _legs({x: 1.0 / len(plus) for x in plus})
+        lm = _legs({x: -1.0 / len(minus) for x in minus})
+        legs = lp if isinstance(lp, str) else lm if isinstance(lm, str) else lp + lm
+        return multi("ptd_basket", legs, period=period,
+                     function=f"period-to-date ({period}) equal-weight basket difference of cum views; NaN if any leg "
+                              "is NaN (columns.py)")
+    if sub in LINEAR_COLUMNS:
+        w, fx = LINEAR_COLUMNS[sub]
+        return multi("linear", _legs(w, fx), function="sum of weight x cum view per leg (columns.py); an FX leg "
+                                                      "converts a non-USD leg to USD (H.10 spot as published)")
+    if "_minus_" in sub:
+        a, b = sub.split("_minus_", 1)
+        return multi("diff", _legs({a: 1.0, b: -1.0}), function="two-root log spread c_A - c_B (same-contract cum "
+                                                                 "views)")
+    hit = panel_root(sub)
+    if hit:
+        out = {**base, "kind": "panel", "domain": hit[0], "root": hit[1], "view": "cum"}
+        if sub != hit[1]:
+            out["label"] = sub
+        return out
+    return None
+
+
 def fx_pair(x: str) -> str:
     """A currency code's H.10 pair against the dollar (EUR -> FX_EURUSD, CNY -> FX_USDCNY); a pair id is unchanged."""
     if re.fullmatch(r"[A-Z]{3}", x):
@@ -754,6 +927,12 @@ def panel_name(ref: str) -> dict:
     else:
         out = _panel_name(ref)
     out["keying"] = keying(out.get("key") or key)
+    if out.get("kind") == "event":
+        src0 = (out.get("sources") or [""])[0]
+        if src0 in MANUAL_EVENT_SOURCES:
+            out["capture"] = "manual: " + MANUAL_EVENT_SOURCES[src0]
+        elif src0 in UNCAPTURED_EVENT_SOURCES:
+            out["capture"] = "no adapter: " + UNCAPTURED_EVENT_SOURCES[src0]
     if ref in HISTORY_NOTES:
         out["history_note"] = HISTORY_NOTES[ref]
     return out
@@ -827,6 +1006,17 @@ def _panel_name(ref: str) -> dict:
         elif view == "downbeta":
             out["needs"] = "ES in the vendor panel's equity domain (December additions, 03-D23)"
         return out
+    if key == "norgate_cumret":
+        ans = cumret_answer(base, sub)
+        if ans is not None:
+            return ans
+    if key == "em_fx_spot" and panel_root(sub):
+        dom, root = panel_root(sub)
+        return {**base, "kind": "panel", "domain": dom, "root": root, "view": "cum", "currency": sub}
+    if key in _EVENT_WINDOWS:
+        ev = event_window_name(key, sub)
+        ev.pop("event_source", None), ev.pop("entity", None)
+        return {**base, **ev}
     if key == "fx_risk_betas":
         kind, _, root = sub.partition(":")
         root = fx_pair(root)
@@ -885,6 +1075,19 @@ _EVENT_WINDOWS = {
     "lng_train_starts": ("commodity_policy_events", "lng_train_start", None, None, lambda x: None),
     "hurricane_landfalls": ("nhc_events", "landfall", "category", None, lambda x: None),
     "tariff_events": ("commodity_policy_events", "tariff", "direction", "commodity", lambda x: x),
+    "rrr_changes": ("cb_decisions", "rrr_change", "direction", "country", lambda x: x),
+}
+# event sources without an automated capture: the name is ready, the history is a manual (rule-based) collection
+MANUAL_EVENT_SOURCES = {
+    "agency_ratings": "rating-agency press releases; the licence of the history is unchecked (manual capture)",
+    "issuance_events": "sovereign eurobond pricings from issuer press releases (manual capture)",
+    "commodity_policy_events": "outcome-blind collection rule (EVENT_COLLECTION_RULES_DRAFT.md, for Ethan): a "
+                               "manual capture",
+}
+# event sources a free public file could fill: no adapter yet (a new source to build)
+UNCAPTURED_EVENT_SOURCES = {
+    "nhc_events": "NOAA's HURDAT2 best-track file (free, nhc.noaa.gov/data/hurdat) records US landfalls (record "
+                  "identifier L); no adapter yet",
 }
 DERIVED_EVENT_SOURCES = {"unscheduled_cb_moves": "ops.vintages.with_unscheduled (from cb_decisions)"}
 

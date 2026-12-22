@@ -5,7 +5,7 @@
 
 ``refs.json``: a snapshot of chat 02's references ({"refs": [...]} or {"refs": {key: [...]}}); by default the latest
 ``tests/data/chat02_refs_*.json``. One row per reference: key, keying (instrument / entity / none), kind (series,
-event, derived, panel, runner_derived, unserved), the reason when unserved, the vintage flag (latest-only; revised history), the
+event, derived, panel, runner_derived, unserved), the reason when unserved, the vintage flag (latest-only; revised history), how an event's history is captured (manual, no adapter), the
 sources, and the first day of history where it was checked (``source_catalogue.HISTORY_FROM``). A summary by kind follows the table.
 """
 from __future__ import annotations
@@ -24,7 +24,8 @@ sys.path.insert(0, str(ROOT))
 from manhattan.ops import record_calendars as RC  # noqa: E402,F401  (registers the calendars)
 from manhattan.ops import source_catalogue as SC  # noqa: E402
 
-COLUMNS = ("ref", "key", "keying", "kind", "reason", "vintage", "sources", "history_from", "name_or_view")
+COLUMNS = ("ref", "key", "keying", "kind", "reason", "vintage", "capture", "sources", "history_from",
+           "name_or_view")
 
 
 def _refs(path: Path) -> list[str]:
@@ -65,7 +66,8 @@ def row(ref: str) -> dict:
     starts = [f"{s} {SC.HISTORY_FROM[s]}" for s in sources if s in SC.HISTORY_FROM]
     return {"ref": ref, "key": p.get("key") or ref.partition(":")[0], "keying": p.get("keying", ""),
             "kind": p.get("kind", ""), "reason": p.get("reason", ""), "vintage": "; ".join(x for x in (p.get("vintage", ""), "revised history" if p.get("history_note") else "") if x),
-            "sources": " ".join(sources), "history_from": "; ".join(starts),
+            "capture": p.get("capture", "").partition(":")[0], "sources": " ".join(sources),
+            "history_from": "; ".join(starts),
             "name_or_view": p.get("name") or (f"{p.get('domain')}:{p.get('root')}" if p.get("root") else "")
             or p.get("function", "")}
 

@@ -131,10 +131,10 @@ def test_every_panel_root_of_chat_02s_refs_is_a_real_column_or_a_declared_charac
         if p.get("kind") != "panel":
             continue
         n += 1
+        roots = [x["root"] for x in p["legs"]] if p.get("legs") else [p.get("root")]
         if p.get("characteristic"):
-            assert p["characteristic"] in SC.FX_CHARACTERISTICS and ":" not in p["root"] and p["root"] in known
-        elif p.get("root") not in known:
-            bad.append((r, p.get("root")))
+            assert p["characteristic"] in SC.FX_CHARACTERISTICS or p["characteristic"] in SC.PANEL_CHARACTERISTICS
+        bad += [(r, x) for x in roots if x not in known and x not in SC.PANEL_SPREADS or ":" in str(x)]
     assert n > 300 and bad == [], bad[:10]
 
 
