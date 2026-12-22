@@ -34,57 +34,104 @@ from . import store as ST
 LAG_DAYS = 7
 
 
-def _days_and_net(series: dict) -> tuple[list[str], dict]:
-    """``series``: {executable: (dates, net)} (any order, NaN allowed) -> one shared day list and aligned arrays."""
-    days = sorted({str(d)[:10] for ds, _ in series.values() for d in ds})
+def _days_and_net(series: dict) -> tuple[list[str], dict, dict, dict]:
+    """``series``: {executable: (dates, net) or (dates, net, seen)} (any order, NaN allowed) -> the shared day
+    list, aligned net arrays, each executable's own calendar (the days it trades; review E1) and its first-seen
+    days aligned to the shared list (review E2; None where not given)."""
+    days = sorted({str(d)[:10] for v in series.values() for d in v[0]})
     at = {d: i for i, d in enumerate(days)}
-    net = {}
-    for x, (ds, vs) in series.items():
+    net, cal, seen = {}, {}, {}
+    for x, v in series.items():
+        ds, vs = v[0], v[1]
+        sn = v[2] if len(v) > 2 else None
         a = np.full(len(days), np.nan)
-        for d, v in zip(ds, vs):
-            a[at[str(d)[:10]]] = float(v)
-        net[x] = a
-    return days, net
+        sa = [None] * len(days)
+        for k, (d, val) in enumerate(zip(ds, vs)):
+            a[at[str(d)[:10]]] = float(val)
+            if sn is not None and sn[k] is not None:
+                sa[at[str(d)[:10]]] = str(sn[k])[:10]
+        net[x], cal[x] = a, {str(d)[:10] for d in ds}
+        if sn is not None:
+            seen[x] = sa
+    return days, net, cal, seen
+
+
+def seen_days(fs, universe, dates) -> list:
+    """The first-seen day of each date's inputs (the latest first-seen day over the universe's series, as
+    ``forward.plan``'s ``pit_available``), or None where a series has no value that day."""
+    from . import forward as FW
+    names = FW.series_of(universe)
+    out = []
+    for d in dates:
+        ds = str(d)[:10]
+        av = [fs.available.get((x, ds)) for x in names]
+        out.append(None if not av or any(a is None for a in av) else max(av).isoformat())
+    return out
 
 
 def due(last_day: str, asof: date) -> bool:
     return date.fromisoformat(last_day) + timedelta(days=LAG_DAYS) <= asof
 
 
+def _write_or_conflict(key, intent, have, counts, out) -> None:
+    """Review E2: a key already in the store is compared by its public digest. The same digest is skipped (a
+    duplicate); a different one is written again, so the store records a ``conflict``, never an overwrite and
+    never a silent skip."""
+    old = have(key) if have is not None else None
+    if old is None:
+        out.append(intent)
+    elif (old.get("payload") or {}).get("payload_sha256") != intent.payload.get("payload_sha256"):
+        counts["conflicts"] += 1
+        out.append(intent)
+
+
 def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, factors=None,
                    factor_cost=None) -> tuple[list[ST.Intent], dict]:
-    """The intents of tonight's due weeks, and counts. ``have(key)`` (the store's ``get``) skips keys already
-    written, to keep the journal entry small. Writing them again would be a duplicate in any case."""
-    days, net = _days_and_net(series)
+    """The intents of tonight's due weeks, and counts (review E1-E5 applied).
+
+    - Each family runs on its own members' calendar; a member missing from ``series`` is missing on every day.
+    - A value first seen after its week was due enters the next due week (``eprocess_record.late_shift``).
+    - **E4:** nothing is written for a family until every member has its 252 recorded start-up days (or its
+      component declared a burn-in at the freeze); while any family waits, no e-LOND step is written either,
+      because the e-LOND path covers every enrolled family.
+    - ``have(key)`` (the store's ``get``): an existing record with the same digest is skipped; a different digest
+      is written again and the store records a conflict (E2)."""
+    days, net, cal, seen = _days_and_net(series)
     weeks: dict = {}
+    waiting = []
     for fr in freezes:
-        weeks.update(ER.week_records(fr, days, net, None, factors, factor_cost))
-    out, counts = [], {"weeks_due": 0, "weeks_pending": 0, "elond_due": 0, "families": len(weeks)}
+        for f in fr["families"]:
+            if not ER.startup_covered(f, days, net, cal):
+                waiting.append(f["family"])
+        weeks.update(ER.week_records(fr, days, net, None, factors, factor_cost, calendars=cal, seen=seen or None))
+    out = []
+    counts = {"weeks_due": 0, "weeks_pending": 0, "elond_due": 0, "families": len(weeks),
+              "families_waiting": len(waiting), "conflicts": 0}
     for fam, snaps in sorted(weeks.items()):
+        if fam in waiting:
+            continue
         for s in snaps:
             last = next(iter(s.values()))["last_day"]
             if not due(last, asof):
                 counts["weeks_pending"] += 1
                 continue
-            key = ("eprocess_week", fam, last)
             counts["weeks_due"] += 1
-            if have is not None and have(key) is not None:
-                continue
-            out.append(ST.Intent("eprocess_week", key, ER.sealed_week(fam, s)))
-    wk_last = {}
+            key = ("eprocess_week", fam, last)
+            _write_or_conflict(key, ST.Intent("eprocess_week", key, ER.sealed_week(fam, s)), have, counts, out)
+    if waiting:
+        return out, counts
+    wk_last: dict = {}
     for snaps in weeks.values():
         for s in snaps:
             c = next(iter(s.values()))
-            wk_last[c["week"]] = c["last_day"]
+            wk_last[c["week"]] = max(wk_last.get(c["week"], ""), c["last_day"])   # every family's week has ended
     for step in ER.elond_path(freezes, weeks):
         last = wk_last[step["week"]]
         if not due(last, asof):
             continue
-        key = ("eprocess_elond", "all", last)
         counts["elond_due"] += 1
-        if have is not None and have(key) is not None:
-            continue
-        out.append(ST.Intent("eprocess_elond", key, ER.sealed_elond(step, last)))
+        key = ("eprocess_elond", "all", last)
+        _write_or_conflict(key, ST.Intent("eprocess_elond", key, ER.sealed_elond(step, last)), have, counts, out)
     return out, counts
 
 
@@ -93,6 +140,13 @@ def freeze_intent(freeze: dict) -> ST.Intent:
     return ST.Intent("eprocess_freeze", ("eprocess_freeze", freeze["batch"]), freeze)
 
 
+def _enrolment_key(freeze: dict) -> tuple:
+    fams = freeze.get("families") or [{}]
+    return (min(str(f.get("enrolment_time", "")) for f in fams),
+            min(int((f.get("gamma_position") or {}).get("j_first", 0)) for f in fams), str(freeze.get("batch")))
+
+
 def freezes_from(records_of_type) -> list[dict]:
-    """The freeze records in the ledger, in batch order (enrolment order across batches)."""
-    return [r["payload"] for r in sorted(records_of_type("eprocess_freeze"), key=lambda r: r["payload"]["batch"])]
+    """The freeze records in the ledger, in enrolment order: freeze time, then the γ position ``j_first``, then the
+    batch id (review E5: never the id string alone, so "B10" never precedes "B2")."""
+    return sorted((r["payload"] for r in records_of_type("eprocess_freeze")), key=_enrolment_key)

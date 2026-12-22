@@ -63,7 +63,8 @@ def test_nightly_weekly_records_are_due_only_sealed_idempotent_and_verifiable(tm
     first = days[260 + 5 * 10]                                                   # 10 forward weeks in
     r1, c1 = night(first)
     assert r1["appended"] == 2 * (c1["weeks_due"] // 2) + c1["elond_due"] > 0
-    assert c1["weeks_pending"] > 0 and set(c1) == {"weeks_due", "weeks_pending", "elond_due", "families"}
+    assert c1["weeks_pending"] > 0 and set(c1) == {"weeks_due", "weeks_pending", "elond_due", "families", "families_waiting", "conflicts"}
+    assert c1["families_waiting"] == 0 and c1["conflicts"] == 0
     r2, c2 = night(first)                                                        # a replayed night
     assert r2["appended"] == 0
     later = days[-1] + timedelta(days=8)
@@ -80,7 +81,7 @@ def test_nightly_weekly_records_are_due_only_sealed_idempotent_and_verifiable(tm
     for fam in opened_weeks:
         opened_weeks[fam].sort(key=lambda s: next(iter(s.values()))["week"])
     n = sum(1 for d in days if d <= later - timedelta(days=1))
-    dd, net = ES._days_and_net({x: ([d.isoformat() for d in days[:n]], v[:n]) for x, v in full.items()})
+    dd, net, _, _ = ES._days_and_net({x: ([d.isoformat() for d in days[:n]], v[:n]) for x, v in full.items()})
     again = {}
     again.update(ER.week_records(fr, dd, net))
     due_weeks = {f: [s for s in w if ES.due(next(iter(s.values()))["last_day"], later)] for f, w in again.items()}
@@ -115,3 +116,134 @@ def test_the_runner_hook_patch_still_applies_cleanly(tmp_path):
     for p in ("access-startup-state.patch", "runner-eprocess-step.patch"):
         r = subprocess.run(["git", "apply", str(drafts / p)], cwd=tmp_path, capture_output=True, text=True)
         assert r.returncode == 0, (p, r.stderr)
+
+
+# ------------------------------------------------------------------ chat 04's review E1-E5 (accepted by master)
+
+def _fr(batch, fams, days_start, enrol_day, prior=0, n=260):
+    st = {m["executable"]: {"dates": [d.isoformat() for d in days_start[:n]], "net": [0.0] * n}
+          for f in fams for m in f["members"]}
+    with ER.rehearsal():
+        return ER.freeze_record(batch, enrol_day.isoformat() + "T21:00:00Z", fams, prior, st, {},
+                                unhedged_for_life=True)
+
+
+def _night(freezes, series, asof, have=None):
+    with ER.rehearsal():
+        return ES.weekly_intents(freezes, series, asof, have=have)
+
+
+def test_e1_each_family_runs_on_its_own_calendar_and_a_later_batch_changes_nothing():
+    rng = np.random.default_rng(11)
+    days = _weekdays(260 + 5 * 60)
+    foreign = [d for k, d in enumerate(days) if k % 9 != 4]                 # another market's holidays
+    x1 = rng.normal(0.002, 0.006, len(days))
+    x2 = rng.normal(0.002, 0.006, len(foreign))
+    f1 = [{"family": "F1", "members": [{"executable": "X1", "hypothesis": "h"}]}]
+    f2 = [{"family": "F2", "members": [{"executable": "X2", "hypothesis": "h"}]}]
+    b1 = _fr("B1", f1, days, days[259])
+    b2 = _fr("B2", f2, foreign, days[259 + 5 * 5], prior=1)
+    asof = days[-1] + timedelta(days=8)
+    s1 = {"X1": ([d.isoformat() for d in days], x1)}
+    s12 = {**s1, "X2": ([d.isoformat() for d in foreign], x2)}
+    alone, _ = _night([b1], s1, asof)
+    both, c = _night([b1, b2], s12, asof)
+    week = lambda its, fam: {i.key: i.payload["payload_sha256"] for i in its if i.type == "eprocess_week"  # noqa
+                             and i.key[1] == fam}
+    assert week(alone, "F1") == week(both, "F1") and week(both, "F2")     # B2 never rewrites F1's records
+    assert c["families_waiting"] == 0
+    dd, net, cal, _ = ES._days_and_net(s12)
+    recs = ER.week_records(b2, dd, net, calendars=cal)["F2"]
+    assert all(r["h"]["vr_window_recorded"] == 252 for r in recs if not r["h"]["open"])   # holidays are no gaps
+    assert any(r["h"]["bet"] for r in recs) and not any(r["h"]["open"] for r in recs)
+
+
+def test_e1_members_on_different_calendars_average_over_those_trading():
+    days = [d.isoformat() for d in _weekdays(20)]
+    fam = {"family": "F", "members": [{"executable": "A", "hypothesis": "h"},
+                                      {"executable": "B", "hypothesis": "h"}]}
+    net = {"A": np.full(20, 0.01), "B": np.full(20, 0.03)}
+    tr = {"A": np.ones(20, bool), "B": np.array([k % 2 == 0 for k in range(20)])}
+    comp = ER.family_components(days, fam["members"], net, trading=tr)["h"]
+    assert np.allclose(comp[0::2], 0.02) and np.allclose(comp[1::2], 0.01)   # B not trading: A alone
+    net["A"][3] = np.nan
+    assert np.isnan(ER.family_components(days, fam["members"], net, trading=tr)["h"][3])   # nobody recorded
+
+
+def test_e2_a_late_value_never_rewrites_a_due_week_and_a_changed_record_is_a_conflict(tmp_path):
+    rng = np.random.default_rng(5)
+    days = _weekdays(260 + 5 * 20)
+    x = rng.normal(0.002, 0.006, len(days))
+    b = _fr("B1", [{"family": "F", "members": [{"executable": "X", "hypothesis": "h"}]}], days, days[259])
+    ds = [d.isoformat() for d in days]
+    seen = [d.isoformat() for d in days]                       # on time: seen the evening of the day
+    late_i = 260 + 5 * 3 + 2                                  # forward week 3, Wednesday
+    seen_late = list(seen)
+    seen_late[late_i] = (days[late_i] + timedelta(days=20)).isoformat()    # seen after week 3 was due
+    asof = days[-1] + timedelta(days=8)
+    on, _ = _night([b], {"X": (ds, x, seen)}, asof)
+    lt, _ = _night([b], {"X": (ds, x, seen_late)}, asof)
+    with ER.rehearsal():
+        dd, net, cal, sn = ES._days_and_net({"X": (ds, x, seen_late)})
+        w_late = ER.week_records(b, dd, net, calendars=cal, seen=sn)["F"]
+        w_on = ER.week_records(b, dd, net, calendars=cal)["F"]
+    i3 = next(k for k, w in enumerate(w_on) if w["h"]["first_day"] == days[260 + 15].isoformat())
+    assert w_late[i3]["h"]["recorded_days"] == 4 and w_on[i3]["h"]["recorded_days"] == 5
+    tgt = next(k for k, w in enumerate(w_late) if ER._due_day(w["h"]["last_day"]) >= seen_late[late_i])
+    assert tgt > i3 and np.isclose(w_late[tgt]["h"]["P_w"], w_on[tgt]["h"]["P_w"] + x[late_i])
+    assert all(np.isclose(w_late[k]["h"]["P_w"], w_on[k]["h"]["P_w"]) for k in range(len(w_on)) if k not in (i3, tgt))
+    # a week written on a night before the late value arrived is never rewritten by it
+    night1 = days[late_i] + timedelta(days=10)                 # week 3 due, the value not yet seen
+    n1 = sum(1 for d in days if d < night1)
+    early, _ = _night([b], {"X": (ds[:n1], np.where(np.arange(n1) == late_i, np.nan, x[:n1]), seen[:n1])}, night1)
+    k3 = ("eprocess_week", "F", w_on[i3]["h"]["last_day"])
+    assert {i.key: i.payload["payload_sha256"] for i in early}[k3] == \
+        {i.key: i.payload["payload_sha256"] for i in lt}[k3]
+    # a stored record whose recomputation differs is written again (a conflict), never skipped
+    remote = tmp_path / "r.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="1", commit="c" * 40).open()
+    with ER.rehearsal():
+        led.write(on, "night")
+        again, c = ES.weekly_intents([b], {"X": (ds, x, seen)}, asof, have=led.get)
+        assert again == [] and c["conflicts"] == 0                           # same digests: nothing to write
+        bent = x.copy()
+        bent[260 + 2] += 0.01                                               # a stored week's input changed
+        diff, c = ES.weekly_intents([b], {"X": (ds, bent, seen)}, asof, have=led.get)
+        assert c["conflicts"] >= 1 and diff
+        res = led.write(diff, "night again")
+    assert res["conflict"] >= 1 and led.of_type("conflict")
+
+
+def test_e3_e4_a_missing_member_or_uncovered_start_up_writes_nothing_for_now():
+    rng = np.random.default_rng(6)
+    days = _weekdays(260 + 5 * 20)
+    ds = [d.isoformat() for d in days]
+    fams = [{"family": "F", "members": [{"executable": "A", "hypothesis": "h"},
+                                        {"executable": "B", "hypothesis": "h"}]}]
+    b = _fr("B1", fams, days, days[259])
+    asof = days[-1] + timedelta(days=8)
+    a = rng.normal(0.002, 0.006, len(days))
+    its, c = _night([b], {"A": (ds, a)}, asof)                               # B is missing: no KeyError
+    assert its == [] and c["families_waiting"] == 1 and c["elond_due"] == 0
+    short = {"A": (ds, a), "B": (ds[200:], a[200:])}                         # 60 start-up days only
+    its, c = _night([b], short, asof)
+    assert its == [] and c["families_waiting"] == 1
+    its, c = _night([b], {"A": (ds, a), "B": (ds, a)}, asof)
+    assert its and c["families_waiting"] == 0 and c["elond_due"] > 0
+    with ER.rehearsal():                                                      # a declared burn-in is covered
+        burn = ER.freeze_record("B2", ds[259] + "T21:00:00Z", fams, 0,
+                                {"A": {"dates": ds[:260], "net": [0.0] * 260}, "B": {"dates": ds[:60], "net": [0.0] * 60}},
+                                {}, unhedged_for_life=True)
+    assert burn["families"][0]["burn_in"]["h"] is True
+    its, c = _night([burn], short, asof)
+    assert c["families_waiting"] == 0 and its
+
+
+def test_e5_freezes_are_ordered_by_enrolment_not_by_id_string():
+    days = _weekdays(300)
+    mk = lambda b, fam, day, prior: _fr(b, [{"family": fam, "members": [{"executable": fam, "hypothesis": "h"}]}],  # noqa
+                                         days, day, prior)
+    b2, b10, b3 = mk("B2", "F2", days[10], 0), mk("B10", "F10", days[50], 1), mk("B3", "F3", days[50], 2)
+    recs = [{"payload": x} for x in (b10, b3, b2)]
+    assert [f["batch"] for f in ES.freezes_from(lambda t: recs)] == ["B2", "B10", "B3"]   # time, then j_first

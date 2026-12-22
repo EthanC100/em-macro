@@ -157,12 +157,15 @@ def test_vr_fails_closed_on_a_gap_in_the_captures_and_start_up_days_enter_no_sta
     gap = P.copy()
     gap[n_start + 100: n_start + 103] = np.nan                       # three days with no capture
     snaps = ER.component_weeks(days, gap, first_week)
-    affected = [s for s in snaps if s.get("vr_window_recorded", 252) < 252]
-    assert affected and all(not s["bet"] and s["vr"] is None for s in affected)   # no bet, never VR = 1
-    want = [w for w, idx in enumerate(ER.weeks_of(days)) if w >= first_week and idx[0] - 252 <= n_start + 102
-            and idx[0] > n_start + 100]
-    assert [s["week"] for s in affected] == want                    # exactly the weeks whose window holds the gap
+    # review E1: the VR window is the last 252 *recorded* days, so a gap in the captures never stops the bets
+    assert all(s["vr_window_recorded"] == 252 and s["vr"] is not None for s in snaps if not s["open"])
     assert all(s["bet"] == f["bet"] for s, f in zip(snaps[:20], full[:20]))
+    short = P.copy()
+    short[:n_start - 200] = np.nan                                   # only 200 recorded start-up days
+    early = ER.component_weeks(days, short, first_week)
+    closed = [s for s in early if s["vr_window_recorded"] < 252]
+    assert closed and all(not s["bet"] and s["vr"] is None for s in closed)      # fail-closed, never VR = 1
+    assert [s["week"] for s in closed] == [s["week"] for s in early[:len(closed)]] and len(closed) == 11
     assert snaps[0]["guard"]["t"] == 1 and snaps[-1]["guard"]["t"] == n_weeks      # forward weeks only
     assert np.isclose(snaps[0]["P_w"], P[n_start:n_start + 5].sum())
     changed = P.copy()
@@ -217,7 +220,7 @@ def test_one_elond_path_spans_every_freeze_on_a_calendar_clock():
            "X3": rng.normal(0.01, 0.006, len(days))}
     weeks = {**ER.week_records(b1, days, net), **ER.week_records(b2, days, net)}
     path = ER.elond_path([b1, b2], weeks)
-    assert path[0]["week"] == 52 and "F3" not in path[39]["wealth"] and "F3" in path[40]["wealth"]
+    assert path[0]["week"] == ER.week_id(days[260]) and "F3" not in path[39]["wealth"] and "F3" in path[40]["wealth"]
     r1 = next(p for p in path if "F1" in p["rejected"])
     r3 = next(p for p in path if "F3" in p["rejected"])
     assert r1["week_index"] < r3["week_index"] and r3["R"] >= 2          # F3's bar counts F1's rejection

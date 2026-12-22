@@ -147,6 +147,19 @@ does not re-implement them.
 - **Not covered:** the core factors' 756-day hedge window (factor returns, not executables), which the freeze
   record also seals. It comes from the factor captures, not from an attempt window.
 
+## 2d. Chat 04's e-process step review (E1-E5), fixed on this branch (22 December 2026)
+
+All five findings were accepted by master. Tests: `tests/test_manhattan_ops_eprocess_step.py` (E1-E5 section);
+chat 04's own test file is brought in when it is pushed.
+
+| finding | fix |
+|---|---|
+| E1 (high) union calendar: another market's holidays were NaN days, the VR window never filled, and a later batch changed earlier records | each family runs on its own members' calendar (`family_days`); a day's component is the mean over the members trading that day with a recorded value; the VR window is the last 252 **recorded** standardised days; `s_w` uses the recorded days of the week; `week` is an absolute calendar-week id (`week_id`), so adding a batch never renumbers or rewrites another family's records (tested) |
+| E2 (high) a late value silently rewrote a due week | the runner passes each day's first-seen day (`seen_days`, as `pit_available`); a forward value first seen after its week was due is missing on its day and enters the next week due on or after it was seen, as a gap return (`late_shift`; start-up days are never moved); an existing key is compared by its public digest, and a different digest is written again so the store records a `conflict` (counted as `eprocess_conflicts`), never skipped |
+| E3 a member absent from the series raised KeyError after the observations were written | an absent member is missing on every day |
+| E4 weeks were written before the start-up history was there | nothing is written for a family until every member has 252 recorded start-up days or its component declared a burn-in (`startup_covered`); while any family waits, no e-LOND step is written (`eprocess_families_waiting`); the runner patch applies only after `access-startup-state.patch` |
+| E5 `freezes_from` sorted by the batch id string | sorted by freeze time, then `j_first`, then batch |
+
 ## 2c. Chat 04's recorder review (R1-R14), fixed on this branch (22 December 2026)
 
 Write-up and tests: `docs/manhattan/RECORDER_REVIEW.md` and `tests/test_manhattan_ops_recorder_review.py` on
