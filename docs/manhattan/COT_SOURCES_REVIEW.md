@@ -17,7 +17,7 @@ its stated reason. 03's own tests pass there: `test_manhattan_cot_sources.py` an
 | # | severity | finding | test |
 |---|---|---|---|
 | D1 | medium | ICE Brent COT known Tuesday + 6 days: on a UK holiday Monday in Easter and Friday-Christmas weeks, before ICE can publish | strict xfail (4 weeks) |
-| D2 | high | `cot_tff` long = long the currency; the panel's FX_USDJPY / CHF / CAD are long the dollar. B1-F09's fade becomes a follow for those three | strict xfail (7 currencies) |
+| D2 | — | **withdrawn**: the panel inverts USD-based quotes, so every fx_spot pair is long the non-USD currency | plain test (+1) |
 | D3 | low | an ICE file without the mapped market name parses to no rows, silently | strict xfail |
 
 ## Checked and correct
@@ -66,7 +66,10 @@ The real publication days are not captured, so a declared conservative lag is th
 
 Test: `test_d1_ice_cot_is_never_known_before_the_next_london_business_day`.
 
-## D2 (high): the FX TFF sign is inverted for USD-based pairs
+## D2: withdrawn (the premise was wrong)
+
+**Withdrawn after master's check.** `hte/vendor_panel.py` (l. 497) inverts the return of every instrument not quoted in USD (`last / px − 1`), so FX_USDJPY's return is long the yen (`test_manhattan_hte_realdata.py:448`). Every fx_spot instrument is long the non-USD currency, as a CME futures long is. `sign_vs_panel` is +1 for all seven, and B1-F09 is right. The text below is kept as written, for the record.
+
 
 CME's G10 currency futures are quoted in USD per unit of currency, so a leveraged-fund long in `cot_tff:JPY` is long
 the yen. The panel's instruments follow H.10 quotes (`instruments_draft.json`, `quote_convention`):

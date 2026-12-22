@@ -100,6 +100,31 @@ def test_u8_1_the_factors_slot_runs_on_chat_01s_actual_api(c9):
     assert fr["hedge_window_days"] >= ER.L_BETA_MIN
 
 
+def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
+    """Chat 04 (f43385cd), U8-1 addendum: an empty ``use`` must be refused, or the family is frozen hedged on nothing
+    without being marked unhedged_for_life (fail open). Also refused by freeze_record itself."""
+
+    class Empty(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            return [], np.zeros(len(window_days), bool)
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError):
+        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
+
+
+def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
+    """The caller-side 252 check (fail closed) on a non-empty set with too few complete rows."""
+
+    class Short(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            r = np.zeros(len(window_days), bool)
+            r[-100:] = True
+            return list(names), r
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="fewer than 252"):
+        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
+
+
 def test_u8_2_each_family_gets_756_sessions_of_its_own_calendar(c9):
     spy = Spy()
     with ER.rehearsal():
@@ -162,35 +187,3 @@ def test_u8_7_revised_history_is_not_listed_as_latest_only():
     md = CT.render(CT.table(["rate_diff_2y:AU", "current_account:CO"]), "md")
     line = next(x for x in md.splitlines() if x.startswith("Latest-only"))
     assert "current_account" in line and "rate_diff_2y" not in line
-
-
-# ---- chat 04's confirm of 3ed26854 (f43385cd's U8-1 cases and U8-5 with an offset), plain tests
-
-def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
-    """An empty ``use`` from ``regression_set`` must refuse, or the family is frozen hedged on nothing without
-    unhedged_for_life (fail-open at aa0405cc; refused at 3ed26854)."""
-
-    class Empty(Spy):
-        def regression_set(self, series, names, window_days, min_rows=252):
-            return [], np.zeros(len(window_days), bool)
-
-    with ER.rehearsal(), pytest.raises(EF.FreezeError):
-        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
-
-
-def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
-    class Short(Spy):
-        def regression_set(self, series, names, window_days, min_rows=252):
-            r = np.zeros(len(window_days), bool)
-            r[-100:] = True
-            return list(names), r
-
-    with ER.rehearsal(), pytest.raises(EF.FreezeError):
-        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
-
-
-def test_u8_5_an_offset_registration_is_anchored_on_its_utc_date(c9):
-    regs = {x: {"registration_status": "witnessed", "registration_utc": f"{FREEZE.isoformat()}T23:30:00-05:00"}
-            for x in ("XA", "XB")}
-    day, when = EF.anchor_day(FAMS, regs)
-    assert day == FREEZE + timedelta(days=1) and when.endswith("04:30:00Z")

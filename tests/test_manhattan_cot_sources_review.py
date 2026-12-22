@@ -46,15 +46,12 @@ def test_d1_ice_cot_is_never_known_before_the_next_london_business_day(tuesday):
     assert datetime.combine(known, src.release_time, tzinfo=ZoneInfo(src.release_tz)) >= first_possible
 
 
-@pytest.mark.xfail(strict=True, reason="D2: cot_tff is long = long the currency (CME USD-per-currency futures); the "
-                                       "panel's FX_USDJPY/CHF/CAD are long the dollar, and nothing says so")
-@pytest.mark.parametrize("ccy,sign", [("JPY", -1), ("CHF", -1), ("CAD", -1), ("EUR", 1), ("GBP", 1), ("AUD", 1),
-                                      ("NZD", 1)])
-def test_d2_cot_tff_states_its_sign_against_the_panel_instrument(ccy, sign):
-    """02's B1-F09 trades cot_tff:<ccy> on the panel's <ccy> instrument with a fixed fade sign. For the USD-based
-    pairs the futures' long is the panel's short, so the answer must carry the sign relative to the panel root (or
-    02 must declare it per instrument). The field name is a proposal; rename it here with the fix."""
-    assert S.panel_name(f"cot_tff:{ccy}").get("sign_vs_panel") == sign
+@pytest.mark.parametrize("ccy", ["JPY", "CHF", "CAD", "EUR", "GBP", "AUD", "NZD"])
+def test_d2_withdrawn_cot_tff_has_the_panels_sign(ccy):
+    """D2 withdrawn (master, 22 December 2026): vendor_panel inverts USD-based quotes (``last / px - 1``), so every
+    fx_spot instrument is long the non-USD currency, the same as a CME futures long. ``sign_vs_panel`` is +1 for all
+    seven (field added by chat 03 with the fix commits; this test fails until then on 1b2e2214)."""
+    assert S.panel_name(f"cot_tff:{ccy}").get("sign_vs_panel") == 1
 
 
 @pytest.mark.xfail(strict=True, reason="D3: an ICE file without the mapped Brent market parses to no rows, silently")
