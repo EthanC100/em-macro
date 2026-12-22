@@ -190,3 +190,30 @@ def test_payout_and_southern_harvest_windows_are_rule_calendars_per_country():
         r = SC.panel_name(ref)
         assert r["kind"] == "event" and r["name"] == f"event:{RC.SOURCE}:{name}"
     assert {"payout_months", "southern_harvest_months"} <= RC.ALL
+
+
+def test_boc_fixed_announcement_dates_make_only_off_schedule_moves_unscheduled(tmp_path):
+    """Chat 04's consistency audit Z2: with the Bank of Canada's fixed announcement dates as cb_decisions meetings,
+    a decision on a FAD is scheduled and the 2008 coordinated cut is not; a decision carrying only its country is
+    read as the Bank of Canada's."""
+    import subprocess
+    from datetime import datetime, timezone
+    from manhattan.ops import store as ST
+    ev = CA.boc_meetings()
+    years = {e[2].year for e in ev}
+    assert len(ev) == 1 + 19 * 8 + 2 and years == set(range(2000, 2020))
+    assert all(e[3] <= e[2] for e in ev)
+    assert {e[2] for e in ev if e[4]["kind"] == "unscheduled"} == set(CA.BOC_UNSCHEDULED)
+    remote = tmp_path / "r.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    cb = V.EVENT_SOURCES["cb_decisions"]
+    dec = [("policy_rate", "boc-r1", date(2008, 10, 8), date(2008, 10, 8), {"bank": "boc", "country": "CA", "rate": 2.5}),
+           ("policy_rate", "boc-r2", date(2008, 10, 21), date(2008, 10, 21), {"country": "CA", "rate": 2.25}),
+           ("policy_rate", "boc-r3", date(2019, 10, 30), date(2019, 10, 30), {"bank": "BoC", "country": "CA", "rate": 1.75})]
+    it, files = V.capture_event_intent(cb, CA.canonical(ev + dec), datetime(2019, 12, 31, tzinfo=timezone.utc))
+    led.write([it], "capture", files)
+    flags = V.unscheduled_moves(V.event_table(led, {cb.id: cb}))
+    assert [(b, d) for b, d, *_ in flags] == [("boc", date(2008, 10, 8))]
+    assert V.decision_bank((("country", "US"),)) == "fed" and V.decision_bank((("bank", "ECB"),)) == "ecb"
+    assert SC.panel_name("record:cb_meeting_dates:boc")["name"] == "event:cb_decisions:meeting@bank=boc"

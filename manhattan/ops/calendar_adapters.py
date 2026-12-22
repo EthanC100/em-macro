@@ -411,3 +411,51 @@ def cme_price_limit_events() -> list[tuple]:
                     {"root": root, "limit_points": "" if lim is None else float(lim),
                      "expanded_points": "" if exp is None else float(exp), "source": src, "confidence": conf}))
     return sorted(out, key=lambda e: (e[2], e[1]))
+
+
+# --------------------------------------------------------------------------- Bank of Canada fixed announcement dates
+
+# {year: (schedule published, "MM-DD ...")}: the Bank of Canada's fixed announcement dates (FADs) from the start of
+# the system (5 December 2000) to 2019, each year known from the day its schedule was published (the Bank's
+# press-release feed, bankofcanada.ca/content_type/press-releases/feed/, and the schedule releases themselves;
+# collected 22 December 2026 for chat 04's consistency audit Z2). Every target change in 2001-2019 falls on one of
+# these days except the two unscheduled cuts below.
+BOC_FADS = {
+    2000: ("2000-10-30", "12-05"),
+    2001: ("2000-10-30", "01-23 03-06 04-17 05-29 07-17 08-28 10-23 11-27"),
+    2002: ("2001-10-01", "01-15 03-05 04-16 06-04 07-16 09-04 10-16 12-03"),
+    2003: ("2002-08-29", "01-21 03-04 04-15 06-03 07-15 09-03 10-15 12-02"),
+    2004: ("2003-07-24", "01-20 03-02 04-13 06-08 07-20 09-08 10-19 12-07"),
+    2005: ("2004-07-08", "01-25 03-01 04-12 05-25 07-12 09-07 10-18 12-06"),
+    2006: ("2005-08-11", "01-24 03-07 04-25 05-24 07-11 09-06 10-17 12-05"),
+    2007: ("2006-07-27", "01-16 03-06 04-24 05-29 07-10 09-05 10-16 12-04"),
+    2008: ("2007-07-25", "01-22 03-04 04-22 06-10 07-15 09-03 10-21 12-09"),
+    2009: ("2008-07-31", "01-20 03-03 04-21 06-04 07-21 09-10 10-20 12-08"),
+    2010: ("2009-07-31", "01-19 03-02 04-20 06-01 07-20 09-08 10-19 12-07"),
+    2011: ("2010-07-29", "01-18 03-01 04-12 05-31 07-19 09-07 10-25 12-06"),
+    2012: ("2011-07-26", "01-17 03-08 04-17 06-05 07-17 09-05 10-23 12-04"),
+    2013: ("2012-08-03", "01-23 03-06 04-17 05-29 07-17 09-04 10-23 12-04"),
+    2014: ("2013-07-23", "01-22 03-05 04-16 06-04 07-16 09-03 10-22 12-03"),
+    2015: ("2014-07-29", "01-21 03-04 04-15 05-27 07-15 09-09 10-21 12-02"),
+    2016: ("2015-07-27", "01-20 03-09 04-13 05-25 07-13 09-07 10-19 12-07"),
+    2017: ("2016-07-26", "01-18 03-01 04-12 05-24 07-12 09-06 10-25 12-06"),
+    2018: ("2017-07-26", "01-17 03-07 04-18 05-30 07-11 09-05 10-24 12-05"),
+    2019: ("2018-07-31", "01-09 03-06 04-24 05-29 07-10 09-04 10-30 12-04"),
+}
+# the unscheduled decisions, known on their day (bankofcanada.ca/2001/09/bank-canada-lowers-key-policy/ and
+# /2008/10/central-banks-announce-coordinated-interest-rate-reductions/)
+BOC_UNSCHEDULED = (date(2001, 9, 17), date(2008, 10, 8))
+
+
+def boc_meetings() -> list[tuple]:
+    """``cb_decisions`` / ``meeting`` (``bank=boc``): every fixed announcement date of :data:`BOC_FADS`, known from
+    its schedule's publication, and the two unscheduled decisions, known on their day."""
+    out = []
+    for y, (pub, days) in BOC_FADS.items():
+        for md in days.split():
+            d = date.fromisoformat(f"{y}-{md}")
+            out.append(("meeting", f"boc-{d.isoformat()}", d, min(date.fromisoformat(pub), d),
+                        {"bank": "boc", "kind": "scheduled"}))
+    for d in BOC_UNSCHEDULED:
+        out.append(("meeting", f"boc-{d.isoformat()}", d, d, {"bank": "boc", "kind": "unscheduled"}))
+    return sorted(out, key=lambda e: e[2])

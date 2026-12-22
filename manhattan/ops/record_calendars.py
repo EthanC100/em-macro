@@ -232,8 +232,9 @@ ADAPTED = {
                           "type, attribute kind"),
     "cb_meeting_dates": ("event:cb_decisions:meeting",
                          "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical "
-                         "pages, calendar_adapters.fed_meetings); columns ecb, boe and fed are @bank=ecb, @bank=boe "
-                         "and @bank=fed; scheduled meetings known from 1 January, others on their day"),
+                         "pages, calendar_adapters.fed_meetings) and the Bank of Canada's fixed announcement dates "
+                         "(calendar_adapters.boc_meetings, known from each schedule's publication); columns ecb, "
+                         "boe, fed and boc are @bank=<column>; unscheduled decisions are known on their day"),
     "wasde_dates": ("event:commodity_calendar:wasde", "USDA ESMIS release list, known from the previous release"),
     "ust_auction_dates": ("event:treasury_ops:auction", "Fiscal Data auctions_query: auction day, known from the "
                                                          "announcement"),
@@ -288,7 +289,7 @@ def calendar_name(cal: str) -> dict:
     name, _, column = cal.removeprefix("record:").partition(":")
     if name in ADAPTED:
         ev, why = ADAPTED[name]
-        if name == "cb_meeting_dates" and column in ("ecb", "boe", "fed"):
+        if name == "cb_meeting_dates" and column in ("ecb", "boe", "fed", "boc"):
             ev = f"{ev}@bank={column}"
         return {"calendar": cal, "kind": "event", "name": ev, "detail": why}
     if name in WINDOW_CALENDARS and column:

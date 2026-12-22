@@ -189,7 +189,9 @@ _ev("cme_margins", "CME Clearing", ("margin_change",),
     "CME Clearing performance-bond advisories (effective date and announcement date per change); UNVERIFIED")
 _ev("cb_decisions", "central banks", ("policy_rate", "rrr_change", "purchase_operation", "fx_intervention", "meeting",
                                       "purchase_calendar"),
-    "decision statements and operation schedules")
+    "decision statements and operation schedules. Capture contract (chat 04's consistency audit Z2): a policy_rate "
+    "decision carries both bank (lower case: fed, boc, boe, ecb, ...) and country (ISO2), and a meeting carries bank; "
+    "vintages.decision_bank fills a missing bank from the country")
 _ev("agency_ratings", "rating agencies (licence of history to check)", ("rating_action", "upgrade_to_ig"),
     "agency press releases")
 _ev("index_events", "index providers", ("inclusion", "review", "weight_change"),

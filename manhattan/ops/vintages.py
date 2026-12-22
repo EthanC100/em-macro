@@ -709,16 +709,42 @@ class EventTable:
         return None
 
 
+COUNTRY_BANK = {"US": "fed", "CA": "boc", "GB": "boe", "UK": "boe", "EA": "ecb", "EU": "ecb", "JP": "boj",
+                "AU": "rba", "NZ": "rbnz", "CH": "snb", "SE": "riksbank", "NO": "norges"}
+
+
+def decision_bank(attrs) -> str | None:
+    """The bank of a ``policy_rate`` decision: its ``bank`` attribute in lower case, else the bank of its ``country``.
+    The capture contract (chat 04's consistency audit Z2) is that a decision carries both ``bank`` (lower case) and
+    ``country``; ``cb_policy_rate`` filters on ``country`` and ``unscheduled_cb_moves`` on ``bank``."""
+    a = dict(attrs)
+    b = a.get("bank")
+    if b:
+        return str(b).lower()
+    return COUNTRY_BANK.get(str(a.get("country", "")).upper())
+
+
+def _meeting_days(tab: EventTable, bank: str | None, day: date, source: str) -> set:
+    """The bank's meeting days known on ``day``: ``meeting`` events of ``source`` with its ``bank``, and for the Fed
+    also the FOMC calendar (``us_release_calendar`` / ``fomc``: scheduled meetings known from the published
+    schedule, unscheduled ones on their day; Z2)."""
+    days = {m.event_date for m in tab.as_of(day, "meeting", source)
+            if str(dict(m.attributes).get("bank", "")).lower() == bank}
+    if bank == "fed":
+        days |= {m.event_date for m in tab.as_of(day, "fomc", "us_release_calendar")}
+    return days
+
+
 def unscheduled_moves(tab: EventTable, source: str = "cb_decisions") -> list[tuple]:
     """Policy-rate decisions not on the bank's meeting calendar as it was known the day before the decision:
     [(bank, decision date, event_id, known_day)]. Calendars come from ``meeting`` events with a ``bank`` attribute
-    and decisions from ``policy_rate`` events, both in ``source``. A computed flag: no judgement."""
+    (and, for the Fed, the FOMC calendar) and decisions from ``policy_rate`` events, both in ``source``; the bank is
+    :func:`decision_bank`. A computed flag: no judgement."""
     out = []
     for e in tab.as_of(date.max, "policy_rate", source):
-        bank = dict(e.attributes).get("bank")
+        bank = decision_bank(e.attributes)
         day_before = e.event_date - timedelta(days=1)
-        meetings = {m.event_date for m in tab.as_of(day_before, "meeting", source)
-                    if dict(m.attributes).get("bank") == bank}
+        meetings = _meeting_days(tab, bank, day_before, source)
         if e.event_date not in meetings:
             out.append((bank, e.event_date, e.event_id, tab.known_day(source, "policy_rate", e.event_id)))
     return out
@@ -734,7 +760,7 @@ def with_unscheduled(tab: EventTable, source: str = "cb_decisions") -> EventTabl
     out.versions = dict(tab.versions)
     by_bank: dict = {}
     for e in tab.as_of(date.max, "policy_rate", source):
-        by_bank.setdefault(dict(e.attributes).get("bank"), []).append(e)
+        by_bank.setdefault(decision_bank(e.attributes), []).append(e)
     flagged = {(b, eid) for b, _, eid, _ in unscheduled_moves(tab, source)}
     for bank, evs in by_bank.items():
         evs.sort(key=lambda e: (e.event_date, e.event_id))

@@ -1090,3 +1090,19 @@ no announcement day was found.
 - **Known simplification of the view.** The view compares the change with the initial limit. On the day after a
   limit settlement, when the expanded limit applies, a move between the two limits counts as a limit move.
 
+## 24. Unscheduled central-bank moves: Fed and BoC meeting calendars (chat 04's consistency audit Z2, 22 December 2026)
+
+`vintages.unscheduled_moves` flags a `policy_rate` decision when its date is not among the bank's meetings known the
+day before. Two changes stop it flagging every Fed and BoC decision:
+
+- **Fed.** The FOMC calendar captured as `us_release_calendar` / `fomc` (Fed historical pages) is read as the Fed's
+  meeting set. `record:cb_meeting_dates:fed` also serves it as `cb_decisions` meetings (`fed_meetings`, section 22).
+- **BoC.** `calendar_adapters.BOC_FADS` lists the Bank of Canada's fixed announcement dates from 5 December 2000 to
+  2019 (8 a year), each year known from the day its schedule was published. It also lists the two unscheduled cuts
+  (17 September 2001, 8 October 2008), known on their day. They come from the Bank's own press-release feed: the HTML
+  pages refuse automated fetches, the feed does not. Every target change in 2001-2019 falls on a FAD except those two.
+  `boc_meetings()` writes them as `cb_decisions` meetings with `bank=boc`; `record:cb_meeting_dates:boc`.
+- **Capture contract.** A `policy_rate` decision carries both `bank` (lower case) and `country`. `cb_policy_rate`
+  filters on `country` and `unscheduled_cb_moves` on `bank`. `vintages.decision_bank` lower-cases the bank, or
+  fills it from the country (US→fed, CA→boc, GB→boe, EA→ecb, ...).
+

@@ -236,7 +236,7 @@ def test_unscheduled_moves_are_computed_from_the_meeting_calendar(ledger):
         ("policy_rate", "ecb-d1", date(2019, 9, 12), date(2019, 9, 12), {"bank": "ECB", "change_bp": -10})])
     _put(ledger, V.capture_event_intent(src, raw, _at(2019, 1, 2)))
     flags = V.unscheduled_moves(V.event_table(ledger, {src.id: src}))
-    assert {(b, d) for b, d, *_ in flags} == {("Fed", date(2019, 8, 14)), ("ECB", date(2019, 9, 12))}
+    assert {(b, d) for b, d, *_ in flags} == {("fed", date(2019, 8, 14)), ("ecb", date(2019, 9, 12))}   # lower case (Z2)
 
 
 def test_public_from_drops_vintages_released_before_a_source_went_public(ledger):
