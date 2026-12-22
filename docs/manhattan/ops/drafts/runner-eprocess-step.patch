@@ -1,0 +1,53 @@
+--- a/manhattan/ops/runner.py	2026-12-22 04:21:23.568727985 +0000
++++ b/manhattan/ops/runner.py	2026-12-22 04:24:16.601688636 +0000
+@@ -199,6 +199,7 @@
+                                                            asof + timedelta(days=7), start):
+         raise A.AccessError("the attempt did not declare this prediction's forward window")
+     res = A.run_bound(attempt, window, exe)
++    counts["series"] = (exe.id, [str(d)[:10] for d in res.dates.astype("datetime64[D]")], res.net)  # e-process
+     out, counts["expected"] = FW.plan(fs, reg, exe, asof, res)
+     for it in out:
+         if ledger.get(it.key) is None:
+@@ -327,10 +328,13 @@
+                     s, [forward_attempt(reg, x, cfg.asof, data_hash, version, cfg.sources) for reg, x in plans],
+                     fence=run_fence(cfg), label=f"forward attempts {cfg.asof}", require_lock=True)
+             health["attempts_registered"] = len(ctxs)
+-            intents, terminals = [], []
++            intents, terminals, series = [], [], {}
+             try:
+                 for (reg, x), ctx in zip(plans, ctxs):
+                     its, c = observation_intents(s, fs, pit, reg, x, cfg.asof, attempt=ctx)
++                    if "series" in c:
++                        sid, dts, vals = c.pop("series")
++                        series[sid] = (dts, vals)
+                     intents += its
+                     terminals.append(A.completion(ctx, s, its))
+                     _counts(health, observations_new=c["new"], observations_reconstructed=c["reconstructed"],
+@@ -344,6 +348,17 @@
+                 _fail_attempts(s, ctxs, require_lock=True)
+                 raise
+             health["conflicts"] = len(s.of_type("conflict")) - before
++            # weekly e-process (ops.eprocess_step): due weeks only, sealed, counts only in the health record.
++            # NEEDS (open): each forward attempt must also declare the sealed start-up window (the 252+ days
++            # before its freeze, role forward), so that `series` starts at the freeze record's first start-up day.
++            from . import eprocess_step as ES
++            frz = ES.freezes_from(s.of_type)
++            if frz and series:
++                its, c = ES.weekly_intents(frz, series, cfg.asof, have=s.get)
++                if its:
++                    s.write(its, f"eprocess to {cfg.asof}", require_lock=True)
++                _counts(health, eprocess_weeks_due=c["weeks_due"], eprocess_weeks_pending=c["weeks_pending"],
++                        eprocess_elond_due=c["elond_due"])
+             health["batches"] = len({r["batch"] for r in regs.values()})
+             health["predictions_registered"] = len(regs)
+             health["predictions_eligible"] = sum(1 for r in regs.values() if r["eligible"])
+--- a/manhattan/ops/blinding.py	2026-12-22 04:21:37.829898945 +0000
++++ b/manhattan/ops/blinding.py	2026-12-22 04:21:37.850128384 +0000
+@@ -50,6 +50,7 @@
+     "batches": "int", "predictions_registered": "int", "predictions_eligible": "int",
+     "predictions_ineligible": "int", "predictions_provisional": "int",
+     "observations_new": "int", "observations_total": "int", "observations_reconstructed": "int",
++    "eprocess_weeks_due": "int", "eprocess_weeks_pending": "int", "eprocess_elond_due": "int",
+     "observations_expected": "int", "missed_observations": "int", "missed_runs": "dates", "missed_runs_new": "int",
+     "captures_new": "int", "captures_total": "int", "sources_ok": "words", "sources_failed": "words",
+     "conflicts": "int", "checkpoints": "words", "promotion": "word",

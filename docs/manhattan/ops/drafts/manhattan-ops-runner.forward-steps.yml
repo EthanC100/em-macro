@@ -26,7 +26,6 @@
       # then push $RUNNER_TEMP/private/anchors to the anchor custodian's repository (section 4, step 6) with its own
       # deploy key; the statements hold lengths and hashes only.
 
-# 4. (After N1's runner merge, 03-D27; not runnable yet.) The weekly e-process step, inside the nightly job, after
-#    the observations and before the anchor: it calls manhattan.ops.eprocess_record in-process with the bound
-#    results the runner already holds, writes eprocess_day / eprocess_week / eprocess_elond records (sealed; public
-#    hashes) for the weeks due (7 days after each week ends), and prints counts only. FORWARD_RECORDING_READINESS 2b.
+# 4. The weekly e-process step needs no workflow step of its own: it runs inside the nightly step once
+#    docs/manhattan/ops/drafts/runner-eprocess-step.patch is applied (after N1's runner merge, 03-D27) and the
+#    start-up window is declared (FORWARD_RECORDING_READINESS 2b, point 3).

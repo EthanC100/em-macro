@@ -103,9 +103,21 @@ does not re-implement them.
 2. **Calendar weeks.** The recorder uses ISO calendar weeks with `s_w = √(days in the week) · s_d`, as §6.1 says.
    `stats.eprocess` uses 5-day blocks (for the simulation). The two are identical when every week has 5 trading
    days, which is how the test checks them. A holiday week differs only in the number of days.
-3. **Wiring.** The runner step that calls this module waits on N1's runner merge (03-D27: `runner.py` is shared).
-   It is described as step 4 in `drafts/manhattan-ops-runner.forward-steps.yml` (a comment, not runnable until
-   that wiring exists).
+3. **Wiring (built, 22 December 2026).** `manhattan/ops/eprocess_step.py` is the nightly weekly step:
+   - `weekly_intents(freezes, series, asof, have=store.get)` returns the sealed `eprocess_week` and
+     `eprocess_elond` intents of the weeks that are due (7 days after they end). Replays are idempotent: same keys,
+     same deterministic bytes.
+   - The health record gets counts only.
+   - Rehearsed end to end through the ops Store with sealing on (`tests/test_manhattan_ops_eprocess_step.py`):
+     freeze, nightly runs, a replay that appends nothing, the custodian opens every record, and `verify_weeks`
+     recomputes them.
+   - The runner hook is `docs/manhattan/ops/drafts/runner-eprocess-step.patch`, unapplied (03-D27; a test keeps it
+     applying cleanly). It touches `runner.py` (collect each prediction's daily net, call the step after the
+     observations, under the lock) and `blinding.py` (three health counters). Applied in a scratch worktree, the
+     runner, forward-recording and blinding tests pass.
+   - **Still open:** the forward attempt must also declare the sealed start-up window (the 252+ days before its
+     freeze, role forward), so that the series starts at the freeze record's first start-up day. That is an
+     access-rules change to review with N1.
 
 ## 2c. Chat 04's recorder review (R1-R14), fixed on this branch (22 December 2026)
 
