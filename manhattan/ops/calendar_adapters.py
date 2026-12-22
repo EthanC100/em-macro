@@ -170,3 +170,161 @@ def check_cb_decisions(bis: list[tuple], recorded: list, window_days: int = 10) 
                if not any(c == b[4]["country"] and 0 <= (b[2] - a).days <= window_days for c, a in rec)]
     return {"bis_changes": len(bis), "missing_decisions": missing, "checked": len(rec)}
 
+
+
+# ---------------------------------------------------- item (20): release and meeting calendars (22 December 2026)
+
+DISRUPTED_GAP_DAYS = 38            # a monthly release more than this after the previous one was rescheduled
+
+
+def _chained(dates: list[date]) -> list[tuple[date, date]]:
+    """(release, known) for a monthly release whose every issue names the next one's date (BLS CPI and Employment
+    Situation, USDA WASDE). A release is known from the previous one, unless the gap shows a disruption (the 2013
+    shutdown, January 2019 WASDE): then only on its own day."""
+    out, prev = [], None
+    for d in sorted(set(dates)):
+        known = prev if prev is not None and (d - prev).days <= DISRUPTED_GAP_DAYS else d
+        out.append((d, known))
+        prev = d
+    return out
+
+
+def alfred_release_events(rows, event_type: str) -> list[tuple]:
+    """``us_release_calendar`` events (``cpi`` or ``employment``) from ALFRED real-time rows already captured
+    (period, value, realtime_start): a release is a vintage date that publishes a new latest period. BLS's own
+    schedule pages refuse automated reads (HTTP 403), and these dates are the releases as they happened."""
+    latest, rel = None, []
+    by_vintage: dict = {}
+    for p, _, rs in rows:
+        by_vintage.setdefault(rs, []).append(p)
+    for rs in sorted(by_vintage):
+        top = max(by_vintage[rs])
+        if latest is None or top > latest:
+            rel.append(rs)
+            latest = top
+    return [(event_type, f"{event_type}-{d.isoformat()}", d, k, {"rule": "known from the previous release"})
+            for d, k in _chained(rel)]
+
+
+_TIME = re.compile(r'headers="view-release-date-table-column" class="views-field views-field-release-date">'
+                   r'<time datetime="(\d{4}-\d{2}-\d{2})T')     # the release table (not the "latest" box)
+
+
+def wasde_events(pages) -> list[tuple]:
+    """``commodity_calendar`` / ``wasde`` from the ESMIS publication pages
+    (esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates?page=N): every release date."""
+    ds = set()
+    for page in pages:
+        text = page.decode("utf-8", "ignore") if isinstance(page, bytes) else page
+        ds |= {date.fromisoformat(x) for x in _TIME.findall(text)}
+    if not ds:
+        raise V.VintageError("no release dates in the ESMIS pages (layout changed?)")
+    return [("wasde", f"wasde-{d.isoformat()}", d, k, {"rule": "known from the previous release"})
+            for d, k in _chained(sorted(ds))]
+
+
+_DAY_MONTH_YEAR = re.compile(r"(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|"
+                             r"November|December) (\d{4})")
+
+
+# monetary policy decisions taken outside the published meeting calendars, 1999-2019 (public record)
+UNSCHEDULED = {"ecb": {date(2001, 9, 17), date(2008, 10, 8)}, "boe": {date(2001, 9, 18), date(2008, 10, 8)}}
+
+
+def _scheduled(d: date, bank: str) -> tuple[str, date]:
+    """Scheduled meetings follow the calendar each bank publishes the year before: known from 1 January. The few
+    unscheduled decisions (``UNSCHEDULED``) are known on their day."""
+    return ("unscheduled", d) if d in UNSCHEDULED[bank] else ("scheduled", date(d.year, 1, 1))
+
+
+def ecb_meetings(include: bytes | str, year: int) -> list[tuple]:
+    """``cb_decisions`` / ``meeting`` (``bank=ecb``) from the ECB's yearly list of monetary policy decisions
+    (ecb.europa.eu/press/govcdec/mopo/<YYYY>/html/index_include.en.html)."""
+    text = include.decode("utf-8", "ignore") if isinstance(include, bytes) else include
+    out = []
+    for m in re.finditer(r"<dt[^>]*>\s*(?:<div[^>]*>)?\s*([^<]+?)\s*<", text):
+        d = _DAY_MONTH_YEAR.search(m.group(1))
+        if d and int(d.group(3)) == year:
+            dd = date(year, MONTHS[d.group(2)], int(d.group(1)))
+            kind, known = _scheduled(dd, "ecb")
+            out.append(("meeting", f"ecb-{dd.isoformat()}", dd, known, {"bank": "ecb", "kind": kind}))
+    if not out:
+        raise V.VintageError(f"no ECB decisions for {year} (layout changed?)")
+    return sorted({e[1]: e for e in out}.values(), key=lambda e: e[2])
+
+
+def boe_meeting(page: bytes | str) -> list[tuple]:
+    """``cb_decisions`` / ``meeting`` (``bank=boe``) from one MPC page: the minutes title "held on 3 and 4 December
+    2008" (decision on the last day), else the summary's "Published on 19 December 2019"."""
+    text = page.decode("utf-8", "ignore") if isinstance(page, bytes) else page
+    flat = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+    m = re.search(r"held on ([0-9 ,and]+?) (January|February|March|April|May|June|July|August|September|October|"
+                  r"November|December) (\d{4})", flat)
+    if m:
+        day = int(re.findall(r"\d{1,2}", m.group(1))[-1])
+        d = date(int(m.group(3)), MONTHS[m.group(2)], day)
+    else:
+        p = re.search(r"Published on " + _DAY_MONTH_YEAR.pattern, flat)
+        if not p:
+            raise V.VintageError("not a Bank of England MPC page")
+        d = date(int(p.group(3)), MONTHS[p.group(2)], int(p.group(1)))
+    kind, known = _scheduled(d, "boe")
+    return [("meeting", f"boe-{d.isoformat()}", d, known, {"bank": "boe", "kind": kind})]
+
+
+def boe_page_urls(year: int) -> list[str]:
+    """The monthly MPC page URLs to try for ``year`` (a month without a meeting answers 404)."""
+    months = [m.lower() for m in MONTHS]
+    if year < 2015:
+        return [f"https://www.bankofengland.co.uk/minutes/{year}/monetary-policy-committee-{m}-{year}" for m in months]
+    return [f"https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/{year}/{m}-{year}" for m in months]
+
+
+def treasury_events(auctions_raw: bytes, buybacks_raw: bytes | None = None) -> list[tuple]:
+    """``treasury_ops`` events from Fiscal Data (as published):
+    - ``auction_announced``, and ``auction`` (dated on the auction, known from the announcement), for every
+      auction in ``auctions_query``;
+    - ``refunding``: the quarterly refunding day. Each statement names the next one, so it is known from the
+      previous refunding;
+    - ``buyback``: ``buybacks_operations`` dates, known on the operation day (announcement dates are not in the
+      dataset)."""
+    import json as _json
+    rows = _json.loads(auctions_raw.decode("utf-8"))
+    rows = rows["data"] if isinstance(rows, dict) else rows
+    out, refund = [], set()
+    for r in rows:
+        ann = date.fromisoformat(r["announcemt_date"][:10])
+        auc = date.fromisoformat(r["auction_date"][:10]) if r.get("auction_date") else None
+        attrs = {"security_type": r["security_type"], "term": r.get("original_security_term") or r["security_term"],
+                 "cusip": r.get("cusip", "")}
+        key = f"{attrs['term']}-{r.get('cusip', '')}"
+        out.append(("auction_announced", f"ann-{ann.isoformat()}-{key}", ann, ann, attrs))
+        if auc:
+            out.append(("auction", f"auc-{auc.isoformat()}-{key}", auc, ann, attrs))
+        if (r.get("original_security_term") == "10-Year" and r.get("reopening", "No") == "No" and auc
+                and auc.month in (2, 5, 8, 11) and r["security_type"] == "Note"):
+            refund.add(ann)
+    prev = None
+    for d in sorted(refund):
+        out.append(("refunding", f"refunding-{d.isoformat()}", d, prev or d, {"rule": "known from the previous "
+                                                                                   "refunding statement"}))
+        prev = d
+    if buybacks_raw:
+        b = _json.loads(buybacks_raw.decode("utf-8"))
+        for r in (b["data"] if isinstance(b, dict) else b):
+            d = date.fromisoformat(r["operation_date"][:10])
+            out.append(("buyback", f"buyback-{d.isoformat()}", d, d,
+                        {"accepted_bn": round(float(r.get("total_par_amt_accepted") or 0) / 1e9, 6)}))
+    uniq = {(a, b): (a, b, c, d, e) for a, b, c, d, e in out}
+    return sorted(uniq.values(), key=lambda x: (x[2], x[1]))
+
+
+def ust_announcement_events(*event_lists) -> list[tuple]:
+    """chat 02's ``ust_announcements`` anchor: CPI, employment and FOMC events as one combined type
+    ``ust_announcement`` (attribute ``kind``), each keeping its own date and known day."""
+    out = []
+    for evs in event_lists:
+        for et, eid, d, known, attrs in evs:
+            if et in ("cpi", "employment", "fomc"):
+                out.append(("ust_announcement", f"{et}-{eid}", d, known, {**attrs, "kind": et}))
+    return sorted(out, key=lambda e: (e[2], e[1]))

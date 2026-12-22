@@ -30,7 +30,7 @@ def test_every_calendar_chat_02_lists_has_one_typed_answer():
         else:
             assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
     served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] in ("event", "panel")]
-    assert len(served) == 9
+    assert len(served) == 13                                               # all but the 5 manual ones
 
 
 def test_rule_calendars_are_canonical_events_known_before_the_window():
@@ -77,3 +77,33 @@ def test_first_notice_rows_come_from_the_contracts_first_notice_days(tmp_path):
     assert np.array_equal(np.flatnonzero(since[:, 0] == 0), hits)
     x = FeatureCache(p, enabled=False).get("commodity", "rows_to_notice")
     assert np.array_equal(x, to, equal_nan=True)
+
+
+def test_item_20_rule_calendars():
+    assert RC.events("lunar_new_year_dates", [2015])[0][2] == date(2015, 2, 19)
+    mx = RC.events("mx_tax_deadlines", [2019])
+    assert len(mx) == 14 and date(2019, 3, 19) in [e[2] for e in mx]          # Sunday 17, holiday 18 March
+    assert date(2019, 4, 30) in [e[2] for e in mx if e[4]["kind"] == "annual_individuals"]
+    pen = RC.events("pension_contribution_dates", [2019])
+    assert sorted({e[4]["country"] for e in pen}) == ["CL", "MX"] and len(pen) == 6 + 12
+    wpsr = [e[2] for e in RC.events("eia_wpsr_dates", [2019])]
+    assert all(d.weekday() == 2 for d in wpsr) and date(2019, 7, 3) not in wpsr   # Independence Day week out
+    assert date(2019, 11, 28) not in [e[2] for e in RC.events("eia_gas_report_dates", [2019])]
+    assert date(2019, 10, 14) in RC.us_federal_holidays(2019) and date(2019, 11, 11) in RC.us_federal_holidays(2019)
+
+
+def test_every_calendar_key_resolves_through_panel_name():
+    keys = ("lunar_new_year_dates", "pension_contribution_dates", "mx_tax_deadlines", "jp_lifer_plan_dates",
+            "ust_auction_dates", "buyback_dates", "ust_refunding_dates", "ust_announcements", "cb_meeting_dates:ecb",
+            "cb_meeting_dates:boe", "wasde_dates", "eia_wpsr_dates", "eia_gas_report_dates", "gold_festival_dates",
+            "first_notice_dates", "mining_tax_dates", "equity_index_review_dates")
+    for k in keys:
+        x = SC.panel_name(k)
+        assert x["kind"] in ("event", "panel", "unserved"), k
+        if x["kind"] == "event":
+            src, typ, _, where = DC.parse_event_name(x["name"])
+            assert typ in V.EVENT_SOURCES[src].event_types, k
+    assert SC.panel_name("cb_meeting_dates:boe")["name"].endswith("@bank=boe")
+    assert "Peru" in SC.panel_name("mining_tax_dates")["detail"] and "licensed" in \
+        SC.panel_name("equity_index_review_dates")["detail"]
+    assert SC.panel_name("jp_lifer_plan_dates")["reason"] == "manual_capture"

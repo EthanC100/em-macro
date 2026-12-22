@@ -97,6 +97,46 @@ def _last_business_day(y, m, closed=frozenset()):
     return _prev_weekday(d, closed)
 
 
+# Lunar New Year (first day of the lunar year), a published lunisolar table, known years ahead (checked against
+# several published tables on 22 December 2026)
+LUNAR_NEW_YEAR = {2000: (2, 5), 2001: (1, 24), 2002: (2, 12), 2003: (2, 1), 2004: (1, 22), 2005: (2, 9),
+                  2006: (1, 29), 2007: (2, 18), 2008: (2, 7), 2009: (1, 26), 2010: (2, 14), 2011: (2, 3),
+                  2012: (1, 23), 2013: (2, 10), 2014: (1, 31), 2015: (2, 19), 2016: (2, 8), 2017: (1, 28),
+                  2018: (2, 16), 2019: (2, 5), 2020: (1, 25)}
+
+
+def us_federal_holidays(y: int) -> list[date]:
+    """US federal holidays (5 U.S.C. 6103) with their observed days; Juneteenth only from 2021."""
+    out = [_observed(date(y, 1, 1)), _nth_weekday(y, 1, 0, 3), _nth_weekday(y, 2, 0, 3), _last_weekday(y, 5, 0),
+           _observed(date(y, 7, 4)), _nth_weekday(y, 9, 0, 1), _nth_weekday(y, 10, 0, 2), _observed(date(y, 11, 11)),
+           _nth_weekday(y, 11, 3, 4), _observed(date(y, 12, 25))]
+    if y >= 2021:
+        out.append(_observed(date(y, 6, 19)))
+    return sorted(out)
+
+
+def mx_bank_holidays(y: int) -> frozenset:
+    """Mexican non-business days for tax deadlines (CFF art. 12): the statutory rest days (LFT art. 74; Monday
+    rules from 2006), Holy Thursday and Friday and 12 December (bank holidays), and 1 December of inauguration
+    years."""
+    e = _easter(y)
+    days = {date(y, 1, 1), date(y, 5, 1), date(y, 9, 16), date(y, 12, 25), date(y, 12, 12),
+            e - timedelta(days=3), e - timedelta(days=2)}
+    if y >= 2006:
+        days |= {_nth_weekday(y, 2, 0, 1), _nth_weekday(y, 3, 0, 3), _nth_weekday(y, 11, 0, 3)}
+    else:
+        days |= {date(y, 2, 5), date(y, 3, 21), date(y, 11, 20)}
+    if y in (2000, 2006, 2012, 2018):
+        days.add(date(y, 12, 1))
+    return frozenset(days)
+
+
+def _next_business(d: date, closed) -> date:
+    while d.weekday() >= 5 or d in closed:
+        d += timedelta(days=1)
+    return d
+
+
 def events(name: str, years) -> list[tuple]:
     """``canonical_event`` tuples of one rule calendar for ``years`` (event type = ``name``)."""
     out = []
@@ -132,6 +172,31 @@ def events(name: str, years) -> list[tuple]:
             for m in (2, 5, 8, 11):
                 add(_last_business_day(y, m, closed), RULE_KNOWN, review="semi_annual" if m in (5, 11) else
                     "quarterly")
+        elif name == "lunar_new_year_dates":
+            if y in LUNAR_NEW_YEAR:
+                add(date(y, *LUNAR_NEW_YEAR[y]), RULE_KNOWN, festival="lunar_new_year")
+        elif name == "mx_tax_deadlines":
+            mx = mx_bank_holidays(y) | mx_bank_holidays(y + 1)
+            for m in range(1, 13):                                   # monthly provisional payments: the 17th
+                add(_next_business(date(y, m, 17), mx), RULE_KNOWN, kind="monthly")
+            add(_next_business(date(y, 3, 31), mx), RULE_KNOWN, kind="annual_companies")
+            add(_next_business(date(y, 4, 30), mx), RULE_KNOWN, kind="annual_individuals")
+        elif name == "pension_contribution_dates":
+            mx = mx_bank_holidays(y)
+            for m in (1, 3, 5, 7, 9, 11):                            # Mexico: bimonthly SAR/RCV contributions
+                add(_next_business(date(y, m, 17), mx), RULE_KNOWN, country="MX")
+            for m in range(1, 13):                                   # Chile: AFP contributions, first 10 days
+                add(_next_business(date(y, m, 10), frozenset()), RULE_KNOWN, country="CL")
+        elif name in ("eia_wpsr_dates", "eia_gas_report_dates"):
+            fed = set(us_federal_holidays(y))
+            wd = 2 if name == "eia_wpsr_dates" else 3                # Wednesday WPSR, Thursday storage report
+            d = date(y, 1, 1)
+            d += timedelta(days=(wd - d.weekday()) % 7)
+            while d.year == y:
+                monday = d - timedelta(days=d.weekday())
+                if not any(monday + timedelta(days=k) in fed for k in range(5)):
+                    add(d, RULE_KNOWN, rule="standard day (holiday weeks left out)")
+                d += timedelta(days=7)
         elif name == "mining_tax_dates":
             d = date(y, 4, 30)
             while d.weekday() >= 5:
@@ -143,38 +208,75 @@ def events(name: str, years) -> list[tuple]:
 
 
 RULE_CALENDARS = ("weather_windows", "tourism_season_dates", "remittance_peak_dates", "rvp_transition_dates",
-                  "holiday_eve", "equity_index_review_dates", "mining_tax_dates")
+                  "holiday_eve", "equity_index_review_dates", "mining_tax_dates", "lunar_new_year_dates",
+                  "mx_tax_deadlines", "pension_contribution_dates", "eia_wpsr_dates", "eia_gas_report_dates")
+# calendars served by the free adapters (ops.calendar_adapters), as event names
+ADAPTED = {
+    "ust_announcements": ("event:us_release_calendar:ust_announcement",
+                          "FOMC (Fed historical pages), CPI and employment (release dates from the ALFRED vintages "
+                          "already captured, known from the previous release: each names the next); one combined "
+                          "type, attribute kind"),
+    "cb_meeting_dates": ("event:cb_decisions:meeting",
+                         "ECB yearly decision lists and the Bank of England MPC pages; columns ecb and boe are "
+                         "@bank=ecb and @bank=boe; scheduled (Thursday) meetings known from 1 January, others on "
+                         "their day"),
+    "wasde_dates": ("event:commodity_calendar:wasde", "USDA ESMIS release list, known from the previous release"),
+    "ust_auction_dates": ("event:treasury_ops:auction", "Fiscal Data auctions_query: auction day, known from the "
+                                                         "announcement"),
+    "ust_refunding_dates": ("event:treasury_ops:refunding", "Fiscal Data: the refunding statement day, known from "
+                                                             "the previous statement"),
+    "buyback_dates": ("event:treasury_ops:buyback", "Fiscal Data buybacks_operations, known on the operation day"),
+}
 # the other calendars: (kind, where or reason)
 TYPED = {
-    "ust_announcements": ("event", "us_release_calendar (fomc: built, ops.calendar_adapters.fomc_events; cpi and "
-                                   "employment: BLS yearly release schedules, free, adapter not built)"),
-    "cb_meeting_dates": ("no_adapter", "ECB and Bank of England meeting calendars (free official pages, published "
-                                       "in advance); event source cb_decisions type meeting, adapter not built"),
     "first_notice_dates": ("panel", "contract reference data the vendor panel reads (each contract's first notice "
                                     "day, fixed at listing, so known in advance): market arrays rows_to_notice and "
                                     "rows_since_notice per root, feature views of the same names; cash-settled "
                                     "roots have none (NaN); a spread takes its long leg's root"),
-    "wasde_dates": ("no_adapter", "USDA WASDE release dates (ESMIS archive and yearly schedules, free)"),
-    "eia_wpsr_dates": ("no_adapter", "EIA Weekly Petroleum Status Report release dates (EIA archive, free)"),
-    "eia_gas_report_dates": ("no_adapter", "EIA Weekly Natural Gas Storage Report release dates (EIA archive, "
-                                           "free)"),
     "index_inclusion_dates": ("manual_capture", "index providers' announcements (JPM GBI-EM, FTSE WGBI, "
                                                 "Bloomberg): press releases, licence of the history unchecked"),
     "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),
     "opec_dates": ("manual_capture", "OPEC and OPEC+ meeting announcements (irregular, press releases)"),
     "ecb_purchase_dates": ("manual_capture", "Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions "
                                              "(a short reviewed table)"),
-    "gold_festival_dates": ("manual_capture", "Akshaya Tritiya, Dhanteras and Lunar New Year: a published lunisolar "
-                                              "table (one-time list for 2000-2019)"),
+    "jp_lifer_plan_dates": ("manual_capture", "Japanese life insurers' plan announcements (issuance_events, a "
+                                              "judgement rule)"),
+    "gold_festival_dates": ("manual_capture", "Akshaya Tritiya and Dhanteras: Hindu lunisolar dates, a published "
+                                              "table to transcribe once for 2000-2019. The Lunar New Year part is "
+                                              "served (rule calendar lunar_new_year_dates)"),
 }
 
 
+NOTES = {
+    "mining_tax_dates": "Chile only. Peru's annual-return deadlines are set each December by a SUNAT resolution "
+                        "(cronograma by the RUC's last digit, PDF): not a fixed rule and not reliably parsable; "
+                        "a 20-row table (2000-2019: the earliest-due date and the resolution's publication day) is "
+                        "a manual capture",
+    "pension_contribution_dates": "Mexico (bimonthly, by the 17th of Jan, Mar, May, Jul, Sep, Nov) and Chile (AFP, "
+                                  "within the first 10 days of the month) as statute read; Colombia (PILA by the "
+                                  "employer's NIT digit, set by decree) is a manual capture",
+    "equity_index_review_dates": "dates only: which countries had announced weight changes is MSCI's licensed "
+                                 "announcement content (licensed)",
+    "eia_wpsr_dates": "standard Wednesdays only: EIA's holiday-week shifts are irregular and their history is not "
+                      "free to read here, so weeks with a federal holiday are left out (never guessed)",
+    "eia_gas_report_dates": "standard Thursdays only, holiday weeks left out (as eia_wpsr_dates)",
+}
+ALL = set(RULE_CALENDARS) | set(ADAPTED) | {"first_notice_dates"}
+
+
 def calendar_name(cal: str) -> dict:
-    """The typed answer for one ``record:<name>`` calendar (or ``holiday_eve``)."""
-    name = cal.removeprefix("record:")
+    """The typed answer for one calendar: ``record:<name>``, ``holiday_eve`` or a bare calendar key (optionally
+    ``<key>:<column>``, e.g. ``cb_meeting_dates:ecb``)."""
+    name, _, column = cal.removeprefix("record:").partition(":")
+    if name in ADAPTED:
+        ev, why = ADAPTED[name]
+        if name == "cb_meeting_dates" and column in ("ecb", "boe"):
+            ev = f"{ev}@bank={column}"
+        return {"calendar": cal, "kind": "event", "name": ev, "detail": why}
     if name in RULE_CALENDARS:
         return {"calendar": cal, "kind": "event", "name": f"event:{SOURCE}:{name}",
-                "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication"}
+                "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication"
+                          + (f"; {NOTES[name]}" if name in NOTES else "")}
     if name in TYPED:
         kind, why = TYPED[name]
         if kind == "panel":

@@ -935,3 +935,23 @@ Notes:
 - **EM swaps** (19 hypothesis-universes in chat 02's table) stay **licensed** (`data_access` on the 20 IRS records
   of the instrument draft): no free point-in-time daily swap history exists.
 - **ust_coupon_sizes** (item 18) is manual_capture; see section 15. `ust_refunding_size_change` is offered instead.
+
+## 18. The no_adapter calendars built (master item 20, 22 December 2026)
+
+Every calendar key (bare, `record:<name>`, or `<key>:<column>`) resolves through `panel_name` →
+`ops.record_calendars.calendar_name`.
+
+| calendar | served as | source and point-in-time rule |
+|---|---|---|
+| `first_notice_dates` | panel `rows_to_notice` / `rows_since_notice` | the contracts' first notice days (section 17) |
+| `ust_announcements` | `event:us_release_calendar:ust_announcement` (attribute `kind`) | `calendar_adapters.ust_announcement_events` combining FOMC (`fomc_events`), CPI and employment (`alfred_release_events`). BLS's schedule pages refuse automated reads (403), so the release dates come from the ALFRED vintages already captured. Each release names the next one's date, so it is known from the previous release; after a disruption (a gap over 38 days: the 2013 shutdown) it is known only on its own day |
+| `cb_meeting_dates` (columns `ecb`, `boe`) | `event:cb_decisions:meeting@bank=ecb` / `@bank=boe` | ECB yearly decision lists (`ecb_meetings`); Bank of England MPC pages (`boe_meeting`, `boe_page_urls`: minutes titles before 2015, "Published on" after). Scheduled meetings are known from 1 January (calendars published the year before); the unscheduled decisions (ECB 17 Sep 2001 and 8 Oct 2008, BoE 18 Sep 2001 and 8 Oct 2008) are known on their day |
+| `wasde_dates` | `event:commodity_calendar:wasde` | USDA ESMIS release table (`wasde_events`; history from 1980), known from the previous release, with the same disruption rule (January 2019) |
+| `eia_wpsr_dates`, `eia_gas_report_dates` | `event:rule_calendars:<name>` | standard Wednesdays and Thursdays only. EIA's holiday-week shifts are irregular and their history cannot be read here (eia.gov answers 403), so weeks containing a US federal holiday are left out rather than guessed |
+| `ust_auction_dates`, `ust_refunding_dates`, `buyback_dates` | `event:treasury_ops:auction` / `refunding` / `buyback` | Fiscal Data (`treasury_events`): an auction is known from its announcement; a refunding from the previous statement, which names it; a buyback on its day (announcement dates are not in the dataset) |
+| `lunar_new_year_dates` | rule calendar | a published lunisolar table, checked against several sources; known years ahead |
+| `mx_tax_deadlines` | rule calendar | statute: monthly payments on the 17th, companies' annual return 31 March, individuals' 30 April, each moved to the next business day (CFF art. 12; Mexican rest days from LFT art. 74, plus the bank holidays) |
+| `pension_contribution_dates` | rule calendar | Mexico: bimonthly by the 17th of January, March, May, July, September and November. Chile: AFP contributions within the first 10 days of the month. Colombia (PILA dates by the employer's NIT digit, set by decree): manual |
+| `mining_tax_dates` | rule calendar | Chile only. Peru's deadlines are set each December by a SUNAT resolution (a PDF schedule by RUC digit), which is not reliably parsable: manual, as a 20-row table for 2000-2019 |
+| `jp_lifer_plan_dates`, `gold_festival_dates` (Hindu festivals), `index_inclusion_dates`, `syndication_dates`, `opec_dates`, `ecb_purchase_dates` | manual_capture | judgement rules or one-time tables (not on Ethan's list) |
+| `equity_index_review_dates`, country weights | licensed | MSCI's announcement content; the review dates themselves are served |

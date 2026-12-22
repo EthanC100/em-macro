@@ -788,7 +788,7 @@ _reg(EventSource("eia_storage_release", "EIA", "canonical_event", "us_fed_fx", (
                  reference="EIA Weekly Natural Gas Storage Report schedule (ir.eia.gov/ngs/schedule.html); normally "
                            "Thursday 10:30 ET"))
 _reg(EventSource("us_release_calendar", "BLS/BEA/Census/Fed", "canonical_event", "us_fed_fx",
-                 ("cpi", "employment", "gdp", "fomc", "retail_sales"),
+                 ("cpi", "employment", "gdp", "fomc", "retail_sales", "ust_announcement"),
                  reference="agency release calendars (bls.gov/schedule, bea.gov/news/schedule, federalreserve.gov)"))
 _reg(EventSource("auctions", "US Treasury / UK DMO / EM debt offices", "canonical_event", "us_fed_fx",
                  ("auction_announced", "auction", "settlement"),

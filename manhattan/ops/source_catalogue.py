@@ -589,9 +589,9 @@ def panel_name(ref: str) -> dict:
     - ``{"kind": "unserved", "reason": <type>, "detail"}``: manual_capture, licensed, not_captured,
       needs_definition, no_free_fixing or no_adapter.
     """
-    if ref.startswith("record:") or ref == "holiday_eve":       # chat 02's scheduled_window anchors (item 17)
-        from . import record_calendars as RC
-        return {"ref": ref, **RC.calendar_name(ref)}
+    from . import record_calendars as RC
+    if ref.startswith("record:") or ref == "holiday_eve" or ref.partition(":")[0] in RC.ALL | set(RC.TYPED):
+        return {"ref": ref, **RC.calendar_name(ref)}            # chat 02's calendars (items 17 and 20)
     key, _, sub = ref.partition(":")
     if key not in CATALOGUE:
         return {"ref": ref, "kind": "unserved", "reason": "unknown_key", "detail": f"{key} is not in the catalogue"}

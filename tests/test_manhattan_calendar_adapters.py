@@ -81,3 +81,76 @@ def test_bis_rate_changes_are_a_known_day_check_of_recorded_decisions():
     rec = [V.Event("policy_rate", "br1", date(2019, 7, 31), date(2019, 7, 31), (("country", "BR"), ("rate", 6.0)))]
     out = CA.check_cb_decisions(ch, rec)
     assert [m[4]["country"] for m in out["missing_decisions"]] == ["MX"]   # MX's decision was not recorded
+
+
+# ------------------------------------------------------------------- item (20): release and meeting calendars
+
+def test_alfred_releases_are_known_from_the_previous_release_except_after_a_disruption():
+    rows = []
+    rel = [date(2013, 7, 16), date(2013, 8, 15), date(2013, 9, 17), date(2013, 10, 30), date(2013, 11, 20)]
+    for k, d in enumerate(rel):
+        for m in range(k + 1):                       # each release publishes one more month (revisions as well)
+            rows.append((date(2013, 6 + m, 1), 100.0 + m, d))
+    rows.append((date(2013, 6, 1), 100.5, date(2013, 8, 30)))   # a revision-only vintage: not a release
+    ev = CA.alfred_release_events(rows, "cpi")
+    assert [e[2] for e in ev] == rel
+    assert [e[3] for e in ev] == [rel[0], rel[0], rel[1], rel[3], rel[3]]       # the 43-day gap: known on its day
+    assert V.parse_events(V.EVENT_SOURCES["us_release_calendar"], CA.canonical(ev))[0].event_type == "cpi"
+
+
+def _esmis(dates, latest="2026-12-10"):
+    rows = "".join(f'<td headers="view-release-date-table-column" class="views-field views-field-release-date">'
+                   f'<time datetime="{d}T12:00:00Z">x</time></td>' for d in dates)
+    box = (f'<td headers="view-release-date-table-column--2" class="views-field views-field-release-date">'
+           f'<time datetime="{latest}T12:00:00Z">x</time></td>')
+    return ("<table>" + box + "</table><table>" + rows + "</table>").encode()
+
+
+def test_wasde_dates_come_from_the_esmis_release_table_only():
+    ev = CA.wasde_events([_esmis(["2019-01-11", "2019-02-08"]), _esmis(["2018-12-11"])])
+    assert [e[2] for e in ev] == [date(2018, 12, 11), date(2019, 1, 11), date(2019, 2, 8)]
+    assert ev[1][3] == date(2018, 12, 11) and ev[2][3] == date(2019, 1, 11)
+    assert V.parse_events(V.EVENT_SOURCES["commodity_calendar"], CA.canonical(ev))[0].event_type == "wasde"
+
+
+def test_ecb_and_boe_meetings_with_the_unscheduled_decisions_known_on_their_day():
+    inc = ('<dl><dt><div class="date">8 October 2008</div></dt><dd>x</dd>'
+           '<dt><div class="date">2 October 2008</div></dt><dd>x</dd>'
+           '<dt><div class="date">4 December 2007</div></dt><dd>x</dd></dl>')
+    ev = CA.ecb_meetings(inc, 2008)
+    assert [(e[2], e[3], e[4]["kind"]) for e in ev] == [(date(2008, 10, 2), date(2008, 1, 1), "scheduled"),
+                                                         (date(2008, 10, 8), date(2008, 10, 8), "unscheduled")]
+    old = "<title>Minutes of the Monetary Policy Committee Meeting held on 3 and 4 December 2008 | Bank</title>"
+    new = "<div>Monetary Policy Summary <span>Published on 19 December 2019</span></div>"
+    assert CA.boe_meeting(old)[0][2] == date(2008, 12, 4) and CA.boe_meeting(new)[0][2] == date(2019, 12, 19)
+    assert CA.boe_meeting(new)[0][4] == {"bank": "boe", "kind": "scheduled"}
+    assert CA.boe_page_urls(2008)[11].endswith("/minutes/2008/monetary-policy-committee-december-2008")
+    assert CA.boe_page_urls(2019)[0].endswith("/monetary-policy-summary-and-minutes/2019/january-2019")
+    parsed = V.parse_events(V.EVENT_SOURCES["cb_decisions"], CA.canonical(ev + CA.boe_meeting(old)))
+    assert {dict(e.attributes)["bank"] for e in parsed} == {"ecb", "boe"}
+
+
+def test_treasury_calendars_from_fiscal_data():
+    import json
+    rows = [_auc("Note", "10-Year", "2019-01-30", "2019-02-06", "No"), _auc("Note", "10-Year", "2019-05-01",
+                                                                            "2019-05-08", "No"),
+            _auc("Bill", "13-Week", "2019-01-31", "2019-02-04", "Yes")]
+    bb = {"data": [{"operation_date": "2000-03-09", "total_par_amt_accepted": "1001000000.00"}]}
+    ev = CA.treasury_events(json.dumps({"data": rows}).encode(), json.dumps(bb).encode())
+    by = {}
+    for e in ev:
+        by.setdefault(e[0], []).append(e)
+    assert [e[2] for e in by["refunding"]] == [date(2019, 1, 30), date(2019, 5, 1)]
+    assert by["refunding"][1][3] == date(2019, 1, 30)                       # named by the previous statement
+    assert all(e[3] < e[2] for e in by["auction"])                          # known from the announcement
+    assert by["buyback"][0][4]["accepted_bn"] == 1.001
+    assert len(V.parse_events(V.EVENT_SOURCES["treasury_ops"], CA.canonical(ev))) == len(ev)
+    ua = CA.ust_announcement_events([("cpi", "c1", date(2019, 1, 11), date(2018, 12, 12), {})],
+                                    [("fomc", "f1", date(2019, 1, 30), date(2019, 1, 1), {"kind": "scheduled"})])
+    assert [e[4]["kind"] for e in ua] == ["cpi", "fomc"]
+    assert V.parse_events(V.EVENT_SOURCES["us_release_calendar"], CA.canonical(ua))[0].event_type == "ust_announcement"
+
+
+def _auc(typ, term, ann, auc, reopen):
+    return {"security_type": typ, "security_term": term, "original_security_term": term, "announcemt_date": ann,
+            "auction_date": auc, "issue_date": auc, "offering_amt": "1", "reopening": reopen, "cusip": term + ann}
