@@ -78,6 +78,7 @@ confirmed first.
 | stage (c) alias cutoff | **daily gross-return correlation ≥ 0.98** within a family | near-duplicates; the earliest-registered one is kept (ties: by identity), never the best |
 | stage (a) cost cap (01-D13, adopted) | **average annual cost > 10% of capital** at the 10% volatility target, with chat 03's cost model | drops what needs a Sharpe ratio above 1 just to break even; sign-blind |
 | what is screened | **primary executables** (17,205 in batches 1–6); the other ~98% are robustness runs | robustness runs never enter a portfolio, a test or a count |
+| forward start-up state (C9, adopted) | **scale, variance-ratio window and hedge are computed by the sealed runner from pre-freeze captures**, never shown and never evidence. A week with fewer than 252 recorded days in its window places no bet. The 252-day burn-in applies only where no start-up history exists | the days just before a freeze (2020 onwards) are protected; this avoids a year's delay and is what the simulations assumed |
 | unit of enrolment | **the family**, with the surviving primary executables fixed as its portfolio at freeze | about 285 planned (259 families + 26 equity units), inside `N_F = 300` |
 | your flag | **p ≤ 0.01**, reported only | shown with the number expected by chance |
 | SPA repair (route B, not yet adopted) | one-sided prewhitening: filter out *positive* day-to-day correlation before the bootstrap | adopted later as v4.1, only if route B's runs pass |

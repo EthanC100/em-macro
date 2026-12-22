@@ -132,5 +132,7 @@ value.
 |---|---|---|
 | 01-D13 | adopted (cost cap) | million screen §3(a), brief §3 |
 | `N_F` | 300, fixed before the first freeze, never refitted; staged enrolment allowed | v4.0 C2, brief §3 |
+| C9 | forward start-up state from sealed captures: **adopted by master** (Option A). The variance-ratio rule fails closed below 252 recorded days, in the forward recorder's wrapper (chat 03; `eprocess.py` unchanged). The §2.2 burn-in is a fallback only | v4.0 C9, brief §3. Chat 03's recorder: the wrapper's fail-closed rule, and pre-freeze days never in wealth, guard, tail record or tracking wealth. It matches the route A simulations, so no criterion changes |
+| M | research closed (chat 04, 04-D1 NO-GO); posterior tiers and dormancy off; set 3 unused | v4.0 C7, M_TIERS_AND_RESEARCH, brief |
 | 01-D14 | daily test periods: adopted, suspended by its exploratory D07a pre-check (forward FDP at year 10 0.092 against 0.06), then **formally reversed** | v4.0 C8 kept only as a record; the forward e-process stays 3.1's weekly one everywhere; no other document changes. The forward recorder stores daily inputs either way (DAILY_EPROCESS_PRECHECK.md) |
 

@@ -203,7 +203,7 @@ about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to a
 watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
 records.
 
-### C9. §2.2, §2.4, §6.7: forward start-up state from sealed captures (proposed: for master's decision)
+### C9. §2.2, §2.4, §6.7: start-up state from sealed captures (**adopted by master under Ethan's delegation, 2026-12-21**)
 
 **The gap.** 3.1 §2.2 asks for 252 periods of exploration-role returns before an executable's first forward period,
 otherwise a burn-in of 252 periods with no evidential weight. Every family written for the campaign has
@@ -216,7 +216,7 @@ needs are functions of the days **immediately** before it:
 For a freeze in 2027 those days are 2020 to the freeze: protected days that nobody may read in the clear. 3.1 does
 not say how to fill that gap.
 
-**Proposed rule.**
+**Rule.**
 
 1. The pre-freeze days after the exploration fence are computed **only by the sealed forward runner**, from
    captures. Days captured after the fact are labelled reconstructed.
@@ -225,8 +225,11 @@ not say how to fill that gap.
    wealth or any reported statistic. Every test process still starts at 1 on the first period after enrolment
    (3.1 §6.6, §6.8).
 3. **The variance-ratio rule fails closed:** a week whose window holds fewer than 252 recorded days places no bet.
-   (3.1's reference code treats a short window as VR = 1, "the rule cannot fire".)
-4. 3.1 §2.2's burn-in applies only where the runner cannot produce 252 start-up days for an executable.
+   3.1's reference code (`manhattan/stats/eprocess.py`) treats a short window as VR = 1, "the rule cannot fire".
+   That file is hashed into version 1's records and is **not changed**. The fail-closed rule is implemented in the
+   **forward recorder's wrapper** (chat 03, `manhattan/ops/eprocess_record.py`), which passes no bet for such a week.
+4. **3.1 §2.2's burn-in is a fallback only:** it applies where the runner cannot produce 252 start-up days for an
+   executable. That executable's first 252 forward periods then carry no evidential weight.
 
 **Why it is valid.** E-LOND's error control needs only that every bet is a function of data before its period and
 that wealth starts at 1 at enrolment. Captures of pre-freeze days are known before every forward bet, however they
