@@ -7,11 +7,11 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 78.1% of executables (919,152 of 1,176,624, batches 1 to 8 with SR/1), 291 of 386 hypotheses and 80.0% of variants, up from 54.2% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 78.7% of executables (927,792 of 1,178,784 registered; 79.2% of the 1,171,872 screened), 295 of 387 hypotheses and 80.7% of variants, up from 54.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
-| ZN | 54 |
+| ZN | 53 |
 | ZB | 46 |
 | ZT | 45 |
 | ZF | 40 |
@@ -100,7 +100,7 @@ spelling (for example R is LLG, XT is YXT).
 | B7-F282 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
 | B7-F283 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
 | B7-F284 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
-| B7-F287 | CGB, XT, ZN | fam_own | 1 | 60 |
+| B7-F287 | CGB, XT | fam_own | 1 | 60 |
 | B8-F290 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |
 | B8-F291 | C, DC, OJ, RC, W, ZO | fam_xs | 1 | 96 |
 | B8-F292 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |

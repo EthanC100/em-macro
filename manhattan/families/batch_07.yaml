@@ -27,7 +27,7 @@ universes:
   U_TWD1:         {domain: fx_daily, track: null, instruments: [TWD]}
   U_EMFX_EB5:     {domain: fx_daily, track: null, instruments: [COP, HUF, MXN, PLN, ZAR]}
   U_DMBOND11:     {domain: dm_rates_daily, track: rates, instruments: [TU, FV, TY, US, RX, DU, G, OAT, BTP, CN, XM]}
-  U_DM10Y7:       {domain: dm_rates_daily, track: rates, instruments: [TY, RX, G, OAT, BTP, CN, XM]}
+  U_DMXUS6:       {domain: dm_rates_daily, track: rates, instruments: [RX, G, OAT, BTP, CN, XM]}
   U_DMXUS_POST5:  {domain: dm_rates_daily, track: rates, instruments: [RX, G, OAT, CN, XM]}
   U_CMDTY30:      {domain: commodities_daily, track: commodities, instruments: [CL, CO, HO, RB, NG, LGO, ZC, ZW, KE, ZS, ZM, ZL, KC, SB, CC, CT, LCC, LSU, HG, SI, GC, PL, PA, LE, HE, GF, RC, OJ, ZO, DC]}
   U_CARRY9:       {domain: commodities_daily, track: commodities, instruments: [CL, CO, NG, HO, ZC, ZS, ZW, HG, GC]}
@@ -37,29 +37,6 @@ universes:
   U_CL_M1M2_1:    {domain: commodities_daily, track: commodities, instruments: [CL_M1M2]}
   U_NG_M1M2_1:    {domain: commodities_daily, track: commodities, instruments: [NG_M1M2]}
   U_GRAIN_M1M2_3: {domain: commodities_daily, track: commodities, instruments: [ZC_M1M2, ZS_M1M2, ZW_M1M2]}
-
-data:
-  kr_dividend_season:
-    description: start dates of Korea's dividend payout season (rule calendar, fixed months; chat 03 publishes it)
-    frequency: irregular
-    period_label: publication_date
-    availability: {kind: release_dates, reference: "UNVERIFIED: corporate payout practice (April); rule calendar, no capture", day_mapping: "known years ahead"}
-    licence: public
-    record_source: true
-  tw_dividend_season:
-    description: start dates of Taiwan's dividend payout season (rule calendar, fixed months; chat 03 publishes it)
-    frequency: irregular
-    period_label: publication_date
-    availability: {kind: release_dates, reference: "UNVERIFIED: corporate payout practice (July to August); rule calendar, no capture", day_mapping: "known years ahead"}
-    licence: public
-    record_source: true
-  south_harvest_dates:
-    description: start dates of the Brazilian (February) and Argentine (April) soybean harvest seasons (rule calendar, fixed months; chat 03 publishes it)
-    frequency: irregular
-    period_label: publication_date
-    availability: {kind: release_dates, reference: "UNVERIFIED: CONAB and Buenos Aires grain exchange crop calendars; rule calendar, no capture", day_mapping: "known years ahead"}
-    licence: public
-    record_source: true
 
 families:
 
@@ -160,12 +137,12 @@ families:
   why_persist: "Payout calendars are set by corporate practice and law."
   kill_condition: "No seasonal weakness forward, or payout timing spreads across the year."
   tail_exposure: "Short the currency in the season; exporter inflows are the loss case."
-  data_note: "Rule calendars of payout-season starts (chat 03; fixed months, no capture)."
+  data_note: "Rule anchors: the season starts after the last session of March (Korea, April) and of June (Taiwan, July to August); fixed months, no data."
   near_existing: "B1-F07 states it on a captured dividend calendar (manual, unserved); B1-F10 is month-end exporter selling (another anchor)."
   parent: B1-F07
   hypotheses:
-  - {domain: fx_daily, universe: U_KRW1, data: [kr_dividend_season], cost_model: C10BP, signal: {kind: scheduled_window, instruments: all, anchor: "record:kr_dividend_season"}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
-  - {domain: fx_daily, universe: U_TWD1, data: [tw_dividend_season], cost_model: C10BP, signal: {kind: scheduled_window, instruments: all, anchor: "record:tw_dividend_season"}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
+  - {domain: fx_daily, universe: U_KRW1, data: [calendar_only], cost_model: C10BP, signal: {kind: scheduled_window, instruments: all, anchor: march_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
+  - {domain: fx_daily, universe: U_TWD1, data: [calendar_only], cost_model: C10BP, signal: {kind: scheduled_window, instruments: all, anchor: june_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
 
 - key: B7-F266
   title: "Southern-hemisphere harvest calendar weighs on soybeans"
@@ -178,11 +155,12 @@ families:
   why_persist: "Planting and harvest calendars are fixed by climate."
   kill_condition: "No harvest-season weakness forward, or storage lets farmers spread sales evenly."
   tail_exposure: "Short soybeans in the season; a drought-reduced crop is the loss case."
-  data_note: "Rule calendar of harvest-season starts (chat 03; fixed months, no capture)."
+  data_note: "Rule anchors: Brazil's harvest starts after the last session of January (February to April) and Argentina's after that of March (April to June); fixed months, no data."
   near_existing: "B2-F95 states it on harvest progress data (manual, unserved); B3-F195 is the softs and cotton calendar (no instrument shared)."
   parent: B2-F95
   hypotheses:
-  - {domain: commodities_daily, universe: U_SOY2, data: [south_harvest_dates], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: "record:south_harvest_dates"}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
+  - {domain: commodities_daily, universe: U_SOY2, data: [calendar_only], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: january_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
+  - {domain: commodities_daily, universe: U_SOY2, data: [calendar_only], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: march_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10], exit_offset: [10, 20, 30, 40, 50], reversal_sessions: [0, 10, 20]}, horizon_sessions: 70}
 
 - key: B7-F267
   title: "The yuan's moves reach Asian currencies with a lag"
@@ -537,7 +515,7 @@ families:
   near_existing: "B3-F185 on its own market (no instrument shared). Gervais, Kaniel and Mingelgrin (2001, JF) for stocks."
   parent: B3-F185
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_DM10Y7, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TY: "norgate_cumret:abvol_ret:TY", RX: "norgate_cumret:abvol_ret:RX", G: "norgate_cumret:abvol_ret:G", OAT: "norgate_cumret:abvol_ret:OAT", BTP: "norgate_cumret:abvol_ret:BTP", CN: "norgate_cumret:abvol_ret:CN", XM: "norgate_cumret:abvol_ret:XM"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
+  - {domain: dm_rates_daily, universe: U_DMXUS6, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {RX: "norgate_cumret:abvol_ret:RX", G: "norgate_cumret:abvol_ret:G", OAT: "norgate_cumret:abvol_ret:OAT", BTP: "norgate_cumret:abvol_ret:BTP", CN: "norgate_cumret:abvol_ret:CN", XM: "norgate_cumret:abvol_ret:XM"}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.001, 0.002, 0.003, 0.005, 0.008], max_age_days: [3, 4, 6]}, horizon_sessions: 5}
 
 - key: B7-F288
   title: "Low-liquidity holiday sessions in emerging currencies revert"

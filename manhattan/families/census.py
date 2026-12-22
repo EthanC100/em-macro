@@ -44,6 +44,7 @@ REPO = C.HERE.parent.parent
 def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
     built = C.build(doc)
     rows, xb_seen, xb_dup = [], set(), 0
+    scr, scr_ids, scr_fams = {"hypotheses": 0, "variants": 0}, set(), set()
     keys, owner_of = {}, {}
     exact, mirror = defaultdict(set), []
     by_domain = Counter()
@@ -68,6 +69,10 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                     np_ += C.is_primary(hyp, bd)
             nv += len(variants)
             nx += len(ids)
+            if b.key not in C.LONG_HISTORY:                 # D1: what the HTE screen takes (02-D24 excluded)
+                scr["hypotheses"] += 1
+                scr["variants"] += len(variants)
+                scr_ids.update(ids)
             by_domain[hyp["domain"]] += len(ids)
             per_kind[hyp["signal"]["kind"]] += 1
             hyps.append({"id": S.spec_id(hyp), "domain": hyp["domain"], "track": hyp["track"],
@@ -83,6 +88,8 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                             and hyp["signal"]["kind"] == "event_window" else {})})
         keys[fid] = fam_keys
         owner_of[fid] = b.key
+        if b.key not in C.LONG_HISTORY:
+            scr_fams.add(b.key)
         mapping[b.key] = {"family": fid, "family_sha256": S.spec_hash(b.family), "sign": b.family["sign"],
                           "hypotheses": hyps,
                           **({"engine": "long-history", "engine_reason": C.LONG_HISTORY[b.key]}
@@ -114,8 +121,12 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
     tot = {k: sum(r[k] for r in rows) for k in ("hypotheses", "variants", "primary_executables", "executables")}
     tot.update(families=len(rows), scientific_classes=len(set(classes.values())),
                executables_unique=len(xb_seen), identity_duplicates=xb_dup)
+    screened = {"families": len(scr_fams), **scr, "executables": len(scr_ids),
+                "executables_sha256": hashlib.sha256("\n".join(sorted(scr_ids)).encode()).hexdigest(),
+                "not_screened": sorted(set(C.LONG_HISTORY) & set(owner_of.values()))}
     return {"mapping_version": C.MAPPING_VERSION, "catalogue_sha256": doc["_sha256"], "batch": doc["batch"],
-            "channel": doc["channel"], "rows": rows, "totals": tot, "by_domain": dict(sorted(by_domain.items())),
+            "channel": doc["channel"], "rows": rows, "totals": tot, "screened": screened,
+            "by_domain": dict(sorted(by_domain.items())),
             "kinds": dict(sorted(per_kind.items())), "economic_duplicates": econ_dup,
             "mirror_pairs": sorted(set(mirror)), "mapping": mapping}
 
@@ -313,6 +324,11 @@ def ladder_census_markdown(doc: dict, by: dict, allc: dict) -> str:
         lines.append(f"- **{d}**: {c['totals']['families']} families, {c['totals']['scientific_classes']} scientific "
                      f"classes, {c['totals']['executables']} executables. Economic duplicates: "
                      f"{c['economic_duplicates'] or 'none'}. Mirror pairs: {c['mirror_pairs'] or 'none'}.")
+        sc = c["screened"]
+        if sc["not_screened"]:
+            lines.append(f"  - **screened by HTE** (02-D24 excludes {', '.join(sc['not_screened'])}, long-history "
+                         f"engine): {sc['families']} families, {sc['hypotheses']} hypotheses, {sc['variants']} "
+                         f"variants, {sc['executables']} executables; executables_sha256 `{sc['executables_sha256']}`.")
     lines += ["", "Near relations that are not exact (shared drivers, anchors or calendars on different "
               "instruments, parent families) are named on each card and are not merged (02-D6).", "",
               "## By domain (executables)", "",

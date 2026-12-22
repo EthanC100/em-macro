@@ -86,6 +86,7 @@ ANCHORS = {
     "month_end_last_session": (tuple(range(1, 13)), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "quarter_end_last_session": ((3, 6, 9, 12), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "year_end_last_session": ((12,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
+    "january_end_last_session": ((1,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "march_end_last_session": ((3,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "june_end_last_session": ((6,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),
     "april_end_last_session": ((4,), lambda c, y, m: _last_session_on_or_before(c, _month_end(y, m))),

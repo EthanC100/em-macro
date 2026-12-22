@@ -128,14 +128,14 @@ Generated from `manhattan/families/batch_07.yaml` by `python -m manhattan.famili
 
 **Tail exposure.** Short the currency in the season; exporter inflows are the loss case.
 
-**Data.** Rule calendars of payout-season starts (chat 03; fixed months, no capture).
+**Data.** Rule anchors: the season starts after the last session of March (Korea, April) and of June (Taiwan, July to August); fixed months, no data.
 
 **Near existing work.** B1-F07 states it on a captured dividend calendar (manual, unserved); B1-F10 is month-end exporter selling (another anchor).
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| fx_daily | U_KRW1 | scheduled_window | anchor=record:kr_dividend_season, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | kr_dividend_season |
-| fx_daily | U_TWD1 | scheduled_window | anchor=record:tw_dividend_season, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | tw_dividend_season |
+| fx_daily | U_KRW1 | scheduled_window | anchor=march_end_last_session, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | calendar_only |
+| fx_daily | U_TWD1 | scheduled_window | anchor=june_end_last_session, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | calendar_only |
 
 ## B7-F266 Southern-hemisphere harvest calendar weighs on soybeans
 
@@ -151,13 +151,14 @@ Generated from `manhattan/families/batch_07.yaml` by `python -m manhattan.famili
 
 **Tail exposure.** Short soybeans in the season; a drought-reduced crop is the loss case.
 
-**Data.** Rule calendar of harvest-season starts (chat 03; fixed months, no capture).
+**Data.** Rule anchors: Brazil's harvest starts after the last session of January (February to April) and Argentina's after that of March (April to June); fixed months, no data.
 
 **Near existing work.** B2-F95 states it on harvest progress data (manual, unserved); B3-F195 is the softs and cotton calendar (no instrument shared).
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| commodities_daily | U_SOY2 | scheduled_window | anchor=record:south_harvest_dates, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | south_harvest_dates |
+| commodities_daily | U_SOY2 | scheduled_window | anchor=january_end_last_session, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | calendar_only |
+| commodities_daily | U_SOY2 | scheduled_window | anchor=march_end_last_session, instruments=all | ladder: entry_sessions [0, 5, 10]; exit_offset [10, 20, 30, 40, 50]; reversal_sessions [0, 10, 20] | calendar_only |
 
 ## B7-F267 The yuan's moves reach Asian currencies with a lag
 
@@ -634,7 +635,7 @@ Generated from `manhattan/families/batch_07.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_DM10Y7 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_cumret |
+| dm_rates_daily | U_DMXUS6 | series_ts | transform=level | ladder: lookback [1, 2, 3]; max_age_days [3, 4, 6]; threshold [0.001, 0.002, 0.003, 0.005, 0.008] | norgate_cumret |
 
 ## B7-F288 Low-liquidity holiday sessions in emerging currencies revert
 
@@ -684,6 +685,3 @@ Generated from `manhattan/families/batch_07.yaml` by `python -m manhattan.famili
 
 | id | what | frequency | availability | licence | engine reads it today |
 |---|---|---|---|---|---|
-| kr_dividend_season | start dates of Korea's dividend payout season (rule calendar, fixed months; chat 03 publishes it) | irregular | release_dates | public | no |
-| south_harvest_dates | start dates of the Brazilian (February) and Argentine (April) soybean harvest seasons (rule calendar, fixed months; chat 03 publishes it) | irregular | release_dates | public | no |
-| tw_dividend_season | start dates of Taiwan's dividend payout season (rule calendar, fixed months; chat 03 publishes it) | irregular | release_dates | public | no |

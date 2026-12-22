@@ -14,7 +14,7 @@
   },
   "record:cb_meeting_dates": {
    "calendar": "record:cb_meeting_dates",
-   "detail": "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical pages, calendar_adapters.fed_meetings); columns ecb, boe and fed are @bank=ecb, @bank=boe and @bank=fed; scheduled meetings known from 1 January, others on their day",
+   "detail": "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical pages, calendar_adapters.fed_meetings) and the Bank of Canada's fixed announcement dates (calendar_adapters.boc_meetings, known from each schedule's publication); columns ecb, boe, fed and boc are @bank=<column>; unscheduled decisions are known on their day",
    "kind": "event",
    "name": "event:cb_decisions:meeting"
   },
@@ -84,12 +84,6 @@
    "kind": "unserved",
    "reason": "manual_capture"
   },
-  "record:kr_dividend_season": {
-   "calendar": "record:kr_dividend_season",
-   "detail": "unknown calendar kr_dividend_season",
-   "kind": "unserved",
-   "reason": "needs_definition"
-  },
   "record:lunar_new_year_dates": {
    "calendar": "record:lunar_new_year_dates",
    "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
@@ -138,12 +132,6 @@
    "kind": "event",
    "name": "event:rule_calendars:rvp_transition_dates"
   },
-  "record:south_harvest_dates": {
-   "calendar": "record:south_harvest_dates",
-   "detail": "unknown calendar south_harvest_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
-  },
   "record:syndication_dates": {
    "calendar": "record:syndication_dates",
    "detail": "euro-area DMO mandate announcements (press releases per agency)",
@@ -155,12 +143,6 @@
    "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
    "kind": "event",
    "name": "event:rule_calendars:tourism_season_dates"
-  },
-  "record:tw_dividend_season": {
-   "calendar": "record:tw_dividend_season",
-   "detail": "unknown calendar tw_dividend_season",
-   "kind": "unserved",
-   "reason": "needs_definition"
   },
   "record:ust_announcements": {
    "calendar": "record:ust_announcements",
@@ -193,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "0a35963",
+ "commit": "6f09419",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -2931,27 +2913,30 @@
    ]
   },
   "h10_logfx:AUD": {
+   "currency": "AUD",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:AUD",
-   "root": "AUD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:BRL": {
+   "currency": "BRL",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:BRL",
-   "root": "BRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:CNY": {
+   "currency": "CNY",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:CNY",
-   "root": "CNY",
+   "root": "FX_USDCNY",
    "view": "cum"
   },
   "h10_logfx:FX_USDINR": {
@@ -3003,147 +2988,179 @@
    "view": "cum"
   },
   "h10_logfx:GBP": {
+   "currency": "GBP",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:GBP",
-   "root": "GBP",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:INR": {
+   "currency": "INR",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:INR",
-   "root": "INR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:JPY": {
+   "currency": "JPY",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:JPY",
-   "root": "JPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:ZAR": {
+   "currency": "ZAR",
    "domain": "fx",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:ZAR",
-   "root": "ZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_AUDUSD": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_AUDUSD",
-   "root": "beta252:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_EURUSD": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_EURUSD",
-   "root": "beta252:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_GBPUSD": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_GBPUSD",
-   "root": "beta252:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_NZDUSD": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_NZDUSD",
-   "root": "beta252:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDBRL": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDBRL",
-   "root": "beta252:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDCAD": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDCAD",
-   "root": "beta252:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDCHF": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDCHF",
-   "root": "beta252:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDINR": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDINR",
-   "root": "beta252:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDJPY": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDJPY",
-   "root": "beta252:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDKRW": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDKRW",
-   "root": "beta252:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDMXN": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDMXN",
-   "root": "beta252:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDNOK": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDNOK",
-   "root": "beta252:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDSEK": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDSEK",
-   "root": "beta252:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:beta252:FX_USDZAR": {
+   "characteristic": "beta252",
    "domain": "fx",
+   "function": "basket_beta over 252 rows (the H.10 basket)",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:beta252:FX_USDZAR",
-   "root": "beta252:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:coskew252:FX_AUDUSD": {
@@ -4016,523 +4033,653 @@
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_AUDUSD": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_AUDUSD",
-   "root": "rvol20:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_EURUSD": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_EURUSD",
-   "root": "rvol20:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_GBPUSD": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_GBPUSD",
-   "root": "rvol20:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_NZDUSD": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_NZDUSD",
-   "root": "rvol20:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_USDCAD": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_USDCAD",
-   "root": "rvol20:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_USDCHF": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_USDCHF",
-   "root": "rvol20:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_USDJPY": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_USDJPY",
-   "root": "rvol20:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_USDNOK": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_USDNOK",
-   "root": "rvol20:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:rvol20:FX_USDSEK": {
+   "characteristic": "rvol20",
    "domain": "fx",
+   "function": "realised volatility over 20 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:rvol20:FX_USDSEK",
-   "root": "rvol20:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:seas:FX_AUDUSD": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_AUDUSD",
-   "root": "seas:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:seas:FX_EURUSD": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_EURUSD",
-   "root": "seas:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:seas:FX_GBPUSD": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_GBPUSD",
-   "root": "seas:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:seas:FX_NZDUSD": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_NZDUSD",
-   "root": "seas:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDBRL": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDBRL",
-   "root": "seas:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDCAD": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDCAD",
-   "root": "seas:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDCHF": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDCHF",
-   "root": "seas:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDINR": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDINR",
-   "root": "seas:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDJPY": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDJPY",
-   "root": "seas:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDKRW": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDKRW",
-   "root": "seas:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDMXN": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDMXN",
-   "root": "seas:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDNOK": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDNOK",
-   "root": "seas:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDSEK": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDSEK",
-   "root": "seas:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:seas:FX_USDZAR": {
+   "characteristic": "seas",
    "domain": "fx",
+   "function": "same-calendar-month return seasonality",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:seas:FX_USDZAR",
-   "root": "seas:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_AUDUSD": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_AUDUSD",
-   "root": "skew126:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_EURUSD": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_EURUSD",
-   "root": "skew126:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_GBPUSD": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_GBPUSD",
-   "root": "skew126:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_NZDUSD": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_NZDUSD",
-   "root": "skew126:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDBRL": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDBRL",
-   "root": "skew126:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDCAD": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDCAD",
-   "root": "skew126:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDCHF": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDCHF",
-   "root": "skew126:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDINR": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDINR",
-   "root": "skew126:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDJPY": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDJPY",
-   "root": "skew126:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDKRW": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDKRW",
-   "root": "skew126:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDMXN": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDMXN",
-   "root": "skew126:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDNOK": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDNOK",
-   "root": "skew126:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDSEK": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDSEK",
-   "root": "skew126:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:skew126:FX_USDZAR": {
+   "characteristic": "skew126",
    "domain": "fx",
+   "function": "return skewness over 126 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew126:FX_USDZAR",
-   "root": "skew126:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_AUDUSD": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_AUDUSD",
-   "root": "skew252:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_EURUSD": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_EURUSD",
-   "root": "skew252:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_GBPUSD": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_GBPUSD",
-   "root": "skew252:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_NZDUSD": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_NZDUSD",
-   "root": "skew252:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDBRL": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDBRL",
-   "root": "skew252:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDCAD": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDCAD",
-   "root": "skew252:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDCHF": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDCHF",
-   "root": "skew252:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDINR": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDINR",
-   "root": "skew252:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDJPY": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDJPY",
-   "root": "skew252:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDKRW": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDKRW",
-   "root": "skew252:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDMXN": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDMXN",
-   "root": "skew252:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDNOK": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDNOK",
-   "root": "skew252:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDSEK": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDSEK",
-   "root": "skew252:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:skew252:FX_USDZAR": {
+   "characteristic": "skew252",
    "domain": "fx",
+   "function": "return skewness over 252 rows",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:skew252:FX_USDZAR",
-   "root": "skew252:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:streak:FX_AUDUSD": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_AUDUSD",
-   "root": "streak:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:streak:FX_EURUSD": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_EURUSD",
-   "root": "streak:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:streak:FX_GBPUSD": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_GBPUSD",
-   "root": "streak:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:streak:FX_NZDUSD": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_NZDUSD",
-   "root": "streak:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDBRL": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDBRL",
-   "root": "streak:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDCAD": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDCAD",
-   "root": "streak:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDCHF": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDCHF",
-   "root": "streak:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDINR": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDINR",
-   "root": "streak:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDJPY": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDJPY",
-   "root": "streak:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDKRW": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDKRW",
-   "root": "streak:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDMXN": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDMXN",
-   "root": "streak:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDNOK": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDNOK",
-   "root": "streak:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDSEK": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDSEK",
-   "root": "streak:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:streak:FX_USDZAR": {
+   "characteristic": "streak",
    "domain": "fx",
+   "function": "signed run of same-sign returns",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:streak:FX_USDZAR",
-   "root": "streak:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h10_logfx:usd_broad": {
@@ -4548,115 +4695,143 @@
    "ref": "h10_logfx:usd_broad"
   },
   "h10_logfx:w52:FX_AUDUSD": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_AUDUSD",
-   "root": "w52:FX_AUDUSD",
+   "root": "FX_AUDUSD",
    "view": "cum"
   },
   "h10_logfx:w52:FX_EURUSD": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_EURUSD",
-   "root": "w52:FX_EURUSD",
+   "root": "FX_EURUSD",
    "view": "cum"
   },
   "h10_logfx:w52:FX_GBPUSD": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_GBPUSD",
-   "root": "w52:FX_GBPUSD",
+   "root": "FX_GBPUSD",
    "view": "cum"
   },
   "h10_logfx:w52:FX_NZDUSD": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_NZDUSD",
-   "root": "w52:FX_NZDUSD",
+   "root": "FX_NZDUSD",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDBRL": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDBRL",
-   "root": "w52:FX_USDBRL",
+   "root": "FX_USDBRL",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDCAD": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDCAD",
-   "root": "w52:FX_USDCAD",
+   "root": "FX_USDCAD",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDCHF": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDCHF",
-   "root": "w52:FX_USDCHF",
+   "root": "FX_USDCHF",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDINR": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDINR",
-   "root": "w52:FX_USDINR",
+   "root": "FX_USDINR",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDJPY": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDJPY",
-   "root": "w52:FX_USDJPY",
+   "root": "FX_USDJPY",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDKRW": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDKRW",
-   "root": "w52:FX_USDKRW",
+   "root": "FX_USDKRW",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDMXN": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDMXN",
-   "root": "w52:FX_USDMXN",
+   "root": "FX_USDMXN",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDNOK": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDNOK",
-   "root": "w52:FX_USDNOK",
+   "root": "FX_USDNOK",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDSEK": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDSEK",
-   "root": "w52:FX_USDSEK",
+   "root": "FX_USDSEK",
    "view": "cum"
   },
   "h10_logfx:w52:FX_USDZAR": {
+   "characteristic": "w52",
    "domain": "fx",
+   "function": "52-week-high proximity (252 rows) of the cum view",
    "key": "h10_logfx",
    "kind": "panel",
    "ref": "h10_logfx:w52:FX_USDZAR",
-   "root": "w52:FX_USDZAR",
+   "root": "FX_USDZAR",
    "view": "cum"
   },
   "h15_curve:slope_10y_2y": {

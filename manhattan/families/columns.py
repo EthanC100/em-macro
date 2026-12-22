@@ -251,14 +251,16 @@ COLUMNS = {
         "formula": [
             "rate_diff_2y:<cc>(t) = y2_<cc>(t) - y2_US(t), both point in time on the same date, usable from the "
             "first close after the later-published input",
-            "NO (02-D23, master 2026-12-22): Norges Bank publishes no 2-year government yield, so "
-            "y2_NO(t) = y12m_NO(t) + (y3_NO(t) - y12m_NO(t)) * (2 - 1) / (3 - 1), linear in maturity between the "
-            "12-month bill and the 3-year yield of Norges Bank's GOVT_GENERIC_RATES, both of the same date and "
-            "point in time; the lag is the later-published input's",
+            "NO (02-D23 as revised, master 2026-12-22): y2_NO(t) = Norges Bank's zero-coupon 2-year yield, "
+            "published from 2015 (free API), point in time. Before 2015, and only if chat 03 serves Norges Bank's "
+            "Excel history automatically, the stitched 12M/3Y interpolation y12m_NO(t) + (y3_NO(t) - y12m_NO(t)) "
+            "* (2 - 1) / (3 - 1) of the same date (the lag is the later-published input's); otherwise NO starts "
+            "in 2015. NO is served from whatever start chat 03 delivers",
         ],
-        "params": {"tenor_years": 2, "NO_bracket_years": [1, 3]},
-        "inputs": ["national 2-year government yields (chat 03)", "Norges Bank GOVT_GENERIC_RATES (12M bill, 3Y)",
-                   "UST 2-year (H.15)"], "licence": "public", "decision": "keep",
+        "params": {"tenor_years": 2, "NO_series": "zero-coupon 2Y", "NO_pre_2015": "12M/3Y interpolation if served"},
+        "inputs": ["national 2-year government yields (chat 03)", "Norges Bank zero-coupon 2Y (from 2015)",
+                   "Norges Bank 12M bill and 3Y (pre-2015 stitch, if served)", "UST 2-year (H.15)"],
+        "licence": "public", "decision": "keep",
         "note": "NZ has no automated source (RBNZ refuses fetches): awaiting, not substituted.",
     },
     "beta252": {

@@ -308,3 +308,13 @@ crop switch loosens them.
 
 **Servable ceiling:** 1,176,624 − 178,464 (never servable) − 6,912 (long-history engine) = **991,248
 HTE-servable** once the temporary blocks clear. That is 980,304 if the partial-calendar judgements stay blocked.
+
+## 12. After chat 04's batch-7 review and census dry run
+
+- **B7-F265 and B7-F266 convert on rule anchors.** These are the same fixed months as chat 03's window calendars;
+  see the README for why the window edges are not used. B7-F266 is now two hypotheses (Brazil and Argentina).
+- **B7-F287 drops TY** (N1).
+- **Registered:** 297 families, 387 hypotheses, 20,518 variants, **1,178,784** executables.
+- **Screened by HTE:** 296 families, 384 hypotheses, 20,374 variants, **1,171,872** executables.
+- **Coverage:** 54.8% today and 78.7% after the re-export, of the registered total.
+- **HTE-servable ceiling:** **993,408**.

@@ -158,12 +158,17 @@ def latest_only(pref: str) -> bool:
     return pref in LATEST_ONLY_REFS or str(x.get("vintage", "")).replace("_", "-") == "latest-only"
 
 
-def misparsed_char(pref: str) -> bool:
-    """chat 03's catalogue (21fd6ae) types ``h10_logfx:<char>:<ccy>`` as the ``cum`` view of a root named
-    ``<char>:<ccy>``, which no panel holds. Such a ref is the spot's own characteristic: a template computes it on the
-    fx panel (XS_CHARS, OWN_CHARS), or nothing serves it."""
+def spot_characteristic(pref: str) -> bool:
+    """An FX spot's own characteristic (``h10_logfx:<char>:<pair>``), which the templates compute on the fx panel.
+    Chat 03's catalogue (6f09419) types it with a ``characteristic`` field and the pair as root; before that it read
+    the ref as the ``cum`` view of a root named ``<char>:<pair>``, which no panel holds. Either form is a spot
+    characteristic: a template computes it (XS_CHARS, OWN_CHARS), or nothing serves it."""
     x = SERVED.get(pref) or {}
-    return x.get("kind") == "panel" and x.get("view") == "cum" and ":" in str(x.get("root", ""))
+    return x.get("kind") == "panel" and (bool(x.get("characteristic"))
+                                         or (x.get("view") == "cum" and ":" in str(x.get("root", ""))))
+
+
+misparsed_char = spot_characteristic          # the name chat 04's and chat 02's earlier tests use
 
 
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
@@ -288,9 +293,8 @@ def _entries(h: dict, root_map: dict, instruments):
         pref = served_key(ref, lab)
         if pref in REJECTED_PROXIES:
             return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
-        if misparsed_char(pref):
-            return None, (f"characteristic {pref.split(':')[1]} of fx spot: no template computes it on the panel, "
-                          "and chat 03's catalogue reads the ref as the cum view of a root that does not exist")
+        if spot_characteristic(pref):
+            return None, f"characteristic {pref.split(':')[1]} of fx spot: no template computes it on the panel"
         if latest_only(pref):
             return None, (f"declared series served latest-only ({pref}): every hypothesis reads first releases "
                           "(VINTAGE_RULE), so a latest-only ref is refused (chat 04's look-ahead audit A4)")
@@ -701,6 +705,8 @@ def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
             from numpy.lib.stride_tricks import sliding_window_view
             out[W - 1:] = cum[W - 1:] - sliding_window_view(cum, W, axis=0).max(axis=-1)
         return out
+    if char != "skew":                                     # chat 04's N3: never a silent default
+        raise ValueError(f"unknown characteristic {char!r}")
     r = np.full((T, A), np.nan)
     r[1:] = cum[1:] - cum[:-1]
     ok = np.isfinite(r)
@@ -1490,7 +1496,7 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         r.startswith(H10) and r.count(":") == 2 and r.split(":")[2] == lab
         and r.split(":")[1] in (XS_CHARS if sig["kind"] == "series_xs" else OWN_CHARS)
         and served_key(r, lab) not in DECLARED_NAMES
-        and (served_key(r, lab) not in SERVED or misparsed_char(served_key(r, lab)))    # chat 03's real name wins
+        and (served_key(r, lab) not in SERVED or spot_characteristic(served_key(r, lab)))    # chat 03's real name wins
         for lab, r in refs0[0].items())
     if refs0 is not None and not one_h10_lead and not one_driver_lead and panel_ok and not spot_char:
         entries, why = _entries(h, root_map, unis[uni]["instruments"])

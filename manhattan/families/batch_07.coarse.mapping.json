@@ -1,6 +1,6 @@
 {
  "batch": 7,
- "catalogue_sha256": "9bda791f53774a57ce828746202ccbd39e07a043914271fc37e75776ce735c32",
+ "catalogue_sha256": "572ae0eaf3bb6d4fefd0f4eb42de4d746bb7dc56072fb09d70a971777d51f32a",
  "channel": "adaptive",
  "grid_density": "coarse",
  "mapping": {
@@ -102,8 +102,8 @@
      "bindings_per_variant": 48,
      "domain": "fx_daily",
      "executables": 1152,
-     "executables_sha256": "e56ae3c0ebe9b81c2a163524307e5ec616f0ece17c9ee322cf27d73c803f487f",
-     "id": "AH-4323319d5cd5b13d",
+     "executables_sha256": "657451f171c0b5ab0f2a4b9a829450a0534ec726a867c30d0de699847b50d7d3",
+     "id": "AH-f1853e9b7113f9e1",
      "kind": "scheduled_window",
      "track": null,
      "universe": "U_KRW1",
@@ -113,8 +113,8 @@
      "bindings_per_variant": 48,
      "domain": "fx_daily",
      "executables": 1152,
-     "executables_sha256": "63bda1c0ae0f5853f8c4ae6937c62dfadf7761a45388f7fea4defbed5d67d3ba",
-     "id": "AH-829b3b7490c5e585",
+     "executables_sha256": "60e8b59dc91fa9fb057a4759522c8ba4d2c1345f538bccd3b864039c7902d2d9",
+     "id": "AH-5821922b863a831a",
      "kind": "scheduled_window",
      "track": null,
      "universe": "U_TWD1",
@@ -131,8 +131,19 @@
      "bindings_per_variant": 48,
      "domain": "commodities_daily",
      "executables": 1152,
-     "executables_sha256": "b6a783a0b493f9c0fee3db36d1319181cec29baeeab531cdaaebeeb163227c8a",
-     "id": "AH-b4d359293ca97665",
+     "executables_sha256": "30a6b530fed908611d36d40005040b2af8d361f57d5092265d689e2c85913fc8",
+     "id": "AH-8e312ef23354c7be",
+     "kind": "scheduled_window",
+     "track": "commodities",
+     "universe": "U_SOY2",
+     "variants": 24
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 1152,
+     "executables_sha256": "57012eeb6a980550b7fb860e014684d8b4c1db2979e526fbf43fa827c43dd36e",
+     "id": "AH-b8c4427c2197b333",
      "kind": "scheduled_window",
      "track": "commodities",
      "universe": "U_SOY2",
@@ -685,11 +696,11 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 1152,
-     "executables_sha256": "cf5264a62d590196dcae3a98a23fc62ac1fe78904242226c60f8a48db798205a",
-     "id": "AH-fcee84fb486cc1df",
+     "executables_sha256": "1d66c1ea9fbb3964c26e2b87c9557892da614d18cb23582d2aa6386e49adeef7",
+     "id": "AH-6c3702c6e11a28a4",
      "kind": "series_ts",
      "track": "rates",
-     "universe": "U_DM10Y7",
+     "universe": "U_DMXUS6",
      "variants": 24
     }
    ],
@@ -737,13 +748,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 60816,
-  "executables_unique": 60816,
+  "executables": 61968,
+  "executables_unique": 61968,
   "families": 30,
-  "hypotheses": 46,
+  "hypotheses": 47,
   "identity_duplicates": 0,
-  "primary_executables": 1075,
+  "primary_executables": 1099,
   "scientific_classes": 30,
-  "variants": 1075
+  "variants": 1099
  }
 }

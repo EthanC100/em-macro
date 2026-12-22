@@ -1,7 +1,8 @@
 """Structural distinctness checks for the census (no data, no returns).
 
 NA/1 (02-D21, adopted census-wide 2026-12-22). Hypothesis P is a near-alias of hypothesis H when either:
-  - they have the same signal kind and the same driver, and their instrument sets overlap with Jaccard >= 0.5;
+  - they have the same signal kind and the same driver, and their instrument sets overlap with Jaccard >= 0.5 or
+    with an overlap coefficient |A and B| / min(|A|, |B|) >= 0.5 (a universe nested in a larger one: chat 04's N1);
   - P is H's mirror (same kind, driver and instrument overlap, opposite sign).
 The driver is the signal's series, characteristic, calendar anchor, event source or spread driver, taken with its
 transform class: level and z-score form one class, change the other. Pairs are compared per hypothesis-universe.
@@ -24,6 +25,7 @@ from manhattan import spec as S
 from . import catalogue as C
 
 NA1_JACCARD = 0.5
+NA1_OVERLAP = 0.5                   # chat 04's N1 (accepted): a nested universe is a near-alias too
 TRANSFORM_CLASS = {"level": "level", "zscore": "level", "change": "change"}
 
 # CF/1: core-factor characteristic classes, by catalogue domain (CORE_FACTORS_DRAFT table 1). EM rates are hedged on
@@ -50,6 +52,8 @@ CF1_CHARACTERISTICS = {
 # Declared series that are a carry characteristic when read as a level (a short-rate differential, a policy-rate
 # level): read as a change they are a policy cycle, not carry.
 CF1_CARRY_LEVEL_SERIES = frozenset({"cb_policy_rate", "rate_diff_2y", "short_rate_diff"})
+# The panels' own-price sources (futures cumulative returns, FX spot): an own-price ref on any of them is "own".
+PRICE_SOURCES = frozenset({"norgate_cumret", "h10_logfx", "em_fx_spot"})
 TREND_MIN_LOOKBACK = 21          # an own-return signal over 1 to 12 months is trend; shorter is reversal/noise
 
 
@@ -107,11 +111,47 @@ def na1_pairs(doc: dict) -> list[dict]:
             if a[1] == c[1] or a[2] == c[1] or c[2] == a[1] or (a[2] and a[2] == c[2]):
                 continue                       # one hypothesis's universes; SR/1 children and their parent
             inter, union = len(a[4] & c[4]), len(a[4] | c[4])
-            if union and inter / union >= NA1_JACCARD:
+            small = min(len(a[4]), len(c[4]))
+            if union and (inter / union >= NA1_JACCARD or (small and inter / small >= NA1_OVERLAP)):
                 out.append({"a": f"{a[0]} {a[3]}", "b": f"{c[0]} {c[3]}", "kind": drv[0],
-                            "jaccard": round(inter / union, 3),
+                            "jaccard": round(inter / union, 3), "overlap": round(inter / small, 3),
                             "relation": "mirror" if a[6] != c[6] else "same sign"})
     return sorted(out, key=lambda r: (r["a"], r["b"]))
+
+
+def _is_own(label: str, ref: str) -> bool:
+    """A ref to the instrument's own price on any panel (chat 04's N2): ``<source>:<x>`` with ``x`` the label, its
+    draft Norgate root or its FX spot pair (``FX_EURUSD`` for EUR)."""
+    parts = ref.split(":")
+    if len(parts) != 2 or parts[0] not in PRICE_SOURCES:
+        return False
+    from . import hte_bundles as HB
+    return parts[1] in {label, HB.DRAFT_NORGATE_ROOTS.get(label)}
+
+
+def ts_xs_pairs(doc: dict) -> list[dict]:
+    """N5 (chat 04, report only): a series_ts and a series_xs hypothesis on the same driver and overlapping
+    instruments (Jaccard or overlap coefficient >= 0.5). The time-series and the cross-sectional use of one driver
+    are different hypotheses (NA/1 compares like kinds), so these pairs are listed, never blocked."""
+    items = []
+    for b in C.build(doc):
+        for hyp, _ in b.hypotheses:
+            k = hyp["signal"]["kind"]
+            if k not in ("series_ts", "series_xs"):
+                continue
+            drv = driver_key(hyp)[1:]
+            for u in hyp["bindings"]["universe_id"]:
+                items.append((b.key, k, u, _instruments(doc, u, hyp), drv))
+    out = []
+    for a, c in itertools.combinations(items, 2):
+        if a[1] == c[1] or a[4] != c[4]:
+            continue
+        inter, union, small = len(a[3] & c[3]), len(a[3] | c[3]), min(len(a[3]), len(c[3]))
+        if union and (inter / union >= NA1_JACCARD or (small and inter / small >= NA1_OVERLAP)):
+            ts, xs = (a, c) if a[1] == "series_ts" else (c, a)
+            out.append({"series_ts": f"{ts[0]} {ts[2]}", "series_xs": f"{xs[0]} {xs[2]}",
+                        "driver": " ".join(map(str, ts[4]))})
+    return sorted(out, key=lambda r: (r["series_ts"], r["series_xs"]))
 
 
 def cf1_class(h: dict, domain: str) -> str | None:
@@ -125,7 +165,7 @@ def cf1_class(h: dict, domain: str) -> str | None:
     tc = TRANSFORM_CLASS.get(sig.get("transform"), sig.get("transform"))
     refs = _refs(sig)
     if sig["kind"] in ("series_ts", "series_xs") and refs:
-        mids = {r.split(":")[1] for _, r in refs if r.startswith(("norgate_cumret:", "h10_logfx:")) and r.count(":") == 2}
+        mids = {r.split(":")[1] for _, r in refs if r.count(":") == 2}          # any panel's characteristic
         for m in mids:
             cls = cls or CF1_CHARACTERISTICS.get(m)
             ret = re.fullmatch(r"ret(\d+)", m)                # an own N-row return: trend from 21 rows up
@@ -134,7 +174,7 @@ def cf1_class(h: dict, domain: str) -> str | None:
         srcs = {r.split(":")[0] for _, r in refs}
         if srcs <= CF1_CARRY_LEVEL_SERIES and tc == "level":
             cls = cls or "carry"
-        own = all(r in (f"norgate_cumret:{lab}", f"h10_logfx:{lab}") for lab, r in refs)
+        own = all(_is_own(lab, r) for lab, r in refs)
         look = (h.get("grid") or {}).get("lookback") or []
         if own and tc == "change" and any(x >= TREND_MIN_LOOKBACK for x in look):
             cls = cls or "trend"
@@ -159,7 +199,13 @@ def cf1_flags(doc: dict) -> list[dict]:
 # NA/1 pairs among hypotheses already registered: reported to the master (02-D21), never dropped automatically. The
 # one pair found (B1-F25 / B2-F120 on U_GOLD1) was decided by retiring B1-F25's gold hypothesis (catalogue.RETIRED),
 # so the set is empty and any pair fails the census test.
-NA1_REPORTED: frozenset = frozenset()
+NA1_REPORTED: frozenset = frozenset({
+    # chat 04's N1 (overlap coefficient) flags batch-7 re-expressions against their own blocked parents, which share
+    # HG with them: the parents hold ALI, outside the subscription, so the screen never runs both. Reported to the
+    # master 2026-12-22, awaiting a decision; not dropped.
+    ("B1-F46 U_BASEMET2", "B7-F261 U_CNDEM4"),
+    ("B2-F99 U_METAL_CN2", "B7-F262 U_CNDEM4"),
+})
 
 
 def report(doc: dict) -> str:
@@ -173,6 +219,11 @@ def report(doc: dict) -> str:
     for p in pairs:
         st = "reported (registered)" if (p["a"], p["b"]) in NA1_REPORTED else "NEW"
         out.append(f"| {p['a']} | {p['b']} | {p['kind']} | {p['jaccard']} | {p['relation']} | {st} |")
+    tx = ts_xs_pairs(doc)
+    out += ["", f"**N5 (report only): a series_ts and a series_xs on the same driver: {len(tx)} pairs.** Different "
+            "hypotheses (one times a market, the other ranks markets), listed for the reviewer, not blocked.", "",
+            "| series_ts | series_xs | driver |", "|---|---|---|"]
+    out += [f"| {p['series_ts']} | {p['series_xs']} | {p['driver']} |" for p in tx]
     out += ["", "**Retired before any freeze** (`catalogue.RETIRED`; left out of the census, the converter and these "
             "checks):", ""]
     out += [f"- {k} {u}: {why}" for (k, u), why in sorted(C.RETIRED.items())] or ["- none"]
