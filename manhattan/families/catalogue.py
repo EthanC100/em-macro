@@ -289,7 +289,7 @@ def _check_hypothesis(h: dict, data: dict, unis: dict, record_sources: set) -> l
         points = S.enumerate_grid(grid)
     except S.SpecError as e:
         return errs + [str(e)]
-    wiring = {"series", "legs", "driver", "instruments", "description"}
+    wiring = {"series", "legs", "driver", "instruments", "description", "quote_convention"}
     fixed = {k: v for k, v in sig.items() if k not in wiring | {"kind"}}
     for p in points:
         params = {**fixed, **p}

@@ -37,6 +37,20 @@ COLUMNS = {
         "note": "Menkhoff, Sarno, Schmeling and Schrimpf (2012) use the AR(1) residual of monthly global FX vol; "
                 "this is the daily analogue with a 21-row mean as the expectation.",
     },
+    "downbeta": {
+        "used_as": "fx_risk_betas:downbeta:<pair> (series_xs, level)",
+        "formula": [
+            "dh_k(t) = H.10 log change of currency k (USD per unit); m(t) = ES's same-contract daily log return, read "
+            "with the equity domain's feature shift relative to fx (never ahead of the fx decision)",
+            "downbeta_k(t) = OLS slope of dh_k on m over rows t-251 .. t on which m < 0 (Ang, Chen and Xing 2006: "
+            "ES-down days); NaN with fewer than 63 such rows",
+        ],
+        "params": {"window": 252, "down": "m < 0", "min_down_rows": 63, "index_root": "ES"},
+        "inputs": ["h10_logfx (fx domain)", "norgate_cumret:ES (equity domain)"], "licence": "runner-side (02-D9)",
+        "decision": "keep",
+        "note": "Confirms chat 03's derived.fx_downbeta (downside_beta, b60e9c5): 'downside beta to the S&P 500 "
+                "e-mini on days it falls' as the hypothesis states.",
+    },
     "oilshare": {
         "used_as": "norgate_cumret:oilshare (spread_ts, zscore; legs ZL +1, ZM -1)",
         "formula": [
@@ -241,6 +255,20 @@ COLUMNS = {
 # Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
 # bound to them by this list (name -> family keys) and its hashes, not by their identity.
 BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",)}
+
+
+# Event rules of batch-1 families whose AH ids are fixed (02-D5): the rule is stated in the family's data description
+# and pinned here by hash (census mapping "event_rules", bundle manifest), like BATCH1_FORMULAS.
+EVENT_RULES = {
+    "B1-F03": {"direction_filter": -1, "constant_value": 1,
+               "rule": "downgrades only: events whose direction is -1 (downgrade or outlook cut), entered with a "
+                       "constant +1 (buy the forced selling); upgrades are ignored (master, 2026-12-22)"},
+}
+
+
+def event_rule_sha256(key: str) -> str:
+    return hashlib.sha256(json.dumps({"version": VERSION, "family": key, **EVENT_RULES[key]}, sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
 
 
 def entry_sha256(name: str) -> str:

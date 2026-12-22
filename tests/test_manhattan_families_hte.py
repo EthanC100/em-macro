@@ -8,6 +8,8 @@ from datetime import date
 import numpy as np
 import pytest
 
+from manhattan.families import catalogue as C
+from manhattan.families import census as N
 from manhattan.families import hte_bundles as HB
 from manhattan.hte import data as D
 from manhattan.hte import features as F
@@ -93,6 +95,9 @@ class _VendorStub:
         self.dates = np.arange(np.datetime64("2001-01-01"), np.datetime64("2001-01-01") + np.timedelta64(T, "D"))
         self.data_hash = f"stub-{seed}-{T}"
 
+    def domains(self):
+        return tuple(self.cum)
+
 
 class _StubCache:
     def __init__(self, panel):
@@ -163,11 +168,12 @@ def test_root_map_follows_chat_03s_instrument_file():
     are not converted."""
     M = HB.DRAFT_NORGATE_ROOTS
     assert (M["G"], M["CO"], M["JB"], M["XM"], M["LGO"]) == ("R", "B", "JB", "XT", "G")
-    for k in ("ZQ2", "LBS", "ES"):
+    for k in ("ZQ2", "LBS"):
         assert k not in M and k in HB.UNMAPPED
+    assert M["ES"] == "ES" and HB.EXPORT_2026_11_LAYOUT["equity"] == ("ES",)     # chat 03's equity domain
     fx = [k for k, v in M.items() if v.startswith("FX_")]
     assert all(M[k] in (f"FX_{k}USD", f"FX_USD{k}") for k in fx) and len(fx) == 28
-    assert not set(M.values()) & {"6J", "6S", "6A", "6C", "6N", "BRN", "FLG", "JGB", "YM", "LBS", "ES"}
+    assert not set(M.values()) & {"6J", "6S", "6A", "6C", "6N", "BRN", "FLG", "JGB", "YM", "LBS"}
     layout = {"rates": ("FGBL", "R"), "commodity": ("CL", "B")}
     _, why = HB._mask(layout, M, ["TY"], "rates")
     assert why.startswith("awaiting re-export")
@@ -386,7 +392,7 @@ def test_event_window_converts_with_chat_03s_event_names_and_holds_the_window():
     stub.declared = lambda n: {"value": val, "rows_since": rs, "age_days": rs, "rows_to_next": np.full(30, np.nan),
                                "value_known": val, "rows_since_known": known}
     p = {"events": "HG=event:test:mine_disruption:direction@1", "anchor": "availability",
-         "entry_delay_sessions": 2, "hold_sessions": 3}
+         "direction_filter": 0, "constant_value": 0, "entry_delay_sessions": 2, "hold_sessions": 3}
     P = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", p)
     assert list(np.flatnonzero(P[:, 1])) == [10, 11, 12] and (P[10:13, 1] == -1).all() and (P[:, 0] == 0).all()
     Q = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "commodity", {**p, "anchor": "event_date"})
@@ -427,8 +433,43 @@ def test_every_bundle_registers_the_primary_binding_for_chat_01s_stages():
     assert all(("c1", "equal") in v for v in pts.values())
 
 
-def test_families_held_for_drift_are_not_converted():
+
+
+def test_event_rules_downgrades_only_and_price_quote_convention():
+    """B1-F03 (master, 2026-12-22): direction -1 only, entered +1. B4-F226: rate-terms direction on price-quoted bond
+    futures enters with weight -1 (declared quote_convention)."""
+    from manhattan.families import columns as DC
+    stub = _VendorStub({"rates": 0}, T=30, A=2, seed=1)
+    stub.meta = {"rates": tuple(type("M", (), {"root": r})() for r in ("FGBL", "R"))}
+    known = np.array([np.nan] * 5 + list(range(25)), float)
+    val = np.where(np.arange(30) < 15, -1.0, 1.0)                 # a downgrade, then an upgrade from row 15
+    known[15:] = np.arange(15)
+    stub.declared = lambda n: {"value": val, "rows_since": known, "age_days": known, "value_known": val,
+                               "rows_since_known": known, "rows_to_next": np.full(30, np.nan)}
+    base = {"events": "FGBL=e@1", "anchor": "availability", "entry_delay_sessions": 0, "hold_sessions": 3}
+    P = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "rates", {**base, "direction_filter": -1,
+                                                                     "constant_value": 1})
+    assert list(np.flatnonzero(P[:, 0])) == [5, 6, 7] and (P[5:8, 0] == 1).all()     # the upgrade is ignored
+    Q = HB.TEMPLATES["fam_event"].build(_StubCache(stub), "rates", {**base, "events": "FGBL=e@-1",
+                                                                     "direction_filter": 0, "constant_value": 0})
+    assert (Q[5:8, 0] == 1).all() and (Q[15:18, 0] == -1).all()                      # cut -> long bonds
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
-                        keys=set(HB.DRIFT_HOLD))
-    rows = [r for r in man["rows"] if r["hte_domain"] is not None]
-    assert rows and all(not r["converted"] and r["reason"].startswith("drift:") for r in rows)
+                        keys={"B1-F03"})
+    assert man["event_rules"] == {"B1-F03": DC.event_rule_sha256("B1-F03")}
+    b, _ = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                      keys={"B1-F03"})
+    assert all(x.spec["grid"]["direction_filter"] == [-1] and x.spec["grid"]["constant_value"] == [1] for x in b)
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "coarse")
+    h = next(f for f in doc["families"] if f["key"] == "B4-F226")["hypotheses"][0]
+    e, _ = HB._event_entries(h, HB.DRAFT_NORGATE_ROOTS, ["TY", "RX", "G", "CGB"])
+    assert e and all(x.endswith("@-1") for x in e.split("|"))
+
+
+def test_first_forward_batch_follows_the_rule():
+    from manhattan.families import forward_batch as FB
+    e = FB.eligible(density="coarse")
+    order = [f["key"] for f in N.merged(C.load(HB.LATEST))["families"]]
+    assert e == sorted(e, key=order.index) and FB.first_batch(density="coarse") == e[:FB.BATCH_SIZE]
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys=set(e[:5]))
+    assert all(r["converted"] for r in man["rows"])

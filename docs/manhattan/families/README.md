@@ -103,7 +103,7 @@ never a count of tests. At contract-level cost that is 50 to 500 vCPU-hours, und
 | 02-D2 | Count non-primary bindings (liquid-core universe, three cost models, two sizings) as campaign executables? | **Yes, as compute only**; they never enter a family portfolio or a denominator | the definition of "the million" | yes. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D3 | Unit of "unique executable": code-free `XB-` (variant, universe, cost, sizing) rather than `AX-` (which adds the code version)? | **`XB-`**, per S13 section 3; `AX-` stays the attempt-level identity | census and HTE identity mapping | yes. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D4 | Confirm that every chat-02 family is adaptive (zero reserve weight), and that blind batches come only from the isolated generator | **Confirm.** Reusing these mechanisms in the blind template would leak them; keep the template's content independent | channel tags of all batches | confirmed. decided by master under Ethan's delegation, 2026-12-21 |
-| 02-D5 | First forward-recording batch (FORWARD_RECORDING_CAMPAIGN section 2) | **These 15**, which need only rule calendars or public data: B1-F02, F09, F10, F12, F14, F16, F17, F26, F28, F31, F33, F34, F37, F44, F47. Instruments still need price capture (chat 03) | the owner freeze of the first forward batch | the 15 approved (batch-1 IDs, unchanged by later edits). decided by master under Ethan's delegation, 2026-12-21 |
+| 02-D5 | First forward-recording batch (FORWARD_RECORDING_CAMPAIGN section 2) | **Superseded (chat 04's route-A review, v4.0 C2 / F14): no hand-picking.** The rule is fixed before the first freeze and reads no returns: a family is eligible when all its sources are served at that freeze (every hypothesis-universe converts on the freeze's panel), and eligible families enter in registration order up to 15 (`python -m manhattan.families.forward_batch`, tested). Today's snapshot (served at 6d97146, export layout) gives: B1-F02, B1-F04, B1-F10, B1-F12, B1-F32, B1-F33, B1-F34, B1-F35, B1-F36, B1-F37, B1-F40, B1-F44, B1-F48, B1-F49, B2-F51; the freeze recomputes it | the first forward batch | rule adopted by the master, 2026-12-22 |
 | 02-D6 | Near relations that are not exact duplicates: B1-F10 vs G02 (same anchor, opposite sign, different currencies); B1-F01 vs G02 and readiness F04; B1-F04 vs F30 (same driver); B1-F05 vs F14 (reverse lead); B1-F39 vs F46 (same calendar, opposite sign, different metals); B1-F32 vs F45 (same spreads, different days) | **Separate classes, flagged to the critic**; only exact economics or exact mirrors merge (S13 M1, section 4.5) | NT-8 / D-1 counting | separate classes, flagged to the critic. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D7 | Register the new anchors in PR #115's `scheduled_window`, and the four new kinds in `manhattan.ops.compiler` after PR #115 merges; keep all of them out of `compiler.KINDS` (the blind prompt) until you decide, as PR #115 question 9 | **Yes, after #115 merges; blind prompt unchanged** | compiling batch 1: 47 hypotheses use the new kinds, 27 use PR #115's | yes, as recommended. decided by master under Ethan's delegation, 2026-12-21 |
 | 02-D8 | Count the 40 TE/NT equity catalogue families in the million as authored elsewhere | **Yes**, one plan row, not re-authored by chat 02 | the equities row of the plan | yes. decided by master under Ethan's delegation, 2026-12-21 |
@@ -460,8 +460,8 @@ against its implemented signal after the day's interface changes. Nothing was fi
 
 | family | drift | severity | status |
 |---|---|---|---|
-| B1-F03 (forced selling after downgrades reverses, sign +) | chat 03's `rating_action` event carries a signed direction. Read through `value_known`, the family goes **short after a downgrade** and also trades upgrades: the opposite of its mechanism. The mechanism needs downgrades only, entered long (+1) | high | **held** (`DRIFT_HOLD`); proposal: an event filter `direction = -1` and a constant +1 value (a mapping change on chat 03's side, or a `fam_event` option) |
-| B4-F226 (drift after unscheduled policy moves, sign +) | the direction is +1 hike / -1 cut, in rate terms; the family trades bond futures, in price terms, so it would buy bonds after a hike | high | **held**; proposal: multiply the direction by -1 for price-quoted instruments (declared in the hypothesis), or restate the sign |
+| B1-F03 (forced selling after downgrades reverses, sign +) | chat 03's `rating_action` event carries a signed direction. Read through `value_known`, the family goes **short after a downgrade** and also trades upgrades: the opposite of its mechanism. The mechanism needs downgrades only, entered long (+1) | high | **resolved** (master, 22 December): `fam_event` with `direction_filter -1, constant_value 1`, pinned in `columns.EVENT_RULES` |
+| B4-F226 (drift after unscheduled policy moves, sign +) | the direction is +1 hike / -1 cut, in rate terms; the family trades bond futures, in price terms, so it would buy bonds after a hike | high | **resolved** (master, 22 December): `quote_convention: price` in its signal gives entries weight −1 (a cut means long bonds) |
 | B1-F40, B1-F49 (gold/silver, wheat/corn ratios) | declared as the log ratio of front settlements; implemented on same-contract PIT log prices, which have no roll jumps | low | converted; declared (03-D18). The mechanism is unchanged |
 | H.10 drivers (B3-F134, F143, F167-F170, B4-F212, F214, F233) | declared as H.10 noon buying rates; served by the panel's fx_spot series, whose fixing source and time are chat 03's, so the timing differs by hours | low | converted; needs a sentence in each data note when chat 03 fixes the fx_spot sources |
 | every declared-series family | one vintage (F6): first-published values only, so a revision never enters | low | converted; stated in DECLARED_SERIES.md and the manifest's `vintage_rule`. No family's mechanism is about revisions, except B6-F258, whose series is itself the WASDE revision |
@@ -469,6 +469,42 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | fam_window families | anchors use the panel's session calendar, so an anchor on an exchange holiday falls on the session before | low | documented approximation |
 | B6-F252 (hurricane landfalls), B4-F227, B4-F228, B5-F249 | events without a direction read value 1 (category for landfalls, positive), so positions follow the family sign | none | converted where the roots are held |
 | B6-F259 (tariffs, sign -) | direction +1 = tariff imposed or raised, giving short soybeans: the mechanism's direction | none | converted |
+
+- Step 7, on chat 03's 6d97146: **47.3%**.
+  - New sources:
+    - the equity domain (ES), with eq_index_ret → ES as the approved declared substitution;
+    - fx views volbeta and downbeta (`feat:view:`);
+    - `fam_lead` and `fam_signed` accept the vendor-only equity domain.
+  - Drift releases (master, 22 December):
+    - B1-F03 converts with `direction_filter -1, constant_value 1`, pinned in `columns.EVENT_RULES` and stated in
+      the rating_actions description;
+    - B4-F226 declares `quote_convention: price` for its bond futures, so its entries carry weight −1 (tested).
+  - The downbeta formula (chat 03's Ang-Chen-Xing downside beta on ES-down days) is confirmed in `columns.py`.
+  - Monthly EIA rig counts do not preserve B2-F107's weekly-underreaction mechanism, so it stays blocked.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 144 | 45.6% |
+| variants | 17,205 | 8,457 | 49.2% |
+| executables | 1,000,080 | 472,560 | 47.3% |
+
+131 families, 178 HTE specs, 31,144 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| record calendar or holiday anchor | 22 | 46,224 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| declared series unserved: not captured | 10 | 18,240 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
 
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those

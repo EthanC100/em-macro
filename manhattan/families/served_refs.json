@@ -1,5 +1,5 @@
 {
- "commit": "e8092c9",
+ "commit": "6d97146",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -527,115 +527,115 @@
    "ref": "ars_official"
   },
   "bcom_weight_change:B": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:B"
   },
   "bcom_weight_change:CC": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:CC"
   },
   "bcom_weight_change:CL": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:CL"
   },
   "bcom_weight_change:CT": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:CT"
   },
   "bcom_weight_change:HE": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:HE"
   },
   "bcom_weight_change:HG": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:HG"
   },
   "bcom_weight_change:HO": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:HO"
   },
   "bcom_weight_change:KC": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:KC"
   },
   "bcom_weight_change:LE": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:LE"
   },
   "bcom_weight_change:NG": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:NG"
   },
   "bcom_weight_change:RB": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:RB"
   },
   "bcom_weight_change:SB": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:SB"
   },
   "bcom_weight_change:SI": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:SI"
   },
   "bcom_weight_change:ZC": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:ZC"
   },
   "bcom_weight_change:ZS": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:ZS"
   },
   "bcom_weight_change:ZW": {
-   "detail": "Bloomberg (target weights)",
+   "detail": "Bloomberg's annual press release 'BCOM <year> target weights announced' (public, late October or early November; one row per commodity per year, announcement day = release date; DJ-UBS before July 2014). Free to read; bloomberg.com's terms for automated collection are unchecked, so it stays a manual capture (not on Ethan's list; 2012-2019: about 8 releases)",
    "key": "bcom_weight_change",
    "kind": "unserved",
-   "reason": "licensed",
+   "reason": "manual_capture",
    "ref": "bcom_weight_change:ZW"
   },
   "bill_supply": {
@@ -1875,11 +1875,13 @@
    "ref": "eq_bond_qtd:US"
   },
   "eq_index_ret": {
-   "detail": "index levels",
+   "detail": "chat 02's substitute: the ES front-contract return (vendor equity domain)",
+   "domain": "equity",
    "key": "eq_index_ret",
-   "kind": "unserved",
-   "reason": "licensed",
-   "ref": "eq_index_ret"
+   "kind": "panel",
+   "ref": "eq_index_ret",
+   "root": "ES",
+   "view": "cum"
   },
   "eq_us_vs_world_mtd": {
    "detail": "index levels: licence unknown",
@@ -2250,200 +2252,368 @@
    "ref": "fx_reserves:TW"
   },
   "fx_risk_betas:downbeta:FX_AUDUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_AUDUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_AUDUSD",
+   "root": "FX_AUDUSD",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_EURUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_EURUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_EURUSD",
+   "root": "FX_EURUSD",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_GBPUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_GBPUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_GBPUSD",
+   "root": "FX_GBPUSD",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_NZDUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_NZDUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_NZDUSD",
+   "root": "FX_NZDUSD",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDBRL": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDBRL"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDBRL",
+   "root": "FX_USDBRL",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDCAD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDCAD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDCAD",
+   "root": "FX_USDCAD",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDCHF": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDCHF"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDCHF",
+   "root": "FX_USDCHF",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDINR": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDINR"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDINR",
+   "root": "FX_USDINR",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDJPY": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDJPY"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDJPY",
+   "root": "FX_USDJPY",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDKRW": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDKRW"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDKRW",
+   "root": "FX_USDKRW",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDMXN": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDMXN"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDMXN",
+   "root": "FX_USDMXN",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDNOK": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDNOK"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDNOK",
+   "root": "FX_USDNOK",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDSEK": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDSEK"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDSEK",
+   "root": "FX_USDSEK",
+   "view": "downbeta"
   },
   "fx_risk_betas:downbeta:FX_USDZAR": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "equity_domain": "equity",
+    "index_root": "ES",
+    "name": "downbeta"
+   },
+   "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:downbeta:FX_USDZAR"
+   "kind": "panel",
+   "ref": "fx_risk_betas:downbeta:FX_USDZAR",
+   "root": "FX_USDZAR",
+   "view": "downbeta"
   },
   "fx_risk_betas:volbeta:FX_AUDUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_AUDUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_AUDUSD",
+   "root": "FX_AUDUSD",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_EURUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_EURUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_EURUSD",
+   "root": "FX_EURUSD",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_GBPUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_GBPUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_GBPUSD",
+   "root": "FX_GBPUSD",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_NZDUSD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_NZDUSD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_NZDUSD",
+   "root": "FX_NZDUSD",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDBRL": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDBRL"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDBRL",
+   "root": "FX_USDBRL",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDCAD": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDCAD"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDCAD",
+   "root": "FX_USDCAD",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDCHF": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDCHF"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDCHF",
+   "root": "FX_USDCHF",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDINR": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDINR"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDINR",
+   "root": "FX_USDINR",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDJPY": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDJPY"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDJPY",
+   "root": "FX_USDJPY",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDKRW": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDKRW"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDKRW",
+   "root": "FX_USDKRW",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDMXN": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDMXN"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDMXN",
+   "root": "FX_USDMXN",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDNOK": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDNOK"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDNOK",
+   "root": "FX_USDNOK",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDSEK": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDSEK"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDSEK",
+   "root": "FX_USDSEK",
+   "view": "volbeta"
   },
   "fx_risk_betas:volbeta:FX_USDZAR": {
-   "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs chat 02's definition of the FX-volatility innovation",
+   "domain": "fx",
+   "feature": {
+    "name": "volbeta"
+   },
+   "function": "derived.volbeta (chat 02 columns.py, H.10 only)",
    "key": "fx_risk_betas",
-   "kind": "unserved",
-   "reason": "no_panel_domain",
-   "ref": "fx_risk_betas:volbeta:FX_USDZAR"
+   "kind": "panel",
+   "ref": "fx_risk_betas:volbeta:FX_USDZAR",
+   "root": "FX_USDZAR",
+   "view": "volbeta"
   },
   "gdpnow": {
    "key": "gdpnow",

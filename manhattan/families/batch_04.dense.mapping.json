@@ -1,6 +1,6 @@
 {
  "batch": 4,
- "catalogue_sha256": "0bf559dabdd16d404c4449af412c832227d692af640c8745206796d28395f4c7",
+ "catalogue_sha256": "55ba7eca08f0fdba8ec706c82a03a90d403e56a8fa3c91296961ea8de6304033",
  "channel": "adaptive",
  "grid_density": "dense",
  "mapping": {
@@ -30,8 +30,11 @@
      "bindings_per_variant": 96,
      "domain": "fx_daily",
      "executables": 4608,
-     "executables_sha256": "912408ab9df530c6bedd8fa6e714e938891c957616f03ce401eb3e6bc04ad925",
-     "id": "AH-82b01a253d62e717",
+     "executables_sha256": "97c6ed2d86174b59970a6b9b7511280e52b90de048ac6d3da25659079220f7d3",
+     "formulas": {
+      "downbeta": "8bb8081eaa76bcf61622f0f3c83b84b1072976e28ee8b573dfe3e7fdadc11f39"
+     },
+     "id": "AH-f04e9b8223afe10d",
      "kind": "series_xs",
      "track": null,
      "universe": "U_H10_14",
@@ -520,8 +523,8 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 3360,
-     "executables_sha256": "02edc4f7b0cd8bceeef9b28b453d901ea711b3107434723e37f11ee831e22a1b",
-     "id": "AH-13d6f27630807667",
+     "executables_sha256": "ada7f53b46fc38a6008e0af77e1a463a652c2aad54e8b951fde337be60e80d99",
+     "id": "AH-f4b6c2e3dec89bf1",
      "kind": "event_window",
      "track": null,
      "universe": "U_DM4_EVT",

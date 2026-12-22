@@ -598,7 +598,7 @@ Generated from `manhattan/families/batch_04.yaml` by `python -m manhattan.famili
 
 | domain | universe | kind | fixed | grid | data |
 |---|---|---|---|---|---|
-| dm_rates_daily | U_DM4_EVT | event_window | anchor_rule=availability, event_source=unscheduled_cb_moves, instruments={'fed': 'TY', 'ecb': 'RX', 'boe': 'G', 'boc': 'CGB'} | ladder: entry_delay_sessions [0, 1, 2, 3, 5, 7, 10]; hold_sessions [2, 3, 5, 7, 10, 15, 20, 30, 40, 60] | unscheduled_cb_moves |
+| dm_rates_daily | U_DM4_EVT | event_window | anchor_rule=availability, event_source=unscheduled_cb_moves, instruments={'fed': 'TY', 'ecb': 'RX', 'boe': 'G', 'boc': 'CGB'}, quote_convention={'TY': 'price', 'RX': 'price', 'G': 'price', 'CGB': 'price'} | ladder: entry_delay_sessions [0, 1, 2, 3, 5, 7, 10]; hold_sessions [2, 3, 5, 7, 10, 15, 20, 30, 40, 60] | unscheduled_cb_moves |
 
 ## B4-F227 Grain export bans keep prices up
 

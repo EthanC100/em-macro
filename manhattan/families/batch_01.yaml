@@ -90,7 +90,7 @@ data:
     publication_lag_days: 0
     licence: unknown
   rating_actions:
-    description: sovereign foreign-currency rating actions (downgrades, outlook cuts) by the three main agencies, with announcement time
+    description: "sovereign foreign-currency rating actions (downgrades, outlook cuts) by the three main agencies, with announcement time. Event rule (master, 2026-12-22; pinned by hash in columns.EVENT_RULES): chat 03 serves all rating actions with a signed direction, and B1-F03 uses only those with direction -1, entered with a constant +1"
     frequency: irregular
     period_label: publication_date
     availability: {kind: release_dates, reference: "UNVERIFIED: agency press releases; announcement timestamps", day_mapping: "usable at or after the first close after the announcement time"}

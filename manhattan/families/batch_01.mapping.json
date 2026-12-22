@@ -1,6 +1,6 @@
 {
  "batch": 1,
- "catalogue_sha256": "c7942bff9db4e3d3a42a709200b80b7eb251999ce13d747ad48b5fc4097bb5d4",
+ "catalogue_sha256": "50538f803872abdc03a74072c241c4930d2ea08e44e940c4103e02fb77a8f56c",
  "channel": "adaptive",
  "mapping": {
   "B1-F01": {
@@ -68,6 +68,7 @@
     {
      "bindings_per_variant": 96,
      "domain": "fx_daily",
+     "event_rule": "43623d2ec375d7c99986e606af114c2ebc12fb272eeb6e7f2acab37c97208eff",
      "executables": 2880,
      "executables_sha256": "65fd390a9b85fcea630b4212d92a9a721b8f5de535dabf1ddca18ad6c5ccc981",
      "id": "AH-6e72bb9180c9ad3e",
@@ -79,6 +80,7 @@
     {
      "bindings_per_variant": 96,
      "domain": "em_rates_daily",
+     "event_rule": "43623d2ec375d7c99986e606af114c2ebc12fb272eeb6e7f2acab37c97208eff",
      "executables": 2880,
      "executables_sha256": "64455c11fc54777ff27d40829fcf4cb413a7b54affa42d4523096594bcc4eff0",
      "id": "AH-744b6fb56e26ae63",

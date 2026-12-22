@@ -1170,7 +1170,7 @@ Generated from `manhattan/families/batch_01.yaml` by `python -m manhattan.famili
 | pension_contribution_dates | statutory dates on which mandatory pension contributions reach fund managers (CL AFP, MX Afores, CO AFP) | irregular | release_dates | public | no |
 | purchase_ops_dates | pre-announced central bank bond purchase operation dates (BoJ monthly schedule; Fed POMO schedules where they existed) | irregular | release_dates | public | no |
 | rate_diff_2y | 2-year government yield of each country minus the 2-year US Treasury yield (daily closes) | daily | daily_lag | unknown | no |
-| rating_actions | sovereign foreign-currency rating actions (downgrades, outlook cuts) by the three main agencies, with announcement time | irregular | release_dates | unknown | no |
+| rating_actions | sovereign foreign-currency rating actions (downgrades, outlook cuts) by the three main agencies, with announcement time. Event rule (master, 2026-12-22; pinned by hash in columns.EVENT_RULES): chat 03 serves all rating actions with a signed direction, and B1-F03 uses only those with direction -1, entered with a constant +1 | irregular | release_dates | unknown | no |
 | rvp_transition_dates | dates on which the RBOB futures contract switches to summer-grade (low RVP) specification | irregular | release_dates | public | no |
 | tips10_yield | 10-year TIPS real yield (H.15) | daily | daily_lag | public | no |
 | tot_index | country export-weighted commodity price index built from public commodity prices and fixed lagged export weights (no revisions; weights from the year before) | daily | daily_lag | unknown | no |

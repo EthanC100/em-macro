@@ -83,7 +83,8 @@ EVENT_SETS = tuple(_EVSETS) or ("X=event:placeholder:none@1",)
 
 
 def _event_entries(h: dict, root_map: dict, instruments, names: dict | None = None):
-    """The ``events`` string of fam_event (``ROOT=event name@1``), or (None, reason)."""
+    """The ``events`` string of fam_event (``ROOT=event name@w``), or (None, reason). ``w`` is -1 for an instrument the
+    signal declares price-quoted (``quote_convention``: a rate-terms direction traded in a price), else 1."""
     names = EVENT_NAMES if names is None else names
     sig = h["signal"]
     out = []
@@ -96,7 +97,8 @@ def _event_entries(h: dict, root_map: dict, instruments, names: dict | None = No
         root = root_map.get(lab)
         if root is None:
             return None, f"instrument {lab} has no root in the map"
-        out.append(f"{root}={name}@1")
+        q = (sig.get("quote_convention") or {}).get(lab, "rate")
+        out.append(f"{root}={name}@{-1 if q == 'price' else 1}")    # price-quoted: direction x -1 (declared)
     return ("|".join(out), None) if out else (None, "no instrument of the universe has an event entity")
 
 
@@ -135,13 +137,7 @@ NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "p
 # Families whose implemented signal no longer matches their stated mechanism after the interface changes of
 # 2026-12-21 (chat 02's drift self-review, README). They are not converted until the master decides; nothing is
 # changed silently.
-DRIFT_HOLD = {
-    "B1-F03": "drift: chat 03's rating_action event carries a signed direction (+1 upgrade, -1 downgrade); with sign + "
-              "the family would go short after a downgrade and trade upgrades, the opposite of its mechanism "
-              "(buy the forced selling after downgrades)",
-    "B4-F226": "drift: chat 03's unscheduled move direction is +1 hike / -1 cut (rate terms); the family trades bond "
-               "futures (price terms), so with sign + it would buy bonds after a hike, against its drift mechanism",
-}
+DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22 (EVENT_RULES; quote_convention), see README
 # Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
 # reason. They stay unconverted until the named input is served.
 REJECTED_PROXIES = {
@@ -162,6 +158,8 @@ def feature_name(x) -> str | None:
         return "feat:holiday_ret"
     if x["kind"] == "panel" and x.get("view") == "cum":
         return f"feat:cum:{x['domain']}:{x['root']}"
+    if x["kind"] == "panel" and x.get("view") in ("volbeta", "downbeta"):
+        return f"feat:view:{x['view']}"
     return None
 
 
@@ -275,10 +273,10 @@ SPREADS = {"CL_M1M2": ("CL",), "CO_M1M2": ("B",), "NG_M1M2": ("NG",), "HO_M1M2":
            "US_M1M2": ("ZB",), "RX_M1M2": ("FGBL",), "DU_M1M2": ("FGBS",), "GC_M1M2": ("GC",),
            "HO_RB": ("HO", "RB"), "RB_CL": ("RB", "CL")}
 DRAFT_NORGATE_ROOTS.update({k: k for k in SPREADS})
+DRAFT_NORGATE_ROOTS["ES"] = "ES"       # chat 03's equity domain (b60e9c5): ES only
 UNMAPPED = {
     "ZQ2": "the second Fed funds contract: the panel's ZQ is a front-contract series, another meaning (03 review)",
     "LBS": "not in subscription: random-length lumber is delisted; LBR is a different contract, not spliced",
-    "ES": "equity is not an HTE domain",
 }
 # Roots in instruments_draft.json that the 2026-11 Norgate export does not hold: a hypothesis on them waits for the
 # re-export (chat 03), which is not the same as unconvertible.
@@ -299,6 +297,7 @@ EXPORT_2026_11_LAYOUT = {
                   "SB", "CC", "CT", "PL", "PA", "GF", "G", "CL_M1M2", "CO_M1M2", "NG_M1M2", "HO_M1M2", "ZC_M1M2",
                   "ZS_M1M2", "ZW_M1M2", "HG_M1M2", "GC_M1M2", "HO_RB", "RB_CL"),
     "rates": ("FGBL", "R", "FOAT", "FBTP", "RX_M1M2"),
+    "equity": ("ES",),
     "fx": tuple(DRAFT_NORGATE_ROOTS[k] for k in ("EUR", "JPY", "GBP", "CHF", "AUD", "NZD", "CAD", "SEK", "NOK", "BRL",
                                                  "MXN", "CLP", "COP", "PEN", "KRW", "TWD", "INR", "IDR", "PHP", "THB",
                                                  "ZAR", "TRY", "PLN", "HUF", "CZK", "SGD", "MYR", "CNY")),
@@ -438,8 +437,12 @@ def _window(cache, dom, p):
 def _lead(cache, dom, p):
     cum = cache.get(dom, "cum")
     T, A = cum.shape
-    drv = cache.get(p["driver_domain"], "cum")
     out = np.zeros((T, A))
+    if p["driver_domain"] not in cache.panel.domains():
+        if _vendor(cache):
+            raise PanelIndexError(f"the panel has no domain {p['driver_domain']}")
+        return out                                         # HTE's synthetic panels have no equity domain
+    drv = cache.get(p["driver_domain"], "cum")
     j = _column(cache, p["driver"], drv.shape[1])
     if j is None:
         return out
@@ -686,6 +689,8 @@ def _xs(cache, dom, p):
 
 
 _LB = TP.MAX_LOOKBACK - 1
+# Domains a driver or basket may come from: HTE's synthetic domains plus chat 03's vendor-only equity domain.
+DRIVER_DOMAINS = tuple(dict.fromkeys((*D.DOMAINS, "equity")))
 TEMPLATES = {
     "fam_window": TP.Template(
         "fam_window", 3, {"name": "chat-02 calendar window", "mechanism": "a family's dated window (catalogue)",
@@ -694,9 +699,9 @@ TEMPLATES = {
          "reversal_sessions": ("int", 0, 60), "assets": ("int", 1, MASK_MAX)},
         lambda p: 1, _window, lambda p: [("cum", {})]),
     "fam_lead": TP.Template(
-        "fam_lead", 3, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
+        "fam_lead", 4, {"name": "chat-02 cross-asset lead", "mechanism": "a family's driver change (catalogue)",
                         "sign": "+", "density": "dense"},
-        {"driver_domain": ("choice", D.DOMAINS), "driver": ("int", 0, 63), "lookback": ("int", 1, _LB),
+        {"driver_domain": ("choice", DRIVER_DOMAINS), "driver": ("int", 0, 63), "lookback": ("int", 1, _LB),
          "threshold": ("float", 0.0, 1.0), "assets": ("int", 1, MASK_MAX)},
         lambda p: p["lookback"] + 1, _lead, lambda p: [("cum", {})]),
     "fam_spread": TP.Template(
@@ -709,10 +714,14 @@ TEMPLATES = {
 def _ptd_basket(cache, dom_traded, dom, mask, period, T):
     """Equal-weight period-to-date log return of the ``mask`` roots of ``dom`` (columns.py: mtd/qtd), aligned to
     the traded domain's rows (driver_shift). NaN if any root is NaN or the mask is empty."""
+    out = np.full(T, np.nan)
+    if dom not in cache.panel.domains():
+        if _vendor(cache):
+            raise PanelIndexError(f"the panel has no domain {dom}")
+        return out
     cum = cache.get(dom, "cum")
     A = cum.shape[1]
     on = _cols(cache, mask, A)
-    out = np.full(T, np.nan)
     if not on.any():
         return out
     if cum.shape[0] != T:
@@ -838,6 +847,8 @@ def _series_arrays(cache, dom, name: str, col: int, T: int):
             if name.startswith("feat:derived:"):
                 v = np.asarray(cache.get(dom, "derived", col=name.split(":", 2)[2]), float)
                 v = v if v.ndim == 1 else v[:, 0]
+            elif name.startswith("feat:view:"):          # chat 03's per-column fx views (volbeta, downbeta)
+                v = np.asarray(cache.get(dom, name.split(":", 2)[2]), float)[:, col]
             elif name == "feat:holiday_ret":
                 v = np.asarray(cache.get(dom, "holiday_ret", calendar=HOLIDAY_CALENDAR), float)[:, col]
             else:
@@ -944,7 +955,9 @@ def _event(cache, dom, p):
     ``w x sign(value)`` (the event's direction attribute; 1 without one) on rows with
     ``entry_delay <= rows_since < entry_delay + hold`` of the latest known event. With ``anchor`` availability (every
     event_window family) the count and the direction are chat 03's ``rows_since_known`` / ``value_known``: from the
-    day the event became known; ``event_date`` reads ``rows_since`` / ``value``."""
+    day the event became known; ``event_date`` reads ``rows_since`` / ``value``. ``direction_filter`` keeps only
+    events of that direction and ``constant_value`` enters them with +1 (columns.EVENT_RULES, pinned); an entry's
+    weight -1 is a declared price-quote convention (quote_convention)."""
     cum = cache.get(dom, "cum")
     T, A = cum.shape
     out = np.zeros((T, A))
@@ -968,7 +981,12 @@ def _event(cache, dom, p):
         rs = np.asarray(d["rows_since_known" if known else "rows_since"], float)[:T]
         val = np.asarray(d["value_known" if known else "value"], float)[:T]
         live = np.isfinite(rs) & np.isfinite(val) & (rs >= e0) & (rs < e0 + hold)
-        out[:, col] += float(w) * np.where(live, np.sign(val), 0.0)
+        sgn = np.sign(val)
+        if int(p["direction_filter"]):                    # only events of that direction (e.g. downgrades, -1)
+            live &= sgn == int(p["direction_filter"])
+        if int(p["constant_value"]):                      # enter with +1 whatever the direction
+            sgn = np.ones_like(sgn)
+        out[:, col] += float(w) * np.where(live, sgn, 0.0)
     return out
 
 
@@ -1016,18 +1034,19 @@ TEMPLATES["fam_xsd"] = TP.Template(
      "lookback": ("int", 1, 520), "n_long": ("int", 1, 15), "max_age_days": ("int", 0, 3660)},
     lambda p: 1, _xsd, lambda p: [("cum", {})])
 TEMPLATES["fam_event"] = TP.Template(
-    "fam_event", 2, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
+    "fam_event", 3, {"name": "chat-02 event window", "mechanism": "a family's dated events (catalogue)",
                      "sign": "+", "density": "sparse"},
     {"events": ("choice", EVENT_SETS), "anchor": ("choice", ("availability", "event_date")),
+     "direction_filter": ("choice", (0, -1, 1)), "constant_value": ("choice", (0, 1)),
      "entry_delay_sessions": ("int", 0, 60), "hold_sessions": ("int", 1, 250)},
     lambda p: 1, _event, lambda p: [("cum", {})])
 TEMPLATES["fam_signed"] = TP.Template(
-    "fam_signed", 2, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
+    "fam_signed", 3, {"name": "chat-02 signed calendar window", "mechanism": "a family's window signed by a "
                       "period-to-date basket difference (catalogue)", "sign": "+", "density": "sparse"},
     {"anchor": ("choice", WINDOW_ANCHORS), "entry_sessions": ("int", 0, 60), "exit_offset": ("int", 0, 60),
      "lookback": ("int", 1, 60), "threshold": ("float", 0.0, 1.0), "period": ("choice", ("M", "Q")),
-     "plus_domain": ("choice", D.DOMAINS), "plus_mask": ("int", 0, MASK_MAX),
-     "minus_domain": ("choice", D.DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
+     "plus_domain": ("choice", DRIVER_DOMAINS), "plus_mask": ("int", 0, MASK_MAX),
+     "minus_domain": ("choice", DRIVER_DOMAINS), "minus_mask": ("int", 0, MASK_MAX), "assets": ("int", 1, MASK_MAX)},
     lambda p: 70 + p["lookback"], _signed, lambda p: [("cum", {})])
 TEMPLATES["fam_xs"] = TP.Template(
     "fam_xs", 3, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
@@ -1073,7 +1092,7 @@ def _mask(layout, root_map, instruments, dom):
     return m, None
 
 
-def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: dict, uni: str):
+def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: dict, uni: str, fkey: str = ""):
     """(template, grid) for one hypothesis and universe, or (None, reason)."""
     sig, grid = h["signal"], h["grid"]
     mask, why = _mask(layout, root_map, unis[uni]["instruments"], dom)
@@ -1180,7 +1199,10 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 return None, f"instrument {lab} is in panel domain {hit[0]}, not {dom}"
         if entries not in EVENT_SETS:
             raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
+        rule = DC.EVENT_RULES.get(fkey, {})
         return "fam_event", {"events": [entries], "anchor": [sig.get("anchor_rule", "availability")],
+                             "direction_filter": [int(rule.get("direction_filter", 0))],
+                             "constant_value": [int(rule.get("constant_value", 0))],
                              "entry_delay_sessions": grid["entry_delay_sessions"],
                              "hold_sessions": grid["hold_sessions"]}
     if kind == "signed_window":
@@ -1263,7 +1285,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                     rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom,
                                  "converted": False, "reason": DRIFT_HOLD[f["key"]]})
                     continue
-                tname, grid = _grid_and_template(h, dom, layout, root_map, unis, uni)
+                tname, grid = _grid_and_template(h, dom, layout, root_map, unis, uni, f["key"])
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
                 if tname is None:
                     rows.append({**row, "converted": False, "reason": grid})
@@ -1296,6 +1318,8 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
+    manifest["event_rules"] = {k: DC.event_rule_sha256(k) for k in sorted({r["key"] for r in rows if r["converted"]}
+                                                                           & set(DC.EVENT_RULES))}
     manifest["formulas"] = {n: DC.entry_sha256(n) for n in sorted(formulas)}
     manifest["formulas_sha256"] = hashlib.sha256(json.dumps(manifest["formulas"], sort_keys=True).encode()).hexdigest()
     manifest["candidate_map"] = _candidate_map(manifest_links)

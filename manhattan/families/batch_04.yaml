@@ -573,7 +573,7 @@ families:
   data_note: "Unscheduled decisions (record source, public)."
   near_existing: "B1-F21 (follow-through after FOMC surprises) is for scheduled meetings."
   hypotheses:
-  - {domain: dm_rates_daily, universe: U_DM4_EVT, data: [unscheduled_cb_moves], cost_model: C2BP, signal: {kind: event_window, event_source: unscheduled_cb_moves, anchor_rule: availability, instruments: {fed: TY, ecb: RX, boe: G, boc: CGB}}, grid_ladder: *ev, horizon_sessions: 70}
+  - {domain: dm_rates_daily, universe: U_DM4_EVT, data: [unscheduled_cb_moves], cost_model: C2BP, signal: {kind: event_window, event_source: unscheduled_cb_moves, anchor_rule: availability, instruments: {fed: TY, ecb: RX, boe: G, boc: CGB}, quote_convention: {TY: price, RX: price, G: price, CGB: price}}, grid_ladder: *ev, horizon_sessions: 70}
 
 - key: B4-F227
   title: Grain export bans keep prices up

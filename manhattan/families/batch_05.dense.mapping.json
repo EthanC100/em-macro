@@ -195,8 +195,11 @@
      "bindings_per_variant": 96,
      "domain": "commodities_daily",
      "executables": 4608,
-     "executables_sha256": "89372f22fb514ad3424f848c369fc70215eab52e5ddea03d59646a1b5eebf8e3",
-     "id": "AH-260eee2f8d2a0063",
+     "executables_sha256": "998b99731d0e4f3283b1ad88e523c798bc19e0bb04a590639a1cea855f95521e",
+     "formulas": {
+      "downbeta": "8bb8081eaa76bcf61622f0f3c83b84b1072976e28ee8b573dfe3e7fdadc11f39"
+     },
+     "id": "AH-fcc8cfcc4b51c573",
      "kind": "series_xs",
      "track": "commodities",
      "universe": "U_CMDTY16",

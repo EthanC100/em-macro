@@ -78,7 +78,9 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                          # columns.py formulas the hypothesis reads, pinned by hash (batch 1 included: its AH ids
                          # stay fixed by 02-D5, so this is where a later formula edit shows)
                          **({"formulas": f} if (f := {n: DC.entry_sha256(n) for n in DC.used_by(
-                             hyp, hyp["universe_instruments"])}) else {})})
+                             hyp, hyp["universe_instruments"])}) else {}),
+                         **({"event_rule": DC.event_rule_sha256(b.key)} if b.key in DC.EVENT_RULES
+                            and hyp["signal"]["kind"] == "event_window" else {})})
         keys[fid] = fam_keys
         owner_of[fid] = b.key
         mapping[b.key] = {"family": fid, "family_sha256": S.spec_hash(b.family), "sign": b.family["sign"],
