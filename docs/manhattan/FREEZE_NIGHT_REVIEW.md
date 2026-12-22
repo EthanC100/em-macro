@@ -19,7 +19,7 @@ and `..._rate_diff_2y.py`, 17 passed.
 |---|---|---|---|
 | A1 | medium | CO → B reached only the panel `root`; series names and event filters kept CO | **fixed** |
 | A2 | medium, pre-existing | nothing writes `cot_disagg:<pos>:<root>`; ICE Brent may not be in CFTC's report | open (no test) |
-| U8-1 | high | `factors_slot` expects an API chat 01 does not have | open, strict xfail |
+| U8-1 | medium | API shape matches 01's post-restore spec (5a7003a2); an empty regression set writes a hedged freeze with 0 rows | open, strict xfail |
 | U8-2 | medium | one hedge window for the batch, on the union calendar, not each family's | open, strict xfail |
 | U8-3 | medium | `startup_reconstructed_days` is always 0 | open, strict xfail |
 | U8-4 | low | two refusals are `ValueError`, not `FreezeError` | open, strict xfail |
@@ -86,29 +86,30 @@ Checked and correct:
   sets `burn_in` through `freeze_record`.
 - **Complete rows.** `factors_slot` refuses a window with fewer than 252 complete rows.
 
-### U8-1 (high): `factors_slot` expects an API that chat 01 does not have
+### U8-1 (medium; revised against chat 01's post-restore API): an empty regression set fails open
 
-`factors_slot` calls `provider.regression_set(series, names, window) -> (chosen, rows)`, then unpacks
-`C, closed, live = provider.hedge_matrix(...)`. Chat 01's API at c7046542 (`manhattan/factors/core.py`) differs:
-- **there is no `regression_set`** on any branch (`git log --all -S"def regression_set"`: none);
-- `hedge_matrix(series, names, days)` returns a 2-tuple **`(C, closed)`**, where C is NaN when a factor is open,
-  not live, or has no session that day;
-- liveness is a separate `live_factors(series, names, day)`;
-- CORE_FACTORS_BUILD.md @ c7046542 describes neither `regression_set` nor a 3-tuple. The docstring of 03's stub
-  says "as described in CORE_FACTORS_BUILD.md", but it is not described there.
+At first this was reported against c7046542, which has no `regression_set` and a 2-tuple `hedge_matrix`. Master
+then confirmed chat 01's API at its local 5a7003a2, to be pushed after #123 merges:
+- `regression_set(series, names, days, min_rows=252) -> (use, rows)`;
+- `hedge_matrix -> (C, closed, live)`;
+- the caller enforces the 252-row minimum.
 
-Consequences:
-- With chat 01's real module the freeze fails with `AttributeError`, not a `FreezeError`.
-- The two rules master listed exist nowhere in chat 01's code: liveness at t−1, and dropping the newest factor
-  while fewer than 252 rows remain. They exist only in 03's test stub.
+03's slot matches that shape, so the API mismatch is resolved. Reviewed against that spec, the caller-side 252
+check works in one case and not the other:
 
-Also, c7046542 was reverted off #123 (8f9c602e), so no core-factor code is on the path to main.
+- **Short set: refused (correct).** A non-empty `use` with fewer than 252 complete rows raises `FreezeError`
+  ("fewer than 252"). Test: `test_u8_1_a_short_regression_set_is_refused_by_the_caller`, which passes.
+- **Empty set: written (fails open).** When `regression_set` returns `use == []`, `factors_slot` returns
+  `{"dates": [], "returns": {}}`. `freeze_record` then skips its 252–756 check, because it fires only when `returns`
+  is non-empty. The batch is written:
+  - with `core_factors_sha256` set;
+  - with `hedge_window_days` 0;
+  - with `unhedged_for_life` False.
 
-Fix: one owner writes the contract down. Either chat 01 adds `regression_set` and the 3-tuple to `core.py` and
-documents them, or chat 03 builds them from `live_factors` and `hedge_matrix` (closed = `isfinite(C)`). Liveness is
-`live_factors(..., t−1)`; the newest factor is dropped by `live_from` while fewer than 252 complete rows remain.
-Test `test_u8_1_the_factors_slot_runs_on_chat_01s_actual_api` uses a stub with c7046542's signatures. If chat 01
-changes the API instead, that stub changes with it.
+  That is a family frozen as hedged, but hedged on nothing, which is exactly what the freeze-order rule forbids
+  without the explicit marker. Probed on aa0405cc: "WRITTEN hedge_window_days 0, unhedged False". Fix: refuse an
+  empty `use` with `FreezeError` in `factors_slot`. Test: `test_u8_1_an_empty_regression_set_refuses_the_freeze`
+  (strict xfail).
 
 ### U8-2 (medium): one hedge window per batch, on the union calendar
 

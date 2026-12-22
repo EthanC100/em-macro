@@ -53,27 +53,13 @@ def _freeze(**kw):
     return EF.freeze_night("B1", FAMS, REGS, SERIES, executables=EXES, sources=("synthetic",), prior_enrolled=0, **kw)
 
 
-class C7046542API:
-    """chat 01's core-factor API as it is at c7046542 (manhattan/factors/core.py): ``hedge_matrix(series, names,
-    days) -> (C, closed)``, liveness from ``live_factors(series, names, day)``; there is no ``regression_set``."""
-
-    def hedge_matrix(self, series, names, days):
-        days = np.asarray(days, dtype="datetime64[D]")
-        ix = np.searchsorted(np.array(DAYS, dtype="datetime64[D]"), days)
-        C = np.column_stack([series[n][ix] for n in names])
-        return C, np.isfinite(C)
-
-    def live_factors(self, series, names, day):
-        return tuple(names)
-
-
 class Spy:
     """A provider of the API eprocess_freeze expects, recording each hedge window it is asked for."""
 
     def __init__(self):
         self.windows = []
 
-    def regression_set(self, series, names, window_days):
+    def regression_set(self, series, names, window_days, min_rows=252):
         self.windows.append([str(d) for d in np.asarray(window_days, dtype="datetime64[D]")])
         return list(names), np.ones(len(window_days), bool)
 
@@ -85,19 +71,33 @@ class Spy:
         return C, ok, ok
 
 
-@pytest.mark.xfail(strict=True, reason="U8-1: factors_slot calls regression_set and unpacks (C, closed, live); chat "
-                                       "01's API at c7046542 has no regression_set and hedge_matrix returns (C, closed)")
-def test_u8_1_the_factors_slot_runs_on_chat_01s_actual_api(c9):
-    """With chat 01's API as it is, the freeze night either writes a record with factors or refuses with a
-    FreezeError. Today it fails with AttributeError. If chat 01 adds ``regression_set`` and a 3-tuple instead, this
-    stub must be updated to that API (and the mark removed) in the same change."""
-    with ER.rehearsal():
-        try:
-            fr = _freeze(core_factors=CORE, factor_provider=C7046542API(), factor_series=FSER,
-                         factor_names=NAMES).payload
-        except EF.FreezeError:
-            return
-    assert fr["hedge_window_days"] >= ER.L_BETA_MIN
+@pytest.mark.xfail(strict=True, reason="U8-1: an empty regression set writes a hedged freeze with no factor rows "
+                                       "(core factors recorded, unhedged_for_life False) instead of refusing")
+def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
+    """Chat 01's post-restore API (5a7003a2, per master): ``regression_set(series, names, days, min_rows=252) ->
+    (use, rows)`` and ``hedge_matrix -> (C, closed, live)``, with the caller enforcing 252. A short row set is refused
+    (FreezeError); an empty ``use`` must be refused too, or the family is frozen hedged on nothing without being
+    marked unhedged_for_life."""
+
+    class Empty(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            return [], np.zeros(len(window_days), bool)
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError):
+        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
+
+
+def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
+    """The caller-side 252 check (fail closed) on a non-empty set with too few complete rows: correct at aa0405cc."""
+
+    class Short(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            r = np.zeros(len(window_days), bool)
+            r[-100:] = True
+            return list(names), r
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="fewer than 252"):
+        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
 
 
 @pytest.mark.xfail(strict=True, reason="U8-2: one hedge window for the whole batch, on the union of its members' "
