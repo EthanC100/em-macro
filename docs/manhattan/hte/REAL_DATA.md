@@ -1119,3 +1119,14 @@ day before. Two changes stop it flagging every Fed and BoC decision:
 - **Z5.** `rba_2y` values dated 20 December to 2 January use a lag of 16 days, in case RBA F2 skips its Christmas
   Friday release; all other dates keep 12 (`vintages.YEAR_END_LAG`, `lag_days`).
 
+## 26. Purchase-operation days, the Fed leg (master's queue (d), 22 December 2026)
+
+`record:purchase_ops_dates` (chat 02's B1-F24) → `event:cb_decisions:purchase_operation@bank=fed`.
+`calendar_adapters.fed_purchase_events` reads the New York Fed markets API
+(`markets.newyorkfed.org/api/tsy/all/results/summary/search.json`, no key; Treasury operations from 2008). It keeps
+every outright Treasury purchase (coupon, TIPS, bill, FRN; direction P) and leaves out sales and agency-debt
+purchases. The operations followed tentative schedules published in advance, but the API keeps no publication
+dates, so each operation is taken as **known on the previous weekday** (approved by master): never before it was
+public. Attributes are `bank`, `operation_type` and the maturity range. The BoJ leg (`record:purchase_ops_dates:boj`)
+is not built, because JB is not in the subscription.
+

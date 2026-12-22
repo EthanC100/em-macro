@@ -330,6 +330,42 @@ def treasury_events(auctions_raw: bytes, buybacks_raw: bytes | None = None) -> l
     return sorted(uniq.values(), key=lambda x: (x[2], x[1]))
 
 
+FED_PURCHASE_TYPES = ("Outright Coupon Purchase", "Outright TIPS Purchase", "Outright Bill Purchase",
+                      "Outright FRN Purchase")
+
+
+def _previous_weekday(d: date) -> date:
+    from datetime import timedelta
+    d -= timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d
+
+
+def fed_purchase_events(raw: bytes) -> list[tuple]:
+    """``purchase_operation`` events (``bank=fed``) for chat 02's ``record:purchase_ops_dates`` (B1-F24) from the
+    New York Fed markets API (``markets.newyorkfed.org/api/tsy/all/results/summary/search.json``, no key): every
+    outright Treasury **purchase** (coupon, TIPS, bill, FRN; direction P). Sales and agency-debt purchases are left
+    out. The operations followed tentative schedules published ahead, but the API keeps no publication dates, so each
+    operation is taken as known on the **previous weekday** (conservative: never before it was public)."""
+    import json as _json
+    js = _json.loads(raw.decode("utf-8"))
+    ops = (js.get("treasury") or {}).get("auctions") if isinstance(js, dict) else None
+    if ops is None:
+        raise V.VintageError("not a New York Fed Treasury operations response")
+    out = {}
+    for o in ops:
+        if o.get("operationDirection") != "P" or o.get("operationType") not in FED_PURCHASE_TYPES:
+            continue
+        d = date.fromisoformat(o["operationDate"][:10])
+        eid = f"fed-{o['operationId'].strip().replace(' ', '_')}"
+        out[eid] = ("purchase_operation", eid, d, _previous_weekday(d),
+                    {"bank": "fed", "operation_type": o["operationType"].removeprefix("Outright ").removesuffix(
+                        " Purchase").lower(), "maturity_start": o.get("maturityRangeStart", ""),
+                     "maturity_end": o.get("maturityRangeEnd", "")})
+    return sorted(out.values(), key=lambda x: (x[2], x[1]))
+
+
 def ust_announcement_events(*event_lists) -> list[tuple]:
     """chat 02's ``ust_announcements`` anchor: CPI, employment and FOMC events as one combined type
     ``ust_announcement`` (attribute ``kind``), each keeping its own date and known day."""

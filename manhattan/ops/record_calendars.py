@@ -230,6 +230,10 @@ ADAPTED = {
                           "FOMC (Fed historical pages), CPI and employment (release dates from the ALFRED vintages "
                           "already captured, known from the previous release: each names the next); one combined "
                           "type, attribute kind"),
+    "purchase_ops_dates": ("event:cb_decisions:purchase_operation@bank=fed",
+                           "the New York Fed's outright Treasury purchase operations (calendar_adapters."
+                           "fed_purchase_events, markets API from 2008), each known on the previous weekday; the BoJ "
+                           "leg (record:purchase_ops_dates:boj) is not built: JB is not in the subscription"),
     "cb_meeting_dates": ("event:cb_decisions:meeting",
                          "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical "
                          "pages, calendar_adapters.fed_meetings) and the Bank of Canada's fixed announcement dates "
@@ -291,6 +295,9 @@ def calendar_name(cal: str) -> dict:
         ev, why = ADAPTED[name]
         if name == "cb_meeting_dates" and column in ("ecb", "boe", "fed", "boc"):
             ev = f"{ev}@bank={column}"
+        if name == "purchase_ops_dates" and column == "boj":
+            return {"calendar": cal, "kind": "unserved", "reason": "not_captured",
+                    "detail": "the BoJ's monthly purchase schedule is not built: JB is not in the Norgate subscription"}
         return {"calendar": cal, "kind": "event", "name": ev, "detail": why}
     if name in WINDOW_CALENDARS and column:
         return {"calendar": cal, "kind": "event", "name": f"event:{SOURCE}:{name}@country={column.upper()}",

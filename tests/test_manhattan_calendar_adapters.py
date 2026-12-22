@@ -217,3 +217,27 @@ def test_boc_fixed_announcement_dates_make_only_off_schedule_moves_unscheduled(t
     assert [(b, d) for b, d, *_ in flags] == [("boc", date(2008, 10, 8))]
     assert V.decision_bank((("country", "US"),)) == "fed" and V.decision_bank((("bank", "ECB"),)) == "ecb"
     assert SC.panel_name("record:cb_meeting_dates:boc")["name"] == "event:cb_decisions:meeting@bank=boc"
+
+
+def test_fed_purchase_operations_known_the_previous_weekday():
+    """Master's queue (d): record:purchase_ops_dates, the Fed leg. Outright Treasury purchases only (sales and
+    agency debt left out), each known on the previous weekday (the API keeps no schedule publication dates)."""
+    import json
+    ops = [{"operationId": "OR 051011 1", "operationType": "Outright Coupon Purchase", "operationDirection": "P",
+            "operationDate": "2011-05-09", "maturityRangeStart": "2015-05-15", "maturityRangeEnd": "2016-10-31"},
+           {"operationId": "OR 051011 2", "operationType": "Outright TIPS Purchase", "operationDirection": "P",
+            "operationDate": "2011-05-10", "maturityRangeStart": "2017-01-15", "maturityRangeEnd": "2041-02-15"},
+           {"operationId": "OS 1", "operationType": "Outright Coupon Sale", "operationDirection": "S",
+            "operationDate": "2011-05-11"},
+           {"operationId": "OA 1", "operationType": "Outright Agency Debt Purchase", "operationDirection": "P",
+            "operationDate": "2011-05-11"}]
+    ev = CA.fed_purchase_events(json.dumps({"treasury": {"auctions": ops}}).encode())
+    assert [(e[2], e[3], e[4]["operation_type"]) for e in ev] == [(date(2011, 5, 9), date(2011, 5, 6), "coupon"),
+                                                                  (date(2011, 5, 10), date(2011, 5, 9), "tips")]
+    assert all(e[0] == "purchase_operation" and e[4]["bank"] == "fed" for e in ev)
+    parsed = V.parse_events(V.EVENT_SOURCES["cb_decisions"], CA.canonical(ev))
+    assert len(parsed) == 2
+    assert SC.panel_name("record:purchase_ops_dates")["name"] == "event:cb_decisions:purchase_operation@bank=fed"
+    assert SC.panel_name("record:purchase_ops_dates:boj")["kind"] == "unserved"
+    with pytest.raises(V.VintageError):
+        CA.fed_purchase_events(b'{"other": 1}')
