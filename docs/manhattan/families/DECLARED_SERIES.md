@@ -47,6 +47,7 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `wti_spot` | 1 | daily | 1 d | public | 2 | 6,912 | B2-F58, B2-F76 |
 | `eq_index_ret` | 1 | daily | 0 d | unknown | 5 | 6,240 | B1-F25, B2-F120 |
 | `eq_us_vs_world_mtd` | 1 | daily | 1 d | unknown | 4 | 6,144 | B1-F01 |
+| `h15_curve` | 2 | daily | 1 d | public | 3 | 5,952 | B5-F237, B5-F238 |
 | `cpi_yoy` | 11 | monthly | release_dates | public | 3 | 5,760 | B1-F04, B3-F178 |
 | `eq_bond_qtd` | 2 | daily | 1 d | unknown | 3 | 5,760 | B1-F23 |
 | `rig_counts` | 2 | weekly | release_dates | unknown | 2 | 5,760 | B2-F107 |
@@ -57,7 +58,6 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `cot_tff` | 13 | weekly | release_dates | public | 4 | 4,608 | B1-F09 |
 | `acm_term_premium` | 1 | daily | 7 d | public | 2 | 4,608 | B4-F206 |
 | `nfa_gdp` | 14 | quarterly | release_dates | public | 2 | 4,608 | B6-F250 |
-| `h15_curve` | 2 | daily | 1 d | public | 2 | 4,416 | B5-F237, B5-F238 |
 | `ig_issuance` | 1 | weekly | release_dates | licensed | 1 | 4,320 | B2-F72 |
 | `us_de_10y` | 1 | daily | 1 d | public | 1 | 4,320 | B2-F80 |
 | `ust_fly_h15` | 1 | daily | 1 d | public | 1 | 4,320 | B2-F81 |
@@ -99,6 +99,7 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `sge_premium` | 1 | daily | 1 d | licensed | 1 | 2,400 | B2-F108 |
 | `bcom_weight_change` | 16 | annual | release_dates | unknown | 2 | 2,400 | B2-F112 |
 | `foreign_bond_holdings` | 8 | weekly | release_dates | public | 2 | 2,304 | B1-F08 |
+| `ust_ret_since_foreign_close` | 5 | daily | 0 d | licensed | 4 | 2,304 | B1-F22 |
 | `eia_storage` | 2 | weekly | release_dates | public | 1 | 2,304 | B1-F34 |
 | `tips10_yield` | 1 | daily | 1 d | public | 2 | 2,304 | B1-F37 |
 | `exchange_stocks` | 4 | daily | 1 d | unknown | 2 | 2,304 | B1-F43 |
@@ -122,7 +123,6 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `opec_quota_change` | 1 | irregular | release_dates | public | 1 | 1,200 | B6-F256 |
 | `wasde_stocks_revision` | 3 | monthly | release_dates | public | 1 | 1,200 | B6-F258 |
 | `dividend_calendar` | 6 | irregular | release_dates | unknown | 2 | 1,152 | B1-F07 |
-| `ust_ret_since_foreign_close` | 5 | daily | 0 d | licensed | 2 | 1,152 | B1-F22 |
 | `cb_gold_holdings` | 1 | monthly | release_dates | public | 1 | 1,152 | B1-F38 |
 | `brl_usd` | 1 | daily | 0 d | public | 1 | 960 | B1-F47 |
 | `ext_debt_service` | 4 | monthly | release_dates | unknown | 1 | 960 | B2-F57 |

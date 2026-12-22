@@ -29,6 +29,17 @@
      "track": null,
      "universe": "U_DMXUS3",
      "variants": 96
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 4608,
+     "executables_sha256": "ff9a5f68ad1e9d1beeb009e38bf1815a27f5995d957e3ee52d7677cb7235fc63",
+     "id": "AH-ade99fd8bf8616d9",
+     "kind": "scheduled_window",
+     "track": null,
+     "universe": "U_DMXUS3~SR1",
+     "variants": 96
     }
    ],
    "sign": "+"
@@ -318,6 +329,17 @@
      "kind": "series_ts",
      "track": "commodities",
      "universe": "U_INDCMD4",
+     "variants": 90
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 4320,
+     "executables_sha256": "660d6c9b1ff350ca2fe482bf5787736d5f252b79bd60790950a113a131e9f368",
+     "id": "AH-acf45606251fc40e",
+     "kind": "series_ts",
+     "track": "commodities",
+     "universe": "U_INDCMD4~SR1",
      "variants": 90
     }
    ],
@@ -1672,13 +1694,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 367776,
-  "executables_unique": 367776,
+  "executables": 376704,
+  "executables_unique": 376704,
   "families": 79,
-  "hypotheses": 100,
+  "hypotheses": 102,
   "identity_duplicates": 0,
-  "primary_executables": 7250,
+  "primary_executables": 7436,
   "scientific_classes": 79,
-  "variants": 7250
+  "variants": 7436
  }
 }

@@ -11,6 +11,7 @@ import pytest
 from manhattan.families import catalogue as C
 from manhattan.families import census as N
 from manhattan.families import hte_bundles as HB
+from manhattan import spec as S
 from manhattan.hte import data as D
 from manhattan.hte import features as F
 from manhattan.hte import pit
@@ -47,10 +48,11 @@ def test_conversion_is_deterministic_and_lists_every_hypothesis():
     assert [R.ids.full_hash(b.spec) for b in b1] == [R.ids.full_hash(b.spec) for b in b2]
     assert m1 == m2 and m1["converted_specs"] == len(b1) > 0
     from manhattan.families import catalogue as C, census as N
-    doc = N.merged(C.load(HB.LATEST))
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
     n_uni = sum(1 + (len(h.get("alt_universes") or []) if h["domain"] in HB.HTE_DOMAIN else 0)
                 for f in doc["families"] for h in f["hypotheses"])
-    assert len(m1["rows"]) == n_uni
+    n_sr1 = sum(len(C.sr1_universes(h, doc)) for f in doc["families"] for h in f["hypotheses"])
+    assert n_sr1 == 7 and len(m1["rows"]) == n_uni + n_sr1
     assert all(r["converted"] or r["reason"] for r in m1["rows"])
 
 
@@ -666,17 +668,65 @@ def test_queued_views_and_series_flip_on_when_served(monkeypatch):
 
 
 def test_served_subset_rule_sr1():
-    """SR/1: only permanent blocks, separable signals, >= 2 and >= half of the universe kept; off by default."""
-    _, off = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
-                        keys={"B1-F16", "B3-F152", "B1-F24"})
-    assert not any(r.get("restricted") for r in off["rows"])
+    """SR/1 (02-D19, on by default): only permanent blocks, separable signals, >= 2 and >= half of the universe
+    kept; each ~SR1 row has its own hypothesis id, its parent and the kept and dropped lists, also in the manifest."""
     _, on = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
-                       keys={"B1-F16", "B3-F152", "B1-F24"}, served_subset=True)
-    r16 = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3")
-    assert r16["converted"] and r16["restricted"] == {"rule": "SR/1", "universe": "U_DMXUS3~SR1",
-                                                      "kept": ["RX", "G"], "dropped": ["JB"]}
+                       keys={"B1-F16", "B3-F152", "B1-F24"})
+    r16 = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3~SR1")
+    parent = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3")
+    assert not parent["converted"] and "restricted" not in parent                  # the parent row is unchanged
+    assert r16["converted"] and r16["hypothesis"] != parent["hypothesis"]
+    assert r16["restricted"] == {"rule": "SR/1", "parent": parent["hypothesis"], "parent_universe": "U_DMXUS3",
+                                 "kept": ["G", "RX"], "dropped": ["JB"]}
+    assert on["sr1"]["rule"] == C.SR1_RULE and on["sr1"]["restricted"] == [
+        {"parent": parent["hypothesis"], "hypothesis": r16["hypothesis"], "universe": "U_DMXUS3~SR1",
+         "kept": ["G", "RX"], "dropped": ["JB"]}]
     assert all(not r.get("restricted") for r in on["rows"] if r["key"] in ("B3-F152", "B1-F24"))   # spread; 1 root
     assert HB._sr1_subset({"signal": {"kind": "spread_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
                           ["RX", "G", "JB"]) is None
     assert HB._sr1_subset({"signal": {"kind": "series_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
                           ["TY", "RX", "JB"]) is None          # TY waits for the re-export: no restriction
+
+
+def test_sr1_reads_no_returns_and_is_deterministic(monkeypatch):
+    """02-D19: SR/1's (kept, dropped) lists and ~SR1 identities come from the catalogue and the instrument maps
+    alone. Any panel or file read beyond the catalogue raises; two runs give the same identities."""
+    import builtins
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
+    real_open = builtins.open
+
+    def no_data(f, *a, **k):
+        raise AssertionError(f"SR/1 opened {f}")
+    monkeypatch.setattr(builtins, "open", no_data)
+    for mod in ("manhattan.hte.vendor_panel", "manhattan.data"):
+        monkeypatch.setitem(__import__("sys").modules, mod, None)              # importing a data loader fails
+
+    def ids():
+        out = []
+        for b in C.build(doc):
+            for hyp, _ in b.hypotheses:
+                if hyp.get("restricted"):
+                    out.append((S.spec_id(hyp), hyp["restricted"]["parent"], tuple(hyp["restricted"]["kept"]),
+                                tuple(hyp["restricted"]["dropped"])))
+        return out
+    first, second = ids(), ids()
+    monkeypatch.setattr(builtins, "open", real_open)
+    assert first == second and len(first) == 7 and all(x[3] for x in first)
+
+
+def test_sr1_registered_right_after_parent():
+    """02-D19: each ~SR1 hypothesis comes directly after its parent (the stage (c) greedy founder's order)."""
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
+    n = 0
+    for b in C.build(doc):
+        hyps = [h for h, _ in b.hypotheses]
+        for i, h in enumerate(hyps):
+            if h.get("restricted"):
+                parents = [S.spec_id(p) for p in hyps[:i] if not p.get("restricted")]
+                assert parents and parents[-1] == h["restricted"]["parent"]
+                j = i - 1
+                while hyps[j].get("restricted"):
+                    assert hyps[j]["restricted"]["parent"] == h["restricted"]["parent"]
+                    j -= 1
+                n += 1
+    assert n == 7

@@ -281,13 +281,10 @@ def series_sets(path: Path = LATEST, *, with_events: bool = False, names: dict |
     out, ev = set(), set()
     for f in doc["families"]:
         for h in f["hypotheses"]:
-            for u in [h["universe"], *(h.get("alt_universes") or [])]:
-                variants = [(rm, doc["universes"][u]["instruments"]) for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS)]
-                for lay in (EXPORT_2026_11_LAYOUT, POST_REEXPORT_LAYOUT):     # SR/1 restricted universes
-                    sub = _sr1_subset(h, lay, DRAFT_NORGATE_ROOTS, doc["universes"][u]["instruments"])
-                    if sub is not None:
-                        variants.append((DRAFT_NORGATE_ROOTS, list(sub)))
-                for rm, ins in variants:
+            sets = [doc["universes"][u]["instruments"] for u in [h["universe"], *(h.get("alt_universes") or [])]]
+            sets += [list(kept) for _, kept in C.sr1_universes(h, doc)]             # SR/1 restricted universes
+            for ins0 in sets:
+                for rm, ins in ((REHEARSAL_ROOT_MAP, ins0), (DRAFT_NORGATE_ROOTS, ins0)):
                     if h["signal"]["kind"] == "event_window":
                         e, _ = _event_entries(h, rm, ins, names)
                         if e:
@@ -1467,8 +1464,9 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
 #       spread, whose legs are the hypothesis);
 #   (b) at least two instruments and at least half of the universe remain (series_xs keeps n_long <= half);
 #   (c) every dropped instrument is blocked for a permanent reason (a temporary one, such as the re-export, waits).
-# The restricted universe is "<universe>~SR1": a new universe id, so its executables are new identities, recorded
-# in the manifest and outside the 1,000,080 census until adopted.
+# The restricted universe is "<universe>~SR1": a new universe id, so its executables are new identities. Adopted
+# into the census (02-D19): catalogue.build registers each ~SR1 hypothesis right after its parent, the servable set
+# is fixed on POST_REEXPORT_LAYOUT, and convert's manifest records the rule, its hash and every (kept, dropped).
 SR1_PERMANENT = ("not in subscription",)
 SR1_KINDS = ("scheduled_window", "event_window", "series_ts", "series_xs")
 
@@ -1492,8 +1490,7 @@ def _sr1_subset(h: dict, layout: dict, root_map: dict, instruments) -> tuple | N
 
 
 def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict = REHEARSAL_ROOT_MAP, *,
-            density: str = "dense", keys=None, include_inherited: bool = True,
-            served_subset: bool = False) -> tuple[list, dict]:
+            density: str = "dense", keys=None, include_inherited: bool = True) -> tuple[list, dict]:
     """(HTE bundles, manifest) for every hypothesis of the catalogue (and the batches it inherits) that the panel
     can serve. ``keys`` limits the families converted. The manifest lists every hypothesis, converted or not."""
     from . import census as N
@@ -1518,23 +1515,22 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                              "hte_domain": None, "converted": False,
                              "reason": f"domain {h['domain']} has no HTE panel domain (no EM swap source, 03-D9)"})
                 continue
-            for uni in [h["universe"], *(h.get("alt_universes") or [])]:
+            jobs = [(hyp_spec, ah, uni, unis, None) for uni in [h["universe"], *(h.get("alt_universes") or [])]]
+            for u, kept in C.sr1_universes(h, doc):           # SR/1 (02-D19): right after the parent
+                r_spec = C.sr1_spec(fam_spec, h, doc, u, kept, hyp_spec)
+                u2 = f"{u}~SR1"
+                jobs.append((r_spec, S.spec_id(r_spec), u2, {**unis, u2: {**unis[u], "instruments": list(kept)}},
+                             {"rule": "SR/1", "parent": ah, "parent_universe": u, "kept": sorted(kept),
+                              "dropped": r_spec["restricted"]["dropped"]}))
+            for job_spec, ah, uni, unis_j, restricted in jobs:
                 if f["key"] in DRIFT_HOLD:
                     rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom,
                                  "converted": False, "reason": DRIFT_HOLD[f["key"]]})
                     continue
-                tname, grid = _grid_and_template(h, dom, layout, root_map, unis, uni, f["key"])
+                tname, grid = _grid_and_template(h, dom, layout, root_map, unis_j, uni, f["key"])
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
-                if tname is None and served_subset and any(k in grid for k in SR1_PERMANENT):
-                    sub = _sr1_subset(h, layout, root_map, unis[uni]["instruments"])
-                    if sub is not None:
-                        u2 = f"{uni}~SR1"
-                        unis2 = {**unis, u2: {**unis[uni], "instruments": list(sub)}}
-                        t2, g2 = _grid_and_template(h, dom, layout, root_map, unis2, u2, f["key"])
-                        if t2 is not None:
-                            tname, grid = t2, g2
-                            row["restricted"] = {"rule": "SR/1", "universe": u2, "kept": list(sub),
-                                                 "dropped": sorted(set(unis[uni]["instruments"]) - set(sub))}
+                if restricted:
+                    row["restricted"] = restricted
                 if tname is None:
                     rows.append({**row, "converted": False, "reason": grid})
                     continue
@@ -1547,8 +1543,8 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 bundles.append(b)
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
                              "candidates": R.grid_size(spec)})
-                links.append((spec, hyp_spec, row.get("restricted", {}).get("universe", uni)))
-                formulas.update(DC.used_by(h, unis[uni]["instruments"]))
+                links.append((spec, job_spec, uni))
+                formulas.update(DC.used_by(h, unis_j[uni]["instruments"]))
     manifest_links = links
     reasons = {}
     for r in rows:
@@ -1566,6 +1562,11 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
+    manifest["sr1"] = {"rule": C.SR1_RULE, "rule_sha256": hashlib.sha256(C.SR1_RULE.encode()).hexdigest(),
+                       "restricted": [{"parent": r["restricted"]["parent"], "hypothesis": r["hypothesis"],
+                                       "universe": r["universe"], "kept": r["restricted"]["kept"],
+                                       "dropped": r["restricted"]["dropped"]}
+                                      for r in rows if r.get("restricted")]}
     manifest["event_rules"] = {k: DC.event_rule_sha256(k) for k in sorted({r["key"] for r in rows if r["converted"]}
                                                                            & set(DC.EVENT_RULES))}
     manifest["formulas"] = {n: DC.entry_sha256(n) for n in sorted(formulas)}
@@ -1681,12 +1682,12 @@ def bucket(reason: str) -> str:
 
 
 def coverage(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, root_map: dict = DRAFT_NORGATE_ROOTS, *,
-             density: str = "dense", served_subset: bool = False) -> dict:
+             density: str = "dense") -> dict:
     """Hypotheses, variants and campaign executables (``m02-bind/1``) the converter serves on ``layout``, against
     the catalogue's totals, with the unconverted ones by reason. A hypothesis counts once per universe: its
     variants and executables are split over its universes as the binding policy splits them."""
     from . import census as N
-    _, man = convert(path, layout, root_map, density=density, served_subset=served_subset)
+    _, man = convert(path, layout, root_map, density=density)
     doc = C.with_density(N.merged(C.load(path)), density)
     per = {}
     for b in C.build(doc):
@@ -1788,6 +1789,10 @@ def declared_request(path: Path = LATEST, layout: dict = EXPORT_2026_11_LAYOUT, 
             vs = C.variant_specs(hs)
             U = len(hs["bindings"]["universe_id"])
             hyps[S.spec_id(hs)] = (f["key"], h, len(C.bindings_of(hs, vs[0])) * len(vs) // U, U)
+            for u, kept in C.sr1_universes(h, doc):          # SR/1 restricted hypotheses (02-D19)
+                r = C.sr1_spec(fs, h, doc, u, kept, hs)
+                rv = C.variant_specs(r)
+                hyps[S.spec_id(r)] = (f["key"], h, len(C.bindings_of(r, rv[0])) * len(rv), 1)
     out = {}
     for r in man["rows"]:
         key, h, e, U = hyps[r["hypothesis"]]
@@ -1890,7 +1895,7 @@ def reexport_readiness(density: str = "dense") -> dict:
     for a, b in zip(now["rows"], post["rows"]):
         if a["converted"] or not b["converted"]:
             continue
-        h_unis = doc["universes"][b["universe"]]["instruments"]
+        h_unis = b["restricted"]["kept"] if b.get("restricted") else doc["universes"][b["universe"]]["instruments"]
         import re
         named = set(re.findall(r"[A-Z][A-Z0-9_]+", a["reason"]))         # a driver or basket root in the reason
         roots = sorted(({DRAFT_NORGATE_ROOTS.get(x) for x in h_unis} | named) & later)

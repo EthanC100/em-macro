@@ -12,17 +12,17 @@ Mapping version `m02-map/1`; catalogue SHA-256 `0b636afe6bcffc5b0cf31a7c033f5570
 |---|---|---|
 | families | 16 | 16 |
 | scientific_classes | 16 | 16 |
-| hypotheses | 17 | 17 |
-| variants | 382 | 723 |
-| primary_executables | 382 | 723 |
-| executables | 23904 | 44496 |
-| executables_unique | 23904 | 44496 |
+| hypotheses | 18 | 18 |
+| variants | 406 | 755 |
+| primary_executables | 406 | 755 |
+| executables | 25056 | 46032 |
+| executables_unique | 25056 | 46032 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 5 together: duplicates and mirrors across batches
 
-- **coarse**: 249 families, 249 scientific classes, 465312 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 249 families, 249 scientific classes, 980064 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 249 families, 249 scientific classes, 472608 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 249 families, 249 scientific classes, 994368 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -30,7 +30,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | domain | coarse | dense |
 |---|---|---|
-| commodities_daily | 13200 | 24960 |
+| commodities_daily | 14352 | 26496 |
 | dm_rates_daily | 5328 | 10320 |
 | fx_daily | 4224 | 6336 |
 | gold_daily | 1152 | 2880 |
@@ -40,7 +40,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | kind | hypotheses |
 |---|---|
 | event_window | 1 |
-| series_ts | 13 |
+| series_ts | 14 |
 | series_xs | 3 |
 
 ## By mechanism class (families)
@@ -61,7 +61,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | B5-F235 | `AF-859346db6fcca201` | - | informational | 1 | 24 / 1152 | 60 / 2880 | GDPNow leads long yields |
 | B5-F236 | `AF-9cc892bc68f8f09f` | + | structural | 1 | 20 / 1920 | 20 / 1920 | Exchange rates overshoot after US policy surprises |
 | B5-F237 | `AF-458792ee87efa9c3` | - | structural | 1 | 24 / 1152 | 60 / 2880 | Higher real rates speed up oil extraction |
-| B5-F238 | `AF-35fbd379125bd605` | + | informational | 1 | 24 / 1152 | 32 / 1536 | The yield-curve slope predicts cyclical commodities |
+| B5-F238 | `AF-35fbd379125bd605` | + | informational | 2 | 48 / 2304 | 64 / 3072 | The yield-curve slope predicts cyclical commodities |
 | B5-F239 | `AF-231dc63f8fc03342` | + | informational | 1 | 24 / 1152 | 60 / 2880 | Breakevens lead gold |
 | B5-F240 | `AF-edd8b9e07af17bae` | - | structural | 1 | 24 / 2304 | 40 / 3840 | Dealer inventories weigh on Treasuries |
 | B5-F241 | `AF-c406c4491038eb8c` | - | behavioural | 1 | 24 / 1152 | 32 / 1536 | Japanese retail FX crowding is contrarian |
@@ -76,24 +76,24 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 5 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 249 families and 465312 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 249 families and 472608 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
 | fx_daily | 110 | 275000 | 57 | 140064 |
-| dm_rates_daily | 70 | 175000 | 52 | 109824 |
+| dm_rates_daily | 70 | 175000 | 52 | 114816 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
-| commodities_daily | 110 | 275000 | 107 | 157344 |
+| commodities_daily | 110 | 275000 | 107 | 159648 |
 | gold_daily | 20 | 50000 | 21 | 26304 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 249 families and 980064 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 249 families and 994368 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
 | fx_daily | 110 | 275000 | 57 | 255648 |
-| dm_rates_daily | 70 | 175000 | 52 | 240384 |
+| dm_rates_daily | 70 | 175000 | 52 | 248832 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
-| commodities_daily | 110 | 275000 | 107 | 372576 |
+| commodities_daily | 110 | 275000 | 107 | 378432 |
 | gold_daily | 20 | 50000 | 21 | 58848 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |

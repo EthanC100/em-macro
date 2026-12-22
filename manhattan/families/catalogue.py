@@ -331,7 +331,7 @@ def _contract(did: str, src: dict) -> dict:
     return out
 
 
-def hypothesis_spec(fam: dict, h: dict, doc: dict) -> dict:
+def hypothesis_spec(fam: dict, h: dict, doc: dict, **extra) -> dict:
     u = doc["universes"][h["universe"]]
     return S.hypothesis(
         fam, domain=h["domain"], track=u.get("track"),
@@ -343,7 +343,7 @@ def hypothesis_spec(fam: dict, h: dict, doc: dict) -> dict:
                   "cost_model_id": list(COST_MODELS), "sizing_id": list(SIZINGS)},
         grid=h["grid"],
         **({"derived_columns": cols} if fam.get("catalogue_batch") != 1
-           and (cols := DC.contract_block(h, u["instruments"])) else {}))
+           and (cols := DC.contract_block(h, u["instruments"])) else {}), **extra)
 # Batch 1's identities are fixed (02-D5): its derived columns' formulas are in columns.py (BATCH1_FORMULAS lists
 # them with their hashes) but do not enter its AH ids. Every later batch records them in derived_columns.
 
@@ -393,6 +393,38 @@ def is_primary(hyp: dict, b: dict) -> bool:
         (p["universe_id"], p["cost_model_id"], p["sizing_id"], 1)
 
 
+SR1_RULE = ("SR/1 (02-D19, adopted 2026-12-22): a hypothesis-universe blocked only because some instruments can "
+            "never be served runs on the instruments that can, as a declared restricted variant, when (a) its signal "
+            "is separable by instrument (scheduled_window, event_window, series_ts, series_xs; never a spread), (b) at "
+            "least two instruments and at least half of the universe remain, and (c) every dropped instrument is "
+            "blocked permanently (not in the Norgate subscription); the servable set is the panel after the requested "
+            "re-export. The restricted universe is <universe>~SR1, registered right after its parent hypothesis.")
+
+
+def sr1_universes(h: dict, doc: dict) -> list[tuple]:
+    """(universe, kept instruments) for each of a hypothesis's universes that SR/1 restricts. Reads the catalogue
+    and the instrument maps only: no data, no return, no outcome."""
+    from . import hte_bundles as HB
+    out = []
+    for u in [h["universe"], *(h.get("alt_universes") or [])]:
+        sub = HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, doc["universes"][u]["instruments"])
+        if sub is not None:
+            out.append((u, tuple(sub)))
+    return out
+
+
+def sr1_spec(fam: dict, h: dict, doc: dict, u: str, kept: tuple, parent: dict) -> dict:
+    """The restricted hypothesis of SR/1 on universe ``u``: the parent's signal, grid and data on the kept
+    instruments, universe ``<u>~SR1``, with the rule, the parent and the kept and dropped lists in its identity."""
+    u2 = f"{u}~SR1"
+    doc2 = {**doc, "universes": {**doc["universes"], u2: {**doc["universes"][u], "instruments": list(kept)}}}
+    h2 = {**h, "universe": u2, "alt_universes": []}
+    dropped = sorted(set(doc["universes"][u]["instruments"]) - set(kept))
+    return hypothesis_spec(fam, h2, doc2, restricted={
+        "rule": "SR/1", "rule_sha256": hashlib.sha256(SR1_RULE.encode()).hexdigest(),
+        "parent": S.spec_id(parent), "parent_universe": u, "kept": sorted(kept), "dropped": dropped})
+
+
 def build(doc: dict) -> list[Built]:
     errs = check(doc)
     if errs:
@@ -404,6 +436,9 @@ def build(doc: dict) -> list[Built]:
         for h in f["hypotheses"]:
             hyp = hypothesis_spec(fam, h, doc)
             b.hypotheses.append((hyp, variant_specs(hyp)))
+            for u, kept in sr1_universes(h, doc):            # SR/1: right after the parent (registration order)
+                r = sr1_spec(fam, h, doc, u, kept, hyp)
+                b.hypotheses.append((r, variant_specs(r)))
         out.append(b)
     return out
 

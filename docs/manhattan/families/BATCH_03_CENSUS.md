@@ -12,17 +12,17 @@ Mapping version `m02-map/1`; catalogue SHA-256 `ff4471a032cc2319a5df0470132077de
 |---|---|---|
 | families | 79 | 79 |
 | scientific_classes | 79 | 79 |
-| hypotheses | 100 | 100 |
-| variants | 2319 | 7250 |
-| primary_executables | 2319 | 7250 |
-| executables | 120240 | 367776 |
-| executables_unique | 120240 | 367776 |
+| hypotheses | 102 | 102 |
+| variants | 2367 | 7436 |
+| primary_executables | 2367 | 7436 |
+| executables | 122544 | 376704 |
+| executables_unique | 122544 | 376704 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 3 together: duplicates and mirrors across batches
 
-- **coarse**: 199 families, 199 scientific classes, 378048 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 199 families, 199 scientific classes, 797328 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 199 families, 199 scientific classes, 384192 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 199 families, 199 scientific classes, 810096 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -30,8 +30,8 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | domain | coarse | dense |
 |---|---|---|
-| commodities_daily | 57744 | 181488 |
-| dm_rates_daily | 32544 | 100464 |
+| commodities_daily | 58896 | 185808 |
+| dm_rates_daily | 33696 | 105072 |
 | fx_daily | 22176 | 63120 |
 | gold_daily | 7776 | 22704 |
 
@@ -39,8 +39,8 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | kind | hypotheses |
 |---|---|
-| scheduled_window | 32 |
-| series_ts | 45 |
+| scheduled_window | 33 |
+| series_ts | 46 |
 | series_xs | 1 |
 | spread_ts | 22 |
 
@@ -58,7 +58,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 | key | family | sign | class | hyp. | coarse: variants / executables | dense: variants / executables | title |
 |---|---|---|---|---|---|---|---|
-| B3-F121 | `AF-fdd1858039b17101` | + | flow | 2 | 48 / 3456 | 192 / 13824 | Month-start investment inflows bid bonds |
+| B3-F121 | `AF-fdd1858039b17101` | + | flow | 3 | 72 / 4608 | 288 / 18432 | Month-start investment inflows bid bonds |
 | B3-F122 | `AF-23e2ec1cced7787e` | - | flow | 2 | 48 / 2304 | 192 / 9216 | Quarterly bond-futures roll pressure |
 | B3-F123 | `AF-7d6b22b368d53078` | + | risk_premium | 1 | 4 / 192 | 4 / 192 | Weekend jump-risk premium in energy |
 | B3-F124 | `AF-33c30fc2921732c9` | - | behavioural | 1 | 18 / 864 | 27 / 1296 | Holiday-eve de-risking weighs on cyclical commodities |
@@ -68,7 +68,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | B3-F128 | `AF-b7ece81d3b36d0cb` | + | flow | 1 | 24 / 1152 | 60 / 2880 | Japanese bonus-season retail carry buying |
 | B3-F129 | `AF-619518442cace05f` | + | risk_premium | 6 | 108 / 5184 | 162 / 7776 | Announcement premium in more markets |
 | B3-F130 | `AF-f564e8f80a8f5c19` | - | informational | 2 | 48 / 2304 | 168 / 8064 | Copper signals growth before bond yields |
-| B3-F131 | `AF-2f8436b0394262b1` | + | informational | 1 | 24 / 1152 | 90 / 4320 | Equity risk appetite reaches industrial commodities late |
+| B3-F131 | `AF-2f8436b0394262b1` | + | informational | 2 | 48 / 2304 | 180 / 8640 | Equity risk appetite reaches industrial commodities late |
 | B3-F132 | `AF-bc3760c2dfe96418` | + | informational | 1 | 24 / 1152 | 90 / 4320 | Silver follows gold |
 | B3-F133 | `AF-a20005e9af7912c4` | - | structural | 1 | 24 / 1152 | 84 / 4032 | The dollar as numeraire for gold and commodities |
 | B3-F134 | `AF-fa376a41dd19f4d3` | - | flow | 1 | 24 / 1152 | 90 / 4320 | Yen strength signals risk-off for commodities |
@@ -140,24 +140,24 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 3 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 199 families and 378048 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 199 families and 384192 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
 | fx_daily | 110 | 275000 | 47 | 120864 |
-| dm_rates_daily | 70 | 175000 | 40 | 84480 |
+| dm_rates_daily | 70 | 175000 | 40 | 89472 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
-| commodities_daily | 110 | 275000 | 85 | 121536 |
+| commodities_daily | 110 | 275000 | 85 | 122688 |
 | gold_daily | 20 | 50000 | 15 | 19392 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 199 families and 797328 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 199 families and 810096 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
 | fx_daily | 110 | 275000 | 47 | 215136 |
-| dm_rates_daily | 70 | 175000 | 40 | 187488 |
+| dm_rates_daily | 70 | 175000 | 40 | 195936 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
-| commodities_daily | 110 | 275000 | 85 | 300816 |
+| commodities_daily | 110 | 275000 | 85 | 305136 |
 | gold_daily | 20 | 50000 | 15 | 41280 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |

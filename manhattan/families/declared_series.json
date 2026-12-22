@@ -1305,13 +1305,13 @@
    "reference": "H.15 / FRED DGS10, DGS2, DFII10; release timing UNVERIFIED"
   },
   "description": "H.15 constant-maturity yields, columns slope_10y_2y (10-year minus 2-year) and tips10 (10-year TIPS), daily",
-  "executables": 4416,
+  "executables": 5952,
   "families": [
    "B5-F237",
    "B5-F238"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "h15_curve:slope_10y_2y",
    "h15_curve:tips10"
@@ -2346,12 +2346,12 @@
    "reference": "UNVERIFIED: needs intraday settlement times per foreign market (chat 03)"
   },
   "description": "return of the 10-year Treasury future from the previous foreign session close to the current US close",
-  "executables": 1152,
+  "executables": 2304,
   "families": [
    "B1-F22"
   ],
   "frequency": "daily",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 4,
   "keys": [
    "ust_ret_since_foreign_close:CN",
    "ust_ret_since_foreign_close:FGBL",

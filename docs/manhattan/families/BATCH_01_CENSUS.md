@@ -10,11 +10,11 @@ Mapping version `m02-map/1`; catalogue SHA-256 `50538f803872abdc03a74072c241c493
 |---|---|---|
 | families | 50 | mechanisms with a predicted sign (AF-) |
 | scientific classes | 50 | after merging economic duplicates and mirror pairs |
-| hypotheses | 74 | family x domain x universe (AH-) |
-| variants | 1962 | grid points (AV-), all adaptive |
-| primary executables | 1962 | one per variant; the family portfolio's inputs |
-| executables | 151056 | variant x universe x cost model x sizing (XB-); compute only |
-| unique executables | 151056 | distinct XB- identities |
+| hypotheses | 78 | family x domain x universe (AH-) |
+| variants | 2042 | grid points (AV-), all adaptive |
+| primary executables | 2042 | one per variant; the family portfolio's inputs |
+| executables | 154896 | variant x universe x cost model x sizing (XB-); compute only |
+| unique executables | 154896 | distinct XB- identities |
 | identity duplicates | 0 | XB- registered twice |
 
 Economic duplicates across families: none. Mirror pairs (same economics, opposite sign): none. Behavioural aliases need data and are measured by HTE at run time; they are not estimated here.
@@ -24,7 +24,7 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | domain | executables |
 |---|---|
 | commodities_daily | 33504 |
-| dm_rates_daily | 32016 |
+| dm_rates_daily | 35856 |
 | em_rates_daily | 27552 |
 | fx_daily | 49152 |
 | gold_daily | 8832 |
@@ -34,8 +34,8 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | kind | hypotheses |
 |---|---|
 | event_window | 2 |
-| scheduled_window | 25 |
-| series_ts | 34 |
+| scheduled_window | 27 |
+| series_ts | 36 |
 | series_xs | 1 |
 | signed_window | 4 |
 | spread_ts | 8 |
@@ -58,14 +58,14 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | B1-F12 | `AF-342cba3ac6c53ffb` | + | flow | 1 | 32 | 32 | 1536 | Japanese fiscal-year-end repatriation |
 | B1-F13 | `AF-f9d17465d55025e7` | - | structural | 2 | 32 | 32 | 3072 | Reserve accumulation caps appreciation |
 | B1-F14 | `AF-a3545870f03b5e97` | + | informational | 1 | 16 | 16 | 1536 | Commodity currencies lead commodity futures |
-| B1-F15 | `AF-df212e3d2e322f80` | - | structural | 3 | 60 | 60 | 3840 | Auction concession in government bond futures |
-| B1-F16 | `AF-8328eb17c0929cac` | + | flow | 2 | 72 | 72 | 5184 | Month-end index duration extension |
+| B1-F15 | `AF-df212e3d2e322f80` | - | structural | 4 | 80 | 80 | 4800 | Auction concession in government bond futures |
+| B1-F16 | `AF-8328eb17c0929cac` | + | flow | 3 | 108 | 108 | 6912 | Month-end index duration extension |
 | B1-F17 | `AF-d4eaa39b2cc72278` | + | flow | 1 | 32 | 32 | 3072 | Mid-month coupon and principal reinvestment |
 | B1-F18 | `AF-e47d810be75534a5` | + | risk_premium | 3 | 36 | 36 | 2304 | Announcement risk premium on scheduled releases |
 | B1-F19 | `AF-042f3a4352c87bee` | + | flow | 1 | 32 | 32 | 3072 | Refinancing waves force convexity receiving |
 | B1-F20 | `AF-6e154a0843db1af7` | + | risk_premium | 1 | 18 | 18 | 864 | Larger coupon supply steepens the curve |
 | B1-F21 | `AF-60b76ae9bf49f5a9` | + | informational | 1 | 25 | 25 | 1200 | Curve follow-through after policy surprises |
-| B1-F22 | `AF-67726f3d721c1138` | + | structural | 1 | 12 | 12 | 1152 | Asynchronous-close spillover from US Treasuries |
+| B1-F22 | `AF-67726f3d721c1138` | + | structural | 3 | 36 | 36 | 2304 | Asynchronous-close spillover from US Treasuries |
 | B1-F23 | `AF-764cf02e8726287c` | + | flow | 2 | 80 | 80 | 5760 | Pension rebalancing into bonds after equity outperformance |
 | B1-F24 | `AF-6506ae9b2f528670` | + | flow | 2 | 48 | 48 | 3456 | Pre-announced official purchase operations |
 | B1-F25 | `AF-f7de00e80530d8ea` | - | flow | 3 | 60 | 60 | 3840 | Flight-to-quality underreaction |
@@ -102,12 +102,12 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | domain | families | hyp./family | variants/hyp. | bindings/variant | hypotheses | variants (= primary executables) | executables | batch 1 families | batch 1 executables |
 |---|---|---|---|---|---|---|---|---|---|
 | fx_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 13 | 61440 |
-| dm_rates_daily | 70 | 2.5 | 100 | 10 | 175 | 17500 | 175000 | 11 | 33744 |
+| dm_rates_daily | 70 | 2.5 | 100 | 10 | 175 | 17500 | 175000 | 11 | 37584 |
 | em_rates_daily | 60 | 2.5 | 100 | 10 | 150 | 15000 | 150000 | 6 | 17952 |
 | commodities_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 15 | 30048 |
 | gold_daily | 20 | 2.5 | 100 | 10 | 50 | 5000 | 50000 | 5 | 7872 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 1.5 | 100 | 10 | 60 | 6000 | 60000 | 0 | 0 |
-| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 151056 |
+| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 154896 |
 
 ## By mechanism class (families)
 
@@ -123,12 +123,12 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | quantity | value |
 |---|---|
-| hypotheses_per_family | 1.48 |
-| variants_per_hypothesis | 26.5 |
-| bindings_per_variant | 76.99 |
-| executables_per_family | 3021 |
-| families_needed | 332 |
+| hypotheses_per_family | 1.56 |
+| variants_per_hypothesis | 26.2 |
+| bindings_per_variant | 75.86 |
+| executables_per_family | 3098 |
+| families_needed | 323 |
 | batches_of_50 | 7 |
-| variants_at_target | 12989 |
-| primary_executables_at_target | 12989 |
-| hypotheses_at_target | 490 |
+| variants_at_target | 13183 |
+| primary_executables_at_target | 13183 |
+| hypotheses_at_target | 504 |

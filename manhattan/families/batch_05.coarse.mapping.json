@@ -90,6 +90,17 @@
      "track": "commodities",
      "universe": "U_INDCMD4",
      "variants": 24
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 1152,
+     "executables_sha256": "ca3718532950fa41be4bab43e5aa8b879960094870c6a4dc74b4b57ab5b4ed8f",
+     "id": "AH-29880b73364d47cb",
+     "kind": "series_ts",
+     "track": "commodities",
+     "universe": "U_INDCMD4~SR1",
+     "variants": 24
     }
    ],
    "sign": "+"
@@ -321,13 +332,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 23904,
-  "executables_unique": 23904,
+  "executables": 25056,
+  "executables_unique": 25056,
   "families": 16,
-  "hypotheses": 17,
+  "hypotheses": 18,
   "identity_duplicates": 0,
-  "primary_executables": 382,
+  "primary_executables": 406,
   "scientific_classes": 16,
-  "variants": 382
+  "variants": 406
  }
 }

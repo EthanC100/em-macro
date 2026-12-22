@@ -44,22 +44,22 @@ Two executable counts are shown: with each hypothesis's **declared** bindings (i
 
 | density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
 |---|---|---|---|---|---|---|---|---|---|
-| coarse | 259 | 316 | 7,607 | 59,754 | 478,032 | 7.86 | 24.1 | 24 (108) | 2.52 |
-| coarse without the 10 weakest | 249 | 306 | 7,393 | 58,254 | 466,032 | 7.88 | 24.2 | 24 (108) | 2.52 |
-| dense | 259 | 316 | 17,205 | 125,010 | 1,000,080 | 7.27 | 54.4 | 60 (288) | 2.86 |
-| dense without the 10 weakest | 249 | 306 | 16,715 | 121,710 | 973,680 | 7.28 | 54.6 | 60 (288) | 2.86 |
-| cap 200 | 259 | 316 | 23,213 | 162,318 | 1,298,544 | 6.99 | 73.5 | 60 (600) | 2.86 |
-| cap 200 without the 10 weakest | 249 | 306 | 22,645 | 158,550 | 1,268,400 | 7.00 | 74.0 | 60 (600) | 2.86 |
+| coarse | 259 | 323 | 7,759 | 60,666 | 485,328 | 7.82 | 24.0 | 24 (108) | 2.52 |
+| coarse without the 10 weakest | 249 | 311 | 7,521 | 59,022 | 472,176 | 7.85 | 24.2 | 24 (108) | 2.52 |
+| dense | 259 | 323 | 17,503 | 126,798 | 1,014,384 | 7.24 | 54.2 | 60 (288) | 2.86 |
+| dense without the 10 weakest | 249 | 311 | 16,989 | 123,354 | 986,832 | 7.26 | 54.6 | 60 (288) | 2.86 |
+| cap 200 | 259 | 323 | 23,669 | 165,054 | 1,320,432 | 6.97 | 73.3 | 60 (600) | 2.86 |
+| cap 200 without the 10 weakest | 249 | 311 | 23,077 | 161,142 | 1,289,136 | 6.98 | 74.2 | 60 (600) | 2.86 |
 
-**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 259 families, 17,205 variants (= primary executables), **1,000,080 executables** under `m02-bind/1`, about 58 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
+**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 259 families, 17,503 variants (= primary executables), **1,014,384 executables** under `m02-bind/1`, about 58 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
 
-**Levers from the dense set without the 10 weakest, declared bindings** (249 families, 16,715 variants, 121,710 executables). Each lever is applied alone.
+**Levers from the dense set without the 10 weakest, declared bindings** (249 families, 16,989 variants, 123,354 executables). Each lever is applied alone.
 
 | lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |
 |---|---|---|---|---|
-| (a) more families | 2,046 families at 489 executables each, so 1,797 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
-| (b) denser grids | 449 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 158,550 | on average about 552 per family (sqrt(2 ln m) 3.55 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
-| (c) more bindings | 60 bindings per variant at dense (44 at the cap), against 7.3 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
+| (a) more families | 2,019 families at 495 executables each, so 1,770 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
+| (b) denser grids | 443 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 161,142 | on average about 553 per family (sqrt(2 ln m) 3.55 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
+| (c) more bindings | 59 bindings per variant at dense (43 at the cap), against 7.3 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
 
 Compute per one million executables, whichever lever produces them:
 
@@ -135,7 +135,9 @@ data; ARCHITECTURE section 3).
 | batch 5 (wider techniques; campaign bindings) | 16 | 17 | 382 / 723 | 23,904 / 44,496 |
 | running total, batches 1 to 5, campaign bindings | 249 (249 classes; no duplicate or mirror) | 306 | 7,390 / 16,866 | 465,312 / 980,064 |
 | batch 6 (wider techniques; campaign bindings) | 10 | 10 | 217 / 339 | 12,720 / 20,016 |
-| **running total, batches 1 to 6, campaign bindings** | **259** (259 classes; no duplicate or mirror) | 316 | 7,607 / **17,205** | 478,032 / **1,000,080** |
+| running total, batches 1 to 6, campaign bindings | 259 (259 classes; no duplicate or mirror) | 316 | 7,607 / 17,205 | 478,032 / 1,000,080 |
+| SR/1 restricted hypotheses (02-D19; campaign bindings) | 0 (within their parents' families) | 7 | 152 / 298 | 7,296 / 14,304 |
+| **running total, batches 1 to 6 with SR/1, campaign bindings** | **259** (259 classes; no duplicate or mirror) | 323 | 7,759 / **17,503** | 485,328 / **1,014,384** |
 
 **Batch 6** adds:
 - an external-imbalance risk premium in FX;
@@ -690,42 +692,53 @@ against its implemented signal after the day's interface changes. Nothing was fi
     `PANEL_VIEWS_SERVED`. The queued series (rate_diff_2y, CO/TH) convert as soon as the served snapshot lists them.
     A test flips both on and runs the templates.
 
-**The served-subset rule SR/1** (coverage maximisation, fixed before any freeze, reads no returns). A
-hypothesis-universe blocked only because some instruments can never be served runs on the instruments that can, as
-a declared restricted variant, when:
+**The served-subset rule SR/1, adopted into the census (02-D19, 22 December 2026).** Coverage maximisation, fixed
+before any freeze, reads no returns. A hypothesis-universe blocked only because some instruments can never be served
+runs on the instruments that can, as a declared restricted hypothesis, when:
 - (a) its signal is separable by instrument (scheduled_window, event_window, series_ts, series_xs), never a spread,
   whose legs are the hypothesis;
 - (b) at least two instruments and at least half of the universe remain;
 - (c) every dropped instrument is blocked permanently (not in the subscription). A temporary block, such as the
-  re-export, waits.
+  re-export, waits. The servable set is fixed on `POST_REEXPORT_LAYOUT`, so the identities do not move when the
+  re-export lands.
 
-The restricted universe is `<universe>~SR1`, a new identity, recorded in the manifest row (`restricted`: kept,
-dropped). Its executables are outside the 1,000,080 census until adopted. `convert(..., served_subset=True)` applies
-it; the default is off.
+How it is fixed (02-D19's conditions):
+- The restricted universe is `<universe>~SR1`, a new hypothesis with its own `AH-` id. Its identity carries
+  `restricted`: the rule, the rule text's SHA-256 (`catalogue.SR1_RULE`), the parent `AH-`, the parent universe, and
+  the kept and dropped instruments.
+- `catalogue.build` registers each ~SR1 hypothesis right after its parent (the order stage (c)'s greedy founder
+  reads). `convert` emits it by default; its manifest carries an `sr1` block (rule text, SHA-256, and every parent,
+  hypothesis, universe, kept and dropped list).
+- Tests: `test_sr1_reads_no_returns_and_is_deterministic` builds the census twice with file reads and data loaders
+  blocked and gets the same identities; `test_sr1_registered_right_after_parent` checks the order.
 
-It adds **12,192 executables today** and **12,768 after the re-export**:
-- B1-F16, B1-F22 and B3-F121 on [RX, G] without JB;
+Seven ~SR1 hypotheses, which bring the census to **323 hypotheses, 17,503 variants and 1,014,384 executables**
+(+7, +298, +14,304):
+- B1-F15, B1-F16, B3-F121 on [RX, G] without JB; B1-F22 on [RX, G] (from U_DMXUS3) and on U_DMXUS5 without JB;
 - B3-F131 and B5-F238 on [CL, CO, HG] without ALI.
 
-It does not apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export.
+B1-F15's ~SR1 still waits for the auction calendar and B1-F22's for the re-export (XT, ZN). SR/1 does not apply to
+B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export.
+
+**Coverage with SR/1 in the census, today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 163 | 51.6% |
-| variants | 17,205 | 9,473 | 55.1% |
-| executables | 1,000,080 | 522,768 | 52.3% |
+| hypotheses | 323 | 167 | 51.7% |
+| variants | 17,503 | 9,727 | 55.6% |
+| executables | 1,014,384 | 534,960 | 52.7% |
 
-146 families, 198 HTE specs, 35,328 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+150 families, 202 HTE specs, 36,104 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 98 | 264,432 |
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 100 | 265,584 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | declared series unserved: manual capture | 32 | 56,496 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
 | declared series unserved: not captured | 10 | 18,240 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
-| record calendar or holiday anchor | 5 | 9,840 |
+| record calendar or holiday anchor | 6 | 10,800 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | declared non-price series (capture/vintages: chat 03) | 5 | 8,064 |
 | declared series unserved: licensed | 2 | 3,120 |
@@ -736,11 +749,11 @@ It does not apply to B3-F152 (a spread), B1-F24 (one root left) or anything wait
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 316 | 226 | 71.5% |
-| variants | 17,205 | 13,364 | 77.7% |
-| executables | 1,000,080 | 751,536 | 75.1% |
+| hypotheses | 323 | 231 | 71.5% |
+| variants | 17,503 | 13,630 | 77.9% |
+| executables | 1,014,384 | 764,304 | 75.3% |
 
-191 families, 280 HTE specs, 51,260 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+194 families, 285 HTE specs, 52,084 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -749,11 +762,11 @@ It does not apply to B3-F152 (a spread), B1-F24 (one root left) or anything wait
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
 | declared series unserved: not captured | 10 | 18,240 |
 | declared non-price series (capture/vintages: chat 03) | 9 | 15,744 |
-| record calendar or holiday anchor | 7 | 12,144 |
+| record calendar or holiday anchor | 8 | 13,104 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
 | declared series unserved: licensed | 5 | 10,512 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
-| declared series without a served name yet (chat 03 mapping) | 3 | 4,464 |
+| declared series without a served name yet (chat 03 mapping) | 4 | 5,040 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
@@ -819,7 +832,7 @@ add these nine roots, all in chat 03's instrument draft, to the re-export reques
 
 **Binding sets (02-D16).** See [AX_EXECUTION_LAG.md](AX_EXECUTION_LAG.md), the draft AX schema change for execution
 lag. At dense:
-- `m02-bind/1` gives 1,000,080 executables;
+- `m02-bind/1` gives 1,000,080 executables (1,014,384 with SR/1);
 - master's 64-set (EW, VT5, VT10, VT15 × lags 1-2) on the declared universes gives 666,720;
 - the 64-set with two universes on every hypothesis would give 1,101,120.
 

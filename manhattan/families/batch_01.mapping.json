@@ -395,6 +395,17 @@
     },
     {
      "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 960,
+     "executables_sha256": "b95df647c46f14a1d54da03fab1460436bfca4172c242713836559d5e1909480",
+     "id": "AH-423dfdb4ec6bd710",
+     "kind": "scheduled_window",
+     "track": null,
+     "universe": "U_DMXUS3~SR1",
+     "variants": 20
+    },
+    {
+     "bindings_per_variant": 48,
      "domain": "em_rates_daily",
      "executables": 960,
      "executables_sha256": "a86cf43b11c4ae8a4766c384be2b6529596bcd65d0073db2251a0327ea35c544",
@@ -431,6 +442,17 @@
      "kind": "scheduled_window",
      "track": null,
      "universe": "U_DMXUS3",
+     "variants": 36
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 1728,
+     "executables_sha256": "e11255193c8133d0fab9ff33f7072dcf1f8c4bb241f4ca5425d3c5f18703452b",
+     "id": "AH-e3c6514aa86922ee",
+     "kind": "scheduled_window",
+     "track": null,
+     "universe": "U_DMXUS3~SR1",
      "variants": 36
     }
    ],
@@ -567,6 +589,34 @@
      "kind": "series_ts",
      "track": null,
      "universe": "U_DMXUS5",
+     "variants": 12
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 576,
+     "executables_sha256": "951496077c4563a3c5f271c13f69952feebd5423622760c4477d4360aab60464",
+     "formulas": {
+      "ust_ret_since_foreign_close": "beb1de5132b02d5affa038893bc97723fb039e8632ed37aa7b02d1cb859ad60f"
+     },
+     "id": "AH-f08745181e1d542f",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_DMXUS5~SR1",
+     "variants": 12
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 576,
+     "executables_sha256": "32d2be38774058a271e3aa92cafce33509fff2dac1bca03bb1518ada17cfdec7",
+     "formulas": {
+      "ust_ret_since_foreign_close": "beb1de5132b02d5affa038893bc97723fb039e8632ed37aa7b02d1cb859ad60f"
+     },
+     "id": "AH-559ec5bc55a546e7",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_DMXUS3~SR1",
      "variants": 12
     }
    ],
@@ -1178,13 +1228,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 151056,
-  "executables_unique": 151056,
+  "executables": 154896,
+  "executables_unique": 154896,
   "families": 50,
-  "hypotheses": 74,
+  "hypotheses": 78,
   "identity_duplicates": 0,
-  "primary_executables": 1962,
+  "primary_executables": 2042,
   "scientific_classes": 50,
-  "variants": 1962
+  "variants": 2042
  }
 }
