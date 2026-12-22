@@ -8,7 +8,7 @@
    "by_book": {
     "algorithm v1.0": 13.799,
     "algorithm v1.1": -5.72,
-    "janus": 1.578,
+    "janus": 1.58,
     "me": 0.526
    },
    "positions": [
@@ -295,7 +295,7 @@
      "book": "janus",
      "id": "J265",
      "instrument": "EUR",
-     "pnl_pct": -1.016,
+     "pnl_pct": -1.056,
      "move": "1.4669 -> 1.2682 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -313,7 +313,7 @@
      "book": "janus",
      "id": "J267",
      "instrument": "JPY",
-     "pnl_pct": -0.604,
+     "pnl_pct": -0.599,
      "move": "108.69 -> 98.28 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXJPUS",
      "monthly": false
@@ -322,7 +322,7 @@
      "book": "janus",
      "id": "J268",
      "instrument": "AUD",
-     "pnl_pct": 1.092,
+     "pnl_pct": 1.129,
      "move": "1.16782 -> 1.52114 (2008-08-29 to 2008-10-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
@@ -375,7 +375,7 @@
    "by_book": {
     "algorithm v1.0": -0.032,
     "algorithm v1.1": -5.352,
-    "janus": 0.931,
+    "janus": 0.94,
     "me": 0.29
    },
    "positions": [
@@ -671,7 +671,7 @@
      "book": "janus",
      "id": "J265",
      "instrument": "EUR",
-     "pnl_pct": 0.01,
+     "pnl_pct": 0.011,
      "move": "1.1001 -> 1.1016 (2020-02-28 to 2020-03-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -698,7 +698,7 @@
      "book": "janus",
      "id": "J268",
      "instrument": "AUD",
-     "pnl_pct": 0.258,
+     "pnl_pct": 0.266,
      "move": "1.53965 -> 1.62893 (2020-02-28 to 2020-03-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
@@ -745,7 +745,7 @@
    "by_book": {
     "algorithm v1.0": -11.998,
     "algorithm v1.1": -21.886,
-    "janus": 2.442,
+    "janus": 2.414,
     "me": 0.317
    },
    "positions": [
@@ -1059,7 +1059,7 @@
      "book": "janus",
      "id": "J265",
      "instrument": "EUR",
-     "pnl_pct": -0.95,
+     "pnl_pct": -0.987,
      "move": "1.1318 -> 0.9885 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSEU",
      "monthly": false
@@ -1077,7 +1077,7 @@
      "book": "janus",
      "id": "J267",
      "instrument": "JPY",
-     "pnl_pct": 1.283,
+     "pnl_pct": 1.274,
      "move": "115.17 -> 148.63 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXJPUS",
      "monthly": false
@@ -1086,7 +1086,7 @@
      "book": "janus",
      "id": "J268",
      "instrument": "AUD",
-     "pnl_pct": 0.561,
+     "pnl_pct": 0.58,
      "move": "1.37741 -> 1.56397 (2021-12-30 to 2022-10-31)",
      "source": "FRED DEXUSAL",
      "monthly": false
