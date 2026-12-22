@@ -201,6 +201,23 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
     if twin and size != "STD":
         raise SystemExit(f"{scenario} is pre-registered at size STD only (SIM_PREREG_v2 section 3)")
     held = is_heldout(scenario)
+    from . import v3_guard
+    record_exists = (prereg.ROOT / v3_guard.RECORD).exists()
+    # route A gate check B1 (chat 04): a held-out set is run only by its bound v3 route, never by version 1's or 2's
+    # pipelines (which compute the SPA), and never while an adoption record exists but does not verify
+    if held and prereg_version not in ("v3", "v3b"):
+        raise SystemExit(f"held-out runs under pre-registration {prereg_version} are refused: under SIM_PREREG v3 a "
+                         "held-out set runs only its bound route (set 1: --prereg v3, set 2: --prereg v3b)")
+    if held and record_exists:
+        bad = v3_guard.problems(prereg.ROOT)
+        if bad:
+            raise SystemExit("the adoption record exists but does not verify, so no held-out run may start: "
+                             + "; ".join(bad[:3]))
+    # B2: a confirmation run is the run itself or its pieces; never a test or a pilot that could be looked at,
+    # abandoned and run again on the same set (SIM_PREREG v3 §3: the first held-out run started spends the set)
+    if confirm is not None and (label or "confirmation") not in ("confirmation", "part"):
+        raise SystemExit(f"a confirmation run takes no {label!r} label: only the run itself (and its part pieces); "
+                         "the first held-out run started on a set spends it for its route")
     if not twin and scenario not in world.SCENARIOS and not held and prereg_version not in ("v3", "v3b"):
         raise SystemExit(f"unknown scenario {scenario}")
     if held and prereg_version in ("v3", "v3b"):
@@ -233,7 +250,7 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
     is_adopted = pipeline_v3.adopted()
     need = replications(scenario, size)
     # route A review F1: once v3 is adopted, a held-out set runs its own route and nothing else
-    if confirm is not None and is_adopted:
+    if confirm is not None and (is_adopted or record_exists):
         want = SET_ROUTES.get(confirm)
         if want is None:
             raise SystemExit(f"held-out set {confirm} serves no component under simulation pre-registration v3 "

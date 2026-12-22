@@ -42,8 +42,7 @@ def _why(gate, **kw):
 def test_f1_sets_are_bound_to_their_routes(gate, monkeypatch):
     monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
     assert run.SET_ROUTES == {1: "v3", 2: "v3b"}
-    assert "runs only pre-registration v3" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=1,
-                                                   prereg_version="v2")
+    assert "refused" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v2")  # B1
     assert "runs only pre-registration v3b" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=2,
                                                     prereg_version="v3")
     assert "serves no component" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=3, prereg_version="v3")
@@ -183,3 +182,34 @@ def test_f7_a_confirmation_run_refuses_when_the_adopted_files_are_not_at_head(ga
     monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: ["docs/manhattan/SIM_PREREG_v3.md: not tracked"])
     why = _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3")
     assert "committed at the tagged commit" in why
+
+
+# ------------------------------------------------------------------ gate check B1, B2 (chat 04's re-check)
+
+def test_b1_v1_and_v2_held_out_pipelines_never_run_on_any_set(gate, monkeypatch):
+    monkeypatch.setattr(pipeline_v3, "adopted", lambda root=None: False)        # even with nothing adopted
+    for prereg in ("v1", "v2"):
+        for k in (1, 2, 3):
+            why = _why(gate, scenario="H01", size="STD", reps=2000, confirm=k, prereg_version=prereg)
+            assert "held-out runs under pre-registration" in why and "refused" in why
+
+
+def test_b1_no_held_out_run_while_a_record_exists_but_does_not_verify(gate, monkeypatch, tmp_path):
+    from manhattan import prereg
+    root = tmp_path / "repo"
+    (root / "docs/manhattan").mkdir(parents=True)
+    (root / v3_guard.RECORD).write_text("0" * 64 + "  docs/manhattan/SIM_PREREG_v3.md\n")
+    monkeypatch.setattr(prereg, "ROOT", root)
+    why = _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3")
+    assert "exists but does not verify" in why
+
+
+@pytest.mark.parametrize("label", ["test", "pilot", "full"])
+def test_b2_confirmation_runs_take_no_test_or_pilot_label(gate, monkeypatch, label):
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
+    why = _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3", label=label)
+    assert "takes no" in why
+    assert _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3",
+                label="confirmation") == "ran"
+    assert _why(gate, scenario="H01", size="STD", reps=1000, first=0, confirm=1, prereg_version="v3",
+                label="part") == "ran"

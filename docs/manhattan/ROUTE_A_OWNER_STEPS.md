@@ -137,13 +137,16 @@ done
 python -m manhattan.sim.report_heldout --set 1 --route-a      # results/manhattan_sim/heldout/REPORT_set1_route_A.md
 ```
 
+**A set is spent for its route by the first held-out run started on it, whatever its label or outcome; an abandoned or incomplete run spends it like a failure.** So do not start any held-out run until you mean it: the runner refuses test and pilot labels on a
+confirmation run, and a run you stop or abandon counts as a failure of route A on set 1.
+
 The 14 runs are route A's set 1 (SIM_PREREG v3 §3). No SPA is computed: route B later gets a clean set 2. If a run
 stops, run the loop again: it continues where it stopped. Then commit `results/manhattan_sim/` on a branch and open a
 pull request.
 
 **9. Decision on the report** (a session evaluates it and you read it). The forward test is confirmed under Protocol
 v4.0 **only if** the report's summary says
-`"confirmed": {{"forward test, E-ALL": true}}` (`results/manhattan_sim/heldout/summary_set1_route_A.json`). That
+`"confirmed": {"forward test, E-ALL": true}` (`results/manhattan_sim/heldout/summary_set1_route_A.json`). That
 means every one of the 14 runs is at its count and every required row reads pass. "No FAIL" is not enough: a
 missing, short or "no data" run also has no FAIL. If it says `false`, set 1 is burned, and a retry needs a new
 simulation pre-registration (SIM_PREREG v3 §3). The report also lists any deviation, such as records beyond a
