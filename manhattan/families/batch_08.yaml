@@ -1,0 +1,162 @@
+# Manhattan family catalogue, batch 8 (chat 02): families B8-F290 to B8-F297. The back-fill's CF/1 replacements.
+#
+# CHANNEL: adaptive. Same rules: no outcome seen, nothing backtested or ranked, no results/ file read. Zero
+# evidential weight on reserve history. Nothing frozen. Grids are ladders.
+#
+# BACKFILL_PROPOSAL.md section 10, R1 to R7, approved by the master as 02-D25: factor-distinct replacements for the
+# core-factor replicas CF/1 cut from the back-fill. Every characteristic differs from chat 01's core factors (carry,
+# trend, value, buy-and-hold) by construction: residual momentum, idiosyncratic volatility, coskewness with ES
+# returns, 5-row reversal (strictly below CF/1's 21-session trend threshold), changes (not levels) in speculative
+# positions, and seasonal calendar-spread windows. Each passes CF/1 and NA/1 (tests).
+
+batch: 8
+channel: adaptive
+inherit: batch_07.yaml
+
+x-ladders:
+  xs8: &xs8 {lookback: [1, 5, 10, 21, 42, 63], n_long: [2, 3, 4, 5], max_age_days: [4, 7]}
+
+universes:
+  U_HO_M1M2_1:       {domain: commodities_daily, track: commodities, instruments: [HO_M1M2]}
+  U_CORNSOY_M1M2_2:  {domain: commodities_daily, track: commodities, instruments: [ZC_M1M2, ZS_M1M2]}
+
+families:
+
+- key: B8-F290
+  title: "Residual momentum across futures and currencies"
+  mechanism: >-
+    Markets keep drifting in the direction of the part of their return that the common factor does not explain.
+    Momentum in that residual is underreaction to market-specific news, without the crash risk that raw momentum
+    carries from the common factor.
+  mechanism_class: behavioural
+  sign: "+"
+  counterparty: "Investors who underreact to market-specific news."
+  why_persist: "Underreaction to idiosyncratic news is a stable bias; the residual is not what trend followers trade."
+  kill_condition: "No premium for residual momentum after the core-factor hedge forward."
+  tail_exposure: "Long markets with strong residual returns; a reversal of market-specific news is the loss case."
+  data_note: "Same-contract returns and FX spot (runner-side characteristic resmom: the sum of residual returns over the last 126 rows, net of the equal-weight basket with the slope estimated on the 126 rows before)."
+  near_existing: "Not the core trend factor (raw own-return momentum): the basket's part is removed by construction. Blitz, Huij and Martens (2011, JEF)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY30, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:resmom:CL", CO: "norgate_cumret:resmom:CO", HO: "norgate_cumret:resmom:HO", RB: "norgate_cumret:resmom:RB", NG: "norgate_cumret:resmom:NG", LGO: "norgate_cumret:resmom:LGO", ZC: "norgate_cumret:resmom:ZC", ZW: "norgate_cumret:resmom:ZW", KE: "norgate_cumret:resmom:KE", ZS: "norgate_cumret:resmom:ZS", ZM: "norgate_cumret:resmom:ZM", ZL: "norgate_cumret:resmom:ZL", KC: "norgate_cumret:resmom:KC", SB: "norgate_cumret:resmom:SB", CC: "norgate_cumret:resmom:CC", CT: "norgate_cumret:resmom:CT", LCC: "norgate_cumret:resmom:LCC", LSU: "norgate_cumret:resmom:LSU", HG: "norgate_cumret:resmom:HG", SI: "norgate_cumret:resmom:SI", GC: "norgate_cumret:resmom:GC", PL: "norgate_cumret:resmom:PL", PA: "norgate_cumret:resmom:PA", LE: "norgate_cumret:resmom:LE", HE: "norgate_cumret:resmom:HE", GF: "norgate_cumret:resmom:GF", RC: "norgate_cumret:resmom:RC", OJ: "norgate_cumret:resmom:OJ", ZO: "norgate_cumret:resmom:ZO", DC: "norgate_cumret:resmom:DC"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: fx_daily, universe: U_H10_14, data: [h10_logfx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "h10_logfx:resmom:EUR", JPY: "h10_logfx:resmom:JPY", GBP: "h10_logfx:resmom:GBP", CHF: "h10_logfx:resmom:CHF", AUD: "h10_logfx:resmom:AUD", CAD: "h10_logfx:resmom:CAD", NZD: "h10_logfx:resmom:NZD", NOK: "h10_logfx:resmom:NOK", SEK: "h10_logfx:resmom:SEK", BRL: "h10_logfx:resmom:BRL", MXN: "h10_logfx:resmom:MXN", ZAR: "h10_logfx:resmom:ZAR", KRW: "h10_logfx:resmom:KRW", INR: "h10_logfx:resmom:INR"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_DMBOND11, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_xs, transform: level, series: {TU: "norgate_cumret:resmom:TU", FV: "norgate_cumret:resmom:FV", TY: "norgate_cumret:resmom:TY", US: "norgate_cumret:resmom:US", RX: "norgate_cumret:resmom:RX", DU: "norgate_cumret:resmom:DU", G: "norgate_cumret:resmom:G", OAT: "norgate_cumret:resmom:OAT", BTP: "norgate_cumret:resmom:BTP", CN: "norgate_cumret:resmom:CN", XM: "norgate_cumret:resmom:XM"}}, grid_ladder: *xs8, horizon_sessions: 21}
+
+- key: B8-F291
+  title: "Idiosyncratic volatility in futures and currencies"
+  mechanism: >-
+    Investors overpay for volatile, lottery-like markets, so the markets with the highest volatility net of the
+    common factor earn less than those with the lowest.
+  mechanism_class: behavioural
+  sign: "-"
+  counterparty: "Investors who prefer volatile, lottery-like exposures."
+  why_persist: "Preference for volatility is persistent and costly to arbitrage with leverage constraints."
+  kill_condition: "No negative premium for idiosyncratic volatility forward."
+  tail_exposure: "Short the most volatile markets; a squeeze in them is the loss case."
+  data_note: "Same-contract returns and FX spot (runner-side characteristic idvol63: the residual standard deviation against the equal-weight basket over 63 rows)."
+  near_existing: "B4-F208 and B7-F279 rank skewness, not volatility. Fuertes, Miffre and Fernandez-Perez (2015, JFM)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY30, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:idvol63:CL", CO: "norgate_cumret:idvol63:CO", HO: "norgate_cumret:idvol63:HO", RB: "norgate_cumret:idvol63:RB", NG: "norgate_cumret:idvol63:NG", LGO: "norgate_cumret:idvol63:LGO", ZC: "norgate_cumret:idvol63:ZC", ZW: "norgate_cumret:idvol63:ZW", KE: "norgate_cumret:idvol63:KE", ZS: "norgate_cumret:idvol63:ZS", ZM: "norgate_cumret:idvol63:ZM", ZL: "norgate_cumret:idvol63:ZL", KC: "norgate_cumret:idvol63:KC", SB: "norgate_cumret:idvol63:SB", CC: "norgate_cumret:idvol63:CC", CT: "norgate_cumret:idvol63:CT", LCC: "norgate_cumret:idvol63:LCC", LSU: "norgate_cumret:idvol63:LSU", HG: "norgate_cumret:idvol63:HG", SI: "norgate_cumret:idvol63:SI", GC: "norgate_cumret:idvol63:GC", PL: "norgate_cumret:idvol63:PL", PA: "norgate_cumret:idvol63:PA", LE: "norgate_cumret:idvol63:LE", HE: "norgate_cumret:idvol63:HE", GF: "norgate_cumret:idvol63:GF", RC: "norgate_cumret:idvol63:RC", OJ: "norgate_cumret:idvol63:OJ", ZO: "norgate_cumret:idvol63:ZO", DC: "norgate_cumret:idvol63:DC"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: fx_daily, universe: U_H10_14, data: [h10_logfx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "h10_logfx:idvol63:EUR", JPY: "h10_logfx:idvol63:JPY", GBP: "h10_logfx:idvol63:GBP", CHF: "h10_logfx:idvol63:CHF", AUD: "h10_logfx:idvol63:AUD", CAD: "h10_logfx:idvol63:CAD", NZD: "h10_logfx:idvol63:NZD", NOK: "h10_logfx:idvol63:NOK", SEK: "h10_logfx:idvol63:SEK", BRL: "h10_logfx:idvol63:BRL", MXN: "h10_logfx:idvol63:MXN", ZAR: "h10_logfx:idvol63:ZAR", KRW: "h10_logfx:idvol63:KRW", INR: "h10_logfx:idvol63:INR"}}, grid_ladder: *xs8, horizon_sessions: 21}
+
+- key: B8-F292
+  title: "Coskewness with equities earns a premium"
+  mechanism: >-
+    Assets that fall when equity returns are extreme in either direction, and most in crashes, are unwanted by
+    investors who fear joint losses. They pay a premium; those with positive coskewness pay less.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Investors who pay to avoid assets that crash with equities."
+  why_persist: "Aversion to joint crashes is a priced risk."
+  kill_condition: "No premium for negative coskewness with ES forward."
+  tail_exposure: "Long negative-coskewness markets; an equity crash is the loss case."
+  data_note: "Same-contract returns, FX spot and ES returns (runner-side characteristic coskew252: coskewness with ES returns over 252 rows; ES moved by the cross-domain timing rule)."
+  near_existing: "B4-F201 and B5-F244 use downside beta (a second moment), and ES beta is the core equity factor; this is the third moment of returns with ES. Harvey and Siddique (2000, JF)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY30, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:coskew252:CL", CO: "norgate_cumret:coskew252:CO", HO: "norgate_cumret:coskew252:HO", RB: "norgate_cumret:coskew252:RB", NG: "norgate_cumret:coskew252:NG", LGO: "norgate_cumret:coskew252:LGO", ZC: "norgate_cumret:coskew252:ZC", ZW: "norgate_cumret:coskew252:ZW", KE: "norgate_cumret:coskew252:KE", ZS: "norgate_cumret:coskew252:ZS", ZM: "norgate_cumret:coskew252:ZM", ZL: "norgate_cumret:coskew252:ZL", KC: "norgate_cumret:coskew252:KC", SB: "norgate_cumret:coskew252:SB", CC: "norgate_cumret:coskew252:CC", CT: "norgate_cumret:coskew252:CT", LCC: "norgate_cumret:coskew252:LCC", LSU: "norgate_cumret:coskew252:LSU", HG: "norgate_cumret:coskew252:HG", SI: "norgate_cumret:coskew252:SI", GC: "norgate_cumret:coskew252:GC", PL: "norgate_cumret:coskew252:PL", PA: "norgate_cumret:coskew252:PA", LE: "norgate_cumret:coskew252:LE", HE: "norgate_cumret:coskew252:HE", GF: "norgate_cumret:coskew252:GF", RC: "norgate_cumret:coskew252:RC", OJ: "norgate_cumret:coskew252:OJ", ZO: "norgate_cumret:coskew252:ZO", DC: "norgate_cumret:coskew252:DC"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: fx_daily, universe: U_H10_14, data: [h10_logfx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "h10_logfx:coskew252:EUR", JPY: "h10_logfx:coskew252:JPY", GBP: "h10_logfx:coskew252:GBP", CHF: "h10_logfx:coskew252:CHF", AUD: "h10_logfx:coskew252:AUD", CAD: "h10_logfx:coskew252:CAD", NZD: "h10_logfx:coskew252:NZD", NOK: "h10_logfx:coskew252:NOK", SEK: "h10_logfx:coskew252:SEK", BRL: "h10_logfx:coskew252:BRL", MXN: "h10_logfx:coskew252:MXN", ZAR: "h10_logfx:coskew252:ZAR", KRW: "h10_logfx:coskew252:KRW", INR: "h10_logfx:coskew252:INR"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_DMBOND11, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_xs, transform: level, series: {TU: "norgate_cumret:coskew252:TU", FV: "norgate_cumret:coskew252:FV", TY: "norgate_cumret:coskew252:TY", US: "norgate_cumret:coskew252:US", RX: "norgate_cumret:coskew252:RX", DU: "norgate_cumret:coskew252:DU", G: "norgate_cumret:coskew252:G", OAT: "norgate_cumret:coskew252:OAT", BTP: "norgate_cumret:coskew252:BTP", CN: "norgate_cumret:coskew252:CN", XM: "norgate_cumret:coskew252:XM"}}, grid_ladder: *xs8, horizon_sessions: 21}
+
+- key: B8-F293
+  title: "Short-term reversal across futures and currencies"
+  mechanism: >-
+    Liquidity providers absorb a week's order imbalance and are paid for it as prices revert: the markets that rose
+    most over the last five sessions underperform over the next weeks.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Traders who demand immediacy and pay liquidity providers."
+  why_persist: "Liquidity provision is compensated; order imbalances recur."
+  kill_condition: "No short-term reversal forward."
+  tail_exposure: "Fading the week's moves; news-driven continuation is the loss case."
+  data_note: "Same-contract returns and FX spot (runner-side characteristic ret5: the 5-row log return)."
+  near_existing: "Strictly below CF/1's 21-session trend threshold (the core trend factor is 1 to 12 months). B4-F211 and B3-F185 are reversals conditioned on thin or heavy volume. Lehmann (1990, QJE); Bianchi, Drew and Fan (2016, JBF)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY30, data: [norgate_cumret], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {CL: "norgate_cumret:ret5:CL", CO: "norgate_cumret:ret5:CO", HO: "norgate_cumret:ret5:HO", RB: "norgate_cumret:ret5:RB", NG: "norgate_cumret:ret5:NG", LGO: "norgate_cumret:ret5:LGO", ZC: "norgate_cumret:ret5:ZC", ZW: "norgate_cumret:ret5:ZW", KE: "norgate_cumret:ret5:KE", ZS: "norgate_cumret:ret5:ZS", ZM: "norgate_cumret:ret5:ZM", ZL: "norgate_cumret:ret5:ZL", KC: "norgate_cumret:ret5:KC", SB: "norgate_cumret:ret5:SB", CC: "norgate_cumret:ret5:CC", CT: "norgate_cumret:ret5:CT", LCC: "norgate_cumret:ret5:LCC", LSU: "norgate_cumret:ret5:LSU", HG: "norgate_cumret:ret5:HG", SI: "norgate_cumret:ret5:SI", GC: "norgate_cumret:ret5:GC", PL: "norgate_cumret:ret5:PL", PA: "norgate_cumret:ret5:PA", LE: "norgate_cumret:ret5:LE", HE: "norgate_cumret:ret5:HE", GF: "norgate_cumret:ret5:GF", RC: "norgate_cumret:ret5:RC", OJ: "norgate_cumret:ret5:OJ", ZO: "norgate_cumret:ret5:ZO", DC: "norgate_cumret:ret5:DC"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: fx_daily, universe: U_H10_14, data: [h10_logfx], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "h10_logfx:ret5:EUR", JPY: "h10_logfx:ret5:JPY", GBP: "h10_logfx:ret5:GBP", CHF: "h10_logfx:ret5:CHF", AUD: "h10_logfx:ret5:AUD", CAD: "h10_logfx:ret5:CAD", NZD: "h10_logfx:ret5:NZD", NOK: "h10_logfx:ret5:NOK", SEK: "h10_logfx:ret5:SEK", BRL: "h10_logfx:ret5:BRL", MXN: "h10_logfx:ret5:MXN", ZAR: "h10_logfx:ret5:ZAR", KRW: "h10_logfx:ret5:KRW", INR: "h10_logfx:ret5:INR"}}, grid_ladder: *xs8, horizon_sessions: 21}
+  - {domain: dm_rates_daily, universe: U_DMBOND11, data: [norgate_cumret], cost_model: C2BP, signal: {kind: series_xs, transform: level, series: {TU: "norgate_cumret:ret5:TU", FV: "norgate_cumret:ret5:FV", TY: "norgate_cumret:ret5:TY", US: "norgate_cumret:ret5:US", RX: "norgate_cumret:ret5:RX", DU: "norgate_cumret:ret5:DU", G: "norgate_cumret:ret5:G", OAT: "norgate_cumret:ret5:OAT", BTP: "norgate_cumret:ret5:BTP", CN: "norgate_cumret:ret5:CN", XM: "norgate_cumret:ret5:XM"}}, grid_ladder: *xs8, horizon_sessions: 21}
+
+- key: B8-F294
+  title: "Speculators pay for immediacy in commodity futures"
+  mechanism: >-
+    When speculators add to their net positions, they demand liquidity from hedgers, who are paid by a price
+    concession that reverses over the following weeks.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Hedgers who supply liquidity to speculators' position changes."
+  why_persist: "Hedgers' risk-bearing capacity is limited; speculative flows recur."
+  kill_condition: "No reversal after speculative position changes forward."
+  tail_exposure: "Fading speculative buying; a fundamental shock that speculators read correctly is the loss case."
+  data_note: "CFTC disaggregated managed-money net positions, weekly (public, served). Their change, not their level."
+  near_existing: "B1-F09 reads the level of the same positions (crowding, the level class); this reads the weekly change (NA/1: another transform class). B1-F33 reads producers' positions. Kang, Rouwenhorst and Tang (2020, JF)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CMDTY16, data: [cot_disagg], cost_model: C5BP, signal: {kind: series_xs, transform: change, series: {CL: "cot_disagg:mm:CL", CO: "cot_disagg:mm:CO", HO: "cot_disagg:mm:HO", RB: "cot_disagg:mm:RB", NG: "cot_disagg:mm:NG", ZC: "cot_disagg:mm:ZC", ZW: "cot_disagg:mm:ZW", ZS: "cot_disagg:mm:ZS", KC: "cot_disagg:mm:KC", SB: "cot_disagg:mm:SB", CC: "cot_disagg:mm:CC", CT: "cot_disagg:mm:CT", HG: "cot_disagg:mm:HG", SI: "cot_disagg:mm:SI", LE: "cot_disagg:mm:LE", HE: "cot_disagg:mm:HE"}}, grid_ladder: {lookback: [1, 2, 4], n_long: [2, 3, 4, 5], max_age_days: [8, 11, 15]}, horizon_sessions: 21}
+  - {domain: commodities_daily, universe: U_CMDTY8, data: [cot_disagg], cost_model: C5BP, signal: {kind: series_ts, transform: change, series: {CL: "cot_disagg:mm:CL", CO: "cot_disagg:mm:CO", NG: "cot_disagg:mm:NG", ZC: "cot_disagg:mm:ZC", ZW: "cot_disagg:mm:ZW", ZS: "cot_disagg:mm:ZS", HG: "cot_disagg:mm:HG", SB: "cot_disagg:mm:SB"}}, grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 0.02, 0.05, 0.1], max_age_days: [8, 11, 15]}, horizon_sessions: 21}
+
+- key: B8-F295
+  title: "Leveraged funds' flows in Treasury and currency futures reverse"
+  mechanism: >-
+    When leveraged funds add to their net futures positions, dealers and asset managers take the other side at a
+    price concession that partly reverses over the following weeks.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Dealers and asset managers who supply liquidity to leveraged funds."
+  why_persist: "Dealer balance sheets are constrained; hedge-fund flows recur."
+  kill_condition: "No reversal after leveraged-fund position changes forward."
+  tail_exposure: "Fading leveraged-fund buying; a macro shock they read correctly is the loss case."
+  data_note: "CFTC traders in financial futures, leveraged-fund net positions, weekly (public, served). Their change, not their level."
+  near_existing: "B1-F09 reads the TFF level on the same instruments (the level class). Kang, Rouwenhorst and Tang (2020, JF), on commodity futures; applied here to financial futures by analogy."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, data: [cot_tff], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {TU: "cot_tff:TU", FV: "cot_tff:FV", TY: "cot_tff:TY", US: "cot_tff:US"}}, grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 0.02, 0.05, 0.1, 0.2], max_age_days: [8, 11, 15]}, horizon_sessions: 21}
+  - {domain: fx_daily, universe: U_G10FX9, data: [cot_tff], cost_model: C2BP, signal: {kind: series_ts, transform: change, series: {EUR: "cot_tff:EUR", JPY: "cot_tff:JPY", GBP: "cot_tff:GBP", CHF: "cot_tff:CHF", AUD: "cot_tff:AUD", CAD: "cot_tff:CAD", NZD: "cot_tff:NZD", NOK: "cot_tff:NOK", SEK: "cot_tff:SEK"}}, grid_ladder: {lookback: [1, 2, 4], threshold: [0.0, 0.02, 0.05, 0.1, 0.2], max_age_days: [8, 11, 15]}, horizon_sessions: 21}
+
+- key: B8-F296
+  title: "Heating-season calendar spreads tighten"
+  mechanism: >-
+    Natural gas and heating oil storage is drawn down from the start of the heating season. Holders of the front
+    contract are paid a convenience yield, and the front-against-next spread strengthens into the season.
+  mechanism_class: structural
+  sign: "+"
+  counterparty: "Hedgers who roll their heating-season exposure."
+  why_persist: "Storage cycles are fixed by climate."
+  kill_condition: "No seasonal strengthening of the spreads forward."
+  tail_exposure: "Long the front-against-next spread into winter; a mild winter with full storage is the loss case."
+  data_note: "Calendar anchors (rule, no data) on the served M1M2 spreads."
+  near_existing: "B3-F191 trades the heating-oil against gasoline spread and B3-F194 outright gas in spring; these are calendar spreads, not the carry factor's ranked slope. Working (1949, AER); Fama and French (1987, JB)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_NG_M1M2_1, data: [calendar_only], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: october_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10, 15, 20], exit_offset: [0, 5, 10], reversal_sessions: [0, 5, 10]}, horizon_sessions: 41}
+  - {domain: commodities_daily, universe: U_HO_M1M2_1, data: [calendar_only], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: september_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10, 15, 20], exit_offset: [0, 5, 10], reversal_sessions: [0, 5, 10]}, horizon_sessions: 41}
+
+- key: B8-F297
+  title: "The old-crop premium collapses at the crop switch"
+  mechanism: >-
+    Before harvest, old-crop corn and soybeans are scarce and the front contract trades at a premium to the next.
+    New-crop supply arrives around the end of August and the premium collapses.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Holders of old-crop inventory and the processors who bid for it."
+  why_persist: "The crop calendar is fixed."
+  kill_condition: "No weakening of the front-against-next spread around the crop switch forward."
+  tail_exposure: "Short the front-against-next spread; a short new crop is the loss case."
+  data_note: "Calendar anchor (rule, no data) on the served corn and soybean M1M2 spreads."
+  near_existing: "B7-F275 trades the same spreads on WASDE stock revisions (a data driver, not a calendar); B1-F36 is harvest hedging pressure on outright grains. Working (1949, AER); Fama and French (1987, JB)."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CORNSOY_M1M2_2, data: [calendar_only], cost_model: C5BP, signal: {kind: scheduled_window, instruments: all, anchor: august_end_last_session}, grid_ladder: {entry_sessions: [0, 5, 10, 15, 20], exit_offset: [0, 5, 10], reversal_sessions: [0, 5, 10]}, horizon_sessions: 41}

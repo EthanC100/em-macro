@@ -54,7 +54,7 @@ from . import catalogue as C
 from . import columns as DC
 from . import kinds as K
 
-LATEST = C.HERE / "batch_07.yaml"
+LATEST = C.HERE / "batch_08.yaml"
 HTE_DOMAIN = {"dm_rates_daily": "rates", "commodities_daily": "commodity", "gold_daily": "commodity",
               "fx_daily": "fx"}
 MASK_MAX = 2 ** 53 - 1                       # JSON-exact integers: up to 53 columns per domain
@@ -67,7 +67,9 @@ SPREAD_ALIASES = {"gold_silver_ratio": ("GC", "SI"), "wheat_corn_ratio": ("ZW", 
 XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 252), "beta252": ("beta", 252),
             "turnover63": ("turnover", 63), "logoi": ("logoi", 1), "cgo": ("cgo", 252), "amihud": ("amihud", 21),
             # chat 03's per-column feature views, queued (inflbeta: beta on T10YIE changes; downbeta: on ES-down days)
-            "inflbeta": ("view:inflbeta", 1), "downbeta": ("view:downbeta", 1)}
+            "inflbeta": ("view:inflbeta", 1), "downbeta": ("view:downbeta", 1),
+            # batch 8 (02-D25): residual momentum, idiosyncratic volatility, coskewness with ES, 5-row reversal
+            "resmom": ("resmom", 252), "idvol63": ("idvol", 63), "coskew252": ("coskew", 252), "ret5": ("ret", 5)}
 # Feature views chat 03 has queued; a characteristic reading one converts once its name is here (flipped when served).
 PANEL_VIEWS_SERVED: frozenset = frozenset()
 SERVED_PATH = C.HERE / "served_refs.json"
@@ -130,6 +132,15 @@ def panel_ref(ref: str, label: str) -> str:
     if len(parts) > 1 and parts[-1] == label and label in DRAFT_NORGATE_ROOTS:
         parts[-1] = DRAFT_NORGATE_ROOTS[label]
     return ":".join(parts)
+
+
+def served_key(ref: str, label: str) -> str:
+    """The key chat 03 serves a reference under: the draft-root form (``panel_ref``), or the catalogue-label form
+    that the declared request keeps for roots outside the 2026-11 export (``cot_tff:TU``, not ``cot_tff:ZT``)."""
+    pref = panel_ref(ref, label)
+    if pref in SERVED or pref in DECLARED_NAMES:
+        return pref
+    return ref if (ref in SERVED or ref in DECLARED_NAMES) else pref
 
 
 # Declared series enter in one vintage: every observation with its first-published value (chat 01's review F6,
@@ -274,7 +285,7 @@ def _entries(h: dict, root_map: dict, instruments):
                 return None, f"instrument {lab} has no root in the map"
             out.append(f"{root}={name}@{w[lab]:g}")
             continue
-        pref = panel_ref(ref, lab)
+        pref = served_key(ref, lab)
         if pref in REJECTED_PROXIES:
             return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
         if misparsed_char(pref):
@@ -679,6 +690,12 @@ def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
         with np.errstate(invalid="ignore", divide="ignore"):
             out[W - 1:] = (xm * ym).sum(axis=-1) / (xm * xm).sum(axis=-1)
         return out
+    if char == "ret":                                    # the W-row log return (R4: W < 21, below CF/1's trend)
+        if T > W:
+            out[W:] = cum[W:] - cum[:-W]
+        return out
+    if char in ("resmom", "idvol"):
+        return _residual_characteristic(cum, char, W)
     if char == "w52":
         if T >= W:
             from numpy.lib.stride_tricks import sliding_window_view
@@ -701,9 +718,93 @@ def _characteristic(cum: np.ndarray, char: str, W: int, act=None) -> np.ndarray:
     return out
 
 
+def _basket_returns(cum: np.ndarray):
+    """(r, m): daily log returns of the roots and of their equal-weight basket (a row counts only when every root
+    has a return), as for ``beta``."""
+    T, A = cum.shape
+    r = np.full((T, A), np.nan)
+    r[1:] = cum[1:] - cum[:-1]
+    full = np.isfinite(r).all(axis=1)
+    m = np.where(full, np.where(np.isfinite(r), r, 0.0).mean(axis=1), np.nan)
+    return r, m
+
+
+def _residual_characteristic(cum: np.ndarray, char: str, W: int) -> np.ndarray:
+    """Characteristics of returns net of the equal-weight basket of the given roots (the domain's common factor):
+
+    resmom  (R1, Blitz, Huij and Martens 2011) the sum of r - b m over the last W/2 rows, b the OLS slope of r on m
+            over the W/2 rows before them; the residual's momentum, not the raw return's (CF/1's trend)
+    idvol   (R2) the standard deviation (ddof 1) of the OLS residuals of r on m over the last W rows
+    A window with a missing row gives NaN."""
+    T, A = cum.shape
+    out = np.full((T, A), np.nan)
+    r, m = _basket_returns(cum)
+    if char == "resmom":
+        h = W // 2
+        for t in range(2 * h, T):
+            r1, m1 = r[t - 2 * h + 1: t - h + 1], m[t - 2 * h + 1: t - h + 1]
+            r2, m2 = r[t - h + 1: t + 1], m[t - h + 1: t + 1]
+            if not (np.isfinite(r1).all() and np.isfinite(m1).all() and np.isfinite(r2).all()
+                    and np.isfinite(m2).all()):
+                continue
+            xm = m1 - m1.mean()
+            vx = (xm * xm).sum()
+            if vx <= 0:
+                continue
+            b = (xm[:, None] * (r1 - r1.mean(axis=0))).sum(axis=0) / vx
+            out[t] = (r2 - b[None, :] * m2[:, None]).sum(axis=0)
+        return out
+    for t in range(W, T):                                 # idvol
+        rw, mw = r[t - W + 1: t + 1], m[t - W + 1: t + 1]
+        if not (np.isfinite(rw).all() and np.isfinite(mw).all()):
+            continue
+        xm = mw - mw.mean()
+        vx = (xm * xm).sum()
+        if vx <= 0:
+            continue
+        ym = rw - rw.mean(axis=0)
+        b = (xm[:, None] * ym).sum(axis=0) / vx
+        out[t] = (ym - b[None, :] * xm[:, None]).std(axis=0, ddof=1)
+    return out
+
+
+def _coskew(cache, dom, idx, cum, W):
+    """R3 (Harvey and Siddique 2000): coskewness of each root's daily log returns with ES returns (not ES beta, the
+    core factor) over the last W rows, E[(r - mu_r)(m - mu_m)^2] / (sd_r * var_m). ES comes from the equity domain,
+    moved by ``driver_shift`` so that it is known at the traded domain's decision. NaN (flat) on a synthetic panel
+    without an equity domain; a vendor panel without ES is refused."""
+    T = cum.shape[0]
+    out = np.full((T, len(idx)), np.nan)
+    try:
+        es = np.asarray(cache.get("equity", "cum"), float)[:, 0]
+    except (KeyError, AttributeError, TypeError, ValueError, IndexError):
+        if _vendor(cache):
+            raise PanelIndexError("coskewness needs ES on the equity domain") from None
+        return out
+    d = driver_shift(cache, "equity", dom)
+    esd = np.full(T, np.nan)
+    esd[d:] = es[: T - d] if d else es
+    m = np.full(T, np.nan)
+    m[1:] = esd[1:] - esd[:-1]
+    r = np.full((T, len(idx)), np.nan)
+    r[1:] = cum[1:, idx] - cum[:-1, idx]
+    for t in range(W, T):
+        rw, mw = r[t - W + 1: t + 1], m[t - W + 1: t + 1]
+        if not (np.isfinite(rw).all() and np.isfinite(mw).all()):
+            continue
+        xm = mw - mw.mean()
+        ym = rw - rw.mean(axis=0)
+        vm, sr = (xm * xm).mean(), ym.std(axis=0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[t] = np.where((vm > 0) & (sr > 0), (ym * (xm * xm)[:, None]).mean(axis=0) / (sr * vm), np.nan)
+    return out
+
+
 def _view_or_characteristic(cache, dom, idx, cum, p):
     """A ``view:<name>`` characteristic is chat 03's per-column feature view (as known at each decision); NaN (flat)
     on a synthetic panel without it, refused on a vendor panel without it. Anything else: ``_characteristic``."""
+    if p["char"] == "coskew":
+        return _coskew(cache, dom, idx, cum, int(p["window"]))
     if str(p["char"]).startswith("view:"):
         try:
             return np.asarray(cache.get(dom, p["char"][5:]), float)[:, idx]
@@ -1299,7 +1400,7 @@ TEMPLATES["fam_xs"] = TP.Template(
     "fam_xs", 4, {"name": "chat-02 cross-sectional characteristic", "mechanism": "a family's ranked characteristic "
                   "(catalogue)", "sign": "+", "density": "dense"},
     {"char": ("choice", ("skew", "w52", "beta", "turnover", "logoi", "cgo", "amihud", "view:inflbeta",
-                         "view:downbeta")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
+                         "view:downbeta", "resmom", "idvol", "coskew", "ret")), "window": ("int", 1, _LB), "transform": ("choice", ("level", "change")),
      "lookback": ("int", 1, _LB), "n_long": ("int", 1, 15), "assets": ("int", 1, MASK_MAX)},
     lambda p: p["window"] + p["lookback"], _xs, lambda p: [("cum", {})])
 TEMPLATES["fam_bxs"] = TP.Template(
@@ -1388,8 +1489,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
     spot_char = refs0 is not None and all(
         r.startswith(H10) and r.count(":") == 2 and r.split(":")[2] == lab
         and r.split(":")[1] in (XS_CHARS if sig["kind"] == "series_xs" else OWN_CHARS)
-        and panel_ref(r, lab) not in DECLARED_NAMES
-        and (panel_ref(r, lab) not in SERVED or misparsed_char(panel_ref(r, lab)))      # chat 03's real name wins
+        and served_key(r, lab) not in DECLARED_NAMES
+        and (served_key(r, lab) not in SERVED or misparsed_char(served_key(r, lab)))    # chat 03's real name wins
         for lab, r in refs0[0].items())
     if refs0 is not None and not one_h10_lead and not one_driver_lead and panel_ok and not spot_char:
         entries, why = _entries(h, root_map, unis[uni]["instruments"])
@@ -1637,6 +1738,10 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                              {"rule": "SR/1", "parent": ah, "parent_universe": u, "kept": sorted(kept),
                               "dropped": r_spec["restricted"]["dropped"]}))
             for job_spec, ah, uni, unis_j, restricted in jobs:
+                if f["key"] in C.LONG_HISTORY:                 # 02-D24: never in the HTE screen's input
+                    rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom,
+                                 "converted": False, "reason": f"long-history engine: {C.LONG_HISTORY[f['key']]}"})
+                    continue
                 if f["key"] in DRIFT_HOLD:
                     rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom,
                                  "converted": False, "reason": DRIFT_HOLD[f["key"]]})
@@ -1689,6 +1794,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
+    manifest["long_history"] = [{"key": k, "reason": why} for k, why in sorted(C.LONG_HISTORY.items())]
     manifest["retired"] = [{"key": k, "universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())]
     manifest["sr1"] = {"rule": C.SR1_RULE, "rule_sha256": hashlib.sha256(C.SR1_RULE.encode()).hexdigest(),
                        "restricted": [{"parent": r["restricted"]["parent"], "hypothesis": r["hypothesis"],
@@ -1771,6 +1877,7 @@ def _candidate_map(links) -> list:
 
 
 _BUCKETS = (
+    ("long-history engine", "long-history engine only (02-D24): history exceeds HTE's warm-up"),
     ("served latest-only", "declared series served latest-only (look-ahead; chat 04's audit A4)"),
     ("not in subscription", "not in the Norgate subscription (JB, ALI, AH, LBS)"),
     ("awaiting re-export", "awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ)"),

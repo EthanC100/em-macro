@@ -365,3 +365,27 @@ def test_batch_7_builds_and_has_no_duplicates_or_mirrors_across_batches_1_to_7()
     assert not [p for p in D.na1_pairs(full) if "B7-" in p["a"] + p["b"]]
     for path, text in N.outputs(C.HERE / "batch_07.yaml").items():
         assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"
+
+
+def test_batch_8_passes_cf1_and_na1_and_reversal_stays_below_the_trend_threshold():
+    """02-D25: R1-R7 as batch 8. No duplicate, mirror, NA/1 pair or CF/1 replica; R4's 5-row return is strictly
+    below CF/1's 21-session trend threshold, while a 21-row own return would be flagged; R3 reads ES returns."""
+    from manhattan.families import distinct as D
+    doc8 = C.load(C.HERE / "batch_08.yaml")
+    assert [f["key"] for f in doc8["families"]] == [f"B8-F{i}" for i in range(290, 298)]
+    for d in C.DENSITIES:
+        assert C.check(C.with_density(doc8, d)) == []
+    full = C.with_density(N.merged(doc8), "dense")
+    c = N.census(full, None)
+    assert c["totals"]["families"] == 297 and c["economic_duplicates"] == [] and c["mirror_pairs"] == []
+    assert D.cf1_flags(full) == [] and D.na1_pairs(full) == []
+    rev = next(f for f in doc8["families"] if f["key"] == "B8-F293")
+    assert all(next(iter(h["signal"]["series"].values())).split(":")[1] == "ret5" for h in rev["hypotheses"])
+    assert 5 < D.TREND_MIN_LOOKBACK
+    ret21 = {"signal": {"kind": "series_xs", "transform": "level",
+                        "series": {"CL": "norgate_cumret:ret21:CL", "HG": "norgate_cumret:ret21:HG"}}}
+    assert D.cf1_class(ret21, "commodities_daily") == "trend"
+    cos = next(f for f in doc8["families"] if f["key"] == "B8-F292")
+    assert all("coskew252" in next(iter(h["signal"]["series"].values())) for h in cos["hypotheses"])
+    for path, text in N.outputs(C.HERE / "batch_08.yaml").items():
+        assert path.exists() and path.read_text(encoding="utf-8") == text, f"{path.name} is stale"

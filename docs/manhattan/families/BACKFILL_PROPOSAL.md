@@ -273,3 +273,38 @@ served. The servable ceiling becomes about 835,920 + 164,928 = **1,000,848**.
 |---|---|---|---|
 | 02-D24 | B7-F270 (return seasonality) cannot run in HTE (its history exceeds the 260-row warm-up). Keep it for a long-history engine, or replace it? | **Keep it** in the census, marked "long-history engine", and do not count it as HTE-servable | the HTE coverage count (9,216 executables) |
 | 02-D25 | Approve the addendum R1 to R7 as batch 8 | **Approve all seven (41,328)** | batch 8 authoring and the four new characteristics |
+
+## 11. Batch 8: the CF/1 replacements as authored (02-D24, 02-D25)
+
+The master decided:
+- 02-D24: keep B7-F270 for a long-history engine, out of the HTE screen's input and the servable count;
+- 02-D25: approved R1 to R7, authored as batch 8 (`manhattan/families/batch_08.yaml`, cards in `BATCH_08.md`).
+
+| family | R | hypotheses | executables |
+|---|---|---|---|
+| B8-F290 residual momentum | R1 | commodities 30, H.10 14, DM bonds 11 | 6,912 |
+| B8-F291 idiosyncratic volatility | R2 | commodities 30, H.10 14 | 4,608 |
+| B8-F292 coskewness with ES returns | R3 | commodities 30, H.10 14, DM bonds 11 | 6,912 |
+| B8-F293 short-term reversal (5 rows) | R4 | commodities 30, H.10 14, DM bonds 11 | 6,912 |
+| B8-F294 speculators pay for immediacy | R5 | cross-section on CMDTY16, time series on CMDTY8 | 3,456 |
+| B8-F295 leveraged funds' flows reverse | R6 | UST4, G10FX9 | 4,320 |
+| B8-F296 heating-season calendar spreads | R7 | NG M1M2 (October end), HO M1M2 (September end) | 4,320 |
+| B8-F297 old-crop premium at the crop switch | R7 | corn and soybean M1M2 (August end) | 2,160 |
+| **total** | | **18** | **39,600** |
+
+R7 is split into two families because their signs differ: the heating season tightens the spreads, while the
+crop switch loosens them.
+
+**Tests:**
+- Batch 8 has no duplicate, mirror, NA/1 pair or CF/1 replica.
+- R4's `ret5` stays strictly below CF/1's 21-session threshold, and a `ret21` is flagged as trend.
+- R3 reads ES returns.
+- Each new characteristic matches its definition on random data.
+- Every batch-8 bundle runs on the synthetic post-re-export panel.
+
+**Census:** 297 families, 386 hypotheses, 20,473 variants, **1,176,624 executables**.
+
+**Coverage:** 54.2% today (637,152) and 78.1% after the re-export (919,152).
+
+**Servable ceiling:** 1,176,624 − 178,464 (never servable) − 6,912 (long-history engine) = **991,248
+HTE-servable** once the temporary blocks clear. That is 980,304 if the partial-calendar judgements stay blocked.

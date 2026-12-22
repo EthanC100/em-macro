@@ -14,7 +14,7 @@
   },
   "record:cb_meeting_dates": {
    "calendar": "record:cb_meeting_dates",
-   "detail": "ECB yearly decision lists and the Bank of England MPC pages; columns ecb and boe are @bank=ecb and @bank=boe; scheduled (Thursday) meetings known from 1 January, others on their day",
+   "detail": "ECB yearly decision lists, the Bank of England MPC pages and the FOMC (Fed historical pages, calendar_adapters.fed_meetings); columns ecb, boe and fed are @bank=ecb, @bank=boe and @bank=fed; scheduled meetings known from 1 January, others on their day",
    "kind": "event",
    "name": "event:cb_decisions:meeting"
   },
@@ -193,7 +193,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "21fd6ae",
+ "commit": "0a35963",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1809,6 +1809,7 @@
     "op": "ratio",
     "scale": 100.0
    },
+   "detail": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings included), not first releases; timing is lagged (quarter end + 120 days) but levels and changes are today's. Not for a first-release hypothesis (B2-F53): exclude or report with and without",
    "key": "current_account",
    "kind": "derived",
    "name": "current_account:CO",
@@ -1842,7 +1843,8 @@
       "op": "sum4q"
      }
     ]
-   ]
+   ],
+   "vintage": "latest-only"
   },
   "current_account:CZ": {
    "key": "current_account",
@@ -1952,6 +1954,7 @@
     "op": "ratio",
     "scale": 100.0
    },
+   "detail": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings included), not first releases; timing is lagged (quarter end + 120 days) but levels and changes are today's. Not for a first-release hypothesis (B2-F53): exclude or report with and without",
    "key": "current_account",
    "kind": "derived",
    "name": "current_account:TH",
@@ -1985,7 +1988,8 @@
       "op": "sum4q"
      }
     ]
-   ]
+   ],
+   "vintage": "latest-only"
   },
   "current_account:ZA": {
    "key": "current_account",
@@ -3142,6 +3146,118 @@
    "root": "beta252:FX_USDZAR",
    "view": "cum"
   },
+  "h10_logfx:coskew252:FX_AUDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_AUDUSD",
+   "root": "coskew252:FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_EURUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_EURUSD",
+   "root": "coskew252:FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_GBPUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_GBPUSD",
+   "root": "coskew252:FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_NZDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_NZDUSD",
+   "root": "coskew252:FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDBRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDBRL",
+   "root": "coskew252:FX_USDBRL",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDCAD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDCAD",
+   "root": "coskew252:FX_USDCAD",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDCHF": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDCHF",
+   "root": "coskew252:FX_USDCHF",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDINR",
+   "root": "coskew252:FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDJPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDJPY",
+   "root": "coskew252:FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDKRW",
+   "root": "coskew252:FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDMXN": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDMXN",
+   "root": "coskew252:FX_USDMXN",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDNOK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDNOK",
+   "root": "coskew252:FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDSEK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDSEK",
+   "root": "coskew252:FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:coskew252:FX_USDZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:coskew252:FX_USDZAR",
+   "root": "coskew252:FX_USDZAR",
+   "view": "cum"
+  },
   "h10_logfx:holiday_ret:FX_AUDUSD": {
    "centres": [
     "UK",
@@ -3465,6 +3581,118 @@
    "root": "FX_USDZAR",
    "view": "holiday_ret"
   },
+  "h10_logfx:idvol63:FX_AUDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_AUDUSD",
+   "root": "idvol63:FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_EURUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_EURUSD",
+   "root": "idvol63:FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_GBPUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_GBPUSD",
+   "root": "idvol63:FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_NZDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_NZDUSD",
+   "root": "idvol63:FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDBRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDBRL",
+   "root": "idvol63:FX_USDBRL",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDCAD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDCAD",
+   "root": "idvol63:FX_USDCAD",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDCHF": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDCHF",
+   "root": "idvol63:FX_USDCHF",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDINR",
+   "root": "idvol63:FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDJPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDJPY",
+   "root": "idvol63:FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDKRW",
+   "root": "idvol63:FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDMXN": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDMXN",
+   "root": "idvol63:FX_USDMXN",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDNOK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDNOK",
+   "root": "idvol63:FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDSEK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDSEK",
+   "root": "idvol63:FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:idvol63:FX_USDZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:idvol63:FX_USDZAR",
+   "root": "idvol63:FX_USDZAR",
+   "view": "cum"
+  },
   "h10_logfx:partners:FX_AUDUSD": {
    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured",
    "key": "h10_logfx",
@@ -3562,6 +3790,230 @@
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "h10_logfx:partners:FX_USDZAR"
+  },
+  "h10_logfx:resmom:FX_AUDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_AUDUSD",
+   "root": "resmom:FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_EURUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_EURUSD",
+   "root": "resmom:FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_GBPUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_GBPUSD",
+   "root": "resmom:FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_NZDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_NZDUSD",
+   "root": "resmom:FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDBRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDBRL",
+   "root": "resmom:FX_USDBRL",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDCAD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDCAD",
+   "root": "resmom:FX_USDCAD",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDCHF": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDCHF",
+   "root": "resmom:FX_USDCHF",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDINR",
+   "root": "resmom:FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDJPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDJPY",
+   "root": "resmom:FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDKRW",
+   "root": "resmom:FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDMXN": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDMXN",
+   "root": "resmom:FX_USDMXN",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDNOK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDNOK",
+   "root": "resmom:FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDSEK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDSEK",
+   "root": "resmom:FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:resmom:FX_USDZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:resmom:FX_USDZAR",
+   "root": "resmom:FX_USDZAR",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_AUDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_AUDUSD",
+   "root": "ret5:FX_AUDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_EURUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_EURUSD",
+   "root": "ret5:FX_EURUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_GBPUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_GBPUSD",
+   "root": "ret5:FX_GBPUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_NZDUSD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_NZDUSD",
+   "root": "ret5:FX_NZDUSD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDBRL": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDBRL",
+   "root": "ret5:FX_USDBRL",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDCAD": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDCAD",
+   "root": "ret5:FX_USDCAD",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDCHF": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDCHF",
+   "root": "ret5:FX_USDCHF",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDINR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDINR",
+   "root": "ret5:FX_USDINR",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDJPY": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDJPY",
+   "root": "ret5:FX_USDJPY",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDKRW": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDKRW",
+   "root": "ret5:FX_USDKRW",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDMXN": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDMXN",
+   "root": "ret5:FX_USDMXN",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDNOK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDNOK",
+   "root": "ret5:FX_USDNOK",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDSEK": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDSEK",
+   "root": "ret5:FX_USDSEK",
+   "view": "cum"
+  },
+  "h10_logfx:ret5:FX_USDZAR": {
+   "domain": "fx",
+   "key": "h10_logfx",
+   "kind": "panel",
+   "ref": "h10_logfx:ret5:FX_USDZAR",
+   "root": "ret5:FX_USDZAR",
+   "view": "cum"
   },
   "h10_logfx:rvol20:FX_AUDUSD": {
    "domain": "fx",

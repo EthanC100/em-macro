@@ -16,6 +16,7 @@ regresses every family on them, so a replica hedges to about zero.
 from __future__ import annotations
 
 import itertools
+import re
 from collections import defaultdict
 
 from manhattan import spec as S
@@ -124,13 +125,16 @@ def cf1_class(h: dict, domain: str) -> str | None:
     tc = TRANSFORM_CLASS.get(sig.get("transform"), sig.get("transform"))
     refs = _refs(sig)
     if sig["kind"] in ("series_ts", "series_xs") and refs:
-        mids = {r.split(":")[1] for _, r in refs if r.startswith("norgate_cumret:") and r.count(":") == 2}
+        mids = {r.split(":")[1] for _, r in refs if r.startswith(("norgate_cumret:", "h10_logfx:")) and r.count(":") == 2}
         for m in mids:
             cls = cls or CF1_CHARACTERISTICS.get(m)
+            ret = re.fullmatch(r"ret(\d+)", m)                # an own N-row return: trend from 21 rows up
+            if ret and int(ret.group(1)) >= TREND_MIN_LOOKBACK:
+                cls = cls or "trend"
         srcs = {r.split(":")[0] for _, r in refs}
         if srcs <= CF1_CARRY_LEVEL_SERIES and tc == "level":
             cls = cls or "carry"
-        own = all(r == f"norgate_cumret:{lab}" for lab, r in refs)
+        own = all(r in (f"norgate_cumret:{lab}", f"h10_logfx:{lab}") for lab, r in refs)
         look = (h.get("grid") or {}).get("lookback") or []
         if own and tc == "change" and any(x >= TREND_MIN_LOOKBACK for x in look):
             cls = cls or "trend"

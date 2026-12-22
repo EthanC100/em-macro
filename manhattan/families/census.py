@@ -85,6 +85,8 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
         owner_of[fid] = b.key
         mapping[b.key] = {"family": fid, "family_sha256": S.spec_hash(b.family), "sign": b.family["sign"],
                           "hypotheses": hyps,
+                          **({"engine": "long-history", "engine_reason": C.LONG_HISTORY[b.key]}
+                             if b.key in C.LONG_HISTORY else {}),
                           **({"retired": [{"universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())
                                           if k == b.key]} if any(k == b.key for k, _ in C.RETIRED) else {})}
         rows.append({"key": b.key, "title": b.family["title"], "family": fid, "sign": b.family["sign"],
@@ -362,7 +364,7 @@ def outputs(path: Path) -> dict[Path, str]:
 
 # The self-review's ten weakest families (README); a test checks this list against the README table.
 WEAK = ("B1-F22", "B1-F50", "B2-F51", "B2-F67", "B3-F123", "B3-F125", "B3-F128", "B3-F164", "B3-F199", "B4-F209")
-LATEST = C.HERE / "batch_07.yaml"
+LATEST = C.HERE / "batch_08.yaml"
 TARGETS = (("coarse", 26), ("dense", 100), ("cap 200", 200))
 # measured or quoted per-1M costs (docs/manhattan/hte/BENCHMARKS.md, LIMITATIONS.md section 3)
 COST_PER_MILLION = (

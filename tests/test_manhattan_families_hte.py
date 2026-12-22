@@ -852,3 +852,62 @@ def test_fx_spot_characteristics_are_computed_on_the_panel_not_read_as_misparsed
         "fx", HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
         {"U": {"instruments": ["EUR", "JPY", "GBP", "CHF"]}}, "U", "test")
     assert tname is None and "fx spot has neither" in why
+
+
+def test_long_history_families_are_in_the_census_but_never_in_the_screen_input():
+    """02-D24: B7-F270 (return seasonality) stays in the census, marked long-history engine, and the converter emits
+    no bundle and no candidate for it (W3: the screen's input and the HTE-servable count exclude it)."""
+    assert "B7-F270" in C.LONG_HISTORY
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B7-F270", "B7-F278"})
+    rows = [r for r in man["rows"] if r["key"] == "B7-F270"]
+    assert len(rows) == 3 and not any(r["converted"] for r in rows)
+    assert all(r["reason"].startswith("long-history engine") for r in rows)
+    assert not any("B7-F270" in x.family["name"] for x in b)
+    assert {r["hypothesis"] for r in rows}.isdisjoint({c["hte_spec"] for c in man["candidate_map"]})
+    assert man["long_history"] == [{"key": "B7-F270", "reason": C.LONG_HISTORY["B7-F270"]}]
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
+    assert any(b.key == "B7-F270" for b in C.build(doc))                      # still in the census
+
+
+def test_batch_8_characteristics_match_their_definitions():
+    """R1-R4 (02-D25) on random returns: resmom, idvol, the 5-row return and coskewness with ES returns."""
+    rng = np.random.default_rng(8)
+    T, A = 300, 4
+    cum = np.cumsum(rng.normal(0, 0.01, (T, A)), axis=0)
+    r = np.vstack([np.full((1, A), np.nan), np.diff(cum, axis=0)])
+    m = r.mean(axis=1)
+    t = 290
+    ret = HB._characteristic(cum, "ret", 5)
+    assert np.allclose(ret[t], cum[t] - cum[t - 5]) and np.isnan(ret[4]).all()
+    rm = HB._characteristic(cum, "resmom", 252)
+    r1, m1, r2, m2 = r[t - 251:t - 125], m[t - 251:t - 125], r[t - 125:t + 1], m[t - 125:t + 1]
+    b = np.array([np.polyfit(m1, r1[:, k], 1)[0] for k in range(A)])
+    assert np.allclose(rm[t], (r2 - b * m2[:, None]).sum(axis=0))
+    iv = HB._characteristic(cum, "idvol", 63)
+    rw, mw = r[t - 62:t + 1], m[t - 62:t + 1]
+    res = np.array([rw[:, k] - np.polyval(np.polyfit(mw, rw[:, k], 1), mw) for k in range(A)]).T
+    assert np.allclose(iv[t], res.std(axis=0, ddof=1))
+
+    class _Eq:
+        panel = type("P", (), {"timing": None, "meta": None})()
+
+        def get(self, dom, name):
+            assert (dom, name) == ("equity", "cum")
+            return es_cum[:, None]
+    es_cum = np.cumsum(rng.normal(0, 0.01, T))
+    cs = HB._coskew(_Eq(), "commodity", np.arange(A), cum, 252)
+    e = np.diff(es_cum)[t - 252:t]
+    rw = r[t - 251:t + 1]
+    xm, ym = e - e.mean(), rw - rw.mean(axis=0)
+    assert np.allclose(cs[t], (ym * (xm ** 2)[:, None]).mean(axis=0) / (ym.std(axis=0) * (xm ** 2).mean()))
+
+
+def test_batch_8_bundles_run_on_the_post_reexport_panel():
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={f"B8-F{i}" for i in range(290, 298)})
+    assert all(r["converted"] for r in man["rows"]) and len(b) == len(man["rows"]) == 18
+    cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
+    for x in b:
+        p, _, _ = RG_point(x.spec)
+        assert np.isfinite(HB.TEMPLATES[x.spec["template"]].build(cache, x.hypothesis["domain"], p)).all()

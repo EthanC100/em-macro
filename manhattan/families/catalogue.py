@@ -451,6 +451,15 @@ RETIRED = {
 }
 
 
+# Families in the census that HTE cannot screen: their history exceeds the screen's warm-up, so only a long-history
+# engine can run them (02-D24). They are counted in the census, never in the HTE-servable count, and the converter
+# never emits a bundle for them (the screen's input holds no executable of theirs).
+LONG_HISTORY = {
+    "B7-F270": "return seasonality: a same-month mean over 5 to 20 years exceeds HTE's 260-row warm-up "
+               "(manhattan.hte.templates.MAX_LOOKBACK); long-history engine only (02-D24, master 2026-12-22)",
+}
+
+
 def is_retired(f: dict, h: dict) -> bool:
     return (f["key"], h["universe"]) in RETIRED
 

@@ -7,38 +7,39 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 76.9% of executables (874,512 of 1,137,024, batches 1 to 7 with SR/1), 271 of 368 hypotheses and 79.0% of variants, up from 54.2% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 78.1% of executables (919,152 of 1,176,624, batches 1 to 8 with SR/1), 291 of 386 hypotheses and 80.0% of variants, up from 54.2% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
-| ZN | 49 |
-| ZB | 40 |
-| ZT | 39 |
-| ZF | 35 |
-| XT | 12 |
-| CGB | 12 |
-| FGBS | 9 |
+| ZN | 54 |
+| ZB | 46 |
+| ZT | 45 |
+| ZF | 40 |
+| CGB | 16 |
+| XT | 16 |
+| FGBS | 12 |
+| OJ | 5 |
+| RC | 5 |
+| C | 5 |
+| W | 5 |
+| ZO | 5 |
+| DC | 5 |
 | ZQ2 | 2 |
 | DU_M1M2 | 1 |
 | FV_M1M2 | 1 |
 | TY_M1M2 | 1 |
 | US_M1M2 | 1 |
-| OJ | 1 |
-| RC | 1 |
-| C | 1 |
-| W | 1 |
-| ZO | 1 |
-| DC | 1 |
 
 | family | roots | templates | hypothesis-universes | HTE candidates (dense) |
 |---|---|---|---|---|
+| B1-F09 | ZB, ZF, ZN, ZT | fam_series | 2 | 192 |
 | B1-F15 | ZB, ZF, ZN, ZT | fam_recwin | 2 | 160 |
 | B1-F16 | ZB, ZF, ZN, ZT | fam_window | 2 | 288 |
 | B1-F17 | ZB, ZF, ZN, ZT | fam_window | 2 | 256 |
 | B1-F18 | ZB, ZF, ZN, ZT | fam_recwin | 2 | 96 |
 | B1-F20 | ZB, ZF, ZN, ZT | fam_series | 1 | 72 |
 | B1-F21 | ZB, ZF, ZN, ZT | fam_series | 1 | 100 |
-| B1-F22 | ZN | fam_series | 1 | 48 |
+| B1-F22 | CGB, XT, ZN | fam_series | 2 | 96 |
 | B1-F25 | ZB, ZF, ZN, ZT | fam_series | 2 | 160 |
 | B2-F69 | ZT | fam_series | 1 | 192 |
 | B2-F70 | ZB, ZN | fam_recwin | 1 | 160 |
@@ -68,7 +69,7 @@ spelling (for example R is LLG, XT is YXT).
 | B3-F156 | W | fam_spread | 1 | 80 |
 | B3-F159 | ZO | fam_spread | 1 | 80 |
 | B3-F164 | DC | fam_lead | 1 | 140 |
-| B3-F177 | ZF, ZN | fam_series | 1 | 180 |
+| B3-F177 | ZB, ZF, ZN, ZT | fam_series | 2 | 360 |
 | B3-F180 | ZB, ZN | fam_series | 2 | 360 |
 | B3-F185 | ZB, ZF, ZN, ZT | fam_own | 2 | 120 |
 | B3-F187 | ZB, ZN | fam_own | 1 | 100 |
@@ -100,3 +101,8 @@ spelling (for example R is LLG, XT is YXT).
 | B7-F283 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
 | B7-F284 | CGB, FGBS, XT, ZB, ZF, ZN, ZT | fam_xs | 1 | 96 |
 | B7-F287 | CGB, XT, ZN | fam_own | 1 | 60 |
+| B8-F290 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |
+| B8-F291 | C, DC, OJ, RC, W, ZO | fam_xs | 1 | 96 |
+| B8-F292 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 64 |
+| B8-F293 | C, CGB, DC, FGBS, OJ, RC, W, XT, ZB, ZF, ZN, ZO, ZT | fam_xs | 2 | 192 |
+| B8-F295 | ZB, ZF, ZN, ZT | fam_series | 1 | 180 |

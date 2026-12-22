@@ -196,6 +196,8 @@
    "sign": "+"
   },
   "B7-F270": {
+   "engine": "long-history",
+   "engine_reason": "return seasonality: a same-month mean over 5 to 20 years exceeds HTE's 260-row warm-up (manhattan.hte.templates.MAX_LOOKBACK); long-history engine only (02-D24, master 2026-12-22)",
    "family": "AF-6aedf2c98e7d5acc",
    "family_sha256": "6aedf2c98e7d5acc42820ba10ad2c68761846be7305bcf8ff69f6eb41e84d954",
    "hypotheses": [
