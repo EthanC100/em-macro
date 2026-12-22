@@ -115,9 +115,37 @@ does not re-implement them.
      applying cleanly). It touches `runner.py` (collect each prediction's daily net, call the step after the
      observations, under the lock) and `blinding.py` (three health counters). Applied in a scratch worktree, the
      runner, forward-recording and blinding tests pass.
-   - **Still open:** the forward attempt must also declare the sealed start-up window (the 252+ days before its
-     freeze, role forward), so that the series starts at the freeze record's first start-up day. That is an
-     access-rules change to review with N1.
+   - **Start-up window: drafted as a proposal behind a disabled flag** (decided by master under Ethan's
+     delegation, 2026-12-22; for review with N1's merge). The live access rules are unchanged. See the note for N1
+     below.
+
+**Note for N1: the C9 start-up window (`manhattan/ops/startup_state.py`, `ENABLED = False`).**
+- **What.** A forward attempt declares a third window, `startup_state`: role forward, the evaluation window's
+  domain and data identity, from 380 calendar days before the first observation (at least 252 trading days) to the
+  day before it. The bounds are fixed by the first observation, so the e-process series never moves between
+  nights. The signal warm-up then ends the day before the start-up window. Like the warm-up, the window fails
+  closed on any configured reserve window (D-3).
+- **Never displayed, never public.** The window's dates are public (part of the declaration); its values never are.
+  `forward.plan` emits observations only from the first observation, and `access.result_fits` refuses any result
+  dated before the evaluation window. The start-up net returns go only to the sealed `startup` of the
+  `eprocess_freeze` record (public: digest and day counts) and, in memory, to the nightly e-process step, whose
+  records are sealed. `startup_state.matches_freeze` checks each night's recomputation against the frozen digest.
+- **The change, unapplied:** `docs/manhattan/ops/drafts/access-startup-state.patch` (`access.py`: the purpose,
+  the declaration rules via `startup_state.check_declaration`, D-3 for the window, and `forward_window` opening
+  from the warm-up with `signal_start` at the start-up start; `runner.py`: `forward_attempt` declares the window
+  when enabled). `runner-eprocess-step.patch` applies after it and takes the series from the start-up start
+  (`startup_state.series`). A test keeps both applying in that order.
+- **With the patch applied and the flag off,** every attempt declares and opens exactly what it does today, and a
+  declared start-up window is refused ("disabled flag"). In a scratch worktree with the patch applied, the access,
+  attempts and runner tests pass unchanged (209). With both patches applied, the start-up, e-process step,
+  runner, forward-recording and blinding tests pass (86).
+- **Tests** (`tests/test_manhattan_ops_startup_state.py`): the declaration rules, the split, the flag shipped off,
+  and the patch applying run always. Four end-to-end tests run only with the patch applied: flag off changes
+  nothing; flag off refuses a declared window; flag on, 252+ start-up days are computed and none of their values
+  appears in any public Store payload (while forward values, unsealed, are detected); a reserve day inside the
+  window is refused (D-3) and nothing is written.
+- **Not covered:** the core factors' 756-day hedge window (factor returns, not executables), which the freeze
+  record also seals. It comes from the factor captures, not from an attempt window.
 
 ## 2c. Chat 04's recorder review (R1-R14), fixed on this branch (22 December 2026)
 

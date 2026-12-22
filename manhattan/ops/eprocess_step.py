@@ -19,8 +19,8 @@ recorded elsewhere and never rewrite the process (§6.6).
 
 What the runner must still provide (see ``docs/manhattan/ops/drafts/runner-eprocess-step.patch``, not applied
 because ``runner.py`` is shared with N1, 03-D27): the start-up days come from a declared start-up window of each
-forward attempt. Today's forward attempt declares only the forward window and the signal warm-up, so this needs an
-access-rules change (a "startup_state" window, role forward, sealed) reviewed with N1.
+forward attempt. That window is the C9 proposal in ``ops.startup_state`` (behind a disabled flag, with its own
+unapplied ``access-startup-state.patch``; the runner patch applies after it), reviewed with N1.
 """
 from __future__ import annotations
 

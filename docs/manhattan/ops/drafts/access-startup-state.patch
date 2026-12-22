@@ -1,0 +1,108 @@
+diff --git a/manhattan/access.py b/manhattan/access.py
+index b39a8a7d..98080f87 100644
+--- a/manhattan/access.py
++++ b/manhattan/access.py
+@@ -35,7 +35,7 @@ from manhattan.engine import pit
+ AccessError = pit.AccessError
+ PROTECTED = pit.PROTECTED_ROLES
+ KINDS = ("engine_evaluation", "screening", "forward_observation")
+-WINDOW_PURPOSES = ("evaluation", "signal_warmup")
++WINDOW_PURPOSES = ("evaluation", "signal_warmup", "startup_state")   # startup_state: C9 proposal, behind a flag
+ _CTX_KEY = object()
+ _PROOF_KEY = secrets.token_bytes(32)        # completion proofs (Ledger) and sealed writes (Store); never persisted
+ 
+@@ -180,8 +180,8 @@ def _allowed_role(caller: str, dw: DeclaredWindow, *, fence: roles.Fence, freeze
+ def _role_now(kind: str, dw: DeclaredWindow, *, caller: str, fence: roles.Fence, freeze: date | None, holding: int,
+               token: roles.RunnerToken | None) -> None:
+     """Re-derive the role of one declared window from the fence; raise ``AccessError`` (or ``RoleError``)."""
+-    if dw.purpose == "signal_warmup":
+-        # R-1 warm-up: history the signal reads before the first observation. Fail closed on any configured reserve
++    if dw.purpose in ("signal_warmup", "startup_state"):
++        # R-1 warm-up (and the C9 start-up window, manhattan.ops.startup_state): history the signal reads before the first observation. Fail closed on any configured reserve
+         # window (decision D-3 is Ethan's); everything else keeps the adapter's existing semantics.
+         if any(_near_reserve(d, dw.domain, fence, holding) for d in _days(dw.start, dw.end)):
+             raise AccessError("signal warm-up overlaps a configured reserve window (owner decision D-3)")
+@@ -218,6 +218,12 @@ def check_declaration(kind: str, identity: dict, windows: tuple, *, caller: str,
+     if len(evals) != 1:
+         raise AccessError("an attempt declares exactly one evaluation window")
+     ev = evals[0]
++    from manhattan.ops import startup_state as SS        # C9 proposal: refuses every start-up window while disabled
++    try:
++        SS.check_declaration(kind, windows, ev, forward_role=roles.FORWARD)
++    except SS.StartupStateError as exc:
++        raise AccessError(str(exc)) from None
++    startup = [w for w in windows if w.purpose == SS.PURPOSE]
+     iw = identity["window"]
+     if (ev.id, ev.start.isoformat(), ev.end.isoformat()) != (iw["id"], iw["start"], iw["end"]):
+         raise AccessError("the evaluation window is the identity's window")
+@@ -232,8 +238,9 @@ def check_declaration(kind: str, identity: dict, windows: tuple, *, caller: str,
+             raise AccessError("forward observations are the runner's, after a recorded freeze")
+         if len(warm) > 1:
+             raise AccessError("at most one signal warm-up window")
++        nxt = startup[0].start if startup else ev.start
+         for w in warm:
+-            if w.role != roles.FORWARD or w.domain != ev.domain or w.end != ev.start - timedelta(days=1):
++            if w.role != roles.FORWARD or w.domain != ev.domain or w.end != nxt - timedelta(days=1):
+                 raise AccessError("the warm-up window ends the day before the evaluation window, same domain")
+     elif warm:
+         raise AccessError("only forward observations declare a signal warm-up")
+@@ -512,13 +519,15 @@ class AttemptContext:
+         self._require_active()
+         dw = self.evaluation_window
+         warm = [w for w in self._windows.values() if w.purpose == "signal_warmup"]
+-        for w in (dw, *warm):
++        startup = [w for w in self._windows.values() if w.purpose == "startup_state"]
++        for w in (dw, *startup, *warm):
+             self._check_store(store, w)
+             self._recheck(w)
+-        start = warm[0].start if warm else dw.start
++        first = startup[0].start if startup else dw.start   # C9: returns used from the start-up start (sealed)
++        start = warm[0].start if warm else first
+         return pit._open_window(store, start, dw.end, roles.FORWARD, dw.domain, self.caller,
+                                 purpose="forward_observation", attempt_id=self.attempt_id, window_id=dw.id,
+-                                signal_start=dw.start, meter=self._meter)
++                                signal_start=first, meter=self._meter)
+ 
+     def _completion_proof(self, result_hash: str) -> CompletionProof:
+         """For ``engine.evaluate`` only: the attempt is active and has read its window."""
+diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
+index 4d6842b9..97054a85 100644
+--- a/manhattan/ops/runner.py
++++ b/manhattan/ops/runner.py
+@@ -47,6 +47,7 @@ from . import compiler as CP
+ from . import data as D
+ from . import forward as FW
+ from . import promotion
++from . import startup_state as SS
+ from . import store as ST
+ from . import timing as TM
+ from .inputs import read_json
+@@ -167,9 +168,14 @@ def forward_attempt(reg: dict, exe: CP.Executable, asof: date, data_hash: str, v
+     end = asof + timedelta(days=7)
+     wid = f"forward:{reg['prediction']}:{asof.isoformat()}"
+     windows = [A.DeclaredWindow(wid, exe.universe.domain, start, end, roles.FORWARD, "evaluation", data_hash)]
++    first = SS.signal_start(start)                    # = start unless the C9 start-up proposal is enabled
++    if first != start:
++        lo, hi = SS.bounds(start)
++        windows.insert(0, A.DeclaredWindow(wid + ":startup", exe.universe.domain, lo, hi, roles.FORWARD,
++                                           SS.PURPOSE, data_hash))
+     if exe.warmup_days > 0:
+-        windows.insert(0, A.DeclaredWindow(wid + ":warmup", exe.universe.domain, start - timedelta(days=exe.warmup_days),
+-                                           start - timedelta(days=1), roles.FORWARD, "signal_warmup", data_hash))
++        windows.insert(0, A.DeclaredWindow(wid + ":warmup", exe.universe.domain, first - timedelta(days=exe.warmup_days),
++                                           first - timedelta(days=1), roles.FORWARD, "signal_warmup", data_hash))
+     identity = {"executable": exe.id, "variant": S.spec_id(exe.variant), "hypothesis": S.spec_id(exe.hypothesis),
+                 "family": S.spec_id(exe.family), "batch": reg["batch"], "role": roles.FORWARD,
+                 "channel": reg.get("channel", "blind"), "designated": False, "spec_hash": exe.spec_hash,
+@@ -195,8 +201,9 @@ def observation_intents(ledger: ST.Store, fs: D.FirstSeen, pit, reg: dict, exe:
+     # the window ends a settlement lag after asof, so the marks of asof itself (seen after its close) are in it;
+     # nothing dated after asof exists in the captures, and decisions only see what was available at each close
+     window = D.forward_window(attempt, pit)
+-    if (window.start, window.end, window.signal_start) != (start - timedelta(days=exe.warmup_days),
+-                                                           asof + timedelta(days=7), start):
++    first = SS.signal_start(start)
++    if (window.start, window.end, window.signal_start) != (first - timedelta(days=exe.warmup_days),
++                                                           asof + timedelta(days=7), first):
+         raise A.AccessError("the attempt did not declare this prediction's forward window")
+     res = A.run_bound(attempt, window, exe)
+     out, counts["expected"] = FW.plan(fs, reg, exe, asof, res)

@@ -101,11 +101,17 @@ def test_unsealed_writes_are_refused_outside_a_rehearsal():
         ES.weekly_intents([fr], series, days[-1] + timedelta(days=30))
 
 
-def test_the_runner_hook_patch_still_applies_cleanly():
-    """docs/manhattan/ops/drafts/runner-eprocess-step.patch is kept unapplied (runner.py is shared with N1, 03-D27);
-    it must keep applying to the current runner.py and blinding.py."""
+def test_the_runner_hook_patch_still_applies_cleanly(tmp_path):
+    """docs/manhattan/ops/drafts/runner-eprocess-step.patch is kept unapplied (runner.py is shared with N1, 03-D27).
+    It applies after access-startup-state.patch (the C9 start-up window, whose series it uses), so both must keep
+    applying, in that order, to the current access.py, runner.py and blinding.py."""
+    import shutil
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    p = root / "docs" / "manhattan" / "ops" / "drafts" / "runner-eprocess-step.patch"
-    r = subprocess.run(["git", "apply", "--check", str(p)], cwd=root, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
+    drafts = root / "docs" / "manhattan" / "ops" / "drafts"
+    for f in ("manhattan/access.py", "manhattan/ops/runner.py", "manhattan/ops/blinding.py"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / f, tmp_path / f)
+    for p in ("access-startup-state.patch", "runner-eprocess-step.patch"):
+        r = subprocess.run(["git", "apply", str(drafts / p)], cwd=tmp_path, capture_output=True, text=True)
+        assert r.returncode == 0, (p, r.stderr)
