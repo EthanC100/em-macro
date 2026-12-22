@@ -1182,3 +1182,43 @@ is not built, because JB is not in the subscription.
   return convention. `vendor_panel`'s fx_spot domain returns the value of one unit of the non-USD currency for every
   pair (it inverts USD-based quotes: `last / px - 1`), and CME's FX futures are long the currency, so the sign is +1
   for all seven currencies, FX_USDJPY, FX_USDCHF and FX_USDCAD included.
+- **h10_logfx:partners** (blocker item B, master: BIS instead of Comtrade): source `bis_eer_weights`
+  (bis.org/statistics/eer/weightsb.xlsx, free; layout `bis_eer_weights`, openpyxl). Series `eer_weight:<k>:<j>`:
+  economy k's broad BIS weight on partner j, renormalised over chat 02's set (`vintages.EER_PARTNERS`: the 14 H.10
+  currency areas of its refs and the US; the euro area as XM, its members dropped), dated at the trade period's first
+  year and released on the vintage's publication date (`BIS_EER_PUBLISHED`, upper bounds from dated notices: March
+  2006 for the broad indices' launch with 1993-95 to 1999-2001, late 2011 for 2008-10, 20 November 2015 for 2011-13,
+  26 January 2023 for 2017-19; undated vintages ride with the next dated one and are never the latest; 2020-22 is not
+  used). Before March 2006 the first published set (1999-2001) is served as `eer_weight_first:<k>:<j>`, flagged
+  pre-publication (master's rule). The file holds every vintage as revised since: weights as revised, not as issued.
+  `panel_name("h10_logfx:partners:<ccy>")` gives view `partners` with its declared weight names.
+- **Derived events on the serving path** (chat 04's C3): `vintages.serving_events(ledger)` builds the event table
+  and runs every `DERIVED_EVENT_PRODUCERS` entry (`unscheduled_cb_moves` via `with_unscheduled`). The real-screen
+  draft `docs/manhattan/ops/drafts/real-screen-serving-events.patch` (unapplied) adds `serving_event_table(ledger)`
+  for the real-mode declared build.
+- **record:ecb_purchase_dates** (blocker item C): `calendar_adapters.ecb_purchase_events` ->
+  `event:cb_decisions:purchase_calendar@bank=ecb`. The table `ECB_PSPP_DECISIONS` holds the seven Governing Council
+  decisions of 2015-2019 that set the PSPP horizon and pace, each verified on its ECB page (URL per row, facts only).
+  One event per month with net purchases (March 2015 to December 2018, November and December 2019: 48 months, as the
+  ECB's monthly net purchase history confirms), dated on the month's first weekday (9 March 2015 for the first),
+  known from the first decision whose stated horizon covered the month; under the open-ended restart (12 September
+  2019) later months are known on the last weekday of the month before.
+- **Item E, sources found, adapters not built:** `tot_index` -> the IMF Commodity Terms of Trade database (monthly
+  from 1980, lagged rolling trade weights; latest-only); `industrial_production:CO` -> DANE's monthly survey archive
+  (dated releases with workbooks 2006-2018: vintages; 2000-2005 latest-only); `industrial_production:TH` -> OIE's MPI
+  via the Bank of Thailand (latest-only, rebased; no early vintages found). Details in the catalogue answers.
+- **Item D, fact tables: not built; a decision is needed** (research of 22 December 2026, facts only):
+  - *opec_dates:* the only free compilable list is Känzig (2021, AER) appendix B (MPRA 106249): every OPEC
+    Conference and ministerial meeting 1983-2017 with the day its decision was announced. When each meeting was
+    *called* is in no free table (extraordinary meetings are usually called 3-5 days ahead). opec.org refuses
+    automated access (HTTP 402); 2018-2019 rows would come from dated news coverage. Proposal: ordinary Conferences
+    known from the previous Conference's communiqué (it sets the next date), extraordinary ones known 3 weekdays
+    before; or anchor windows that only start on the meeting day.
+  - *index_inclusion_dates (FX part):* no provider archive is free (J.P. Morgan none; Bloomberg 403). Rows would be
+    compiled one by one from issuers' and central banks' statements and dated press coverage (verified examples:
+    Mexico WGBI 2010, Nigeria GBI-EM 2012 and its 2015 phase-out, China WGBI watch list 2018-09-26, China GBI-EM
+    2019-09-04). Malaysia, South Africa and Poland WGBI dates are unconfirmed.
+  - *syndication_dates:* mandate (announcement) dates are recoverable only for Ireland (NTMA news archive); Belgium
+    (BDA historical PDF, pricing dates, readable from 2014), Germany (5 syndications 2000-2019) and France (AFT page
+    403; pricing dates via a mirror) give pricing dates only; Italy, Spain and Portugal need press releases one by
+    one. With pricing dates only, the known-at must be the pricing day itself.

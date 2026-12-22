@@ -41,3 +41,20 @@ def test_mof_auctions_known_on_the_previous_weekday_with_the_sheet_tenor():
 def test_the_record_calendar_names_the_event():
     a = SC.panel_name("record:dm_auction_dates")
     assert a["kind"] == "event" and "dmo_calendars:auction" in a["name"]
+
+
+def test_ecb_purchase_months_are_known_from_the_decision_that_covered_them():
+    """Master's item C: Eurosystem PSPP purchase months from the ECB's dated decisions (each row with its URL)."""
+    ev = CA.ecb_purchase_events()
+    by = {e[1]: e for e in ev}
+    assert len(ev) == 46 + 2                                          # March 2015 to December 2018, Nov-Dec 2019
+    assert by["ecb-pspp-2015-03"][2:4] == (date(2015, 3, 9), date(2015, 1, 22))   # first purchase day
+    assert by["ecb-pspp-2016-09"][3] == date(2015, 1, 22)            # inside the first stated horizon
+    assert by["ecb-pspp-2016-10"][3] == date(2015, 12, 3)            # known only from the extension
+    assert by["ecb-pspp-2018-12"][3] == date(2018, 6, 14) and by["ecb-pspp-2018-12"][4]["pace_bn"] == 15
+    assert by["ecb-pspp-2019-11"][3] == date(2019, 9, 12)            # open-ended restart
+    assert by["ecb-pspp-2019-12"][3] == date(2019, 11, 29)           # the last weekday of the month before
+    assert not [k for k in by if k.startswith("ecb-pspp-2019-0") or k == "ecb-pspp-2019-10"]   # no net purchases
+    assert all(e[3] < e[2] and e[4]["source_url"].startswith("https://www.ecb.europa.eu/") for e in ev)
+    a = SC.panel_name("record:ecb_purchase_dates")
+    assert a["kind"] == "event" and a["name"] == "event:cb_decisions:purchase_calendar@bank=ecb"

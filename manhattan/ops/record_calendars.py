@@ -244,6 +244,12 @@ ADAPTED = {
                                                          "announcement"),
     "ust_refunding_dates": ("event:treasury_ops:refunding", "Fiscal Data: the refunding statement day, known from "
                                                              "the previous statement"),
+    "ecb_purchase_dates": ("event:cb_decisions:purchase_calendar@bank=ecb",
+                           "Eurosystem PSPP purchase months from the ECB's dated Governing Council decisions "
+                           "(calendar_adapters.ecb_purchase_events, ECB_PSPP_DECISIONS with the source URL per row): "
+                           "one event per month with net purchases, dated on its first weekday, known from the first "
+                           "decision whose stated horizon covered it (open-ended from November 2019: later months "
+                           "known on the last weekday of the month before)"),
     "dm_auction_dates": ("event:dmo_calendars:auction",
                          "German, UK and Japanese government bond auctions from each office's free results file "
                          "(calendar_adapters.finanzagentur_auctions, dmo_auctions, mof_auctions); known on the last "
@@ -263,8 +269,6 @@ TYPED = {
                                            "press releases)"),
     "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),
     "opec_dates": ("manual_capture", "OPEC and OPEC+ meeting announcements (irregular, press releases)"),
-    "ecb_purchase_dates": ("manual_capture", "Eurosystem APP/PSPP and PEPP periods: a few dated ECB decisions "
-                                             "(a short reviewed table)"),
     "jp_lifer_plan_dates": ("manual_capture", "Japanese life insurers' plan announcements (issuance_events, a "
                                               "judgement rule)"),
     "gold_festival_dates": ("manual_capture", "Akshaya Tritiya and Dhanteras: Hindu lunisolar dates, a published "

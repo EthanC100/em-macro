@@ -68,11 +68,12 @@ from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
-           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls", "ice_cot")
+           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls", "ice_cot",
+           "bis_eer_weights")
 NO_RELEASE_IN_ROW = ("cftc_cot", "ice_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
                      "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip",
                      "rba_xls")
-BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls")      # not UTF-8 CSV: parsed by their own readers
+BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls", "bis_eer_weights")      # not UTF-8 CSV: parsed by their own readers
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
@@ -511,10 +512,69 @@ def _cot_nets(src: ReleaseSource, market: str, period: date, r: dict) -> list[tu
     return out
 
 
+# BIS effective-exchange-rate weights (bis.org/statistics/eer/weightsb.xlsx: one sheet per three-year trade period,
+# broad indices, in per cent). Publication dates of each vintage, upper bounds from dated public notices: the broad
+# indices' launch (BIS Quarterly Review, March 2006: 1993-95 to 1999-2001), the 2008-10 update (notices of late
+# 2011), the 2011-13 update (Bank of Japan notice of 20 November 2015) and the 2017-19 update (BIS, 26 January 2023).
+# A vintage with no dated notice is taken as published with the next dated one (conservative; it is then never the
+# latest); one after the last dated vintage is not used. The current file holds every vintage as revised since, so
+# the weights are "as revised, not as issued".
+BIS_EER_PUBLISHED = {"1993_1995": date(2006, 3, 31), "1996_1998": date(2006, 3, 31), "1999_2001": date(2006, 3, 31),
+                     "2008_2010": date(2011, 12, 17), "2011_2013": date(2015, 11, 20), "2017_2019": date(2023, 1, 26)}
+BIS_EER_FIRST = "1999_2001"            # the latest set of the first publication: used before it, flagged (master)
+# chat 02's partners set: the H.10 currency areas of its h10_logfx:partners refs and the US (the euro area as XM)
+EER_PARTNERS = ("AU", "BR", "CA", "CH", "XM", "GB", "IN", "JP", "KR", "MX", "NO", "NZ", "SE", "ZA", "US")
+
+
+def bis_eer_rows(sheets: dict) -> list[tuple]:
+    """{sheet: rows} of the BIS broad weighting matrices -> (series, period, value, release) rows: for each economy k
+    of EER_PARTNERS and partner j != k in it, ``eer_weight:<k>:<j>`` = k's BIS weight on j renormalised over the set
+    (shares of 1), dated at the period's first year and released on its publication date; and the first published
+    set again as ``eer_weight_first:<k>:<j>``, released at 1 January 1990 (the flagged pre-publication series)."""
+    names = sorted(sheets)
+    dated = sorted(BIS_EER_PUBLISHED)
+    out = []
+    for n in names:
+        if not re.fullmatch(r"\d{4}_\d{4}", n):
+            continue
+        later = [BIS_EER_PUBLISHED[m] for m in dated if m >= n]
+        if not later:
+            continue
+        rel = min(later) if n in BIS_EER_PUBLISHED else min(BIS_EER_PUBLISHED[m] for m in dated if m > n)
+        rows = list(sheets[n])
+        hi = next((i for i, r in enumerate(rows) if r and r[0] and str(r[0]).strip().startswith("In the EER for")),
+                  None)
+        if hi is None:
+            raise VintageError(f"BIS weights {n}: no 'In the EER for' header row")
+        cols = {str(c).strip(): j for j, c in enumerate(rows[hi]) if c}
+        per = date(int(n[:4]), 1, 1)
+        for r in rows[hi + 1:]:
+            k = str(r[1]).strip() if len(r) > 1 and r[1] else ""
+            if k not in EER_PARTNERS:
+                continue
+            w = {j: float(r[cols[j]]) for j in EER_PARTNERS if j != k and j in cols
+                 and isinstance(r[cols[j]], (int, float))}
+            tot = sum(w.values())
+            if tot <= 0:
+                continue
+            for j, v in w.items():
+                out.append((f"eer_weight:{k}:{j}", per, v / tot, rel))
+                if n == BIS_EER_FIRST:
+                    out.append((f"eer_weight_first:{k}:{j}", date(1990, 1, 1), v / tot, date(1990, 1, 1)))
+    return out
+
+
 def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """(series, period, value, release_date | None) rows. A missing value is no row."""
     rows = [] if src.layout in BINARY_LAYOUTS else _csv(raw)
     out = []
+    if src.layout == "bis_eer_weights":
+        try:
+            import openpyxl
+        except ImportError:
+            raise VintageError("bis_eer_weights needs openpyxl (requirements-manhattan-data.txt)") from None
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        return bis_eer_rows({ws.title: list(ws.iter_rows(values_only=True)) for ws in wb.worksheets})
     if src.layout == "canonical_vintage":
         need = {"series", "period", "value", "release_date"}
         if rows and not need <= set(rows[0]):
@@ -901,6 +961,21 @@ def with_unscheduled(tab: EventTable, source: str = "cb_decisions") -> EventTabl
     return out
 
 
+# Derived event sources (source_catalogue.DERIVED_EVENT_SOURCES) and the function that produces each from the
+# captured table. Every serving path builds its event table through serving_events, so a derived source is never
+# silently absent (chat 04's C3).
+DERIVED_EVENT_PRODUCERS = {"unscheduled_cb_moves": lambda tab: with_unscheduled(tab)}
+
+
+def serving_events(ledger, sources: dict | None = None) -> EventTable:
+    """The event table a serving path reads: :func:`event_table` of the captured sources, then every derived event
+    source of :data:`DERIVED_EVENT_PRODUCERS` added (``unscheduled_cb_moves`` from ``cb_decisions``)."""
+    tab = event_table(ledger, EVENT_SOURCES if sources is None else sources)
+    for produce in DERIVED_EVENT_PRODUCERS.values():
+        tab = produce(tab)
+    return tab
+
+
 def event_table(ledger, sources: dict) -> EventTable:
     tab = EventTable()
     first_day: dict = {}
@@ -1094,6 +1169,13 @@ _reg(ReleaseSource("ice_cot", "ICE Futures Europe", "ice_cot", "weekly", "observ
                              "open interest. Tuesday positions published on the Friday, 18:30 London, 'subject to "
                              "change due to public holidays' (ICE's CoT notes): declared known the next Tuesday (7 "
                              "days), 18:00 New York, past Easter and Friday-Christmas double holidays (chat 04's D1)"))
+_reg(ReleaseSource("bis_eer_weights", "BIS", "bis_eer_weights", "annual", "period_start", "us_fed_fx", ET, LATE_COT,
+                   7, release_lag_days=0,
+                   reference="bis.org/statistics/eer/weightsb.xlsx (free): broad EER weighting matrices per three-year "
+                             "trade period, renormalised over chat 02's partners set (EER_PARTNERS) for "
+                             "h10_logfx:partners. Each vintage is known from its publication (BIS_EER_PUBLISHED); "
+                             "before March 2006 the first published set is served as eer_weight_first (flagged). "
+                             "Weights as revised, not as issued"))
 _reg(ReleaseSource("eia_storage", "EIA", "weekly_table", "weekly", "period_end", "us_fed_fx", ET, time(10, 30), 7,
                    release_calendar="eia_storage_release",
                    reference="EIA Weekly Natural Gas Storage Report (Lower 48 working gas, Bcf)"))

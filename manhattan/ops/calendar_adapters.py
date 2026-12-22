@@ -611,3 +611,72 @@ def read_xls_sheets(raw: bytes) -> dict:
         raise V.VintageError("reading .xls needs xlrd (pip install -r requirements-manhattan-data.txt)") from None
     book = xlrd.open_workbook(file_contents=raw)
     return {sh.name: [sh.row_values(i) for i in range(sh.nrows)] for sh in book.sheets()}
+
+
+# ---------------------------------------------------------------------- ECB public-sector purchase calendar (item C)
+# Governing Council decisions that set the PSPP (expanded APP) horizon, 2015-2019, each verified on the ECB page
+# named (22 December 2026): (announced, first month it covers, last month of its stated horizon or None when
+# open-ended, total APP pace EUR bn/month, URL). Facts only. The ECB's monthly net purchase history
+# (ecb.europa.eu/mopo/pdf/APP_breakdown_history.csv) confirms purchases in every month from March 2015 to
+# December 2018 and from November 2019, and reinvestments only (no net purchases) from January to October 2019.
+ECB_PSPP_DECISIONS = (
+    (date(2015, 1, 22), (2015, 3), (2016, 9), 60,
+     "https://www.ecb.europa.eu/press/pressconf/2015/html/is150122.en.html"),
+    (date(2015, 12, 3), (2016, 10), (2017, 3), 60,
+     "https://www.ecb.europa.eu/press/pressconf/2015/html/is151203.en.html"),
+    (date(2016, 3, 10), (2016, 4), (2017, 3), 80,
+     "https://www.ecb.europa.eu/press/pressconf/2016/html/is160310.en.html"),
+    (date(2016, 12, 8), (2017, 4), (2017, 12), 60,
+     "https://www.ecb.europa.eu/press/pr/date/2016/html/pr161208.en.html"),
+    (date(2017, 10, 26), (2018, 1), (2018, 9), 30,
+     "https://www.ecb.europa.eu/press/pr/date/2017/html/ecb.mp171026.en.html"),
+    (date(2018, 6, 14), (2018, 10), (2018, 12), 15,
+     "https://www.ecb.europa.eu/press/pr/date/2018/html/ecb.mp180614.en.html"),
+    (date(2019, 9, 12), (2019, 11), None, 20,
+     "https://www.ecb.europa.eu/press/pr/date/2019/html/ecb.mp190912~08de50b4d2.en.html"),
+)
+ECB_PSPP_FIRST_DAY = date(2015, 3, 9)          # "we will, on 9 March 2015, start purchasing" (is150305)
+
+
+def _months(a: tuple, b: tuple):
+    y, m = a
+    while (y, m) <= b:
+        yield y, m
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
+
+def _first_weekday(y: int, m: int) -> date:
+    from datetime import timedelta
+    d = date(y, m, 1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d
+
+
+def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
+    """``purchase_calendar`` events (``bank=ecb``, programme PSPP) for chat 02's ``record:ecb_purchase_dates``
+    (B3-F197, monthly windows): one per month with Eurosystem public-sector net purchases, dated on its first weekday
+    (9 March 2015 for the first month) and known from the first decision whose stated horizon covered the month. Under
+    an open-ended decision (from November 2019) the first month is known from the decision and each later month on
+    the last weekday of the month before it (the programme had not been ended by then)."""
+    from datetime import timedelta
+    known: dict = {}
+    for ann, first, last, pace, url in ECB_PSPP_DECISIONS:
+        end = last or until
+        for k, (y, m) in enumerate(_months(first, end)):
+            if (y, m) > until:
+                break
+            if last is None and k > 0:
+                kn = max(ann, date(y, m, 1) - timedelta(days=1))
+                while kn.weekday() >= 5:
+                    kn -= timedelta(days=1)
+            else:
+                kn = ann
+            if (y, m) not in known or kn < known[(y, m)][0]:
+                known[(y, m)] = (kn, pace, url)
+    out = []
+    for (y, m), (kn, pace, url) in sorted(known.items()):
+        d = ECB_PSPP_FIRST_DAY if (y, m) == (2015, 3) else _first_weekday(y, m)
+        out.append(("purchase_calendar", f"ecb-pspp-{y}-{m:02d}", d, kn,
+                    {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "source_url": url}))
+    return out

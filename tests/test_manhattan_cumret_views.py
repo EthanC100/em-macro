@@ -109,7 +109,7 @@ def test_h10_logfx_characteristics_and_currencies_are_typed():
         assert (r["kind"], r["domain"], r["root"], r["view"], r["characteristic"]) == ("panel", "fx", "FX_USDMXN",
                                                                                        "cum", char)
     assert SC.panel_name("h10_logfx:CNY")["root"] == "FX_USDCNY" and SC.panel_name("h10_logfx:GBP")["root"] == "FX_GBPUSD"
-    assert SC.panel_name("h10_logfx:partners:FX_EURUSD")["kind"] == "unserved"
+    assert SC.panel_name("h10_logfx:partners:FX_EURUSD")["view"] == "partners"      # BIS EER weights (item B)
     assert SC.panel_name("h10_logfx:usd_broad")["kind"] == "derived"
     z3 = SC.panel_name("ust_refunding_sizes")
     assert z3["kind"] == "series" and z3["sources"] == ["fiscal_auctions"]

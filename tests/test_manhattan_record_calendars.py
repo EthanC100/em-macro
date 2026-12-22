@@ -30,7 +30,7 @@ def test_every_calendar_chat_02_lists_has_one_typed_answer():
         else:
             assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
     served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] in ("event", "panel")]
-    assert len(served) == 13                                               # all but the 5 manual ones
+    assert len(served) == 14                                               # all but the 4 manual ones (ECB: item C)
 
 
 def test_rule_calendars_are_canonical_events_known_before_the_window():

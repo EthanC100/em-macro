@@ -1,0 +1,29 @@
+diff --git a/scripts/manhattan_real_screen.py b/scripts/manhattan_real_screen.py
+index a22b1847..011ea552 100644
+--- a/scripts/manhattan_real_screen.py
++++ b/scripts/manhattan_real_screen.py
+@@ -445,6 +445,14 @@ def read_bundles(bundles_dir, panel) -> tuple[list, dict]:
+                      "manifest_sha256": hashlib.sha256((d / "manifest.json").read_bytes()).hexdigest()}
+ 
+ 
++def serving_event_table(ledger):
++    """The EventTable the real run passes to ``hte.declared.build(..., events=...)``: the captured event sources
++    plus every derived event source (``ops.vintages.serving_events``: ``unscheduled_cb_moves`` from ``cb_decisions``,
++    chat 04's C3). The real-mode declared build must take its events from here, never from ``event_table`` alone."""
++    from manhattan.ops import vintages as V
++    return V.serving_events(ledger)
++
++
+ def attach_declared(a, rep: Report) -> None:
+     """The bundles' declared inputs (manifest ``declared_names``, ``needs_activity``, chat 02's converter).
+     Rehearsal: deterministic synthetic declared arrays are attached to the panel (``hte.declared.synthetic``,
+@@ -466,7 +474,8 @@ def attach_declared(a, rep: Report) -> None:
+                 raise SystemExit(f"the panel carries declared arrays without {missing[:5]}: rebuild the panel")
+         elif not a.rehearsal:
+             raise SystemExit("real mode: these bundles read declared series, and the real run does not yet build "
+-                             "them from captured vintages (hte.declared.build); remove those bundles or wire it")
++                             "them from captured vintages (hte.declared.build with events=serving_event_table("
++                             "ledger)); remove those bundles or wire it")
+         else:
+             from manhattan.hte import declared as DC
+             panel = panel.with_declared(DC.synthetic(panel, names))

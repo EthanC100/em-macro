@@ -656,11 +656,15 @@ _CHAINS = {
     "current_account:CO": _ca_chain("CO"),
 }
 _OECD_GAPS = {"CO", "TH"}          # not in the OECD revisions database (research note, 21 Dec 2026)
-_IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only "
-                  "xlsx (not built); the ALFRED manufacturing proxy (COLPRMNTO01IXOBM) was rejected by master: it "
-                  "ends in February 2024, so it cannot feed forward recording",
-            "TH": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated "
-                  "downloads and the BOT API needs a free key the owner would hold"}
+_IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production indexes. Found (item E): DANE's monthly "
+                  "manufacturing survey archive (MMM/EMM, dane.gov.co) keeps one release per month, January 2006 to "
+                  "2018, each a dated bulletin plus its anexos workbook (vintages); 2000-2005 exists only as a later "
+                  "retrospective bundle (latest-only); EMMET from 2019. Adapter not built; the ALFRED proxy "
+                  "(COLPRMNTO01IXOBM) stays rejected (it ends in February 2024)",
+            "TH": "not in the OECD revisions database or the IMF production indexes. Found (item E): the Bank of "
+                  "Thailand's real-sector page hosts OIE's MPI workbooks (Prodidx1_E.xlsx), latest-only and rebased "
+                  "(2000, 2011, 2016, 2021); OIE's own portal was unreachable (503). No vintages before about 2020 "
+                  "found: latest-only with an assumed ~6-week lag would be a weak first-release proxy"}
 _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
             "KR": "BOK ECOS (free API key needed; owner registers)", "TH": "BOT API (free API key needed)",
             "CL": "BCCh API (free registration needed)", "MX": "Banxico SIE (free token needed)",
@@ -690,7 +694,12 @@ _UNSERVED = {
     "em_real_5y": ("not_captured", "local 5-year nominal yield less inflation (cpi_vintages): no free official "
                                    "daily 5-year yield found for BR, CL, CO, CZ, HU, KR, MX, PL or ZA (the same "
                                    "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
-    "tot_index": ("not_captured", "public commodity prices and lagged Comtrade export weights are not captured"),
+    "tot_index": ("not_captured", "found (item E): the IMF Commodity Terms of Trade database (data.imf.org, "
+                                  "IMF.RES:CTOT, Gruss and Kebhaj 2019; free with attribution): country commodity "
+                                  "export/import/net-export price indices, monthly from 1980, rolling lagged 3-year "
+                                  "trade weights, which matches the draft definition; latest-only (no vintages), an "
+                                  "assumed ~1-month publication lag. RBA I2, BCPI (Valet, from 1972) and ANZ as "
+                                  "checks for AUD, CAD, NZD. Adapter not built"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
     "cb_balance_sheets": ("manual_capture", "BoE, SNB and Riksbank total assets are not captured (agency files, "
@@ -886,6 +895,12 @@ def cumret_answer(base: dict, sub: str) -> dict | None:
             out["label"] = sub
         return out
     return None
+
+
+# currency <-> BIS economy code for the partners set (the euro area is XM)
+EER_ISO = {"AUD": "AU", "BRL": "BR", "CAD": "CA", "CHF": "CH", "EUR": "XM", "GBP": "GB", "INR": "IN", "JPY": "JP",
+           "KRW": "KR", "MXN": "MX", "NOK": "NO", "NZD": "NZ", "SEK": "SE", "ZAR": "ZA", "USD": "US"}
+EER_CCY = {v: k for k, v in EER_ISO.items()}
 
 
 def fx_pair(x: str) -> str:
@@ -1104,8 +1119,25 @@ def _panel_name(ref: str) -> dict:
                 "detail": "chat 02's substitute: the ES front-contract return (vendor equity domain)"}
     if key == "h10_logfx":
         if sub.startswith("partners"):
-            return {**base, "kind": "unserved", "reason": "not_captured",
-                    "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured"}
+            ccy = sub.partition(":")[2]
+            m = re.fullmatch(r"FX_(?:USD([A-Z]{3})|([A-Z]{3})USD)", ccy)
+            ccy = (m[1] or m[2]) if m else ccy
+            k = EER_ISO.get(ccy)
+            if k is None or k not in V.EER_PARTNERS:
+                return {**base, "kind": "unserved", "reason": "not_captured",
+                        "detail": f"{ccy} is not in the BIS-weighted partners set (vintages.EER_PARTNERS)"}
+            js = [j for j in V.EER_PARTNERS if j != k]
+            return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(ccy), "view": "partners",
+                    "feature": {"name": "partners", "weights": f"eer_weight:{k}:*"},
+                    "declared": [f"eer_weight:{k}:{j}" for j in js],
+                    "declared_pre_publication": [f"eer_weight_first:{k}:{j}" for j in js],
+                    "partners": {j: EER_CCY[j] for j in js},
+                    "function": "chat 02's columns.partners: sum over partners j of w_kj dh_j (dh_USD = 0), with the "
+                                "BIS broad EER weights renormalised over the set, the latest vintage published at "
+                                "each row (master: BIS instead of Comtrade)",
+                    "pre_publication": "rows before 2006-03-31 (the broad weights' first publication) use the "
+                                       "first published set (eer_weight_first, 1999-2001 trade), flagged",
+                    "vintage": "weights as revised, not as issued"}
         if sub.startswith("holiday_ret:"):
             return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(sub.split(":", 1)[1]), "view": "holiday_ret",
                     "feature": {"name": "holiday_ret", "calendar": "calendar:holidays:UK+JP"},

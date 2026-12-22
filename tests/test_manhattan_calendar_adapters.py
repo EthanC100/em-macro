@@ -241,3 +241,40 @@ def test_fed_purchase_operations_known_the_previous_weekday():
     assert SC.panel_name("record:purchase_ops_dates:boj")["kind"] == "unserved"
     with pytest.raises(V.VintageError):
         CA.fed_purchase_events(b'{"other": 1}')
+
+
+def test_the_serving_event_table_carries_every_derived_event_source(tmp_path):
+    """Chat 04's C3 (master): every DERIVED_EVENT_SOURCES source has a producer, and the serving event table
+    (vintages.serving_events) is built through it, so unscheduled_cb_moves events exist where they are read."""
+    import subprocess
+    from datetime import datetime, timezone
+    from manhattan.ops import source_catalogue as SC
+    from manhattan.ops import store as ST
+    assert set(SC.DERIVED_EVENT_SOURCES) == set(V.DERIVED_EVENT_PRODUCERS)
+    remote = tmp_path / "r.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    cb = V.EVENT_SOURCES["cb_decisions"]
+    dec = [("policy_rate", "boc-r1", date(2008, 10, 8), date(2008, 10, 8), {"bank": "boc", "country": "CA",
+                                                                              "rate": 2.5})]
+    it, files = V.capture_event_intent(cb, CA.canonical(CA.boc_meetings() + dec),
+                                       datetime(2019, 12, 31, tzinfo=timezone.utc))
+    led.write([it], "capture", files)
+    plain = V.event_table(led, {cb.id: cb})
+    served = V.serving_events(led, {cb.id: cb})
+    assert not plain.as_of(date(2019, 12, 31), "move", "unscheduled_cb_moves")
+    (mv,) = served.as_of(date(2019, 12, 31), "move", "unscheduled_cb_moves")
+    assert mv.event_date == date(2008, 10, 8) and dict(mv.attributes)["bank"] == "boc"
+
+
+def test_the_real_screen_draft_patch_builds_events_through_serving_events():
+    """C3's draft (unapplied, like the other runner patches): the real run's declared events come from
+    vintages.serving_events. The patch must still apply to the script as it is."""
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    patch = root / "docs/manhattan/ops/drafts/real-screen-serving-events.patch"
+    text = patch.read_text()
+    assert "V.serving_events(ledger)" in text and "def serving_event_table(ledger)" in text
+    r = subprocess.run(["git", "apply", "--check", str(patch)], cwd=root, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
