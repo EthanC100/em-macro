@@ -980,7 +980,9 @@ CA, SE and EU: MoF publishes at 9:30 Tokyo the next business day, and the BoE by
 
 **Gaps:**
 - **AU before September 2013** comes from `xls-hist/f02dhist.xls` (source `rba_2y_hist`, layout `rba_xls`): daily
-  from 1995-01-03 to 2013-05-17, with the same lags. It needs `xlrd`, a pinned optional dependency in
+  from 1995-01-03 to 2013-05-17. **History as revised 2023, not as issued** (the RBA's 2023 changes log), and no
+  RBA source confirms its 1995-2013 publication frequency, so a value is known at the end of its month plus 10
+  business days, 18:00 New York (master's K3; `vintages.MONTH_END_SESSIONS`). It needs `xlrd`, a pinned optional dependency in
   `requirements-manhattan-data.txt` (approved by master), imported only in that adapter. The RBA has no 2-year value
   from 2013-05-20 to 2013-08-30.
 - **GB** is the Bank's fitted curve, not a traded bond's yield. The Bank's database (IADB) has 5, 10 and 20 years

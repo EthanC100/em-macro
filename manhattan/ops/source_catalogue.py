@@ -347,9 +347,10 @@ V._reg(V.ReleaseSource("rba_2y_hist", "Reserve Bank of Australia (table F2, hist
                        series_map=(("FCMYGBAG2D", "y2:AU"),), families=("rate_diff_2y",),
                        reference="rba.gov.au/statistics/tables/xls-hist/f02dhist.xls: the same 2-year series, daily "
                                  "1995-01-03 to 2013-05-17 (old Excel format: needs xlrd, the pinned optional "
-                                 "requirements-manhattan-data.txt). Same lags as rba_2y (12 days, 16 over the year "
-                                 "end). The RBA has no 2-year value from 2013-05-20 to 2013-08-30 (a gap before "
-                                 "f2-data.csv starts). History is reconstructed, not as issued"))
+                                 "requirements-manhattan-data.txt). Known at the end of its month plus 10 business days, 18:00 "
+                                 "New York (master's K3: no RBA source confirms the 1995-2013 publication frequency). "
+                                 "History as revised 2023, not as issued (the RBA's 2023 changes log). The RBA has no "
+                                 "2-year value from 2013-05-20 to 2013-08-30 (a gap before f2-data.csv starts)"))
 V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
                        series_map=(("2", "y2:GB"),), families=("rate_diff_2y",),
@@ -702,14 +703,16 @@ def fx_pair(x: str) -> str:
     return x
 
 
-# chat 02's FX characteristics on the H.10 panel (hte_bundles computes them from the pair's cum view; no other data)
+# chat 02's FX characteristics on the H.10 panel (hte_bundles computes them from the pair's cum view; coskew252 also
+# needs ES returns, moved by the cross-domain timing rule). Wording follows chat 02's BATCH_08 definitions.
 FX_CHARACTERISTICS = {
     "w52": "52-week-high proximity (252 rows) of the cum view", "streak": "signed run of same-sign returns",
     "skew252": "return skewness over 252 rows", "skew126": "return skewness over 126 rows",
     "seas": "same-calendar-month return seasonality", "beta252": "basket_beta over 252 rows (the H.10 basket)",
-    "rvol20": "realised volatility over 20 rows", "coskew252": "coskewness with the H.10 basket over 252 rows",
-    "idvol63": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
-    "resmom": "residual momentum (returns net of the basket beta)", "ret5": "5-row return"}
+    "rvol20": "realised volatility over 20 rows", "coskew252": "coskewness with ES returns over 252 rows (ES moved by the cross-domain timing rule)",
+    "idvol63": "residual standard deviation against the equal-weight basket over 63 rows",
+    "resmom": "sum of residual returns over the last 126 rows, net of the equal-weight basket, slope estimated on the "
+              "126 rows before", "ret5": "5-row return"}
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
            "pgm_ratio": ("commodity", "pgm"), "sep_dots_gap": ("rates", "sep_dots_gap"),
            "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
@@ -727,6 +730,10 @@ ENTITY_KEYED = frozenset({"current_account", "industrial_production", "cb_policy
                           "ca_usd", "ca_4q", "gdp_xdc", "gdp_usd", "gdp_usd_4q", "fx_xdc_usd"})
 # chat 02's instrument names that are not the reference draft's roots (instrument-keyed namespaces only)
 ROOT_ALIASES = {"CO": "B"}                 # ICE Brent; in entity-keyed namespaces CO stays Colombia
+# values served as a source's history stands today, not as first issued (master's K3)
+HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
+                                    "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "
+                                    "month end + 10 business days, 18:00 New York"}
 
 
 def keying(key: str) -> str:
@@ -735,13 +742,20 @@ def keying(key: str) -> str:
 
 
 def panel_name(ref: str) -> dict:
-    """:func:`_panel_name` with each answer's ``keying``; in an instrument-keyed namespace a root of
-    :data:`ROOT_ALIASES` is replaced by the reference draft's root (``root_alias`` keeps chat 02's name)."""
-    out = _panel_name(ref)
-    key = out.get("key") or ref.partition(":")[0]
-    out["keying"] = keying(key)
-    if out["keying"] == "instrument" and out.get("root") in ROOT_ALIASES:
-        out["root_alias"], out["root"] = out["root"], ROOT_ALIASES[out["root"]]
+    """:func:`_panel_name` with each answer's ``keying``; in an instrument-keyed namespace a last sub-key in
+    :data:`ROOT_ALIASES` is read as the reference draft's root (``root_alias`` keeps chat 02's name), whether the
+    answer is a panel root, a series name (``cot_disagg:mm:CO`` -> ``cot_disagg:mm:B``) or an event filter."""
+    key = ref.partition(":")[0]
+    head, _, last = ref.rpartition(":")
+    if keying(key) == "instrument" and head and last in ROOT_ALIASES:
+        # served (series, event, panel) under the reference draft's root, whatever the kind
+        out = _panel_name(f"{head}:{ROOT_ALIASES[last]}")
+        out["ref"], out["root_alias"] = ref, last
+    else:
+        out = _panel_name(ref)
+    out["keying"] = keying(out.get("key") or key)
+    if ref in HISTORY_NOTES:
+        out["history_note"] = HISTORY_NOTES[ref]
     return out
 
 
@@ -893,3 +907,12 @@ def event_window_name(event_source: str, entity: str) -> dict:
             "name": event_name(src, typ, attr, f"{fk}={val}" if fk else None),
             "direction": attr if attr == "direction" else None,
             "sources": [src] if src not in DERIVED_EVENT_SOURCES else ["cb_decisions"]}
+
+
+
+# The first year of history a source serves, only where chat 03 checked it on the source (December 2026); blank
+# elsewhere. A derived name starts at the latest of its inputs. Read by scripts/manhattan_coverage_table.py; not data.
+HISTORY_FROM = {
+    "rba_2y_hist": "1995", "rba_2y": "2013", "norges_zc_2y": "2015",
+    "cme_price_limits": "grain resets 2016-11, 2017-05, 2017-11 unknown (NaN)",
+}

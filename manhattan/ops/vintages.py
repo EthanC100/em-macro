@@ -783,9 +783,20 @@ def _meeting_days(tab: EventTable, bank: str | None, day: date, source: str) -> 
 YEAR_END_LAG = {"rba_2y": 16, "rba_2y_hist": 16}
 
 
+# Sources whose publication timing is unknown: a value is known only at the end of its month plus this many sessions
+# of the source's calendar (released at the source's time, 18:00 New York). Master's K3 (22 December 2026): no RBA
+# source confirms F2's publication frequency for 1995-2013, and that history was revised in 2023.
+MONTH_END_SESSIONS = {"rba_2y_hist": 10}
+
+
 def lag_days(src: ReleaseSource, period: date) -> int:
-    """The declared lag of a row without a release date: ``release_lag_days``, or :data:`YEAR_END_LAG` for a period
-    dated 20 December to 2 January."""
+    """The declared lag of a row without a release date: ``release_lag_days``, :data:`YEAR_END_LAG` for a period
+    dated 20 December to 2 January, or, for :data:`MONTH_END_SESSIONS`, the days to the month end plus those
+    sessions (whichever is the latest)."""
+    if src.id in MONTH_END_SESSIONS:
+        nxt = date(period.year + period.month // 12, period.month % 12 + 1, 1)
+        known = TM.calendar(src.calendar).advance(nxt - timedelta(days=1), MONTH_END_SESSIONS[src.id])
+        return max((known - period).days, src.release_lag_days or 0)
     if src.id in YEAR_END_LAG and ((period.month == 12 and period.day >= 20) or (period.month == 1 and period.day <= 2)):
         return max(YEAR_END_LAG[src.id], src.release_lag_days or 0)
     return src.release_lag_days

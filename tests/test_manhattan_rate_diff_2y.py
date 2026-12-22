@@ -146,5 +146,12 @@ def test_rba_history_rows_and_the_optional_xlrd_dependency(monkeypatch):
     with pytest.raises(V.VintageError, match="requirements-manhattan-data.txt"):
         V.parse_vintage(src, b"not an xls")
     monkeypatch.setattr(builtins, "__import__", real)
-    assert src.release_lag_days == 12 and V.lag_days(src, date(2012, 12, 27)) == 16
+    # master's K3: known at month end + 10 business days (us_fed_fx sessions), never sooner than the 12-day lag
+    known = lambda d: d + timedelta(days=V.lag_days(src, d))  # noqa: E731
+    assert known(date(2012, 12, 3)) == known(date(2012, 12, 31)) == date(2013, 1, 15)   # 1 January is a holiday
+    assert known(date(2013, 5, 17)) == date(2013, 6, 14) and known(date(2012, 2, 1)) == date(2012, 3, 14)
+    assert V.lag_days(V.SOURCES["rba_2y"], date(2012, 12, 27)) == 16                  # the current file keeps Z5
+    assert "revised 2023, not as issued" in src.reference
+    from manhattan.ops import source_catalogue as SC
+    assert "revised 2023, not as issued" in SC.panel_name("rate_diff_2y:AU")["history_note"]
     assert "xlrd==" in (Path(__file__).resolve().parents[1] / "requirements-manhattan-data.txt").read_text()

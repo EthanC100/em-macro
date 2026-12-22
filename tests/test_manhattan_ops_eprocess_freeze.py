@@ -1,0 +1,148 @@
+"""U8, the freeze-night computation (manhattan/ops/eprocess_freeze.py), on synthetic data with a stub of chat 01's
+core-factor API. Checks: the C9 flag, the H3 single anchor, the H1b configuration check, the freeze order, the sealed
+start-up matching every later night, and the factors slot (live factors, complete rows, the newest factor dropped
+while fewer than 252 rows remain)."""
+from __future__ import annotations
+
+from datetime import date, timedelta
+from types import SimpleNamespace as NS
+
+import numpy as np
+import pytest
+
+from manhattan.ops import eprocess_freeze as EF
+from manhattan.ops import eprocess_record as ER
+from manhattan.ops import eprocess_step as ES
+from manhattan.ops import startup_state as SS
+
+FREEZE = date(2026, 11, 13)
+
+
+def _weekdays(start: date, end: date) -> list[str]:
+    out, d = [], start
+    while d <= end:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
+
+
+DAYS = _weekdays(date(2022, 1, 3), date(2027, 6, 30))
+RNG = np.random.default_rng(7)
+NET = {x: RNG.normal(0.0005, 0.006, len(DAYS)) for x in ("XA", "XB")}
+FAMS = [{"family": "F-A", "members": [{"executable": "XA", "hypothesis": "h"}]},
+        {"family": "F-B", "members": [{"executable": "XB", "hypothesis": "h"}]}]
+EXES = {x: NS(universe=NS(sources=("synthetic",))) for x in ("XA", "XB")}
+
+
+def _regs(day=FREEZE, status="witnessed", other=None):
+    r = {x: {"registration_status": status, "registration_utc": f"{day.isoformat()}T16:45:00Z"} for x in ("XA", "XB")}
+    if other:
+        r["XB"] = {"registration_status": "witnessed", "registration_utc": f"{other.isoformat()}T10:00:00Z"}
+    return r
+
+
+def _series():
+    return {x: (DAYS, v) for x, v in NET.items()}
+
+
+class StubFactors:
+    """chat 01's API, as described in CORE_FACTORS_BUILD.md: hedge_matrix -> (C, closed, live); regression_set ->
+    (factor set, row mask) with the factors live at t-1, rows where all are live and closed, and the newest factor
+    dropped while fewer than 252 rows remain."""
+
+    def __init__(self, live_from: dict, closed_gaps: set = frozenset()):
+        self.live_from = {k: np.datetime64(v) for k, v in live_from.items()}
+        self.gaps = {np.datetime64(d) for d in closed_gaps}
+
+    def hedge_matrix(self, series, names, days):
+        days = np.asarray(days, dtype="datetime64[D]")
+        C = np.column_stack([series[n][np.searchsorted(np.array(DAYS, dtype="datetime64[D]"), days)] for n in names])
+        live = np.column_stack([days >= self.live_from[n] for n in names])
+        closed = np.column_stack([np.array([d not in self.gaps for d in days])] * len(names))
+        return np.where(live & closed, C, np.nan), closed, live
+
+    def regression_set(self, series, names, window_days):
+        t1 = np.asarray(window_days, dtype="datetime64[D]")[-1]
+        chosen = sorted((n for n in names if self.live_from[n] <= t1), key=lambda n: self.live_from[n])
+        while chosen:
+            _, closed, live = self.hedge_matrix(series, chosen, window_days)
+            rows = (closed & live).all(axis=1)
+            if rows.sum() >= ER.L_BETA_MIN:
+                return chosen, rows
+            chosen = chosen[:-1]                                   # drop the newest
+        return [], np.zeros(len(window_days), bool)
+
+
+FSER = {n: RNG.normal(0, 0.004, len(DAYS)) for n in ("carry", "trend", "bh", "value")}
+CORE = ER.core_factor_record([{"id": n} for n in ("carry", "trend", "bh", "value")])
+
+
+@pytest.fixture()
+def c9(monkeypatch):
+    monkeypatch.setattr(SS, "ENABLED", True)
+
+
+def test_the_freeze_is_refused_with_the_flag_off():
+    with pytest.raises(EF.FreezeError, match="C9"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                        unhedged_for_life=True)
+
+
+def test_h3_one_witnessed_anchor_day(c9):
+    for regs, match in ((_regs(status="provisional"), "not witnessed"),
+                        (_regs(other=FREEZE + timedelta(days=3)), "differ")):
+        with pytest.raises(EF.FreezeError, match=match):
+            EF.freeze_night("B1", FAMS, regs, _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                            unhedged_for_life=True)
+    assert EF.anchor_day(FAMS, _regs()) == (FREEZE, f"{FREEZE.isoformat()}T16:45:00Z")
+
+
+def test_h1b_and_the_freeze_order_refuse_the_freeze(c9):
+    with pytest.raises(EF.FreezeError, match="XB"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables={"XA": EXES["XA"]}, sources=("synthetic",),
+                        prior_enrolled=0, unhedged_for_life=True)
+    with pytest.raises(EF.FreezeError, match="core factors"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0)
+
+
+def test_the_sealed_start_up_is_what_every_later_night_checks(c9):
+    with ER.rehearsal():
+        it = EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",),
+                             prior_enrolled=0, unhedged_for_life=True)
+        fr = it.payload
+        assert it.type == "eprocess_freeze" and fr["startup_days"] == {"XA": 756, "XB": 756}
+        assert fr["families"][0]["enrolment_time"].startswith(FREEZE.isoformat())
+        st = SS.state_of(DAYS, NET["XA"], FREEZE)
+        assert st["dates"][-1] < FREEZE.isoformat() and SS.matches_freeze(fr, "XA", st)
+        # a later night, through the step, with the C9 check on: no mismatch, weeks written for both families
+        asof = FREEZE + timedelta(days=120)
+        n = sum(d < asof.isoformat() for d in DAYS)
+        its, c = ES.weekly_intents([fr], {x: (DAYS[:n], v[:n]) for x, v in NET.items()}, asof, check_startup=True)
+        assert c["startup_mismatch"] == 0 and c["families_waiting"] == 0
+        assert {i.key[1] for i in its if i.type == "eprocess_week"} == {"F-A", "F-B"}
+        moved = {x: (DAYS[:n], v[:n].copy()) for x, v in NET.items()}
+        moved["XB"][1][DAYS.index("2026-06-01")] += 0.01              # a start-up value differs from the frozen one
+        old = {x: (DAYS[:n], v[:n].copy()) for x, v in NET.items()}
+        old["XB"][1][100] += 0.01                                     # older than the 756 sessions: not state
+        assert ES.weekly_intents([fr], old, asof, check_startup=True)[1]["startup_mismatch"] == 0
+        _, c = ES.weekly_intents([fr], moved, asof, check_startup=True)
+        assert c["startup_mismatch"] == 1
+
+
+def test_the_factors_slot_uses_live_factors_and_complete_rows(c9):
+    lo = FREEZE - timedelta(days=200)                                  # value goes live late: too few rows
+    prov = StubFactors({"carry": "2022-01-03", "trend": "2022-01-03", "bh": "2022-01-03", "value": lo.isoformat()},
+                       closed_gaps={"2026-06-15"})
+    with ER.rehearsal():
+        fr = EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",),
+                             prior_enrolled=0, core_factors=CORE, factor_provider=prov, factor_series=FSER,
+                             factor_names=("carry", "trend", "bh", "value")).payload
+    f = fr["values"]["factors"]
+    assert sorted(f["returns"]) == ["bh", "carry", "trend"]           # value dropped: fewer than 252 live rows
+    assert len(f["dates"]) == 755 and "2026-06-15" not in f["dates"]   # 756 sessions, one not closed
+    assert f["dates"][-1] < FREEZE.isoformat() and fr["hedge_window_days"] == 755
+    assert fr["core_factors_sha256"] == CORE["sha256"] and fr["unhedged_for_life"] is False
+    with pytest.raises(EF.FreezeError, match="factor provider"):
+        EF.freeze_night("B1", FAMS, _regs(), _series(), executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                        core_factors=CORE)
