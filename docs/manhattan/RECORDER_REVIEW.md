@@ -46,6 +46,26 @@ Chat 03 can copy the file onto its branch as it stands.
 - **`enrol.py`** prints counts only (no value or identity), fails closed on an empty batch set, and its
   late-start and gap checks compare ISO dates correctly.
 
+## R13, checked (2026-12-22, master's request; a note for chat 01)
+
+`scripts/manhattan_dev/m04_short_weeks.py` imports chat 01's forward-power harness unchanged and runs its **stress
+world** (AR(1) +0.2 everywhere, varying volatility, t(4) shocks; seeds 100,000 to 100,099; 100 replications, 18,220
+null-family enrolments). It compares 3.1's design on five-day blocks with the same daily returns dated on a trading
+calendar with US-style market holidays and grouped into **ISO weeks**: 524 weeks in ten years, of which 425 have
+five days, 98 four and 1 three. The weekly scale is `√days · s_d`, the VR rule uses the 252 days before each week,
+the guard has `m = 52`, and e-LOND (equal split, `N_F = 300`) runs on that clock.
+
+| arm | false rejections | FDR (mean per replication) | null components reaching tracking wealth 20 (V5 bound 0.06) | reaching 100 (bound 0.015) | rejections in all |
+|---|---|---|---|---|---|
+| five-day blocks (the simulation) | 0 | 0 | 0.0055 | 0.0004 | 2 |
+| ISO weeks with holidays (the recorder) | 0 | 0 | 0.0057 | 0.0006 | 3 |
+
+**The error control is unchanged** within this world's noise. Short weeks neither add false rejections nor move V5
+towards its bounds. Power in the stress world is near zero in both arms (the VR rule rightly stops betting on
+serially correlated records). Exploratory, decides nothing; numbers in `results/manhattan_sim/v2/m04/short_weeks.json`,
+run-log note `note-chat04-short-weeks`. R13 stays "low": a development scenario with holiday calendars is not
+needed for validity.
+
 ## Notes for routing
 
 R1 and R2 are C9 itself, which chat 03 is adding now: the two xfails are its acceptance tests. R3 and R4 should be
