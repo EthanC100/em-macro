@@ -376,3 +376,48 @@ nothing writes the sealed start-up or the factors. The nightly U8 check is wired
 
 Once H1 is fixed and H2 is decided: READY TO ENABLE once N1 is merged, the core factors are frozen, and the U8
 freeze-night computation is built with H3's single anchor.
+
+## Confirm review of Z2 and H1/H2 (claude/m03-data-fills @ 8e9b794; Z2 07930dc, readiness §2f)
+
+Added on 22 December 2026 at master's request. My test files are synced to chat 03's versions at 8e9b794. At
+8e9b794, 21 of my tests pass and 1 skips (Z1, which runs on chat 02's branch). Those are the e-process fix review,
+the start-up review, the step review, the consistency audit and the look-ahead audit.
+
+**H1, as changed: covered on one condition.**
+- The rewritten test models a dropped-out member as captures that stop: the member stays in the series with NaN days
+  (3.1 §6.6). e-LOND keeps writing new steps. That is the right model for an instrument that stops trading.
+- The new test covers a series that is **absent** tonight although its family has stored weeks. That night's e-LOND
+  step is skipped with an alarm (`series_missing`, `elond_skipped`), nothing conflicts, and the next night with the
+  series resumes.
+- My original H1 case was a member with no series after its weeks are stored. Its stall is now a **pause with an
+  alarm**, never a conflict. It lasts only as long as the series stays absent.
+- The runner patch says "every enrolled member's prediction is registered for life, so its forward attempt runs every
+  night". But `nightly` skips a registration whose executable is not found in the batch manifests, or whose
+  universe's sources are not all in `cfg.sources`. Either of those, if persistent (a source dropped from the night's
+  configuration), would pause e-LOND for every family until the configuration is fixed.
+
+**Condition (H1b, not a blocker):** the nightly run should refuse a configuration that omits a source an enrolled
+member needs, or compute enrolled members' series independently of that filter. The alarm already makes it visible.
+
+**H2/G2: correct.**
+- The test's new form is right:
+  - one public `eprocess_stop` record (family, week, reason `conflict`, both digests);
+  - no later week of the family is written;
+  - e-LOND continues with that family's guard false and its wealth constant.
+- My probe adds the check the test lacks: the held wealth equals the **stored** week k−1 value (1.06622195316, where
+  the stored week k is 1.06214219561), not 1.
+- The family's own e-LOND step at week k stays as stored: no e-LOND conflict is counted.
+- Suggestion: assert the held value against the stored k−1 step in the test as well, so a regression to wealth 1
+  would be caught.
+
+**Z2: correct.**
+- `unscheduled_moves` now reads the FOMC calendar and the BoC's meetings. My Z2 test passes unchanged in substance
+  (chat 03 removed the xfail mark).
+- The BoC list is right: 153 scheduled fixed announcement dates, one in December 2000 and then 8 a year for
+  2001-2019. Each is known from its schedule's publication, 36 to 516 days ahead and never after the date. The two
+  unscheduled cuts (17 September 2001, 8 October 2008) are known on their day.
+- Dates I can confirm from the public record (2001: 23 January, 17 September; 2008: 21 October, 9 December; 2015:
+  21 January, 15 July; 2019: 30 October, 4 December) all match.
+
+**Verdict: READY TO ENABLE once N1 is merged, the core factors are frozen (with C1-C3 fixed), and U8's freeze-night
+computation is built (with H3's single anchor).** One condition: H1b's configuration guard.

@@ -2,8 +2,7 @@
 against chat 03's sources (claude/m03-data-fills @ 71cc9d0). Findings in docs/manhattan/CONSISTENCY_AUDIT_02_03.md.
 
 Z1 runs where chat 02's converter is (it skips elsewhere); Z2 runs where chat 03's unscheduled-move derivation is.
-Both are strict xfails at those commits: when one is fixed, its test passes and the strict mark fails the run, so
-the fix must remove the mark. Synthetic data only."""
+Both were strict xfails at those commits; chat 03 removed Z2's mark at the fix (Z1 is chat 02's and skips here). Synthetic data only."""
 from __future__ import annotations
 
 import subprocess
@@ -23,9 +22,6 @@ def test_z1_no_first_release_hypothesis_reads_a_latest_only_series():
     assert not read & {"current_account:CO", "current_account:TH"}, sorted(read)
 
 
-@pytest.mark.xfail(strict=True, reason="Z2: no cb_decisions meeting calendar exists for the Fed (FOMC dates are "
-                                       "us_release_calendar/fomc), so every scheduled FOMC decision is flagged an "
-                                       "unscheduled move")
 def test_z2_a_scheduled_fomc_decision_is_not_an_unscheduled_move(tmp_path):
     V = pytest.importorskip("manhattan.ops.vintages")
     if not hasattr(V, "with_unscheduled"):
