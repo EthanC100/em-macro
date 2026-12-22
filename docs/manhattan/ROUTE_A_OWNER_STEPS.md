@@ -5,7 +5,7 @@ held-out set 1 (Protocol v4.0 draft C2; SIM_PREREG v3 draft §3). Written 2026-1
 below is Ethan's**: adoption, protection, merges, dispatch and tags. No session takes any of them (CLAUDE.md hard
 rules 1, 2 and 16). Times are Ethan's own time; machine time is listed separately.
 
-**Reviewed head: `35ac6c34`.** Chat 04's final gate check found route A safe to sign at commit `35ac6c34` (2026-12-22). Later commits on the branch touch no file guarded by the adoption record. They change this brief, the owner steps and the unfrozen notes file (`drafts/PROTOCOL_v4.0_NOTES.md`: pending amendment C9-A1), and add the unfrozen core-factor build (`manhattan/factors/core.py`, its tests and `CORE_FACTORS_BUILD.md`; chat 04 reviews it separately). Check this before signing with `git diff --stat 35ac6c34 HEAD`.
+**Reviewed head: `35ac6c34`.** Chat 04's final gate check found route A safe to sign at commit `35ac6c34` (2026-12-22). Any later commit on the branch changes only this brief, the owner steps and the unfrozen notes file (`drafts/PROTOCOL_v4.0_NOTES.md`, which holds the pending amendment C9-A1), and no guarded file. Check this before signing with `git diff --stat 35ac6c34 HEAD`.
 
 What is ready on branch `claude/m01-sim-recovery` (PR #123):
 
