@@ -71,8 +71,12 @@ states this as a boolean per component (`summary["confirmed"]`). Only replicatio
    development material. Under this version **the failing route has no second set**: sets are bound to routes
    (above), so a retry needs a revised component (a new Protocol version) and a new simulation pre-registration
    that assigns it an unused set.
-2. **A set is spent for its route by the first held-out run started on it, whatever its label or outcome; an abandoned or incomplete run spends it like a failure.** The runner accepts no test or pilot label on a confirmation run: only the run itself and its part
-   pieces. A confirmation run cannot be looked at, abandoned, revised and run again on the same set.
+2. **A set is spent for its route by the first held-out run started on it, whatever its label or outcome; an abandoned or incomplete run spends it like a failure.** The runner accepts no test or pilot label on a confirmation run: only the run itself (the whole
+   count) and its **fixed pieces**. The pieces are fixed in code before the run (`run.confirmation_pieces`): they
+   tile replications 0 to count − 1 exactly, so every piece belongs to one planned run whose pieces add up to the
+   count. Route A's only piece is the whole run; route B's are 250 replications (H12: 80), one runner job each.
+   A short run, or any other range, is refused and logged. A confirmation run cannot be looked at, abandoned,
+   revised and run again on the same set.
 3. **One confirmation run per set, and no set is shared.** Route A uses set 1 and route B uses set 2, so the order of
    the two runs never decides what a failure burns. A failure on set 1 does not touch set 2, and the reverse.
 4. A component confirmed on its set stays confirmed. F/S (forward test with enrolment by a selected screening

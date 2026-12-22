@@ -211,5 +211,68 @@ def test_b2_confirmation_runs_take_no_test_or_pilot_label(gate, monkeypatch, lab
     assert "takes no" in why
     assert _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3",
                 label="confirmation") == "ran"
-    assert _why(gate, scenario="H01", size="STD", reps=1000, first=0, confirm=1, prereg_version="v3",
+    # final gate note 1: a part must be one of the run's fixed pieces; route A's only piece is the whole run
+    assert "not a piece" in _why(gate, scenario="H01", size="STD", reps=1000, first=0, confirm=1,
+                                 prereg_version="v3", label="part")
+    assert _why(gate, scenario="H01", size="STD", reps=2000, first=0, confirm=1, prereg_version="v3",
                 label="part") == "ran"
+
+
+# ------------------------------------------------------------------ final gate notes (chat 04, at f10cfbca)
+
+def _last(gate):
+    return json.loads(gate["log"].read_text().splitlines()[-1])
+
+
+@pytest.mark.parametrize("kw", [dict(reps=10), dict(reps=10, label="part"), dict(reps=10, label="pilot"),
+                                dict(reps=10, label="confirmation"), dict(first=5, reps=2000)])
+def test_note1_short_confirmation_runs_are_refused_and_logged(gate, monkeypatch, kw):
+    """An unlabelled short run (auto-labelled pilot), a part that is not one of the run's fixed pieces, and an
+    explicit short 'confirmation' are all refused, after the automatic label, and logged."""
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
+    why = _why(gate, scenario="H01", size="STD", confirm=1, prereg_version="v3", **kw)
+    assert why != "ran"
+    assert _last(gate)["status"] == "refused" and _last(gate)["heldout_set"] == 1
+
+
+def test_note1_the_fixed_pieces_tile_the_count_and_only_they_run(gate, monkeypatch):
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
+    need = run.replications("H01", "STD")
+    assert run.confirmation_pieces("H01", "STD", "v3") == [(0, need)]          # route A: the whole run, one piece
+    b = run.confirmation_pieces("H01", "STD", "v3b")
+    assert b[0][0] == 0 and b[-1][1] == need and all(x[1] == y[0] for x, y in zip(b, b[1:])) and len(b) > 1
+    h12 = run.confirmation_pieces("H12", "STD", "v3b")
+    assert h12[-1][1] == run.replications("H12", "STD") and h12[0][1] == run.CONFIRM_PIECE_H12
+    assert run.confirmation_pieces("H01", "STD", "v2") == []                     # refused routes have no pieces
+    assert _why(gate, scenario="H01", size="STD", reps=need, confirm=1, prereg_version="v3", label="part") == "ran"
+    a, e = b[1]
+    assert _why(gate, scenario="H01", size="STD", first=a, reps=e, confirm=2, prereg_version="v3b") == "ran"
+    assert "not a piece" in _why(gate, scenario="H01", size="STD", first=a, reps=e - 1, confirm=2,
+                                 prereg_version="v3b")
+
+
+def test_note1_the_workflow_plan_cuts_a_confirmation_run_into_its_fixed_pieces(tmp_path, monkeypatch):
+    from manhattan.sim import collect
+    p = collect.plan(tmp_path, "v3b", confirm=2, sizes=("STD",), only=("H01", "H12"))
+    got = {(x["scenario"], x["first"], x["reps"]) for x in p["include"]}
+    want = {(s, a, b) for s in ("H01", "H12") for a, b in run.confirmation_pieces(s, "STD", "v3b")}
+    assert got == want
+    pa = collect.plan(tmp_path, "v3", confirm=1, sizes=("STD",), only=("H01",))
+    assert [(x["first"], x["reps"]) for x in pa["include"]] == run.confirmation_pieces("H01", "STD", "v3")
+
+
+@pytest.mark.parametrize("confirm,prereg,adopted,expect", [(2, "v3", True, "runs only pre-registration v3b"),
+                                                          (3, "v3", True, "serves no component"),
+                                                          (1, "v3", False, "adopted")])
+def test_note2_route_mismatch_and_not_adopted_refusals_are_logged(gate, monkeypatch, confirm, prereg, adopted, expect):
+    monkeypatch.setattr(pipeline_v3, "adopted", lambda root=None: adopted)
+    with pytest.raises(runlog.RunRefused) as e:
+        run.run_scenario(**gate, scenario="H01", size="STD", reps=2000, confirm=confirm, prereg_version=prereg)
+    assert expect in str(e.value)
+    assert _last(gate)["status"] == "refused" and expect in _last(gate)["reason"]
+
+
+def test_note3_core_factors_states_the_exploration_hedge_before_value_exists():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / "docs/manhattan/drafts/CORE_FACTORS_DRAFT.md").read_text()
+    assert "Before a domain's value factor exists" in text

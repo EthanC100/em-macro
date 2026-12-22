@@ -63,6 +63,15 @@ the repository's sleeves. **History needed: 66 months** before a market's first 
 window's start, value exists from mid-2015 on exploration dates, and every market enters value 66 months after its
 own first date.
 
+**Before a domain's value factor exists** (the first 66 months of its window, so on exploration dates until mid-2015
+with 2010 as the start), the hedge runs with **`K = 3`**: carry, trend and buy-and-hold (and ES, if added), with
+the ridge's `κ` computed for those three. Value is **not** entered as a zero column: a column of zeros adds nothing
+to the fit but changes `κ = 0.1 · trace(C'C)/K` through `K`, which would make the shrinkage depend on a factor that
+does not exist yet. From the first day value exists, `K = 4` and value's past returns enter the window only from that
+day (the window does not reach back before it). The same rule holds for a market's own entry into a factor: a market
+enters a factor's cross-section from its first signal, never with a filled value. Forward, every domain's value
+exists from the start (2020 onward under C9), so the forward hedge always runs with all its factors.
+
 **Default: add an equity-market factor**, E-mini S&P 500 (ES) buy-and-hold, added to every
 domain as a fifth factor. Many macro strategies carry risk-on beta that none of the four names. The cost is a fifth
 column in every hedge. Recommended: **add it**. ES is in the Norgate export, and the ridge copes with `K = 5`.

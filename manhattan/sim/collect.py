@@ -132,12 +132,16 @@ def plan(out: Path = run.OUT, prereg_version: str = "v2", *, sizes=("STD", "LONG
         w = min(workers, HB_WORKERS) if size == "HB" else workers
         per_piece = max(1, int(job_minutes * 60.0 * w * fill // secs))          # core-seconds a piece is sized to
         hours += len(left) * secs / 3600.0
-        for a, b in _ranges(left):
-            for first in range(a, b, per_piece):
-                end = min(b, first + per_piece)
-                pieces.append({"id": f"{scenario}-{size}-{first:04d}-{end - 1:04d}", "scenario": scenario, "size": size,
-                               "first": first, "reps": end, "replications": end - first, "workers": w,
-                               "cpu_hours": round((end - first) * secs / 3600.0, 2)})
+        if confirm is not None:      # a confirmation run is made in its fixed pieces only (run.confirmation_pieces)
+            wanted = set(left)
+            spans = [(a, b) for a, b in run.confirmation_pieces(scenario, size, prereg_version)
+                     if wanted.intersection(range(a, b))]
+        else:
+            spans = [(first, min(b, first + per_piece)) for a, b in _ranges(left) for first in range(a, b, per_piece)]
+        for first, end in spans:
+            pieces.append({"id": f"{scenario}-{size}-{first:04d}-{end - 1:04d}", "scenario": scenario, "size": size,
+                           "first": first, "reps": end, "replications": end - first, "workers": w,
+                           "cpu_hours": round((end - first) * secs / 3600.0, 2)})
     return {"include": pieces[:max_jobs], "left_out": len(pieces[max_jobs:]), "cpu_hours": round(hours, 1),
             "job_minutes": job_minutes, "workers": workers}
 

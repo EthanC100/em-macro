@@ -90,6 +90,11 @@ SET_ROUTES = {1: "v3", 2: "v3b"}
 TEST_LABELS = ("test",)            # records under these labels are labelled as such and never counted (F6)
 POOLED_FACTOR = 3                  # SIM_PREREG §8.3: one extension by three times the count
 SHORT_OF_COUNT = ("pilot", "test", "part")      # labels under which fewer replications than pre-registered may be run
+# The pieces of a confirmation run (route A final gate, note 1): a run of a held-out set is made as the whole count
+# in one call or as these fixed pieces, which tile replications 0 to count − 1 exactly. A ``part`` of a
+# confirmation run must be one of them, so every part belongs to one planned run whose pieces add up to the count.
+CONFIRM_PIECE = {"heldout-a": None, "heldout-b": 250}  # replications per piece; None: the whole count in one piece
+CONFIRM_PIECE_H12 = 80                                  # route B's H12 (1,050 families, about 400 s a replication)
 EXIT_BUDGET = 75                                # EX_TEMPFAIL: the time budget ended the call; call again to continue
 
 
@@ -185,6 +190,10 @@ def _one(args):
     return pipeline.run_replication(scenario, size, rep, branch=branch, sha=sha)
 
 
+def _stop(reason: str):
+    raise SystemExit(reason)
+
+
 def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = None, confirm: int | None = None,
                  workers: int = 1, out: Path = OUT, log: Path | None = None, quiet: bool = False,
                  pooled_rerun: bool = False, prereg_version: str = "v1", first: int = 0,
@@ -218,18 +227,13 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         if bad:
             refused("the adoption record exists but does not verify, so no held-out run may start: "
                     + "; ".join(bad[:3]))
-    # B2: a confirmation run is the run itself or its pieces; never a test or a pilot that could be looked at,
-    # abandoned and run again on the same set (SIM_PREREG v3 §3: the first held-out run started spends the set)
-    if confirm is not None and (label or "confirmation") not in ("confirmation", "part"):
-        refused(f"a confirmation run takes no {label!r} label: only the run itself (and its part pieces); "
-                "the first held-out run started on a set spends it for its route")
     if not twin and scenario not in world.SCENARIOS and not held and prereg_version not in ("v3", "v3b"):
         raise SystemExit(f"unknown scenario {scenario}")
     if held and prereg_version in ("v3", "v3b"):
         from . import pipeline_v3
         if not pipeline_v3.adopted():
-            raise SystemExit("a confirmation run of route A or B needs simulation pre-registration v3 and Protocol v4.0 "
-                             "adopted")
+            refused("a held-out run of route A or B needs simulation pre-registration v3 and Protocol v4.0 adopted "
+                    f"(no verifying {v3_guard.RECORD})")
     elif held and scenario in criteria_v2.HEDGED_HELD_OUT and prereg_version != "v2":
         raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
     v3 = prereg_version in ("v3", "v3b") and not held
@@ -258,35 +262,36 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
     if confirm is not None and (is_adopted or record_exists):
         want = SET_ROUTES.get(confirm)
         if want is None:
-            raise SystemExit(f"held-out set {confirm} serves no component under simulation pre-registration v3 "
-                             "(it was the model's; M is closed)")
+            refused(f"held-out set {confirm} serves no component under simulation pre-registration v3 "
+                    "(it was the model's; M is closed)")
         if prereg_version != want:
-            raise SystemExit(f"held-out set {confirm} runs only pre-registration {want} (SIM_PREREG v3 §3), "
-                             f"not {prereg_version}")
+            refused(f"held-out set {confirm} runs only pre-registration {want} (SIM_PREREG v3 §3), "
+                    f"not {prereg_version}")
     # F5: SIM_PREREG §8.3's one pooled re-run: only for a confirmation run, sized exactly 3 x the count, and only
     # when a rate criterion of the original run failed with its point estimate above its nominal level and at or
     # below its threshold
     if pooled_rerun:
         if confirm is None or not held:
             raise SystemExit("--pooled-rerun extends a held-out scenario of a confirmation run only")
-        if reps != POOLED_FACTOR * need:
-            raise SystemExit(f"the pooled re-run is exactly {POOLED_FACTOR} x {need} = {POOLED_FACTOR * need} "
-                             f"replications, not {reps} (SIM_PREREG §8.3)")
+        if reps != POOLED_FACTOR * need and (first, reps) not in confirmation_pieces(scenario, size, prereg_version,
+                                                                                    POOLED_FACTOR * need):
+            refused(f"the pooled re-run is exactly {POOLED_FACTOR} x {need} = {POOLED_FACTOR * need} "
+                    f"replications (or one of its fixed pieces), not {first} to {reps - 1} (SIM_PREREG §8.3)")
         from . import report_heldout
         ok, why = report_heldout.pooled_rerun_eligible(confirm, scenario, size, route(scenario, size, prereg_version),
                                                       out)
         if not ok:
-            raise SystemExit(f"no pooled re-run of {scenario} at {size} on set {confirm}: {why}")
+            refused(f"no pooled re-run of {scenario} at {size} on set {confirm}: {why}")
     # F2: never more replications than the count (no optional stopping); test runs are labelled and never counted
     elif reps > need and (label or "") not in TEST_LABELS:
-        raise SystemExit(f"{reps} replications is more than the pre-registered {need}: a run is never extended "
+        (refused if confirm is not None else _stop)(f"{reps} replications is more than the pre-registered {need}: a run is never extended "
                          "(the one exception is SIM_PREREG §8.3's pooled re-run, --pooled-rerun)")
     # F7: a confirmation run of a v3 route needs the adopted texts and every guarded file tracked and identical at HEAD
     if confirm is not None and prereg_version in ("v3", "v3b"):
         from . import v3_guard
         bad = v3_guard.not_at_head(prereg.ROOT)
         if bad:
-            raise SystemExit("a confirmation run needs the adopted files committed at the tagged commit: "
+            refused("a confirmation run needs the adopted files committed at the tagged commit: "
                              + "; ".join(bad[:4]) + (f" (+{len(bad) - 4} more)" if len(bad) > 4 else ""))
     version = route(scenario, size, prereg_version)
     branch = seeds.confirmation_branch(confirm, pooled_rerun) if confirm is not None else seeds.DEVELOPMENT
@@ -294,6 +299,22 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         need = POOLED_FACTOR * need
     whole = first == 0 and reps >= need
     label = label or ("part" if first else ("pilot" if reps < need else ("confirmation" if confirm else "full")))
+    # B2 (route A gate check; final gate note 1), checked on the label the run will carry, after the automatic one:
+    # a confirmation run is the whole count, or one of its fixed pieces (confirmation_pieces); never a test, a
+    # pilot or a short piece that could be looked at, abandoned and run again on the same set (SIM_PREREG v3 §3:
+    # the first held-out run started on a set spends it for its route)
+    if confirm is not None:
+        if label not in ("confirmation", "part"):
+            refused(f"a confirmation run takes no {label!r} label: it is the whole count ({need} replications) or one "
+                    "of its fixed pieces (--label part); the first held-out run started on a set spends it")
+        pieces = confirmation_pieces(scenario, size, prereg_version, need)
+        if label == "part" and (first, reps) not in pieces:
+            refused(f"replications {first} to {reps - 1} are not a piece of this confirmation run: its pieces are "
+                    + ", ".join(f"{a}-{b - 1}" for a, b in pieces[:6]) + (" ..." if len(pieces) > 6 else "")
+                    + " (run.confirmation_pieces)")
+        if label == "confirmation" and not whole:
+            refused(f"{reps - first} replications is fewer than the pre-registered {need}: a confirmation run is the "
+                    "whole count or one of its fixed pieces (--label part)")
     if not whole and label not in SHORT_OF_COUNT:
         raise SystemExit(f"{reps - first} replications is fewer than the pre-registered {need}: label it pilot"
                          + (" (or part, for a piece of a run made in pieces)" if first else ""))
@@ -501,6 +522,21 @@ def v10a_check(reps: int = 2, batches: int = 3, out: Path = OUT, log: Path | Non
         runlog.finish(rec, "completed", reps, path=log or out / "runs.jsonl", extra={"identical": same, "families": n})
     (out / "v10a.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return result
+
+
+def confirmation_pieces(scenario: str, size: str, prereg_version: str, count: int | None = None) -> list[tuple[int, int]]:
+    """The fixed pieces ``[first, end)`` of a confirmation run of a held-out scenario, tiling ``0`` to ``count − 1``
+    (``count``: the pre-registered count, or the pooled re-run's 3 x count). Route A's are one piece, the whole run;
+    route B's are pieces of ``CONFIRM_PIECE["heldout-b"]`` (H12: ``CONFIRM_PIECE_H12``), each one job of
+    ``manhattan-sim.yml``. A held-out run under version 1 or 2 has no pieces (it is refused)."""
+    count = replications(scenario, size) if count is None else count
+    r = route(scenario, size, prereg_version)
+    if r not in CONFIRM_PIECE:
+        return []
+    per = CONFIRM_PIECE_H12 if (r == "heldout-b" and scenario == "H12") else CONFIRM_PIECE[r]
+    if per is None:
+        return [(0, count)]
+    return [(a, min(count, a + per)) for a in range(0, count, per)]
 
 
 def replications(scenario: str, size: str) -> int:

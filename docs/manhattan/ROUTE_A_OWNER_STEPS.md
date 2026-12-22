@@ -139,7 +139,9 @@ python -m manhattan.sim.report_heldout --set 1 --route-a      # results/manhatta
 ```
 
 **A set is spent for its route by the first held-out run started on it, whatever its label or outcome; an abandoned or incomplete run spends it like a failure.** So do not start any held-out run until you mean it: the runner refuses test and pilot labels on a
-confirmation run, and a run you stop or abandon counts as a failure of route A on set 1.
+confirmation run, and a run you stop or abandon counts as a failure of route A on set 1. A confirmation run is the
+whole count or its fixed pieces (route A: one piece, the whole run). The workflow plans exactly those pieces, and the
+runner refuses and logs any other range.
 
 The 14 runs are route A's set 1 (SIM_PREREG v3 §3). No SPA is computed: route B later gets a clean set 2. If a run
 stops, run the loop again: it continues where it stopped. Then commit `results/manhattan_sim/` on a branch and open a
