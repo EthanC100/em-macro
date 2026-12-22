@@ -16,7 +16,7 @@ def test_instrument_draft_covers_the_universe_and_cites_every_record():
               "ZS", "ZM", "ZL", "KC", "SB", "CC", "CT", "HG", "SI", "GC", "LE", "HE", "AH", "FGBS", "FOAT", "FBTP",
               "PL", "PA", "ES", "ZQ", "GF", "ZO", "DC", "LBR", "OJ", "RC", "C", "W", "G", "ALI"):
         assert r in roots, r
-    assert len(REF.records("fx_spot")) == 28 and len(REF.records("spread")) == 16
+    assert len(REF.records("fx_spot")) == 28 and len(REF.records("spread")) == 17
     for rec in doc["instruments"]:
         assert isinstance(rec["verified"], dict)
         if rec["kind"] != "irs":                                          # swaps: conventions only, no source

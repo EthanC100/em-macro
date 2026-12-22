@@ -36,6 +36,11 @@ def test_gamma_positions_split_each_enrolment_times_total_equally():
 CORE = ER.core_factor_record([{"id": "carry", "definition": "synthetic test factor"}])
 
 
+def fac(days):
+    """A frozen-core-factor hedge window: one factor over ``days``."""
+    return {"dates": list(days), "returns": {"carry": [0.001 * ((i % 7) - 3) for i in range(len(days))]}}
+
+
 def _freeze(n_days=260):
     rng = np.random.default_rng(1)
     days = _weekdays(n_days)
@@ -213,9 +218,9 @@ def test_one_elond_path_spans_every_freeze_on_a_calendar_clock():
     st = lambda xs, n: {x: {"dates": days[:n], "net": [0.0] * n} for x in xs}             # noqa: E731
     with ER.rehearsal():
         b1 = ER.freeze_record("B1", days[259] + "T21:00:00Z", [mk("F1", "X1"), mk("F2", "X2")], 0,
-                              st(["X1", "X2"], 260), {}, core_factors=CORE)
+                              st(["X1", "X2"], 260), fac(days[:260]), core_factors=CORE)
         b2 = ER.freeze_record("B2", days[259 + 5 * 40] + "T21:00:00Z", [mk("F3", "X3")], 2,
-                              st(["X3"], 260), {}, core_factors=CORE)
+                              st(["X3"], 260), fac(days[:260]), core_factors=CORE)
     net = {"X1": rng.normal(0.01, 0.006, len(days)), "X2": rng.normal(0, 0.006, len(days)),
            "X3": rng.normal(0.01, 0.006, len(days))}
     weeks = {**ER.week_records(b1, days, net), **ER.week_records(b2, days, net)}
@@ -270,7 +275,15 @@ def test_no_batch_is_frozen_before_the_core_factors_without_the_logged_unhedged_
                              core_factors={"definitions": ["carry"], "sha256": "0" * 64})
         with pytest.raises(ValueError, match="choose one"):
             ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, core_factors=CORE, unhedged_for_life=True)
-        ok = ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, core_factors=CORE)
+        with pytest.raises(ValueError, match="at least 252"):         # hedged on nothing: refused (U8-1 addendum)
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, core_factors=CORE)
+        with pytest.raises(ValueError, match="252"):
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {"by_family": {"F": fac(days[:100])}},
+                             core_factors=CORE)
+        with pytest.raises(ValueError, match="at least 252"):          # a window with no factor returns
+            ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {"dates": days[:260], "returns": {}},
+                             core_factors=CORE)
+        ok = ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, fac(days[:260]), core_factors=CORE)
         un = ER.freeze_record("B", "2026-12-31T21:00:00Z", fams, 0, st, {}, unhedged_for_life=True)
     assert ok["core_factors_sha256"] == CORE["sha256"] and not ok["unhedged_for_life"]
     assert un["unhedged_for_life"] and un["families"][0]["unhedged_for_life"] and un["core_factors_sha256"] is None

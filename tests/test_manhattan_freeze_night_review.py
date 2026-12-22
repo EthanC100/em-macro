@@ -100,6 +100,31 @@ def test_u8_1_the_factors_slot_runs_on_chat_01s_actual_api(c9):
     assert fr["hedge_window_days"] >= ER.L_BETA_MIN
 
 
+def test_u8_1_an_empty_regression_set_refuses_the_freeze(c9):
+    """Chat 04 (f43385cd), U8-1 addendum: an empty ``use`` must be refused, or the family is frozen hedged on nothing
+    without being marked unhedged_for_life (fail open). Also refused by freeze_record itself."""
+
+    class Empty(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            return [], np.zeros(len(window_days), bool)
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError):
+        _freeze(core_factors=CORE, factor_provider=Empty(), factor_series=FSER, factor_names=NAMES)
+
+
+def test_u8_1_a_short_regression_set_is_refused_by_the_caller(c9):
+    """The caller-side 252 check (fail closed) on a non-empty set with too few complete rows."""
+
+    class Short(Spy):
+        def regression_set(self, series, names, window_days, min_rows=252):
+            r = np.zeros(len(window_days), bool)
+            r[-100:] = True
+            return list(names), r
+
+    with ER.rehearsal(), pytest.raises(EF.FreezeError, match="fewer than 252"):
+        _freeze(core_factors=CORE, factor_provider=Short(), factor_series=FSER, factor_names=NAMES)
+
+
 def test_u8_2_each_family_gets_756_sessions_of_its_own_calendar(c9):
     spy = Spy()
     with ER.rehearsal():

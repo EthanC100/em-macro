@@ -48,7 +48,8 @@ def test_nightly_weekly_records_are_due_only_sealed_idempotent_and_verifiable(tm
             {"family": "F2", "members": [{"executable": "XB-2", "hypothesis": "h2"}]}]
     startup = {x: {"dates": [d.isoformat() for d in days[:260]], "net": v[:260].round(10).tolist()}
                for x, v in full.items()}
-    fr = ER.freeze_record("AB-0001", days[259].isoformat() + "T21:00:00Z", fams, 0, startup, {},
+    fac = {"dates": [d.isoformat() for d in days[:260]], "returns": {"carry": [0.001] * 260}}
+    fr = ER.freeze_record("AB-0001", days[259].isoformat() + "T21:00:00Z", fams, 0, startup, fac,
                           core_factors=ER.core_factor_record([{"id": "carry"}]))
     led.write([ES.freeze_intent(fr)], "freeze AB-0001")
     assert "values" not in led.of_type("eprocess_freeze")[0]["payload"]          # sealed

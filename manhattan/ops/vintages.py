@@ -959,18 +959,22 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
         start = start_of.setdefault(src.id, seen)
         first_local.setdefault(src.id, retrieved.astimezone(ZoneInfo(cal.tz)).date())
         for s, p, v, rel in parse_vintage(src, raw):
+            at = src.release_time
             if rel is None and src.release_calendar is None:
                 rel = p + timedelta(days=lag_days(src, p))           # the declared conservative lag
             if rel is None:
                 if events is None:
                     raise VintageError(f"{src.id}: release dates come from {src.release_calendar}; pass the events")
                 rel = events.release_date(src.release_calendar, p)
+                if rel is None and src.release_lag_days is not None:
+                    # the calendar does not hold this period: the declared fallback lag, at 18:00 (after the close)
+                    rel, at = p + timedelta(days=lag_days(src, p)), time(18, 0)
                 if rel is None:
                     raise VintageError(f"{src.id}: no release date for period {p} in {src.release_calendar}")
             if src.public_from is not None and rel < src.public_from:
                 not_public += 1                              # never published as such: not as-published data
                 continue
-            nominal = _day(cal, datetime.combine(rel, src.release_time, tzinfo=ZoneInfo(src.release_tz)))
+            nominal = _day(cal, datetime.combine(rel, at, tzinfo=ZoneInfo(src.release_tz)))
             k = (s, p)
             vs = versions.setdefault(k, [])
             if vs and vs[-1][1] == v:
@@ -1057,16 +1061,18 @@ CFTC_TFF_CODES = {"042601": "TU", "044601": "FV", "043602": "TY", "020601": "US"
                   "096742": "GBP", "092741": "CHF", "090741": "CAD", "232741": "AUD", "112741": "NZD"}
 ICE_COT_MARKETS = {"ICE Brent Crude Futures - ICE Futures Europe": "B"}
 _reg(ReleaseSource("cftc_tff", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
-                   release_calendar="cftc_release",
+                   release_calendar="cftc_release", release_lag_days=6,
                    series_map=tuple((f"{c}:lev", f"cot_tff:{lab}") for c, lab in CFTC_TFF_CODES.items()),
                    reference="CFTC Traders in Financial Futures, futures only (cftc.gov historical compressed files, "
                              "or the public reporting API gpe5-46if): leveraged-fund net position / open interest"))
 _reg(ReleaseSource("cftc_disagg", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
-                   release_calendar="cftc_release",
+                   release_calendar="cftc_release", release_lag_days=6,
                    series_map=tuple((f"{c}:{pos}", f"cot_disagg:{pos}:{lab}") for c, lab in CFTC_DISAGG_CODES.items()
                                     for pos in ("mm", "pm")),
                    reference="CFTC Disaggregated Commitments of Traders, futures only (or the public reporting API "
-                             "72hh-3qpy): managed-money (mm) and producer/merchant (pm) net position / open interest"))
+                             "72hh-3qpy): managed-money (mm) and producer/merchant (pm) net position / open interest. "
+                             "Known at the release in the cftc_release calendar (normally Friday 15:30 ET); a week "
+                             "the calendar does not hold is known 6 days after the Tuesday, 18:00 New York (master)"))
 _reg(ReleaseSource("ice_cot", "ICE Futures Europe", "ice_cot", "weekly", "observation_date", "us_fed_fx", ET, LATE_COT,
                    7, release_lag_days=6,
                    series_map=tuple((f"{m}:{pos}", f"cot_disagg:{pos}:{lab}") for m, lab in ICE_COT_MARKETS.items()

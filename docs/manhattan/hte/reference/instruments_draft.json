@@ -6,7 +6,7 @@
  "verification_rule": "a field group is verified only when its value came from the exchange's, central bank's or administrator's own domain or rulebook (including the search-result text of such a page); everything else is unverified, and unknown values are null",
  "counts": {
   "futures": 49,
-  "spreads": 16,
+  "spreads": 17,
   "fx_spot": 28,
   "index": 2,
   "irs": 20
@@ -2601,6 +2601,22 @@
    "fully_verified": false,
    "sources": [],
    "notes": "derived instrument; legs' specs apply"
+  },
+  {
+   "id": "SPR_KC_M1M2",
+   "kind": "spread",
+   "legs": [
+    "FUT_KC:front",
+    "FUT_KC:second"
+   ],
+   "definition": "front minus second contract of the same root (calendar roll spread)",
+   "hte_domain": "commodity",
+   "batch": 7,
+   "licence_of_prices": "derived from licensed settlements: runner-side only (02-D9)",
+   "verified": {},
+   "fully_verified": false,
+   "sources": [],
+   "notes": "derived instrument; legs' specs apply. Added for chat 02's basis momentum on KC (B7-F269; master, 22 December 2026)"
   },
   {
    "id": "SPR_HO_RB",

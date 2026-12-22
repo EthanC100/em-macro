@@ -191,6 +191,11 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
             raise ValueError(f"{k or 'the batch'}: the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor "
                              f"returns, not {nfs[k]}")
     nf = min(nfs.values()) if nfs else 0
+    if core_factors is not None:                       # hedged on nothing would fail open (chat 04, U8-1 addendum)
+        thin = {k or "the batch": n for k, n in nfs.items() if n < L_BETA_MIN or not slots[k].get("returns")}
+        if not nfs or thin:
+            raise ValueError("frozen core factors need a hedge window of at least "
+                             f"{L_BETA_MIN} days with factor returns: {thin or 'none given'}")
     private = {"startup": startup, "factors": factors}
     return {"batch": batch, "N_F": N_F, "families": pub,
             "core_factors_sha256": core_factors["sha256"] if core_factors else None,

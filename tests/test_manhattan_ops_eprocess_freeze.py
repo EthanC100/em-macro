@@ -188,3 +188,23 @@ def test_an_older_core_factor_api_is_a_freeze_error(c9):
     if importlib.util.find_spec("manhattan.factors.core") is None:   # not merged here: a clear refusal
         with pytest.raises(EF.FreezeError, match="not installed"):
             EF.core_api(None)
+
+
+def test_reconstructed_start_up_days_come_from_first_seen_days(c9):
+    """Master's U8-3 rule: a start-up day is reconstructed when its value was first seen after the next session of
+    the family calendar; an unknown first-seen day counts as reconstructed; the explicit override wins."""
+    lab = EF.reconstructed_from_seen(["2026-11-02", "2026-11-03", "2026-11-04"],
+                                     ["2026-11-03", "2026-11-05", None], ["2026-11-02", "2026-11-03", "2026-11-04",
+                                                                         "2026-11-05"])
+    assert lab == {"2026-11-02": False, "2026-11-03": True, "2026-11-04": True}
+    pre = [d for d in DAYS if d < FREEZE.isoformat()]
+    cut = pre[-100]                                         # the last 100 start-up days were captured live
+    seen = {x: [d if d >= cut else "2026-11-12" for d in DAYS] for x in NET}
+    ser = {x: (DAYS, NET[x], seen[x]) for x in NET}
+    with ER.rehearsal():
+        fr = EF.freeze_night("B1", FAMS, _regs(), ser, executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                             unhedged_for_life=True).payload
+        assert fr["startup_reconstructed_days"] == {"XA": 656, "XB": 656}
+        none = EF.freeze_night("B1", FAMS, _regs(), ser, executables=EXES, sources=("synthetic",), prior_enrolled=0,
+                               unhedged_for_life=True, reconstructed=lambda x, d: False).payload
+        assert none["startup_reconstructed_days"] == {"XA": 0, "XB": 0}

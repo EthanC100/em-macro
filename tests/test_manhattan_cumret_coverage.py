@@ -69,8 +69,7 @@ def test_characteristics():
     assert am["window"] == 21 and "open interest" in am["needs"]
     assert SC.panel_name("norgate_cumret:seas:CL")["long_history"] is True
     assert SC.panel_name("norgate_cumret:basismom:CO")["root"] == "CO_M1M2"
-    kc = SC.panel_name("norgate_cumret:basismom:KC")
-    assert kc["kind"] == "unserved" and kc["reason"] == "not_captured"
+    assert SC.panel_name("norgate_cumret:basismom:KC")["root"] == "KC_M1M2"      # SPR_KC_M1M2 added (master)
 
 
 def test_event_windows_and_the_typed_rest():
@@ -81,7 +80,8 @@ def test_event_windows_and_the_typed_rest():
     assert un["name"] == "event:unscheduled_cb_moves:move:direction@bank=boc" and un["sources"] == ["cb_decisions"]
     ra = SC.panel_name("rating_actions:BRL")
     assert ra["kind"] == "event" and ra["capture"].startswith("manual:") and "@country=BR" in ra["name"]
-    assert SC.panel_name("hurricane_landfalls:gulf")["capture"].startswith("no adapter:")
+    hu = SC.panel_name("hurricane_landfalls:gulf")       # as-issued NHC advisories (calendar_adapters.nhc_landfalls)
+    assert hu["kind"] == "event" and "capture" not in hu
     assert SC.panel_name("em_real_5y:BR")["reason"] == "not_captured"
     assert SC.panel_name("record:dm_auction_dates")["reason"] == "not_captured"
     assert SC.panel_name("record:em_auction_dates")["reason"] == "manual_capture"

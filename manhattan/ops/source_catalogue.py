@@ -716,6 +716,7 @@ PANEL_SPREADS = {"CL_M1M2": ("commodity", ("CL",)), "CO_M1M2": ("commodity", ("B
                  "HO_M1M2": ("commodity", ("HO",)), "ZC_M1M2": ("commodity", ("ZC",)),
                  "ZS_M1M2": ("commodity", ("ZS",)), "ZW_M1M2": ("commodity", ("ZW",)),
                  "HG_M1M2": ("commodity", ("HG",)), "GC_M1M2": ("commodity", ("GC",)),
+                 "KC_M1M2": ("commodity", ("KC",)),
                  "TY_M1M2": ("rates", ("ZN",)), "FV_M1M2": ("rates", ("ZF",)), "US_M1M2": ("rates", ("ZB",)),
                  "RX_M1M2": ("rates", ("FGBL",)), "DU_M1M2": ("rates", ("FGBS",)), "ZQ2": ("rates", ("ZQ",))}
 # chat 02's characteristics of a root's cumulative-return view (hte_bundles XS_CHARS / OWN_CHARS, columns.py), computed
@@ -1107,8 +1108,6 @@ MANUAL_EVENT_SOURCES = {
 }
 # event sources a free public file could fill: no adapter yet (a new source to build)
 UNCAPTURED_EVENT_SOURCES = {
-    "nhc_events": "NOAA's HURDAT2 best-track file (free, nhc.noaa.gov/data/hurdat) records US landfalls (record "
-                  "identifier L); no adapter yet",
 }
 DERIVED_EVENT_SOURCES = {"unscheduled_cb_moves": "ops.vintages.with_unscheduled (from cb_decisions)"}
 

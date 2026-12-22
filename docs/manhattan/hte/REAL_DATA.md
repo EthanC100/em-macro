@@ -824,6 +824,7 @@ Owner checks before a real capture:
 | us_mint_sales, unica_mix | no machine-readable history found | manual capture |
 | gold_etf_holdings | the GLD archive is free, but its terms are unchecked | **Ethan:** read the terms before a capture |
 | pboc_gold | via IMF IRFCL (see fx_reserves) | release + 15 days |
+| rating_actions, rating_upgrades_ig (34 refs) | **licence check.** Rating agencies restrict redistribution of their rating histories (master, 22 December 2026) | event names are served (`event:agency_ratings:...`, `capture: manual`), but **nothing is captured** until the licence is checked |
 
 ## 14. Stages (a)-(c) in the real screen (master item 11)
 
@@ -1146,3 +1147,23 @@ is not built, because JB is not in the subscription.
 - `sdmx_csv` now accepts Norges Bank's labelled headers (`TIME_PERIOD:Time Period`).
 - 8 of 19 economies are served.
 
+
+## 28. Coverage of chat 02's needs_definition refs, U8 review, COT sources (master, 22 December 2026)
+
+- **Coverage** (`docs/manhattan/hte/COVERAGE_NEEDS_DEFINITION.md`): 573 of 574 refs served or typed; norgate_cumret
+  views follow chat 02's hte_bundles / columns.py; `LABEL_ROOTS` (03-D2). `SPR_KC_M1M2` added to the instrument
+  draft for basis momentum on KC.
+- **Hurricane landfalls** need no HURDAT2: `calendar_adapters.nhc_landfalls` reads NHC's public advisories as
+  issued (dated when the landfall was announced). HURDAT2 is a post-season reanalysis with revised intensities, so
+  it would date and grade landfalls with hindsight.
+- **COT** (A2): `cftc_disagg` and `cftc_tff` map CFTC contract codes (checked on CFTC's public reporting API,
+  weekly from 2006-06-13) to chat 02's names as net position / open interest. CFTC carries no ICE Futures Europe
+  Brent, so `ice_cot` reads ICE's free yearly COT files (from 2011) for `cot_disagg:{mm,pm}:B`, declared known 6
+  days after the Tuesday. No TFF report exists for SEK or NOK futures (not_captured).
+- **Ratings:** licence check (section 13.3); nothing captured.
+- **em_real_5y:** not_captured (no free official daily EM 5-year yield found).
+- **CFTC release timing:** `cftc_disagg` and `cftc_tff` take each week's release from the `cftc_release`
+  calendar (normally Friday 15:30 ET, later after federal holidays). A week the calendar does not hold is known 6
+  days after the Tuesday at 18:00 New York (`release_lag_days=6`), the same rule as ICE's.
+- **Reconstructed start-up days (U8-3, master's rule):** a start-up day is reconstructed when its value's first-seen
+  day is after that day's next session on the family calendar (or unknown); the freeze record counts them publicly.

@@ -140,12 +140,30 @@ def _names_for(f: dict, factor_names, provider, domains: dict | None, equity) ->
     return list(factor_names)
 
 
-def _reconstructed_for(reconstructed, x: str):
-    if reconstructed is None:
-        return None
-    if isinstance(reconstructed, dict):
-        return reconstructed.get(x)
-    return lambda d: reconstructed(x, d)
+def reconstructed_from_seen(dates, seen, calendar) -> dict:
+    """Master's U8-3 rule: a start-up day is reconstructed when its value's first-seen day is after that day's next
+    session on the family calendar (it was not captured in time to be used live). An unknown first-seen day counts
+    as seen tonight (G0), so it is reconstructed too. {day: bool}."""
+    cal = sorted({str(d)[:10] for d in calendar})
+    nxt = {d: cal[i + 1] if i + 1 < len(cal) else "9999-12-31" for i, d in enumerate(cal)}
+    out = {}
+    for d, sn in zip(dates, seen):
+        d = str(d)[:10]
+        out[d] = sn is None or str(sn)[:10] > nxt.get(d, d)
+    return out
+
+
+def _reconstructed_for(reconstructed, x: str, series_x, calendar):
+    """The labeller of member ``x``: the explicit override (tests), else :func:`reconstructed_from_seen` when its
+    series carries first-seen days, else none (every day counts as recorded live)."""
+    if reconstructed is not None:
+        if isinstance(reconstructed, dict):
+            return reconstructed.get(x)
+        return lambda d: reconstructed(x, d)
+    if len(series_x) > 2 and series_x[2] is not None:
+        lab = reconstructed_from_seen(series_x[0], series_x[2], calendar)
+        return lambda d: lab.get(str(d)[:10], True)
+    return None
 
 
 def freeze_night(batch: str, families: list[dict], registrations: dict, series: dict, *, executables: dict,
@@ -158,9 +176,9 @@ def freeze_night(batch: str, families: list[dict], registrations: dict, series: 
     {executable: (dates, net[, seen])} computed tonight from the first-seen captures; ``executables``: tonight's
     compiled executables by id; ``sources``: the run's configured sources. ``factor_names``: the hedge names for
     every family, or {family: names}; with ``domains`` ({family: domain}) the API's ``hedge_names(domain,
-    equity=equity)`` gives them (U8-2). ``reconstructed``: which start-up days were reconstructed (option A), as
-    ``f(executable, day) -> bool`` or {executable: f(day)}; counted publicly as ``startup_reconstructed_days``
-    (U8-3). ``factor_provider`` None imports chat 01's module."""
+    equity=equity)`` gives them (U8-2). ``reconstructed``: an explicit override of which start-up days were reconstructed (option A), as
+    ``f(executable, day) -> bool`` or {executable: f(day)}; by default derived from each series' first-seen days
+    (:func:`reconstructed_from_seen`, master's U8-3 rule); counted publicly as ``startup_reconstructed_days``. ``factor_provider`` None imports chat 01's module."""
     if not SS.ENABLED:
         raise FreezeError("the C9 start-up window is off: no freeze record is written")
     freeze_day, enrolment_time = anchor_day(families, registrations)
@@ -182,12 +200,15 @@ def freeze_night(batch: str, families: list[dict], registrations: dict, series: 
         api = core_api(factor_provider)
     startup = {}
     for f in families:
+        missing = [m["executable"] for m in f["members"] if m["executable"] not in series]
+        if missing:
+            raise FreezeError(f"{missing[0]}: no series tonight")
+        cal = {str(d)[:10] for m in f["members"] for d in series[m["executable"]][0]}     # the family calendar
         for m in f["members"]:
             x = m["executable"]
-            if x not in series:
-                raise FreezeError(f"{x}: no series tonight")
             ds, net = series[x][0], series[x][1]
-            startup[x] = SS.state_of(ds, np.asarray(net, float), freeze_day, _reconstructed_for(reconstructed, x))
+            startup[x] = SS.state_of(ds, np.asarray(net, float), freeze_day,
+                                     _reconstructed_for(reconstructed, x, series[x], cal))
     factors: dict = {}
     if core_factors is not None:
         by_family = {}
