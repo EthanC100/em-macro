@@ -397,11 +397,11 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 960,
-     "executables_sha256": "b95df647c46f14a1d54da03fab1460436bfca4172c242713836559d5e1909480",
-     "id": "AH-423dfdb4ec6bd710",
+     "executables_sha256": "3069f75d829b99a1b26cfb168c71bbffe90afb5c9201b277c9fb6f67f0d2fe36",
+     "id": "AH-353b784cd4584255",
      "kind": "scheduled_window",
      "track": null,
-     "universe": "U_DMXUS3~SR1",
+     "universe": "U_DMXUS3~SR1[-JB]",
      "variants": 20
     },
     {
@@ -448,11 +448,11 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 1728,
-     "executables_sha256": "e11255193c8133d0fab9ff33f7072dcf1f8c4bb241f4ca5425d3c5f18703452b",
-     "id": "AH-e3c6514aa86922ee",
+     "executables_sha256": "2fd32a5cc1e42e1ec709ce957b7a25a4dd1664605283578b90bc80d4a3eb3180",
+     "id": "AH-a4c0ebe969cb7cc1",
      "kind": "scheduled_window",
      "track": null,
-     "universe": "U_DMXUS3~SR1",
+     "universe": "U_DMXUS3~SR1[-JB]",
      "variants": 36
     }
    ],
@@ -595,28 +595,28 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 576,
-     "executables_sha256": "951496077c4563a3c5f271c13f69952feebd5423622760c4477d4360aab60464",
+     "executables_sha256": "31dca9084ceb8069a25d2d43b57a6d816f18c337394cded44469e42bed4a340d",
      "formulas": {
       "ust_ret_since_foreign_close": "beb1de5132b02d5affa038893bc97723fb039e8632ed37aa7b02d1cb859ad60f"
      },
-     "id": "AH-f08745181e1d542f",
+     "id": "AH-9e12b78dbaaa72eb",
      "kind": "series_ts",
      "track": null,
-     "universe": "U_DMXUS5~SR1",
+     "universe": "U_DMXUS5~SR1[-JB]",
      "variants": 12
     },
     {
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 576,
-     "executables_sha256": "32d2be38774058a271e3aa92cafce33509fff2dac1bca03bb1518ada17cfdec7",
+     "executables_sha256": "b46f54623131822ae448410640093d742b73b5d8b7f79634d9a2440147051592",
      "formulas": {
       "ust_ret_since_foreign_close": "beb1de5132b02d5affa038893bc97723fb039e8632ed37aa7b02d1cb859ad60f"
      },
-     "id": "AH-559ec5bc55a546e7",
+     "id": "AH-53353396ba7cfc86",
      "kind": "series_ts",
      "track": null,
-     "universe": "U_DMXUS3~SR1",
+     "universe": "U_DMXUS3~SR1[-JB]",
      "variants": 12
     }
    ],

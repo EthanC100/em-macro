@@ -646,7 +646,8 @@ def RG_point(spec):
 def test_queued_views_and_series_flip_on_when_served(monkeypatch):
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B3-F186", "B4-F204", "B1-F11"})
-    assert all(not r["converted"] for r in man["rows"])
+    # rate_diff_2y is served for the G10 core (chat 03, beaff3f): only B1-F11 on U_G10FX_CORE4 converts today
+    assert [(r["key"], r["universe"]) for r in man["rows"] if r["converted"]] == [("B1-F11", "U_G10FX_CORE4")]
     class All(tuple):
         def __contains__(self, x):
             return True
@@ -672,20 +673,66 @@ def test_served_subset_rule_sr1():
     kept; each ~SR1 row has its own hypothesis id, its parent and the kept and dropped lists, also in the manifest."""
     _, on = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                        keys={"B1-F16", "B3-F152", "B1-F24"})
-    r16 = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3~SR1")
+    r16 = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3~SR1[-JB]")
     parent = next(r for r in on["rows"] if r["key"] == "B1-F16" and r["universe"] == "U_DMXUS3")
     assert not parent["converted"] and "restricted" not in parent                  # the parent row is unchanged
+    assert parent["sr1"] == "U_DMXUS3~SR1[-JB]"                                     # W6: and says where it runs
     assert r16["converted"] and r16["hypothesis"] != parent["hypothesis"]
     assert r16["restricted"] == {"rule": "SR/1", "parent": parent["hypothesis"], "parent_universe": "U_DMXUS3",
                                  "kept": ["G", "RX"], "dropped": ["JB"]}
     assert on["sr1"]["rule"] == C.SR1_RULE and on["sr1"]["restricted"] == [
-        {"parent": parent["hypothesis"], "hypothesis": r16["hypothesis"], "universe": "U_DMXUS3~SR1",
+        {"parent": parent["hypothesis"], "hypothesis": r16["hypothesis"], "universe": "U_DMXUS3~SR1[-JB]",
          "kept": ["G", "RX"], "dropped": ["JB"]}]
     assert all(not r.get("restricted") for r in on["rows"] if r["key"] in ("B3-F152", "B1-F24"))   # spread; 1 root
     assert HB._sr1_subset({"signal": {"kind": "spread_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
                           ["RX", "G", "JB"]) is None
     assert HB._sr1_subset({"signal": {"kind": "series_ts"}}, HB.EXPORT_2026_11_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
                           ["TY", "RX", "JB"]) is None          # TY waits for the re-export: no restriction
+    # W4: a cross-section keeps at least three; W5: permanence is the structured set, delisting excluded
+    xs = {"signal": {"kind": "series_xs"}}
+    assert HB._sr1_subset(xs, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ["RX", "G", "JB"]) is None
+    assert HB._sr1_subset(xs, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS,
+                          ["RX", "G", "CN", "JB"]) == ("RX", "G", "CN")
+    ts = {"signal": {"kind": "series_ts"}}
+    assert "LBS" in HB.NOT_IN_SUBSCRIPTION and "LBS" in HB.SR1_DELISTED
+    assert HB._sr1_subset(ts, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ["HG", "CL", "LBS"]) is None
+
+
+def test_sr1_retires_when_a_dropped_instrument_is_served(monkeypatch):
+    """W2: on a panel that serves a dropped instrument, the restricted row is refused (the full universe replaces
+    it), and with the root subscribed the ~SR1 hypothesis leaves the census."""
+    lay = {**HB.POST_REEXPORT_LAYOUT, "rates": (*HB.POST_REEXPORT_LAYOUT["rates"], "JB")}
+    _, man = HB.convert(density="coarse", layout=lay, root_map=HB.DRAFT_NORGATE_ROOTS, keys={"B1-F16"})
+    r = next(r for r in man["rows"] if r["universe"] == "U_DMXUS3~SR1[-JB]")
+    full = next(r for r in man["rows"] if r["universe"] == "U_DMXUS3")
+    assert full["converted"] and not r["converted"] and r["reason"].startswith("SR/1 retired")
+    monkeypatch.setattr(HB, "SR1_PERMANENT_ROOTS", frozenset({"ALI", "AH"}))      # JB subscribed
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "coarse")
+    h = next(f for f in doc["families"] if f["key"] == "B1-F16")["hypotheses"][0]
+    assert C.sr1_universes(h, doc) == []
+
+
+def test_sr1_counts_match_between_census_and_screen():
+    """W3: SR/1 is adopted, so the census (the multiplicity count) and the converter's manifest (what the screen
+    runs) hold exactly the same hypotheses, and every campaign executable a converted row screens is one of the
+    census's executables of that hypothesis on that universe."""
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "coarse")
+    census = {}
+    for b in C.build(doc):
+        for hyp, vs in b.hypotheses:
+            census[S.spec_id(hyp)] = {C.binding_id(x) for v in vs for x in C.bindings_of(hyp, v)}
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS)
+    assert {r["hypothesis"] for r in man["rows"]} == set(census)
+    spec_rows = {r["hte_spec"]: r for r in man["rows"] if r["converted"]}
+    n_sr1 = 0
+    for c in man["candidate_map"]:
+        if c["campaign"]:
+            r = spec_rows[c["hte_spec"]]
+            assert set(c["executables"]) <= census[r["hypothesis"]]
+            n_sr1 += bool(r.get("restricted"))
+    assert n_sr1 > 0
+    assert len(man["sr1"]["restricted"]) == sum(1 for b in C.build(doc) for hyp, _ in b.hypotheses
+                                                if hyp.get("restricted"))
 
 
 def test_sr1_reads_no_returns_and_is_deterministic(monkeypatch):

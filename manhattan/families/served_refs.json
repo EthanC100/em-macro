@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "aa11247",
+ "commit": "6c73e78",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1783,11 +1783,48 @@
    ]
   },
   "current_account:CO": {
-   "detail": "CO is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
+   "derivation": {
+    "inputs": [
+     "ca_4q:CO",
+     "gdp_usd_4q:CO"
+    ],
+    "op": "ratio",
+    "scale": 100.0
+   },
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "not_captured",
-   "ref": "current_account:CO"
+   "kind": "derived",
+   "name": "current_account:CO",
+   "ref": "current_account:CO",
+   "requires": [
+    [
+     "gdp_usd:CO",
+     {
+      "inputs": [
+       "gdp_xdc:CO",
+       "fx_xdc_usd:CO"
+      ],
+      "op": "ratio"
+     }
+    ],
+    [
+     "ca_4q:CO",
+     {
+      "inputs": [
+       "ca_usd:CO"
+      ],
+      "op": "sum4q"
+     }
+    ],
+    [
+     "gdp_usd_4q:CO",
+     {
+      "inputs": [
+       "gdp_usd:CO"
+      ],
+      "op": "sum4q"
+     }
+    ]
+   ]
   },
   "current_account:CZ": {
    "key": "current_account",
@@ -1889,11 +1926,48 @@
    ]
   },
   "current_account:TH": {
-   "detail": "TH is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
+   "derivation": {
+    "inputs": [
+     "ca_4q:TH",
+     "gdp_usd_4q:TH"
+    ],
+    "op": "ratio",
+    "scale": 100.0
+   },
    "key": "current_account",
-   "kind": "unserved",
-   "reason": "not_captured",
-   "ref": "current_account:TH"
+   "kind": "derived",
+   "name": "current_account:TH",
+   "ref": "current_account:TH",
+   "requires": [
+    [
+     "gdp_usd:TH",
+     {
+      "inputs": [
+       "gdp_xdc:TH",
+       "fx_xdc_usd:TH"
+      ],
+      "op": "ratio"
+     }
+    ],
+    [
+     "ca_4q:TH",
+     {
+      "inputs": [
+       "ca_usd:TH"
+      ],
+      "op": "sum4q"
+     }
+    ],
+    [
+     "gdp_usd_4q:TH",
+     {
+      "inputs": [
+       "gdp_usd:TH"
+      ],
+      "op": "sum4q"
+     }
+    ]
+   ]
   },
   "current_account:ZA": {
    "key": "current_account",
@@ -3471,7 +3545,7 @@
    ]
   },
   "industrial_production:CO": {
-   "detail": "CO is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
+   "detail": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only xlsx (not built); ALFRED COLPRMNTO01IXOBM has vintages but is manufacturing, not total industry, and ends in February 2024 (a proxy is chat 02's choice)",
    "key": "industrial_production",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3523,7 +3597,7 @@
    ]
   },
   "industrial_production:TH": {
-   "detail": "TH is not in the OECD revisions database; the IMF fallback is latest-only (lag rule in REAL_DATA 13) and not built",
+   "detail": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated downloads and the BOT API needs a free key the owner would hold",
    "key": "industrial_production",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3799,14 +3873,20 @@
    ]
   },
   "rate_diff_2y:AU": {
-   "detail": "RBA table F2 (free xls; adapter not built)",
+   "derivation": {
+    "inputs": [
+     "y2:AU",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:AU",
    "ref": "rate_diff_2y:AU"
   },
   "rate_diff_2y:BR": {
-   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
+   "detail": "no free official daily 2-year series found (Tesouro Direto prices are a possible route)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3826,28 +3906,34 @@
    "ref": "rate_diff_2y:CA"
   },
   "rate_diff_2y:CH": {
-   "detail": "SNB data portal (free; adapter not built)",
+   "derivation": {
+    "inputs": [
+     "y2:CH",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:CH",
    "ref": "rate_diff_2y:CH"
   },
   "rate_diff_2y:CL": {
-   "detail": "BCCh API (free registration)",
+   "detail": "BCCh API (free registration needed)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CL"
   },
   "rate_diff_2y:CO": {
-   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
+   "detail": "BanRep TES curve (not verified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:CO"
   },
   "rate_diff_2y:CZ": {
-   "detail": "CNB ARAD (unverified)",
+   "detail": "CNB ARAD (free API key needed)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3867,56 +3953,68 @@
    "ref": "rate_diff_2y:EU"
   },
   "rate_diff_2y:GB": {
-   "detail": "BoE yield curve files (free; layout unverified)",
+   "derivation": {
+    "inputs": [
+     "y2:GB",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:GB",
    "ref": "rate_diff_2y:GB"
   },
   "rate_diff_2y:HU": {
-   "detail": "AKK (unverified)",
+   "detail": "AKK benchmark yields (page moved; not found)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:HU"
   },
   "rate_diff_2y:JP": {
-   "detail": "MoF JGB yields csv (free; adapter not built)",
+   "derivation": {
+    "inputs": [
+     "y2:JP",
+     "ust_2y"
+    ],
+    "op": "diff"
+   },
    "key": "rate_diff_2y",
-   "kind": "unserved",
-   "reason": "not_captured",
+   "kind": "derived",
+   "name": "rate_diff_2y:JP",
    "ref": "rate_diff_2y:JP"
   },
   "rate_diff_2y:KR": {
-   "detail": "BOK ECOS (free key needed)",
+   "detail": "BOK ECOS (free API key needed; owner registers)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:KR"
   },
   "rate_diff_2y:MX": {
-   "detail": "Banxico SIE (free token; 2-year tenor unverified)",
+   "detail": "Banxico SIE (free token needed)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:MX"
   },
   "rate_diff_2y:NO": {
-   "detail": "Norges Bank (2-year tenor unverified)",
+   "detail": "Norges Bank GOVT_GENERIC_RATES has 3, 5 and 10 years and bills, no 2-year tenor: a proxy or interpolation is chat 02's choice",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:NO"
   },
   "rate_diff_2y:NZ": {
-   "detail": "RBNZ table B2 (terms and layout unverified)",
+   "detail": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:NZ"
   },
   "rate_diff_2y:PL": {
-   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
+   "detail": "no free official daily 2-year series found",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
@@ -3936,14 +4034,14 @@
    "ref": "rate_diff_2y:SE"
   },
   "rate_diff_2y:TH": {
-   "detail": "BOT API (unverified)",
+   "detail": "BOT API (free API key needed)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",
    "ref": "rate_diff_2y:TH"
   },
   "rate_diff_2y:ZA": {
-   "detail": "no free official daily 2-year yield found (REAL_DATA 13)",
+   "detail": "SARB (not verified)",
    "key": "rate_diff_2y",
    "kind": "unserved",
    "reason": "not_captured",

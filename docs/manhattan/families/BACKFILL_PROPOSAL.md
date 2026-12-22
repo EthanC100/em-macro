@@ -7,7 +7,7 @@ return, backtest or exploration result. The choice uses economics, the served da
 ## 1. The gap
 
 Census after SR/1 (02-D19): **1,014,384 executables**, 323 hypotheses. After the re-export, the converter serves
-764,304 (75.3%). The rest is blocked. Some blocks are temporary: chat 03 is still capturing series, calendars and
+768,144 (75.7%). The rest is blocked. Some blocks are temporary: chat 03 is still capturing series, calendars and
 views. Others are permanent:
 
 | permanent block (after the re-export) | hypothesis-universes | executables | share |
@@ -20,17 +20,28 @@ views. Others are permanent:
 | **total** | **79** | **178,464** | **17.6%** |
 
 Another 10,944 (1.1%) are blocked by chat 02's partial-calendar judgements and are left out of this count. The
-temporary blocks come to 60,672. If every one of them resolves, the servable ceiling is 1,014,384 − 178,464 =
+temporary blocks come to 56,832. If every one of them resolves, the servable ceiling is 1,014,384 − 178,464 =
 **835,920**. The master's "about 15%" was measured on the census before SR/1, against 1,000,080.
 
 **Target: about 170,000 new executables on served or re-export data, to bring the servable census back to about
 1,000,000.**
 
+**Delta from chat 03's rate_diff_2y delivery and the current_account widening (snapshot 6c73e78):**
+- Servable after the re-export: +3,840, to 768,144.
+- B1-F11 converts on `U_G10FX_CORE4`. B2-F53 converts on four universes and B2-F54 on one.
+- The permanent blocks are unchanged at 178,464, and the back-fill target is unchanged.
+- The rate_diff_2y gaps are not permanent:
+  - NZ: manual download only;
+  - NO: no 2-year tenor, see 02-D23;
+  - KR, TH, CL, MX, CZ: keyed;
+  - BR, CO, HU, PL, ZA: not found yet.
+- They stay "awaiting", and SR/1 does not apply to them (W5: only `NOT_IN_SUBSCRIPTION` is permanent).
+
 ## 2. Rules for the back-fill
 
 - **Data.** Every proposal reads only what chat 03 serves today or after the requested re-export: the 2026-11
   export plus `POST_REEXPORT_LAYOUT` roots, and declared series with a served source in `served_refs.json` (snapshot
-  aa11247). No series needs manual capture, a licence or a new subscription. Two items need a rule calendar of fixed
+  6c73e78). No series needs manual capture, a licence or a new subscription. Two items need a rule calendar of fixed
   months (no capture; chat 03 publishes it the way it publishes `holiday_eve`). They are marked "rule calendar".
 - **Distinctness by construction (rule NA/1, proposed).** A proposed hypothesis P is a near-alias of a hypothesis H
   if either:
@@ -185,4 +196,5 @@ nothing already registered.
 |---|---|---|---|
 | 02-D20 | Approve the back-fill as batch 7: parts A, B and C, or a subset | **Approve A, B and C (171,024; servable census about 1,007,000)**. A and B alone give 133,824 (about 970,000 servable) | batch 7 authoring, the NA/1 check, the new characteristics |
 | 02-D21 | Adopt NA/1 as a census check for every batch, not only batch 7 | **Yes** | the distinctness test on all 376 hypotheses |
+| 02-D23 | B1-F11 on `U_G10FX9`: NO has no 2-year government yield (Norges Bank publishes bills and 3, 5 and 10 years) | **Interpolate linearly between the 12-month bill and the 3-year yield, both from Norges Bank's own curve, each day as published.** That keeps the 2-year tenor; a 3-year proxy would change it. NZ stays awaiting (a manual download, not permanent) | B1-F11 on U_G10FX9 (with NZ) |
 | 02-D22 | A3: copper alone in B1-F50, which SR/1 refused for having one root | **Reject** (SR/1's two-root floor exists for a reason) | 2,160 |

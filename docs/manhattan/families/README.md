@@ -702,33 +702,60 @@ runs on the instruments that can, as a declared restricted hypothesis, when:
   re-export, waits. The servable set is fixed on `POST_REEXPORT_LAYOUT`, so the identities do not move when the
   re-export lands.
 
-How it is fixed (02-D19's conditions):
-- The restricted universe is `<universe>~SR1`, a new hypothesis with its own `AH-` id. Its identity carries
-  `restricted`: the rule, the rule text's SHA-256 (`catalogue.SR1_RULE`), the parent `AH-`, the parent universe, and
-  the kept and dropped instruments.
-- `catalogue.build` registers each ~SR1 hypothesis right after its parent (the order stage (c)'s greedy founder
-  reads). `convert` emits it by default; its manifest carries an `sr1` block (rule text, SHA-256, and every parent,
-  hypothesis, universe, kept and dropped list).
-- Tests: `test_sr1_reads_no_returns_and_is_deterministic` builds the census twice with file reads and data loaders
-  blocked and gets the same identities; `test_sr1_registered_right_after_parent` checks the order.
+How it is fixed (02-D19's conditions, and chat 04's review W1-W6, `docs/manhattan/SR1_REVIEW.md` on
+claude/m04-hb-model, all accepted and applied):
+- The restricted universe is named by its content, `<universe>~SR1[-<dropped>]` (W2), for example
+  `U_DMXUS3~SR1[-JB]`. It is a new hypothesis with its own `AH-` id. Its identity carries `restricted`: the rule,
+  the rule text's SHA-256 (`catalogue.SR1_RULE`), the parent `AH-`, the parent universe, the restricted universe's
+  name, and the kept and dropped instruments.
+- **Permanence is structured (W5):** a dropped instrument's root must be in `NOT_IN_SUBSCRIPTION`, never matched
+  from a reason's text. A delisted contract (LBS) is excluded, because dropping a dead contract is a survivorship
+  choice.
+- **No alias (W1):** a kept set equal to a universe that the hypothesis or any hypothesis of its family declares
+  adds nothing. `convert` also refuses a manifest in which two converted rows share one HTE spec.
+- **Retirement (W2):** if a dropped instrument becomes served (the root is subscribed), the restricted hypothesis
+  leaves the census before the next freeze and is never run beside the full universe. On a panel that serves a
+  dropped instrument, `convert` refuses the restricted row ("SR/1 retired").
+- **Cross-sections (W4):** `series_xs` keeps at least three instruments, because two would be a spread on the pair.
+- **One count (W3):** the census (the multiplicity count) and the converter's manifest (what the screen runs) hold
+  exactly the same hypotheses. Every campaign executable that a converted row screens is one of that hypothesis's
+  census executables (`test_sr1_counts_match_between_census_and_screen`).
+- **Both blocks shown (W6):** the parent row names its restricted universe (`sr1`). The restricted row carries its
+  own reason, for example B1-F15's record calendar.
+- `catalogue.build` registers each ~SR1 hypothesis right after its parent, which is the order stage (c)'s greedy
+  founder reads. `convert` emits it by default. Its manifest carries an `sr1` block with the rule text, the
+  SHA-256, and every parent, hypothesis, universe, kept list and dropped list.
+- Tests:
+  - `test_sr1_reads_no_returns_and_is_deterministic`;
+  - `test_sr1_registered_right_after_parent`;
+  - `test_sr1_retires_when_a_dropped_instrument_is_served`;
+  - `test_sr1_counts_match_between_census_and_screen`;
+  - chat 04's `tests/test_manhattan_families_sr1_review.py`, whose W1 test now passes without its xfail.
 
 Seven ~SR1 hypotheses, which bring the census to **323 hypotheses, 17,503 variants and 1,014,384 executables**
 (+7, +298, +14,304):
-- B1-F15, B1-F16, B3-F121 on [RX, G] without JB; B1-F22 on [RX, G] (from U_DMXUS3) and on U_DMXUS5 without JB;
-- B3-F131 and B5-F238 on [CL, CO, HG] without ALI.
+- B1-F15, B1-F16 and B3-F121 on `U_DMXUS3~SR1[-JB]`;
+- B1-F22 on `U_DMXUS3~SR1[-JB]` and `U_DMXUS5~SR1[-JB]`;
+- B3-F131 and B5-F238 on `U_INDCMD4~SR1[-ALI]`.
 
-B1-F15's ~SR1 still waits for the auction calendar and B1-F22's for the re-export (XT, ZN). SR/1 does not apply to
-B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export.
+B1-F15's ~SR1 still waits for the auction calendar, and B1-F22's waits for the re-export (XT, ZN). SR/1 does not
+apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export.
 
-**Coverage with SR/1 in the census, today:**
+**Served-refs snapshot 6c73e78 (chat 03, incl. beaff3f):**
+- `rate_diff_2y` is served for AU, CA, CH, EU, GB, JP and SE, so B1-F11 converts on `U_G10FX_CORE4`. `U_G10FX9`
+  waits for NZ and NO (02-D23). The EM universes wait for keyed sources (KR, TH, CL, MX, CZ), which are temporary,
+  not SR/1, and for sources not yet found (BR, CO, HU, PL, ZA).
+- `current_account` widened: B2-F53 converts on all four universes, and B2-F54 on `U_EMFX_IT5`.
+
+**Coverage with SR/1 in the census and served refs at 6c73e78, today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 323 | 167 | 51.7% |
-| variants | 17,503 | 9,727 | 55.6% |
-| executables | 1,014,384 | 534,960 | 52.7% |
+| hypotheses | 323 | 168 | 52.0% |
+| variants | 17,503 | 9,747 | 55.7% |
+| executables | 1,014,384 | 538,800 | 53.1% |
 
-150 families, 202 HTE specs, 36,104 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+151 families, 204 HTE specs, 36,424 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -736,7 +763,7 @@ B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | declared series unserved: manual capture | 32 | 56,496 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
-| declared series unserved: not captured | 10 | 18,240 |
+| declared series unserved: not captured | 8 | 14,400 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
 | record calendar or holiday anchor | 6 | 10,800 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
@@ -749,19 +776,19 @@ B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the re-export
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 323 | 231 | 71.5% |
-| variants | 17,503 | 13,630 | 77.9% |
-| executables | 1,014,384 | 764,304 | 75.3% |
+| hypotheses | 323 | 232 | 71.8% |
+| variants | 17,503 | 13,650 | 78.0% |
+| executables | 1,014,384 | 768,144 | 75.7% |
 
-194 families, 285 HTE specs, 52,084 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+195 families, 287 HTE specs, 52,404 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | declared series unserved: manual capture | 34 | 61,680 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
-| declared series unserved: not captured | 10 | 18,240 |
 | declared non-price series (capture/vintages: chat 03) | 9 | 15,744 |
+| declared series unserved: not captured | 8 | 14,400 |
 | record calendar or holiday anchor | 8 | 13,104 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
 | declared series unserved: licensed | 5 | 10,512 |

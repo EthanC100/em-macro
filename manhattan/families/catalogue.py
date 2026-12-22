@@ -393,36 +393,54 @@ def is_primary(hyp: dict, b: dict) -> bool:
         (p["universe_id"], p["cost_model_id"], p["sizing_id"], 1)
 
 
-SR1_RULE = ("SR/1 (02-D19, adopted 2026-12-22): a hypothesis-universe blocked only because some instruments can "
-            "never be served runs on the instruments that can, as a declared restricted variant, when (a) its signal "
-            "is separable by instrument (scheduled_window, event_window, series_ts, series_xs; never a spread), (b) at "
-            "least two instruments and at least half of the universe remain, and (c) every dropped instrument is "
-            "blocked permanently (not in the Norgate subscription); the servable set is the panel after the requested "
-            "re-export. The restricted universe is <universe>~SR1, registered right after its parent hypothesis.")
+SR1_RULE = ("SR/1 (02-D19, adopted 2026-12-22; chat 04's review W1-W6 applied): a hypothesis-universe blocked "
+            "only because some instruments can never be served runs on the instruments that can, as a declared "
+            "restricted hypothesis, when (a) its signal is separable by instrument (scheduled_window, event_window, "
+            "series_ts, series_xs; never a spread), (b) at least two instruments (three for series_xs) and at least "
+            "half of the universe remain, and (c) every dropped instrument's root is in NOT_IN_SUBSCRIPTION, "
+            "delisted contracts excluded; the servable set is the panel after the requested re-export. A kept set "
+            "equal to a universe the hypothesis already declares adds nothing. The restricted universe is "
+            "<universe>~SR1[-<dropped>], registered right after its parent hypothesis. If a dropped instrument "
+            "becomes served, the restricted hypothesis is retired (excluded from the census) before the next freeze "
+            "and is never run beside the full universe.")
+
+
+def sr1_name(u: str, dropped) -> str:
+    """The content name of a restricted universe (chat 04's W2): ``U_DMXUS3~SR1[-JB]``."""
+    return f"{u}~SR1[-{'-'.join(sorted(dropped))}]"
 
 
 def sr1_universes(h: dict, doc: dict) -> list[tuple]:
     """(universe, kept instruments) for each of a hypothesis's universes that SR/1 restricts. Reads the catalogue
-    and the instrument maps only: no data, no return, no outcome."""
+    and the instrument maps only: no data, no return, no outcome. A kept set equal to a universe the hypothesis
+    already declares, or that any hypothesis of its family declares, is skipped (chat 04's W1: the same signal on
+    the same instruments would be one strategy counted twice)."""
     from . import hte_bundles as HB
+    own = [h["universe"], *(h.get("alt_universes") or [])]
+    fam = next((f["hypotheses"] for f in doc["families"] if any(x is h for x in f["hypotheses"])), [h])
+    declared = {frozenset(doc["universes"][u]["instruments"])
+                for x in fam for u in [x["universe"], *(x.get("alt_universes") or [])]}
     out = []
-    for u in [h["universe"], *(h.get("alt_universes") or [])]:
+    for u in own:
         sub = HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, doc["universes"][u]["instruments"])
-        if sub is not None:
+        if sub is not None and frozenset(sub) not in declared:
+            declared.add(frozenset(sub))
             out.append((u, tuple(sub)))
     return out
 
 
 def sr1_spec(fam: dict, h: dict, doc: dict, u: str, kept: tuple, parent: dict) -> dict:
     """The restricted hypothesis of SR/1 on universe ``u``: the parent's signal, grid and data on the kept
-    instruments, universe ``<u>~SR1``, with the rule, the parent and the kept and dropped lists in its identity."""
-    u2 = f"{u}~SR1"
+    instruments, universe ``<u>~SR1[-<dropped>]``, with the rule, the parent and the kept and dropped lists in its
+    identity."""
+    dropped = sorted(set(doc["universes"][u]["instruments"]) - set(kept))
+    u2 = sr1_name(u, dropped)
     doc2 = {**doc, "universes": {**doc["universes"], u2: {**doc["universes"][u], "instruments": list(kept)}}}
     h2 = {**h, "universe": u2, "alt_universes": []}
-    dropped = sorted(set(doc["universes"][u]["instruments"]) - set(kept))
     return hypothesis_spec(fam, h2, doc2, restricted={
         "rule": "SR/1", "rule_sha256": hashlib.sha256(SR1_RULE.encode()).hexdigest(),
-        "parent": S.spec_id(parent), "parent_universe": u, "kept": sorted(kept), "dropped": dropped})
+        "parent": S.spec_id(parent), "parent_universe": u, "universe": u2, "kept": sorted(kept),
+        "dropped": dropped})
 
 
 def build(doc: dict) -> list[Built]:

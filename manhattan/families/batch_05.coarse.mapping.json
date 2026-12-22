@@ -95,11 +95,11 @@
      "bindings_per_variant": 48,
      "domain": "commodities_daily",
      "executables": 1152,
-     "executables_sha256": "ca3718532950fa41be4bab43e5aa8b879960094870c6a4dc74b4b57ab5b4ed8f",
-     "id": "AH-29880b73364d47cb",
+     "executables_sha256": "a76ae9e06de98d02121fcc0a7aea77cb49b954a9f387242e929d06501f553cc3",
+     "id": "AH-75a9d36459c2bb18",
      "kind": "series_ts",
      "track": "commodities",
-     "universe": "U_INDCMD4~SR1",
+     "universe": "U_INDCMD4~SR1[-ALI]",
      "variants": 24
     }
    ],

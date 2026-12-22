@@ -1464,27 +1464,38 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
 #       spread, whose legs are the hypothesis);
 #   (b) at least two instruments and at least half of the universe remain (series_xs keeps n_long <= half);
 #   (c) every dropped instrument is blocked for a permanent reason (a temporary one, such as the re-export, waits).
-# The restricted universe is "<universe>~SR1": a new universe id, so its executables are new identities. Adopted
-# into the census (02-D19): catalogue.build registers each ~SR1 hypothesis right after its parent, the servable set
-# is fixed on POST_REEXPORT_LAYOUT, and convert's manifest records the rule, its hash and every (kept, dropped).
-SR1_PERMANENT = ("not in subscription",)
+# The restricted universe is named by its content, "<universe>~SR1[-<dropped>]" (chat 04's W2): a new universe
+# id, so its executables are new identities. Adopted into the census (02-D19): catalogue.build registers each
+# ~SR1 hypothesis right after its parent, the servable set is fixed on POST_REEXPORT_LAYOUT, and convert's manifest
+# records the rule, its hash and every (kept, dropped). Chat 04's review (docs/manhattan/SR1_REVIEW.md):
+#   W1  no alias: a kept set equal to a universe the hypothesis already declares is not added, and convert refuses
+#       a manifest with two converted rows on one HTE spec;
+#   W2  retirement: if a dropped instrument becomes served (subscribed), the ~SR1 hypothesis leaves the census
+#       before the next freeze and is never run beside the full universe (convert refuses it on such a panel);
+#   W4  series_xs keeps at least three instruments (two would be a spread on the pair);
+#   W5  permanence comes from the structured set NOT_IN_SUBSCRIPTION, never from a reason's text; a delisted
+#       contract (LBS) is excluded (dropping a dead contract is a survivorship choice).
+SR1_DELISTED = frozenset({"LBS"})
+SR1_PERMANENT_ROOTS = NOT_IN_SUBSCRIPTION - SR1_DELISTED
 SR1_KINDS = ("scheduled_window", "event_window", "series_ts", "series_xs")
+SR1_MIN_KEPT = {"series_xs": 3}
 
 
 def _sr1_subset(h: dict, layout: dict, root_map: dict, instruments) -> tuple | None:
     """The served instruments of a universe under SR/1, or None when the rule does not apply."""
-    if h["signal"]["kind"] not in SR1_KINDS:
+    kind = h["signal"]["kind"]
+    if kind not in SR1_KINDS:
         return None
     keep, drop = [], []
     for ins in instruments:
-        hit, why = _locate(layout, root_map, ins)
+        hit, _ = _locate(layout, root_map, ins)
         if hit is not None:
             keep.append(ins)
-        elif why and any(k in why for k in SR1_PERMANENT):
+        elif ins not in UNMAPPED and root_map.get(ins) in SR1_PERMANENT_ROOTS:
             drop.append(ins)
         else:
             return None                                   # a temporary block: wait, do not restrict
-    if not drop or len(keep) < 2 or 2 * len(keep) < len(instruments):
+    if not drop or len(keep) < SR1_MIN_KEPT.get(kind, 2) or 2 * len(keep) < len(instruments):
         return None
     return tuple(keep)
 
@@ -1516,9 +1527,11 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                              "reason": f"domain {h['domain']} has no HTE panel domain (no EM swap source, 03-D9)"})
                 continue
             jobs = [(hyp_spec, ah, uni, unis, None) for uni in [h["universe"], *(h.get("alt_universes") or [])]]
+            sr1_of = {}
             for u, kept in C.sr1_universes(h, doc):           # SR/1 (02-D19): right after the parent
                 r_spec = C.sr1_spec(fam_spec, h, doc, u, kept, hyp_spec)
-                u2 = f"{u}~SR1"
+                u2 = r_spec["restricted"]["universe"]
+                sr1_of[u] = u2
                 jobs.append((r_spec, S.spec_id(r_spec), u2, {**unis, u2: {**unis[u], "instruments": list(kept)}},
                              {"rule": "SR/1", "parent": ah, "parent_universe": u, "kept": sorted(kept),
                               "dropped": r_spec["restricted"]["dropped"]}))
@@ -1531,6 +1544,12 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
                 if restricted:
                     row["restricted"] = restricted
+                    served = [x for x in restricted["dropped"] if _locate(layout, root_map, x)[0] is not None]
+                    if served:                                 # W2: the full universe replaces it
+                        tname, grid = None, (f"SR/1 retired: dropped {served} served on this panel; the full "
+                                             "universe replaces the restricted one (never both)")
+                elif uni in sr1_of:
+                    row["sr1"] = sr1_of[uni]                   # W6: this universe runs restricted under SR/1
                 if tname is None:
                     rows.append({**row, "converted": False, "reason": grid})
                     continue
@@ -1545,6 +1564,13 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                              "candidates": R.grid_size(spec)})
                 links.append((spec, job_spec, uni))
                 formulas.update(DC.used_by(h, unis_j[uni]["instruments"]))
+    seen = {}
+    for r in rows:                                          # W1: one strategy never counted twice
+        if r["converted"]:
+            if r["hte_spec"] in seen:
+                raise ConvertError(f"duplicate HTE spec {r['hte_spec']}: {seen[r['hte_spec']]} and "
+                                   f"{r['key']} {r['universe']}")
+            seen[r["hte_spec"]] = f"{r['key']} {r['universe']}"
     manifest_links = links
     reasons = {}
     for r in rows:
