@@ -96,11 +96,19 @@ def test_a_member_without_a_series_tonight_is_missing_not_a_crash():
 
 
 def test_no_records_are_written_without_the_start_up_window():
+    """Chat 03, after master's G3 decision (STARTUP_STATE_REVIEW, last section): E4's "write nothing" became
+    "decide coverage once". With only the forward window, the family is decided short at its first test week's due
+    day: the burn-in fallback (C9 rule 4) is recorded on a public eprocess_coverage record, and its burn-in weeks
+    place no bet. The runner does not run the step at all while the start-up window is off (U2)."""
+    from manhattan.ops import startup_state as SS
     fa = _freeze(["XA"])
     fwd = [d.isoformat() for d in DAYS[FREEZE:]]
     with ER.rehearsal():
-        try:
-            its, _ = ES.weekly_intents([fa], {"XA": (fwd, A[FREEZE:])}, ASOF)
-        except ValueError:
-            return                                                       # refused: the fix
-    assert its == []
+        its, _ = ES.weekly_intents([fa], {"XA": (fwd, A[FREEZE:])}, ASOF)
+    cov = [i for i in its if i.type == "eprocess_coverage"]
+    assert len(cov) == 1 and cov[0].payload["burn_in"] == ["h", "portfolio"]
+    burn = [i.payload["values"]["components"]["portfolio"] for i in its if i.type == "eprocess_week"]
+    burn = [w for w in burn if w.get("burn_in")]
+    assert burn and not any(w["bet"] for w in burn)
+    with pytest.raises(SS.StartupStateError):
+        SS.series(None, DAYS[FREEZE], DAYS[FREEZE + 1])                  # no e-process series while the flag is off

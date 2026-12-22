@@ -100,6 +100,27 @@ def sealed_payload(vals: dict, label: str) -> dict:
     return {"values": vals}
 
 
+def canonical(obj):
+    """Review G2/U7 (decided by master): floats rounded to 12 significant digits before they are sealed or
+    digested, so a last-bit difference (numpy, BLAS) never reads as a changed record."""
+    if isinstance(obj, float):
+        return obj if not math.isfinite(obj) else float(f"{obj:.12g}")
+    if isinstance(obj, dict):
+        return {k: canonical(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [canonical(v) for v in obj]
+    if isinstance(obj, np.floating):
+        return canonical(float(obj))
+    return obj
+
+
+def startup_digest(st: dict) -> str:
+    """The public digest of one executable's start-up history: its dates and net returns (rounded, U7). The freeze
+    record and the nightly check (``ops.startup_state.matches_freeze``) use this one function."""
+    return public_digest(canonical({"dates": [str(d)[:10] for d in st.get("dates", [])],
+                                    "net": [float(v) for v in st.get("net", [])]}))
+
+
 def public_digest(obj) -> str:
     """The public digest of sealed content: HMAC-SHA256 under the pepper when sealing is on (review R5); a plain
     SHA-256 only in a rehearsal."""
@@ -168,7 +189,9 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
     return {"batch": batch, "N_F": N_F, "families": pub,
             "core_factors_sha256": core_factors["sha256"] if core_factors else None,
             "unhedged_for_life": bool(unhedged_for_life),
-            "startup_sha256": {x: public_digest(v) for x, v in sorted(startup.items())},
+            "startup_sha256": {x: startup_digest(v) for x, v in sorted(startup.items())},
+            "hedge_window_short": {x: startup_recorded(v) for x, v in sorted(startup.items())
+                                   if startup_recorded(v) < L_BETA},           # C9-A1: listed when below 756
             "factors_sha256": public_digest(factors),
             "startup_days": {x: startup_recorded(v) for x, v in sorted(startup.items())},
             "startup_reconstructed_days": {x: int(sum(bool(r) for r in v.get("reconstructed", [])))
@@ -238,7 +261,7 @@ def weeks_of(days: list[str]) -> list[list[int]]:
 
 
 def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = EP.C_WEEKLY,
-                    target_ann: float = TARGET_ANN, burn_in: bool = False, mult=None) -> list[dict]:
+                    target_ann: float = TARGET_ANN, burn_in: bool = False) -> list[dict]:
     """Every test week of one component from week index ``first_week`` (the first week after enrolment): the
     section 6.1-6.4 quantities and the guard and tail states, each with the hash chain of its input days.
 
@@ -249,14 +272,15 @@ def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = 
     - **VR window** (review E1): the last 252 *recorded* standardised days before the week, on the component's own
       calendar. Fail-closed: a week with fewer than 252 recorded days before it places no bet (``stats.eprocess``
       would return VR = 1 there).
-    - **Scale** (review E1): ``s_w = s_d · √(recorded days in the week) · √(weeks spanned)``. ``mult`` counts the
-      days a slot holds (a late value that entered as a gap return adds one; review E2).
+    - **Scale** (review G1, decided by master): ``s_w = s_d · √(trading days covered since the last recorded
+      week)``: the days of this week and of every open week before it, counted once whether their values arrived
+      on time, late (as a gap return, E2) or never. A plain gap week followed by a full one gives ``s_d·√10``
+      (3.1 §6.6's ``s·√k``), and so does a whole week that arrived late.
     - ``week`` is the absolute calendar week (:func:`week_id`).
     - **Burn-in fallback** (``burn_in``: a member had fewer than 252 recorded start-up days): weeks starting within
       the first 252 forward trading days place no bet and enter no statistic (section 2.2)."""
     P = np.asarray(P, dtype=float)
     rec = np.isfinite(P)
-    mult = np.ones(P.size) if mult is None else np.asarray(mult, dtype=float)
     floor = 0.5 * target_ann / math.sqrt(252.0)
     k_before = np.concatenate([[0], np.cumsum(rec)])                 # recorded days before day d
     s_rec = EP.daily_scale(np.append(P[rec], 0.0), floor)            # s_rec[k]: from the first k recorded days
@@ -273,12 +297,15 @@ def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = 
     ntrunc, worst = 0, math.inf
     var_m = None
     pending = 0                                                       # open weeks waiting for a recorded day
+    since = None                                                      # first day after the last recorded week
     P_rec = P[rec]
     for w, idx in enumerate(wk):
         chain = hashlib.sha256((chain + json.dumps([[days[i], None if not rec[i] else round(float(P[i]), 12)]
                                                     for i in idx])).encode()).hexdigest()
         if w < first_week:
             continue
+        if since is None:
+            since = idx[0]
         d0 = idx[0]
         k0 = int(k_before[d0])
         n_rec = int(rec[idx].sum())
@@ -294,8 +321,9 @@ def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = 
         u = np.arange(k0)
         num = float(np.sum(a ** (k0 - 1 - u) * P_rec[:k0] ** 2))        # the EWMA's two running sums
         den = float(np.sum(a ** (k0 - 1 - u)))
-        n_days = float(mult[idx][rec[idx]].sum())
-        s_w = math.sqrt(n_days) * float(s_d[d0]) * math.sqrt(weeks_spanned)
+        covered = idx[-1] - since + 1                                  # trading days since the last recorded week
+        since = idx[-1] + 1
+        s_w = math.sqrt(covered) * float(s_d[d0])
         P_w = float(np.nansum(P[idx]))
         Z = P_w / s_w
         Y = max(Z, -c)
@@ -306,7 +334,7 @@ def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = 
         bet = bool(full and vr <= EP.VR_LIMIT and not in_burn)
         if bet:
             logw += np.log1p(lam * Y)
-        snap = {**base, "open": False, "weeks_spanned": weeks_spanned, "ewma": {"num": num, "den": den},
+        snap = {**base, "open": False, "weeks_spanned": weeks_spanned, "days_covered": covered, "ewma": {"num": num, "den": den},
                 "P_w": P_w, "s_w": s_w, "Z_w": Z, "Y_w": Y, "vr": vr,
                 "vr_window_recorded": int(win.size), "burn_in": bool(in_burn), "bet": bet,
                 "log_wealth": [float(x) for x in logw], "wealth": float(np.exp(logw).mean())}
@@ -358,12 +386,14 @@ def _due_day(day: str) -> str:
     return (date.fromisoformat(day) + timedelta(days=DUE_LAG_DAYS)).isoformat()
 
 
-def late_shift(days: list[str], r, seen, first_fwd: int, trading=None) -> tuple[np.ndarray, np.ndarray]:
+def late_shift(days: list[str], r, seen, first_fwd: int, trading=None, asof=None) -> tuple[np.ndarray, np.ndarray]:
     """Review E2: a forward value first seen after its week was due (the week's last day + 7) never rewrites that
     week. It is missing on its own day and enters the next week that is due on or after the day it was seen, as a
     gap return added to that week's first trading day (``mult`` counts the days a slot holds). A value whose
     receiving week is beyond ``days`` waits for a later night. Start-up days (before ``first_fwd``) are state, not
-    test weeks, and are never moved. ``seen``: first-seen days (ISO, or None: on time)."""
+    test weeks, and are never moved. ``seen``: first-seen days (ISO). Review G0 (decided by master): a value whose
+    first-seen day is unknown (None) is taken as seen tonight (``asof``), never as on time. ``mult`` is kept for the
+    record only; the scale counts the days covered (G1)."""
     r = np.asarray(r, dtype=float).copy()
     mult = np.ones(r.size)
     if seen is None:
@@ -377,7 +407,7 @@ def late_shift(days: list[str], r, seen, first_fwd: int, trading=None) -> tuple[
     orig = r.copy()
     moves = []
     for i in range(first_fwd, len(days)):
-        s = seen[i]
+        s = seen[i] if seen[i] is not None else (None if asof is None else str(asof)[:10])
         if s is None or not np.isfinite(orig[i]) or str(s)[:10] <= due[of[i]]:
             continue
         r[i] = np.nan
@@ -444,14 +474,17 @@ def _component_order(snaps: dict) -> list:
 
 
 def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | None = None, factors=None,
-                 factor_cost=None, *, calendars: dict | None = None, seen: dict | None = None) -> dict:
+                 factor_cost=None, *, calendars: dict | None = None, seen: dict | None = None, asof=None,
+                 burn_in: dict | None = None) -> dict:
     """``{family: [per-week {component: snapshot}]}`` for every enrolled family (section 6.5 components). A family
     with an ``enrolment_time`` gets its first test week from it (:func:`first_test_week`), and a different
     ``first_week`` is refused. ``first_week`` is needed only for families without one (reference checks).
 
     Review E1-E3: each family runs on its own members' calendar (``calendars``: {executable: days it trades};
     every day by default), so another family's holidays are not gaps. ``seen``: {executable: first-seen day per
-    day of ``days``}, for :func:`late_shift`. A member missing from ``net`` is missing on every day."""
+    day of ``days``}, for :func:`late_shift` (``asof``: tonight, for unknown first-seen days, G0). A member missing
+    from ``net`` is missing on every day. ``burn_in``: {family: {component: True}}, the coverage decision of review
+    G3 (the burn-in fallback decided at the first test week's due day), added to the freeze record's own."""
     out = {}
     at = {d: i for i, d in enumerate(days)}
     for f in freeze["families"]:
@@ -472,7 +505,7 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | No
             fw = int(given)
         wk = weeks_of(fdays)
         first_fwd = wk[fw][0] if fw < len(wk) else len(fdays)
-        trading, fnet, fmult = {}, {}, {}
+        trading, fnet = {}, {}
         for m in f["members"]:
             x = m["executable"]
             cal = (calendars or {}).get(x)
@@ -480,17 +513,12 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | No
             if x not in net:
                 continue
             sx = (seen or {}).get(x)
-            fnet[x], fmult[x] = late_shift(fdays, np.asarray(net[x], float)[ix],
-                                           None if sx is None else [sx[i] for i in ix], first_fwd, trading[x])
+            fnet[x], _ = late_shift(fdays, np.asarray(net[x], float)[ix],
+                                    None if sx is None else [sx[i] for i in ix], first_fwd, trading[x], asof)
         C = None if factors is None or np.size(factors) == 0 else np.asarray(factors, float)[ix]
         comp = family_components(fdays, f["members"], fnet, C, factor_cost, trading)
-        mrows = [np.where(np.isfinite(fnet[x]) & trading[x], fmult[x], np.nan) for x in fnet]
-        M = None
-        if mrows:
-            a = np.array(mrows)
-            M = np.where(np.isfinite(a).any(axis=0), np.nanmax(np.where(np.isfinite(a), a, -np.inf), axis=0), 1.0)
-        burn = f.get("burn_in", {})
-        per = {k: component_weeks(fdays, v, fw, burn_in=bool(burn.get(k, False)), mult=M) for k, v in comp.items()}
+        burn = {**f.get("burn_in", {}), **((burn_in or {}).get(f["family"]) or {})}
+        per = {k: component_weeks(fdays, v, fw, burn_in=bool(burn.get(k, False))) for k, v in comp.items()}
         n = min(len(v) for v in per.values())
         if f.get("unhedged_for_life"):                       # carried on every record of the family
             for v in per.values():
@@ -502,7 +530,7 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | No
 
 # ------------------------------------------------------------------------------------------------- 4. e-LOND
 
-def elond_path(freezes, weeks: dict) -> list[dict]:
+def elond_path(freezes, weeks: dict, idle: dict | None = None) -> list[dict]:
     """Section 6.8 on one calendar clock over **every** freeze record (review R6). ``freezes``: one freeze record
     or a list in enrolment order; ``weeks``: :func:`week_records` for all their families (one shared day list, so
     a snapshot's ``week`` is the calendar week).
@@ -511,7 +539,11 @@ def elond_path(freezes, weeks: dict) -> list[dict]:
     from the earliest family's first test week, a family is enrolled from its own first test week. ``R(t−)``
     counts the rejections of every enrolled family. Family wealth is the mean of its components. The guard is the
     leading component's lower end above zero, with ties broken by component order (review R14). An open week (no
-    capture) has no guard. ``week_index`` counts from the earliest first test week."""
+    capture) has no guard. ``week_index`` counts from the earliest first test week.
+
+    ``idle`` (review G3): {family: first test week id} for enrolled families with no records tonight (a member's
+    series is absent, or its start-up check failed). They count at wealth 1 with no guard from that week, which
+    places no bet and leaves the e-LOND budget and validity unchanged."""
     frs = freezes if isinstance(freezes, list) else [freezes]
     fam_rows = [f for fr in frs for f in fr["families"]]
     fams = [f["family"] for f in fam_rows]
@@ -519,10 +551,14 @@ def elond_path(freezes, weeks: dict) -> list[dict]:
         raise ValueError("a family is enrolled twice")
     g = np.array([f["gamma_position"]["gamma"] for f in fam_rows])
     by_week = {f: {next(iter(s.values()))["week"]: s for s in weeks.get(f, [])} for f in fams}
+    idle = idle or {}
     starts = {f: min(by_week[f]) for f in fams if by_week[f]}
+    starts.update({f: w for f, w in idle.items() if f in fams and not by_week[f]})
     if not starts:
         return []
-    w0, w1 = min(starts.values()), max(max(by_week[f]) for f in starts)
+    if not any(by_week[f] for f in starts):
+        return []
+    w0, w1 = min(starts.values()), max(max(by_week[f]) for f in starts if by_week[f])
     alive = {f: True for f in fams}
     R, out = 0, []
     for t, w in enumerate(range(w0, w1 + 1)):
@@ -530,6 +566,8 @@ def elond_path(freezes, weeks: dict) -> list[dict]:
         for f in fams:
             snaps = by_week[f].get(w)
             if snaps is None:
+                if f in idle and not by_week[f] and w >= idle[f]:
+                    W[f], G[f] = 1.0, False                              # idle: wealth 1, no guard (G3)
                 continue
             W[f] = float(np.mean([s["wealth"] for s in snaps.values()]))
             order = _component_order(snaps)
@@ -551,7 +589,7 @@ def elond_path(freezes, weeks: dict) -> list[dict]:
 
 def sealed_week(family: str, snaps: dict) -> dict:
     wk = next(iter(snaps.values()))
-    vals = {"family": family, "components": snaps}
+    vals = canonical({"family": family, "components": snaps})
     return {"family": family, "week_first_day": wk["first_day"], "week_last_day": wk["last_day"],
             "unhedged_for_life": bool(wk.get("unhedged_for_life", False)),
             "input_sha256": {k: public_digest(v["input_sha256"]) for k, v in sorted(snaps.items())},
@@ -560,6 +598,7 @@ def sealed_week(family: str, snaps: dict) -> dict:
 
 
 def sealed_elond(step: dict, week_last_day: str) -> dict:
+    step = canonical(step)
     return {"week_last_day": week_last_day, "payload_sha256": public_digest(step),
             **sealed_payload(step, f"eprocess_elond|{week_last_day}")}
 
@@ -582,7 +621,8 @@ def _same(a, b, key=None) -> bool:
 
 
 def verify_weeks(freezes, days: list[str], net: dict, first_week: dict | None, opened_weeks: dict,
-                 opened_elond: list[dict], factors=None, factor_cost=None, *, calendars=None, seen=None) -> bool:
+                 opened_elond: list[dict], factors=None, factor_cost=None, *, calendars=None, seen=None,
+                 asof=None, burn_in=None, idle=None) -> bool:
     """At evaluation: recompute every snapshot and the e-LOND path from the opened daily values. Decisions (bets,
     open and burn-in weeks, the guard's verdict, rejections and their weeks, R) and hash chains must be exactly
     equal. Floats must be equal within ``RTOL``/``ATOL`` (review R7)."""
@@ -590,7 +630,7 @@ def verify_weeks(freezes, days: list[str], net: dict, first_week: dict | None, o
     again: dict = {}
     for fr in frs:
         again.update(week_records(fr, days, net, first_week, factors, factor_cost, calendars=calendars,
-                                  seen=seen))
-    path = elond_path(frs, again)
+                                  seen=seen, asof=asof, burn_in=burn_in))
+    path = elond_path(frs, again, idle)
     guard = lambda p: [{**x, "guard_holds": x["guard"]} for x in p]           # noqa: E731
     return _same(again, opened_weeks) and _same(guard(path), guard(opened_elond))

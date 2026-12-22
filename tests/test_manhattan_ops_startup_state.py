@@ -32,81 +32,113 @@ def W(purpose, start, end, *, id=None, role="forward", domain="syn_daily", data_
     return NS(id=id or purpose, purpose=purpose, start=start, end=end, role=role, domain=domain, data_hash=data_hash)
 
 
+FREEZE = FIRST - timedelta(days=1)                       # the registration day; the first session after it
+
+
 def _ev():
     return W("evaluation", FIRST, FIRST + timedelta(days=30))
 
 
 def _ss():
-    return W("startup_state", *SS.bounds(FIRST))
+    return W("startup_state", *SS.bounds(FREEZE, FIRST))
 
 
 def _warm(days=60):
-    lo = SS.bounds(FIRST)[0]
+    lo = SS.bounds(FREEZE, FIRST)[0]
     return W("signal_warmup", lo - timedelta(days=days), lo - timedelta(days=1))
 
 
 def test_the_flag_ships_off_and_off_changes_nothing():
     assert SS.ENABLED is False
-    assert SS.signal_start(FIRST) == FIRST and SS.warmup_end(FIRST) == FIRST - timedelta(days=1)
-    SS.check_declaration("forward_observation", [_warm(), _ev()], _ev())          # no start-up window: allowed
+    assert SS.signal_start(FREEZE, FIRST) == FIRST
+    SS.check_declaration("forward_observation", [_warm(), _ev()], _ev(), freeze=FREEZE)   # no start-up window
     with pytest.raises(SS.StartupStateError, match="disabled flag"):
-        SS.check_declaration("forward_observation", [_warm(), _ss(), _ev()], _ev())
+        SS.check_declaration("forward_observation", [_warm(), _ss(), _ev()], _ev(), freeze=FREEZE)
+    with pytest.raises(SS.StartupStateError, match="flag off"):                   # U2: no series while off
+        SS.series(_res(), FREEZE, FIRST)
 
 
 def test_declaration_rules_when_enabled(monkeypatch):
     monkeypatch.setattr(SS, "ENABLED", True)
     ev = _ev()
-    SS.check_declaration("forward_observation", [_warm(), _ss(), ev], ev)
-    SS.check_declaration("forward_observation", [_ss(), ev], ev)                    # no warm-up needed
-    assert SS.signal_start(FIRST) == SS.bounds(FIRST)[0]
-    lo, hi = SS.bounds(FIRST)
-    assert hi == FIRST - timedelta(days=1) and np.busday_count(lo, FIRST) >= SS.STARTUP_DAYS + 10
+    SS.check_declaration("forward_observation", [_warm(), _ss(), ev], ev, freeze=FREEZE)
+    SS.check_declaration("forward_observation", [_ss(), ev], ev, freeze=FREEZE)      # no warm-up needed
+    lo, hi = SS.bounds(FREEZE, FIRST)
+    assert SS.signal_start(FREEZE, FIRST) == lo and hi == FIRST - timedelta(days=1)
+    assert np.busday_count(lo, FREEZE) == SS.READ_WEEKDAYS                         # weekdays before the freeze
     bad = {
-        "only forward": ("screening", [_ss(), ev]),
-        "at most one": ("forward_observation", [_ss(), W("startup_state", lo, hi, id="b"), ev]),
-        "forward-role": ("forward_observation", [W("startup_state", lo, hi, role="exploration"), ev]),
-        "domain and data": ("forward_observation", [W("startup_state", lo, hi, domain="other"), ev]),
-        "runs from": ("forward_observation", [W("startup_state", lo + timedelta(days=1), hi), ev]),
-        "warm-up ends": ("forward_observation", [W("signal_warmup", lo - timedelta(days=9), hi), _ss(), ev]),
+        "only forward": ("screening", [_ss(), ev], FREEZE),
+        "at most one": ("forward_observation", [_ss(), W("startup_state", lo, hi, id="b"), ev], FREEZE),
+        "forward-role": ("forward_observation", [W("startup_state", lo, hi, role="exploration"), ev], FREEZE),
+        "domain and data": ("forward_observation", [W("startup_state", lo, hi, domain="other"), ev], FREEZE),
+        "runs from": ("forward_observation", [W("startup_state", lo + timedelta(days=1), hi), ev], FREEZE),
+        "warm-up ends": ("forward_observation", [W("signal_warmup", lo - timedelta(days=9), hi), _ss(), ev],
+                         FREEZE),
+        "freeze day": ("forward_observation", [_ss(), ev], None),
     }
-    for match, (kind, ws) in bad.items():
+    for match, (kind, ws, fz) in bad.items():
         with pytest.raises(SS.StartupStateError, match=match):
-            SS.check_declaration(kind, ws, ev)
+            SS.check_declaration(kind, ws, ev, freeze=fz)
+    later = FIRST + timedelta(days=30)                       # a first observation declared a month later (U1)
+    assert SS.bounds(FREEZE, later)[0] == lo                 # the read starts where it did: anchored to the freeze
 
 
-def _res(first=FIRST, days=500, seed=3):
+def _res(first=FIRST, days=1300, seed=3):
     d = np.arange(np.datetime64(first - timedelta(days=days)), np.datetime64(first + timedelta(days=20)))
     d = d[np.is_busday(d)]
     return NS(dates=d, net=np.random.default_rng(seed).normal(0, 0.01, d.size))
 
 
-def test_split_and_series_are_fixed_by_the_first_observation():
+def test_the_state_is_the_last_756_sessions_before_the_freeze(monkeypatch):
     res = _res()
-    st = SS.split(res, FIRST, reconstructed=lambda d: d < "2026-01-01")
-    lo, hi = (x.isoformat() for x in SS.bounds(FIRST))
-    assert st["dates"][0] >= lo and st["dates"][-1] <= hi and len(st["dates"]) >= SS.STARTUP_DAYS
-    assert len(st["net"]) == len(st["reconstructed"]) == len(st["dates"]) and any(st["reconstructed"])
-    assert ER.startup_recorded(st) == len(st["dates"])
-    days, net = SS.series(res, FIRST)
-    assert days[0] == st["dates"][0] and days[-1] > hi and len(days) == len(net)
-    assert SS.split(_res(days=900), FIRST)["dates"] == st["dates"]                 # longer history, same window
-    frz = {"startup_sha256": {"XB-1": ER.public_digest(st)}}
+    st = SS.split(res, FREEZE, reconstructed=lambda d: d < "2025-01-01")
+    assert len(st["dates"]) == SS.HEDGE_SESSIONS == 756 and st["dates"][-1] < FREEZE.isoformat()
+    assert len(st["net"]) == len(st["reconstructed"]) and any(st["reconstructed"])
+    assert ER.startup_recorded(st) == 756
+    assert SS.split(_res(days=1800), FREEZE)["dates"] == st["dates"]                # longer history, same state
+    short = SS.split(_res(days=500), FREEZE)
+    assert len(short["dates"]) < 756                                               # listed on the freeze (C9-A1)
+    monkeypatch.setattr(SS, "ENABLED", True)
+    days, net = SS.series(res, FREEZE, FIRST)
+    assert days[:756] == st["dates"] and days[756] >= FIRST.isoformat() and len(days) == len(net)
+    frz = {"startup_sha256": {"XB-1": ER.startup_digest(st)}}
     assert SS.matches_freeze(frz, "XB-1", st)
-    assert not SS.matches_freeze(frz, "XB-1", SS.split(_res(seed=4), FIRST))
+    assert not SS.matches_freeze(frz, "XB-1", SS.split(_res(seed=4), FREEZE))
     assert not SS.matches_freeze(frz, "XB-2", st)
+    with ER.rehearsal():
+        fr = ER.freeze_record("B", FREEZE.isoformat() + "T21:00:00Z",
+                              [{"family": "F", "members": [{"executable": "XB-1", "hypothesis": "h"},
+                                                           {"executable": "XB-2", "hypothesis": "h"}]}],
+                              0, {"XB-1": st, "XB-2": short}, {}, unhedged_for_life=True)
+    assert SS.matches_freeze(fr, "XB-1", st) and fr["hedge_window_short"] == {"XB-2": len(short["dates"])}
 
 
 def test_the_public_payload_check_catches_a_leak():
-    st = SS.split(_res(), FIRST)
+    st = SS.split(_res(), FREEZE)
     SS.assert_not_public(st, [{"date": "2026-11-16", "net": 0.123456789}])
     with pytest.raises(AssertionError, match="start-up value"):
         SS.assert_not_public(st, [{"net": round(st["net"][5], 12)}])
 
 
-def test_the_access_patch_still_applies_cleanly():
-    args = ["--check", "--reverse"] if PATCHED else ["--check"]          # in N1's review worktree it is applied
-    r = subprocess.run(["git", "apply", *args, str(PATCH)], cwd=ROOT, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
+def patches_apply_in_order(tmp_path) -> None:
+    """Both drafts on copies of the current files: applied in order (access, then the runner hook) when the tree is
+    unpatched; reversed in the reverse order when N1's merge has applied them (review U9)."""
+    import shutil
+    drafts = ROOT / "docs" / "manhattan" / "ops" / "drafts"
+    for f in ("manhattan/access.py", "manhattan/ops/runner.py", "manhattan/ops/blinding.py"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, tmp_path / f)
+    order = ["access-startup-state.patch", "runner-eprocess-step.patch"]
+    hook = "eprocess_weeks_due" in (ROOT / "manhattan/ops/blinding.py").read_text()
+    steps = ([(p, ["-R"]) for p in reversed(order)] if PATCHED and hook else
+             [(order[0], ["-R"])] if PATCHED else [(p, []) for p in order])
+    for p, args in steps:
+        r = subprocess.run(["git", "apply", *args, str(drafts / p)], cwd=tmp_path, capture_output=True, text=True)
+        assert r.returncode == 0, (p, args, r.stderr)
+
+
+def test_the_access_patch_still_applies_cleanly(tmp_path):
+    patches_apply_in_order(tmp_path)
 
 
 # ------------------------------------------------------------------ with the patch applied (N1's review)
@@ -136,7 +168,8 @@ def test_patched_flag_off_refuses_a_declared_startup_window(setup):
                             ("synthetic",))
     start = date.fromisoformat(reg["first_observation"])
     ws = tuple(x for x in att.windows if x.purpose == "evaluation") + (
-        A.DeclaredWindow("s", exe.universe.domain, *SS.bounds(start), roles.FORWARD, SS.PURPOSE, store.data_hash()),)
+        A.DeclaredWindow("s", exe.universe.domain, *SS.bounds(date.fromisoformat(reg["registration_utc"][:10]), start),
+                         roles.FORWARD, SS.PURPOSE, store.data_hash()),)
     with pytest.raises(A.AccessError, match="disabled flag"):
         A.register_store_attempts(w, [A.StoreAttempt(att.kind, att.identity, ws, att.subject, freeze=att.freeze)],
                                   fence=A.verified_fence(__import__("manhattan_attempt_fixtures").HEAD))
@@ -157,11 +190,13 @@ def test_patched_enabled_startup_values_reach_no_public_payload(setup, monkeypat
     w, ctx, reg, exe, fs, store = _one_ctx(setup)
     start = date.fromisoformat(reg["first_observation"])
     purposes = {x.purpose: x for x in ctx._windows.values()}
-    assert SS.PURPOSE in purposes and (purposes[SS.PURPOSE].start, purposes[SS.PURPOSE].end) == SS.bounds(start)
+    fz = date.fromisoformat(reg["registration_utc"][:10])
+    assert SS.PURPOSE in purposes and (purposes[SS.PURPOSE].start, purposes[SS.PURPOSE].end) == SS.bounds(fz, start)
     its, _ = R.observation_intents(w, fs, store, reg, exe, date(2026, 11, 16), attempt=ctx)
     res = A._BOUND[ctx.attempt_id][0]
-    st = SS.split(res, start)
-    assert ER.startup_recorded(st) >= SS.STARTUP_DAYS                               # the C9 state has its days
+    st = SS.split(res, fz)
+    assert ER.startup_recorded(st) >= SS.STATE_SESSIONS                             # the C9 state has its days
+    assert all(d < fz.isoformat() for d in st["dates"])                             # U1: all before the freeze
     assert its and all(i.payload["date"] >= start.isoformat() for i in its)    # observations: forward days only
     done = A.completion(ctx, w, its)
     A.commit_results(w, its, [done], "startup-test")
@@ -194,7 +229,8 @@ def test_patched_enabled_startup_overlapping_a_reserve_is_refused(setup, tmp_pat
     manifest, specs = R.load_batch(setup["cfg"](date(2026, 11, 16)).batches_dir, 1)
     exe = next(x for x in R.batch_executables(specs) if R.prediction_id(R.S.spec_hash(manifest), x.spec_hash)
                == reg["prediction"])
-    mid = (SS.bounds(date.fromisoformat(reg["first_observation"]))[0] + timedelta(days=200)).isoformat()
+    mid = (SS.bounds(date.fromisoformat(reg["registration_utc"][:10]), date.fromisoformat(reg["first_observation"]))[0]
+           + timedelta(days=200)).isoformat()
     vf, commit = _verified_fence_with(tmp_path, f"""exploration:\n  data_end: "2019-12-31"\nreserve:\n  enabled: false
   windows: {{{exe.universe.domain}: {{start: {mid}, end: {mid}}}}}\n""")
     attempt = R.forward_attempt(reg, exe, date(2026, 11, 16), "d" * 64, R.code_identity(commit), ("synthetic",))

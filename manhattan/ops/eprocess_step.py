@@ -73,65 +73,178 @@ def due(last_day: str, asof: date) -> bool:
     return date.fromisoformat(last_day) + timedelta(days=LAG_DAYS) <= asof
 
 
-def _write_or_conflict(key, intent, have, counts, out) -> None:
-    """Review E2: a key already in the store is compared by its public digest. The same digest is skipped (a
-    duplicate); a different one is written again, so the store records a ``conflict``, never an overwrite and
-    never a silent skip."""
+def _stored_differs(key, intent, have) -> bool | None:
+    """None: not stored; False: stored with the same public digest (a duplicate); True: a different digest."""
     old = have(key) if have is not None else None
     if old is None:
-        out.append(intent)
-    elif (old.get("payload") or {}).get("payload_sha256") != intent.payload.get("payload_sha256"):
-        counts["conflicts"] += 1
-        out.append(intent)
+        return None
+    return (old.get("payload") or {}).get("payload_sha256") != intent.payload.get("payload_sha256")
+
+
+def _first_test(f: dict, fdays: list[str]) -> tuple[int, str]:
+    """A family's first test week (absolute week id) and its due day (its last day + 7, section 6.6), on the
+    family's own days, or on weekdays when no member has a series tonight."""
+    freeze_day = str(f["enrolment_time"])[:10]
+    if not fdays or fdays[-1] <= freeze_day:
+        d0 = date.fromisoformat(freeze_day)
+        fdays = [(d0 + timedelta(days=k)).isoformat() for k in range(-7, 22)
+                 if (d0 + timedelta(days=k)).weekday() < 5]
+    wk = ER.weeks_of(fdays)
+    fw = ER.first_test_week(fdays, f["enrolment_time"])
+    idx = wk[min(fw, len(wk) - 1)]
+    return ER.week_id(fdays[idx[0]]), ER._due_day(fdays[idx[-1]])
+
+
+def _recorded_by(f: dict, x: str, days, net, cal, seen, cutoff: str, asof: date) -> int:
+    """Start-up days of member ``x`` (before the family's first test week) with a value first seen by ``cutoff``.
+    A value with an unknown first-seen day counts as seen tonight (G0); with no first-seen data at all (an old
+    caller) every value counts as on time."""
+    fdays = ER.family_days(f, days, cal)
+    wk = ER.weeks_of(fdays)
+    fw = ER.first_test_week(fdays, f["enrolment_time"])
+    first_test_day = fdays[wk[fw][0]] if fw < len(wk) else "9999-12-31"
+    at = {d: k for k, d in enumerate(days)}
+    sx = seen.get(x)
+    n = 0
+    for d in fdays:
+        if d >= first_test_day or (cal.get(x) is not None and d not in cal[x]):
+            continue
+        k = at[d]
+        if not np.isfinite(net[x][k]):
+            continue
+        s = None if sx is None else (sx[k] if sx[k] is not None else asof.isoformat())
+        n += int(s is None or s <= cutoff)
+    return n
 
 
 def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, factors=None,
-                   factor_cost=None) -> tuple[list[ST.Intent], dict]:
-    """The intents of tonight's due weeks, and counts (review E1-E5 applied).
+                   factor_cost=None, check_startup: bool | None = None) -> tuple[list[ST.Intent], dict]:
+    """The intents of tonight's due weeks, and counts (reviews E1-E5, U2/U8 and G0-G3 applied).
 
-    - Each family runs on its own members' calendar; a member missing from ``series`` is missing on every day.
-    - A value first seen after its week was due enters the next due week (``eprocess_record.late_shift``).
-    - **E4:** nothing is written for a family until every member has its 252 recorded start-up days (or its
-      component declared a burn-in at the freeze); while any family waits, no e-LOND step is written either,
-      because the e-LOND path covers every enrolled family.
-    - ``have(key)`` (the store's ``get``): an existing record with the same digest is skipped; a different digest
-      is written again and the store records a conflict (E2)."""
+    - Each family runs on its own members' calendar. A value first seen after its week was due enters the next due
+      week (``eprocess_record.late_shift``); an unknown first-seen day is tonight (G0); ``s_w`` counts the trading
+      days covered (G1).
+    - **Coverage, decided once (G3).** With the C9 start-up wired (``check_startup``, default
+      ``startup_state.ENABLED``), it is a freeze fact: the freeze record's ``startup_days`` and ``burn_in``, and each
+      night every member's start-up state must match the frozen digest (U8); a mismatch stops that family only.
+      Otherwise it is decided by the values first seen by the family's first test week's due day: a member short of
+      252 start-up days gets 3.1 §2.2's burn-in fallback (C9 rule 4) for its hypothesis component and the
+      portfolio, recorded once on a public ``eprocess_coverage`` record. A family is never waited for after that
+      day, so e-LOND waits at most until it, which is when the week becomes due anyway.
+    - **A member with no series tonight** (E3): its family writes nothing tonight (``families_waiting``) and enters
+      e-LOND idle, at wealth 1 with no guard (G3).
+    - **Conflicts stop (G2).** An existing key is compared by its public digest (canonical rounding): the same
+      digest is skipped; a different one is written once more, so the store records a ``conflict``, and that
+      family writes nothing after it tonight, and no e-LOND step is written, until the custodian resolves it.
+      ``families_stopped`` and ``conflicts`` are the health alarm."""
+    from . import startup_state as SS
+    check = SS.ENABLED if check_startup is None else bool(check_startup)
     days, net, cal, seen = _days_and_net(series)
-    weeks: dict = {}
-    waiting = []
+    out = []
+    counts = {"weeks_due": 0, "weeks_pending": 0, "elond_due": 0, "families": 0, "families_waiting": 0,
+              "families_stopped": 0, "conflicts": 0, "startup_mismatch": 0, "coverage_decided": 0}
+    write, idle, burn_extra, undecided = [], {}, {}, {}
     for fr in freezes:
         for f in fr["families"]:
-            if not ER.startup_covered(f, days, net, cal):
-                waiting.append(f["family"])
-        weeks.update(ER.week_records(fr, days, net, None, factors, factor_cost, calendars=cal, seen=seen or None))
-    out = []
-    counts = {"weeks_due": 0, "weeks_pending": 0, "elond_due": 0, "families": len(weeks),
-              "families_waiting": len(waiting), "conflicts": 0}
-    for fam, snaps in sorted(weeks.items()):
-        if fam in waiting:
-            continue
-        for s in snaps:
-            last = next(iter(s.values()))["last_day"]
+            counts["families"] += 1
+            fam, xs = f["family"], [m["executable"] for m in f["members"]]
+            first_wk, due_day = _first_test(f, ER.family_days(f, days, cal))
+            frozen = check and all(x in (fr.get("startup_sha256") or {}) for x in xs)
+            decided = frozen or asof.isoformat() >= due_day
+            if any(x not in net for x in xs):
+                counts["families_waiting"] += 1
+                if decided:
+                    idle[fam] = first_wk
+                else:
+                    undecided[fam] = first_wk
+                continue
+            if frozen:
+                fz = date.fromisoformat(str(f["enrolment_time"])[:10])
+                ok = all(SS.matches_freeze(fr, x, SS.state_of([d for d in days if d in cal[x]],
+                                                              [net[x][k] for k, d in enumerate(days) if d in cal[x]],
+                                                              fz)) for x in xs)
+                if not ok:                                   # U8: the start-up differs from the frozen one
+                    counts["startup_mismatch"] += 1
+                    counts["families_waiting"] += 1
+                    idle[fam] = first_wk
+                    continue
+                write.append((fr, f))
+                continue
+            if not decided:
+                if not ER.startup_covered(f, days, net, cal):
+                    counts["families_waiting"] += 1
+                    undecided[fam] = first_wk
+                continue                                     # nothing of this family is due before its due day
+            short = sorted({m["hypothesis"] for m in f["members"]
+                            if not f.get("burn_in", {}).get(m["hypothesis"])
+                            and _recorded_by(f, m["executable"], days, net, cal, seen, due_day, asof)
+                            < ER.STARTUP_DAYS})
+            burn = {h: True for h in short}
+            if burn:
+                burn["portfolio"] = True
+            rec = {"family": fam, "decided_on": due_day, "burn_in": sorted(burn),
+                   "rule": "C9 rule 4: start-up days first seen by the first test week's due day"}
+            rec["payload_sha256"] = ER.public_digest(rec)
+            key = ("eprocess_coverage", fam)
+            it = ST.Intent("eprocess_coverage", key, rec)
+            diff = _stored_differs(key, it, have)
+            if diff is None:
+                out.append(it)
+                counts["coverage_decided"] += 1
+            elif diff:
+                out.append(it)
+                counts["conflicts"] += 1
+                counts["families_stopped"] += 1
+                idle[fam] = first_wk
+                continue
+            burn_extra[fam] = burn
+            write.append((fr, f))
+    weeks: dict = {}
+    stopped = False
+    for fr, f in write:
+        fam = f["family"]
+        recs = ER.week_records({**fr, "families": [f]}, days, net, None, factors, factor_cost, calendars=cal,
+                               seen=seen or None, asof=asof, burn_in=burn_extra)[fam]
+        weeks[fam] = recs
+        for snaps in recs:
+            last = next(iter(snaps.values()))["last_day"]
             if not due(last, asof):
                 counts["weeks_pending"] += 1
                 continue
             counts["weeks_due"] += 1
             key = ("eprocess_week", fam, last)
-            _write_or_conflict(key, ST.Intent("eprocess_week", key, ER.sealed_week(fam, s)), have, counts, out)
-    if waiting:
-        return out, counts
+            it = ST.Intent("eprocess_week", key, ER.sealed_week(fam, snaps))
+            diff = _stored_differs(key, it, have)
+            if diff is None:
+                out.append(it)
+            elif diff:                                       # G2: record the conflict, then stop this family
+                out.append(it)
+                counts["conflicts"] += 1
+                counts["families_stopped"] += 1
+                stopped = True
+                break
+    if stopped or counts["families_stopped"]:
+        return out, counts                                   # G2: no e-LOND step while a family is stopped
     wk_last: dict = {}
-    for snaps in weeks.values():
-        for s in snaps:
-            c = next(iter(s.values()))
-            wk_last[c["week"]] = max(wk_last.get(c["week"], ""), c["last_day"])   # every family's week has ended
-    for step in ER.elond_path(freezes, weeks):
-        last = wk_last[step["week"]]
-        if not due(last, asof):
+    for recs in weeks.values():
+        for snaps in recs:
+            c = next(iter(snaps.values()))
+            wk_last[c["week"]] = max(wk_last.get(c["week"], ""), c["last_day"])
+    hold = min(undecided.values(), default=None)             # weeks an undecided family may still join
+    for step in ER.elond_path(freezes, weeks, idle):
+        last = wk_last.get(step["week"])
+        if last is None or not due(last, asof) or (hold is not None and step["week"] >= hold):
             continue
         counts["elond_due"] += 1
         key = ("eprocess_elond", "all", last)
-        _write_or_conflict(key, ST.Intent("eprocess_elond", key, ER.sealed_elond(step, last)), have, counts, out)
+        it = ST.Intent("eprocess_elond", key, ER.sealed_elond(step, last))
+        diff = _stored_differs(key, it, have)
+        if diff is None:
+            out.append(it)
+        elif diff:
+            out.append(it)
+            counts["conflicts"] += 1
+            break
     return out, counts
 
 

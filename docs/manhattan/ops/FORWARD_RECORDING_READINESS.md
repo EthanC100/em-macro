@@ -121,10 +121,11 @@ does not re-implement them.
 
 **Note for N1: the C9 start-up window (`manhattan/ops/startup_state.py`, `ENABLED = False`).**
 - **What.** A forward attempt declares a third window, `startup_state`: role forward, the evaluation window's
-  domain and data identity, from 380 calendar days before the first observation (at least 252 trading days) to the
-  day before it. The bounds are fixed by the first observation, so the e-process series never moves between
-  nights. The signal warm-up then ends the day before the start-up window. Like the warm-up, the window fails
-  closed on any configured reserve window (D-3).
+  domain and data identity, read from 830 weekdays before the freeze day to the day before the first observation.
+  The state taken from it is the executable's last 756 sessions strictly before the freeze day (C9-A1 rule 6;
+  revised after chat 04's U1, U3 and U5, section 2e), so the e-process series never moves between nights. The
+  signal warm-up then ends the day before the start-up window. Like the warm-up, the window fails closed on any
+  configured reserve window (D-3).
 - **Never displayed, never public.** The window's dates are public (part of the declaration); its values never are.
   `forward.plan` emits observations only from the first observation, and `access.result_fits` refuses any result
   dated before the evaluation window. The start-up net returns go only to the sealed `startup` of the
@@ -146,6 +147,30 @@ does not re-implement them.
   window is refused (D-3) and nothing is written.
 - **Not covered:** the core factors' 756-day hedge window (factor returns, not executables), which the freeze
   record also seals. It comes from the factor captures, not from an attempt window.
+
+## 2e. Chat 04's start-up window review (U1-U9) and E1-E5 fix review (G0-G3), fixed on this branch
+
+Chat 04's `docs/manhattan/STARTUP_STATE_REVIEW.md` (claude/m04-hb-model @ a24557f, last section @ 45188ee). Decisions
+by master under Ethan's delegation, 22 December 2026: U3 option (a), 756 sessions for the hedge, as in C9-A1 (chat
+01's PROTOCOL_v4.0_NOTES @ b29cbefa); G0-G3 as below. Chat 04's two test files are in this suite with every xfail
+removed (`test_manhattan_ops_startup_state_review.py`, `test_manhattan_ops_eprocess_fix_review.py`).
+
+| finding | fix |
+|---|---|
+| U1 window anchored to the first observation | C9-A1 rule 6: the state is the executable's last 756 sessions strictly before the freeze day (`startup_state.split(res, freeze_day)`); the declared read runs from 830 weekdays before the freeze day to the day before the first observation, so every day read is declared; days from the freeze to the first observation are neither state nor observations (left out of the e-process series). U1's test now calls `split` with the freeze day and keeps both assertions |
+| U2 series ignored the flag | `series` refuses while `ENABLED` is off, and the runner hook runs the step only with the flag on |
+| U3 hedge window | 756 sessions (C9-A1); the freeze record lists members below 756 (`hedge_window_short`) |
+| U4 | fixed earlier (E1) |
+| U5 margin | 830 weekdays hold 756 sessions on any calendar with 237 or more sessions a year; the state counts sessions, not calendar days |
+| U6 small values | `assert_not_public` also looks for the Store's fixed-point form (`spec.canonical_bytes`) |
+| U7 last-bit sensitivity | `eprocess_record.canonical` (12 significant digits) before every digest and seal; one `startup_digest` (dates and net) for the freeze record and the nightly check. U7's test digests with `startup_digest` (the freeze record's own function) |
+| U8 wiring | the nightly step checks every member's start-up state against the frozen digest (`matches_freeze`) when C9 is on; a mismatch stops that family only (idle in e-LOND, `eprocess_startup_mismatch`). **Still open:** the computation that writes the `eprocess_freeze` record (with its sealed start-up and the factors) on the freeze night needs the core-factor captures, which are not built |
+| verified | in a scratch worktree with both patches applied: the start-up, e-process (record, step, chat 04's three review files), runner, forward-recording, blinding, attempts and binding-access tests pass (298) |
+| U9 patch tests in the applied state | both tests apply the drafts in order on copies of the files, or reverse them in reverse order once applied |
+| G0 unknown first-seen day | a value with no first-seen day is taken as seen tonight |
+| G1 late whole week scaled twice | `s_w = s_d·√(trading days covered since the last recorded week)` |
+| G2 later weeks built on a rejected week | a differing digest is written once (the store records the conflict), then that family writes nothing more and no e-LOND step is written, until the custodian resolves it (`eprocess_families_stopped`, the health alarm); digests use canonical rounding |
+| G3 one waiting family blocks e-LOND for ever | coverage is decided once: a freeze fact under C9, otherwise by the values first seen by the first test week's due day, with the burn-in fallback (C9 rule 4) on a public `eprocess_coverage` record. A family whose member has no series tonight writes nothing and enters e-LOND idle (wealth 1, no guard). E4's test (chat 04's file) is updated to this decision |
 
 ## 2d. Chat 04's e-process step review (E1-E5), fixed on this branch (22 December 2026)
 

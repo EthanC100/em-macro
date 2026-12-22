@@ -62,9 +62,11 @@ def test_nightly_weekly_records_are_due_only_sealed_idempotent_and_verifiable(tm
 
     first = days[260 + 5 * 10]                                                   # 10 forward weeks in
     r1, c1 = night(first)
-    assert r1["appended"] == 2 * (c1["weeks_due"] // 2) + c1["elond_due"] > 0
-    assert c1["weeks_pending"] > 0 and set(c1) == {"weeks_due", "weeks_pending", "elond_due", "families", "families_waiting", "conflicts"}
-    assert c1["families_waiting"] == 0 and c1["conflicts"] == 0
+    assert r1["appended"] == 2 * (c1["weeks_due"] // 2) + c1["elond_due"] + c1["coverage_decided"] > 0
+    assert c1["weeks_pending"] > 0 and set(c1) == {"weeks_due", "weeks_pending", "elond_due", "families",
+                                                   "families_waiting", "families_stopped", "conflicts",
+                                                   "startup_mismatch", "coverage_decided"}
+    assert c1["families_waiting"] == 0 and c1["conflicts"] == 0 and c1["coverage_decided"] == 2
     r2, c2 = night(first)                                                        # a replayed night
     assert r2["appended"] == 0
     later = days[-1] + timedelta(days=8)
@@ -104,18 +106,10 @@ def test_unsealed_writes_are_refused_outside_a_rehearsal():
 
 def test_the_runner_hook_patch_still_applies_cleanly(tmp_path):
     """docs/manhattan/ops/drafts/runner-eprocess-step.patch is kept unapplied (runner.py is shared with N1, 03-D27).
-    It applies after access-startup-state.patch (the C9 start-up window, whose series it uses), so both must keep
-    applying, in that order, to the current access.py, runner.py and blinding.py."""
-    import shutil
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    drafts = root / "docs" / "manhattan" / "ops" / "drafts"
-    for f in ("manhattan/access.py", "manhattan/ops/runner.py", "manhattan/ops/blinding.py"):
-        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(root / f, tmp_path / f)
-    for p in ("access-startup-state.patch", "runner-eprocess-step.patch"):
-        r = subprocess.run(["git", "apply", str(drafts / p)], cwd=tmp_path, capture_output=True, text=True)
-        assert r.returncode == 0, (p, r.stderr)
+    It applies after access-startup-state.patch, so both must keep applying in that order to the current files, or
+    reverse in the reverse order once N1's merge has applied them (review U9)."""
+    from test_manhattan_ops_startup_state import patches_apply_in_order
+    patches_apply_in_order(tmp_path)
 
 
 # ------------------------------------------------------------------ chat 04's review E1-E5 (accepted by master)
@@ -215,23 +209,39 @@ def test_e2_a_late_value_never_rewrites_a_due_week_and_a_changed_record_is_a_con
     assert res["conflict"] >= 1 and led.of_type("conflict")
 
 
-def test_e3_e4_a_missing_member_or_uncovered_start_up_writes_nothing_for_now():
+def test_e3_e4_g3_coverage_is_decided_once_at_the_first_test_weeks_due_day():
+    """E3: a missing member never raises. G3 (decided by master): coverage is decided once, by the values first
+    seen by the first test week's due day; a member still short then gets the burn-in fallback on a public
+    eprocess_coverage record, and its family never waits again. A family whose member has no series tonight
+    writes nothing (waiting) and enters e-LOND idle."""
     rng = np.random.default_rng(6)
     days = _weekdays(260 + 5 * 20)
     ds = [d.isoformat() for d in days]
     fams = [{"family": "F", "members": [{"executable": "A", "hypothesis": "h"},
                                         {"executable": "B", "hypothesis": "h"}]}]
     b = _fr("B1", fams, days, days[259])
-    asof = days[-1] + timedelta(days=8)
     a = rng.normal(0.002, 0.006, len(days))
-    its, c = _night([b], {"A": (ds, a)}, asof)                               # B is missing: no KeyError
-    assert its == [] and c["families_waiting"] == 1 and c["elond_due"] == 0
     short = {"A": (ds, a), "B": (ds[200:], a[200:])}                         # 60 start-up days only
-    its, c = _night([b], short, asof)
-    assert its == [] and c["families_waiting"] == 1
+    before = days[260 + 4]                                                    # the first test week is not due yet
+    its, c = _night([b], short, before)
+    assert its == [] and c["families_waiting"] == 1 and c["coverage_decided"] == 0
+    asof = days[-1] + timedelta(days=8)
+    two = _fr("B3", fams + [{"family": "G", "members": [{"executable": "C", "hypothesis": "g"}]}], days, days[259])
+    its, c = _night([two], {"A": (ds, a), "C": (ds, a)}, asof)              # B is missing: no KeyError
+    assert c["families_waiting"] == 1 and not any(i.type == "eprocess_week" and i.key[1] == "F" for i in its)
+    assert any(i.type == "eprocess_elond" for i in its)                       # F idle in e-LOND, not blocking
+    with ER.rehearsal():
+        step = [i for i in its if i.type == "eprocess_elond"][-1].payload["values"]
+    assert step["wealth"]["F"] == 1.0 and step["guard"]["F"] is False
+    its, c = _night([b], short, asof)                                         # decided short: burn-in fallback
+    cov = [i for i in its if i.type == "eprocess_coverage"]
+    assert c["families_waiting"] == 0 and cov[0].payload["burn_in"] == ["h", "portfolio"]
+    weeks = [i for i in its if i.type == "eprocess_week"]
+    assert weeks and not any(w.payload["values"]["components"]["h"]["bet"] for w in weeks)
     its, c = _night([b], {"A": (ds, a), "B": (ds, a)}, asof)
-    assert its and c["families_waiting"] == 0 and c["elond_due"] > 0
-    with ER.rehearsal():                                                      # a declared burn-in is covered
+    cov = [i for i in its if i.type == "eprocess_coverage"]
+    assert cov[0].payload["burn_in"] == [] and c["elond_due"] > 0
+    with ER.rehearsal():                                                      # a burn-in declared at the freeze
         burn = ER.freeze_record("B2", ds[259] + "T21:00:00Z", fams, 0,
                                 {"A": {"dates": ds[:260], "net": [0.0] * 260}, "B": {"dates": ds[:60], "net": [0.0] * 60}},
                                 {}, unhedged_for_life=True)
