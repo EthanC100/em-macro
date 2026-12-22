@@ -38,8 +38,8 @@ folder names. The server costs its normal hourly rate while it is on, so stop it
    ```powershell
    & 'C:\Program Files\Python312\python.exe' -c "import norgatedata as nd; print(nd.status(), nd.last_database_update_time('Futures'))"
    ```
-3. **Copy the current script** from main to `C:\horizons-norgate\norgate_export.py`, as in the November run (for
-   example, base64 inside an SSM command).
+3. **Copy the current scripts** from main to `C:\horizons-norgate\`: `norgate_export.py` and, beside it,
+   `norgate_export_check.py`, as in the November run (for example, base64 inside an SSM command).
 4. **Export the additions**, about 20–40 minutes for 17 markets. This is an estimate: the November runs
    were not timed. Output: `C:\norgate-export\2026-12_additions\`.
    ```powershell
@@ -62,6 +62,12 @@ folder names. The server costs its normal hourly rate while it is on, so stop it
 
    About 5 minutes. **Never `/MIR` over the November folders** (`2026-11_futures`, `2026-11_financials`,
    `2026-11_metadata`): T20–T26 depend on them.
+6b. **Run this before stopping the server** (a minute; it prints PASS, or a FIX list in plain English):
+   ```powershell
+   & $py -I C:\horizons-norgate\norgate_export_check.py $out --metadata C:\norgate-export\2026-12_additions_metadata --markets additions
+   ```
+   PASS means safe to stop. Each FIX line says what to re-run. NOTE lines are fine: for example, LBR starts in
+   2022 because Norgate's own history does.
 7. **Stop the server:**
    ```bash
    scripts/aws_server.sh stop
