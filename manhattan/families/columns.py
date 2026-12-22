@@ -246,6 +246,21 @@ COLUMNS = {
         "decision": "keep",
         "note": "A public FRED series: chat 03 captures it as a FRED release, nothing is derived.",
     },
+    "rate_diff_2y": {
+        "used_as": "rate_diff_2y:<cc> (series_ts, change) in B1-F11",
+        "formula": [
+            "rate_diff_2y:<cc>(t) = y2_<cc>(t) - y2_US(t), both point in time on the same date, usable from the "
+            "first close after the later-published input",
+            "NO (02-D23, master 2026-12-22): Norges Bank publishes no 2-year government yield, so "
+            "y2_NO(t) = y12m_NO(t) + (y3_NO(t) - y12m_NO(t)) * (2 - 1) / (3 - 1), linear in maturity between the "
+            "12-month bill and the 3-year yield of Norges Bank's GOVT_GENERIC_RATES, both of the same date and "
+            "point in time; the lag is the later-published input's",
+        ],
+        "params": {"tenor_years": 2, "NO_bracket_years": [1, 3]},
+        "inputs": ["national 2-year government yields (chat 03)", "Norges Bank GOVT_GENERIC_RATES (12M bill, 3Y)",
+                   "UST 2-year (H.15)"], "licence": "public", "decision": "keep",
+        "note": "NZ has no automated source (RBNZ refuses fetches): awaiting, not substituted.",
+    },
     "beta252": {
         "used_as": "norgate_cumret:beta252:<root> (series_xs, level)",
         "formula": [
@@ -261,7 +276,8 @@ COLUMNS = {
 
 # Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
 # bound to them by this list (name -> family keys) and its hashes, not by their identity.
-BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",)}
+BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",),
+                   "rate_diff_2y": ("B1-F11",)}
 
 
 # Event rules of batch-1 families whose AH ids are fixed (02-D5): the rule is stated in the family's data description

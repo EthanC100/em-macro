@@ -747,15 +747,31 @@ apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the 
   not SR/1, and for sources not yet found (BR, CO, HU, PL, ZA).
 - `current_account` widened: B2-F53 converts on all four universes, and B2-F54 on `U_EMFX_IT5`.
 
-**Coverage with SR/1 in the census and served refs at 6c73e78, today:**
+**Vintages (chat 04's look-ahead audit A4, 0dd4eec).** `VINTAGE_RULE` makes every hypothesis a first-release reader,
+so a ref served from latest-only data is refused wherever it appears (`hte_bundles.latest_only`: chat 03's
+`"vintage": "latest-only"` mark, plus `LATEST_ONLY_REFS` = current_account CO and TH until chat 03 marks them).
+B2-F53 therefore stays blocked on `U_EMFX_IT10`; `U_EMFX_IT5` is unaffected.
+
+**NO 2-year (02-D23).** `columns.py` `rate_diff_2y` pins the formula for chat 03: the Norges Bank 12-month bill and
+3-year yield, interpolated linearly to 2 years on the same date, point in time, with the later input's lag. NZ
+stays awaiting.
+
+**Distinctness (02-D20, 02-D21): NA/1 and CF/1**, `manhattan/families/distinct.py`, report in
+[DISTINCTNESS.md](DISTINCTNESS.md). Both checks are structural: no data and no returns are read.
+- NA/1 flags one registered pair: B1-F25 on U_GOLD1 and B2-F120, both GC on the equity-index change. It is
+  reported to the master and not dropped. Any new pair fails the census test.
+- CF/1 (no core-factor replica: carry, trend, value or buy-and-hold on its own domain) flags none of the 323
+  hypotheses.
+
+**Coverage with SR/1, served refs at 6c73e78 and the vintage guard, today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
 | hypotheses | 323 | 168 | 52.0% |
 | variants | 17,503 | 9,747 | 55.7% |
-| executables | 1,014,384 | 538,800 | 53.1% |
+| executables | 1,014,384 | 535,920 | 52.8% |
 
-151 families, 204 HTE specs, 36,424 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+151 families, 203 HTE specs, 36,184 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -769,6 +785,7 @@ apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the 
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | declared non-price series (capture/vintages: chat 03) | 5 | 8,064 |
 | declared series unserved: licensed | 2 | 3,120 |
+| declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
@@ -778,9 +795,9 @@ apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the 
 |---|---|---|---|
 | hypotheses | 323 | 232 | 71.8% |
 | variants | 17,503 | 13,650 | 78.0% |
-| executables | 1,014,384 | 768,144 | 75.7% |
+| executables | 1,014,384 | 765,264 | 75.4% |
 
-195 families, 287 HTE specs, 52,404 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+195 families, 286 HTE specs, 52,164 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -794,6 +811,7 @@ apply to B3-F152 (a spread), B1-F24 (one root left) or anything waiting for the 
 | declared series unserved: licensed | 5 | 10,512 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | declared series without a served name yet (chat 03 mapping) | 4 | 5,040 |
+| declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 

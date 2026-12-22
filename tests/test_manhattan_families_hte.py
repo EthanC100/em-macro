@@ -777,3 +777,18 @@ def test_sr1_registered_right_after_parent():
                     j -= 1
                 n += 1
     assert n == 7
+
+
+def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):
+    """Chat 04's look-ahead audit A4: current_account CO/TH is latest-only, so B2-F53 does not convert on a universe
+    that reads them, whatever served_refs says; a ref chat 03 marks "vintage": "latest-only" is refused too."""
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B2-F53"})
+    by = {r["universe"]: r for r in man["rows"]}
+    assert not by["U_EMFX_IT10"]["converted"] and "latest-only" in by["U_EMFX_IT10"]["reason"]
+    assert by["U_EMFX_IT5"]["converted"]
+    monkeypatch.setattr(HB, "SERVED", {**HB.SERVED, "current_account:KR": {**HB.SERVED["current_account:KR"],
+                                                                         "vintage": "latest-only"}})
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B2-F53"})
+    assert not {r["universe"]: r for r in man["rows"]}["U_EMFX_IT5"]["converted"]

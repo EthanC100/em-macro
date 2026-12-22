@@ -66,7 +66,6 @@
   "FX_USDBRL=cp_spread@1|FX_USDIDR=cp_spread@1|FX_USDMXN=cp_spread@1|FX_USDZAR=cp_spread@1",
   "FX_USDBRL=cpi_yoy:BR@1|FX_USDCLP=cpi_yoy:CL@1|FX_USDCOP=cpi_yoy:CO@1|FX_USDCZK=cpi_yoy:CZ@1|FX_USDHUF=cpi_yoy:HU@1|FX_USDKRW=cpi_yoy:KR@1|FX_USDMXN=cpi_yoy:MX@1|FX_USDPLN=cpi_yoy:PL@1|FX_USDTHB=cpi_yoy:TH@1|FX_USDZAR=cpi_yoy:ZA@1",
   "FX_USDBRL=cpi_yoy:BR@1|FX_USDKRW=cpi_yoy:KR@1|FX_USDMXN=cpi_yoy:MX@1|FX_USDPLN=cpi_yoy:PL@1|FX_USDZAR=cpi_yoy:ZA@1",
-  "FX_USDBRL=current_account:BR@1|FX_USDCLP=current_account:CL@1|FX_USDCOP=current_account:CO@1|FX_USDCZK=current_account:CZ@1|FX_USDHUF=current_account:HU@1|FX_USDKRW=current_account:KR@1|FX_USDMXN=current_account:MX@1|FX_USDPLN=current_account:PL@1|FX_USDTHB=current_account:TH@1|FX_USDZAR=current_account:ZA@1",
   "FX_USDBRL=current_account:BR@1|FX_USDKRW=current_account:KR@1|FX_USDMXN=current_account:MX@1|FX_USDPLN=current_account:PL@1|FX_USDZAR=current_account:ZA@1",
   "FX_USDBRL=event:cb_decisions:fx_intervention:amount@country=BR@1|FX_USDCOP=event:cb_decisions:fx_intervention:amount@country=CO@1|FX_USDIDR=event:cb_decisions:fx_intervention:amount@country=ID@1|FX_USDINR=event:cb_decisions:fx_intervention:amount@country=IN@1|FX_USDTRY=event:cb_decisions:fx_intervention:amount@country=TR@1",
   "FX_USDBRL=h41_reserves@1|FX_USDCOP=h41_reserves@1|FX_USDHUF=h41_reserves@1|FX_USDIDR=h41_reserves@1|FX_USDMXN=h41_reserves@1|FX_USDPLN=h41_reserves@1|FX_USDTHB=h41_reserves@1|FX_USDZAR=h41_reserves@1",

@@ -136,6 +136,17 @@ def panel_ref(ref: str, label: str) -> str:
 # decided; obs_transform). Recorded in every manifest, so a change of rule changes the manifest hash.
 VINTAGE_RULE = "first_published: every observation of a declared series, the current one included, enters with " \
                "its value at the first row its period was known; later revisions are not used"
+# Refs chat 03 serves from latest-only data (no first-release vintages). The converter's VINTAGE_RULE makes every
+# hypothesis a first-release reader, so these are refused wherever they appear. Chat 03 marks them in its catalogue
+# ("vintage": "latest-only"); the explicit set covers chat 04's look-ahead audit (0dd4eec, A4) until it does.
+LATEST_ONLY_REFS = frozenset({"current_account:CO", "current_account:TH"})
+
+
+def latest_only(pref: str) -> bool:
+    x = SERVED.get(pref) or {}
+    return pref in LATEST_ONLY_REFS or str(x.get("vintage", "")).replace("_", "-") == "latest-only"
+
+
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
 # Panel roots each runner-side named column reads (chat 03's hte.derived.NAMED): a panel without them cannot serve
 # the column (the rehearsal layout's fictitious roots, for one), so the converter does not register it there.
@@ -258,6 +269,9 @@ def _entries(h: dict, root_map: dict, instruments):
         pref = panel_ref(ref, lab)
         if pref in REJECTED_PROXIES:
             return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
+        if latest_only(pref):
+            return None, (f"declared series served latest-only ({pref}): every hypothesis reads first releases "
+                          "(VINTAGE_RULE), so a latest-only ref is refused (chat 04's look-ahead audit A4)")
         name = DECLARED_NAMES.get(pref) or feature_name(SERVED.get(pref))
         if name is None:
             x = SERVED.get(pref)
@@ -1669,6 +1683,7 @@ def _candidate_map(links) -> list:
 
 
 _BUCKETS = (
+    ("served latest-only", "declared series served latest-only (look-ahead; chat 04's audit A4)"),
     ("not in subscription", "not in the Norgate subscription (JB, ALI, AH, LBS)"),
     ("awaiting re-export", "awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ)"),
     ("is not in the panel", "root in the instrument draft, not in the export"),
