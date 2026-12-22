@@ -15,14 +15,22 @@ and cost term are restated here, not modified.
   return is the raw return). A synthetic check, below, shows that this is not harmless. Families with no edge of their
   own but steady carry or trend exposure make money from those premia and slowly drift towards "Formally supported".
   With heavy carry-like exposure, **94 of 3,640 no-edge families reached it within ten years unhedged, and none
-  hedged**. Hedging also *speeds up* the families that do have an edge, because it removes the factor noise around
+  hedged** (in a best case for the hedge: the true factors, constant loadings). Hedging also *speeds up* the families that do have an edge, because it removes the factor noise around
   them (Sharpe 2: median about 6.0 years hedged against 7.1–7.8 unhedged).
 - **One rule follows.** A family's test is fixed when it is enrolled, so **a family enrolled unhedged stays unhedged
   for life**. The factors must therefore be frozen **before the first batch is frozen**, as 3.1 §2.2 already says.
   The recorder's unhedged running is acceptable only for families that are not yet enrolled.
-- **What you decide.** The factor set per domain (table 1), the one new definition (value as minus the five-year
-  return), whether to add an equity-market factor, and when the factor series may be built through 2020 onwards.
-  Everything else is mechanical.
+- **Already decided** (master, under your delegation): the hedge uses factor returns through the day before, as 3.1
+  §2.2 is written; no forward batch is frozen before the factors (v4.0 C9, rule 5).
+- **What you decide: four questions, each with a recommended default.** You can answer **"accept all defaults"** in
+  one line.
+
+  | # | question | default |
+  |---|---|---|
+  | 1 | the factor set | **four per domain** (carry, trend, value, buy-and-hold; table 1); EM rates on FX and DM-rates carry and buy-and-hold |
+  | 2 | value for futures and FX | **Asness, Moskowitz and Pedersen (2013)'s definitions** (§1, checked against the paper); needs 66 months of history |
+  | 3 | an equity-market factor (ES buy-and-hold) as a fifth | **yes**: most macro strategies carry some risk-on beta that none of the four removes, and ES is in the export |
+  | 4 | build the factor series from 2020 onwards in the sealed runner (start-up history and the live hedge; never displayed) | **yes**, under v4.0 C9 |
 
 ## 1. The factor set
 
@@ -33,12 +41,29 @@ daily. Each family is hedged on the four factors of its domain (`K = 4`, so the 
 
 | domain (chat 02) | universe of the factors | carry | trend | value | buy-and-hold |
 |---|---|---|---|---|---|
-| **commodities** (and gold) | the liquid core of the Norgate roots: CL, B, HO, RB, NG, G; HG, AH or ALI, GC, SI, PL; ZC, ZW, KE, ZS, ZM, ZL, KC, SB, CC, CT, LE, HE, GF (24). Not DC, LBR, OJ, ZO (thin) | front against next, annualised: `(ln F₁ − ln F₂) × 12 / months apart` (the vendor panel's carry column); long the top third, short the bottom third | T01's rule: mean over 1, 3, 6 and 12 months of the clipped, volatility-scaled return, per market (the frozen T22 sleeve's commodity part) | **new: minus the five-year return** of each market's same-contract excess return (Asness, Moskowitz and Pedersen 2013; to be checked against the paper before code); long the top third, short the bottom third | equal risk, long every market |
-| **DM rates** | the bond futures ZT, ZF, ZN, ZB, FGBL, FGBS, FOAT, FBTP, R, JB, XT, YT, CGB (13) | front against next, as above (roll-down and financing in one number) | T01's rule | minus the five-year return, as for commodities | equal duration-risk, long every market |
-| **FX** (G10 and the EM pairs with an H.10 fixing) | EURUSD, USDJPY, GBPUSD, USDCHF, AUDUSD, NZDUSD, USDCAD, USDSEK, USDNOK; USDBRL, USDMXN, USDKRW, USDTWD, USDINR, USDTHB, USDZAR (16; H.10 noon rates, public) | v1.0's carry rule (`em_macro.systematic`, `use=["carry"]`): cross-sectional z-score of the short-rate differential, top/bottom third, inverse volatility; short rates monthly, with their declared publication lag | T01's rule on spot plus accrued carry | v1.0's value rule (PPP z-score, `use=["value"]`), with the inflation vintage lag declared | equal weight long every currency against the dollar (minus the dollar factor) |
-| **EM rates** (12 families) | no EM swap source exists (03-D9) | hedged on the **FX** factors (its exposures are currency and DM-rates driven); revisit when a source exists | | | |
+| **commodities** (and gold) | the liquid core of the Norgate roots: CL, B, HO, RB, NG, G; HG, AH or ALI, GC, SI, PL; ZC, ZW, KE, ZS, ZM, ZL, KC, SB, CC, CT, LE, HE, GF (24). Not DC, LBR, OJ, ZO (thin) | front against next, annualised: `(ln F₁ − ln F₂) × 12 / months apart` (the vendor panel's carry column); long the top third, short the bottom third | T01's rule: mean over 1, 3, 6 and 12 months of the clipped, volatility-scaled return, per market (the frozen T22 sleeve's commodity part) | **AMP (2013)**: ln( average price 4.5 to 5.5 years ago / price now ), on nearest-contract settlements (the paper says "spot price": the nearest contract is our proxy, a stated deviation); long the top third, short the bottom third | equal risk, long every market |
+| **DM rates** | the bond futures ZT, ZF, ZN, ZB, FGBL, FGBS, FOAT, FBTP, R, JB, XT, YT, CGB (13) | front against next, as above (roll-down and financing in one number) | T01's rule | **AMP (2013)**: the 5-year change in the 10-year yield, where a daily 10-year yield exists in a free source (US: FRED DGS10). Elsewhere the price ratio of the 10-year future as for commodities, **a stated deviation** | equal duration-risk, long every market |
+| **FX** (G10 and the EM pairs with an H.10 fixing) | EURUSD, USDJPY, GBPUSD, USDCHF, AUDUSD, NZDUSD, USDCAD, USDSEK, USDNOK; USDBRL, USDMXN, USDKRW, USDTWD, USDINR, USDTHB, USDZAR (16; H.10 noon rates, public) | v1.0's carry rule (`em_macro.systematic`, `use=["carry"]`): cross-sectional z-score of the short-rate differential, top/bottom third, inverse volatility; short rates monthly, with their declared publication lag | T01's rule on spot plus accrued carry | **AMP (2013)**: the 5-year change in purchasing power parity, ln( average spot 4.5 to 5.5 years ago / spot now ) minus the log change in foreign CPI relative to US CPI over the same period, CPI with its declared publication lag | equal weight long every currency against the dollar (minus the dollar factor) |
+| **EM rates** (12 families) | no EM swap source exists (03-D9) | **FX carry, FX buy-and-hold, DM-rates carry, DM-rates buy-and-hold** (`K = 4`) | | | |
 
-**Option for Ethan (not in the default): an equity-market factor**, E-mini S&P 500 (ES) buy-and-hold, added to every
+**EM rates: why four and not eight.** Their exposures are a currency leg and a rates leg. Carry and market direction
+are the two exposures each leg reliably has, while trend and value of the other domains add little for these
+strategies. Eight factors would need far more history for a stable ridge on families with short records. If a
+source for EM swaps appears, EM rates gets its own four.
+
+**Value: the paper's definitions, checked against its text** (Asness, Moskowitz and Pedersen, "Value and Momentum
+Everywhere", *Journal of Finance* 68(3), 2013, p. 937). Commodities: "the log of the spot price 5 years ago
+(actually, the average spot price from 4.5 to 5.5 years ago), divided by the most recent spot price". Currencies:
+"the log of the average spot exchange rate from 4.5 to 5.5 years ago divided by the spot exchange rate today minus
+the log difference in the change in CPI in the foreign country relative to the U.S. over the same period ... the
+5-year change in purchasing power parity". Bonds: "the 5-year change in the yields of 10-year bonds". Their commodity
+returns use "the most liquid futures contract, which is typically the nearest- or next nearest-to-delivery contract"
+(p. 935–936). Their factors weight by cross-sectional rank (p. 939); here the top and bottom thirds are used, as in
+the repository's sleeves. **History needed: 66 months** before a market's first value signal. With 2010 as the
+window's start, value exists from mid-2015 on exploration dates, and every market enters value 66 months after its
+own first date.
+
+**Default: add an equity-market factor**, E-mini S&P 500 (ES) buy-and-hold, added to every
 domain as a fifth factor. Many macro strategies carry risk-on beta that none of the four names. The cost is a fifth
 column in every hedge. Recommended: **add it**. ES is in the Norgate export, and the ridge copes with `K = 5`.
 
@@ -63,26 +88,39 @@ column in every hedge. Recommended: **add it**. ES is in the Norgate export, and
    recomputable, never edited. A built series from licensed prices is licensed data and stays in em-macro-data or
    on the iMac (hard rule 7); only its hash is public.
 
-## 3. The hedge (3.1 §2.2, restated with one timing rule made explicit)
+## 3. The hedge (3.1 §2.2, as written)
 
 ```
-β_{x,t−1} = argmin_β Σ_{u = t−L_β}^{t−1−m} ( r_{x,u} − a − β' C_u )² + κ ‖β‖²,   L_β = 756 (at least 252), κ = 0.1 · trace(C'C)/K
+β_{x,t−1} = argmin_β Σ_{u = t−L_β}^{t−1} ( r_{x,u} − a − β' C_u )² + κ ‖β‖²,   L_β = 756 (at least 252), κ = 0.1 · trace(C'C)/K
 X_{x,t}   = r_{x,t} − β'_{x,t−1} C_t − Σ_k |β_{k,t−1} − β_{k,t−2}| · cost_k
 ```
 
-**The timing rule.** The window ends at `t − 1 − m`, where `m` is the factor domain's mark shift: only factor returns
-**already marked at the decision** enter `β`. 3.1 writes `t − 1`. On a vendor panel the last factor return before
-`t` is not yet marked at the decision, so using it would make the hedge ratio look ahead, and the forward bet would
-not be predictable. This is the same shift the stage-3 volatility scale already uses (`scale_shift`). The start-up
-history before a freeze comes from sealed captures, as v4.0 C9 says.
+**The window ends at `t − 1`, as 3.1 writes it** (decided by master, 2026-12-21, after chat 04's review). `β_{t−1}`
+uses only returns through `t − 1`, so it is a function of the past whatever day each return is marked. The forward
+recorder evaluates every period after the fact, once its marks are known. This is also what the recorder and the
+simulation of D11 already do. (A more conservative window ending at `t − 1 − max(m_factor, m_exec)` was considered.
+It is **not adopted**: it costs a few rows of history and changes no validity property.) The start-up history before
+a freeze comes from sealed captures (v4.0 C9).
+
+**Days across domains.** Each factor and each executable has its own calendar: futures on their exchanges' sessions,
+FX on H.10 fixing days (no fixing on US holidays). The hedge runs on the **union weekday calendar**. On a row where
+a factor is not marked (its markets closed, or no H.10 fixing), that factor's return is not yet known: the period
+stays open for the executables hedged on it. When the mark arrives, the factor's return over the gap enters with
+it, under 3.1 §6.6's gap rule. A factor's return is never moved to another day's row, and never filled.
 
 ## 4. Missing data: fail closed
 
-- A factor's return for a day exists only if every market it holds that day has its mark. Otherwise the day stays
+- **An exchange-closed market is not held that day**: zero weight, and its price change enters with its next mark.
+  A factor's return for a day exists only if every market it holds that day has its mark. Otherwise the day stays
   **open**, as 3.1 §6.6 does for a strategy's own gap: when the marks return, the return over the gap enters as one
   observation. It is never filled with zero and never dropped.
+- Open days are counted on the **union calendar** of the factor's markets.
 - More than **5 consecutive** open days for a factor **stop** the hedged series of every executable hedged on it. The
   recorder records the observations as missed. It **never falls back to `β = 0`** or to fewer factors.
+- **Restart.** When the factor's data return, its return over the whole gap enters as one observation (3.1 §6.6),
+  the stopped hedged series resume from that observation, and the hedge `β` is re-estimated by the usual rule on the
+  window that now includes it. No observation of the gap is dropped or imputed, and the test processes continue.
+  They are not restarted.
 - A market that stops trading leaves the factor at its next rebalance, by the rule in force. No discretion.
 - A factor whose definition cannot be computed at a month end (for example, fewer than 60% of its markets with a
   decision value) holds its previous positions. A second consecutive failure stops it, as above.
@@ -108,20 +146,22 @@ run on the same families **unhedged** (`β = 0`) and **hedged** (the rule of §3
 **Reading.**
 - **Validity.** Unhedged, a family's tested return carries the factor premia, so 3.1's null (mean at most zero) is
   false for families with no edge of their own. The forward test then does what it should: it eventually supports
-  them, for the premia. The hedge restores the null for them, and V5 falls back inside its limits.
+  them, for the premia. **Hedged, most of the premium is removed:** the residual mean forward Sharpe of the no-edge
+  families is 0.02 (moderate) and 0.06 (heavy), not exactly zero, because of the ridge's shrinkage and estimation
+  noise. V5 falls back well inside its limits. This is a **best case for the hedge**: it hedges on the true factors,
+  with loadings constant over time. Real factors are only approximations of what a strategy loads on, and loadings
+  drift, so the real residual will be larger.
 - **Power.** Hedging removes factor variance around a true edge, so confirmation comes sooner: about 1 to 1.6 years
   sooner at Sharpe 2.
 - **Route A's simulated criteria are not affected.** The simulation worlds generate hedged returns directly, so route
   A's checks already describe the hedged test. Freezing these factors needs no re-run. What it changes is whether
   the real forward test means "new" rather than "made money".
 
-## 6. Decisions for Ethan
+## 6. Decisions
 
-| # | question | recommendation |
-|---|---|---|
-| 1 | Adopt the factor set of table 1 (four per domain, sleeves the repository already has) | adopt |
-| 2 | Value for futures: minus the five-year return (new definition) | adopt, after the paper check; otherwise hedge futures on three factors |
-| 3 | Add ES buy-and-hold as a fifth factor in every domain | add |
-| 4 | §3's timing rule (window ends `m` rows before the decision) | adopt (it is required for the bet to be predictable) |
-| 5 | Freeze the factors before the first batch; families enrolled before then stay unhedged for life, and their records are labelled so | adopt; better still, freeze no batch before the factors |
-| 6 | Allow the sealed runner to build the factor series from 2020 onwards (start-up history and the live hedge; never displayed) | allow, under v4.0 C9 |
+**Decided by master under Ethan's delegation (validity):**
+- the hedge window ends at `t − 1`, as 3.1 writes it (§3);
+- no forward batch is frozen before the core factors (v4.0 C9, rule 5);
+- the missing-data, restart and day-alignment rules of §3 and §4.
+
+**Ethan's freeze decisions** are the four in the summary table at the top, each with its default.

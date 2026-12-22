@@ -161,6 +161,11 @@ not say how to fill that gap.
    **forward recorder's wrapper** (chat 03, `manhattan/ops/eprocess_record.py`), which passes no bet for such a week.
 4. **3.1 §2.2's burn-in is a fallback only:** it applies where the runner cannot produce 252 start-up days for an
    executable. That executable's first 252 forward periods then carry no evidential weight.
+5. **No forward batch is frozen before the core factors** (adopted by master under Ethan's delegation,
+   2026-12-21). A family's test is fixed at its enrolment, so a family enrolled before the factors are frozen would
+   be tested unhedged for life (CORE_FACTORS_DRAFT.md: in a synthetic check, families with no edge of their own but
+   carry-like exposure then reach "Formally supported" on the factor premia). The forward recorder refuses to freeze
+   a batch without a frozen, hashed core-factor record.
 
 **Why it is valid.** E-LOND's error control needs only that every bet is a function of data before its period and
 that wealth starts at 1 at enrolment. Captures of pre-freeze days are known before every forward bet, however they

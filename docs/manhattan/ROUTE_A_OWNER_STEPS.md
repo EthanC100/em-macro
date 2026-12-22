@@ -84,6 +84,7 @@ adoption gate off until you record it again (`pipeline_v3 record`), so nothing c
 /tests/test_manhattan_sim_v3.py @EthanC100
 /tests/test_manhattan_route_a_review.py @EthanC100
 /tests/test_manhattan_route_a_fixes.py @EthanC100
+/tests/test_manhattan_route_a_gate.py @EthanC100
 ```
 
 Open the pull request, let `tests / pytest` go green, and merge it. (Protecting `pipeline_v3.py` means route B's later
@@ -151,6 +152,12 @@ means every one of the 14 runs is at its count and every required row reads pass
 missing, short or "no data" run also has no FAIL. If it says `false`, set 1 is burned, and a retry needs a new
 simulation pre-registration (SIM_PREREG v3 §3). The report also lists any deviation, such as records beyond a
 run's count, which are never used.
+
+## Before the first forward batch (not part of route A, but it blocks the campaign)
+
+**Freeze the core factors first** (v4.0 C9, rule 5). No forward batch may be frozen before the core-factor
+definitions are frozen and hashed (`docs/manhattan/drafts/CORE_FACTORS_DRAFT.md`, your decision; "accept all
+defaults" is one line). The forward recorder refuses a batch freeze without that record.
 
 ## Time in all
 
