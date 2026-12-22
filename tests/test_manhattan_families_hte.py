@@ -528,3 +528,86 @@ def test_central_bank_meeting_windows_read_the_instruments_own_bank():
     assert cal["U_RX1"] == ["event:cb_decisions:meeting@bank=ecb"]
     assert cal["U_GILT1"] == ["event:cb_decisions:meeting@bank=boe"]
     assert HB.PARTIAL_CALENDARS["record:gold_festival_dates"][0] == "block"
+
+
+class _PostPanel:
+    """A synthetic vendor-like panel with the post-re-export layout (roots by name, timing, every view chat 03
+    serves), to check that each re-export bundle's template runs on its real roots. Random numbers only."""
+
+    def __init__(self, layout, T=320, seed=3):
+        rng = np.random.default_rng(seed)
+        self.layout = layout
+        self.cum = {d: np.cumsum(rng.normal(0, 0.01, (T, len(rs))), axis=0) for d, rs in layout.items()}
+        self.meta = {d: tuple(type("M", (), {"root": r})() for r in rs) for d, rs in layout.items()}
+        self.timing = {d: _Timing(i % 2) for i, d in enumerate(layout)}
+        self.dates = np.arange(np.datetime64("2005-01-03"), np.datetime64("2005-01-03") + np.timedelta64(T, "D"))
+        self.data_hash = f"post-{seed}"
+        self.rng = rng
+        self.T = T
+
+    def domains(self):
+        return tuple(self.cum)
+
+    def activity(self, dom):
+        n = self.cum[dom].shape
+        return {"volume": np.exp(self.rng.normal(8, .5, n)), "open_interest": np.exp(self.rng.normal(10, .2, n))}
+
+    def rolls(self, dom):
+        return np.zeros(self.cum[dom].shape, bool)
+
+    def declared(self, name):
+        T = self.T
+        per = (np.arange(T) // 5).astype(float)
+        rs = (np.arange(T) % 20).astype(float)
+        return {"value": self.rng.normal(0, 1, T), "period": per, "age_days": np.zeros(T), "rows_since": rs,
+                "rows_to_next": 20 - rs, "value_known": np.sign(self.rng.normal(0, 1, T)), "rows_since_known": rs}
+
+
+class _PostCache:
+    def __init__(self, panel):
+        self.panel = panel
+
+    def get(self, dom, name, **kw):
+        pn = self.panel
+        if name == "cum":
+            return pn.cum[dom]
+        shape = pn.cum[dom].shape
+        if name in ("volume", "oi", "dollar_volume", "turnover"):
+            return np.exp(pn.rng.normal(8, .5, shape))
+        if name in ("rows_to_notice", "rows_since_notice"):
+            return (np.arange(shape[0]) % 21).astype(float)[:, None] * np.ones(shape)
+        if name == "derived":
+            return pn.rng.normal(0, 1, shape[0])
+        return pn.rng.normal(0, 1, shape)
+
+
+def test_every_reexport_bundle_binds_its_template_on_the_post_reexport_roots():
+    ready = HB.reexport_readiness(density="coarse")
+    assert ready and all(v["roots"] for v in ready.values())
+    bundles, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                              keys=set(ready))
+    assert bundles
+    cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
+    from manhattan.hte import registry as RG
+    for b in bundles:
+        p, _, _ = RG.point(b.spec, 0)
+        out = HB.TEMPLATES[b.spec["template"]].build(cache, b.hypothesis["domain"], p)
+        assert out.shape[1] == len(HB.POST_REEXPORT_LAYOUT[b.hypothesis["domain"]])
+        assert np.isfinite(out).all()
+
+
+def test_panel_derived_drivers_convert_as_features():
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F137", "B3-F139", "B3-F149", "B3-F133"})
+    assert all(r["converted"] and r["template"] == "fam_series" for r in man["rows"])
+    assert HB._driver_feature("CL_minus_HG", HB.DRAFT_NORGATE_ROOTS) == "feat:diff:commodity:CL:HG"
+    assert HB._driver_feature("cattle_feeding_margin", HB.DRAFT_NORGATE_ROOTS) == \
+        "feat:lin:commodity:GF*-0.6,LE*1,ZC*-0.4"
+    assert HB._driver_feature("rvol20:CL", HB.DRAFT_NORGATE_ROOTS) is None
+    cache = _PostCache(_PostPanel(HB.EXPORT_2026_11_LAYOUT))
+    arr = HB._series_arrays(cache, "fx", "feat:diff:commodity:CL:HG", 0, cache.panel.T)
+    c = cache.panel.cum["commodity"]
+    roots = list(HB.EXPORT_2026_11_LAYOUT["commodity"])
+    d = HB.driver_shift(cache, "commodity", "fx")
+    want = c[:, roots.index("CL")] - c[:, roots.index("HG")]
+    assert np.allclose(arr[0][d:], want[: cache.panel.T - d])

@@ -617,6 +617,70 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
+- Step 11: **52.3%** today, **74.2% expected after the re-export**
+  ([REEXPORT_READINESS.md](REEXPORT_READINESS.md)).
+  - Panel-derived drivers now convert through `fam_series`:
+    - one root's cumulative return (`feat:cum`), e.g. B3-F137 and B3-F138;
+    - two-root log spreads (`feat:diff`), e.g. B3-F139 (CL−HG) and B3-F144 (Bund−BTP);
+    - the cattle feeding margin's fixed-weight log index (`feat:lin`, columns.py legs);
+    - usd_broad, chat 03's derived H.10 broad index (B3-F133).
+  - Re-export readiness: 52 families wait only for re-export roots, and their templates are bound on
+    `POST_REEXPORT_LAYOUT`. A test runs every one of their bundles on a synthetic panel with those roots, so when the
+    data lands only the layout changes.
+  - The series still to capture, and the definitions for dm_auction, em_auction and purchase_ops, are in
+    [NEEDS_CALENDARS_SWAPS.md](NEEDS_CALENDARS_SWAPS.md).
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 163 | 51.6% |
+| variants | 17,205 | 9,473 | 55.1% |
+| executables | 1,000,080 | 522,768 | 52.3% |
+
+146 families, 198 HTE specs, 35,328 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
+| record calendar or holiday anchor | 5 | 9,840 |
+| declared non-price series (capture/vintages: chat 03) | 6 | 8,544 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
+**After the re-export (projected):**
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 222 | 70.3% |
+| variants | 17,205 | 13,166 | 76.5% |
+| executables | 1,000,080 | 742,032 | 74.2% |
+
+187 families, 276 HTE specs, 50,468 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| declared series unserved: manual capture | 34 | 61,680 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
+| declared non-price series (capture/vintages: chat 03) | 11 | 19,104 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar or holiday anchor | 7 | 12,144 |
+| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
+| declared series unserved: licensed | 5 | 10,512 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series without a served name yet (chat 03 mapping) | 3 | 4,464 |
+| three-leg or converted spread | 1 | 4,320 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

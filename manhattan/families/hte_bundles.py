@@ -109,7 +109,9 @@ def _series_refs(h: dict):
         return None
     if sig["kind"] in ("series_ts", "series_xs") and sig.get("transform") in ("level", "change", "zscore"):
         return {k: v for k, v in sig["series"].items()}, {k: 1.0 for k in sig["series"]}
-    if sig["kind"] == "spread_ts" and sig.get("driver") and not sig["driver"].startswith(DRIVER):
+    drv = sig.get("driver") or ""
+    panel_spread = drv.startswith(DRIVER) and sig.get("transform") == "zscore" and "_minus_" in drv
+    if sig["kind"] == "spread_ts" and drv and not panel_spread:
         legs = sig["legs"]
         g = sum(abs(float(w)) for w in legs.values())
         return {k: sig["driver"] for k in legs}, {k: float(w) / g for k, w in legs.items()}
@@ -185,6 +187,34 @@ def feature_name(x) -> str | None:
     return None
 
 
+def _driver_feature(col: str, root_map: dict):
+    """A ``norgate_cumret:<col>`` reference as a panel feature: one root's cumulative return (``feat:cum``), a two-root
+    log spread (``feat:diff``, ``A_minus_B``) or a fixed-weight log index of roots (``feat:lin``, columns.py legs).
+    None for characteristics and anything else."""
+    def where(lab):
+        r = root_map.get(lab)
+        d = ROOT_DOMAIN.get(r)
+        return (d, r) if d else None
+    if ":" in col:
+        return None
+    if "_minus_" in col:
+        a, b = col.split("_minus_", 1)
+        wa, wb = where(a), where(b)
+        if wa and wb and wa[0] == wb[0]:
+            return f"feat:diff:{wa[0]}:{wa[1]}:{wb[1]}"
+        return None
+    if col in DC.COLUMNS and isinstance((DC.COLUMNS[col].get("params") or {}).get("legs"), dict) \
+            and col not in SPREAD_ALIASES and col != "oilshare":
+        legs = DC.COLUMNS[col]["params"]["legs"]
+        locs = {lab: where(lab) for lab in legs}
+        if all(locs.values()) and len({v[0] for v in locs.values()}) == 1:
+            dom = next(iter(locs.values()))[0]
+            return "feat:lin:" + dom + ":" + ",".join(f"{locs[lab][1]}*{w:g}" for lab, w in sorted(legs.items()))
+        return None
+    hit = where(col)
+    return f"feat:cum:{hit[0]}:{hit[1]}" if hit else None
+
+
 def _entries(h: dict, root_map: dict, instruments):
     """The ``series`` string of fam_series for a hypothesis on one universe, or (None, reason)."""
     got = _series_refs(h)
@@ -195,7 +225,14 @@ def _entries(h: dict, root_map: dict, instruments):
     for lab in sorted(set(refs) & set(instruments)):
         ref = refs[lab]
         if ref.startswith(DRIVER):
-            return None, "reads a panel or derived column, not a declared series"
+            name = _driver_feature(ref[len(DRIVER):], root_map)
+            if name is None:
+                return None, "reads a panel or derived column, not a declared series"
+            root = root_map.get(lab)
+            if root is None:
+                return None, f"instrument {lab} has no root in the map"
+            out.append(f"{root}={name}@{w[lab]:g}")
+            continue
         pref = panel_ref(ref, lab)
         if pref in REJECTED_PROXIES:
             return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
@@ -324,6 +361,19 @@ EXPORT_2026_11_LAYOUT = {
                                                  "MXN", "CLP", "COP", "PEN", "KRW", "TWD", "INR", "IDR", "PHP", "THB",
                                                  "ZAR", "TRY", "PLN", "HUF", "CZK", "SGD", "MYR", "CNY")),
 }
+
+# The panel after the re-export Ethan has requested (chat 03: the US curve, CGB and FGBS, ZQ and YT, the Treasury and
+# Schatz calendar spreads, and the seven commodity and ASX roots on Norgate's list). DRAFT: the real panel's layout is
+# chat 03's; this one only lets the converter be ready and the coverage be projected.
+POST_REEXPORT_LAYOUT = {
+    "commodity": EXPORT_2026_11_LAYOUT["commodity"] + ("C", "W", "RC", "ZO", "DC", "OJ"),
+    "rates": EXPORT_2026_11_LAYOUT["rates"] + ("ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS", "XT", "YT",
+                                              "TY_M1M2", "FV_M1M2", "US_M1M2", "DU_M1M2"),
+    "fx": EXPORT_2026_11_LAYOUT["fx"],
+    "equity": EXPORT_2026_11_LAYOUT["equity"],
+}
+# root -> panel domain over every layout the converter knows (feature names carry the domain)
+ROOT_DOMAIN = {r: d for lay in (REHEARSAL_LAYOUT, POST_REEXPORT_LAYOUT) for d, rs in lay.items() for r in rs}
 
 
 def root_map_sha256(root_map: dict) -> str:
@@ -873,8 +923,25 @@ def _series_arrays(cache, dom, name: str, col: int, T: int):
                 v = np.asarray(cache.get(dom, name.split(":", 2)[2]), float)[:, col]
             elif name == "feat:holiday_ret":
                 v = np.asarray(cache.get(dom, "holiday_ret", calendar=HOLIDAY_CALENDAR), float)[:, col]
+            elif name.startswith(("feat:diff:", "feat:lin:")):
+                kind, d2, spec = name.split(":", 3)[1:]
+                legs = ([(spec.split(":")[0], 1.0), (spec.split(":")[1], -1.0)] if kind == "diff" else
+                        [(x.split("*")[0], float(x.split("*")[1])) for x in spec.split(",")])
+                if d2 not in cache.panel.domains():
+                    raise KeyError(d2)
+                c2 = cache.get(d2, "cum")
+                roots = [m.root for m in cache.panel.meta[d2]] if _vendor(cache) else None
+                acc = np.zeros(c2.shape[0])
+                for k, (r2, wgt) in enumerate(legs):
+                    j = roots.index(r2) if roots is not None else min(k, c2.shape[1] - 1)
+                    acc = acc + wgt * c2[:, j]
+                sh = driver_shift(cache, d2, dom)
+                v = np.full(T, np.nan)
+                v[sh:] = acc[: T - sh]
             else:
                 _, _, d2, r2 = name.split(":", 3)
+                if d2 not in cache.panel.domains():
+                    raise KeyError(d2)
                 c2 = cache.get(d2, "cum")
                 roots = [m.root for m in cache.panel.meta[d2]] if _vendor(cache) else None
                 j = roots.index(r2) if roots is not None else min(col, c2.shape[1] - 1)
@@ -1182,8 +1249,14 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
     refs0 = _series_refs(h)
     one_h10_lead = refs0 is not None and sig.get("transform") == "change" and sig["kind"] == "series_ts" \
         and len(set(refs0[0].values())) == 1 and next(iter(refs0[0].values())).startswith(H10) \
-        and next(iter(refs0[0].values())).count(":") == 1
-    if refs0 is not None and not one_h10_lead and not any(r.startswith(DRIVER) for r in refs0[0].values()):
+        and next(iter(refs0[0].values())).count(":") == 1 \
+        and next(iter(refs0[0].values())).split(":")[1] in root_map          # a currency: fam_lead on its spot
+    one_driver_lead = refs0 is not None and sig.get("transform") == "change" and sig["kind"] == "series_ts" \
+        and len(set(refs0[0].values())) == 1 and next(iter(refs0[0].values())).startswith(DRIVER) \
+        and next(iter(refs0[0].values()))[len(DRIVER):] in root_map        # one root: fam_lead
+    panel_ok = refs0 is not None and all(_driver_feature(r[len(DRIVER):], root_map) is not None
+                                         for r in refs0[0].values() if r.startswith(DRIVER))
+    if refs0 is not None and not one_h10_lead and not one_driver_lead and panel_ok:
         entries, why = _entries(h, root_map, unis[uni]["instruments"])
         if entries is None:
             return None, why
@@ -1698,3 +1771,33 @@ def write_served_snapshot(commit: str) -> None:
                                        "events": dict(sorted(ev.items())),
                                        "calendars": {c: RCAL.calendar_name(c) for c in cals}}, indent=1,
                                       sort_keys=True) + "\n")
+
+
+# ---------------------------------------------------------------- re-export readiness
+
+def reexport_readiness(density: str = "dense") -> dict:
+    """Families blocked today only by roots awaiting re-export: per family, the roots it needs, and the templates
+    its hypothesis-universes bind on POST_REEXPORT_LAYOUT. When the re-export lands, only the layout changes."""
+    from . import census as N
+    _, now = convert(LATEST, EXPORT_2026_11_LAYOUT, DRAFT_NORGATE_ROOTS, density=density)
+    _, post = convert(LATEST, POST_REEXPORT_LAYOUT, DRAFT_NORGATE_ROOTS, density=density)
+    doc = C.with_density(N.merged(C.load(LATEST)), density)
+    held = {r for rs in EXPORT_2026_11_LAYOUT.values() for r in rs}
+    later = {r for rs in POST_REEXPORT_LAYOUT.values() for r in rs} - held
+    out = {}
+    for a, b in zip(now["rows"], post["rows"]):
+        if a["converted"] or not b["converted"]:
+            continue
+        h_unis = doc["universes"][b["universe"]]["instruments"]
+        import re
+        named = set(re.findall(r"[A-Z][A-Z0-9_]+", a["reason"]))         # a driver or basket root in the reason
+        roots = sorted(({DRAFT_NORGATE_ROOTS.get(x) for x in h_unis} | named) & later)
+        f = out.setdefault(b["key"], {"roots": set(), "templates": set(), "hypothesis_universes": 0,
+                                      "hte_candidates": 0})
+        f["roots"].update(roots)
+        f["templates"].add(b["template"])
+        f["hypothesis_universes"] += 1
+        f["hte_candidates"] += b["candidates"]
+    for f in out.values():
+        f["roots"], f["templates"] = sorted(f["roots"]), sorted(f["templates"])
+    return dict(sorted(out.items()))

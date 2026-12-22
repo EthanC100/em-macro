@@ -72,3 +72,36 @@ and 10y). Some also read declared series or calendars, listed with them.
 Swap domain fields per instrument: date, par rate at the fixing (as published), and the DV01 or duration needed
 to turn rate changes into receiver returns. A carry or roll-down term is optional, declared if used. Fixing
 time and source go per currency, as for fx_spot.
+
+## Declared series still to capture (22 December, served snapshot aa11247)
+
+Chat 02's assessment of whether each source is free. For the manual-capture sources, see the README table of
+executables per source.
+
+| series (refs) | families | source | free? |
+|---|---|---|---|
+| `rate_diff_2y:<cc>` (16) | B1-F11 | 2-year government yields per country minus the US 2-year: central banks, OECD MEI, FRED for G10 | free (FRED/OECD/central banks); EM partly per-agency |
+| `current_account:CO`, `:TH`; `industrial_production:CO`, `:TH` | B2-F53, B2-F54 | Banco de la República; Bank of Thailand / NESDC | free (agency files, latest-only, so a lag rule applies) |
+| `tot_index:<cc>` (7), `h10_logfx:partners:<ccy>` (14) | B1-F05, B4-F218 | UN Comtrade weights (key) plus public commodity prices | free with Ethan's Comtrade key |
+| `limit:<root>` (B3-F186) | B3-F186 | daily price limits per root (exchange rulebooks, chat 03's instrument file) plus settlements | free; needs a `limit` feature view (chat 03's derived `limit_move` exists) |
+| `inflbeta:<root>` (B4-F204) | B4-F204 | rolling beta of commodity returns on daily T10YIE changes (breakeven_10y is served) | free; needs an `inflbeta` feature view (03's COLUMN_RULES "built (input public)") |
+| `downbeta:<root>` for commodities (B5-F244) | B5-F244 | downside beta to ES on ES-down days (now that ES is served) | free; the fx `downbeta` view on the commodity domain |
+| `ZQ2` (B3-F141, B4-F207, B6-F257) | three | the second ZQ contract: chat 03's SpreadSpec with one rank-2 leg (columns.py ZQ2) | free with ZQ in the re-export |
+| `eq_us_vs_world_mtd`, `eq_bond_qtd:<cc>` | B1-F01, B1-F23 | equity and bond index levels | licensed; no non-US index futures in the subscription |
+
+## Calendars chat 03 lists as "needs_definition"
+
+- `record:dm_auction_dates` (B1-F15, universe U_DMXUS3: RX, G, JB). Auction days of Bunds (Finanzagentur
+  issuance calendar), gilts (UK DMO auction calendar) and JGBs (MoF Japan auction calendar). Each entry is the
+  auction day, known from the publication date of the quarterly or annual calendar. Use one event name per issuer
+  (`@issuer=de|uk|jp`), so each instrument reads its own issuer, as with `cb_meeting_dates`. Note: JB is not in
+  the subscription, so this hypothesis stays blocked until the universe question is settled; low priority.
+- `record:em_auction_dates` (B1-F15, universe U_EMR5Y4: KRW, MXN, PLN and ZAR swaps). Local-currency government
+  bond auction days from the debt offices' calendars: MOEF Korea, Banxico weekly primary auctions, the Polish MoF
+  and the SA National Treasury. Each entry is the auction day, known from the calendar's publication, with one name
+  per country (`@country=`). The family trades EM swaps, which stay licensed, so this is low priority.
+- `record:purchase_ops_dates` (B1-F24, universes U_JGB1 and U_UST4 / U_UST2). Pre-announced bond purchase operation
+  days: the BoJ's monthly purchase schedule (JGB leg) and the New York Fed's POMO schedules for Treasuries in the
+  periods when they existed. Each entry is the operation day, known from the schedule's publication date, with one
+  name per bank (`@bank=boj|fed`). The JGB leg is blocked (JB is not in the subscription), so the Fed schedule is
+  the one that matters, and only after the US re-export.
