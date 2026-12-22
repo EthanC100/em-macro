@@ -258,3 +258,19 @@ def test_e5_freezes_are_ordered_by_enrolment_not_by_id_string():
     b2, b10, b3 = mk("B2", "F2", days[10], 0), mk("B10", "F10", days[50], 1), mk("B3", "F3", days[50], 2)
     recs = [{"payload": x} for x in (b10, b3, b2)]
     assert [f["batch"] for f in ES.freezes_from(lambda t: recs)] == ["B2", "B10", "B3"]   # time, then j_first
+
+
+def test_h1b_a_configuration_missing_an_enrolled_members_needs_is_named():
+    """Review H1b (decided by master): an enrolled member whose executable is not in tonight's manifests, or whose
+    sources the configuration omits, is named, so that the runner refuses the night instead of skipping it."""
+    from types import SimpleNamespace as NS
+    days = _weekdays(300)
+    fams = [{"family": "F", "members": [{"executable": "XB-1", "hypothesis": "h"},
+                                        {"executable": "XB-2", "hypothesis": "h"},
+                                        {"executable": "XB-3", "hypothesis": "h"}]}]
+    fr = _fr("B1", fams, days, days[259])
+    exes = {"XB-1": NS(universe=NS(sources=("fred_h10",))), "XB-2": NS(universe=NS(sources=("fred_h10", "synthetic")))}
+    assert ES.config_problems([fr], exes, ("fred_h10",)) == {"XB-2": "sources not configured: synthetic",
+                                                             "XB-3": "not in the batch manifests"}
+    exes["XB-3"] = exes["XB-1"]
+    assert ES.config_problems([fr], exes, ("fred_h10", "synthetic")) == {}

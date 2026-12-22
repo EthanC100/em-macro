@@ -309,6 +309,29 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
     return out, counts
 
 
+def config_problems(freezes: list[dict], executables: dict, sources) -> dict:
+    """Review H1b (decided by master): every enrolled member must be computable every night. ``executables``:
+    {executable id: compiled executable (with ``universe.sources``)} from tonight's batch manifests; ``sources``: the
+    run's configured sources. Returns {executable id: reason} for each enrolled member that is missing from the
+    manifests or needs a source the configuration omits. The runner refuses the night (and the freeze-night
+    computation refuses the freeze) on any problem, naming the members in the health record, instead of silently
+    skipping their predictions."""
+    have = set(sources)
+    out = {}
+    for fr in freezes:
+        for f in fr["families"]:
+            for m in f["members"]:
+                x = m["executable"]
+                exe = executables.get(x)
+                if exe is None:
+                    out[x] = "not in the batch manifests"
+                    continue
+                missing = sorted(set(exe.universe.sources) - have)
+                if missing:
+                    out[x] = "sources not configured: " + ",".join(missing)
+    return out
+
+
 def freeze_intent(freeze: dict) -> ST.Intent:
     """The ``eprocess_freeze`` record of one batch, written once at freeze."""
     return ST.Intent("eprocess_freeze", ("eprocess_freeze", freeze["batch"]), freeze)
