@@ -65,7 +65,8 @@ def test_nightly_weekly_records_are_due_only_sealed_idempotent_and_verifiable(tm
     assert r1["appended"] == 2 * (c1["weeks_due"] // 2) + c1["elond_due"] + c1["coverage_decided"] > 0
     assert c1["weeks_pending"] > 0 and set(c1) == {"weeks_due", "weeks_pending", "elond_due", "families",
                                                    "families_waiting", "families_stopped", "conflicts",
-                                                   "startup_mismatch", "coverage_decided"}
+                                                   "startup_mismatch", "coverage_decided", "series_missing",
+                                                   "elond_skipped", "elond_stopped"}
     assert c1["families_waiting"] == 0 and c1["conflicts"] == 0 and c1["coverage_decided"] == 2
     r2, c2 = night(first)                                                        # a replayed night
     assert r2["appended"] == 0

@@ -2,8 +2,8 @@
 c31a8ea). Findings G1-G3 and the answers to master's four questions are in docs/manhattan/STARTUP_STATE_REVIEW.md
 (section "E1-E5 fix").
 
-Skips where the step is absent (this branch). G1-G3 were strict xfails at 6d07f1b; chat 03 removed the marks
-at the fix. The control documents that the E2 test
+Skips where the step is absent (this branch). G1-G3 were strict xfails at 6d07f1b, and H1-H2 at 21fd6ae; chat 03
+removed the marks at the fixes (G2 and H1 adapted to master's H1/H2 decisions, marked in the tests). The control documents that the E2 test
 still catches the original bug. Synthetic returns only; records are built in a rehearsal (unsealed)."""
 from __future__ import annotations
 
@@ -128,9 +128,16 @@ def test_g2_no_later_week_is_built_on_a_rejected_week():
                                   have=st.get)
     assert c["conflicts"] > 0
     stored_last = max(it.payload["week_last_day"] for it in i1 if it.type == "eprocess_week")
-    later = [it for it in i2 if it.type in ("eprocess_week", "eprocess_elond")
-             and it.payload["week_last_day"] > stored_last]
+    # chat 03, after master's H2 decision: the family is held at its last matching week on a public eprocess_stop
+    # record; no later week of it is written, and e-LOND continues on the held state (wealth held, no guard)
+    later = [it for it in i2 if it.type == "eprocess_week" and it.payload["week_last_day"] > stored_last]
     assert later == [], f"{len(later)} later records built on the rejected week"
+    stops = [it.payload for it in i2 if it.type == "eprocess_stop"]
+    assert len(stops) == 1 and stops[0]["family"] == "F-XA" and stops[0]["reason"] == "conflict"
+    held = [it.payload["values"] for it in i2 if it.type == "eprocess_elond"
+            and it.payload["week_last_day"] > stored_last]
+    assert held and all(step["guard"]["F-XA"] is False for step in held)
+    assert len({step["wealth"]["F-XA"] for step in held}) == 1                  # wealth held, no new bet
 
 
 def test_g3_one_waiting_family_does_not_block_e_lond_for_ever():
@@ -144,3 +151,74 @@ def test_g3_one_waiting_family_does_not_block_e_lond_for_ever():
     assert any(it.type == "eprocess_week" for it in its)            # F-XA's own weeks are written
     assert c["families_waiting"] == 1
     assert any(it.type == "eprocess_elond" for it in its), "no e-LOND step a year after the freeze"
+
+
+# ------------------------------------------------- confirm review of 21fd6ae (STARTUP_STATE_REVIEW, section H)
+
+def _two_families_stored(nights):
+    """Night 1: F-XA and F-XB written into a store. Then ``nights``: [(days after night 1, series builder)]. Returns
+    the store and, per later night, the e-LOND step keys that are new (not stored before that night)."""
+    B = np.random.default_rng(9).normal(0.001, 0.006, len(DAYS))
+    fr = _freeze(["XA", "XB"])
+    st = _Store()
+    n1 = _week_last(20) + 1
+    a1 = _due(_week_last(19))
+    with ER.rehearsal():
+        i1, _ = ES.weekly_intents([fr], {"XA": (ISO[:n1], A[:n1], ISO[:n1]), "XB": (ISO[:n1], B[:n1], ISO[:n1])},
+                                  a1, have=st.get)
+    st.write(i1)
+    new = []
+    for extra, build in nights:
+        n = _week_last(20 + extra // 7) + 1
+        with ER.rehearsal():
+            its, _ = ES.weekly_intents([fr], build(n, B), a1 + timedelta(days=extra), have=st.get)
+        new.append([it.key for it in its if it.type == "eprocess_elond" and st.get(it.key) is None])
+        st.write(its)
+    return new
+
+
+def test_h1_a_member_that_drops_out_later_does_not_stall_e_lond():
+    """F-XB's member has a series on night 1 (its weeks and the e-LOND steps are stored), then its captures stop
+    (its instrument stops trading). Chat 03, after master's H1 decision: the runner computes every enrolled member's
+    series every night from the captures, so the member is still in the series, with no new value (missing days,
+    3.1 section 6.6). F-XA keeps recording, and new e-LOND steps are written."""
+    def dropped(n, B):
+        b = B[:n].copy()
+        b[_week_last(20) + 1:] = np.nan                                   # no capture after night 1
+        return {"XA": (ISO[:n], A[:n], ISO[:n]), "XB": (ISO[:n], b, ISO[:n])}
+    new = _two_families_stored([(k, dropped) for k in (30, 60, 90)])
+    assert any(new), "no new e-LOND step in 90 days after F-XB's member dropped out"
+
+
+def test_h1_a_series_that_fails_to_compute_pauses_e_lond_with_an_alarm():
+    """A member whose series is absent tonight although its family has stored weeks: the computation failed. That
+    night's e-LOND step is skipped with an alarm (series_missing), nothing conflicts, and the next night with the
+    series resumes."""
+    B = np.random.default_rng(9).normal(0.001, 0.006, len(DAYS))
+    fr = _freeze(["XA", "XB"])
+    st = _Store()
+    n1 = _week_last(20) + 1
+    a1 = _due(_week_last(19))
+    with ER.rehearsal():
+        st.write(ES.weekly_intents([fr], {"XA": (ISO[:n1], A[:n1], ISO[:n1]), "XB": (ISO[:n1], B[:n1], ISO[:n1])},
+                                   a1, have=st.get)[0])
+        n2 = _week_last(24) + 1
+        its, c = ES.weekly_intents([fr], {"XA": (ISO[:n2], A[:n2], ISO[:n2])}, a1 + timedelta(days=28),
+                                   have=st.get)
+        assert c["series_missing"] == 1 and c["elond_skipped"] == 1 and c["conflicts"] == 0
+        assert not any(it.type == "eprocess_elond" for it in its)
+        its, c = ES.weekly_intents([fr], {"XA": (ISO[:n2], A[:n2], ISO[:n2]), "XB": (ISO[:n2], B[:n2], ISO[:n2])},
+                                   a1 + timedelta(days=28), have=st.get)
+    assert c["series_missing"] == 0 and any(it.type == "eprocess_elond" for it in its)
+
+
+def test_h2_one_familys_conflict_does_not_stop_e_lond_for_the_others():
+    """G2's stop, as built, is global. The narrower proposal: the conflicted family is frozen from the conflicting
+    week at its previous week's state (certified equal to the stored one, because every earlier week's digest
+    matched tonight), on a public stop record, and e-LOND continues for everyone."""
+    def moved(n, B):
+        a = A.copy()
+        a[_week_last(5) - 1] += 0.01                          # an on-time value of a stored F-XA week differs
+        return {"XA": (ISO[:n], a[:n], ISO[:n]), "XB": (ISO[:n], B[:n], ISO[:n])}
+    new = _two_families_stored([(k, moved) for k in (30, 60, 90)])
+    assert any(new), "no new e-LOND step in 90 days after one family's conflict"

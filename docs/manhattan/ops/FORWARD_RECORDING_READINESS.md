@@ -148,6 +148,17 @@ does not re-implement them.
 - **Not covered:** the core factors' 756-day hedge window (factor returns, not executables), which the freeze
   record also seals. It comes from the factor captures, not from an attempt window.
 
+## 2f. Chat 04's confirm review (H1, H2), fixed on this branch with master's decisions (22 December 2026)
+
+Chat 04's `STARTUP_STATE_REVIEW.md`, section "Confirm review" (claude/m04-hb-model @ cfe2cb2); its synced test files
+are in this suite with H1 and H2 unmarked.
+
+| finding | fix (decided by master) |
+|---|---|
+| H1: a member that drops out after its weeks are stored stalls e-LOND for ever | The runner computes every enrolled member's series every night from the first-seen captures: each enrolled prediction is registered for life, so its forward attempt runs nightly, and an instrument that stops trading has missing days, not a missing series. A series absent tonight is therefore a failed computation: if its family has a stored week, nothing of the family is written, that night's e-LOND step is skipped, and `eprocess_series_missing` / `eprocess_elond_skipped` raise the alarm. A family with no stored week stays idle at wealth 1 (G3). Chat 04's H1 test now gives the member a series whose captures stop; a second test checks the pause and alarm |
+| H2: one conflict stops e-LOND for every family | A differing digest at week k is written once (the store records the conflict) and a public `eprocess_stop` record (family, week, reason, both digests) holds the family at week k-1's state: wealth constant, no guard, no new claim. The ledger's stop records are read every night (`stops_from`), so the path is reproducible. e-LOND continues; steps stored at or after a stop are kept as written. Only an e-LOND step conflict while no family is stopped is a global fault: recorded once, e-LOND stops (`eprocess_elond_stopped`). Chat 04's G2 test now checks that no later week of the family is written and that e-LOND runs on the held state |
+| H3 | the freeze-night computation (U8, still open) must take each member's registration day as the anchor and refuse a batch whose members disagree |
+
 ## 2e. Chat 04's start-up window review (U1-U9) and E1-E5 fix review (G0-G3), fixed on this branch
 
 Chat 04's `docs/manhattan/STARTUP_STATE_REVIEW.md` (claude/m04-hb-model @ a24557f, last section @ 45188ee). Decisions

@@ -117,8 +117,32 @@ def _recorded_by(f: dict, x: str, days, net, cal, seen, cutoff: str, asof: date)
     return n
 
 
+def _stop_intent(fam: str, snaps_or_week, reason: str, stored=None, rejected=None) -> tuple[ST.Intent, int]:
+    """A public ``eprocess_stop`` record (review H2): the family is held at its previous week's state from this week
+    on. Only ids, a week, a reason and digests: never a value."""
+    if isinstance(snaps_or_week, dict):
+        c = next(iter(snaps_or_week.values()))
+        week, first = int(c["week"]), c["first_day"]
+    else:
+        week, first = snaps_or_week
+    rec = {"family": fam, "week": week, "week_first_day": first, "reason": reason,
+           "stored_payload_sha256": stored, "rejected_payload_sha256": rejected}
+    rec["payload_sha256"] = ER.public_digest(rec)
+    return ST.Intent("eprocess_stop", ("eprocess_stop", fam, first), rec), week
+
+
+def stops_from(records_of_type) -> dict:
+    """{family: earliest stop week} from the ledger's public ``eprocess_stop`` records (review H2)."""
+    out: dict = {}
+    for r in records_of_type("eprocess_stop"):
+        p = r["payload"]
+        out[p["family"]] = min(int(p["week"]), out.get(p["family"], int(p["week"])))
+    return out
+
+
 def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, factors=None,
-                   factor_cost=None, check_startup: bool | None = None) -> tuple[list[ST.Intent], dict]:
+                   factor_cost=None, check_startup: bool | None = None,
+                   stops: dict | None = None) -> tuple[list[ST.Intent], dict]:
     """The intents of tonight's due weeks, and counts (reviews E1-E5, U2/U8 and G0-G3 applied).
 
     - Each family runs on its own members' calendar. A value first seen after its week was due enters the next due
@@ -131,19 +155,33 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
       252 start-up days gets 3.1 §2.2's burn-in fallback (C9 rule 4) for its hypothesis component and the
       portfolio, recorded once on a public ``eprocess_coverage`` record. A family is never waited for after that
       day, so e-LOND waits at most until it, which is when the week becomes due anyway.
-    - **A member with no series tonight** (E3): its family writes nothing tonight (``families_waiting``) and enters
-      e-LOND idle, at wealth 1 with no guard (G3).
-    - **Conflicts stop (G2).** An existing key is compared by its public digest (canonical rounding): the same
-      digest is skipped; a different one is written once more, so the store records a ``conflict``, and that
-      family writes nothing after it tonight, and no e-LOND step is written, until the custodian resolves it.
-      ``families_stopped`` and ``conflicts`` are the health alarm."""
+    - **A member with no series tonight** (E3, H1 decided by master). The runner computes every enrolled member's
+      series every night from the first-seen captures, so a missing series means the computation failed. If the
+      family has a stored week, nothing of it is written, that night's e-LOND step is skipped and
+      ``series_missing`` raises the alarm (a bounded, visible pause; never a conflict). A family with no stored week
+      enters e-LOND idle, at wealth 1 with no guard (G3), and writes nothing (``families_waiting``).
+    - **Conflicts (G2, H2 decided by master).** An existing key is compared by its public digest (canonical
+      rounding): the same digest is skipped. A different one is written once more (the store records a
+      ``conflict``) and a public ``eprocess_stop`` record holds that family at its previous week's state from that
+      week (``stops``: the stop records already in the ledger, :func:`stops_from`). Its earlier weeks matched their
+      stored digests, so the held state is the stored one. e-LOND continues for everyone; e-LOND steps already
+      stored at or after a stop are kept as written. Only an e-LOND step conflict while no family is stopped is a
+      global fault: it is recorded and e-LOND stops (``elond_stopped``) until the custodian resolves it.
+      ``families_stopped``, ``conflicts`` and ``elond_stopped`` are the health alarm."""
     from . import startup_state as SS
     check = SS.ENABLED if check_startup is None else bool(check_startup)
     days, net, cal, seen = _days_and_net(series)
     out = []
     counts = {"weeks_due": 0, "weeks_pending": 0, "elond_due": 0, "families": 0, "families_waiting": 0,
-              "families_stopped": 0, "conflicts": 0, "startup_mismatch": 0, "coverage_decided": 0}
+              "families_stopped": 0, "conflicts": 0, "startup_mismatch": 0, "coverage_decided": 0,
+              "series_missing": 0, "elond_skipped": 0, "elond_stopped": 0}
     write, idle, burn_extra, undecided = [], {}, {}, {}
+    held = dict(stops or {})
+    skip_elond = False
+
+    def stored_any(fam, f, first_wk, due_day) -> bool:
+        last = (date.fromisoformat(due_day) - timedelta(days=LAG_DAYS)).isoformat()
+        return have is not None and have(("eprocess_week", fam, last)) is not None
     for fr in freezes:
         for f in fr["families"]:
             counts["families"] += 1
@@ -152,6 +190,10 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
             frozen = check and all(x in (fr.get("startup_sha256") or {}) for x in xs)
             decided = frozen or asof.isoformat() >= due_day
             if any(x not in net for x in xs):
+                if stored_any(fam, f, first_wk, due_day):    # H1: a computation failed tonight
+                    counts["series_missing"] += 1
+                    skip_elond = True
+                    continue
                 counts["families_waiting"] += 1
                 if decided:
                     idle[fam] = first_wk
@@ -165,6 +207,9 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
                                                               fz)) for x in xs)
                 if not ok:                                   # U8: the start-up differs from the frozen one
                     counts["startup_mismatch"] += 1
+                    if stored_any(fam, f, first_wk, due_day):
+                        skip_elond = True
+                        continue
                     counts["families_waiting"] += 1
                     idle[fam] = first_wk
                     continue
@@ -191,16 +236,21 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
             if diff is None:
                 out.append(it)
                 counts["coverage_decided"] += 1
-            elif diff:
+            elif diff:                                       # H2: held at wealth 1 from its first week
                 out.append(it)
                 counts["conflicts"] += 1
                 counts["families_stopped"] += 1
+                stop, wk = _stop_intent(fam, (first_wk, due_day), "coverage_conflict",
+                                        (have(key) or {}).get("payload", {}).get("payload_sha256"),
+                                        rec["payload_sha256"])
+                if _stored_differs(stop.key, stop, have) is None:
+                    out.append(stop)
+                held[fam] = min(wk, held.get(fam, wk))
                 idle[fam] = first_wk
                 continue
             burn_extra[fam] = burn
             write.append((fr, f))
     weeks: dict = {}
-    stopped = False
     for fr, f in write:
         fam = f["family"]
         recs = ER.week_records({**fr, "families": [f]}, days, net, None, factors, factor_cost, calendars=cal,
@@ -208,6 +258,8 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
         weeks[fam] = recs
         for snaps in recs:
             last = next(iter(snaps.values()))["last_day"]
+            if fam in held and next(iter(snaps.values()))["week"] >= held[fam]:
+                continue                                     # held since a stop (H2): never written again
             if not due(last, asof):
                 counts["weeks_pending"] += 1
                 continue
@@ -217,21 +269,27 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
             diff = _stored_differs(key, it, have)
             if diff is None:
                 out.append(it)
-            elif diff:                                       # G2: record the conflict, then stop this family
+            elif diff:                                       # G2/H2: record the conflict, hold the family
                 out.append(it)
                 counts["conflicts"] += 1
                 counts["families_stopped"] += 1
-                stopped = True
+                stop, wk = _stop_intent(fam, snaps, "conflict", (have(key) or {}).get("payload", {}).get(
+                    "payload_sha256"), it.payload.get("payload_sha256"))
+                if _stored_differs(stop.key, stop, have) is None:
+                    out.append(stop)
+                held[fam] = min(wk, held.get(fam, wk))
                 break
-    if stopped or counts["families_stopped"]:
-        return out, counts                                   # G2: no e-LOND step while a family is stopped
+    if skip_elond:                                           # H1: a computation failed: pause e-LOND tonight
+        counts["elond_skipped"] = 1
+        return out, counts
     wk_last: dict = {}
     for recs in weeks.values():
         for snaps in recs:
             c = next(iter(snaps.values()))
             wk_last[c["week"]] = max(wk_last.get(c["week"], ""), c["last_day"])
     hold = min(undecided.values(), default=None)             # weeks an undecided family may still join
-    for step in ER.elond_path(freezes, weeks, idle):
+    first_stop = min(held.values(), default=None)
+    for step in ER.elond_path(freezes, weeks, idle, held):
         last = wk_last.get(step["week"])
         if last is None or not due(last, asof) or (hold is not None and step["week"] >= hold):
             continue
@@ -241,9 +299,12 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None, 
         diff = _stored_differs(key, it, have)
         if diff is None:
             out.append(it)
-        elif diff:
+        elif diff and first_stop is not None and step["week"] >= first_stop:
+            continue                                         # stored before the stop: kept as written (H2)
+        elif diff:                                           # every family matched: a global fault
             out.append(it)
             counts["conflicts"] += 1
+            counts["elond_stopped"] = 1
             break
     return out, counts
 

@@ -530,7 +530,7 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | No
 
 # ------------------------------------------------------------------------------------------------- 4. e-LOND
 
-def elond_path(freezes, weeks: dict, idle: dict | None = None) -> list[dict]:
+def elond_path(freezes, weeks: dict, idle: dict | None = None, frozen: dict | None = None) -> list[dict]:
     """Section 6.8 on one calendar clock over **every** freeze record (review R6). ``freezes``: one freeze record
     or a list in enrolment order; ``weeks``: :func:`week_records` for all their families (one shared day list, so
     a snapshot's ``week`` is the calendar week).
@@ -543,7 +543,12 @@ def elond_path(freezes, weeks: dict, idle: dict | None = None) -> list[dict]:
 
     ``idle`` (review G3): {family: first test week id} for enrolled families with no records tonight (a member's
     series is absent, or its start-up check failed). They count at wealth 1 with no guard from that week, which
-    places no bet and leaves the e-LOND budget and validity unchanged."""
+    places no bet and leaves the e-LOND budget and validity unchanged.
+
+    ``frozen`` (review H2, decided by master): {family: week id k} from public ``eprocess_stop`` records. From week k
+    the family keeps its wealth of week k-1 (1 before its first week) and has no guard: no bet, no new claim, while
+    e-LOND continues for every other family. Its earlier weeks matched their stored digests, so that state is the
+    stored one."""
     frs = freezes if isinstance(freezes, list) else [freezes]
     fam_rows = [f for fr in frs for f in fr["families"]]
     fams = [f["family"] for f in fam_rows]
@@ -552,6 +557,7 @@ def elond_path(freezes, weeks: dict, idle: dict | None = None) -> list[dict]:
     g = np.array([f["gamma_position"]["gamma"] for f in fam_rows])
     by_week = {f: {next(iter(s.values()))["week"]: s for s in weeks.get(f, [])} for f in fams}
     idle = idle or {}
+    frozen = frozen or {}
     starts = {f: min(by_week[f]) for f in fams if by_week[f]}
     starts.update({f: w for f, w in idle.items() if f in fams and not by_week[f]})
     if not starts:
@@ -564,6 +570,11 @@ def elond_path(freezes, weeks: dict, idle: dict | None = None) -> list[dict]:
     for t, w in enumerate(range(w0, w1 + 1)):
         W, G = {}, {}
         for f in fams:
+            if f in frozen and w >= frozen[f] and (by_week[f] or f in idle):
+                before = [x for x in by_week[f] if x < frozen[f]]
+                W[f] = float(np.mean([s["wealth"] for s in by_week[f][max(before)].values()])) if before else 1.0
+                G[f] = False                                             # stopped: wealth held, no claim (H2)
+                continue
             snaps = by_week[f].get(w)
             if snaps is None:
                 if f in idle and not by_week[f] and w >= idle[f]:
