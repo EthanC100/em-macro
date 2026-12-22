@@ -69,11 +69,41 @@ def _h(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+PAD_TO = 4096                      # sealed e-process plaintexts are padded to this bucket (review R4)
+_REHEARSAL = {"on": False}
+
+
+class rehearsal:
+    """``with eprocess_record.rehearsal(): ...``: the only way to write e-process records unsealed (tests and
+    rehearsals). Outside it, an unsealed write is refused whatever the environment says (review R3)."""
+
+    def __enter__(self):
+        self._prev = _REHEARSAL["on"]
+        _REHEARSAL["on"] = True
+        return self
+
+    def __exit__(self, *exc):
+        _REHEARSAL["on"] = self._prev
+        return False
+
+
 def sealed_payload(vals: dict, label: str) -> dict:
-    """``{"sealed": ...}`` (open with ``seal.open_values``) when sealing is on, else ``{"values": vals}`` (tests and
-    unsealed rehearsals only: ``MANHATTAN_REQUIRE_SEAL`` refuses the forward run unsealed)."""
+    """``{"sealed": ...}`` (open with ``seal.open_values``), padded to ``PAD_TO`` bytes. Unsealed (``{"values":
+    vals}``) only inside :class:`rehearsal`; otherwise an unsealed write raises ``seal.SealError`` (fail closed)."""
     from . import seal
-    return seal.seal_values(vals, label) if seal.active() else {"values": vals}
+    if seal.active():
+        return seal.seal_values(vals, label, pad_to=PAD_TO)
+    if not _REHEARSAL["on"]:
+        raise seal.SealError("e-process records are never written in the clear: configure sealing (or use "
+                             "eprocess_record.rehearsal() in a test or rehearsal)")
+    return {"values": vals}
+
+
+def public_digest(obj) -> str:
+    """The public digest of sealed content: HMAC-SHA256 under the pepper when sealing is on (review R5); a plain
+    SHA-256 only in a rehearsal."""
+    from . import seal
+    return seal.digest(obj) if seal.active() else _h(obj)
 
 
 # ------------------------------------------------------------------------------------------------- 1. the freeze
@@ -114,8 +144,8 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
         raise ValueError(f"the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor returns, not {nf}")
     private = {"startup": startup, "factors": factors}
     return {"batch": batch, "N_F": N_F, "families": pub,
-            "startup_sha256": {x: _h(v) for x, v in sorted(startup.items())},
-            "factors_sha256": _h(factors),
+            "startup_sha256": {x: public_digest(v) for x, v in sorted(startup.items())},
+            "factors_sha256": public_digest(factors),
             "startup_days": {x: startup_recorded(v) for x, v in sorted(startup.items())},
             "startup_reconstructed_days": {x: int(sum(bool(r) for r in v.get("reconstructed", [])))
                                            for x, v in sorted(startup.items())},
@@ -131,7 +161,7 @@ def startup_recorded(s: dict | None) -> int:
 
 def day_record(day: str, factor_returns: dict) -> dict:
     """The day's core factor returns (sealed); the executables' own values are in their observations."""
-    return {"date": day, "factors_sha256": _h(factor_returns),
+    return {"date": day, "factors_sha256": public_digest(factor_returns),
             **sealed_payload({"factors": factor_returns}, f"eprocess_day|{day}")}
 
 
@@ -268,38 +298,82 @@ def family_components(days: list[str], members: list[dict], net: dict, factors: 
     return comp
 
 
-def week_records(freeze: dict, days: list[str], net: dict, first_week: dict, factors=None, factor_cost=None) -> dict:
-    """``{family: [per-week {component: snapshot}]}`` for every enrolled family (section 6.5 components)."""
+def first_test_week(days: list[str], enrolment_time: str) -> int:
+    """The first ISO week whose first trading day is after the freeze day (review R2): a week holding any day up
+    to the freeze is never a test week, so no start-up day enters P_w, wealth, the guard or the tail."""
+    freeze_day = str(enrolment_time)[:10]
+    for w, idx in enumerate(weeks_of(days)):
+        if days[idx[0]] > freeze_day:
+            return w
+    return len(weeks_of(days))
+
+
+def _component_order(snaps: dict) -> list:
+    """Hypotheses in sorted order, then the portfolio (the reference's component order; review R14)."""
+    return sorted(k for k in snaps if k != "portfolio") + (["portfolio"] if "portfolio" in snaps else [])
+
+
+def week_records(freeze: dict, days: list[str], net: dict, first_week: dict | None = None, factors=None,
+                 factor_cost=None) -> dict:
+    """``{family: [per-week {component: snapshot}]}`` for every enrolled family (section 6.5 components). A family
+    with an ``enrolment_time`` gets its first test week from it (:func:`first_test_week`), and a different
+    ``first_week`` is refused. ``first_week`` is needed only for families without one (reference checks)."""
     out = {}
     for f in freeze["families"]:
+        given = (first_week or {}).get(f["family"])
+        if f.get("enrolment_time"):
+            fw = first_test_week(days, f["enrolment_time"])
+            if given is not None and int(given) != fw:
+                raise ValueError(f"{f['family']}: first test week {given} is not the week after the freeze "
+                                 f"({fw}); a week holding start-up days is never a test week")
+        elif given is None:
+            raise ValueError(f"{f['family']}: no enrolment time and no first week")
+        else:
+            fw = int(given)
         comp = family_components(days, f["members"], net, factors, factor_cost)
         burn = f.get("burn_in", {})
-        per = {k: component_weeks(days, v, first_week[f["family"]], burn_in=bool(burn.get(k, False)))
-               for k, v in comp.items()}
+        per = {k: component_weeks(days, v, fw, burn_in=bool(burn.get(k, False))) for k, v in comp.items()}
         n = min(len(v) for v in per.values())
-        out[f["family"]] = [{k: per[k][i] for k in sorted(per)} for i in range(n)]
+        out[f["family"]] = [{k: per[k][i] for k in _component_order(per)} for i in range(n)]
     return out
 
 
 # ------------------------------------------------------------------------------------------------- 4. e-LOND
 
-def elond_path(freeze: dict, weeks: dict) -> list[dict]:
-    """Section 6.8 week by week: family wealth (mean of its components), guard (the leading component's lower end
-    above zero), the running R and every rejection with its week. Families in enrolment order."""
-    fams = [f["family"] for f in freeze["families"]]
-    g = np.array([f["gamma_position"]["gamma"] for f in freeze["families"]])
-    nw = max((len(weeks[f]) for f in fams), default=0)
+def elond_path(freezes, weeks: dict) -> list[dict]:
+    """Section 6.8 on one calendar clock over **every** freeze record (review R6). ``freezes``: one freeze record
+    or a list in enrolment order; ``weeks``: :func:`week_records` for all their families (one shared day list, so
+    a snapshot's ``week`` is the calendar week).
+
+    Families are numbered in enrolment order (batch order, then family id within a batch). At each calendar week
+    from the earliest family's first test week, a family is enrolled from its own first test week. ``R(t−)``
+    counts the rejections of every enrolled family. Family wealth is the mean of its components. The guard is the
+    leading component's lower end above zero, with ties broken by component order (review R14). An open week (no
+    capture) has no guard. ``week_index`` counts from the earliest first test week."""
+    frs = freezes if isinstance(freezes, list) else [freezes]
+    fam_rows = [f for fr in frs for f in fr["families"]]
+    fams = [f["family"] for f in fam_rows]
+    if len(set(fams)) != len(fams):
+        raise ValueError("a family is enrolled twice")
+    g = np.array([f["gamma_position"]["gamma"] for f in fam_rows])
+    by_week = {f: {next(iter(s.values()))["week"]: s for s in weeks.get(f, [])} for f in fams}
+    starts = {f: min(by_week[f]) for f in fams if by_week[f]}
+    if not starts:
+        return []
+    w0, w1 = min(starts.values()), max(max(by_week[f]) for f in starts)
     alive = {f: True for f in fams}
     R, out = 0, []
-    for t in range(nw):
+    for t, w in enumerate(range(w0, w1 + 1)):
         W, G = {}, {}
         for f in fams:
-            if t < len(weeks[f]):
-                snaps = weeks[f][t]
-                W[f] = float(np.mean([s["wealth"] for s in snaps.values()]))
-                lead = max(snaps, key=lambda k: snaps[k]["wealth"])
-                gs = snaps[lead].get("guard") or {}
-                G[f] = gs.get("low") is not None and gs["low"] > 0
+            snaps = by_week[f].get(w)
+            if snaps is None:
+                continue
+            W[f] = float(np.mean([s["wealth"] for s in snaps.values()]))
+            order = _component_order(snaps)
+            lead = max(order, key=lambda k: snaps[k]["wealth"])          # first in order among equal wealths
+            gs = snaps[lead].get("guard") or {}
+            G[f] = gs.get("low") is not None and gs["low"] > 0
         elig = [i for i, f in enumerate(fams) if alive[f] and f in W and G[f]]
         rejected = []
         if elig:
@@ -309,7 +383,7 @@ def elond_path(freeze: dict, weeks: dict) -> list[dict]:
                     alive[fams[i]] = False
                     rejected.append(fams[i])
             R += k
-        out.append({"week_index": t, "wealth": W, "guard": G, "R": R, "rejected": rejected})
+        out.append({"week_index": t, "week": w, "wealth": W, "guard": G, "R": R, "rejected": rejected})
     return out
 
 
@@ -317,17 +391,42 @@ def sealed_week(family: str, snaps: dict) -> dict:
     wk = next(iter(snaps.values()))
     vals = {"family": family, "components": snaps}
     return {"family": family, "week_first_day": wk["first_day"], "week_last_day": wk["last_day"],
-            "input_sha256": {k: v["input_sha256"] for k, v in sorted(snaps.items())}, "payload_sha256": _h(vals),
+            "input_sha256": {k: public_digest(v["input_sha256"]) for k, v in sorted(snaps.items())},
+            "payload_sha256": public_digest(vals),
             **sealed_payload(vals, f"eprocess_week|{family}|{wk['last_day']}")}
 
 
 def sealed_elond(step: dict, week_last_day: str) -> dict:
-    return {"week_last_day": week_last_day, "payload_sha256": _h(step),
+    return {"week_last_day": week_last_day, "payload_sha256": public_digest(step),
             **sealed_payload(step, f"eprocess_elond|{week_last_day}")}
 
 
-def verify_weeks(freeze: dict, days: list[str], net: dict, first_week: dict, opened_weeks: dict,
+RTOL, ATOL = 1e-9, 1e-12           # float tolerance of verify_weeks (review R7): another machine's BLAS or summation
+                                   # order moves the last bits of the hedge, the EWMA sums and the log-wealths
+DECISIONS = ("bet", "open", "burn_in", "recorded_days", "weeks_spanned", "week", "first_day", "last_day",
+             "input_sha256", "R", "rejected", "guard_holds")
+
+
+def _same(a, b, key=None) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k], k) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same(x, y, key) for x, y in zip(a, b))
+    if isinstance(a, bool) or isinstance(b, bool) or key in DECISIONS or not isinstance(a, (int, float)) \
+            or not isinstance(b, (int, float)):
+        return a == b                                     # decisions, flags, ids and hashes: exact
+    return math.isclose(float(a), float(b), rel_tol=RTOL, abs_tol=ATOL)
+
+
+def verify_weeks(freezes, days: list[str], net: dict, first_week: dict | None, opened_weeks: dict,
                  opened_elond: list[dict], factors=None, factor_cost=None) -> bool:
-    """At evaluation: recompute every snapshot and the e-LOND path from the opened daily values; equal or not."""
-    again = week_records(freeze, days, net, first_week, factors, factor_cost)
-    return _h(again) == _h(opened_weeks) and _h(elond_path(freeze, again)) == _h(opened_elond)
+    """At evaluation: recompute every snapshot and the e-LOND path from the opened daily values. Decisions (bets,
+    open and burn-in weeks, the guard's verdict, rejections and their weeks, R) and hash chains must be exactly
+    equal. Floats must be equal within ``RTOL``/``ATOL`` (review R7)."""
+    frs = freezes if isinstance(freezes, list) else [freezes]
+    again: dict = {}
+    for fr in frs:
+        again.update(week_records(fr, days, net, first_week, factors, factor_cost))
+    path = elond_path(frs, again)
+    guard = lambda p: [{**x, "guard_holds": x["guard"]} for x in p]           # noqa: E731
+    return _same(again, opened_weeks) and _same(guard(path), guard(opened_elond))

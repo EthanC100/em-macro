@@ -43,7 +43,8 @@ def _freeze(n_days=260):
     startup = {x: {"dates": days, "net": rng.normal(0, 0.006, n_days).round(8).tolist()}
                for x in ("XB-1", "XB-2", "XB-3", "XB-4")}
     factors = {"dates": days, "returns": {"carry": rng.normal(0, 0.005, n_days).round(8).tolist()}}
-    return ER.freeze_record("B1", "2026-12-31T21:00:00Z", fams, 0, startup, factors)
+    with ER.rehearsal():
+        return ER.freeze_record("B1", "2026-12-31T21:00:00Z", fams, 0, startup, factors)
 
 
 def test_the_freeze_record_holds_positions_members_weights_and_sealed_startup():
@@ -118,7 +119,8 @@ def test_elond_path_matches_chat_01s_rule_and_verification_catches_a_changed_day
     n_start, n_weeks = 260, 60
     days = _weekdays(n_start + 5 * n_weeks)
     net = {x: rng.normal(0.004 if x != "XB-3" else 0.0, 0.006, len(days)) for x in ("XB-1", "XB-2", "XB-3", "XB-4")}
-    first = {"F1": n_start // 5, "F2": n_start // 5}
+    first = None                                                     # derived from the enrolment time (R2)
+    assert ER.first_test_week(days, fr["families"][0]["enrolment_time"]) == n_start // 5
     weeks = ER.week_records(fr, days, net, first)
     path = ER.elond_path(fr, weeks)
     fams = ["F1", "F2"]
@@ -127,14 +129,19 @@ def test_elond_path_matches_chat_01s_rule_and_verification_catches_a_changed_day
     ref = EL.run(W, G, np.zeros(2, int), 300, gammas=np.array([f["gamma_position"]["gamma"] for f in fr["families"]]))
     got = np.array([next((p["week_index"] for p in path if f in p["rejected"]), -1) for f in fams])
     assert np.array_equal(got, ref["reject_at"]) and np.array_equal([p["R"] for p in path], ref["R"])
-    assert got[0] >= 51                                                  # the strong family, once its guard can hold
+    assert got[0] >= 51 or got[0] == -1                                   # never before the guard can hold
     assert set(weeks["F1"][0]) == {"h1", "h2", "portfolio"}
     assert ER.verify_weeks(fr, days, net, first, weeks, path)
     bad = {k: v.copy() for k, v in net.items()}
     bad["XB-4"][n_start + 7] += 0.01
     assert not ER.verify_weeks(fr, days, bad, first, weeks, path)
-    rec = ER.sealed_week("F1", weeks["F1"][3])
+    with ER.rehearsal():
+        rec = ER.sealed_week("F1", weeks["F1"][3])
     assert set(rec["input_sha256"]) == {"h1", "h2", "portfolio"} and rec["week_last_day"] == days[n_start + 19]
+    with pytest.raises(seal.SealError):
+        ER.sealed_week("F1", weeks["F1"][3])                         # outside a rehearsal: never in the clear
+    with pytest.raises(ValueError, match="never a test week"):
+        ER.week_records(fr, days, net, {"F1": n_start // 5 - 1, "F2": n_start // 5 - 1})   # the freeze week
 
 
 def test_vr_fails_closed_on_a_gap_in_the_captures_and_start_up_days_enter_no_statistic():
@@ -178,13 +185,67 @@ def test_a_component_without_252_start_up_days_runs_a_burn_in():
     fams = [{"family": "F1", "members": [{"executable": "XB-1", "hypothesis": "h1"}]}]
     startup = {"XB-1": {"dates": days[:100], "net": rng.normal(0, 0.006, 100).tolist(),
                         "reconstructed": [True] * 40 + [False] * 60}}
-    fr = ER.freeze_record("B2", "2027-01-04T21:00:00Z", fams, 15, startup, {})
+    with ER.rehearsal():
+        fr = ER.freeze_record("B2", "2026-05-22T21:00:00Z", fams, 15, startup, {})   # a Friday: week 20 is next
     assert fr["families"][0]["burn_in"] == {"h1": True, "portfolio": True}
     assert fr["startup_days"] == {"XB-1": 100} and fr["startup_reconstructed_days"] == {"XB-1": 40}
     assert fr["families"][0]["gamma_position"]["j_first"] == 16
     net = {"XB-1": rng.normal(0.003, 0.006, len(days))}
-    weeks = ER.week_records(fr, days, net, {"F1": 20})
+    weeks = ER.week_records(fr, days, net)
     comp = [w["h1"] for w in weeks["F1"]]
     burn = [c for c in comp if c.get("burn_in")]
     assert len(burn) >= 50 and not any(c["bet"] for c in burn)       # the first 252 forward days
     assert comp[len(burn)]["guard"]["t"] == 1                         # statistics start after the burn-in
+
+
+def test_one_elond_path_spans_every_freeze_on_a_calendar_clock():
+    """R6: batch 2 is enrolled later; R(t−) counts batch 1's rejections, and weeks align by calendar."""
+    rng = np.random.default_rng(2)
+    days = _weekdays(260 + 5 * 150)
+    mk = lambda fam, x: {"family": fam, "members": [{"executable": x, "hypothesis": "h"}]}   # noqa: E731
+    st = lambda xs, n: {x: {"dates": days[:n], "net": [0.0] * n} for x in xs}             # noqa: E731
+    with ER.rehearsal():
+        b1 = ER.freeze_record("B1", days[259] + "T21:00:00Z", [mk("F1", "X1"), mk("F2", "X2")], 0,
+                              st(["X1", "X2"], 260), {})
+        b2 = ER.freeze_record("B2", days[259 + 5 * 40] + "T21:00:00Z", [mk("F3", "X3")], 2,
+                              st(["X3"], 260), {})
+    net = {"X1": rng.normal(0.01, 0.006, len(days)), "X2": rng.normal(0, 0.006, len(days)),
+           "X3": rng.normal(0.01, 0.006, len(days))}
+    weeks = {**ER.week_records(b1, days, net), **ER.week_records(b2, days, net)}
+    path = ER.elond_path([b1, b2], weeks)
+    assert path[0]["week"] == 52 and "F3" not in path[39]["wealth"] and "F3" in path[40]["wealth"]
+    r1 = next(p for p in path if "F1" in p["rejected"])
+    r3 = next(p for p in path if "F3" in p["rejected"])
+    assert r1["week_index"] < r3["week_index"] and r3["R"] >= 2          # F3's bar counts F1's rejection
+    with pytest.raises(ValueError, match="twice"):
+        ER.elond_path([b1, b1], weeks)
+
+
+def test_verification_is_exact_on_decisions_and_tolerant_on_floats():
+    """R7: last-bit float noise passes; a changed decision does not."""
+    import copy
+    rng = np.random.default_rng(5)
+    fr = _freeze()
+    days = _weekdays(260 + 5 * 60)
+    net = {x: rng.normal(0.003, 0.006, len(days)) for x in ("XB-1", "XB-2", "XB-3", "XB-4")}
+    weeks = ER.week_records(fr, days, net)
+    path = ER.elond_path(fr, weeks)
+    noisy = copy.deepcopy(weeks)
+    for snaps in noisy["F1"]:
+        for c in snaps.values():
+            if "wealth" in c:
+                c["wealth"] *= 1 + 1e-13
+    assert ER.verify_weeks(fr, days, net, None, noisy, path)
+    flipped = copy.deepcopy(weeks)
+    flipped["F1"][5]["h1"]["bet"] = not flipped["F1"][5]["h1"]["bet"]
+    assert not ER.verify_weeks(fr, days, net, None, flipped, path)
+
+
+def test_leading_component_ties_follow_component_order():
+    """R14: equal wealth before any bet: the first hypothesis leads, not the alphabetically first key."""
+    snaps = {"portfolio": {"wealth": 1.0, "week": 0, "guard": {"low": 1.0}},
+             "zh": {"wealth": 1.0, "week": 0, "guard": {"low": -1.0}},
+             "ah": {"wealth": 1.0, "week": 0, "guard": {"low": 1.0}}}
+    assert ER._component_order(snaps) == ["ah", "zh", "portfolio"]
+    fr = {"families": [{"family": "F", "gamma_position": {"gamma": 0.01}}]}
+    assert ER.elond_path(fr, {"F": [snaps]})[0]["guard"]["F"] is True

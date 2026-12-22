@@ -124,15 +124,21 @@ def _derive(public_key: str, pepper: bytes, label: str, plaintext: bytes):
     return eph, eph_pub, pub
 
 
-def seal_values(values: dict, label: str, *, public_key: str | None = None, pepper: bytes | None = None) -> dict:
+PAD_TO = 256          # plaintext bytes are padded to a multiple of this: equal lengths across outcomes (review R4)
+
+
+def seal_values(values: dict, label: str, *, public_key: str | None = None, pepper: bytes | None = None,
+                pad_to: int = PAD_TO) -> dict:
     """The sealed form of ``values``: {"sealed": {...}} with no plaintext. Deterministic in (values, label, key,
-    pepper)."""
+    pepper). The canonical JSON is padded with trailing spaces to a multiple of ``pad_to`` bytes (JSON ignores
+    them), so the ciphertext length says nothing about the values within a bucket (review R4)."""
     _, _, _, _, ChaCha20Poly1305, _ = _crypto()
     public_key = public_key or _ACTIVE.get("public_key")
     pepper = pepper if pepper is not None else _ACTIVE.get("pepper")
     if not public_key or pepper is None:
         raise SealError("sealing is not configured")
     pt = _canon(values)
+    pt += b" " * ((-len(pt)) % max(1, int(pad_to)))
     eph, eph_pub, pub = _derive(public_key, pepper, label, pt)
     shared = eph.exchange(pub)
     key = _hkdf(shared, b"manhattan-seal-key|" + eph_pub + _unb64(public_key))
@@ -141,6 +147,16 @@ def seal_values(values: dict, label: str, *, public_key: str | None = None, pepp
     ct = ChaCha20Poly1305(key).encrypt(nonce, pt, aad)
     return {"sealed": {"v": VERSION, "key_id": key_id(public_key), "label": label, "eph": _b64(eph_pub),
                        "ct": _b64(ct)}}
+
+
+def digest(obj) -> str:
+    """A public digest of sealed content: HMAC-SHA256 under the pepper, so a guess cannot be confirmed without the
+    runner's secret (review R5). Needs sealing configured."""
+    import hmac
+    pep = _ACTIVE.get("pepper")
+    if pep is None:
+        raise SealError("sealing is not configured")
+    return hmac.new(pep, _canon(obj), hashlib.sha256).hexdigest()
 
 
 def maybe_seal(values: dict, label: str) -> dict:

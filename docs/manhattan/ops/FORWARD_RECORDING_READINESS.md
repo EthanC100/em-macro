@@ -107,6 +107,29 @@ does not re-implement them.
    It is described as step 4 in `drafts/manhattan-ops-runner.forward-steps.yml` (a comment, not runnable until
    that wiring exists).
 
+## 2c. Chat 04's recorder review (R1-R14), fixed on this branch (22 December 2026)
+
+Write-up and tests: `docs/manhattan/RECORDER_REVIEW.md` and `tests/test_manhattan_ops_recorder_review.py` on
+`claude/m04-hb-model` (PR #126). The test file is copied into this suite. Its nine strict xfails are now plain
+tests and pass.
+
+| # | fix |
+|---|---|
+| R1 | VR fail-closed (2064c0c): no bet without 252 recorded standardised days, `vr: null` |
+| R2 | `week_records` derives each family's first test week from its `enrolment_time` (`first_test_week`: the first ISO week whose first trading day is after the freeze day) and refuses any other `first_week`. A mid-week freeze's own week is never a test week |
+| R3 | `sealed_payload` refuses to write unsealed (`seal.SealError`) unless the code runs inside `eprocess_record.rehearsal()`. The environment variable alone no longer decides |
+| R4 | `seal.seal_values` pads the canonical plaintext with trailing spaces to a multiple of `pad_to` bytes (256 by default, 4,096 for e-process records). Ciphertext length no longer reveals a rejection; JSON ignores the padding, so openings are unchanged |
+| R5 | every public digest of sealed content (`payload_sha256`, `input_sha256`, `startup_sha256`, `factors_sha256`) is `seal.digest`, an HMAC-SHA256 under the pepper |
+| R6 | `elond_path` takes every freeze record, in enrolment order, on one calendar-week clock. Each family is enrolled from its own first test week, and `R(t−)` counts every enrolled family's rejections |
+| R7 | `verify_weeks` compares decisions exactly (bets, open and burn-in weeks, guard verdicts, rejections, `R`, hash chains) and floats within `RTOL = 1e-9`, `ATOL = 1e-12`. The tolerance covers another machine's BLAS and summation order |
+| R8 | `anchor.check` (and `--check --custodian DIR`) needs an `.ots` proof per statement. It fails when `ots verify` reports a failed proof or no client is available ('pending' is reported). It reads the custodian's copies and fails when the writer's copy differs |
+| R9 | `TleProvider.lock` passes the private key to `tle` on stdin; only the ciphertext is written |
+| R10 | `round_at` refuses a naive time. The ceremony fetches the chain's `/info` and refuses a genesis, period or hash that differs from the constants |
+| R11 | an anchor with `records < 1` is broken |
+| R12 | a replayed nightly `stamp` returns the existing anchor when the statement and its proof exist |
+| R13 | noted: short ISO weeks use `√(days)` scaling, per §6.1. The simulation tested only 5-day blocks; chat 01 may add a holiday-week check to the simulation side |
+| R14 | the leading component's ties are broken by component order (hypotheses, then the portfolio), as in the reference |
+
 ## 3. Recommended defaults
 
 | choice | recommendation | why |

@@ -82,6 +82,10 @@ def stamp(st: dict, out_dir: Path, stamper: Stamper) -> dict:
     p = out_dir / f"anchor-{st['records']:08d}-{st['head'][:12]}.json"
     if p.exists() and p.read_bytes() != data:
         raise AnchorError(f"{p.name} exists with other content")
+    existing = Path(str(p) + ".ots")
+    if p.exists() and existing.exists():                     # a replayed night: the anchor exists (review R12)
+        return {"statement": p.name, "sha256": hashlib.sha256(data).hexdigest(), "proof": existing.name,
+                "stamper": stamper.name, "records": st["records"], "head": st["head"]}
     p.write_bytes(data)
     proof = stamper.stamp(p)
     return {"statement": p.name, "sha256": hashlib.sha256(data).hexdigest(), "proof": proof.name,
@@ -112,7 +116,9 @@ def verify(records: list, anchors: list[dict]) -> Check:
     ok, broken = [], []
     for a in sorted(anchors, key=lambda x: x["records"]):
         n = int(a["records"])
-        if n > len(records):
+        if n < 1:
+            broken.append((n, a.get("head"), "an anchor covers at least one record"))           # review R11
+        elif n > len(records):
             broken.append((n, a["head"], "the ledger is shorter than an anchored length (records removed)"))
         elif records[n - 1]["hash"] != a["head"]:
             broken.append((n, a["head"], "the record at the anchored length has another hash (history rewritten)"))
@@ -132,6 +138,33 @@ def verify_ots(statement_path: Path, exe: str = "ots") -> str:
     return "pending" if "pending" in text else "failed"
 
 
+def check(records: list, out_dir: Path, custodian_dir: Path | None = None, ots=verify_ots) -> dict:
+    """The full ``--check`` (review R8):
+    - every statement is a prefix of the chain (``verify``);
+    - every statement has an ``.ots`` proof, and ``ots verify`` does not fail. 'pending' (not yet in a Bitcoin
+      block) is reported, not failed. 'unavailable' (no client) fails;
+    - with ``custodian_dir``: the statements are read from the anchor custodian's copies, and the writer's folder
+      must hold the same bytes for each of them."""
+    src = Path(custodian_dir) if custodian_dir else Path(out_dir)
+    paths = sorted(src.glob("anchor-*.json"))
+    c = verify(records, [json.loads(p.read_text()) for p in paths])
+    proofs, problems = {}, list(c.broken)
+    for p in paths:
+        if not Path(str(p) + ".ots").exists():
+            problems.append((None, p.name, "no .ots proof"))
+            continue
+        res = ots(p)
+        proofs[p.name] = res
+        if res in ("failed", "unavailable"):
+            problems.append((None, p.name, f"ots verify: {res}"))
+        if custodian_dir:
+            mine = Path(out_dir) / p.name
+            if not mine.exists() or mine.read_bytes() != p.read_bytes():
+                problems.append((None, p.name, "the writer's copy differs from the custodian's"))
+    return {"anchored": c.anchored, "ok": len(c.ok), "proofs": proofs, "broken": problems,
+            "passed": c.anchored > 0 and not problems}
+
+
 def main(argv=None) -> int:
     """``python -m manhattan.ops.anchor --ledger-dir DIR --remote URL --out DIR [--check]``: stamp tonight's head with
     OpenTimestamps into ``--out`` (the custodian's or the anchor folder), or check the ledger against every anchor
@@ -143,12 +176,13 @@ def main(argv=None) -> int:
     ap.add_argument("--remote", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--custodian", help="--check: the anchor custodian's copies (the record of what was anchored)")
     a = ap.parse_args(argv)
     s = ST.Store(workdir=Path(a.ledger_dir), remote=a.remote).open()
     if a.check:
-        c = verify(s.records, load(Path(a.out)))
-        print(json.dumps({"anchored": c.anchored, "ok": len(c.ok), "broken": c.broken, "passed": c.passed}))
-        return 0 if c.passed else 1
+        c = check(s.records, Path(a.out), Path(a.custodian) if a.custodian else None)
+        print(json.dumps(c, sort_keys=True))
+        return 0 if c["passed"] else 1
     print(json.dumps(stamp(statement(s.records), Path(a.out), OtsStamper()), sort_keys=True))
     return 0
 

@@ -46,7 +46,10 @@ class TimelockError(RuntimeError):
 
 
 def round_at(t: datetime, *, genesis: int = QUICKNET_GENESIS, period: int = QUICKNET_PERIOD) -> int:
-    """The first round whose time is at or after ``t`` (rounds start at 1 at genesis)."""
+    """The first round whose time is at or after ``t`` (rounds start at 1 at genesis). ``t`` must carry its time
+    zone: a naive time would be read in the machine's local zone (review R10)."""
+    if t.tzinfo is None or t.utcoffset() is None:
+        raise TimelockError("the opening time needs an explicit time zone")
     s = t.astimezone(timezone.utc).timestamp()
     if s <= genesis:
         return 1
@@ -69,13 +72,20 @@ class TleProvider:
             raise TimelockError("the tlock CLI 'tle' is not installed (go install github.com/drand/tlock/cmd/tle@latest)")
 
     def lock(self, secret: bytes, rnd: int) -> bytes:
+        """The secret goes to ``tle`` on stdin and never touches the disk (review R9); only the ciphertext does."""
         self._need()
         with tempfile.TemporaryDirectory() as d:
-            src, out = Path(d) / "in", Path(d) / "out"
-            src.write_bytes(secret)
-            subprocess.run([self.exe, f"-n={self.endpoint}", f"-c={self.chain}", f"-r={rnd}", "-a", f"-o={out}",
-                            str(src)], check=True, capture_output=True, timeout=120)
+            out = Path(d) / "out"
+            subprocess.run([self.exe, f"-n={self.endpoint}", f"-c={self.chain}", f"-r={rnd}", "-a", f"-o={out}"],
+                           input=secret, check=True, capture_output=True, timeout=120)
             return out.read_bytes()
+
+    def info(self) -> dict:
+        """The chain's ``/info`` (genesis_time, period, hash), checked by the ceremony (review R10)."""
+        import json as _json
+        import urllib.request
+        with urllib.request.urlopen(f"{self.endpoint.rstrip('/')}/{self.chain}/info", timeout=30) as r:
+            return _json.loads(r.read().decode())
 
     def unlock(self, blob: bytes, rnd: int) -> bytes:
         self._need()
@@ -155,8 +165,13 @@ def ceremony(provider, opens_at: datetime, *, escrow: dict | None = None, genesi
     escrow it to ``escrow`` ({custodian: callable(bytes) -> bytes}, e.g. age to the custodian's key). The private
     key is never returned and is dropped when this function ends: nobody holds it before the round."""
     from . import seal
+    if hasattr(provider, "info"):                                     # the real network: check its parameters
+        info = provider.info()
+        got = (int(info.get("genesis_time", -1)), int(info.get("period", -1)), info.get("hash"))
+        if got != (genesis, period, getattr(provider, "chain", QUICKNET_HASH)):
+            raise TimelockError(f"the chain's /info {got} is not the constants ({genesis}, {period}): refused")
+    rnd = round_at(opens_at, genesis=genesis, period=period)          # refuses a naive time before any key exists
     priv, pub = seal.generate_keypair()
-    rnd = round_at(opens_at, genesis=genesis, period=period)
     locked = provider.lock(priv.encode(), rnd)
     esc = {name: base64.b64encode(fn(priv.encode())).decode() for name, fn in (escrow or {}).items()}
     env = Envelope(public_key=pub, key_id=seal.key_id(pub), round=rnd,

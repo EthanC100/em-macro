@@ -244,3 +244,55 @@ def test_time_locked_outcomes_open_only_after_the_round_and_escrow_covers_a_halt
     other = TL.FakeBeacon(b"x" * 32, now=datetime(2029, 1, 1, tzinfo=timezone.utc))   # another network's rounds
     with pytest.raises(TL.TimelockError):
         TL.unlock_private_key(env, other)
+
+
+def test_anchor_check_verifies_proofs_and_the_custodians_copies(tmp_path):
+    """R8: --check fails on a missing or failed proof, and on a writer's copy that differs from the custodian's."""
+    import hashlib as _h
+    from datetime import datetime as _dt, timezone as _tz
+    from manhattan.ops import anchor, store
+    recs = [{"hash": _h.sha256(str(i).encode()).hexdigest()} for i in range(3)]
+
+    class S(anchor.Stamper):
+        name = "fake"
+
+        def stamp(self, path):
+            p = type(path)(str(path) + ".ots")
+            p.write_bytes(b"proof")
+            return p
+    st = anchor.statement(recs, asof_utc=_dt(2027, 1, 1, tzinfo=_tz.utc))
+    w, c = tmp_path / "w", tmp_path / "c"
+    anchor.stamp(st, w, S())
+    anchor.stamp(st, c, S())
+    orig = store.verify_chain
+    store.verify_chain = lambda r: []
+    try:
+        assert anchor.check(recs, w, c, ots=lambda p: "verified")["passed"]
+        assert anchor.check(recs, w, c, ots=lambda p: "pending")["passed"]
+        assert not anchor.check(recs, w, c, ots=lambda p: "failed")["passed"]
+        assert not anchor.check(recs, w, c, ots=lambda p: "unavailable")["passed"]
+        next(w.glob("anchor-*.json")).write_text("{}")
+        assert not anchor.check(recs, w, c, ots=lambda p: "verified")["passed"]
+        next(c.glob("anchor-*.json.ots")).unlink()
+        assert not anchor.check(recs, c, None, ots=lambda p: "verified")["passed"]
+    finally:
+        store.verify_chain = orig
+
+
+def test_the_ceremony_refuses_a_chain_whose_info_differs():
+    """R10: the ceremony checks the network's /info against the genesis and period constants."""
+    from datetime import datetime as _dt, timezone as _tz
+    from manhattan.ops import timelock as T
+
+    class P(T.FakeBeacon):
+        def __init__(self, info):
+            super().__init__(b"m" * 32, now=_dt(2027, 1, 1, tzinfo=_tz.utc))
+            self._info = info
+
+        def info(self):
+            return self._info
+    good = {"genesis_time": T.QUICKNET_GENESIS, "period": T.QUICKNET_PERIOD, "hash": T.QUICKNET_HASH}
+    env = T.ceremony(P(good), _dt(2033, 1, 1, tzinfo=_tz.utc))
+    assert env.round > 1
+    with pytest.raises(T.TimelockError, match="info"):
+        T.ceremony(P({**good, "period": 30}), _dt(2033, 1, 1, tzinfo=_tz.utc))
