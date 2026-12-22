@@ -1158,13 +1158,14 @@ is not built, because JB is not in the subscription.
   it would date and grade landfalls with hindsight.
 - **COT** (A2): `cftc_disagg` and `cftc_tff` map CFTC contract codes (checked on CFTC's public reporting API,
   weekly from 2006-06-13) to chat 02's names as net position / open interest. CFTC carries no ICE Futures Europe
-  Brent, so `ice_cot` reads ICE's free yearly COT files (from 2011) for `cot_disagg:{mm,pm}:B`, declared known 6
-  days after the Tuesday. No TFF report exists for SEK or NOK futures (not_captured).
+  Brent, so `ice_cot` reads ICE's free yearly COT files (from 2011) for `cot_disagg:{mm,pm}:B`, declared known 7
+  days after the Tuesday (the next Tuesday, 18:00 New York; chat 04's D1). A file with no mapped market is refused
+  (D3). No TFF report exists for SEK or NOK futures (not_captured).
 - **Ratings:** licence check (section 13.3); nothing captured.
 - **em_real_5y:** not_captured (no free official daily EM 5-year yield found).
 - **CFTC release timing:** `cftc_disagg` and `cftc_tff` take each week's release from the `cftc_release`
-  calendar (normally Friday 15:30 ET, later after federal holidays). A week the calendar does not hold is known 6
-  days after the Tuesday at 18:00 New York (`release_lag_days=6`), the same rule as ICE's.
+  calendar (normally Friday 15:30 ET, later after federal holidays). A week the calendar does not hold is known 7
+  days after the Tuesday at 18:00 New York (`release_lag_days=7`), the same rule as ICE's (D1).
 - **Reconstructed start-up days (U8-3, master's rule):** a start-up day is reconstructed when its value's first-seen
   day is after that day's next session on the family calendar (or unknown); the freeze record counts them publicly.
 - **DM auction calendars** (`record:dm_auction_dates` -> `event:dmo_calendars:auction`, attribute country):
@@ -1177,3 +1178,7 @@ is not built, because JB is not in the subscription.
   the files hold 996 German, 720 UK and 1,687 Japanese auctions. Terms: the Finanzagentur permits reproduction with
   the source stated; MoF is under Japan's Public Data License 1.0 (attribution); the DMO's terms page is behind a bot
   check, so **Ethan: read the DMO terms before a capture** (likely the Open Government Licence, unconfirmed).
+- **cot_tff sign against the panel** (chat 04's D2): each FX answer carries `sign_vs_panel`, derived from the panel's
+  return convention. `vendor_panel`'s fx_spot domain returns the value of one unit of the non-USD currency for every
+  pair (it inverts USD-based quotes: `last / px - 1`), and CME's FX futures are long the currency, so the sign is +1
+  for all seven currencies, FX_USDJPY, FX_USDCHF and FX_USDCAD included.

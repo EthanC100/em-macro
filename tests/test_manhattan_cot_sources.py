@@ -50,8 +50,13 @@ def test_ice_brent_futures_only_rows_and_its_declared_lag():
     src = V.SOURCES["ice_cot"]
     rows = dict(((n, p), v) for n, p, v, _ in V.parse_vintage(src, raw))
     assert rows == {("cot_disagg:mm:B", date(2019, 12, 31)): 0.3, ("cot_disagg:pm:B", date(2019, 12, 31)): -0.4}
-    # Tuesday positions, published Friday 18:30 London: declared known the Monday after, 18:00 New York
-    assert V.lag_days(src, date(2019, 12, 31)) == 6 and "2011" in src.reference
+    # Tuesday positions, published Friday 18:30 London: declared known the next Tuesday, 18:00 New York (D1)
+    assert V.lag_days(src, date(2019, 12, 31)) == 7 and "2011" in src.reference
+    with pytest.raises(V.VintageError, match="mapped market"):              # D3: never a silent empty capture
+        V.parse_vintage(src, (hdr + "ICE Gasoil Futures - ICE Futures Europe,191231,12/31/2019,,1,1,1,1,1,FutOnly\n")
+                        .encode())
+    assert V.ice_market("ICE  Brent Crude Futures -  ICE Futures Europe") == "B"
+    assert V.ice_market("ICE Brent Crude Futures and Options - ICE Futures Europe") is None
 
 
 def test_every_cot_reference_is_a_written_series_or_not_captured():

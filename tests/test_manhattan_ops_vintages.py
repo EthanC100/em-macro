@@ -149,11 +149,11 @@ def test_refusals(ledger):
     _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS[:1]), _at(2019, 3, 8)))
     with pytest.raises(V.VintageError, match="release dates come from"):
         V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]})
-    # a week the release calendar does not hold: the declared fallback, 6 days after the Tuesday at 18:00 New York,
+    # a week the release calendar does not hold: the declared fallback, 7 days after the Tuesday at 18:00 New York,
     # so first usable at the next session's decision (master, 22 December 2026)
     vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.EventTable())
     (avail, _, _), = vs.versions[("cot_tff:EUR", TUESDAYS[0])]
-    assert avail > TUESDAYS[0] + timedelta(days=6)
+    assert avail > TUESDAYS[0] + timedelta(days=7)
     eia = V.SOURCES["eia_storage"]                                     # a calendar source with no fallback lag
     _put(ledger, V.capture_vintage_intent(eia, V.synthetic_weekly([date(2019, 3, 1)]), _at(2019, 3, 8)))
     with pytest.raises(V.VintageError, match="no release date"):

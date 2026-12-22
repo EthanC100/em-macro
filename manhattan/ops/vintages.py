@@ -550,11 +550,16 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
         need = {"market_and_exchange_names", "as_of_date_form_mm/dd/yyyy", "futonly_or_combined"}
         if rows and not need <= set(rows[0]):
             raise VintageError(f"{src.id}: not an ICE COT layout (needs {sorted(need)})")
+        hit = False
         for r in rows:
-            if r["futonly_or_combined"].strip() != "FutOnly":
+            lab = ice_market(r["market_and_exchange_names"])
+            if r["futonly_or_combined"].strip() != "FutOnly" or lab is None:
                 continue
+            hit = True
             m, d, y = r["as_of_date_form_mm/dd/yyyy"].strip().split("/")
-            out += _cot_nets(src, r["market_and_exchange_names"].strip(), date(int(y), int(m), int(d)), r)
+            out += _cot_nets(src, lab, date(int(y), int(m), int(d)), r)
+        if rows and not hit:                         # chat 04's D3: never a silent empty capture
+            raise VintageError(f"{src.id}: no futures-only row of a mapped market (ICE_COT_MARKETS)")
     elif src.layout == "cftc_cot":
         if rows and not {"Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code"} <= set(rows[0]):
             raise VintageError(f"{src.id}: not a CFTC report layout")
@@ -1059,29 +1064,36 @@ CFTC_DISAGG_CODES = {"067651": "CL", "023651": "NG", "022651": "HO", "111659": "
                      "057642": "LE", "054642": "HE", "085692": "HG", "084691": "SI", "088691": "GC"}
 CFTC_TFF_CODES = {"042601": "TU", "044601": "FV", "043602": "TY", "020601": "US", "099741": "EUR", "097741": "JPY",
                   "096742": "GBP", "092741": "CHF", "090741": "CAD", "232741": "AUD", "112741": "NZD"}
-ICE_COT_MARKETS = {"ICE Brent Crude Futures - ICE Futures Europe": "B"}
+# ICE market names -> the draft root, by pattern (checked on ICE's 2011-2019 files: one spelling, "ICE Brent Crude
+# Futures - ICE Futures Europe", futures-only rows); whitespace and case are tolerated, anything else is not matched
+ICE_COT_MARKETS = {r"ice\s+brent\s+crude\s+futures\s*-\s*ice\s+futures\s+europe": "B"}
+
+
+def ice_market(name: str) -> str | None:
+    return next((lab for pat, lab in ICE_COT_MARKETS.items() if re.fullmatch(pat, " ".join(name.lower().split()))),
+                None)
 _reg(ReleaseSource("cftc_tff", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
-                   release_calendar="cftc_release", release_lag_days=6,
+                   release_calendar="cftc_release", release_lag_days=7,
                    series_map=tuple((f"{c}:lev", f"cot_tff:{lab}") for c, lab in CFTC_TFF_CODES.items()),
                    reference="CFTC Traders in Financial Futures, futures only (cftc.gov historical compressed files, "
                              "or the public reporting API gpe5-46if): leveraged-fund net position / open interest"))
 _reg(ReleaseSource("cftc_disagg", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
-                   release_calendar="cftc_release", release_lag_days=6,
+                   release_calendar="cftc_release", release_lag_days=7,
                    series_map=tuple((f"{c}:{pos}", f"cot_disagg:{pos}:{lab}") for c, lab in CFTC_DISAGG_CODES.items()
                                     for pos in ("mm", "pm")),
                    reference="CFTC Disaggregated Commitments of Traders, futures only (or the public reporting API "
                              "72hh-3qpy): managed-money (mm) and producer/merchant (pm) net position / open interest. "
                              "Known at the release in the cftc_release calendar (normally Friday 15:30 ET); a week "
-                             "the calendar does not hold is known 6 days after the Tuesday, 18:00 New York (master)"))
+                             "the calendar does not hold is known 7 days after the Tuesday, 18:00 New York (master, D1)"))
 _reg(ReleaseSource("ice_cot", "ICE Futures Europe", "ice_cot", "weekly", "observation_date", "us_fed_fx", ET, LATE_COT,
-                   7, release_lag_days=6,
-                   series_map=tuple((f"{m}:{pos}", f"cot_disagg:{pos}:{lab}") for m, lab in ICE_COT_MARKETS.items()
+                   7, release_lag_days=7,
+                   series_map=tuple((f"{lab}:{pos}", f"cot_disagg:{pos}:{lab}") for lab in ICE_COT_MARKETS.values()
                                     for pos in ("mm", "pm")),
                    reference="ice.com/publicdocs/futures/COTHist<year>.csv (free, from 2011; CFTC long disaggregated "
                              "format, futures-only rows): ICE Brent managed-money and producer/merchant net position / "
                              "open interest. Tuesday positions published on the Friday, 18:30 London, 'subject to "
-                             "change due to public holidays' (ICE's CoT notes): declared known the Monday after (6 "
-                             "days), 18:00 New York"))
+                             "change due to public holidays' (ICE's CoT notes): declared known the next Tuesday (7 "
+                             "days), 18:00 New York, past Easter and Friday-Christmas double holidays (chat 04's D1)"))
 _reg(ReleaseSource("eia_storage", "EIA", "weekly_table", "weekly", "period_end", "us_fed_fx", ET, time(10, 30), 7,
                    release_calendar="eia_storage_release",
                    reference="EIA Weekly Natural Gas Storage Report (Lower 48 working gas, Bcf)"))

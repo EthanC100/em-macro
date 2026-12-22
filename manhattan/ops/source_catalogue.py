@@ -968,6 +968,25 @@ def panel_name(ref: str) -> dict:
     return out
 
 
+def _long_side(instrument: str, ccy: str) -> str:
+    """The currency a long position in ``instrument`` holds. CME FX futures ("CME:<ccy>") are priced in USD per unit
+    of the currency, so long = long the currency. The vendor panel's fx_spot roots (FX_<pair>) return the value of
+    one unit of the non-USD currency for every pair, USD-based quotes inverted (vendor_panel.spot_domain;
+    tests/test_manhattan_hte_realdata.py: "USDJPY: long JPY")."""
+    if instrument.startswith("CME:"):
+        return ccy
+    m = re.fullmatch(r"FX_(?:USD([A-Z]{3})|([A-Z]{3})USD)", instrument)
+    if not m:
+        raise ValueError(f"{instrument}: not an fx_spot root against USD")
+    return m[1] or m[2]
+
+
+def cot_sign_vs_panel(ccy: str, panel_root_id: str) -> int:
+    """Chat 04's D2: +1 when a long cot_tff position (CME futures) is long the same currency as the panel root, else
+    -1. Derived from both instruments' long sides, not a list of quotes."""
+    return 1 if _long_side(f"CME:{ccy}", ccy) == _long_side(panel_root_id, ccy) else -1
+
+
 def _cot_answer(base: dict, key: str, sub: str) -> dict:
     """A COT reference: the net-position series a COT source emits (``series_map``), or not_captured. cot_tff takes
     a currency or its H.10 pair id (FX_AUDUSD -> AUD)."""
@@ -980,6 +999,11 @@ def _cot_answer(base: dict, key: str, sub: str) -> dict:
         out = {**base, "kind": "series", "name": name, "sources": srcs}
         if name != base["ref"]:
             out["name_from"] = base["ref"]
+        if key == "cot_tff" and re.fullmatch(r"[A-Z]{3}", sub):
+            hit = panel_root(sub)
+            if hit and hit[0] == "fx":
+                out["sign_vs_panel"] = cot_sign_vs_panel(sub, hit[1])
+                out["panel_root"] = hit[1]
         return out
     why = {"cot_tff": "CFTC publishes no Traders in Financial Futures report for this contract (none for SEK or NOK "
                       "futures)",
