@@ -7,7 +7,7 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 78.9% of executables (927,792 of 1,176,480 registered; 79.3% of the 1,169,568 screened), 296 of 387 hypotheses and 80.8% of variants, up from 54.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 79.2% of executables (931,632 of 1,176,480 registered; 79.7% of the 1,169,568 screened), 297 of 387 hypotheses and 81.0% of variants, up from 54.8% today.** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|
@@ -75,6 +75,7 @@ spelling (for example R is LLG, XT is YXT).
 | B3-F185 | ZB, ZF, ZN, ZT | fam_own | 2 | 120 |
 | B3-F187 | ZB, ZN | fam_own | 1 | 100 |
 | B3-F196 | ZB, ZN | fam_window | 1 | 384 |
+| B4-F205 | ZB, ZF, ZN, ZT | fam_series | 2 | 320 |
 | B4-F206 | ZB, ZF, ZN, ZT | fam_series | 2 | 384 |
 | B4-F207 | ZQ2 | fam_series | 1 | 128 |
 | B4-F211 | ZB, ZF, ZN, ZT | fam_own | 1 | 40 |

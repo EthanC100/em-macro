@@ -902,7 +902,18 @@ A ref read in several places is counted under each. No `needs_definition` ref is
 - `norgate_cumret:<char>:<root>` as a chat-02 runner characteristic;
 - event refs through `event_window_name`, and `record:` refs through `calendar_name`.
 
-**Coverage of batches 1 to 8 (served refs at d5ee778; unchanged at 3ba3a6f), today:**
+**`corr63_ES_TY` (B4-F205) is defined and computed.** `columns.py` defines it as the Pearson correlation of ES and
+TY (ZN) daily log returns over 63 rows, each leg moved by its domain's `driver_shift` (the pair is available at its
+later leg). The converter computes it as `feat:corr:ES@equity,ZN@rates:63`, and B4-F205 converts after the
+re-export. A numeric test shows that no leg is read before the decision can know it: for `corr63_ES_TY` and the USD
+cocoa spread, randomising any leg's rows after t − shift leaves row t unchanged, and moving the last readable row
+changes it.
+
+**B1-F01 and B1-F23 were in the wrong bucket.** Their signed-window drivers (`eq_us_vs_world_mtd`, `eq_bond_qtd`)
+are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
+"temporary" to "never servable (licensed)".
+
+**Coverage of batches 1 to 8 (served refs at ba12bd1), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
@@ -919,12 +930,11 @@ A ref read in several places is counted under each. No `needs_definition` ref is
 | declared series unserved: manual capture | 32 | 56,496 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
 | declared series unserved: not captured | 8 | 14,400 |
+| declared series unserved: licensed | 7 | 11,184 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
 | record calendar or holiday anchor | 6 | 10,800 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
-| declared non-price series (capture/vintages: chat 03) | 5 | 8,064 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| declared series unserved: licensed | 2 | 3,120 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
@@ -933,30 +943,55 @@ A ref read in several places is counted under each. No `needs_definition` ref is
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 296 | 76.5% |
-| variants | 20,470 | 16,533 | 80.8% |
-| executables | 1,176,480 | 927,792 | 78.9% |
+| hypotheses | 387 | 297 | 76.7% |
+| variants | 20,470 | 16,573 | 81.0% |
+| executables | 1,176,480 | 931,632 | 79.2% |
 
-233 families, 361 HTE specs, 62,096 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+234 families, 363 HTE specs, 62,416 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | declared series unserved: manual capture | 34 | 61,680 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
-| declared non-price series (capture/vintages: chat 03) | 9 | 15,744 |
+| declared series unserved: licensed | 12 | 22,416 |
 | declared series unserved: not captured | 8 | 14,400 |
 | record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
 | record calendar or holiday anchor | 6 | 10,800 |
-| declared series unserved: licensed | 5 | 10,512 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
-**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 178,464 (never servable) − 6,912
-(long-history engine) = **991,104**. That is 980,160 if the partial-calendar judgements (10,944) stay blocked.
+**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 190,368 (never servable: manual capture
+61,680; EM swaps 58,944; outside the subscription 44,832; licensed 22,416; no free fixing or adapter 2,496) − 6,912
+(long-history engine) = **979,200**. That is 968,256 if the partial-calendar judgements stay blocked.
+
+**The 47,568 temporarily blocked executables after the re-export, by blocker (chat 03's adapter priority):**
+
+| executables | blocker | families | what unblocks it |
+|---|---|---|---|
+| 10,944 | partial calendars, blocked by chat 02's judgement (gold festivals beyond Lunar New Year; Peru's mining tax; MSCI weight changes) | B1-F39, B2-F56, B2-F68 | the missing parts (manual tables; MSCI content is licensed) |
+| 5,760 | `h10_logfx:partners` (trade-weighted partner baskets) not captured | B4-F218 | trade weights per currency |
+| 4,608 | record calendar `ecb_purchase_dates` (manual capture) | B3-F197 | a short reviewed table of Eurosystem purchase periods |
+| 4,608 | feature view `downbeta` (commodities) queued | B5-F244 | chat 03's view |
+| 3,840 | `industrial_production` not captured (OECD gaps) | B2-F54 | the missing countries' IP |
+| 3,456 | record calendar `index_inclusion_dates` (manual capture) | B1-F06 (FX) | index providers' announcement dates |
+| 3,456 | feature view `inflbeta` queued | B4-F204 | chat 03's view |
+| 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed EM sources (KR, TH, CL, MX, CZ) or unfound ones (BR, CO, HU, PL, ZA) | B1-F11 | RBNZ B2 download; the free keys |
+| 2,880 | `current_account` CO/TH latest-only (look-ahead) | B2-F53 (IT10) | first-release vintages for CO and TH |
+| 1,920 | `tot_index` not captured | B1-F05 | a terms-of-trade index |
+| 1,200 | record calendar `syndication_dates` (manual capture) | B2-F75 | DMO mandate dates |
+| 960 | record calendar `dm_auction_dates` | B1-F15 (~SR1) | the DM auction calendar |
+| 576 | record calendar `opec_dates` (manual capture) | B1-F18 | OPEC meeting dates |
+| 480 | feature view `limit` queued | B3-F186 | chat 03's limit view (CME schedule served at 0a35963) |
+
+Groups from master's list that are not temporary here:
+- `em_real_5y`, `em_auction_dates`, and the EM-rates parts of `rating_actions` and `em_eurobond_dates` are read only
+  by EM-swap hypotheses, so they are never servable (03-D9).
+- The FX parts of `rating_actions` and `em_eurobond_dates`, and `hurricane_landfalls`, already convert.
+- No hypothesis reads KC basis-momentum: B7-F269's universe has no KC.
 
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those

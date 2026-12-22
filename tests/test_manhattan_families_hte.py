@@ -983,3 +983,32 @@ def test_a_change_never_spans_a_data_gap():
     assert np.isnan(lv[20]) and np.isnan(lv[21]) and np.isfinite(lv[22])
     no_gap = HB.obs_transform(np.arange(T, dtype=float), np.arange(T, dtype=float), np.zeros(T), "change", 2, 5.0)
     assert np.isfinite(no_gap[2:]).all()
+
+
+def test_multi_leg_features_read_each_leg_as_known_at_the_decision_numerically():
+    """Master's ask (ba12bd1): a multi-leg value's availability is its latest leg's. For corr63_ES_TY and the USD
+    cocoa spread, the value at row t must not change when any leg's rows after t - shift(leg) are randomised, and
+    must change when the last row it may read is (so the check bites)."""
+    lay = HB.POST_REEXPORT_LAYOUT
+    for name, dom in ((HB._driver_feature("corr63_ES_TY", HB.DRAFT_NORGATE_ROOTS), "rates"),
+                      (HB._driver_feature("CC_minus_LCC_usd", HB.DRAFT_NORGATE_ROOTS), "commodity")):
+        panel = _PostPanel(lay, T=320, seed=11)
+        cache = _PostCache(panel)
+        T, t = panel.T, 250
+        base = HB._series_arrays(cache, dom, name, 0, T)[0]
+        assert np.isfinite(base[t])
+        legs = [p.split("*")[0] if "*" in p else p for p in name.split(":")[2].split(",")]
+        for leg in legs:
+            r2, d2 = leg.split("@")
+            sh = HB.driver_shift(cache, d2, dom)
+            j = list(lay[d2]).index(r2)
+            keep = panel.cum[d2].copy()
+            rng = np.random.default_rng(5)
+            panel.cum[d2][t - sh + 1:, j] = rng.normal(0, 1, T - (t - sh + 1))     # not yet known at row t
+            after = HB._series_arrays(cache, dom, name, 0, T)[0]
+            assert np.allclose(after[: t + 1], base[: t + 1], equal_nan=True), (name, leg, sh)
+            panel.cum[d2][:] = keep
+            panel.cum[d2][t - sh, j] += 0.05                                      # the last row it may read
+            moved = HB._series_arrays(cache, dom, name, 0, T)[0]
+            assert not np.isclose(moved[t], base[t]), (name, leg, sh)
+            panel.cum[d2][:] = keep

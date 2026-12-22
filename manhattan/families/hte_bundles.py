@@ -261,6 +261,11 @@ def _driver_feature(col: str, root_map: dict):
                     return None
                 parts.append(f"{fxr}@fx*{w:g}")
         return "feat:mlin:" + ",".join(parts)
+    if prm.get("kind") == "corr":                           # a rolling correlation of two roots' returns
+        locs = [where(lab) for lab in prm["pair"]]
+        if not all(locs):
+            return None
+        return "feat:corr:" + ",".join(f"{r}@{d}" for d, r in locs) + f":{int(prm['window'])}"
     if "_minus_" in col:
         a, b = col.split("_minus_", 1)
         wa, wb = where(a), where(b)
@@ -1141,6 +1146,19 @@ def _declared(cache, name: str):
     return fn(name)
 
 
+def _rolling_corr(a: np.ndarray, b: np.ndarray, W: int) -> np.ndarray:
+    """Pearson correlation of a and b over rows t-W+1 .. t; NaN unless all W pairs are present."""
+    T = a.size
+    out = np.full(T, np.nan)
+    for t in range(W - 1, T):
+        x, y = a[t - W + 1: t + 1], b[t - W + 1: t + 1]
+        if np.isfinite(x).all() and np.isfinite(y).all():
+            xm, ym = x - x.mean(), y - y.mean()
+            d = math.sqrt((xm * xm).sum() * (ym * ym).sum())
+            out[t] = (xm * ym).sum() / d if d > 0 else np.nan
+    return out
+
+
 def _series_arrays(cache, dom, name: str, col: int, T: int):
     """(value, period, age_days) of one entry's series, or None (flat) on an HTE synthetic panel without the view.
     ``feat:`` names are the panel's own feature views, one observation per row."""
@@ -1153,6 +1171,23 @@ def _series_arrays(cache, dom, name: str, col: int, T: int):
                 v = np.asarray(cache.get(dom, name.split(":", 2)[2]), float)[:, col]
             elif name == "feat:holiday_ret":
                 v = np.asarray(cache.get(dom, "holiday_ret", calendar=HOLIDAY_CALENDAR), float)[:, col]
+            elif name.startswith("feat:corr:"):           # columns.py corr63_ES_TY: each leg at its own shift
+                spec, W = name.split(":")[2], int(name.split(":")[3])
+                rets = []
+                for k, part in enumerate(spec.split(",")):
+                    r2, d2 = part.split("@")
+                    if d2 not in cache.panel.domains():
+                        raise KeyError(d2)
+                    c2 = cache.get(d2, "cum")
+                    roots = [m.root for m in cache.panel.meta[d2]] if _vendor(cache) else None
+                    j = roots.index(r2) if roots is not None else min(k, c2.shape[1] - 1)
+                    sh = driver_shift(cache, d2, dom)
+                    leg = np.full(T, np.nan)
+                    leg[sh:] = c2[: T - sh, j]
+                    r = np.full(T, np.nan)
+                    r[1:] = leg[1:] - leg[:-1]
+                    rets.append(r)
+                v = _rolling_corr(rets[0], rets[1], W)
             elif name.startswith("feat:mlin:"):           # roots of several domains, each with its own shift
                 v = np.zeros(T)
                 for k, part in enumerate(name.split(":", 2)[2].split(",")):
@@ -1619,6 +1654,10 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         a = sig.get("anchor", "")
         name = (sig.get("driver") or "")[len(DRIVER):] if (sig.get("driver") or "").startswith(DRIVER) else ""
         if name not in SIGNED_BASKETS:
+            drv = sig.get("driver") or ""
+            x = SERVED.get(drv) or {}
+            if x.get("kind") == "unserved":                  # say why, so the coverage bucket is the right one
+                return None, f"declared series unserved: {x.get('reason')} ({drv.split(':')[0]})"
             return None, "signed_window on a declared series (needs capture: chat 03)"
         if a not in WINDOW_ANCHORS:
             return None, f"anchor {a} needs a record calendar or holidays (chat 03 / 02-D12)"

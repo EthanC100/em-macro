@@ -263,6 +263,21 @@ COLUMNS = {
         "licence": "public", "decision": "keep",
         "note": "NZ has no automated source (RBNZ refuses fetches): awaiting, not substituted.",
     },
+    "corr63_ES_TY": {
+        "used_as": "norgate_cumret:corr63_ES_TY (series_ts, level) in B4-F205",
+        "formula": [
+            "r_ES(t), r_TY(t): the daily same-contract log returns of ES (equity domain) and TY (the 10-year note, root "
+            "ZN; rates domain)",
+            "each leg is read as known at the traded domain's decision: moved max(0, a_leg - a_traded) rows later "
+            "(hte_bundles.driver_shift, chat 03's feature shift), so the pair's availability is its later leg's",
+            "corr63_ES_TY(t) = the Pearson correlation of the two shifted return series over rows t-62 .. t; NaN "
+            "unless all 63 pairs are present",
+        ],
+        "params": {"kind": "corr", "window": 63, "pair": ["ES", "TY"]},
+        "inputs": ["norgate_cumret (ES, ZN)"], "licence": "runner-side (02-D9)", "decision": "keep",
+        "note": "The stock-bond correlation of B4-F205 (bonds pay more when they stop hedging equities); master's "
+                "suggestion, 2026-12-22, the one reference chat 03's ba12bd1 left undefined.",
+    },
     "cot_disagg": {
         "used_as": "cot_disagg:<category>:<root> (series_ts and series_xs; level, z-score or change)",
         "formula": [

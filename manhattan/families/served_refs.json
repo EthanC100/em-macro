@@ -20,9 +20,9 @@
   },
   "record:dm_auction_dates": {
    "calendar": "record:dm_auction_dates",
-   "detail": "unknown calendar dm_auction_dates",
+   "detail": "the DMOs' published auction calendars and results (Finanzagentur Emissionsplanung, UK DMO gilt operations, MoF JGB auction results), all free; event source dmo_calendars has no adapter yet (a new source)",
    "kind": "unserved",
-   "reason": "needs_definition"
+   "reason": "not_captured"
   },
   "record:ecb_purchase_dates": {
    "calendar": "record:ecb_purchase_dates",
@@ -44,9 +44,9 @@
   },
   "record:em_auction_dates": {
    "calendar": "record:em_auction_dates",
-   "detail": "unknown calendar em_auction_dates",
+   "detail": "EM debt offices' auction calendars (one site per country, PDFs and press releases)",
    "kind": "unserved",
-   "reason": "needs_definition"
+   "reason": "manual_capture"
   },
   "record:equity_index_review_dates": {
    "calendar": "record:equity_index_review_dates",
@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "aa0405c",
+ "commit": "ba12bd1",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1138,6 +1138,7 @@
    "ref": "china_tsf"
   },
   "ci_farmgate": {
+   "capture": "manual: outcome-blind collection rule (EVENT_COLLECTION_RULES_DRAFT.md, for Ethan): a manual capture",
    "key": "ci_farmgate",
    "keying": "none",
    "kind": "event",
@@ -5520,6 +5521,7 @@
    "ref": "imd_monsoon"
   },
   "india_gold_duty": {
+   "capture": "manual: outcome-blind collection rule (EVENT_COLLECTION_RULES_DRAFT.md, for Ethan): a manual capture",
    "key": "india_gold_duty",
    "keying": "none",
    "kind": "event",
@@ -5866,6 +5868,7 @@
    ]
   },
   "opec_quota_change": {
+   "capture": "manual: outcome-blind collection rule (EVENT_COLLECTION_RULES_DRAFT.md, for Ethan): a manual capture",
    "key": "opec_quota_change",
    "keying": "none",
    "kind": "event",

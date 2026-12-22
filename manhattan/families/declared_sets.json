@@ -265,6 +265,8 @@
   "ZF=cot_tff:FV@1|ZT=cot_tff:TU@1|ZN=cot_tff:TY@1|ZB=cot_tff:US@1",
   "ZF=event:cb_decisions:policy_rate:rate@country=US@1|ZN=event:cb_decisions:policy_rate:rate@country=US@1",
   "ZF=event:cb_decisions:policy_rate:rate@country=US@1|ZT=event:cb_decisions:policy_rate:rate@country=US@1|ZN=event:cb_decisions:policy_rate:rate@country=US@1|ZB=event:cb_decisions:policy_rate:rate@country=US@1",
+  "ZF=feat:corr:ES@equity,ZN@rates:63@1|ZN=feat:corr:ES@equity,ZN@rates:63@1",
+  "ZF=feat:corr:ES@equity,ZN@rates:63@1|ZT=feat:corr:ES@equity,ZN@rates:63@1|ZN=feat:corr:ES@equity,ZN@rates:63@1|ZB=feat:corr:ES@equity,ZN@rates:63@1",
   "ZF=feat:cum:equity:ES@1|ZN=feat:cum:equity:ES@1",
   "ZF=feat:cum:equity:ES@1|ZT=feat:cum:equity:ES@1|ZN=feat:cum:equity:ES@1|ZB=feat:cum:equity:ES@1",
   "ZF=fred_housing:mortgage30@1|ZN=fred_housing:mortgage30@1",
