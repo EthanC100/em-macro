@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import io
 import zipfile
-from datetime import date, datetime
+from pathlib import Path
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -121,3 +122,29 @@ def test_norway_is_the_zero_coupon_2y_from_2015_with_labelled_sdmx_headers():
     assert V.parse_vintage(V.SOURCES["norges_zc_2y"], raw) == [("y2:NO", date(2015, 1, 2), 0.893, None)]
     s = V.SOURCES["norges_zc_2y"]
     assert s.release_lag_days == 1 and "2015" in s.reference and s.families == ("rate_diff_2y",)
+
+
+def test_rba_history_rows_and_the_optional_xlrd_dependency(monkeypatch):
+    """Master's decision: AU before 2013 from RBA's xls-hist/f02dhist.xls with xlrd as a pinned optional dependency
+    (requirements-manhattan-data.txt), imported only in the adapter. The row logic is tested on synthetic rows; a
+    missing xlrd is a clear error, never a silent gap."""
+    import builtins
+    src = V.SOURCES["rba_2y_hist"]
+    rows = [["F2 CAPITAL MARKET YIELDS", "", ""], ["Mnemonic", "FCMYGBAG2D", "FCMYGBAG3D"],
+            [34702.0, 10.23, 10.22], [34703.0, "", 10.3], ["Notes", "", ""]]
+    to_date = lambda v: date(1995, 1, 3) + timedelta(days=int(v) - 34702) if isinstance(v, float) else None  # noqa
+    assert V.rba_table(src, rows, to_date) == [("y2:AU", date(1995, 1, 3), 10.23, None)]
+    with pytest.raises(V.VintageError, match="Mnemonic"):
+        V.rba_table(src, [[34702.0, 1.0]], to_date)
+    real = builtins.__import__
+
+    def no_xlrd(name, *a, **k):
+        if name == "xlrd":
+            raise ImportError("xlrd")
+        return real(name, *a, **k)
+    monkeypatch.setattr(builtins, "__import__", no_xlrd)
+    with pytest.raises(V.VintageError, match="requirements-manhattan-data.txt"):
+        V.parse_vintage(src, b"not an xls")
+    monkeypatch.setattr(builtins, "__import__", real)
+    assert src.release_lag_days == 12 and V.lag_days(src, date(2012, 12, 27)) == 16
+    assert "xlrd==" in (Path(__file__).resolve().parents[1] / "requirements-manhattan-data.txt").read_text()

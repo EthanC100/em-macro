@@ -979,9 +979,10 @@ CA, SE and EU: MoF publishes at 9:30 Tokyo the next business day, and the BoE by
   2025 (a methodology vintage, a per-day fit).
 
 **Gaps:**
-- **AU before September 2013** is only in `xls-hist/f02dhist.xls`, an old-format Excel file. Reading it needs `xlrd`,
-  which the environment does not have. The screen's history starts in about mid-2003, so AU is short by about ten years
-  until an xls reader is added (a dependency decision) or the file is converted once by hand.
+- **AU before September 2013** comes from `xls-hist/f02dhist.xls` (source `rba_2y_hist`, layout `rba_xls`): daily
+  from 1995-01-03 to 2013-05-17, with the same lags. It needs `xlrd`, a pinned optional dependency in
+  `requirements-manhattan-data.txt` (approved by master), imported only in that adapter. The RBA has no 2-year value
+  from 2013-05-20 to 2013-08-30.
 - **GB** is the Bank's fitted curve, not a traded bond's yield. The Bank's database (IADB) has 5, 10 and 20 years
   only.
 - **Still unserved (12):** NZ (RBNZ refuses automated downloads), NO (Norges Bank publishes 3, 5 and 10 years and

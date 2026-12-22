@@ -112,3 +112,27 @@ def test_h10_logfx_characteristics_and_currencies_are_typed():
     assert SC.panel_name("h10_logfx:usd_broad")["kind"] == "derived"
     z3 = SC.panel_name("ust_refunding_sizes")
     assert z3["kind"] == "series" and z3["sources"] == ["fiscal_auctions"]
+
+
+def test_every_panel_root_of_chat_02s_refs_is_a_real_column_or_a_declared_characteristic():
+    """Master (via chat 02's misparsed_char at fb4a3ec): every ref that panel_name answers with kind "panel" must name
+    an instrument of the reference draft (a futures root or an FX pair id) or carry a declared characteristic, never
+    a composite like "skew126:FX_EURUSD". Refs: chat 02's families at claude/m02-families @ 601d746 (snapshot)."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    d = json.loads((root / "docs/manhattan/hte/reference/instruments_draft.json").read_text())
+    known = {i.get("root") for i in d["instruments"]} | {i.get("id") for i in d["instruments"]}
+    aliases = {"CO"}                       # chat 02's name for ICE Brent (B), mapped by its converter's root_map
+    refs = json.loads((root / "tests/data/chat02_refs_601d746.json").read_text())["refs"]
+    bad, n = [], 0
+    for r in refs:
+        p = SC.panel_name(r)
+        if p.get("kind") != "panel":
+            continue
+        n += 1
+        if p.get("characteristic"):
+            assert p["characteristic"] in SC.FX_CHARACTERISTICS and ":" not in p["root"] and p["root"] in known
+        elif p.get("root") not in known | aliases:
+            bad.append((r, p.get("root")))
+    assert n > 300 and bad == [], bad[:10]

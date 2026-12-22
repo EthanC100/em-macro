@@ -65,10 +65,11 @@ from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
-           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip")
+           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls")
 NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
-                     "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip")
-BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv")      # not UTF-8 CSV: parsed by their own readers
+                     "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip",
+                     "rba_xls")
+BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls")      # not UTF-8 CSV: parsed by their own readers
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
@@ -406,6 +407,44 @@ def _rba_csv(src: ReleaseSource, raw: bytes) -> list[tuple]:
     return out
 
 
+def rba_table(src: ReleaseSource, rows, to_date) -> list[tuple]:
+    """The rows of an RBA statistical table (any format): a ``Series ID`` or ``Mnemonic`` row names the columns,
+    then one row per day; ``to_date`` turns a row's first cell into a date, or None for a non-data row."""
+    out, ids = [], None
+    for r in rows:
+        if not r:
+            continue
+        if str(r[0]).strip() in ("Series ID", "Mnemonic"):
+            ids = [str(x).strip() for x in r]
+            continue
+        d = to_date(r[0]) if ids is not None else None
+        if d is None:
+            continue
+        for c, v in zip(ids[1:], r[1:]):
+            name, val = _name(src, c), _num(str(v)) if v != "" else None
+            if name is not None and val is not None:
+                out.append((name, d, val, None))
+    if ids is None:
+        raise VintageError(f"{src.id}: no 'Series ID' or 'Mnemonic' row in the RBA table")
+    return out
+
+
+def _rba_xls(src: ReleaseSource, raw: bytes) -> list[tuple]:
+    """RBA historical table in the old Excel format (e.g. xls-hist/f02dhist.xls, daily 1995-2013): sheet ``Data``,
+    a ``Mnemonic`` row, Excel serial dates. Needs ``xlrd`` (the pinned optional ``requirements-manhattan-data.txt``),
+    imported only here."""
+    try:
+        import xlrd
+    except ImportError as e:                                  # optional dependency: a clear error, never a guess
+        raise VintageError(f"{src.id}: reading .xls needs xlrd: pip install -r requirements-manhattan-data.txt") from e
+    book = xlrd.open_workbook(file_contents=raw)
+    sheet = book.sheet_by_name("Data") if "Data" in book.sheet_names() else book.sheet_by_index(0)
+
+    def to_date(v):
+        return xlrd.xldate_as_datetime(v, book.datemode).date() if isinstance(v, float) else None
+    return rba_table(src, (sheet.row_values(i) for i in range(sheet.nrows)), to_date)
+
+
 def _boe_glc(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """Bank of England yield-curve archive (a zip of ``GLC Nominal daily data*.xlsx``): sheet ``4. spot curve`` (``4. nominal spot curve`` in the older files), a
     ``years:`` row of maturities, then one row per day. ``series_map`` keys are maturities in years ("2")."""
@@ -545,6 +584,8 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
         out += _rba_csv(src, raw)
     elif src.layout == "boe_glc_zip":
         out += _boe_glc(src, raw)
+    elif src.layout == "rba_xls":
+        out += _rba_xls(src, raw)
     elif src.layout == "oecd_revisions":
         out += _oecd_revisions(rows)
     elif src.layout == "fiscaldata_auctions":
@@ -739,7 +780,7 @@ def _meeting_days(tab: EventTable, bank: str | None, day: date, source: str) -> 
 
 # Sources whose publication pauses over the year end: values dated 20 December to 2 January take this lag instead of
 # ``release_lag_days`` (chat 04's consistency audit Z5: RBA F2 may skip the Christmas Friday).
-YEAR_END_LAG = {"rba_2y": 16}
+YEAR_END_LAG = {"rba_2y": 16, "rba_2y_hist": 16}
 
 
 def lag_days(src: ReleaseSource, period: date) -> int:

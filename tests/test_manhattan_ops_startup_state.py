@@ -239,3 +239,25 @@ def test_patched_enabled_startup_overlapping_a_reserve_is_refused(setup, tmp_pat
     with pytest.raises(pit.AccessError, match="D-3"):
         A.register_store_attempts(led, [attempt], fence=vf)
     assert len(led.records) == before
+
+
+@needs_patch
+def test_patched_runner_passes_first_seen_days_to_the_e_process(setup, monkeypatch):
+    """Review G0 (master): with the start-up window on, the runner's observation step hands the e-process step each
+    day's first-seen day (eprocess_step.seen_days, as forward.plan's pit_available), one per series day."""
+    from manhattan.ops import data as D
+    from manhattan.ops import runner as R
+    from manhattan.ops import timing as TM
+    from test_manhattan_ops_attempts import _one_ctx, first_night
+    first_night(setup)
+    cap = setup["ledger"]()
+    it, files = D.capture_intent(D.SOURCES["synthetic"], D.synthetic_csv(date(2026, 11, 16)),
+                                 TM.parse_time("2026-11-16T23:30:00Z"))
+    cap.write([it], "capture", files=files)
+    monkeypatch.setattr(SS, "ENABLED", True)
+    w, ctx, reg, exe, fs, store = _one_ctx(setup)
+    _, counts = R.observation_intents(w, fs, store, reg, exe, date(2026, 11, 16), attempt=ctx)
+    sid, dts, net, seen = counts["series"]
+    assert sid == exe.id and len(dts) == len(net) == len(seen) and len(dts) > SS.STATE_SESSIONS
+    assert all(s is None or s >= d for d, s in zip(dts, seen))           # never seen before its own day
+    assert sum(s is not None for s in seen) > len(seen) // 2

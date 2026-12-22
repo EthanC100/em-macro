@@ -1,0 +1,6 @@
+# Optional, pinned extras for chat 03's free-data adapters (ops.vintages), kept out of requirements.txt so that no
+# existing workflow installs anything new. Each is imported lazily inside the one adapter that needs it, with a clear
+# error when absent; their tests skip without them.
+#   pip install -r requirements.txt -r requirements-manhattan-data.txt
+xlrd==2.0.1          # RBA historical tables in the old .xls format (rba_xls: rba_2y_hist, AU 2-year 1995-2013)
+openpyxl==3.1.5      # Bank of England yield-curve workbooks (boe_glc_zip)

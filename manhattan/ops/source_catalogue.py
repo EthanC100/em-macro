@@ -342,6 +342,14 @@ V._reg(V.ReleaseSource("rba_2y", "Reserve Bank of Australia (table F2)", "rba_cs
                                  "audit A1): lag 12 calendar days (at least 8 business days, after every such Friday), 16 for values "
                                  "dated 20 December to 2 January (Z5: the Christmas release may be skipped). "
                                  "Earlier days are only in xls-hist/f02dhist.xls, which needs an xls reader (not built)"))
+V._reg(V.ReleaseSource("rba_2y_hist", "Reserve Bank of Australia (table F2, history)", "rba_xls", "daily",
+                       "observation_date", "us_fed_fx", ET, LATE, 7, release_lag_days=12, layout_verified=True,
+                       series_map=(("FCMYGBAG2D", "y2:AU"),), families=("rate_diff_2y",),
+                       reference="rba.gov.au/statistics/tables/xls-hist/f02dhist.xls: the same 2-year series, daily "
+                                 "1995-01-03 to 2013-05-17 (old Excel format: needs xlrd, the pinned optional "
+                                 "requirements-manhattan-data.txt). Same lags as rba_2y (12 days, 16 over the year "
+                                 "end). The RBA has no 2-year value from 2013-05-20 to 2013-08-30 (a gap before "
+                                 "f2-data.csv starts). History is reconstructed, not as issued"))
 V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
                        series_map=(("2", "y2:GB"),), families=("rate_diff_2y",),
@@ -647,8 +655,8 @@ _CHAINS = {
 }
 _OECD_GAPS = {"CO", "TH"}          # not in the OECD revisions database (research note, 21 Dec 2026)
 _IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production indexes; DANE's EMMET files are latest-only "
-                  "xlsx (not built); ALFRED COLPRMNTO01IXOBM has vintages but is manufacturing, not total industry, "
-                  "and ends in February 2024 (a proxy is chat 02's choice)",
+                  "xlsx (not built); the ALFRED manufacturing proxy (COLPRMNTO01IXOBM) was rejected by master: it "
+                  "ends in February 2024, so it cannot feed forward recording",
             "TH": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated "
                   "downloads and the BOT API needs a free key the owner would hold"}
 _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
@@ -687,12 +695,21 @@ _CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root>
     "downbeta": ({"name": "downbeta", "equity_domain": "equity", "index_root": "ES"},
                  "derived.fx_downbeta on the commodity domain: downside_beta (252) on ES returns, ES-down rows"),
 }
+def fx_pair(x: str) -> str:
+    """A currency code's H.10 pair against the dollar (EUR -> FX_EURUSD, CNY -> FX_USDCNY); a pair id is unchanged."""
+    if re.fullmatch(r"[A-Z]{3}", x):
+        return f"FX_{x}USD" if x in ("EUR", "GBP", "AUD", "NZD") else f"FX_USD{x}"
+    return x
+
+
 # chat 02's FX characteristics on the H.10 panel (hte_bundles computes them from the pair's cum view; no other data)
 FX_CHARACTERISTICS = {
     "w52": "52-week-high proximity (252 rows) of the cum view", "streak": "signed run of same-sign returns",
     "skew252": "return skewness over 252 rows", "skew126": "return skewness over 126 rows",
     "seas": "same-calendar-month return seasonality", "beta252": "basket_beta over 252 rows (the H.10 basket)",
-    "rvol20": "realised volatility over 20 rows"}
+    "rvol20": "realised volatility over 20 rows", "coskew252": "coskewness with the H.10 basket over 252 rows",
+    "idvol63": "idiosyncratic volatility (residual of the basket regression) over 63 rows",
+    "resmom": "residual momentum (returns net of the basket beta)", "ret5": "5-row return"}
 _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodity", "crush"),
            "pgm_ratio": ("commodity", "pgm"), "sep_dots_gap": ("rates", "sep_dots_gap"),
            "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
@@ -768,6 +785,7 @@ def panel_name(ref: str) -> dict:
         return out
     if key == "fx_risk_betas":
         kind, _, root = sub.partition(":")
+        root = fx_pair(root)
         if kind == "volbeta":
             return {**base, "kind": "panel", "domain": "fx", "root": root, "view": "volbeta",
                     "feature": {"name": "volbeta"}, "function": "derived.volbeta (chat 02 columns.py, H.10 only)"}
@@ -782,16 +800,15 @@ def panel_name(ref: str) -> dict:
             return {**base, "kind": "unserved", "reason": "not_captured",
                     "detail": "UN Comtrade annual trade weights (chat 02's columns.py 'partners') are not captured"}
         if sub.startswith("holiday_ret:"):
-            return {**base, "kind": "panel", "domain": "fx", "root": sub.split(":", 1)[1], "view": "holiday_ret",
+            return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(sub.split(":", 1)[1]), "view": "holiday_ret",
                     "feature": {"name": "holiday_ret", "calendar": "calendar:holidays:UK+JP"},
                     "function": "derived.holiday_ret", "centres": ["UK", "JP"]}
         char, _, pair = sub.partition(":")
         if char in FX_CHARACTERISTICS and pair:
-            return {**base, "kind": "panel", "domain": "fx", "root": pair, "view": "cum",
+            return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(pair), "view": "cum",
                     "characteristic": char, "function": FX_CHARACTERISTICS[char]}
         if re.fullmatch(r"[A-Z]{3}", sub):                  # a currency: its H.10 pair against the dollar
-            pair = f"FX_{sub}USD" if sub in ("EUR", "GBP", "AUD", "NZD") else f"FX_USD{sub}"
-            return {**base, "kind": "panel", "domain": "fx", "root": pair, "view": "cum", "currency": sub}
+            return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(sub), "view": "cum", "currency": sub}
         return {**base, "kind": "panel", "domain": "fx", "root": sub, "view": "cum"}
     if status == "capture":
         srv = serving(key)
