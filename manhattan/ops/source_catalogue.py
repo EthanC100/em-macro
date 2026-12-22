@@ -312,17 +312,22 @@ for _sid, _url in (("mof_jgb_2y_hist", "historical/jgbcme_all.csv (1974 to the l
                                      "constant-maturity yields, 2 years; next-day lag. MoF terms: free reuse with "
                                      "attribution (government standard terms of use)"))
 V._reg(V.ReleaseSource("snb_2y", "Swiss National Bank (data portal)", "snb_csv", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=12, layout_verified=True,
                        series_map=(("CHF:2J", "y2:CH"),), families=("rate_diff_2y",),
                        reference="data.snb.ch/api/cube/rendeiduebd/data/csv/en: spot rates on Swiss Confederation "
-                                 "bonds, 2 years (weekly in the early years, daily later); next-day lag. The older "
-                                 "cubes rendoblid/rendoblim stopped in July 2025"))
+                                 "bonds, 2 years (weekly in the early years, daily later). Lag 12 calendar days (at "
+                                 "least 8 business days; chat 04's look-ahead audit A2): the portal's update timing is "
+                                 "not confirmed. The cube's history to 1988 was recomputed in 2025 when it replaced "
+                                 "rendoblid/rendoblim (a methodology vintage; a per-day cross-sectional fit, so no "
+                                 "later market data enters)"))
 V._reg(V.ReleaseSource("rba_2y", "Reserve Bank of Australia (table F2)", "rba_csv", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=12, layout_verified=True,
                        series_map=(("FCMYGBAG2D", "y2:AU"),), families=("rate_diff_2y",),
                        reference="rba.gov.au/statistics/tables/csv/f2-data.csv: Australian Government 2-year bond, "
-                                 "interpolated, daily from September 2013 (CC BY 4.0); next-day lag. Earlier days are "
-                                 "only in xls-hist/f02dhist.xls, which needs an xls reader (not built)"))
+                                 "interpolated, daily from September 2013 (CC BY 4.0). F2 is updated weekly, on Fridays, "
+                                 "for yields up to 2 business days earlier (RBA release schedule; chat 04's look-ahead "
+                                 "audit A1): lag 12 calendar days (at least 8 business days, after every such Friday). "
+                                 "Earlier days are only in xls-hist/f02dhist.xls, which needs an xls reader (not built)"))
 V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
                        series_map=(("2", "y2:GB"),), families=("rate_diff_2y",),
@@ -595,6 +600,12 @@ _DERIVED = {
 # chained derivations: the intermediates a ref needs, in order (``requires``), then its own derivation. ECB assets are in
 # millions of euro and BoJ assets in 100 millions of yen; gdp_4q is a four-quarter sum in national currency units
 _FED_SHARE = ("cb_balance_sheets:fed", _DERIVED["cb_balance_sheets:fed"])
+_LATEST_ONLY = {f"current_account:{cc}": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings "
+                                          "included), not first releases; timing is lagged (quarter end + 120 days) but "
+                                          "levels and changes are today's. Not for a first-release hypothesis (B2-F53): "
+                                          "exclude or report with and without" for cc in ("CO", "TH")}
+
+
 def _ca_chain(cc: str) -> list:
     """current_account:<cc> from the IMF (queue (b)): the OECD definition the other economies use, four-quarter CA
     over four-quarter GDP, per cent, with GDP turned into US dollars at each quarter's average rate."""
@@ -697,8 +708,12 @@ def panel_name(ref: str) -> dict:
         return {**base, "kind": "derived", "name": ref, "derivation": dict(_DERIVED[ref])}
     if ref in _CHAINS:
         chain = _CHAINS[ref]
-        return {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),
-                "requires": [[nm, dict(d)] for nm, d in chain[:-1]]}
+        out = {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),
+               "requires": [[nm, dict(d)] for nm, d in chain[:-1]]}
+        if ref in _LATEST_ONLY:                      # chat 04's look-ahead audit A4
+            out["vintage"] = "latest-only"
+            out["detail"] = _LATEST_ONLY[ref]
+        return out
     if key == "industrial_production" and sub in _OECD_GAPS:
         return {**base, "kind": "unserved", "reason": "not_captured", "detail": _IP_PLAN[sub]}
     if key == "rate_diff_2y":

@@ -124,6 +124,8 @@ def test_ecb_and_boe_meetings_with_the_unscheduled_decisions_known_on_their_day(
     new = "<div>Monetary Policy Summary <span>Published on 19 December 2019</span></div>"
     assert CA.boe_meeting(old)[0][2] == date(2008, 12, 4) and CA.boe_meeting(new)[0][2] == date(2019, 12, 19)
     assert CA.boe_meeting(new)[0][4] == {"bank": "boe", "kind": "scheduled"}
+    with pytest.raises(V.VintageError, match="pre-2015"):           # look-ahead audit C3: no late-dated fallback
+        CA.boe_meeting("<div>Minutes <span>Published on 17 December 2008</span></div>")
     assert CA.boe_page_urls(2008)[11].endswith("/minutes/2008/monetary-policy-committee-december-2008")
     assert CA.boe_page_urls(2019)[0].endswith("/monetary-policy-summary-and-minutes/2019/january-2019")
     parsed = V.parse_events(V.EVENT_SOURCES["cb_decisions"], CA.canonical(ev + CA.boe_meeting(old)))

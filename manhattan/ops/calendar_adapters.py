@@ -268,6 +268,9 @@ def boe_meeting(page: bytes | str) -> list[tuple]:
         if not p:
             raise V.VintageError("not a Bank of England MPC page")
         d = date(int(p.group(3)), MONTHS[p.group(2)], int(p.group(1)))
+        if d.year < 2015:                            # before 2015 the minutes came about two weeks after the
+            raise V.VintageError("a pre-2015 MPC page without its 'held on' date: the publication day is not the "
+                                 "decision day (chat 04's look-ahead audit C3)")
     kind, known = _scheduled(d, "boe")
     return [("meeting", f"boe-{d.isoformat()}", d, known, {"bank": "boe", "kind": kind})]
 

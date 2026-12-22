@@ -970,8 +970,13 @@ the live files on 22 December 2026; the tests use synthetic files in the same la
 | AU | RBA table F2 daily, `FCMYGBAG2D`: `rba_2y` | `rba_csv` | daily from September 2013 only (see below) |
 | GB | Bank of England fitted nominal spot curve, 2 years: `boe_glc_2y` (glcnominalddata.zip for history, latest-yield-curve-data.zip for the month) | `boe_glc_zip` (xlsx, openpyxl) | daily from 1979 |
 
-All four are market yields, not revised (`first_seen_only`), used from the next day (`release_lag_days=1`), as for
-CA, SE and EU.
+All four are market yields (`first_seen_only`). JP and GB are used from the next day (`release_lag_days=1`), as for
+CA, SE and EU: MoF publishes at 9:30 Tokyo the next business day, and the BoE by noon the next business day.
+**After chat 04's look-ahead audit (LOOKAHEAD_AUDIT_03, A1, A2):**
+- AU uses a lag of 12 calendar days, at least 8 business days, because RBA F2 is updated weekly (Fridays, for
+  yields up to 2 business days earlier).
+- CH uses the same lag until the SNB portal's update timing is confirmed. The cube's history was also recomputed in
+  2025 (a methodology vintage, a per-day fit).
 
 **Gaps:**
 - **AU before September 2013** is only in `xls-hist/f02dhist.xls`, an old-format Excel file. Reading it needs `xlrd`,
@@ -1013,6 +1018,10 @@ República publish a quarter's balance of payments within about 90 days, and the
 2005-Q4 (GDP starts in 2005), to 2026-Q2. A check run printed plausible levels (TH about +1 to +6 per cent, CO about
 -2 to -2.5 per cent).
 
+**Latest-only, flagged (chat 04's look-ahead audit A4).** The lag fixes timing, not vintage: the values are today's
+(BPM6 restatements, GDP rebasings). `panel_name` marks `current_account:CO` and `:TH` with `vintage: latest-only`.
+A first-release hypothesis (B2-F53, `U_EMFX_IT10`) should exclude them, or report with and without them.
+
 **Industrial production for CO and TH stays unserved:**
 - the IMF production indexes (`PI`) have no CO or TH data;
 - CO: DANE's EMMET files are latest-only xlsx (not built). ALFRED `COLPRMNTO01IXOBM` has true vintages, but it is
@@ -1037,4 +1046,8 @@ limits move: CBOT grain limits have been reset twice a year (May, November) from
 limits changed by notice. The view therefore reads a dated schedule, `cme_price_limits`, a public canonical_event
 source of CME notices. The 2010-2019 schedule still has to be collected. Until it is, `limit` is NaN (unknown),
 never 0.
+
+**Calendars, chat 04's look-ahead audit C3.** `boe_meeting`'s "Published on" fallback (pages with no "held on" date)
+is accepted only from 2015. Before then the minutes came about two weeks after the decision, so the fallback is
+refused rather than dated late.
 

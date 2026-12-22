@@ -79,10 +79,13 @@ def test_boe_glc_zip_reads_the_two_year_spot_from_old_and_new_sheet_names():
         V.parse_vintage(V.SOURCES["boe_glc_2y"], _glc_zip({"other.xlsx": ("4. spot curve", [])}))
 
 
-def test_every_new_source_is_a_next_day_market_yield():
-    for sid in ("mof_jgb_2y_hist", "mof_jgb_2y", "snb_2y", "rba_2y", "boe_glc_2y"):
+def test_every_new_source_is_a_market_yield_with_its_publication_lag():
+    """MoF and BoE publish by the next business day; RBA F2 weekly (Fridays) and the SNB's timing is unconfirmed,
+    so both use 12 calendar days, at least 8 business days (chat 04's look-ahead audit A1, A2)."""
+    lag = {"mof_jgb_2y_hist": 1, "mof_jgb_2y": 1, "boe_glc_2y": 1, "snb_2y": 12, "rba_2y": 12}
+    for sid, want in lag.items():
         s = V.SOURCES[sid]
-        assert s.release_lag_days == 1 and s.layout_verified and s.families == ("rate_diff_2y",)
+        assert s.release_lag_days == want and s.layout_verified and s.families == ("rate_diff_2y",)
         assert s.licence == "public" and s.revisions == "first_seen_only"
 
 
