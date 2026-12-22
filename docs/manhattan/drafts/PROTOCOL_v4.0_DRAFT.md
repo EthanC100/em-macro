@@ -142,6 +142,15 @@ D07ah 0.0465/0.0400.
 
 ### C7. §7–§9, the model and its tiers: outside set 2's scope (assessment)
 
+> **Update, 2026-12-21: M research is closed.** Chat 04's repair and its one revision both failed their
+> identification criterion: revision 1 is NO-GO under decision 04-D1 (PR #126, `results/manhattan_sim/v2/m04/CLOSE_OUT.md`).
+> - **The model of record stays 3.1's**, and the posterior-based tiers and dormancy stay **off** under v4.0.
+> - **Nothing for M is planned on held-out set 3**, which stays unused.
+> - **The only forward label is "Formally supported"** (component F). Promising (b) and every tier that reads a
+>   posterior are unavailable for as long as this protocol version stands.
+>
+> The assessment below, written while the repair was open, is kept as the record.
+
 Route B may confirm S(i), W and the selection of a screening candidate on held-out set 2 **without** M. Nothing in
 F, S or W reads a posterior; the dependence runs the other way (C1). Keeping M off through set 2 costs this:
 
@@ -193,6 +202,41 @@ about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to a
 (V2 and V5 in D01, D04, D07a, D12 and D13) and held-out set 1 must use it, with D07a (serial correlation) the one to
 watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
 records.
+
+### C9. §2.2, §2.4, §6.7: forward start-up state from sealed captures (proposed: for master's decision)
+
+**The gap.** 3.1 §2.2 asks for 252 periods of exploration-role returns before an executable's first forward period,
+otherwise a burn-in of 252 periods with no evidential weight. Every family written for the campaign has
+exploration-role history to 2019-12-31, so the clause is met as written. But the quantities each forward period
+needs are functions of the days **immediately** before it:
+- the scale (§2.4, an EWMA);
+- the variance-ratio window (§6.7, the 252 standardised days before each week);
+- the hedge β (§2.2, `L_β = 756` days, at least 252).
+
+For a freeze in 2027 those days are 2020 to the freeze: protected days that nobody may read in the clear. 3.1 does
+not say how to fill that gap.
+
+**Proposed rule.**
+
+1. The pre-freeze days after the exploration fence are computed **only by the sealed forward runner**, from
+   captures. Days captured after the fact are labelled reconstructed.
+2. They are used **solely for the start-up state**: the EWMA scale, the variance-ratio window, the hedge β and its
+   ridge `κ`. They are never displayed. They never enter the test wealth, the guard, the tail record, the tracking
+   wealth or any reported statistic. Every test process still starts at 1 on the first period after enrolment
+   (3.1 §6.6, §6.8).
+3. **The variance-ratio rule fails closed:** a week whose window holds fewer than 252 recorded days places no bet.
+   (3.1's reference code treats a short window as VR = 1, "the rule cannot fire".)
+4. 3.1 §2.2's burn-in applies only where the runner cannot produce 252 start-up days for an executable.
+
+**Why it is valid.** E-LOND's error control needs only that every bet is a function of data before its period and
+that wealth starts at 1 at enrolment. Captures of pre-freeze days are known before every forward bet, however they
+were reconstructed. Their quality affects power, not the 5% bound. Rule 3 closes the one gap: an incomplete window
+can no longer switch off the protection against serial correlation.
+
+**Why not the burn-in.** It would delay every family by about a year (in the realistic harness, about 8.8 to about
+9.8 years at Sharpe 2), and no simulation modelled it. Route A, D12, D13 and the million-screen dry run all start
+the forward e-process at freeze with the full contiguous pre-freeze history. **C9 is therefore what the simulations
+did:** adopting it changes no route A criterion and needs no re-run.
 
 ## Change-log row (to add to §10 on adoption)
 

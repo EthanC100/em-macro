@@ -51,8 +51,9 @@ confirmed first.
 4. **No screening method is chosen yet.** Where a batch may be screened on the reserve (blind families only), both
    screening methods are computed and **reported**, but neither promotes a family. Choosing one waits for held-out
    set 2 (route B). Your present catalogue is not screened at all (see the box above).
-5. **The model and its tiers stay off** ("Statistically supported", live experiment, scale, dormancy). They wait
-   for chat 04's repair and held-out set 3.
+5. **The model and its tiers stay off** ("Statistically supported", live experiment, scale, dormancy). Chat 04's
+   repair of the model failed and **M research is closed** (2026-12-21). 3.1's model stays the model of record, and
+   nothing for it runs on held-out set 3. **The only forward label is "Formally supported."**
 6. **You void 407 earlier simulation passes.** A new pre-registration version cancels the passes it re-requires.
    Route A re-runs its own checks, cheaply (about 20 core-hours).
 7. **The million-screen pre-registration** commits you to its four stages and its counting rules, once you freeze
@@ -70,7 +71,7 @@ confirmed first.
 | simultaneous enrolment | **equal split of the γ positions** | same total spend, so validity is unchanged |
 | simulated replications | **2,000** for each standard and campaign run; **400** for each twin and model run (unchanged) | |
 | new test worlds | **D12**: 3 batches of 300–400 families, `N_S = 4`. **D13**: 300 families enrolled at once, `N_F = 300` | they measure the rules at *your* batch size; the old ones held 4–16 families a batch |
-| held-out sets | **set 1** → route A (forward test). **set 2** → route B (screening, SPA, method choice). **set 3** → model | three sets in all; never re-used once burned |
+| held-out sets | **set 1** → route A (forward test). **set 2** → route B (screening, SPA, method choice). **set 3** → was the model's; M is closed, so set 3 stays unused | three sets in all; never re-used once burned |
 | burn rule | a failure on a set **burns it for everything**; the next try uses the next set | set 3 failing ends this pre-registration for that part |
 | stage (b) floor `ρ_min` | **0.25 / √(periods per year)**: 0.0157 daily, 0.0347 weekly, 0.0722 monthly | the correlation a signal needs to imply a Sharpe ratio of 0.25 |
 | stage (b) window | **exploration dates only, ending 2019-12-31**; start per instrument is yours (2010-01-01 proposed by chat 03) | the same fence `config/manhattan.yaml` already enforces |
@@ -91,7 +92,8 @@ confirmed first.
 **Route B (set 2):** adds the repaired SPA test (within-family claims), the screening method choice, and screening
 passes that make a family "Promising". *Cannot claim:* model tiers.
 
-**Model (set 3, chat 04):** "Statistically supported" and the live and scale tiers, if it passes.
+**Model:** closed. Chat 04's repair failed (2026-12-21). "Statistically supported" and the live and scale tiers
+stay unavailable under this protocol version.
 
 ## 5. The honest yields
 
@@ -112,7 +114,7 @@ passes that make a family "Promising". *Cannot claim:* model tiers.
 
 **Forward confirmation, with about 300 families enrolled at once** (protocol arithmetic):
 
-| true hedged Sharpe | years to "Formally supported" | "Statistically supported" with a repaired model (rough, from the failed model's runs) |
+| true hedged Sharpe | years to "Formally supported" | "Statistically supported" with a repaired model (rough; **M is now closed, so this column no longer applies**) |
 |---|---|---|
 | 0.5 | about 68 | essentially never within 10 years |
 | 1.0 | about 18 | 0–8% of such families by 4 years, 2–34% by 10 |
