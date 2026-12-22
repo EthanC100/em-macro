@@ -215,7 +215,8 @@ NA1_REPORTED: frozenset = frozenset()
 
 def permanently_unservable(doc: dict, hyp: dict, universe: str) -> bool:
     """A hypothesis-universe that can never run, structurally: an instrument whose root is outside the Norgate
-    subscription (or unmapped, such as the delisted LBS), or a declared series chat 03 serves only under licence.
+    subscription (or unmapped, such as the delisted LBS), a declared series chat 03 serves only under licence, or one
+    its source never publishes (NOT_PUBLISHED: CFTC's TFF for SEK and NOK).
     Computed from the current sets, so the exemption lifts by itself if the member becomes servable."""
     from . import hte_bundles as HB
     for ins in _instruments(doc, universe, hyp):
@@ -223,7 +224,7 @@ def permanently_unservable(doc: dict, hyp: dict, universe: str) -> bool:
             return True
     for lab, ref in _refs(hyp["signal"]):
         x = HB.SERVED.get(HB.served_key(ref, lab)) or {}
-        if x.get("kind") == "unserved" and x.get("reason") == "licensed":
+        if x.get("kind") == "unserved" and (x.get("reason") == "licensed" or HB.served_key(ref, lab) in HB.NOT_PUBLISHED):
             return True
     return False
 

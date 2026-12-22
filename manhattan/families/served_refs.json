@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "ba12bd1",
+ "commit": "c198cce",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1252,7 +1252,7 @@
    "ref": "cot_disagg:mm:CO",
    "root_alias": "CO",
    "sources": [
-    "cftc_disagg"
+    "ice_cot"
    ]
   },
   "cot_disagg:mm:CT": {
@@ -1413,7 +1413,7 @@
    "ref": "cot_disagg:pm:CO",
    "root_alias": "CO",
    "sources": [
-    "cftc_disagg"
+    "ice_cot"
    ]
   },
   "cot_disagg:pm:CT": {
@@ -1617,14 +1617,12 @@
    ]
   },
   "cot_tff:NOK": {
+   "detail": "CFTC publishes no Traders in Financial Futures report for this contract (none for SEK or NOK futures)",
    "key": "cot_tff",
    "keying": "instrument",
-   "kind": "series",
-   "name": "cot_tff:NOK",
-   "ref": "cot_tff:NOK",
-   "sources": [
-    "cftc_tff"
-   ]
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cot_tff:NOK"
   },
   "cot_tff:NZD": {
    "key": "cot_tff",
@@ -1637,14 +1635,12 @@
    ]
   },
   "cot_tff:SEK": {
+   "detail": "CFTC publishes no Traders in Financial Futures report for this contract (none for SEK or NOK futures)",
    "key": "cot_tff",
    "keying": "instrument",
-   "kind": "series",
-   "name": "cot_tff:SEK",
-   "ref": "cot_tff:SEK",
-   "sources": [
-    "cftc_tff"
-   ]
+   "kind": "unserved",
+   "reason": "not_captured",
+   "ref": "cot_tff:SEK"
   },
   "cot_tff:TU": {
    "key": "cot_tff",

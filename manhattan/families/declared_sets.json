@@ -43,7 +43,6 @@
   "FX_AUDUSD=cleveland_nowcast@1|FX_EURUSD=cleveland_nowcast@1|FX_GBPUSD=cleveland_nowcast@1|FX_USDJPY=cleveland_nowcast@1",
   "FX_AUDUSD=cleveland_nowcast@1|FX_USDCAD=cleveland_nowcast@1|FX_USDCHF=cleveland_nowcast@1|FX_EURUSD=cleveland_nowcast@1|FX_GBPUSD=cleveland_nowcast@1|FX_USDJPY=cleveland_nowcast@1|FX_USDNOK=cleveland_nowcast@1|FX_NZDUSD=cleveland_nowcast@1|FX_USDSEK=cleveland_nowcast@1",
   "FX_AUDUSD=cot_tff:AUD@1|FX_EURUSD=cot_tff:EUR@1|FX_GBPUSD=cot_tff:GBP@1|FX_USDJPY=cot_tff:JPY@1",
-  "FX_AUDUSD=cot_tff:AUD@1|FX_USDCAD=cot_tff:CAD@1|FX_USDCHF=cot_tff:CHF@1|FX_EURUSD=cot_tff:EUR@1|FX_GBPUSD=cot_tff:GBP@1|FX_USDJPY=cot_tff:JPY@1|FX_USDNOK=cot_tff:NOK@1|FX_NZDUSD=cot_tff:NZD@1|FX_USDSEK=cot_tff:SEK@1",
   "FX_AUDUSD=current_account:AU@1|FX_EURUSD=current_account:EA@1|FX_GBPUSD=current_account:GB@1|FX_USDJPY=current_account:JP@1",
   "FX_AUDUSD=current_account:AU@1|FX_USDCAD=current_account:CA@1|FX_USDCHF=current_account:CH@1|FX_EURUSD=current_account:EA@1|FX_GBPUSD=current_account:GB@1|FX_USDJPY=current_account:JP@1|FX_USDNOK=current_account:NO@1|FX_NZDUSD=current_account:NZ@1|FX_USDSEK=current_account:SE@1",
   "FX_AUDUSD=event:cb_decisions:policy_rate:rate@country=AU@1|FX_EURUSD=event:cb_decisions:policy_rate:rate@country=EA@1|FX_GBPUSD=event:cb_decisions:policy_rate:rate@country=GB@1|FX_USDJPY=event:cb_decisions:policy_rate:rate@country=JP@1",

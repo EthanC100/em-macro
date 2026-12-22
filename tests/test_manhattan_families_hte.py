@@ -906,7 +906,9 @@ def test_batch_8_characteristics_match_their_definitions():
 def test_batch_8_bundles_run_on_the_post_reexport_panel():
     b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={f"B8-F{i}" for i in range(290, 298)})
-    assert all(r["converted"] for r in man["rows"]) and len(b) == len(man["rows"]) == 18
+    blocked = [(r["key"], r["universe"]) for r in man["rows"] if not r["converted"]]
+    assert blocked == [("B8-F295", "U_G10FX9")]              # cot_tff SEK/NOK: never published (NOT_PUBLISHED)
+    assert len(b) == len(man["rows"]) - 1 == 17
     cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
     for x in b:
         p, _, _ = RG_point(x.spec)
@@ -1012,3 +1014,61 @@ def test_multi_leg_features_read_each_leg_as_known_at_the_decision_numerically()
             moved = HB._series_arrays(cache, dom, name, 0, T)[0]
             assert not np.isclose(moved[t], base[t]), (name, leg, sh)
             panel.cum[d2][:] = keep
+
+
+def test_not_published_refs_are_unserved_and_a_permanent_block():
+    """CFTC publishes no TFF report for SEK or NOK futures (chat 03, c198cce): those refs stay typed unserved by
+    chat 03, their rows carry the not-published reason (a permanent block, kept out of the temporary-blocker list),
+    and NA/1 treats a hypothesis reading one as permanently unservable."""
+    from manhattan.families import distinct as D
+    from manhattan.families import census as N
+    for ref in HB.NOT_PUBLISHED:
+        assert HB.SERVED[ref]["kind"] == "unserved", ref
+    _, man = HB.convert(density="dense", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS)
+    hit = [r for r in man["rows"] if not r["converted"] and "not_published" in r["reason"]]
+    assert {(r["key"], r["universe"]) for r in hit} >= {("B1-F09", "U_G10FX9"), ("B8-F295", "U_G10FX9")}
+    assert all(HB.bucket(r["reason"]).startswith("declared series never published") for r in hit)
+    doc = N.merged(C.load(HB.LATEST))
+    f = next(f for f in doc["families"] if f["key"] == "B8-F295")
+    h = next(h for h in f["hypotheses"] if "U_G10FX9" in [h["universe"], *(h.get("alt_universes") or [])])
+    assert D.permanently_unservable(doc, h, "U_G10FX9")
+
+
+def test_sign_vs_panel_is_read_into_series_entries(monkeypatch):
+    """Master (2026-12-22): the FX panel is long the foreign currency of every pair, and chat 03's sign_vs_panel is
+    +1 for every ref today, so no signal flips. The converter still reads the field: -1 flips the entry's weight
+    (series_ts) and the series' orientation before ranking (series_xs); absent or +1 changes nothing; any other
+    value is refused."""
+    doc = N.merged(C.load(HB.LATEST))
+    h = next(h for f in doc["families"] if f["key"] == "B1-F09" for h in f["hypotheses"] if h["universe"] == "U_UST4")
+    ins = doc["universes"]["U_UST4"]["instruments"]
+    base, _ = HB._entries(h, HB.DRAFT_NORGATE_ROOTS, ins)
+    assert "ZT=cot_tff:TU@1" in base.split("|")
+    assert all(HB.sign_vs_panel(r) == 1 for r in HB.SERVED)        # no ref is flipped today
+    served = dict(HB.SERVED)
+    served["cot_tff:TU"] = {**served["cot_tff:TU"], "sign_vs_panel": -1}
+    monkeypatch.setattr(HB, "SERVED", served)
+    got, _ = HB._entries(h, HB.DRAFT_NORGATE_ROOTS, ins)
+    assert got == base.replace("ZT=cot_tff:TU@1", "ZT=cot_tff:TU@-1")
+    served["cot_tff:TU"] = {**served["cot_tff:TU"], "sign_vs_panel": 0}
+    with pytest.raises(HB.ConvertError):
+        HB._entries(h, HB.DRAFT_NORGATE_ROOTS, ins)
+
+    class _Series:                                   # two roots whose series rank opposite ways
+        class panel:
+            @staticmethod
+            def domains():
+                return ("rates",)
+        def get(self, dom, name):
+            return np.zeros((40, 2))
+    calls = {}
+    def arrays(cache, dom, name, col, T):
+        calls[name] = col
+        v = np.full(T, 1.0 if col == 0 else 2.0)
+        return v, np.arange(T), np.zeros(T)
+    monkeypatch.setattr(HB, "_series_arrays", arrays)
+    monkeypatch.setattr(HB, "obs_transform", lambda v, per, age, tr, lb, ma: v)
+    p = {"series": "A=s:a@1|B=s:b@1", "transform": "level", "lookback": 1, "max_age_days": 10, "n_long": 1}
+    up = HB._xsd(_Series(), "rates", p)
+    down = HB._xsd(_Series(), "rates", {**p, "series": "A=s:a@-1|B=s:b@-1"})
+    assert up[-1, 1] > 0 > up[-1, 0] and np.array_equal(down, -up)

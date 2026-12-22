@@ -913,15 +913,15 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at ba12bd1), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's c198cce, with the COT sources), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 210 | 54.3% |
-| variants | 20,470 | 11,660 | 57.0% |
-| executables | 1,176,480 | 645,024 | 54.8% |
+| hypotheses | 387 | 209 | 54.0% |
+| variants | 20,470 | 11,615 | 56.7% |
+| executables | 1,176,480 | 641,712 | 54.5% |
 
-180 families, 252 HTE specs, 43,576 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+179 families, 250 HTE specs, 43,300 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -935,6 +935,7 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | record calendar or holiday anchor | 6 | 10,800 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
+| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
@@ -943,11 +944,11 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 297 | 76.7% |
-| variants | 20,470 | 16,573 | 81.0% |
-| executables | 1,176,480 | 931,632 | 79.2% |
+| hypotheses | 387 | 296 | 76.5% |
+| variants | 20,470 | 16,528 | 80.7% |
+| executables | 1,176,480 | 928,320 | 78.9% |
 
-234 families, 363 HTE specs, 62,416 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+234 families, 361 HTE specs, 62,140 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -960,13 +961,22 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | record calendar or holiday anchor | 6 | 10,800 |
 | chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
+| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
-**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 190,368 (never servable: manual capture
-61,680; EM swaps 58,944; outside the subscription 44,832; licensed 22,416; no free fixing or adapter 2,496) − 6,912
-(long-history engine) = **979,200**. That is 968,256 if the partial-calendar judgements stay blocked.
+**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 193,680 (never servable: manual capture
+61,680; EM swaps 58,944; outside the subscription 44,832; licensed 22,416; not published at source 3,312; no free
+fixing or adapter 2,496) − 6,912 (long-history engine) = **975,888**. That is 964,944 if the partial-calendar
+judgements stay blocked.
+
+**COT is served (chat 03's c198cce).** `cot_disagg` (32 refs, ICE Brent's `cot_disagg:mm:CO` served as `B` through
+the CO alias) and 11 of the 13 `cot_tff` refs are served. CFTC publishes no Traders in Financial Futures report for
+SEK or NOK futures, so `cot_tff:SEK` and `cot_tff:NOK` can never be served (`NOT_PUBLISHED`): B1-F09 and B8-F295 on
+U_G10FX9 (3,312 executables) move from converting to never servable, which is the whole drop from 931,632 to
+928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. SR/1 does not
+restrict them, because its condition (c) covers roots outside the subscription only: 02-D25 asks whether it should.
 
 **The 47,568 temporarily blocked executables after the re-export, by blocker (chat 03's adapter priority):**
 
@@ -993,29 +1003,59 @@ Groups from master's list that are not temporary here:
 - The FX parts of `rating_actions` and `em_eurobond_dates`, and `hurricane_landfalls`, already convert.
 - No hypothesis reads KC basis-momentum: B7-F269's universe has no KC.
 
-**Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
-every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
-that would convert if it were served.
+**FX sign audit (master, 2026-12-22).** The FX panel is long the foreign currency of every pair (vendor_panel.py
+inverts USD-based quotes), and chat 03's CME FX futures agree (`sign_vs_panel` +1 for all seven). A template position
+is in the "+" direction, and HTE's runner negates it for a "-" family (`runner.signed_positions`). The converter
+multiplies each series entry's weight by chat 03's `sign_vs_panel` (`HB.sign_vs_panel`: absent or +1 changes
+nothing; -1 flips the entry, in series_ts and before ranking in series_xs; any other value is refused). No ref
+carries -1 today, so no signal changes.
+
+Every currency-level driver on the FX domain is a quantity of the non-USD country, so + is the foreign currency's
+side: rate_diff_2y (the country's 2-year yield minus the US 2-year), current_account, cb_policy_rate, tot_index,
+cpi_yoy, industrial_production, foreign_bond_holdings, foreign_equity_netbuy, nfa_gdp, fx_intervention (purchases of
+local currency +), norges_fx (NOK purchases +), jp_intervention (yen purchases +), cny_fix_gap (parity stronger +),
+afp_forwards (pension funds' USD forward sales, which buy CLP), cot_tff (leveraged funds' net position in the CME
+contract, which is long the foreign currency), and the h10_logfx levels and characteristics (log USD value of one
+unit of the currency; served as the panel's spot cum, which is long the foreign currency). No exception.
+
+Where + of the series is bearish for the currency, the family's sign is "-" and says so in its mechanism:
+jp_mof_flows (residents buying foreign bonds sell JPY), cb_balance_sheets relative to the Fed, snb_sight_deposits,
+dividend_calendar, ext_debt_service, fx_reserves, cot_tff and tfx_retail_fx (contrarian crowding), and the US
+activity and inflation drivers (us_surveys, gdpnow, cleveland_nowcast, h41 swaps, cp_spread). The US drivers whose +
+is bearish the dollar (jobless_claims, h41 reserves, TU price) carry "+". B5-F236's "+" on the FOMC-day 2-year change
+is the Dornbusch retracement (the dollar's jump unwinds), as its mechanism states.
+
+Two points to watch, neither a sign error: fx_intervention is served by chat 03 as a cb_decisions event amount, and
+must keep the catalogue's "purchases of local currency positive"; and tfx_retail_fx positions are against the yen
+while the panel holds AUD, NZD and ZAR against the dollar (a cross-rate gap in the mechanism's expression, not a
+flipped sign; the series is manual capture, so nothing runs on it yet).
+
+**Unserved declared series, by chat 03's reason** (for the master's capture decisions; recomputed at chat 03's
+c198cce on the post-re-export panel, references as sent in declared_series.json). "Reading them" counts every
+hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those that are
+blocked by an unserved series and read no unserved reference with another reason. `cot_tff:SEK` and `cot_tff:NOK`
+are in not_captured here (chat 03's reason) though no source publishes them. Since the earlier table, chat 03 has
+served current_account (latest-only for CO and TH), cb_balance_sheets' captured parts, the COT reports and the
+needs_definition series, so those leave or shrink their rows.
 
 | reason | refs | hypothesis-universes reading them | executables reading them | executables blocked only by this |
-| manual_capture | 94 | 42 | 83,232 | 76,896 |
-| licensed | 26 | 19 | 31,056 | 9,840 |
-| not_captured | 46 | 10 | 16,320 | 10,560 |
-| needs_definition | 7 | 7 | 7,968 | 0 |
+|---|---|---|---|---|
+| manual_capture | 83 | 36 | 63,120 | 58,800 |
+| not_captured | 36 | 13 | 23,664 | 17,712 |
+| licensed | 9 | 12 | 22,416 | 22,416 |
 | no_free_fixing | 1 | 2 | 1,536 | 1,536 |
 | no_adapter | 1 | 1 | 960 | 960 |
 
 Largest sources per reason (executables of the hypothesis-universes reading them):
-- manual_capture: current_account 11,520, industrial_production 7,680, rig_counts 5,760, certified_stocks 4,320, hdd_anomaly 3,888, fx_reserves 3,072, foreign_equity_netbuy 2,880, tic_official 2,880
-- licensed: eq_index_ret 6,240, eq_us_vs_world_mtd 6,144, eq_bond_qtd 5,760, ig_issuance 4,320, mba_refi 3,072, sge_premium 2,400, bcom_weight_change 2,400, levetf_rebalance 720
-- not_captured: h10_logfx 5,760, cb_balance_sheets 4,800, rate_diff_2y 3,840, tot_index 1,920
-- needs_definition: sahm_realtime 2,880, bill_supply 2,304, ust_ret_since_foreign_close 1,152, ust_coupon_sizes 864, sep_dots_gap 768
+- manual_capture: rig_counts 5,760, foreign_bond_holdings 4,608, certified_stocks 4,320, fx_reserves 3,072, foreign_equity_netbuy 2,880, unica_mix 2,880, us_mint_sales 2,880, cb_balance_sheets 2,880
+- not_captured: industrial_production 7,680, h10_logfx 5,760, cot_tff 4,464, rate_diff_2y 3,840, tot_index 1,920
+- licensed: eq_us_vs_world_mtd 6,144, eq_bond_qtd 5,760, ig_issuance 4,320, mba_refi 3,072, sge_premium 2,400, levetf_rebalance 720
 - no_free_fixing: fx_exporter_basket 1,536
 - no_adapter: brl_usd 960
 
-The 7 `needs_definition` references are chat 02's to define: sahm_realtime, bill_supply,
-ust_ret_since_foreign_close, ust_coupon_sizes and sep_dots_gap. They are all on US-curve families that also await
-the re-export, so their formulas are next in `columns.py`.
+The former `needs_definition` references now have chat 03's typing: bill_supply is a series, sahm_realtime is
+derived, sep_dots_gap and ust_ret_since_foreign_close are runner-derived, and ust_coupon_sizes is manual capture.
+They are all on US-curve families that also await the re-export.
 
 **Costs and sizings in the campaign's terms** (consistency audit R2-R4, chat 01):
 

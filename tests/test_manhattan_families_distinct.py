@@ -127,3 +127,37 @@ def test_instrument_keyed_namespaces_and_root_aliases_agree_with_chat_03():
     for ns, own in ends.items():
         if own == {True}:
             assert ns in HB.INSTRUMENT_KEYED, ns
+
+
+def test_instrument_keyed_refs_stay_in_label_space():
+    """Chat 04's C1: every instrument-keyed reference sent to chat 03 is a catalogue reference as written, ending in
+    the catalogue LABEL it is read for, never in a draft Norgate root. Two labels are also other labels' draft roots
+    (G is the gilt label and LGO's gasoil root; CGB is the CGB label and CN's root): a ref ending in one of them must
+    come from a hypothesis that reads that label, not from a root translation of the other."""
+    import json
+    doc = _doc()
+    labels = {i for u in doc["universes"].values() for i in u["instruments"]}
+    roots = HB.DRAFT_NORGATE_ROOTS
+    collide = {r for l, r in roots.items() if r in labels and r != l}
+    assert {"G", "CGB"} <= collide
+    written = {}                                   # ref as written -> the labels it is read for
+    for f in doc["families"]:
+        for h in f["hypotheses"]:
+            sig = h["signal"]
+            for lab, r in (sig.get("series") or {}).items():
+                written.setdefault(r, set()).add(lab)
+            if sig.get("driver"):
+                written.setdefault(sig["driver"], set()).add(None)
+    req = json.loads(HB.DECLARED_JSON.read_text())
+    sent = sorted({k for v in req.values() for k in v["keys"] if k.split(":")[0] in HB.INSTRUMENT_KEYED})
+    assert sent
+    non_instrument_tails = {"h10_logfx:usd_broad"}         # a broad index, not an instrument
+    for r in sent:
+        assert r in written, r                              # as written: never rewritten into root space
+        tail = r.split(":")[-1]
+        if r in non_instrument_tails:
+            continue
+        assert tail in labels, r
+        if tail in collide:
+            assert tail in written[r] or written[r] == {None}, (r, written[r])
+            assert all(lab in (None, tail) for lab in written[r]), (r, written[r])

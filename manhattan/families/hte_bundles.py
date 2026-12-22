@@ -316,13 +316,25 @@ def _entries(h: dict, root_map: dict, instruments):
             if x is None:
                 return None, f"declared series {ref.split(':')[0]}: no served name yet (chat 03 mapping, DECLARED_SERIES.md)"
             if x["kind"] == "unserved":
-                return None, f"declared series unserved: {x['reason']} ({ref.split(':')[0]})"
+                why = "not_published" if pref in NOT_PUBLISHED else x["reason"]
+                return None, f"declared series unserved: {why} ({ref.split(':')[0]})"
             return None, f"declared series served as {x['kind']} ({ref.split(':')[0]}): no template reads it yet"
         root = root_map.get(lab)
         if root is None:
             return None, f"instrument {lab} has no root in the map"
-        out.append(f"{root}={name}@{w[lab]:g}")
+        out.append(f"{root}={name}@{w[lab] * sign_vs_panel(pref):g}")
     return "|".join(out), None
+
+
+def sign_vs_panel(pref: str) -> int:
+    """Chat 03's ``sign_vs_panel`` of a served reference: +1 when a rise in the series is a rise in what the panel
+    holds long (the panel is long the foreign currency of every FX pair, vendor_panel.py), -1 when it is the
+    opposite. Absent means +1. The converter multiplies the entry's weight by it, so a convention change on chat
+    03's side can never flip a signal silently; any other value is refused."""
+    v = (SERVED.get(pref) or {}).get("sign_vs_panel", 1)
+    if v not in (1, -1):
+        raise ConvertError(f"sign_vs_panel of {pref} is {v!r}: only +1 or -1")
+    return int(v)
 
 
 def series_sets(path: Path = LATEST, *, with_events: bool = False, names: dict | None = None):
@@ -421,6 +433,13 @@ AWAITING_REEXPORT = frozenset({"ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS",
 # Roots Norgate does not carry in the subscription (chat 03, 11ea6b9): no substitution; a reduced universe would be
 # a new hypothesis (AH), not a remap.
 NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI", "AH", "LBS"})
+
+# Declared refs whose source publishes no such series at all, so no capture can ever serve them: a permanent block
+# (chat 03 types them unserved/not_captured; tests check they still are). Kept out of the temporary-blocker list.
+NOT_PUBLISHED = {
+    "cot_tff:SEK": "CFTC publishes no Traders in Financial Futures report for SEK futures (chat 03, c198cce)",
+    "cot_tff:NOK": "CFTC publishes no Traders in Financial Futures report for NOK futures (chat 03, c198cce)",
+}
 TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
 
 # The panel the real run would build today, for the coverage count only (the screen checks the real panel's layout
@@ -1287,7 +1306,7 @@ def _xsd(cache, dom, p):
     cols, xs = [], []
     for j, entry in enumerate(p["series"].split("|")):
         root, rest = entry.split("=", 1)
-        name = rest.rsplit("@", 1)[0]
+        name, sgn = rest.rsplit("@", 1)
         if roots is not None:
             if root not in roots:
                 raise PanelIndexError(f"root {root} is not in domain {dom}")
@@ -1300,8 +1319,9 @@ def _xsd(cache, dom, p):
         if arr is None:
             return out
         cols.append(col)
-        xs.append(obs_transform(arr[0], arr[1], arr[2], p["transform"], int(p["lookback"]),
-                                float(p["max_age_days"])))
+        # the entry's sign (chat 03's sign_vs_panel, +1 today) orients each series to what the panel holds long
+        xs.append(float(np.sign(float(sgn))) * obs_transform(arr[0], arr[1], arr[2], p["transform"],
+                                                            int(p["lookback"]), float(p["max_age_days"])))
     n = int(p["n_long"])
     if 2 * n > len(cols):
         return out
@@ -1951,6 +1971,7 @@ _BUCKETS = (
     ("unserved: manual_capture", "declared series unserved: manual capture"),
     ("unserved: licensed", "declared series unserved: licensed"),
     ("unserved: not_captured", "declared series unserved: not captured"),
+    ("unserved: not_published", "declared series never published at source (CFTC: no TFF for SEK, NOK)"),
     ("unserved: no_free_fixing", "declared series unserved: no free fixing"),
     ("unserved: no_adapter", "declared series unserved: no adapter"),
     ("unserved: needs_definition", "declared series unserved: needs definition"),
