@@ -41,10 +41,8 @@ def test_n1_a_nested_universe_with_the_same_driver_is_a_near_alias():
     assert any({p["a"].split()[0], p["b"].split()[0]} == {"B3-F185", "B7-F299"} for p in pairs), pairs
 
 
-@pytest.mark.xfail(strict=True, reason="N2: CF/1 checks own-return trend only on norgate_cumret refs whose label is "
-                                       "the root; an FX hypothesis on its own H.10 spot change over 1-6 months passes")
 def test_n2_fx_own_spot_momentum_is_a_trend_replica():
-    """CF/1 says a core-factor characteristic is excluded 'in any time-series or cross-sectional form'. FX trend is T01
+    """N2, fixed at chat 02's 94eb0f7 (CF/1 reads h10_logfx refs); the strict xfail mark was removed then. CF/1 says a core-factor characteristic is excluded 'in any time-series or cross-sectional form'. FX trend is T01
     on spot: a series_ts on each currency's own H.10 log change with look-backs of 21 to 126 sessions is that."""
     h = {"signal": {"kind": "series_ts", "transform": "change",
                     "series": {c: f"h10_logfx:{c}" for c in ("EUR", "JPY", "GBP", "AUD")}},
