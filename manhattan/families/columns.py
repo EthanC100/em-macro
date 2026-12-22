@@ -105,8 +105,10 @@ COLUMNS = {
         ],
         "params": {"nth_contract": 2, "roll": "first session of each calendar month"},
         "inputs": ["norgate ZQ per-contract settlements"], "licence": "runner-side (02-D9)", "decision": "keep",
-        "note": "Not the panel's front ZQ (a different series: 03 review). Needs a second-contract series from "
-                "chat 03 and ZQ in the re-export.",
+        "note": "Not the panel's front ZQ (a different series: 03 review). Served as chat 03's SpreadSpec with one "
+                "rank-2 leg (+1) if its ranks follow listed expiry with rank 1 = the contract of the row's month "
+                "(the 30-day contract has no first notice, so the roll is the month change above); needs ZQ in the "
+                "re-export.",
     },
     "TY_vs_world_mtd": {
         "used_as": "norgate_cumret:TY_vs_world_mtd (signed_window, level)",
@@ -118,7 +120,8 @@ COLUMNS = {
         "inputs": ["norgate_cumret:ZN", "norgate_cumret:FGBL", "norgate_cumret:R", "norgate_cumret:JB"],
         "licence": "runner-side (02-D9)", "decision": "keep",
         "note": "Local-currency bond returns (hedged holders). Traded in the fx domain: read with the rates "
-                "domain's feature shift, as fam_lead's driver.",
+                "domain's feature shift, as fam_lead's driver. Cannot be built today: JB is not in the Norgate "
+                "subscription, and a two-leg world (RX, G) would be a new hypothesis, not this one.",
     },
     "cmdty_vs_ty_qtd": {
         "used_as": "norgate_cumret:cmdty_vs_ty_qtd (signed_window, level)",

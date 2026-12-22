@@ -1,5 +1,5 @@
 {
- "commit": "f151a9e",
+ "commit": "e8092c9",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -639,11 +639,13 @@
    "ref": "bcom_weight_change:ZW"
   },
   "bill_supply": {
-   "detail": "event source [('treasury_ops', 'auction'), ('treasury_ops', 'auction_announced'), ('treasury_ops', 'buyback'), ('treasury_ops', 'bill_offering'), ('treasury_ops', 'refunding')] has no reference mapping yet",
    "key": "bill_supply",
-   "kind": "unserved",
-   "reason": "needs_definition",
-   "ref": "bill_supply"
+   "kind": "series",
+   "name": "bill_supply",
+   "ref": "bill_supply",
+   "sources": [
+    "fiscal_auctions"
+   ]
   },
   "brl_usd": {
    "detail": "PTAX (BCB) needs an adapter like fred_h10 (next step)",
@@ -3616,17 +3618,26 @@
    "ref": "rig_counts:oil"
   },
   "sahm_realtime": {
-   "detail": "status derived_public",
+   "derivation": {
+    "inputs": [
+     "unrate"
+    ],
+    "op": "sahm_rule"
+   },
    "key": "sahm_realtime",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "derived",
+   "name": "sahm_realtime",
    "ref": "sahm_realtime"
   },
   "sep_dots_gap": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "sep_dots_gap",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('sep_dots_gap')",
    "key": "sep_dots_gap",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "sep_dots_gap"
   },
   "sge_premium": {
@@ -3959,11 +3970,13 @@
    ]
   },
   "ust_coupon_sizes": {
-   "detail": "event source [('treasury_ops', 'refunding')] has no reference mapping yet",
    "key": "ust_coupon_sizes",
-   "kind": "unserved",
-   "reason": "needs_definition",
-   "ref": "ust_coupon_sizes"
+   "kind": "series",
+   "name": "ust_coupon_sizes",
+   "ref": "ust_coupon_sizes",
+   "sources": [
+    "fiscal_auctions"
+   ]
   },
   "ust_fly_h15": {
    "key": "ust_fly_h15",
@@ -3977,38 +3990,58 @@
    ]
   },
   "ust_ret_since_foreign_close:CN": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "ust_ret_since_foreign_close",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:CN"
   },
   "ust_ret_since_foreign_close:FGBL": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "ust_ret_since_foreign_close",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:FGBL"
   },
   "ust_ret_since_foreign_close:JB": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "ust_ret_since_foreign_close",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:JB"
   },
   "ust_ret_since_foreign_close:R": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "ust_ret_since_foreign_close",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:R"
   },
   "ust_ret_since_foreign_close:XM": {
-   "detail": "status derived_runner",
+   "domain": "rates",
+   "feature": {
+    "col": "ust_ret_since_foreign_close",
+    "name": "derived"
+   },
+   "function": "hte.derived.named('ust_ret_since_foreign_close')",
    "key": "ust_ret_since_foreign_close",
-   "kind": "unserved",
-   "reason": "needs_definition",
+   "kind": "runner_derived",
    "ref": "ust_ret_since_foreign_close:XM"
   },
   "wasde_stocks_revision:corn": {

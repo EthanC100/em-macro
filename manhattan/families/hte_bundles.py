@@ -123,10 +123,22 @@ def panel_ref(ref: str, label: str) -> str:
     return ":".join(parts)
 
 
+# Declared series enter in one vintage: every observation with its first-published value (chat 01's review F6,
+# decided; obs_transform). Recorded in every manifest, so a change of rule changes the manifest hash.
+VINTAGE_RULE = "first_published: every observation of a declared series, the current one included, enters with " \
+               "its value at the first row its period was known; later revisions are not used"
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar for holiday_ret (columns.py)
 # Panel roots each runner-side named column reads (chat 03's hte.derived.NAMED): a panel without them cannot serve
 # the column (the rehearsal layout's fictitious roots, for one), so the converter does not register it there.
-NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "pgm": ("PA", "PL")}
+NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "pgm": ("PA", "PL"),
+                "sep_dots_gap": ("ZQ",), "ust_ret_since_foreign_close": ("ZN",)}
+# Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
+# reason. They stay unconverted until the named input is served.
+REJECTED_PROXIES = {
+    "ust_coupon_sizes": "the served proxy enters a size change at the tenor's next auction announcement, not on "
+                        "the refunding day, so it misses the refunding-day supply surprise the hypothesis tests; "
+                        "needs each refunding statement's announced per-tenor size changes (03 mapping)",
+}
 
 
 def feature_name(x) -> str | None:
@@ -155,6 +167,8 @@ def _entries(h: dict, root_map: dict, instruments):
         if ref.startswith(DRIVER):
             return None, "reads a panel or derived column, not a declared series"
         pref = panel_ref(ref, lab)
+        if pref in REJECTED_PROXIES:
+            return None, f"declared series served as a rejected proxy ({pref}): {REJECTED_PROXIES[pref]}"
         name = DECLARED_NAMES.get(pref) or feature_name(SERVED.get(pref))
         if name is None:
             x = SERVED.get(pref)
@@ -743,16 +757,24 @@ def _signed(cache, dom, p):
 
 def obs_transform(value, period, age, how: str, L: int, max_age: float) -> np.ndarray:
     """``manhattan.families.kinds.transform`` over the *observations* of a declared series as known at each row (chat
-    03's ``panel.declared``: per row the latest known value, its period and its age in days). A new observation
-    starts where the period changes; earlier observations keep their first-seen value, the latest is the row's
-    value (a revision known at the row). NaN where too few observations are known or the latest is older than
-    ``max_age`` days (fail closed)."""
+    03's ``panel.declared``: per row the latest known value, its period and its age in days).
+
+    One vintage (chat 01's review F6, decided): every observation, the current one included, enters with its
+    **first-published** value, the value at the first row where its period was known. A later revision of a period
+    already seen never moves the transform. A new observation starts where the period differs from the last *known*
+    period (review F7: a row with nothing known does not start one). NaN where too few observations are known or
+    the latest is older than ``max_age`` days (fail closed)."""
     value, period, age = (np.asarray(x, float) for x in (value, period, age))
     T = value.size
     known = np.isfinite(value) & np.isfinite(period)
-    new = known & np.concatenate([[True], period[1:] != period[:-1]])
+    kp = np.where(known, period, np.nan)
+    idx = np.where(known, np.arange(T), -1)
+    last = np.maximum.accumulate(idx)                        # last known row at or before t
+    prev_last = np.concatenate([[-1], last[:-1]])            # last known row strictly before t
+    prev_p = np.where(prev_last >= 0, kp[np.maximum(prev_last, 0)], np.nan)
+    new = known & ~(prev_p == period)
     k = np.cumsum(new) - 1                                   # observation index at each row (-1: none yet)
-    first = value[new]                                       # first-seen value of each observation
+    first = value[new]                                       # first-published value of each observation
     n = first.size
     out = np.full(T, np.nan)
     if n == 0:
@@ -761,11 +783,11 @@ def obs_transform(value, period, age, how: str, L: int, max_age: float) -> np.nd
     c2 = np.concatenate([[0.0], np.cumsum(first * first)])
     ok = known & (k >= 0) & (age <= max_age)
     kk = np.where(ok, k, 0)
-    cur = value
+    cur = first[kk]                                          # the current observation, first-published too
     if how == "level":
         ok &= kk + 1 >= L
         lo = np.maximum(kk + 1 - L, 0)
-        s = c1[kk] - c1[lo] + cur                            # observations kk-L+1 .. kk-1, then the row's value
+        s = c1[kk] - c1[lo] + cur                            # observations kk-L+1 .. kk (first-published)
         out[ok] = (s / L)[ok]
     elif how == "change":
         ok &= kk - L >= 0
@@ -1071,7 +1093,10 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
         held = {r for roots in layout.values() for r in roots}
         for col, need in NAMED_INPUTS.items():
             if f"feat:derived:{col}@" in entries and not set(need) <= held:
-                return None, f"named column {col} reads roots {sorted(set(need) - held)} the panel does not hold"
+                miss = sorted(set(need) - held)
+                if set(miss) <= AWAITING_REEXPORT:
+                    return None, f"awaiting re-export: named column {col} reads {miss}"
+                return None, f"named column {col} reads roots {miss} the panel does not hold"
         if entries not in SERIES_SETS:
             raise ConvertError(f"declared_sets.json is stale: {entries} (run write_series_sets)")
         if kind == "series_xs":
@@ -1256,6 +1281,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "families_converted": len({r["key"] for r in rows if r["converted"]}),
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
+    manifest["vintage_rule"] = VINTAGE_RULE
     manifest["formulas"] = {n: DC.entry_sha256(n) for n in sorted(formulas)}
     manifest["formulas_sha256"] = hashlib.sha256(json.dumps(manifest["formulas"], sort_keys=True).encode()).hexdigest()
     manifest["candidate_map"] = _candidate_map(manifest_links)
@@ -1350,6 +1376,7 @@ _BUCKETS = (
     ("no served event name", "event_window without a served event name yet (chat 03 mapping)"),
     ("warm-up", "look-back above the warm-up limit"),
     ("named column", "runner-side named column whose input roots the panel lacks"),
+    ("rejected proxy", "served proxy rejected by chat 02 (mechanism changes)"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
 

@@ -2,6 +2,7 @@
 generator panel, whose domain sizes match chat 03's rehearsal roots. No return statistic is read or asserted."""
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import numpy as np
@@ -337,7 +338,7 @@ def test_volume_and_open_interest_characteristics():
 
 def test_observation_transforms_match_the_catalogue_kinds():
     from manhattan.families import kinds as K
-    # weekly-like releases: period changes every 3 rows, a revision of the latest value at row 7
+    # weekly-like releases: period changes every 3 rows; a revision of observation 2 at row 7 is ignored (one vintage)
     period = np.repeat(np.arange(6.0), 3)
     value = np.repeat(np.array([1.0, 4.0, 2.0, 8.0, 5.0, 7.0]), 3)
     value[7] = 2.5                                             # revision of observation 2, seen at row 7 only
@@ -345,8 +346,7 @@ def test_observation_transforms_match_the_catalogue_kinds():
     for how, L in (("level", 2), ("change", 2), ("zscore", 3)):
         x = HB.obs_transform(value, period, age, how, L, 10)
         for t in range(18):
-            obs = list(np.array([1.0, 4.0, 2.0, 8.0, 5.0, 7.0])[: int(period[t]) + 1])
-            obs[-1] = value[t]
+            obs = list(np.array([1.0, 4.0, 2.0, 8.0, 5.0, 7.0])[: int(period[t]) + 1])   # first-published only
             want = K.transform(np.array(obs), how, L)
             assert (np.isnan(want) and np.isnan(x[t])) or np.isclose(x[t], want), (how, t)
     assert np.isnan(HB.obs_transform(value, period, age, "level", 1, 2)[2])     # older than max_age: fail closed
@@ -411,3 +411,17 @@ def test_named_columns_are_registered_only_where_the_panel_holds_their_roots():
     _, real = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                          keys={"B1-F35"})
     assert all(r["converted"] and r["template"] == "fam_series" for r in real["rows"])
+
+
+def test_every_bundle_registers_the_primary_binding_for_chat_01s_stages():
+    """chat 03's screen_stages refuses a variant without its primary binding (c1 x equal); every spec has it and
+    every grid point's c1 x equal candidate is in the candidate map."""
+    bundles, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS)
+    assert bundles
+    for b in bundles:
+        assert "c1" in b.spec["bindings"]["cost_model"] and "equal" in b.spec["bindings"]["sizing"]
+    pts = {}
+    for r in man["candidate_map"]:
+        key = (r["hte_spec"], json.dumps(r["params"], sort_keys=True))
+        pts.setdefault(key, set()).add((r["cost"], r["sizing"]))
+    assert all(("c1", "equal") in v for v in pts.values())

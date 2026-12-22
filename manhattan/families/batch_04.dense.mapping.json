@@ -141,11 +141,11 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 1536,
-     "executables_sha256": "157ddbf33d1fb3e9c04f4f7f02d9b412014a97794f5f779b7be978dff09bd13a",
+     "executables_sha256": "25367f08031d4c57483016cd35f1690401c76c955797959205d842babca1caaf",
      "formulas": {
-      "ZQ2": "49058d7a028891ee8fdefbf39e150b71439e333e32e9c1503df3d35248b6c78f"
+      "ZQ2": "6a9ea7e70e3aa59b095a18ac176bf41cef7aac2eb2088a890b40c077a9a47551"
      },
-     "id": "AH-9476ea5618da1c06",
+     "id": "AH-1cb8a8ef2029abb6",
      "kind": "series_ts",
      "track": null,
      "universe": "U_ZQ1",
@@ -374,11 +374,11 @@
      "bindings_per_variant": 96,
      "domain": "fx_daily",
      "executables": 8640,
-     "executables_sha256": "205a0c893328caa877b909c640822ab773c30c8a331ed8c7072c69e7be1c0a4e",
+     "executables_sha256": "7ffe485361e21f25619a985057dc3b5b22de07a93b5aaa1cc2e4978950b58812",
      "formulas": {
-      "TY_vs_world_mtd": "094f2e905c1fc27956eb4c6ea8b598e14f232e82eec885c3021a155832f77fee"
+      "TY_vs_world_mtd": "262600bf3d72e91dae07e5771deeec6b7cc31fd6b806eb695efdb37270b370b2"
      },
-     "id": "AH-0c56e128cf03e592",
+     "id": "AH-1bf3c52347aa69cb",
      "kind": "signed_window",
      "track": null,
      "universe": "U_H10_9",

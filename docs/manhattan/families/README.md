@@ -413,6 +413,19 @@ marked served):
 | `mba_refi` | none: a survey index | — | 0 now |
 | `levetf_rebalance` | none: needs leveraged-ETF assets | — | 720 |
 
+- Step 6, on chat 03's e8092c9: still 45.5%.
+  - The newly served refs (bill_supply, sahm_realtime, sep_dots_gap, ust_ret_since_foreign_close) all sit on
+    US-curve families, which wait for the re-export. sep_dots_gap and ust_ret_since_foreign_close are named columns
+    that read ZQ and ZN.
+  - **`ust_coupon_sizes`: the proxy is rejected (`REJECTED_PROXIES`).** It enters a size change at the tenor's next
+    auction announcement, not on the refunding day, so it misses the refunding-day supply surprise the hypothesis
+    tests. It needs each refunding statement's announced per-tenor size changes.
+  - Chat 01's review: F5 passes (batch-1 formulas are pinned in the census mapping). F6 is fixed (one vintage,
+    first-published) and F7 is fixed (new observations are counted against the last known period). The review tests
+    are copied into `tests/test_manhattan_families_review.py`, with one test's gap row moved off the publication row
+    (the original's own assert failed).
+  - Every bundle registers the primary binding (c1 × equal) that chat 03's `screen_stages` requires (tested).
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

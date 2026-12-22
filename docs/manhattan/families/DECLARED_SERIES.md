@@ -5,6 +5,12 @@ chat 02's earlier proposal DS/1. Chat 02's `fam_series` template reads `panel.de
 `period` and `age_days`. It rebuilds the observation history from the changes in `period`
 (`hte_bundles.obs_transform`, tested against `kinds.transform`).
 
+**One vintage (chat 01's review F6, decided).** Every observation of a declared series, including the current one,
+enters a transform with its first-published value: the value at the first row its period was known. Later
+revisions are not used, so a constant revision moves no z-score. The rule is `hte_bundles.VINTAGE_RULE`. It is
+recorded in every bundle manifest (`vintage_rule`), so changing it changes the manifest hash. A new observation
+starts where the period differs from the last known period (F7).
+
 **Served names (done).** Chat 03's `source_catalogue.panel_name(ref)` (PR #124 at f84f875) resolves every
 reference. Its snapshot is `manhattan/families/served_refs.json`, and the converter reads it. The paragraph below
 records the original request.

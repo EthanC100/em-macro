@@ -1147,7 +1147,7 @@ Generated from `manhattan/families/batch_01.yaml` by `python -m manhattan.famili
 | eia_storage | EIA weekly crude oil (WPSR) and natural gas (WNGSR) storage change minus its 5-year same-week average | weekly | release_dates | public | no |
 | em_auction_dates | local-currency government bond auction dates (MX, ZA, PL, KR) from DMO calendars | irregular | release_dates | public | no |
 | eq_bond_qtd | quarter-to-date return of a domestic equity index minus a domestic long-bond index (US, UK) | daily | daily_lag | unknown | no |
-| eq_index_ret | daily close of a broad US equity index (for its own past returns) | daily | daily_lag | unknown | no |
+| eq_index_ret | daily close of a broad US equity index (for its own past returns). Declared substitution, approved in principle by the master (2026-12-22), applied only once chat 03's panel has an equity domain: the S&P 500 e-mini (ES) front-contract same-contract cumulative return, a futures excess return in place of the cash index (the right quantity for a futures strategy; the mechanism is unchanged) | daily | daily_lag | unknown | no |
 | eq_us_vs_world_mtd | month-to-date total return of a US equity index minus a non-US developed index, in USD (index levels) | daily | daily_lag | unknown | no |
 | exchange_stocks | COMEX registered warehouse stocks (copper, silver, gold) and LME on-warrant aluminium stocks | daily | daily_lag | unknown | no |
 | first_notice_dates | first notice days of physically delivered front contracts (CL, NG, HO, ZC, ZS, ZW, HG, CO cash-settled excluded) | irregular | release_dates | public | no |

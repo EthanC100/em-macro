@@ -794,7 +794,7 @@
    "kind": "daily_lag",
    "reference": "UNVERIFIED: index close"
   },
-  "description": "daily close of a broad US equity index (for its own past returns)",
+  "description": "daily close of a broad US equity index (for its own past returns). Declared substitution, approved in principle by the master (2026-12-22), applied only once chat 03's panel has an equity domain: the S&P 500 e-mini (ES) front-contract same-contract cumulative return, a futures excess return in place of the cash index (the right quantity for a futures strategy; the mechanism is unchanged)",
   "executables": 6240,
   "families": [
    "B1-F25",

@@ -504,11 +504,11 @@
      "bindings_per_variant": 48,
      "domain": "dm_rates_daily",
      "executables": 2880,
-     "executables_sha256": "aa512746fe80d747e3db5b70f928b1dc776bb761697754d720be78a1ef60d203",
+     "executables_sha256": "00d4cfd7f84bb0a23c1f8ddac47a7148b6ce2bdb1126a116187d8f99eaed66d7",
      "formulas": {
-      "ZQ2": "49058d7a028891ee8fdefbf39e150b71439e333e32e9c1503df3d35248b6c78f"
+      "ZQ2": "6a9ea7e70e3aa59b095a18ac176bf41cef7aac2eb2088a890b40c077a9a47551"
      },
-     "id": "AH-32fb568d01d6ccaa",
+     "id": "AH-d2894e25c21c9e64",
      "kind": "spread_ts",
      "track": "rates",
      "universe": "U_UST4",
