@@ -187,6 +187,8 @@ class DomainTiming:
     feature_shift: int
     mark_shift: int
     exec_after_decision: int
+    activity_shift: int | None = None   # rows until a session's volume and open interest are known, when later than
+                                        # ``a``: the activity arrays are served at max(a, this) (review F4)
 
     def execution_offset(self, lag: int) -> int:
         """Rows from the session a position was computed from to the row whose settlement fills it: the decision
@@ -200,8 +202,11 @@ class DomainTiming:
         return self.execution_offset(lag) - self.feature_shift + self.mark_shift
 
     def as_dict(self) -> dict:
-        return {"feature_shift": self.feature_shift, "mark_shift": self.mark_shift,
-                "exec_after_decision": self.exec_after_decision}
+        d = {"feature_shift": self.feature_shift, "mark_shift": self.mark_shift,
+             "exec_after_decision": self.exec_after_decision}
+        if self.activity_shift is not None and self.activity_shift > self.feature_shift:
+            d["activity_shift"] = self.activity_shift          # recorded (identity) only when it differs
+        return d
 
 
 @dataclass(frozen=True)
@@ -552,6 +557,18 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         if a > spec.max_feature_shift:
             raise MarketDataError(f"{ds.name}: values become known {a} rows after their session, above "
                                   f"max_feature_shift {spec.max_feature_shift}")
+        # the activity shift: rows until the held contract's volume and open interest are known (review F4); served
+        # at max(a, a_act), so a late volume or open-interest series lags instead of turning NaN
+        a_act = a
+        for inst, cs, held, held_after, nxt, known in cols:
+            for t in range(n):
+                for cid in {held[t], held_after[t]}:
+                    for k in (1, 2):
+                        f = known[cid][k].first[t]
+                        if f >= 0:
+                            a_act = max(a_act, int(f) - t)
+        a_act = min(a_act, spec.max_feature_shift)               # later than that: NaN (not known), as before
+        d_act = a_act - a
         # execution: the fill is the lag-th close strictly after the decision. If any instrument's close on a
         # decision row is at or before that row's decision time, the first close after it is the next row's: the
         # whole domain then fills one row later (conservative: never at a close that preceded the decision)
@@ -622,8 +639,8 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
         views = []
         for j, (inst, cs, held, held_after, nxt, known) in enumerate(cols):
             fv = {cid: kn[0].values_at_shift(a, rows_all) for cid, kn in known.items()}
-            vv = {cid: kn[1].values_at_shift(a, rows_all) for cid, kn in known.items()}
-            oo = {cid: kn[2].values_at_shift(a, rows_all) for cid, kn in known.items()}
+            vv = {cid: kn[1].values_at_shift(a_act, rows_all) for cid, kn in known.items()}
+            oo = {cid: kn[2].values_at_shift(a_act, rows_all) for cid, kn in known.items()}
             mk = {cid: kn[0].mark for cid, kn in known.items()}
             views.append((fv, vv, oo, mk))
             for cid, kn in known.items():
@@ -696,7 +713,18 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
                 fv = kn.values_at_shift(a, np.asarray(rows))
                 F[rows, j] = fv
             market[ds.name]["fixed_settle:" + nm] = F
-        timing[ds.name] = DomainTiming(a, mshift, exec_after)
+        if d_act > 0:                         # row t holds session t - d_act's activity: known by row t + a
+            for arr in (VO, OI):
+                arr[d_act:] = arr[:-d_act].copy()
+                arr[:d_act] = np.nan
+            if ds.spreads:
+                VO2[d_act:] = VO2[:-d_act].copy()
+                VO2[:d_act] = np.nan
+            adv = _ewm(VO, spec.ewm_halflife)
+            market[ds.name].update({"adv": adv, "volume": VO, "open_interest": OI})
+            if ds.spreads:
+                market[ds.name]["adv2"] = _ewm(VO2, spec.ewm_halflife)
+        timing[ds.name] = DomainTiming(a, mshift, exec_after, a_act if d_act > 0 else None)
         meta[ds.name] = tuple(InstrumentMeta(i.instrument_id, i.root, i.currency, float(i.tick),
                                              float(i.multiplier), i.exchange, i.asset_class) for i, *_ in cols) \
             + tuple(spread_meta)

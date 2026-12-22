@@ -104,21 +104,29 @@ def freeze_record(batch: str, enrolment_time: str, families: list[dict], prior_e
         members = [{"executable": m["executable"], "hypothesis": m["hypothesis"],
                     "weight": 1.0 / (m_h[m["hypothesis"]] * len(hyps))}
                    for m in sorted(f["members"], key=lambda m: m["executable"])]
-        for m in members:
-            s = startup.get(m["executable"])
-            if s is None or len(s["net"]) < STARTUP_DAYS:
-                raise ValueError(f"{m['executable']}: start-up history needs {STARTUP_DAYS} days before the freeze "
-                                 "(else the first 252 forward days are a burn-in, section 2.2)")
+        short = {m["executable"] for m in members if startup_recorded(startup.get(m["executable"])) < STARTUP_DAYS}
+        burn = {h: any(m["executable"] in short for m in members if m["hypothesis"] == h) for h in hyps}
+        burn["portfolio"] = any(burn.values())
         pub.append({"family": f["family"], "enrolment_time": enrolment_time, "gamma_position": p,
-                    "hypotheses": hyps, "members": members})
+                    "hypotheses": hyps, "members": members, "burn_in": burn})
     nf = len(factors.get("dates", []))
     if factors.get("returns") and not L_BETA_MIN <= nf <= L_BETA:
         raise ValueError(f"the hedge window holds {L_BETA_MIN}-{L_BETA} days of factor returns, not {nf}")
     private = {"startup": startup, "factors": factors}
     return {"batch": batch, "N_F": N_F, "families": pub,
             "startup_sha256": {x: _h(v) for x, v in sorted(startup.items())},
-            "factors_sha256": _h(factors), "startup_days": {x: len(v["net"]) for x, v in sorted(startup.items())},
+            "factors_sha256": _h(factors),
+            "startup_days": {x: startup_recorded(v) for x, v in sorted(startup.items())},
+            "startup_reconstructed_days": {x: int(sum(bool(r) for r in v.get("reconstructed", [])))
+                                           for x, v in sorted(startup.items())},
             "hedge_window_days": nf, **sealed_payload(private, f"eprocess_freeze|{batch}")}
+
+
+def startup_recorded(s: dict | None) -> int:
+    """Recorded (non-missing) start-up days of one executable."""
+    if not s:
+        return 0
+    return int(np.isfinite(np.asarray(s["net"], dtype=float)).sum())
 
 
 def day_record(day: str, factor_returns: dict) -> dict:
@@ -140,10 +148,11 @@ def hedged(r: np.ndarray, C: np.ndarray | None, cost: np.ndarray | None = None) 
     n, K = C.shape
     cost = np.zeros(K) if cost is None else np.asarray(cost, dtype=float)
     beta = np.zeros((n + 1, K))
+    ok = np.isfinite(r) & np.isfinite(C).all(axis=1)            # recorded days only enter the regression
     for t in range(n):
         lo = max(0, t - L_BETA)
-        if t - lo >= L_BETA_MIN:
-            Cw, rw = C[lo:t], r[lo:t]
+        if ok[lo:t].sum() >= L_BETA_MIN:
+            Cw, rw = C[lo:t][ok[lo:t]], r[lo:t][ok[lo:t]]
             kappa = 0.1 * float(np.trace(Cw.T @ Cw)) / K
             Cc, rc = Cw - Cw.mean(axis=0), rw - rw.mean()
             beta[t + 1] = np.linalg.solve(Cc.T @ Cc + kappa * np.eye(K), Cc.T @ rc)
@@ -165,54 +174,87 @@ def weeks_of(days: list[str]) -> list[list[int]]:
 
 
 def component_weeks(days: list[str], P: np.ndarray, first_week: int, c: float = EP.C_WEEKLY,
-                    target_ann: float = TARGET_ANN) -> list[dict]:
+                    target_ann: float = TARGET_ANN, burn_in: bool = False) -> list[dict]:
     """Every test week of one component from week index ``first_week`` (the first week after enrolment): the
-    section 6.1-6.4 quantities and the guard and tail states, each with the hash chain of its input days."""
+    section 6.1-6.4 quantities and the guard and tail states, each with the hash chain of its input days.
+
+    - **Start-up days** (before ``first_week``) feed only the start-up state: the EWMA scale, the VR window and
+      the hedge. They never enter wealth, the guard, the tail record or any statistic (v4.0 C9, option A).
+    - **Missing days** (NaN: no capture) are not returns. The EWMA runs over recorded days only. A week with no
+      recorded day stays open and joins the next recorded week, with scale ``s·√(weeks)`` (section 6.6).
+    - **VR fail-closed**: a week whose VR window (the 252 trading days before it) holds fewer than 252 recorded
+      standardised days places no bet. ``stats.eprocess`` would return VR = 1 there.
+    - **Burn-in fallback** (``burn_in``: a member had fewer than 252 recorded start-up days): weeks starting within
+      the first 252 forward trading days place no bet and enter no statistic (section 2.2)."""
     P = np.asarray(P, dtype=float)
+    rec = np.isfinite(P)
     floor = 0.5 * target_ann / math.sqrt(252.0)
-    s_d = EP.daily_scale(P, floor)
+    k_before = np.concatenate([[0], np.cumsum(rec)])                 # recorded days before day d
+    s_rec = EP.daily_scale(np.append(P[rec], 0.0), floor)            # s_rec[k]: from the first k recorded days
+    s_d = s_rec[k_before[:-1]]
     z_d = P / s_d
     a = 0.5 ** (1.0 / EP.HALF_LIFE)
     lam = EP.lambdas(c)
     wk = weeks_of(days)
+    first_fwd = wk[first_week][0] if first_week < len(wk) else len(days)
     chain = hashlib.sha256(b"eprocess").hexdigest()
     logw = np.zeros(lam.size)
     Zs, out = [], []
     sumY = sumZ = 0.0
     ntrunc, worst = 0, math.inf
     var_m = None
+    pending = 0                                                       # open weeks waiting for a recorded day
+    P_rec = P[rec]
     for w, idx in enumerate(wk):
-        chain = hashlib.sha256((chain + json.dumps([[days[i], round(float(P[i]), 12)] for i in idx])).encode()
-                               ).hexdigest()
+        chain = hashlib.sha256((chain + json.dumps([[days[i], None if not rec[i] else round(float(P[i]), 12)]
+                                                    for i in idx])).encode()).hexdigest()
         if w < first_week:
             continue
         d0 = idx[0]
-        num = float(sum(a ** (d0 - 1 - u) * P[u] ** 2 for u in range(d0)))     # the EWMA's two running sums
-        den = float(sum(a ** (d0 - 1 - u) for u in range(d0)))
-        s_w = math.sqrt(len(idx)) * float(s_d[d0])
-        P_w = float(P[idx].sum())
+        k0 = int(k_before[d0])
+        n_rec = int(rec[idx].sum())
+        base = {"week": w, "first_day": days[idx[0]], "last_day": days[idx[-1]], "input_sha256": chain,
+                "P_d": [None if not rec[i] else round(float(P[i]), 12) for i in idx], "recorded_days": n_rec}
+        if n_rec == 0:
+            pending += 1
+            out.append({**base, "open": True, "bet": False, "log_wealth": [float(x) for x in logw],
+                        "wealth": float(np.exp(logw).mean())})
+            continue
+        weeks_spanned = 1 + pending
+        pending = 0
+        u = np.arange(k0)
+        num = float(np.sum(a ** (k0 - 1 - u) * P_rec[:k0] ** 2))        # the EWMA's two running sums
+        den = float(np.sum(a ** (k0 - 1 - u)))
+        s_w = math.sqrt(len(idx)) * float(s_d[d0]) * math.sqrt(weeks_spanned)
+        P_w = float(np.nansum(P[idx]))
         Z = P_w / s_w
         Y = max(Z, -c)
-        vr = EP.variance_ratio(z_d[d0 - EP.VR_WINDOW: d0]) if d0 >= EP.VR_WINDOW else 1.0
-        bet = vr <= EP.VR_LIMIT
+        win = z_d[d0 - EP.VR_WINDOW: d0] if d0 >= EP.VR_WINDOW else np.array([])
+        full = win.size == EP.VR_WINDOW and bool(np.isfinite(win).all())
+        vr = EP.variance_ratio(win) if full else None
+        in_burn = burn_in and d0 < first_fwd + STARTUP_DAYS
+        bet = bool(full and vr <= EP.VR_LIMIT and not in_burn)
         if bet:
             logw += np.log1p(lam * Y)
-        Zs.append(Z)
-        sumY, sumZ = sumY + Y, sumZ + Z
-        ntrunc += int(Y > Z)
-        worst = min(worst, Z)
+        snap = {**base, "open": False, "weeks_spanned": weeks_spanned, "ewma": {"num": num, "den": den},
+                "P_w": P_w, "s_w": s_w, "Z_w": Z, "Y_w": Y, "vr": vr,
+                "vr_window_recorded": int(np.isfinite(win).sum()), "burn_in": bool(in_burn), "bet": bet,
+                "log_wealth": [float(x) for x in logw], "wealth": float(np.exp(logw).mean())}
+        if not in_burn:                                                # burn-in weeks enter no statistic
+            Zs.append(Z)
+            sumY, sumZ = sumY + Y, sumZ + Z
+            ntrunc += int(Y > Z)
+            worst = min(worst, Z)
         t = len(Zs)
-        sumZ2 = float(np.sum(np.square(Zs)))
-        if t == EP.GUARD_M:
+        sumZ2 = float(np.sum(np.square(Zs))) if Zs else 0.0
+        if t == EP.GUARD_M and var_m is None:
             var_m = sumZ2 / t - (sumZ / t) ** 2
-        low = float(EP.guard_lower(np.array([Zs]))[0, -1])
+        low = float(EP.guard_lower(np.array([Zs]))[0, -1]) if Zs else -math.inf
         low = low if math.isfinite(low) else None                       # before 52 weeks: the guard cannot hold
-        out.append({"week": w, "first_day": days[idx[0]], "last_day": days[idx[-1]], "input_sha256": chain,
-                    "P_d": [round(float(P[i]), 12) for i in idx], "ewma": {"num": num, "den": den},
-                    "P_w": P_w, "s_w": s_w, "Z_w": Z, "Y_w": Y, "vr": vr, "bet": bool(bet),
-                    "log_wealth": [float(x) for x in logw], "wealth": float(np.exp(logw).mean()),
-                    "guard": {"t": t, "sum_Z": sumZ, "sum_Z2": sumZ2, "var_m": var_m, "low": low},
-                    "tail": {"sum_Y": sumY, "sum_Z": sumZ, "N_trunc": ntrunc, "worst_week": worst}})
+        snap.update({"guard": {"t": t, "sum_Z": sumZ, "sum_Z2": sumZ2, "var_m": var_m, "low": low},
+                     "tail": {"sum_Y": sumY, "sum_Z": sumZ, "N_trunc": ntrunc,
+                              "worst_week": worst if math.isfinite(worst) else None}})
+        out.append(snap)
     return out
 
 
@@ -231,7 +273,9 @@ def week_records(freeze: dict, days: list[str], net: dict, first_week: dict, fac
     out = {}
     for f in freeze["families"]:
         comp = family_components(days, f["members"], net, factors, factor_cost)
-        per = {k: component_weeks(days, v, first_week[f["family"]]) for k, v in comp.items()}
+        burn = f.get("burn_in", {})
+        per = {k: component_weeks(days, v, first_week[f["family"]], burn_in=bool(burn.get(k, False)))
+               for k, v in comp.items()}
         n = min(len(v) for v in per.values())
         out[f["family"]] = [{k: per[k][i] for k in sorted(per)} for i in range(n)]
     return out
@@ -254,7 +298,8 @@ def elond_path(freeze: dict, weeks: dict) -> list[dict]:
                 snaps = weeks[f][t]
                 W[f] = float(np.mean([s["wealth"] for s in snaps.values()]))
                 lead = max(snaps, key=lambda k: snaps[k]["wealth"])
-                G[f] = snaps[lead]["guard"]["low"] is not None and snaps[lead]["guard"]["low"] > 0
+                gs = snaps[lead].get("guard") or {}
+                G[f] = gs.get("low") is not None and gs["low"] > 0
         elig = [i for i, f in enumerate(fams) if alive[f] and f in W and G[f]]
         rejected = []
         if elig:

@@ -62,8 +62,15 @@ def is_primary(d: dict) -> bool:
 
 
 def _mark_shift(panel, domain: str) -> int:
+    """The domain's mark shift. A vendor panel must state it: a missing timing is refused, never read as 0 (which
+    would date every value earlier than it was known; review F3). Synthetic panels mark on the row itself."""
+    vendor = hasattr(panel, "market") and hasattr(panel, "meta")
     tm = getattr(panel, "timing", None) or {}
-    return int(tm[domain].mark_shift) if domain in tm else 0
+    if domain in tm:
+        return int(tm[domain].mark_shift)
+    if vendor:
+        raise ST.StageInputError(f"vendor panel without timing for domain {domain!r}: known dates cannot be set")
+    return 0
 
 
 class _Compute:
@@ -174,6 +181,11 @@ def screen(runner, run_id: str, rules: ST.Rules = ST.Rules()) -> dict:
     log = runner.log
     done = [r for r in log.records() if r["type"] == "screen_stages_completed" and r["payload"]["run_id"] == run_id]
     if done:
+        st = next(r for r in log.records() if r["hash"] == done[-1]["payload"]["started"])["payload"]
+        if (st["rules"], st["version"]) != (rules.digest(), ST.VERSION):     # review F2: never reused silently
+            raise ST.StageInputError(f"run {run_id} was screened under rules {st['rules'][:12]} / {st['version']}; "
+                                     f"these are {rules.digest()[:12]} / {ST.VERSION}. A new look at the same run "
+                                     "is a new run (change the run identity), not a second pass")
         return done[-1]["payload"]["summary"]
     open_ = [r for r in log.records() if r["type"] == "screen_stages_started" and r["payload"]["run_id"] == run_id]
     for r in open_:
@@ -193,9 +205,8 @@ def screen(runner, run_id: str, rules: ST.Rules = ST.Rules()) -> dict:
         batch = fams[fam]
         terms = ST.run([x for x, _ in batch], _Series(comp, [(x.id, i) for x, i in batch]), rules)
         for t in terms:
-            rec = dict(ST.to_ledger(t), run_id=run_id)
-            log.append("screen_terminal", rec)
-            h.update(json.dumps(rec, sort_keys=True).encode())
+            stored = log.append("screen_terminal", dict(ST.to_ledger(t), run_id=run_id))
+            h.update(json.dumps(stored["payload"], sort_keys=True).encode())   # the canonical, stored form (F1)
         recs += terms
     index = {x.id: i for x, i in xs}
     summary = {"census": ST.census(recs), "families_passed": ST.families_passed(recs),
@@ -203,6 +214,30 @@ def screen(runner, run_id: str, rules: ST.Rules = ST.Rules()) -> dict:
                "passed_primary_indices": sorted(index[t.id] for t in recs if t.primary and t.passed)}
     log.append("screen_stages_completed", {"run_id": run_id, "started": start["hash"], "summary": summary})
     return summary
+
+
+def terminals_digest(terms: list[dict]) -> str:
+    """``terminals_sha256``: SHA-256 over the stored ``screen_terminal`` payloads, in log order, each as sorted-key
+    JSON (the log's canonical form: floats as strings), so it is recomputable from the log alone."""
+    h = hashlib.sha256()
+    for t in terms:
+        h.update(json.dumps(t, sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def verify(runner, run_id: str) -> dict:
+    """Recompute the completed pass's digest and count from the log: ``{"ok", "count", "expected", "digest"}``."""
+    recs = runner.log.records()
+    comp = [r for r in recs if r["type"] == "screen_stages_completed" and r["payload"]["run_id"] == run_id]
+    if not comp:
+        return {"ok": False, "reason": "no completed stage pass"}
+    start = next(r for r in recs if r["hash"] == comp[-1]["payload"]["started"])
+    terms = terminals(runner, run_id)
+    dig = terminals_digest(terms)
+    ids = [t["id"] for t in terms]
+    ok = (dig == comp[-1]["payload"]["summary"]["terminals_sha256"] and len(ids) == len(set(ids))
+          == start["payload"]["executables"])
+    return {"ok": ok, "count": len(ids), "expected": start["payload"]["executables"], "digest": dig}
 
 
 def terminals(runner, run_id: str) -> list[dict]:

@@ -87,12 +87,19 @@ does not re-implement them.
   returns. The ledger never holds them in the clear, and Ethan's freeze-role rule is not to run that computation.
 
 **Open points for master and Ethan:**
-1. **Start-up history versus the fence.** Section 2.2 asks for 252 days of returns before the first forward
-   period. Before a 2026-27 freeze those are post-2019 dates, and no session may read them in the clear. The
-   recorder seals them, and the runner computes them from captures. Captures exist only from monitoring start, so
-   earlier days are backfilled (reconstructed). The alternative in §2.2 is a burn-in: the first 252 forward days
-   carry no evidential weight. This needs a decision (Ethan or master): sealed start-up from captures and backfill,
-   or burn-in.
+1. **Start-up history: option A (decided by master, 2026-12-22; chat 01 writes it as v4.0 C9).**
+   - Only the sealed runner computes the post-2019 days before the freeze, from captures. Reconstructed days are
+     labelled, and the freeze record counts them publicly (`startup_reconstructed_days`).
+   - These days feed only the start-up state: the EWMA scale, the VR window and the hedge β/κ. They are never
+     displayed, and never enter wealth, the guard, the tail record or any statistic (`component_weeks`, tested).
+   - **Burn-in fallback, per component:** when a member has fewer than 252 recorded start-up days, the freeze
+     record sets `burn_in` for its hypothesis component and the family portfolio. Weeks starting within the first
+     252 forward trading days then place no bet and enter no statistic. There is no burn-in-only path otherwise.
+   - **VR fail-closed:** a week whose VR window (the 252 trading days before it) holds fewer than 252 recorded
+     standardised days places no bet and records `vr: null`. `stats.eprocess.weekly_variance_ratio` would return
+     VR = 1 there; the wrapper does not, and `manhattan/stats/eprocess.py` is unchanged.
+   - **Missing days:** a day with no capture is not a return. The EWMA runs over recorded days. A week with none
+     stays open and joins the next recorded week with scale `s·√(weeks)` (§6.6).
 2. **Calendar weeks.** The recorder uses ISO calendar weeks with `s_w = √(days in the week) · s_d`, as §6.1 says.
    `stats.eprocess` uses 5-day blocks (for the simulation). The two are identical when every week has 5 trading
    days, which is how the test checks them. A holiday week differs only in the number of days.

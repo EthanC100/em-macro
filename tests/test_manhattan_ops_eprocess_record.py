@@ -54,8 +54,9 @@ def test_the_freeze_record_holds_positions_members_weights_and_sealed_startup():
     w = {m["executable"]: m["weight"] for m in f1["members"]}
     assert w == {"XB-1": 0.25, "XB-2": 0.25, "XB-4": 0.5} and fr["startup_days"]["XB-1"] == 260
     assert "values" in fr                                                         # unsealed in this test only
+    assert fr["families"][0]["burn_in"] == {"h1": False, "h2": False, "portfolio": False}
     with pytest.raises(ValueError, match="252"):
-        _freeze(100)
+        _freeze(100)                                                             # the hedge window is too short
 
 
 def test_sealed_records_hold_no_value_and_the_custodian_opens_them():
@@ -134,3 +135,56 @@ def test_elond_path_matches_chat_01s_rule_and_verification_catches_a_changed_day
     assert not ER.verify_weeks(fr, days, bad, first, weeks, path)
     rec = ER.sealed_week("F1", weeks["F1"][3])
     assert set(rec["input_sha256"]) == {"h1", "h2", "portfolio"} and rec["week_last_day"] == days[n_start + 19]
+
+
+def test_vr_fails_closed_on_a_gap_in_the_captures_and_start_up_days_enter_no_statistic():
+    rng = np.random.default_rng(21)
+    n_start, n_weeks = 260, 70
+    days = _weekdays(n_start + 5 * n_weeks)
+    P = rng.normal(0.0004, 0.006, len(days))
+    first_week = n_start // 5
+    full = ER.component_weeks(days, P, first_week)
+    gap = P.copy()
+    gap[n_start + 100: n_start + 103] = np.nan                       # three days with no capture
+    snaps = ER.component_weeks(days, gap, first_week)
+    affected = [s for s in snaps if s.get("vr_window_recorded", 252) < 252]
+    assert affected and all(not s["bet"] and s["vr"] is None for s in affected)   # no bet, never VR = 1
+    want = [w for w, idx in enumerate(ER.weeks_of(days)) if w >= first_week and idx[0] - 252 <= n_start + 102
+            and idx[0] > n_start + 100]
+    assert [s["week"] for s in affected] == want                    # exactly the weeks whose window holds the gap
+    assert all(s["bet"] == f["bet"] for s, f in zip(snaps[:20], full[:20]))
+    assert snaps[0]["guard"]["t"] == 1 and snaps[-1]["guard"]["t"] == n_weeks      # forward weeks only
+    assert np.isclose(snaps[0]["P_w"], P[n_start:n_start + 5].sum())
+    changed = P.copy()
+    changed[:n_start] *= 3.0                                         # start-up values change only the state
+    again = ER.component_weeks(days, changed, first_week)
+    assert [a["P_w"] for a in again] == [s["P_w"] for s in full]
+    assert again[0]["s_w"] != full[0]["s_w"]
+
+
+def test_an_empty_week_stays_open_and_joins_the_next():
+    rng = np.random.default_rng(4)
+    days = _weekdays(260 + 50)
+    P = rng.normal(0, 0.006, len(days))
+    P[265:270] = np.nan                                              # forward week 2 has no capture at all
+    snaps = ER.component_weeks(days, P, 52)
+    assert snaps[1]["open"] and not snaps[1]["bet"] and snaps[2]["weeks_spanned"] == 2
+    assert np.isclose(snaps[2]["s_w"] / snaps[3]["s_w"], np.sqrt(2), rtol=0.2)
+
+
+def test_a_component_without_252_start_up_days_runs_a_burn_in():
+    rng = np.random.default_rng(8)
+    days = _weekdays(100 + 5 * 80)
+    fams = [{"family": "F1", "members": [{"executable": "XB-1", "hypothesis": "h1"}]}]
+    startup = {"XB-1": {"dates": days[:100], "net": rng.normal(0, 0.006, 100).tolist(),
+                        "reconstructed": [True] * 40 + [False] * 60}}
+    fr = ER.freeze_record("B2", "2027-01-04T21:00:00Z", fams, 15, startup, {})
+    assert fr["families"][0]["burn_in"] == {"h1": True, "portfolio": True}
+    assert fr["startup_days"] == {"XB-1": 100} and fr["startup_reconstructed_days"] == {"XB-1": 40}
+    assert fr["families"][0]["gamma_position"]["j_first"] == 16
+    net = {"XB-1": rng.normal(0.003, 0.006, len(days))}
+    weeks = ER.week_records(fr, days, net, {"F1": 20})
+    comp = [w["h1"] for w in weeks["F1"]]
+    burn = [c for c in comp if c.get("burn_in")]
+    assert len(burn) >= 50 and not any(c["bet"] for c in burn)       # the first 252 forward days
+    assert comp[len(burn)]["guard"]["t"] == 1                         # statistics start after the burn-in
