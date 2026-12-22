@@ -579,6 +579,44 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
+- Step 10, on chat 03's aa11247: **49.8%**.
+  - Newly converted calendars:
+    - ust_announcements in full (CPI, employment and FOMC; B3-F129 unblocked);
+    - cb_meeting_dates, with each instrument reading its own bank (Bunds the ECB, gilts the BoE: `CB_MEETING_BANK`);
+    - the EIA weekly petroleum and gas report dates, MX tax deadlines, pension contribution dates (MX, CL) and Lunar
+      New Year.
+  - Partial-calendar judgements:
+    - EIA reports with holiday weeks left out: accepted. The rule is fixed in advance, and each release left is the
+      same announcement premium.
+    - Gold festivals with only Lunar New Year served: blocked. The family's festival demand is mostly Indian
+      (Akshaya Tritiya, Dhanteras).
+    - Peru mining tax (B2-F56) stays blocked.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 157 | 49.7% |
+| variants | 17,205 | 8,957 | 52.1% |
+| executables | 1,000,080 | 498,000 | 49.8% |
+
+140 families, 192 HTE specs, 33,264 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
+| record calendar or holiday anchor | 5 | 9,840 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

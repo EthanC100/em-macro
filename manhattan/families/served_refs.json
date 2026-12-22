@@ -8,15 +8,15 @@
   },
   "record:buyback_dates": {
    "calendar": "record:buyback_dates",
-   "detail": "unknown calendar buyback_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "Fiscal Data buybacks_operations, known on the operation day",
+   "kind": "event",
+   "name": "event:treasury_ops:buyback"
   },
   "record:cb_meeting_dates": {
    "calendar": "record:cb_meeting_dates",
-   "detail": "ECB and Bank of England meeting calendars (free official pages, published in advance); event source cb_decisions type meeting, adapter not built",
-   "kind": "unserved",
-   "reason": "no_adapter"
+   "detail": "ECB yearly decision lists and the Bank of England MPC pages; columns ecb and boe are @bank=ecb and @bank=boe; scheduled (Thursday) meetings known from 1 January, others on their day",
+   "kind": "event",
+   "name": "event:cb_decisions:meeting"
   },
   "record:dm_auction_dates": {
    "calendar": "record:dm_auction_dates",
@@ -32,15 +32,15 @@
   },
   "record:eia_gas_report_dates": {
    "calendar": "record:eia_gas_report_dates",
-   "detail": "EIA Weekly Natural Gas Storage Report release dates (EIA archive, free)",
-   "kind": "unserved",
-   "reason": "no_adapter"
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication; standard Thursdays only, holiday weeks left out (as eia_wpsr_dates)",
+   "kind": "event",
+   "name": "event:rule_calendars:eia_gas_report_dates"
   },
   "record:eia_wpsr_dates": {
    "calendar": "record:eia_wpsr_dates",
-   "detail": "EIA Weekly Petroleum Status Report release dates (EIA archive, free)",
-   "kind": "unserved",
-   "reason": "no_adapter"
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication; standard Wednesdays only: EIA's holiday-week shifts are irregular and their history is not free to read here, so weeks with a federal holiday are left out (never guessed)",
+   "kind": "event",
+   "name": "event:rule_calendars:eia_wpsr_dates"
   },
   "record:em_auction_dates": {
    "calendar": "record:em_auction_dates",
@@ -50,7 +50,7 @@
   },
   "record:equity_index_review_dates": {
    "calendar": "record:equity_index_review_dates",
-   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication; dates only: which countries had announced weight changes is MSCI's licensed announcement content (licensed)",
    "kind": "event",
    "name": "event:rule_calendars:equity_index_review_dates"
   },
@@ -68,7 +68,7 @@
   },
   "record:gold_festival_dates": {
    "calendar": "record:gold_festival_dates",
-   "detail": "Akshaya Tritiya, Dhanteras and Lunar New Year: a published lunisolar table (one-time list for 2000-2019)",
+   "detail": "Akshaya Tritiya and Dhanteras: Hindu lunisolar dates, a published table to transcribe once for 2000-2019. The Lunar New Year part is served (rule calendar lunar_new_year_dates)",
    "kind": "unserved",
    "reason": "manual_capture"
   },
@@ -80,27 +80,27 @@
   },
   "record:jp_lifer_plan_dates": {
    "calendar": "record:jp_lifer_plan_dates",
-   "detail": "unknown calendar jp_lifer_plan_dates",
+   "detail": "Japanese life insurers' plan announcements (issuance_events, a judgement rule)",
    "kind": "unserved",
-   "reason": "needs_definition"
+   "reason": "manual_capture"
   },
   "record:lunar_new_year_dates": {
    "calendar": "record:lunar_new_year_dates",
-   "detail": "unknown calendar lunar_new_year_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:lunar_new_year_dates"
   },
   "record:mining_tax_dates": {
    "calendar": "record:mining_tax_dates",
-   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication; Chile only. Peru's annual-return deadlines are set each December by a SUNAT resolution (cronograma by the RUC's last digit, PDF): not a fixed rule and not reliably parsable; a 20-row table (2000-2019: the earliest-due date and the resolution's publication day) is a manual capture",
    "kind": "event",
    "name": "event:rule_calendars:mining_tax_dates"
   },
   "record:mx_tax_deadlines": {
    "calendar": "record:mx_tax_deadlines",
-   "detail": "unknown calendar mx_tax_deadlines",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication",
+   "kind": "event",
+   "name": "event:rule_calendars:mx_tax_deadlines"
   },
   "record:opec_dates": {
    "calendar": "record:opec_dates",
@@ -110,9 +110,9 @@
   },
   "record:pension_contribution_dates": {
    "calendar": "record:pension_contribution_dates",
-   "detail": "unknown calendar pension_contribution_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "rule calendar (ops.record_calendars.events), known from the rule's publication; Mexico (bimonthly, by the 17th of Jan, Mar, May, Jul, Sep, Nov) and Chile (AFP, within the first 10 days of the month) as statute read; Colombia (PILA by the employer's NIT digit, set by decree) is a manual capture",
+   "kind": "event",
+   "name": "event:rule_calendars:pension_contribution_dates"
   },
   "record:purchase_ops_dates": {
    "calendar": "record:purchase_ops_dates",
@@ -146,27 +146,27 @@
   },
   "record:ust_announcements": {
    "calendar": "record:ust_announcements",
-   "detail": "us_release_calendar (fomc: built, ops.calendar_adapters.fomc_events; cpi and employment: BLS yearly release schedules, free, adapter not built)",
+   "detail": "FOMC (Fed historical pages), CPI and employment (release dates from the ALFRED vintages already captured, known from the previous release: each names the next); one combined type, attribute kind",
    "kind": "event",
-   "name": "event:us_release_calendar:fomc"
+   "name": "event:us_release_calendar:ust_announcement"
   },
   "record:ust_auction_dates": {
    "calendar": "record:ust_auction_dates",
-   "detail": "unknown calendar ust_auction_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "Fiscal Data auctions_query: auction day, known from the announcement",
+   "kind": "event",
+   "name": "event:treasury_ops:auction"
   },
   "record:ust_refunding_dates": {
    "calendar": "record:ust_refunding_dates",
-   "detail": "unknown calendar ust_refunding_dates",
-   "kind": "unserved",
-   "reason": "needs_definition"
+   "detail": "Fiscal Data: the refunding statement day, known from the previous statement",
+   "kind": "event",
+   "name": "event:treasury_ops:refunding"
   },
   "record:wasde_dates": {
    "calendar": "record:wasde_dates",
-   "detail": "USDA WASDE release dates (ESMIS archive and yearly schedules, free)",
-   "kind": "unserved",
-   "reason": "no_adapter"
+   "detail": "USDA ESMIS release list, known from the previous release",
+   "kind": "event",
+   "name": "event:commodity_calendar:wasde"
   },
   "record:weather_windows": {
    "calendar": "record:weather_windows",
@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "19e4d67",
+ "commit": "aa11247",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,

@@ -518,3 +518,13 @@ def test_first_notice_windows_are_per_root():
     P = HB.TEMPLATES["fam_recwin"].build(Cache(stub), "commodity", p)
     assert list(np.flatnonzero(P[:, 0] == 1)) == [6, 7, 8] and list(np.flatnonzero(P[:, 0] == -1)) == [9]
     assert (P[:, 1] == 0).all()
+
+
+def test_central_bank_meeting_windows_read_the_instruments_own_bank():
+    b, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B3-F129"})
+    cal = {r["universe"]: x.spec["grid"]["calendar"] for r, x in
+           zip([r for r in man["rows"] if r["converted"]], b)}
+    assert cal["U_RX1"] == ["event:cb_decisions:meeting@bank=ecb"]
+    assert cal["U_GILT1"] == ["event:cb_decisions:meeting@bank=boe"]
+    assert HB.PARTIAL_CALENDARS["record:gold_festival_dates"][0] == "block"

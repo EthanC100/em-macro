@@ -142,7 +142,12 @@ _SERVED_DOC = json.loads(SERVED_PATH.read_text()) if SERVED_PATH.exists() else {
 CALENDARS = {c: (x["name"] if x["kind"] == "event" else "feat:notice")
              for c, x in _SERVED_DOC.get("calendars", {}).items()
              if x["kind"] == "event" or (x["kind"] == "panel" and x.get("view") == "rows_to_notice")}
-CALENDAR_CHOICES = tuple(sorted(set(CALENDARS.values()))) or ("event:placeholder:none",)
+CALENDAR_CHOICES = tuple(sorted(set(CALENDARS.values()) | {f"{v}@bank={b}" for c, v in CALENDARS.items()
+                                                              if c == "record:cb_meeting_dates"
+                                                              for b in ("ecb", "boe")})) or ("event:placeholder:none",)
+# record:cb_meeting_dates serves ECB and BoE meetings under one name with a bank key: each instrument reads its own
+# central bank's meetings (Bunds the ECB's, gilts the BoE's), as the hypothesis states.
+CB_MEETING_BANK = {"RX": "ecb", "G": "boe"}
 # Served calendars that cover only part of what a hypothesis's calendar names (chat 02's judgement, 22 December):
 # accepted when the mechanism holds for each kept date type, blocked when the served part changes what is tested.
 PARTIAL_CALENDARS = {
@@ -152,8 +157,12 @@ PARTIAL_CALENDARS = {
                                 "without Peru's dates the PEN leg never trades, a different universe"),
     "record:equity_index_review_dates": ("block", "dates only: the mechanism is weight INCREASES per country; without "
                                          "the announced changes the sign per currency is unknown"),
-    "record:ust_announcements": ("block", "FOMC only: the hypothesis holds through CPI, employment and FOMC days; "
-                                 "waits for chat 03's BLS schedules rather than registering a reduced event set"),
+    "record:eia_wpsr_dates": ("accept", "standard Wednesdays, holiday weeks left out by a rule fixed in advance: "
+                              "each remaining release is the same announcement premium"),
+    "record:eia_gas_report_dates": ("accept", "standard Thursdays, holiday weeks left out by a rule fixed in advance: "
+                                    "each remaining release is the same announcement premium"),
+    "record:gold_festival_dates": ("block", "Lunar New Year only: the family's festival demand is mostly Indian "
+                                   "(Akshaya Tritiya, Dhanteras); Chinese New Year alone tests a narrower idea"),
 }
 # Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
 # reason. They stay unconverted until the named input is served.
@@ -1157,6 +1166,11 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             if dec and dec[0] == "block":
                 return None, f"partial calendar {a}: {dec[1]}"
             name = CALENDARS.get(a)
+            if name is not None and a == "record:cb_meeting_dates":     # the universe's own central bank
+                banks = {CB_MEETING_BANK.get(i) for i in unis[uni]["instruments"]}
+                if len(banks) != 1 or None in banks:
+                    return None, f"cb_meeting_dates: no single central bank for {unis[uni]['instruments']}"
+                name = f"{name}@bank={banks.pop()}"
             if name is None:
                 x = _SERVED_DOC.get("calendars", {}).get(a, {})
                 why = f"{x.get('reason')}" if x else "not typed"
