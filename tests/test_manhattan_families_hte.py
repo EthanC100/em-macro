@@ -500,3 +500,21 @@ def test_partial_calendars_and_the_coupon_substitution():
     assert rows["B2-F55"]["converted"] and rows["B2-F55"]["template"] == "fam_recwin"
     assert all(rows[k]["reason"].startswith("partial calendar") for k in ("B2-F56", "B2-F68"))
     assert HB.DECLARED_NAMES["ust_coupon_sizes"] == "ust_refunding_sizes" and not HB.REJECTED_PROXIES
+
+
+def test_first_notice_windows_are_per_root():
+    stub = _VendorStub({"commodity": 0}, T=20, A=2, seed=1)
+    rn = np.full((20, 2), np.nan)
+    rs = np.full((20, 2), np.nan)
+    for t in range(20):
+        rn[t, 0], rs[t, 0] = (8 - t, np.nan) if t < 8 else (np.nan, t - 8)      # root 0: notice on row 8
+    stub.act = {"commodity": {"rows_to_notice": rn, "rows_since_notice": rs}}   # root 1 cash-settled: NaN
+
+    class Cache(_StubCache):
+        def get(self, dom, name):
+            return self.panel.act[dom][name] if name in ("rows_to_notice", "rows_since_notice") else \
+                super().get(dom, name)
+    p = {"calendar": "feat:notice", "entry_sessions": 2, "exit_offset": 0, "reversal_sessions": 1, "assets": 0b11}
+    P = HB.TEMPLATES["fam_recwin"].build(Cache(stub), "commodity", p)
+    assert list(np.flatnonzero(P[:, 0] == 1)) == [6, 7, 8] and list(np.flatnonzero(P[:, 0] == -1)) == [9]
+    assert (P[:, 1] == 0).all()

@@ -547,6 +547,38 @@ against its implemented signal after the day's interface changes. Nothing was fi
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
+- Step 9, on chat 03's 19e4d67: **49.0%**.
+  - First notice windows (B1-F45) read the per-root views `rows_to_notice` and `rows_since_notice` (`feat:notice`
+    in `fam_recwin`). Cash-settled roots are NaN and never trade (CO, as the family's calendar excludes them); a
+    spread takes its long leg's root.
+  - holiday_eve (B3-F124) uses chat 03's NYSE rule plus announced closures; CME full closures for CL and HG equal
+    NYSE full-day holidays.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 150 | 47.5% |
+| variants | 17,205 | 8,798 | 51.1% |
+| executables | 1,000,080 | 490,368 | 49.0% |
+
+137 families, 185 HTE specs, 32,628 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 96 | 262,128 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 32 | 56,496 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| declared series unserved: not captured | 10 | 18,240 |
+| record calendar or holiday anchor | 11 | 16,608 |
+| record calendar served only in part (blocked by chat 02's judgement) | 4 | 11,808 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| declared series unserved: licensed | 2 | 3,120 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

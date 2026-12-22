@@ -55,10 +55,16 @@
    "name": "event:rule_calendars:equity_index_review_dates"
   },
   "record:first_notice_dates": {
+   "also": {
+    "name": "rows_since_notice"
+   },
    "calendar": "record:first_notice_dates",
-   "detail": "contract reference data: the per-contract first notice dates the vendor panel already reads (instrument draft rules, Norgate metadata); a panel column 'rows to the held contract's notice' is the next step",
-   "kind": "unserved",
-   "reason": "no_adapter"
+   "detail": "contract reference data the vendor panel reads (each contract's first notice day, fixed at listing, so known in advance): market arrays rows_to_notice and rows_since_notice per root, feature views of the same names; cash-settled roots have none (NaN); a spread takes its long leg's root",
+   "feature": {
+    "name": "rows_to_notice"
+   },
+   "kind": "panel",
+   "view": "rows_to_notice"
   },
   "record:gold_festival_dates": {
    "calendar": "record:gold_festival_dates",
@@ -169,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "7184fdc",
+ "commit": "19e4d67",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,

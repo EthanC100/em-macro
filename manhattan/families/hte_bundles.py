@@ -139,7 +139,9 @@ NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "p
 # changed silently.
 DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22 (EVENT_RULES; quote_convention), see README
 _SERVED_DOC = json.loads(SERVED_PATH.read_text()) if SERVED_PATH.exists() else {}
-CALENDARS = {c: x["name"] for c, x in _SERVED_DOC.get("calendars", {}).items() if x["kind"] == "event"}
+CALENDARS = {c: (x["name"] if x["kind"] == "event" else "feat:notice")
+             for c, x in _SERVED_DOC.get("calendars", {}).items()
+             if x["kind"] == "event" or (x["kind"] == "panel" and x.get("view") == "rows_to_notice")}
 CALENDAR_CHOICES = tuple(sorted(set(CALENDARS.values()))) or ("event:placeholder:none",)
 # Served calendars that cover only part of what a hypothesis's calendar names (chat 02's judgement, 22 December):
 # accepted when the mechanism holds for each kept date type, blocked when the served part changes what is tested.
@@ -968,12 +970,24 @@ def _recwin(cache, dom, p):
     cum = cache.get(dom, "cum")
     T, A = cum.shape
     out = np.zeros((T, A))
+    ent, ex, rev = int(p["entry_sessions"]), int(p["exit_offset"]), int(p["reversal_sessions"])
+    if p["calendar"] == "feat:notice":                      # per-root first notice days (contract data, chat 03)
+        try:
+            rn = np.asarray(cache.get(dom, "rows_to_notice"), float)[:T]
+            rs = np.asarray(cache.get(dom, "rows_since_notice"), float)[:T]
+        except (KeyError, AttributeError):
+            if _vendor(cache):
+                raise
+            return out
+        with np.errstate(invalid="ignore"):
+            hold = (np.isfinite(rn) & (rn >= 1) & (rn <= ent)) | (np.isfinite(rs) & (rs >= 0) & (rs <= ex))
+            back = np.isfinite(rs) & (rs > ex) & (rs <= ex + rev) & ~hold
+        return np.where(hold, 1.0, np.where(back, -1.0, 0.0)) * _signs(cache, p["assets"], A)[None, :]
     d = _declared(cache, p["calendar"])
     if d is None:
         return out
     rs = np.asarray(d["rows_since"], float)[:T]
     rn = np.asarray(d["rows_to_next"], float)[:T]
-    ent, ex, rev = int(p["entry_sessions"]), int(p["exit_offset"]), int(p["reversal_sessions"])
     with np.errstate(invalid="ignore"):
         hold = (np.isfinite(rn) & (rn >= 1) & (rn <= ent)) | (np.isfinite(rs) & (rs >= 0) & (rs <= ex))
         back = np.isfinite(rs) & (rs > ex) & (rs <= ex + rev) & ~hold
@@ -1379,7 +1393,7 @@ def _declared_names(bundles) -> list:
     for b in bundles:
         t = b.spec["template"]
         if t == "fam_recwin":
-            out.update(b.spec["grid"]["calendar"])
+            out.update(c for c in b.spec["grid"]["calendar"] if not c.startswith("feat:"))
             continue
         key = {"fam_series": "series", "fam_xsd": "series", "fam_event": "events"}.get(t)
         if not key:
