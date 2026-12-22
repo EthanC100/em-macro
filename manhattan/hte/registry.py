@@ -142,7 +142,7 @@ def validate_bundle(b: Bundle) -> list[str]:
         return [f"not canonicalisable: {type(e).__name__}"]
     if f["sign"] not in ("+", "-"):
         probs.append("family.sign must be + or -")
-    if h["domain"] not in D.DOMAINS:
+    if h["domain"] not in D.DOMAINS + D.VENDOR_ONLY_DOMAINS:
         probs.append(f"hypothesis.domain {h['domain']!r} unknown")
     if h["frequency"] != "daily":
         probs.append("only daily frequency is implemented")

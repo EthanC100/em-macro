@@ -434,6 +434,13 @@ CATALOGUE.update({
     "sep_dots_gap": ("derived_runner", "fed_sep (fed_funds_dot:next_year) and the Dec-next-year ZQ settlement "
                                        "(vendor_panel fixed_months ZQ_dec_next; ZQ in the re-export)"),
     "ust_ret_since_foreign_close": ("derived_runner", "ZN same-contract feature-view return (hte.derived)"),
+    "bcom_weight_change": ("manual_capture", "Bloomberg's annual press release 'BCOM <year> target weights "
+                                             "announced' (public, late October or early November; one row per "
+                                             "commodity per year, announcement day = release date; DJ-UBS before "
+                                             "July 2014). Free to read; bloomberg.com's terms for automated "
+                                             "collection are unchecked, so Ethan records it once a year (2012-2019: "
+                                             "about 8 releases)"),
+    "eq_index_ret": ("panel", "ES in the vendor equity domain (item 15; chat 02's substitute for index levels)"),
     "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
                                       "refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days "
                                       "(REAL_DATA 13)"),
@@ -607,9 +614,16 @@ def panel_name(ref: str) -> dict:
         return {**base, "kind": "runner_derived", "domain": dom, "feature": {"name": "derived", "col": col},
                 "function": f"hte.derived.named('{col}')"}
     if key == "fx_risk_betas":
-        return {**base, "kind": "unserved", "reason": "no_panel_domain",
-                "detail": "downbeta needs ES returns, and equity is not an HTE panel domain yet; volbeta needs "
-                          "chat 02's definition of the FX-volatility innovation"}
+        kind, _, root = sub.partition(":")
+        if kind == "volbeta":
+            return {**base, "kind": "panel", "domain": "fx", "root": root, "view": "volbeta",
+                    "feature": {"name": "volbeta"}, "function": "derived.volbeta (chat 02 columns.py, H.10 only)"}
+        return {**base, "kind": "panel", "domain": "fx", "root": root, "view": "downbeta",
+                "feature": {"name": "downbeta", "equity_domain": "equity", "index_root": "ES"},
+                "function": "derived.fx_downbeta (downside_beta on ES, the equity domain; needs ES in the panel)"}
+    if key == "eq_index_ret":
+        return {**base, "kind": "panel", "domain": "equity", "root": "ES", "view": "cum",
+                "detail": "chat 02's substitute: the ES front-contract return (vendor equity domain)"}
     if key == "h10_logfx":
         if sub.startswith("partners"):
             return {**base, "kind": "unserved", "reason": "not_captured",

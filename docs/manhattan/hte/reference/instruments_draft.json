@@ -1783,7 +1783,7 @@
    "session_close": "15:00",
    "exchange_tz": "America/Chicago",
    "trading_hours": "CME Globex Sun-Fri 5:00 p.m.-4:00 p.m. CT, daily maintenance break 4:00-5:00 p.m. CT",
-   "hte_domain": "equity (not an HTE domain yet)",
+   "hte_domain": "equity",
    "fence_domain": "futures_daily",
    "roll_rule": "hold the front contract until 5 weekdays before last trade (no first notice before expiry)",
    "batch": 3,
@@ -3604,7 +3604,8 @@
     "https://tpicap.com/tpicap/sites/g/files/escbpb106/files/2023-02/IRP%20MET%20TEMPLATE%20BRL%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "Conventions from TP ICAP (inter-dealer broker) BRL NDIRS MET template (Feb 2023; offshore USD-settled via PTAX, CME cleared). LCH SwapClear lists BRL-CDI IRS up to 4,050 days. Onshore Pre-DI curve is usually taken from B3 DI1 futures."
+   "notes": "Conventions from TP ICAP (inter-dealer broker) BRL NDIRS MET template (Feb 2023; offshore USD-settled via PTAX, CME cleared). LCH SwapClear lists BRL-CDI IRS up to 4,050 days. Onshore Pre-DI curve is usually taken from B3 DI1 futures.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_BRL_5y",
@@ -3627,7 +3628,8 @@
     "https://tpicap.com/tpicap/sites/g/files/escbpb106/files/2023-02/IRP%20MET%20TEMPLATE%20BRL%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "Conventions from TP ICAP (inter-dealer broker) BRL NDIRS MET template (Feb 2023; offshore USD-settled via PTAX, CME cleared). LCH SwapClear lists BRL-CDI IRS up to 4,050 days. Onshore Pre-DI curve is usually taken from B3 DI1 futures."
+   "notes": "Conventions from TP ICAP (inter-dealer broker) BRL NDIRS MET template (Feb 2023; offshore USD-settled via PTAX, CME cleared). LCH SwapClear lists BRL-CDI IRS up to 4,050 days. Onshore Pre-DI curve is usually taken from B3 DI1 futures.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_MXN_2y",
@@ -3652,7 +3654,8 @@
     "https://www.banxico.org.mx/mercados/tasas-precios-referencia-valo.html",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y."
+   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_MXN_5y",
@@ -3677,7 +3680,8 @@
     "https://www.banxico.org.mx/mercados/tasas-precios-referencia-valo.html",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y."
+   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_MXN_10y",
@@ -3702,7 +3706,8 @@
     "https://www.banxico.org.mx/mercados/tasas-precios-referencia-valo.html",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y."
+   "notes": "TP ICAP template (2022): MXN-TIIE 28-day, every 28 days, ACT/360 both legs, CME cleared. Banxico: use of TIIE 28 in new contracts by Banxico-regulated entities prohibited from 1 Jan 2025; TIIE 28 still computed (new methodology) for legacy contracts; derivatives on TIIE 28 converted to F-TIIE at MexDer, CME and LCH on 22 Nov 2024. Banxico F-TIIE OIS standard: 28-day coupon periods, compounding over business days, payment 2 days after period end, rate x T/36000 formula (ACT/360 implied; the label 'ACT/360' itself not stated in that Banxico text). LCH lists MXN-TIIE ON-OIS. 10y conventions same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_CLP_2y",
@@ -3725,7 +3730,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20CLP%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP CLP NDIRS template (offshore, USD-settled on CLP.DOLAR.OBS/CLP10, CME cleared). LCH: CLP-TNA treated as equivalent to ISDA CLP-ICP; OIS up to 5,700 days. Whether short tenors (e.g. <=18m) are zero coupon was not confirmed."
+   "notes": "From TP ICAP CLP NDIRS template (offshore, USD-settled on CLP.DOLAR.OBS/CLP10, CME cleared). LCH: CLP-TNA treated as equivalent to ISDA CLP-ICP; OIS up to 5,700 days. Whether short tenors (e.g. <=18m) are zero coupon was not confirmed.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_CLP_5y",
@@ -3748,7 +3754,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20CLP%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP CLP NDIRS template (offshore, USD-settled on CLP.DOLAR.OBS/CLP10, CME cleared). LCH: CLP-TNA treated as equivalent to ISDA CLP-ICP; OIS up to 5,700 days. Whether short tenors (e.g. <=18m) are zero coupon was not confirmed."
+   "notes": "From TP ICAP CLP NDIRS template (offshore, USD-settled on CLP.DOLAR.OBS/CLP10, CME cleared). LCH: CLP-TNA treated as equivalent to ISDA CLP-ICP; OIS up to 5,700 days. Whether short tenors (e.g. <=18m) are zero coupon was not confirmed.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_COP_2y",
@@ -3771,7 +3778,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20COP%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP COP NDIRS template (offshore, USD-settled on TRM, CME cleared). LCH lists COP-IBR-OIS up to 5,700 days. Short-tenor zero-coupon convention not checked."
+   "notes": "From TP ICAP COP NDIRS template (offshore, USD-settled on TRM, CME cleared). LCH lists COP-IBR-OIS up to 5,700 days. Short-tenor zero-coupon convention not checked.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_COP_5y",
@@ -3794,7 +3802,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20COP%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP COP NDIRS template (offshore, USD-settled on TRM, CME cleared). LCH lists COP-IBR-OIS up to 5,700 days. Short-tenor zero-coupon convention not checked."
+   "notes": "From TP ICAP COP NDIRS template (offshore, USD-settled on TRM, CME cleared). LCH lists COP-IBR-OIS up to 5,700 days. Short-tenor zero-coupon convention not checked.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_ZAR_2y",
@@ -3818,7 +3827,8 @@
     "https://www.resbank.co.za/en/home/publications/publication-detail-pages/media-releases/2026/jibar-date",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y."
+   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_ZAR_5y",
@@ -3842,7 +3852,8 @@
     "https://www.resbank.co.za/en/home/publications/publication-detail-pages/media-releases/2026/jibar-date",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y."
+   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_ZAR_10y",
@@ -3866,7 +3877,8 @@
     "https://www.resbank.co.za/en/home/publications/publication-detail-pages/media-releases/2026/jibar-date",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y."
+   "notes": "SARB media release 3 Nov 2026: JIBAR cessation date revised from 31 Dec 2026 to 31 May 2027; all tenors cease after that date. ZARONIA is the preferred successor; LCH also lists ZAR-ZARONIA-OIS (up to 11,375 days). ZARONIA OIS conventions not researched. 10y same as 2y/5y.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_PLN_2y",
@@ -3891,7 +3903,8 @@
     "https://www.cmegroup.com/articles/files/2026/pln-discounting-and-pa-transition-plan.pdf",
     "https://www.knf.gov.pl/en/MARKET/Activities_of_the_National_Working_Group_for_benchmark_reform"
    ],
-   "notes": "Day counts/frequencies verified from TP ICAP template. Transition facts are NOT verified from primary sources (search results only): KNF expects no new WIBOR-based contracts after end-2026; GPW Benchmark (18 May 2026) announced 1M/3M/6M WIBOR cease after 31 Dec 2036 (first non-publication 1 Jan 2037); 1Y tenor ends 21 Dec 2026; KNF designated POLSTR significant benchmark 21 Aug 2026; CME proposed POLSTR OIS clearing/discounting from 16 Nov 2026. LCH lists PLN-WIRON-OIS and PLN-POLSTR-OIS. WIBOR 3M vs fixed is also traded; 6M is the TP ICAP template index."
+   "notes": "Day counts/frequencies verified from TP ICAP template. Transition facts are NOT verified from primary sources (search results only): KNF expects no new WIBOR-based contracts after end-2026; GPW Benchmark (18 May 2026) announced 1M/3M/6M WIBOR cease after 31 Dec 2036 (first non-publication 1 Jan 2037); 1Y tenor ends 21 Dec 2026; KNF designated POLSTR significant benchmark 21 Aug 2026; CME proposed POLSTR OIS clearing/discounting from 16 Nov 2026. LCH lists PLN-WIRON-OIS and PLN-POLSTR-OIS. WIBOR 3M vs fixed is also traded; 6M is the TP ICAP template index.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_PLN_5y",
@@ -3916,7 +3929,8 @@
     "https://www.cmegroup.com/articles/files/2026/pln-discounting-and-pa-transition-plan.pdf",
     "https://www.knf.gov.pl/en/MARKET/Activities_of_the_National_Working_Group_for_benchmark_reform"
    ],
-   "notes": "Day counts/frequencies verified from TP ICAP template. Transition facts are NOT verified from primary sources (search results only): KNF expects no new WIBOR-based contracts after end-2026; GPW Benchmark (18 May 2026) announced 1M/3M/6M WIBOR cease after 31 Dec 2036 (first non-publication 1 Jan 2037); 1Y tenor ends 21 Dec 2026; KNF designated POLSTR significant benchmark 21 Aug 2026; CME proposed POLSTR OIS clearing/discounting from 16 Nov 2026. LCH lists PLN-WIRON-OIS and PLN-POLSTR-OIS. WIBOR 3M vs fixed is also traded; 6M is the TP ICAP template index."
+   "notes": "Day counts/frequencies verified from TP ICAP template. Transition facts are NOT verified from primary sources (search results only): KNF expects no new WIBOR-based contracts after end-2026; GPW Benchmark (18 May 2026) announced 1M/3M/6M WIBOR cease after 31 Dec 2036 (first non-publication 1 Jan 2037); 1Y tenor ends 21 Dec 2026; KNF designated POLSTR significant benchmark 21 Aug 2026; CME proposed POLSTR OIS clearing/discounting from 16 Nov 2026. LCH lists PLN-WIRON-OIS and PLN-POLSTR-OIS. WIBOR 3M vs fixed is also traded; 6M is the TP ICAP template index.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_HUF_2y",
@@ -3939,7 +3953,8 @@
     "https://tpicap.com/tpicap/sites/g/files/escbpb106/files/2022-01/IRP%20MET%20TEMPLATE%20HUF%20IRS.pdf",
     "https://www.mnb.hu/letoltes/birs-regulation-en.pdf"
    ],
-   "notes": "Confirmed by both TP ICAP template and MNB BIRS regulation (annual fixed ACT/365 vs 6M BUBOR ACT/360). MNB also publishes a HUFONIA swap index (not researched)."
+   "notes": "Confirmed by both TP ICAP template and MNB BIRS regulation (annual fixed ACT/365 vs 6M BUBOR ACT/360). MNB also publishes a HUFONIA swap index (not researched).",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_HUF_5y",
@@ -3962,7 +3977,8 @@
     "https://tpicap.com/tpicap/sites/g/files/escbpb106/files/2022-01/IRP%20MET%20TEMPLATE%20HUF%20IRS.pdf",
     "https://www.mnb.hu/letoltes/birs-regulation-en.pdf"
    ],
-   "notes": "Confirmed by both TP ICAP template and MNB BIRS regulation (annual fixed ACT/365 vs 6M BUBOR ACT/360). MNB also publishes a HUFONIA swap index (not researched)."
+   "notes": "Confirmed by both TP ICAP template and MNB BIRS regulation (annual fixed ACT/365 vs 6M BUBOR ACT/360). MNB also publishes a HUFONIA swap index (not researched).",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_CZK_2y",
@@ -3985,7 +4001,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb146/files/2021-04/IRP%20MET%20TEMPLATE%20CZK%20IRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP CZK IRS template (Apr 2021, LCH cleared). CZK alternative RFR (CZEONIA) transition not researched."
+   "notes": "From TP ICAP CZK IRS template (Apr 2021, LCH cleared). CZK alternative RFR (CZEONIA) transition not researched.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_CZK_5y",
@@ -4008,7 +4025,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb146/files/2021-04/IRP%20MET%20TEMPLATE%20CZK%20IRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "From TP ICAP CZK IRS template (Apr 2021, LCH cleared). CZK alternative RFR (CZEONIA) transition not researched."
+   "notes": "From TP ICAP CZK IRS template (Apr 2021, LCH cleared). CZK alternative RFR (CZEONIA) transition not researched.",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_KRW_2y",
@@ -4032,7 +4050,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20KRW%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "KRX (exchange/CCP) clearing spec: 91-day CD rate, fixed every 3 months, ACT/365F most popular (ACT/360 and ACT/ACT also eligible). TP ICAP KRW NDIRS (offshore, USD-settled on KRW.KFTC18): quarterly, ACT/365F both legs, T+1. KOFR transition under way (news: >=10% of IRS on KOFR from July 2025; not verified from a primary source)."
+   "notes": "KRX (exchange/CCP) clearing spec: 91-day CD rate, fixed every 3 months, ACT/365F most popular (ACT/360 and ACT/ACT also eligible). TP ICAP KRW NDIRS (offshore, USD-settled on KRW.KFTC18): quarterly, ACT/365F both legs, T+1. KOFR transition under way (news: >=10% of IRS on KOFR from July 2025; not verified from a primary source).",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   },
   {
    "id": "IRS_KRW_5y",
@@ -4056,7 +4075,8 @@
     "https://tpicap.com/coexpartners/sites/g/files/escbpb136/files/2022-04/IRP%20MET%20TEMPLATE%20KRW%20NDIRS.pdf",
     "https://www.lseg.com/content/dam/post-trade/en_us/documents/lch/rulebooks/lch-ltd/fcm-product-specific-contract-terms-and-eligibility-criteria-manual.pdf"
    ],
-   "notes": "KRX (exchange/CCP) clearing spec: 91-day CD rate, fixed every 3 months, ACT/365F most popular (ACT/360 and ACT/ACT also eligible). TP ICAP KRW NDIRS (offshore, USD-settled on KRW.KFTC18): quarterly, ACT/365F both legs, T+1. KOFR transition under way (news: >=10% of IRS on KOFR from July 2025; not verified from a primary source)."
+   "notes": "KRX (exchange/CCP) clearing spec: 91-day CD rate, fixed every 3 months, ACT/365F most popular (ACT/360 and ACT/ACT also eligible). TP ICAP KRW NDIRS (offshore, USD-settled on KRW.KFTC18): quarterly, ACT/365F both legs, T+1. KOFR transition under way (news: >=10% of IRS on KOFR from July 2025; not verified from a primary source).",
+   "data_access": "licensed: no free point-in-time daily history of EM swap rates found (vendors: Bloomberg, LSEG, ICE; CME historical settlement data is a paid product). Not served (item 16, 22 Dec 2026)"
   }
  ],
  "fx_fixings": {

@@ -142,3 +142,71 @@ def test_the_seven_refs_resolve_and_zq_is_in_the_reexport():
     assert '"ZQ": ["ZQ"]' in (root / "scripts" / "norgate_export.py").read_text()
     assert "ZQ" in (root / "docs" / "manhattan" / "hte" / "ETHAN_NORGATE_REEXPORT.md").read_text()
     assert DV.SEP_FIXED_MONTH == ("ZQ_dec_next", "ZQ", 12, 1)
+
+
+def test_volbeta_follows_chat_02s_definition():
+    rng = np.random.default_rng(5)
+    roots = ["FX_EURUSD", "FX_USDJPY", "FX_GBPUSD", "FX_USDCHF", "FX_AUDUSD", "FX_NZDUSD", "FX_USDCAD", "FX_USDSEK",
+             "FX_USDNOK", "FX_USDMXN"]
+    n = 400
+    vol = np.exp(np.cumsum(rng.normal(0, 0.05, n)))
+    dh = rng.normal(0, 1, (n, len(roots))) * 0.005 * vol[:, None]
+    dh[100, 3] = np.nan                                              # a missing CHF fixing: v(100) is NaN
+    out = DV.volbeta(dh, roots)
+    assert np.isnan(out[:251]).all()
+    g = np.abs(dh[:, :9])
+    v = np.where(np.isfinite(g).all(axis=1), g.mean(axis=1), np.nan)
+    u = np.array([v[t] - v[t - 21:t].mean() if t >= 21 else np.nan for t in range(n)])
+    t, j = 350, 9                                                    # MXN: outside the basket, still gets a beta
+    x, uu = dh[t - 251: t + 1, j], u[t - 251: t + 1]
+    ok = np.isfinite(x) & np.isfinite(uu)
+    assert ok.sum() < 252 and np.isclose(out[t, j], np.cov(x[ok], uu[ok], bias=True)[0, 1] / np.var(uu[ok]))
+    assert np.isnan(DV.volbeta(dh[:, 1:], roots[1:])).all()          # EUR missing from the panel: no basket
+    assert DV.fx_foreign("FX_USDJPY") == ("JPY", -1) and DV.fx_foreign("FX_AUDUSD") == ("AUD", 1)
+    sparse = dh.copy()
+    sparse[200:330, 9] = np.nan
+    assert np.isnan(DV.volbeta(sparse, roots)[350, 9])               # fewer than 200 pairs
+
+
+def test_volbeta_is_served_on_the_fx_domain():
+    from manhattan.hte import data as D, fixtures as X
+    assert SC.panel_name("fx_risk_betas:volbeta:FX_USDJPY")["view"] == "volbeta"
+    assert SC.panel_name("fx_risk_betas:downbeta:FX_USDJPY")["view"] == "downbeta"
+    p = D.generate(X.SMALL_PANEL)
+    b = FeatureCache(p, enabled=False).get("fx", "volbeta")
+    assert b.shape == p.returns("fx").shape and np.isfinite(b[300:]).any()
+
+
+def test_downbeta_uses_index_down_days_and_lags_a_later_known_index():
+    rng = np.random.default_rng(9)
+    n = 600
+    eq = rng.normal(0, 0.01, n)
+    dh = np.column_stack([0.5 * np.where(eq < 0, eq, 0) + rng.normal(0, 0.002, n), rng.normal(0, 0.005, n)])
+    b = DV.fx_downbeta(dh, eq)
+    assert abs(b[-1, 0] - 0.5) < 0.1 and abs(b[-1, 1]) < 0.15
+    lagged = DV.fx_downbeta(dh, eq, lag=2)
+    assert np.allclose(lagged, DV.downside_beta(dh, np.concatenate([[np.nan, np.nan], eq[:-2]]), 252), equal_nan=True)
+
+
+def test_equity_is_a_vendor_panel_domain_and_downbeta_eq_index_ret_resolve(tmp_path):
+    from manhattan.hte import data as D, fixtures as X, registry as R
+    from manhattan.marketdata import reference as REF
+    assert "equity" in VP.HTE_DOMAINS and "equity" in REF.PANEL_DOMAINS and "equity" not in D.DOMAINS
+    fs = FP.fixture_store(tmp_path / "st", ("XA", "XC"), first_year=2016, last_year=2020)
+    spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA",)),
+                                              VP.DomainSpec("equity", ("SYN_XC",))),
+                              date(2017, 1, 2), date(2019, 12, 31), fixture_seed=0)
+    p = VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
+    assert set(p.domains()) == {"commodity", "equity"} and p.returns("equity").shape[1] == 1
+    fam = R.family("test-equity", "TEST", "+", "dense")
+    hyp = R.hypothesis(fam, "equity")
+    b = R.Bundle(fam, hyp, R.strategy_spec(hyp, "trend", X.small_grids()["trend"], cost_models=("c1",),
+                                           sizings=("equal",)))
+    assert not any("domain" in x for x in R.validate_bundle(b))
+    assert any("domain" in x for x in R.validate_bundle(R.Bundle(fam, R.hypothesis(fam, "stocks"), b.spec)))
+    es = [r for r in REF.records("future") if r["root"] == "ES"][0]
+    assert es["hte_domain"] == "equity"
+    assert SC.panel_name("eq_index_ret")["domain"] == "equity"
+    assert SC.panel_name("fx_risk_betas:downbeta:FX_EURUSD")["view"] == "downbeta"
+    syn = D.generate(X.SMALL_PANEL)
+    assert np.isfinite(FeatureCache(syn, enabled=False).get("fx", "downbeta")[300:]).any()

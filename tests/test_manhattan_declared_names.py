@@ -47,7 +47,9 @@ def test_every_reference_resolves_to_exactly_one_typed_answer():
                 if d["op"] == "event_change":
                     assert d["event"][1] in V.EVENT_SOURCES[d["event"][0]].event_types
             elif x["kind"] == "panel":
-                assert x["domain"] == "fx" and x["root"] in fx_ids and x["view"] in ("cum", "holiday_ret"), ref
+                assert (x["domain"] == "fx" and x["root"] in fx_ids and x["view"] in ("cum", "holiday_ret", "volbeta",
+                                                                          "downbeta")) or \
+                    (x["domain"] == "equity" and x["root"] == "ES" and x["view"] == "cum"), ref
             elif x["kind"] == "unserved":
                 assert x["reason"] in REASONS and x["detail"], ref
             elif x["kind"] == "runner_derived":

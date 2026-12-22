@@ -861,3 +861,34 @@ Owner checks before a real capture:
 | `sahm_realtime` | derived (`sahm_rule` on ALFRED `unrate`) | FRED's rule, computed within each UNRATE vintage, keeping the first value per month (never a revision). FRED's own SAHMREALTIME has vintages only from 2019-09-06, so before that date "as first published" is reproduced from UNRATE's vintages. `alfred_sahm` (first-seen) cross-checks from 2019-09-06 |
 | `sep_dots_gap` | runner_derived (rates) | `fed_sep` rows `fed_funds_dot:next_year` (the SEP day, 14:00 ET) and the settlement of ZQ for December of next year. That contract is a new vendor-panel column, `DomainSpec.fixed_months` (`fixed_settle:ZQ_dec_next`, feature view; the script adds it to the rates domain when ZQ is in it). The value applies from the row at which the SEP day's settlement is known, until the next SEP. ZQ is in the re-export (`additions`, ETHAN_NORGATE_REEXPORT) |
 | `ust_ret_since_foreign_close[:X]` | runner_derived (rates) | ZN's same-contract feature-view return on every root of the domain. The screen's decision after the US settlement plus lag 1 applies it at each foreign root's next close. JB is not in the Norgate subscription, so its column cannot trade |
+
+## 16. Master items 14-16 (22 December 2026)
+
+**14. volbeta (fx domain).** `derived.volbeta` follows chat 02's `columns.py`:
+- `v(t)` is the mean of `|dh_k(t)|` over the G9, NaN unless all nine are present.
+- `u(t) = v(t) − mean(v(t−21) .. v(t−1))`, with all 21 present.
+- `volbeta_k = cov(dh_k, u) / var(u)` over the last 252 rows, NaN if fewer than 200 pairs.
+- `dh` is the feature-view log change of each pair's H.10 fixing, signed as the return to holding the foreign
+  currency. A missing fixing is NaN; it is never read as a zero return.
+- Served as the panel view `volbeta` for `fx_risk_betas:volbeta:<pair>`.
+
+**15. A minimal equity domain.** `equity` is a vendor-panel domain (`vendor_panel.HTE_DOMAINS`,
+`reference.PANEL_DOMAINS`), registered through `data.VENDOR_ONLY_DOMAINS`; the synthetic generator and its hashes
+are unchanged, and the PIT probe needs no equity class because templates are domain-agnostic.
+- It holds ES only. NQ, RTY and YM are neither in the instrument draft nor in the Norgate export (add them to both
+  first).
+- It has a feature view, a mark view, rolls and contract costs, like the other futures domains.
+- `fx_risk_betas:downbeta:<pair>` is served as the fx view `downbeta`: `derived.fx_downbeta`, the `downside_beta` of
+  `dh` on ES returns, using only days when ES fell. ES is delayed by the difference in feature shift when its values
+  become known later than the fx domain's.
+- `eq_index_ret` (chat 02's substitute) is the equity domain's ES `cum` view.
+- Cost: about half a day.
+
+**16. Remaining blockers.**
+
+| blocker | finding | state |
+|---|---|---|
+| "record calendars" | Every event window resolves to an event name. What remains is recording the event sources, all `canonical_event`. Automatable from free official sources: policy-rate changes from the BIS central bank policy rates dataset (`stats.bis.org` API, CSV, free; checked). It gives **effective** dates, so it suits a known-day rule but not announcement timing, and is usable as a check of the recorded decisions. FOMC dates come from the Fed's historical FOMC pages (free). NHC landfalls come from the NHC advisory archive (as issued). Auctions come from Fiscal Data (built, item 12). Not automatable: agency rating actions (no free history), commodity policy events and EM eurobond pricings (judgement rules, EVENT_COLLECTION_RULES) | proposal; adapters not built |
+| EM swaps | No free point-in-time daily history of EM swap rates found: vendors (Bloomberg, LSEG, ICE) and CME's historical settlements are paid | typed **licensed** in the instrument draft (`data_access` on the 20 `irs` records) |
+| bcom_weight_change | BCOM target weights are announced each year in a public Bloomberg press release (October or November). That is one capture a year, about 8 for 2012-2019. Terms for automated collection of bloomberg.com are unchecked | retyped from licensed to **manual_capture**: Ethan records it once a year |
+| rig_counts | EIA republishes the Baker Hughes count, free, but only **monthly** (averages of the weekly counts, from 1973; `eia.gov/dnav/ng/ng_enr_drill_s1_m.htm`, reachable from here) and latest-only. Conservative lag: month end + 45 days. Baker Hughes' own site refuses automated fetches (403) | needs chat 02's acceptance of monthly granularity; with it, a small adapter replaces the weekly manual download |

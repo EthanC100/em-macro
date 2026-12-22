@@ -57,7 +57,7 @@ from manhattan.marketdata.vintages import series_name
 from manhattan.spec import canonical_bytes
 
 BUILDER = "hte.vendor_panel/1"
-HTE_DOMAINS = ("commodity", "rates", "fx")
+HTE_DOMAINS = ("commodity", "rates", "fx", "equity")   # equity: vendor panels only (ES; item 15)
 _CODE = Path(__file__).resolve()
 
 

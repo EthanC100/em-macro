@@ -42,6 +42,7 @@ CLASSES = {
     "fx": (10, 0.006, 0.55, 0.06, 0.92, 0.997),
 }
 DOMAINS = tuple(CLASSES)
+VENDOR_ONLY_DOMAINS = ("equity",)     # registered and run on vendor panels only (no synthetic generator class)
 
 
 class ProtectedDataRefused(PermissionError):

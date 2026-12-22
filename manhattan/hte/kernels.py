@@ -46,7 +46,8 @@ import numpy as np
 from manhattan.stats import bootstrap
 
 # per-unit-notional costs per domain: (linear spread, impact coefficient on |trade|^1.5); synthetic, uncalibrated
-COSTS = {"commodity": (4e-4, 2e-3), "rates": (1e-4, 5e-4), "fx": (1.5e-4, 8e-4)}
+COSTS = {"commodity": (4e-4, 2e-3), "rates": (1e-4, 5e-4), "fx": (1.5e-4, 8e-4),
+         "equity": (1e-4, 5e-4)}      # equity: a fallback only; vendor runs use the contract cost model
 DOMINANCE_MARGIN = 1e-9
 # execution-timing convention (S10 F8): a position set from data through the close of day t is assumed traded AT
 # that close and earns day t+1's return. This is a same-close fill with no execution delay, unlike PR #85's

@@ -252,6 +252,32 @@ class FeatureCache:
             if kind == "sep_gap":
                 return self._sep_gap(dom, DV.NAMED[p["col"]][2])
             return np.asarray(DV.named(p["col"], self._levels(dom))[0], dtype=float)
+        if name in ("volbeta", "downbeta"):    # fx_risk_betas (hte.derived.volbeta / fx_downbeta), fx domain
+            from . import derived as DV
+            if hasattr(pn, "market") and hasattr(pn, "meta"):
+                roots = [m.root for m in pn.meta[dom]]
+                kl = np.asarray(pn.market(dom)["known_level"], dtype=float)
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    lg = np.log(np.where(kl > 0, kl, np.nan))
+                dh = np.full_like(lg, np.nan)
+                dh[1:] = lg[1:] - lg[:-1]
+                dh *= np.array([DV.fx_foreign(r)[1] for r in roots], dtype=float)[None, :]
+            else:                                 # synthetic and probe panels: a pair id per column, in G9 order
+                r = pn.returns(dom)
+                roots = [f"FX_{c}USD" for c in DV.G9] + [f"FX_USDX{k:02d}" for k in range(max(0, r.shape[1] - 9))]
+                roots = roots[: r.shape[1]]
+                dh = np.log1p(np.asarray(r, dtype=float))
+            if name == "volbeta":
+                return DV.volbeta(dh, roots)
+            if hasattr(pn, "market") and hasattr(pn, "meta"):
+                eqd = p.get("equity_domain", "equity")
+                j = next(k for k, m in enumerate(pn.meta[eqd]) if m.root == p.get("index_root", "ES"))
+                eq = np.asarray(pn.returns(eqd)[:, j], dtype=float)
+                lag = max(0, int(pn.timing[eqd].feature_shift) - int(pn.timing[dom].feature_shift))
+            else:                                 # synthetic and probe panels: another domain's first column
+                other = next(d for d in pn.domains() if d != dom)
+                eq, lag = np.asarray(pn.returns(other)[:, 0], dtype=float), 0
+            return DV.fx_downbeta(dh, eq[: dh.shape[0]], lag)
         if name == "holiday_ret":                # returns on the calendar's holidays, else 0 (a declared calendar)
             flags = np.asarray(pn.declared(p.get("calendar", HOLIDAY_CALENDAR))["value"], dtype=float)
             r = pn.returns(dom)

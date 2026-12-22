@@ -141,6 +141,62 @@ def sep_dots_gap(dot: np.ndarray, sep_row: np.ndarray, fut_settle: np.ndarray, a
     return out
 
 
+G9 = ("EUR", "JPY", "GBP", "CHF", "AUD", "CAD", "NZD", "SEK", "NOK")
+
+
+def fx_foreign(root: str) -> tuple[str, int]:
+    """(foreign currency, sign) of a spot pair id ``FX_<BASE><QUOTE>``: +1 when the quote is USD (the level is USD
+    per foreign unit), −1 when USD is the base (the level is foreign units per USD)."""
+    pair = root.removeprefix("FX_")
+    return (pair[3:6], -1) if pair[:3] == "USD" else (pair[:3], 1)
+
+
+def volbeta(dh: np.ndarray, roots: list, window: int = 252, inno: int = 21, min_pairs: int = 200) -> np.ndarray:
+    """Chat 02's volbeta (columns.py): ``dh`` is ``(rows, roots)`` of log changes signed as the return to holding
+    the foreign currency, NaN when a fixing is missing.
+
+    - ``v(t)``: the mean of ``|dh_k(t)|`` over the G9, NaN unless all nine are present;
+    - ``u(t) = v(t) − mean(v(t−21) .. v(t−1))``, NaN unless all 21 are present;
+    - ``volbeta_k(t) = cov(dh_k, u) / var(u)`` over rows ``t−251 .. t`` where both are present, NaN if fewer than
+      200 pairs."""
+    dh = np.asarray(dh, dtype=float)
+    n, A = dh.shape
+    cols = {fx_foreign(r)[0]: j for j, r in enumerate(roots)}
+    missing = [c for c in G9 if c not in cols]
+    out = np.full((n, A), np.nan)
+    if missing:
+        return out
+    g = np.abs(dh[:, [cols[c] for c in G9]])
+    v = np.where(np.isfinite(g).all(axis=1), g.mean(axis=1), np.nan)
+    u = np.full(n, np.nan)
+    for t in range(inno, n):
+        w = v[t - inno: t]
+        if np.isfinite(w).all() and np.isfinite(v[t]):
+            u[t] = v[t] - w.mean()
+    for t in range(window - 1, n):
+        uu = u[t - window + 1: t + 1]
+        for j in range(A):
+            x = dh[t - window + 1: t + 1, j]
+            ok = np.isfinite(x) & np.isfinite(uu)
+            if ok.sum() >= min_pairs:
+                xu, uo = x[ok], uu[ok]
+                var = float(((uo - uo.mean()) ** 2).mean())
+                if var > 0:
+                    out[t, j] = float(((xu - xu.mean()) * (uo - uo.mean())).mean()) / var
+    return out
+
+
+def fx_downbeta(dh: np.ndarray, eq: np.ndarray, lag: int = 0, L: int = 252) -> np.ndarray:
+    """``downbeta`` of fx_risk_betas: ``downside_beta`` of each pair's signed log change on the equity index return
+    (ES), using rows where the index fell, over the trailing ``L`` rows. ``lag`` delays the index series by that many
+    rows when its values become known later than the fx domain's (feature shifts differ), so no row uses an index
+    return before the fx decision could know it."""
+    eq = np.asarray(eq, dtype=float).reshape(-1)
+    if lag > 0:
+        eq = np.concatenate([np.full(lag, np.nan), eq[:-lag]])
+    return downside_beta(np.asarray(dh, dtype=float), eq, L)
+
+
 def named(name: str, levels: dict, returns: dict | None = None) -> tuple[np.ndarray, dict]:
     """A named spread from ``levels`` (root -> known-level column) and its contract block. ``root_return``
     columns read ``returns`` (root -> feature-view same-contract return column)."""
@@ -363,6 +419,8 @@ def period_to_date(r: np.ndarray, dates: np.ndarray, period: str = "M") -> np.nd
 COLUMN_RULES = (
     # pattern, derivation, status
     ("<ROOT>", "cum_log_return of the root (PIT back-adjusted log price, 03-D18)", "built"),
+    ("volbeta", "fx domain: beta of each pair's log change to the innovation in mean |dh| over the G9 (chat 02)",
+     "built"),
     ("ust_ret_since_foreign_close", "ZN's same-contract feature-view return, on every root of the domain", "built"),
     ("sep_dots_gap", "SEP median dot (Dec next year) - (100 - Dec-next-year ZQ settlement of the SEP day)",
      "built (needs ZQ re-exported and fed_sep captured)"),

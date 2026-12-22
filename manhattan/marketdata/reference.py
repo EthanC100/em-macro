@@ -56,7 +56,7 @@ def futures_instrument(rec: dict, *, require_verified: bool = False, fence_domai
 
 # ---------------------------------------------------------------- the real-data plan (03-D22)
 
-PANEL_DOMAINS = ("commodity", "rates", "fx")
+PANEL_DOMAINS = ("commodity", "rates", "fx", "equity")
 
 
 def snapshot_markets(snapshot: Path) -> set:
