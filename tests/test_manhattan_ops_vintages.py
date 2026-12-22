@@ -60,7 +60,7 @@ def test_weekly_reports_become_available_on_their_release_day(ledger):
     ev = V.event_table(ledger, V.EVENT_SOURCES)
     vs = V.vintages(ledger, {"cftc_tff": src}, ev)
     assert vs.captures == 6 and not vs.late and not vs.backfill and vs.revisions == 0
-    k = ("099741:Dealer_Positions_Long_All", TUESDAYS[2])
+    k = ("cot_tff:EUR", TUESDAYS[2])
     (avail, value, recon), = vs.versions[k]
     assert avail == TUESDAYS[2] + timedelta(days=3) and recon is False         # Friday, never the Tuesday
     w = _view(vs, k[0])
@@ -75,7 +75,7 @@ def test_history_captured_later_is_backfill_and_reconstructed(ledger):
     assert ev.reconstructed("cftc_release", "release", f"cot-{TUESDAYS[0]}")    # announced before monitoring
     vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, ev)
     assert vs.backfill and all(v[0][2] for v in vs.versions.values())
-    k = ("043602:Asset_Mgr_Positions_Long_All", TUESDAYS[0])
+    k = ("cot_tff:TY", TUESDAYS[0])
     assert vs.versions[k][0][0] == TUESDAYS[0] + timedelta(days=3)             # its release day, flagged
     with pytest.raises(Exception):
         _view(vs, k[0]).require_historical_evidence()
@@ -86,7 +86,7 @@ def test_a_report_seen_late_is_late_and_never_backdated(ledger):
     _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS[:1]), _at(2019, 3, 8)))
     _put(ledger, V.capture_vintage_intent(V.SOURCES["cftc_tff"], V.synthetic_cot(TUESDAYS), _at(2019, 5, 1)))
     vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.event_table(ledger, V.EVENT_SOURCES))
-    k = ("099741:Dealer_Positions_Long_All", TUESDAYS[3])
+    k = ("cot_tff:EUR", TUESDAYS[3])
     assert k in vs.late and vs.versions[k][0][0] == date(2019, 5, 2)          # seen 1 May after the close
 
 

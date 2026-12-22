@@ -409,7 +409,7 @@ CATALOGUE = {
     "h41": ("capture", "fred_wresbal fred_swpt fred_wshosho fred_wmtsecl1"),
     "eia_weekly": ("capture", "eia_wpsr + eia_wpsr_release"),
     "eia_storage": ("capture", "eia_storage + eia_storage_release"),
-    "cot_disagg": ("capture", "cftc_disagg + cftc_release"), "cot_tff": ("capture", "cftc_tff + cftc_release"),
+    "cot_disagg": ("capture", "cftc_disagg + cftc_release + ice_cot"), "cot_tff": ("capture", "cftc_tff + cftc_release"),
     "cpi_yoy": ("capture", "alfred_cpi (US), cpi_vintages (others)"),
     "wti_spot": ("capture", "fred_dcoilwtico"), "ust10_yield": ("capture", "fred_dgs10"),
     "tips10_yield": ("capture", "fred_dfii10"), "ust_fly_h15": ("capture", "fred_dgs2 fred_dgs5 fred_dgs10"),
@@ -938,6 +938,25 @@ def panel_name(ref: str) -> dict:
     return out
 
 
+def _cot_answer(base: dict, key: str, sub: str) -> dict:
+    """A COT reference: the net-position series a COT source emits (``series_map``), or not_captured. cot_tff takes
+    a currency or its H.10 pair id (FX_AUDUSD -> AUD)."""
+    if key == "cot_tff":
+        m = re.fullmatch(r"FX_(?:USD([A-Z]{3})|([A-Z]{3})USD)", sub)
+        sub = (m[1] or m[2]) if m else sub
+    name = f"{key}:{sub}"
+    srcs = sorted(sid for sid, x in V.SOURCES.items() if name in [n for _, n in x.series_map])
+    if srcs:
+        out = {**base, "kind": "series", "name": name, "sources": srcs}
+        if name != base["ref"]:
+            out["name_from"] = base["ref"]
+        return out
+    why = {"cot_tff": "CFTC publishes no Traders in Financial Futures report for this contract (none for SEK or NOK "
+                      "futures)",
+           "cot_disagg": "no CFTC disaggregated or ICE Futures Europe COT market is mapped to this root"}[key]
+    return {**base, "kind": "unserved", "reason": "not_captured", "detail": why}
+
+
 def _panel_name(ref: str) -> dict:
     """How one reference of chat 02's ``declared_series.json`` reaches an HTE panel. Exactly one of:
 
@@ -1044,6 +1063,8 @@ def _panel_name(ref: str) -> dict:
         if re.fullmatch(r"[A-Z]{3}", sub):                  # a currency: its H.10 pair against the dollar
             return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(sub), "view": "cum", "currency": sub}
         return {**base, "kind": "panel", "domain": "fx", "root": sub, "view": "cum"}
+    if key in ("cot_disagg", "cot_tff"):
+        return _cot_answer(base, key, sub)
     if status == "capture":
         srv = serving(key)
         if srv["series"]:

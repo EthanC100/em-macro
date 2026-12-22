@@ -39,6 +39,9 @@ Nothing here fetches: the caller passes bytes and a retrieval time, as ``ops.dat
                                                                           real-time periods; one series per file)
     cftc_cot            Report_Date_as_YYYY-MM-DD, CFTC_Contract_Market_Code, <position columns>  (release dates
                                                                           from the ``cftc_release`` calendar)
+    ice_cot             Market_and_Exchange_Names, As_of_Date_Form_MM/DD/YYYY, FutOnly_or_Combined, <position
+                                                                          columns> (ICE Futures Europe's COT, the
+                                                                          CFTC long disaggregated format)
     weekly_table        week_ending, <one column per series>              (EIA-style weekly tables; release dates
                                                                           from a calendar source)
     canonical_event     event_type, event_id, event_date, announced, attributes (JSON)
@@ -65,8 +68,8 @@ from . import timing as TM
 
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
-           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls")
-NO_RELEASE_IN_ROW = ("cftc_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
+           "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls", "ice_cot")
+NO_RELEASE_IN_ROW = ("cftc_cot", "ice_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
                      "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip",
                      "rba_xls")
 BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls")      # not UTF-8 CSV: parsed by their own readers
@@ -479,6 +482,35 @@ def _boe_glc(src: ReleaseSource, raw: bytes) -> list[tuple]:
     return out
 
 
+# COT net positions as a share of open interest (chat 02's cot_disagg and cot_tff definitions): position key -> the
+# column stem; long and short are "<stem>_positions_long_all" (or "..._long", as CFTC's public reporting API names
+# producer/merchant), open interest "open_interest_all". Columns are matched case-insensitively.
+COT_POSITIONS = {"mm": "m_money", "pm": "prod_merc", "lev": "lev_money"}
+
+
+def _cot_col(r: dict, stem: str, side: str):
+    for k in (f"{stem}_positions_{side}_all", f"{stem}_positions_{side}"):
+        if k in r:
+            return _num(r[k])
+    return None
+
+
+def _cot_nets(src: ReleaseSource, market: str, period: date, r: dict) -> list[tuple]:
+    """The mapped (``series_map``: "<market>:<position>" -> name) net positions of one report row:
+    (long - short) / open interest; a row without open interest, or a position the row lacks, gives nothing."""
+    out = []
+    oi = _num(r.get("open_interest_all", ""))
+    for pos, stem in COT_POSITIONS.items():
+        name = dict(src.series_map).get(f"{market}:{pos}")
+        if name is None:
+            continue
+        lo, sh = _cot_col(r, stem, "long"), _cot_col(r, stem, "short")
+        if lo is None or sh is None or not oi:
+            continue
+        out.append((name, period, (lo - sh) / oi, None))
+    return out
+
+
 def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """(series, period, value, release_date | None) rows. A missing value is no row."""
     rows = [] if src.layout in BINARY_LAYOUTS else _csv(raw)
@@ -505,6 +537,24 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
             if v is None:
                 continue
             out.append((name, date.fromisoformat(r["date"]), v, date.fromisoformat(r["realtime_start"])))
+    elif src.layout == "cftc_cot" and src.series_map:
+        rows = [{k.strip().lower(): v for k, v in r.items()} for r in rows]
+        if rows and not {"report_date_as_yyyy-mm-dd", "cftc_contract_market_code"} <= set(rows[0]) \
+                and not {"report_date_as_yyyy_mm_dd", "cftc_contract_market_code"} <= set(rows[0]):
+            raise VintageError(f"{src.id}: not a CFTC report layout")
+        for r in rows:
+            day = r.get("report_date_as_yyyy-mm-dd") or r.get("report_date_as_yyyy_mm_dd")
+            out += _cot_nets(src, r["cftc_contract_market_code"].strip(), date.fromisoformat(day.strip()[:10]), r)
+    elif src.layout == "ice_cot":
+        rows = [{k.strip().lower(): v for k, v in r.items()} for r in rows]
+        need = {"market_and_exchange_names", "as_of_date_form_mm/dd/yyyy", "futonly_or_combined"}
+        if rows and not need <= set(rows[0]):
+            raise VintageError(f"{src.id}: not an ICE COT layout (needs {sorted(need)})")
+        for r in rows:
+            if r["futonly_or_combined"].strip() != "FutOnly":
+                continue
+            m, d, y = r["as_of_date_form_mm/dd/yyyy"].strip().split("/")
+            out += _cot_nets(src, r["market_and_exchange_names"].strip(), date(int(y), int(m), int(d)), r)
     elif src.layout == "cftc_cot":
         if rows and not {"Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code"} <= set(rows[0]):
             raise VintageError(f"{src.id}: not a CFTC report layout")
@@ -995,12 +1045,37 @@ _reg(EventSource("market_calendar", "exchanges / index providers / rating agenci
                   "festival"),
                  reference="exchange contract calendars; index provider announcements; central bank operation "
                            "schedules; public holiday calendars. Index inclusions and rating actions may be licensed"))
+# CFTC contract market codes, checked on CFTC's public reporting API (publicreporting.cftc.gov, datasets 72hh-3qpy and
+# gpe5-46if, 22 December 2026): each holds 1,072 weekly reports from 2006-06-13 (NZD 1,069). CFTC reports no ICE
+# Futures Europe Brent (06765T is NYMEX's financial Brent last-day contract, a different market) and no SEK or NOK
+# futures.
+LATE_COT = time(18, 0)
+CFTC_DISAGG_CODES = {"067651": "CL", "023651": "NG", "022651": "HO", "111659": "RB", "002602": "ZC", "005602": "ZS",
+                     "001602": "ZW", "001612": "KE", "033661": "CT", "080732": "SB", "083731": "KC", "073732": "CC",
+                     "057642": "LE", "054642": "HE", "085692": "HG", "084691": "SI", "088691": "GC"}
+CFTC_TFF_CODES = {"042601": "TU", "044601": "FV", "043602": "TY", "020601": "US", "099741": "EUR", "097741": "JPY",
+                  "096742": "GBP", "092741": "CHF", "090741": "CAD", "232741": "AUD", "112741": "NZD"}
+ICE_COT_MARKETS = {"ICE Brent Crude Futures - ICE Futures Europe": "B"}
 _reg(ReleaseSource("cftc_tff", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
                    release_calendar="cftc_release",
-                   reference="CFTC Traders in Financial Futures, futures only (cftc.gov historical compressed files)"))
+                   series_map=tuple((f"{c}:lev", f"cot_tff:{lab}") for c, lab in CFTC_TFF_CODES.items()),
+                   reference="CFTC Traders in Financial Futures, futures only (cftc.gov historical compressed files, "
+                             "or the public reporting API gpe5-46if): leveraged-fund net position / open interest"))
 _reg(ReleaseSource("cftc_disagg", "CFTC", "cftc_cot", "weekly", "observation_date", "us_fed_fx", ET, time(15, 30), 7,
                    release_calendar="cftc_release",
-                   reference="CFTC Disaggregated Commitments of Traders, futures only"))
+                   series_map=tuple((f"{c}:{pos}", f"cot_disagg:{pos}:{lab}") for c, lab in CFTC_DISAGG_CODES.items()
+                                    for pos in ("mm", "pm")),
+                   reference="CFTC Disaggregated Commitments of Traders, futures only (or the public reporting API "
+                             "72hh-3qpy): managed-money (mm) and producer/merchant (pm) net position / open interest"))
+_reg(ReleaseSource("ice_cot", "ICE Futures Europe", "ice_cot", "weekly", "observation_date", "us_fed_fx", ET, LATE_COT,
+                   7, release_lag_days=6,
+                   series_map=tuple((f"{m}:{pos}", f"cot_disagg:{pos}:{lab}") for m, lab in ICE_COT_MARKETS.items()
+                                    for pos in ("mm", "pm")),
+                   reference="ice.com/publicdocs/futures/COTHist<year>.csv (free, from 2011; CFTC long disaggregated "
+                             "format, futures-only rows): ICE Brent managed-money and producer/merchant net position / "
+                             "open interest. Tuesday positions published on the Friday, 18:30 London, 'subject to "
+                             "change due to public holidays' (ICE's CoT notes): declared known the Monday after (6 "
+                             "days), 18:00 New York"))
 _reg(ReleaseSource("eia_storage", "EIA", "weekly_table", "weekly", "period_end", "us_fed_fx", ET, time(10, 30), 7,
                    release_calendar="eia_storage_release",
                    reference="EIA Weekly Natural Gas Storage Report (Lower 48 working gas, Bcf)"))
@@ -1015,14 +1090,17 @@ def _frac(*parts) -> float:
     return int.from_bytes(hashlib.sha256(json.dumps(list(map(str, parts))).encode()).digest()[:8], "big") / 2 ** 64
 
 
-def synthetic_cot(periods, codes=("099741", "043602"), cols=("Dealer_Positions_Long_All",
-                                                               "Asset_Mgr_Positions_Long_All")) -> bytes:
+def synthetic_cot(periods, codes=("099741", "043602"), cols=("Lev_Money_Positions_Long_All",
+                                                               "Lev_Money_Positions_Short_All")) -> bytes:
+    """A synthetic CFTC report (historical-file layout): open interest 200,000 + positions below 100,000."""
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow(["Market_and_Exchange_Names", "Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code", *cols])
+    w.writerow(["Market_and_Exchange_Names", "Report_Date_as_YYYY-MM-DD", "CFTC_Contract_Market_Code",
+                "Open_Interest_All", *cols])
     for p in periods:
         for c in codes:
-            w.writerow([f"SYNTHETIC {c}", p.isoformat(), c, *[int(1e5 * _frac("cot", c, col, p)) for col in cols]])
+            w.writerow([f"SYNTHETIC {c}", p.isoformat(), c, 200000 + int(1e4 * _frac("cot", c, "oi", p)),
+                        *[int(1e5 * _frac("cot", c, col, p)) for col in cols]])
     return buf.getvalue().encode()
 
 
