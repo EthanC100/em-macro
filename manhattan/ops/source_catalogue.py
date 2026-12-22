@@ -715,7 +715,37 @@ _RUNNER = {"crack_margin": ("commodity", "crack_321"), "crush_margin": ("commodi
            "ust_ret_since_foreign_close": ("rates", "ust_ret_since_foreign_close")}
 
 
+# Per-namespace keying (chat 04's B8-7 rule; master, 22 December 2026): what the part after the key names. In an
+# instrument-keyed namespace it is a futures root or an FX pair/currency; in an entity-keyed one, a country or bank.
+INSTRUMENT_KEYED = frozenset({"norgate_cumret", "bcom_weight_change", "certified_stocks", "cme_margin_changes",
+                              "cot_disagg", "cot_tff", "exchange_stocks", "levetf_rebalance",
+                              "ust_ret_since_foreign_close", "fx_risk_betas", "h10_logfx", "tfx_retail_fx"})
+ENTITY_KEYED = frozenset({"current_account", "industrial_production", "cb_policy_rate", "rate_diff_2y", "cpi_yoy",
+                          "em_real_5y", "ext_debt_service", "fiscal_balance", "foreign_bond_holdings",
+                          "foreign_equity_netbuy", "fx_intervention", "fx_reserves", "nfa_gdp", "rrr_changes",
+                          "tot_index", "dividend_calendar", "eq_bond_qtd", "cb_balance_sheets", "gdp_4q", "y2",
+                          "ca_usd", "ca_4q", "gdp_xdc", "gdp_usd", "gdp_usd_4q", "fx_xdc_usd"})
+# chat 02's instrument names that are not the reference draft's roots (instrument-keyed namespaces only)
+ROOT_ALIASES = {"CO": "B"}                 # ICE Brent; in entity-keyed namespaces CO stays Colombia
+
+
+def keying(key: str) -> str:
+    """``instrument``, ``entity`` or ``none``: how a namespace's sub-key is read (chat 04's B8-7 rule)."""
+    return "instrument" if key in INSTRUMENT_KEYED else "entity" if key in ENTITY_KEYED else "none"
+
+
 def panel_name(ref: str) -> dict:
+    """:func:`_panel_name` with each answer's ``keying``; in an instrument-keyed namespace a root of
+    :data:`ROOT_ALIASES` is replaced by the reference draft's root (``root_alias`` keeps chat 02's name)."""
+    out = _panel_name(ref)
+    key = out.get("key") or ref.partition(":")[0]
+    out["keying"] = keying(key)
+    if out["keying"] == "instrument" and out.get("root") in ROOT_ALIASES:
+        out["root_alias"], out["root"] = out["root"], ROOT_ALIASES[out["root"]]
+    return out
+
+
+def _panel_name(ref: str) -> dict:
     """How one reference of chat 02's ``declared_series.json`` reaches an HTE panel. Exactly one of:
 
     - ``{"kind": "series", "name": ...}``: a ``panel.declared`` series name, with ``sources``;

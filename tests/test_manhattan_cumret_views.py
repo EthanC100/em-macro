@@ -2,6 +2,7 @@
 ``inflbeta`` (B4-F204) and ``downbeta`` (B5-F244). Synthetic and fixture vendor panels only."""
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import numpy as np
@@ -123,7 +124,6 @@ def test_every_panel_root_of_chat_02s_refs_is_a_real_column_or_a_declared_charac
     root = Path(__file__).resolve().parents[1]
     d = json.loads((root / "docs/manhattan/hte/reference/instruments_draft.json").read_text())
     known = {i.get("root") for i in d["instruments"]} | {i.get("id") for i in d["instruments"]}
-    aliases = {"CO"}                       # chat 02's name for ICE Brent (B), mapped by its converter's root_map
     refs = json.loads((root / "tests/data/chat02_refs_601d746.json").read_text())["refs"]
     bad, n = [], 0
     for r in refs:
@@ -133,6 +133,17 @@ def test_every_panel_root_of_chat_02s_refs_is_a_real_column_or_a_declared_charac
         n += 1
         if p.get("characteristic"):
             assert p["characteristic"] in SC.FX_CHARACTERISTICS and ":" not in p["root"] and p["root"] in known
-        elif p.get("root") not in known | aliases:
+        elif p.get("root") not in known:
             bad.append((r, p.get("root")))
     assert n > 300 and bad == [], bad[:10]
+
+
+def test_co_is_brent_only_in_instrument_keyed_namespaces():
+    """Master (chat 04's B8-7 rule): CO maps to the draft's ICE Brent root B in instrument-keyed namespaces, and
+    stays Colombia in entity-keyed ones; every answer carries its namespace's keying."""
+    b = SC.panel_name("norgate_cumret:downbeta:CO")
+    assert (b["root"], b["root_alias"], b["keying"]) == ("B", "CO", "instrument")
+    for ref in ("current_account:CO", "rate_diff_2y:CO", "cb_policy_rate:CO"):
+        e = SC.panel_name(ref)
+        assert e["keying"] == "entity" and "root_alias" not in e and "CO" in json.dumps(e)
+    assert SC.keying("h10_logfx") == "instrument" and SC.keying("sahm_realtime") == "none"
