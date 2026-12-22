@@ -150,7 +150,7 @@ does not re-implement them.
 ## 2d. Chat 04's e-process step review (E1-E5), fixed on this branch (22 December 2026)
 
 All five findings were accepted by master. Tests: `tests/test_manhattan_ops_eprocess_step.py` (E1-E5 section);
-chat 04's own test file is brought in when it is pushed.
+chat 04's `tests/test_manhattan_ops_eprocess_step_review.py` is brought in with its four xfails removed (the E2 test passes first-seen days, the interface of the fix).
 
 | finding | fix |
 |---|---|
