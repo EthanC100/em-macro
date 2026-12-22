@@ -43,9 +43,11 @@ def _git(*args: str, root: Path = prereg.ROOT) -> str:
 
 
 def git_state(root: Path = prereg.ROOT) -> dict:
-    """Commit, whether tracked files other than this package's own outputs differ from it, and the tags on it."""
+    """Commit, whether the tree differs from it, and the tags on it. Dirty means a tracked file changed **or an
+    untracked file exists** (route A review F7: untracked copies of the adopted texts must not pass), outside this
+    package's own outputs (``results/manhattan_sim``) and ignored files."""
     return {"commit": _git("rev-parse", "HEAD", root=root) or "unknown",
-            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no", "--", ".", OUTPUTS, root=root)),
+            "dirty": bool(_git("status", "--porcelain", "--untracked-files=normal", "--", ".", OUTPUTS, root=root)),
             "tags": [t for t in _git("tag", "--points-at", "HEAD", root=root).splitlines() if t]}
 
 

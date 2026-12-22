@@ -1,0 +1,185 @@
+"""Chat 01's fixes of chat 04's route A review (docs/manhattan/ROUTE_A_REVIEW.md): each fix checked for its own reason,
+beside chat 04's tests (tests/test_manhattan_route_a_review.py), which check only that a run is refused."""
+from __future__ import annotations
+
+import json
+import subprocess
+
+import pytest
+
+from manhattan.sim import pipeline_v3, report_heldout, report_v3, run, runlog, seeds, v3_guard, world
+from manhattan.sim.metrics import Row
+
+
+class _Ran(RuntimeError):
+    pass
+
+
+@pytest.fixture
+def gate(monkeypatch, tmp_path):
+    """After adoption, on a tagged clean checkout; no replication and no held-out draw is ever computed."""
+    from manhattan.sim import heldout_params
+    monkeypatch.setattr(runlog, "git_state", lambda root=None: {"commit": "0" * 40, "dirty": False,
+                                                                "tags": [f"manhattan-sim-confirm-{k}" for k in (1, 2, 3)]})
+    monkeypatch.setattr(pipeline_v3, "adopted", lambda root=None: True)
+    monkeypatch.setattr(heldout_params, "heldout_set", lambda *a, **k: {s: {} for s in world.HELD_OUT + ("H12",)})
+    monkeypatch.setattr(run, "_one", lambda *a, **k: (_ for _ in ()).throw(_Ran("ran")))
+    return dict(out=tmp_path / "out", log=tmp_path / "runs.jsonl", quiet=True)
+
+
+def _why(gate, **kw):
+    try:
+        run.run_scenario(**gate, **kw)
+    except SystemExit as e:
+        return str(e)
+    except _Ran:
+        return "ran"
+    return "ran"
+
+
+# ------------------------------------------------------------------ F1: each set runs its own route only
+
+def test_f1_sets_are_bound_to_their_routes(gate, monkeypatch):
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
+    assert run.SET_ROUTES == {1: "v3", 2: "v3b"}
+    assert "runs only pre-registration v3" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=1,
+                                                   prereg_version="v2")
+    assert "runs only pre-registration v3b" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=2,
+                                                    prereg_version="v3")
+    assert "serves no component" in _why(gate, scenario="H01", size="STD", reps=2000, confirm=3, prereg_version="v3")
+    assert _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3") == "ran"
+
+
+def test_f1_the_command_line_needs_an_explicit_prereg_with_confirm():
+    with pytest.raises(SystemExit) as e:
+        run.main(["--scenario", "H01", "--size", "STD", "--reps", "2000", "--confirm", "1"])
+    assert e.value.code == 2
+
+
+# ------------------------------------------------------------------ F2 and F6: counts, labels, adoption state
+
+def test_f2_no_run_goes_beyond_its_count_but_labelled_tests_may(gate):
+    why = _why(gate, scenario="D13null", size="CAMP1", reps=2001, prereg_version="v3")
+    assert "more than the pre-registered 2000" in why
+    assert _why(gate, scenario="D13null", size="CAMP1", reps=100_001, first=100_000, prereg_version="v3",
+                label="test") == "ran"
+
+
+def test_f2_f6_reports_count_only_adopted_non_test_records_within_the_count(tmp_path, monkeypatch):
+    path = run.reps_path("D13null", "CAMP1", seeds.DEVELOPMENT, tmp_path, "v3")
+    path.parent.mkdir(parents=True)
+    code = run.code_hash("CAMP1", version="v3")
+    recs = [{"rep": 0, "code": code, "label": "full", "adopted": True},
+            {"rep": 1, "code": code, "label": "test", "adopted": True},
+            {"rep": 2, "code": code, "label": "full", "adopted": False},
+            {"rep": 2000, "code": code, "label": "full", "adopted": True}]
+    path.write_text("".join(json.dumps(r) + "\n" for r in recs))
+    dev: list = []
+    kept = report_v3.counted(run.load_reps("D13null", "CAMP1", seeds.DEVELOPMENT, tmp_path, code, "v3"), 2000, dev, "x")
+    assert [r["rep"] for r in kept] == [0] and dev and "3 records not counted" in dev[0]
+
+
+# ------------------------------------------------------------------ F3: the adoption record guards the fence and the verdicts
+
+def test_f3_every_v3_code_file_and_the_fence_and_verdict_files_are_guarded():
+    g = set(v3_guard.GUARDED)
+    for files in (run.CODE_FILES_V3, run.CODE_FILES_V3B, run.CODE_FILES_HELDOUT_A, run.CODE_FILES_HELDOUT_B):
+        assert set(files) <= g
+    for f in ("manhattan/sim/run.py", "manhattan/sim/runlog.py", "manhattan/sim/seeds.py", "manhattan/sim/criteria.py",
+              "manhattan/sim/metrics.py", "manhattan/sim/report_v3.py", "manhattan/sim/report_heldout.py",
+              "manhattan/screen/stages.py", "docs/manhattan/SIM_PREREG_v3.md", "docs/manhattan/PROTOCOL_v4.0.md"):
+        assert f in g
+    assert not v3_guard.adopted()                       # nothing is adopted on this branch
+
+
+# ------------------------------------------------------------------ F4: "confirmed" is a boolean with a strict rule
+
+def test_f4_confirmed_needs_every_required_row_pass_and_every_run_at_count():
+    ok = {"forward test, E-ALL": {"pass": 30}}
+    assert report_heldout.confirmed(ok, True, True) == {"forward test, E-ALL": True}
+    assert report_heldout.confirmed(ok, False, True)["forward test, E-ALL"] is False           # a run missing
+    assert report_heldout.confirmed(ok, True, False)["forward test, E-ALL"] is False           # not adopted
+    for other in ("FAIL", "pilot", "not evaluated", "no data"):
+        assert report_heldout.confirmed({"c": {"pass": 30, other: 1}}, True, True) == {"c": False}
+    assert report_heldout.confirmed({"c": {}}, True, True) == {"c": False}                     # nothing required
+
+
+# ------------------------------------------------------------------ F5: the pooled re-run
+
+def test_f5_pooled_rerun_is_gated_on_its_condition(monkeypatch, tmp_path):
+    fake = [{"rep": r, "label": "confirmation"} for r in range(2000)]
+    monkeypatch.setattr(run, "load_reps", lambda *a, **k: fake)
+
+    def rows(est):
+        return lambda *a: [Row("M2", "forward FDR, E-ALL, year 10", est, 0.04, 0.07, 2000, "mean", "V2",
+                               "upper bound ≤ 0.06", True, "FAIL")]
+    monkeypatch.setattr(report_heldout, "_rows", lambda v: rows(0.055))
+    assert report_heldout.pooled_rerun_eligible(1, "H01", "STD", "heldout-a", tmp_path)[0] is True
+    monkeypatch.setattr(report_heldout, "_rows", lambda v: rows(0.07))                         # above the threshold
+    assert report_heldout.pooled_rerun_eligible(1, "H01", "STD", "heldout-a", tmp_path)[0] is False
+    monkeypatch.setattr(report_heldout, "_rows", lambda v: rows(0.045))                        # below the nominal level
+    assert report_heldout.pooled_rerun_eligible(1, "H01", "STD", "heldout-a", tmp_path)[0] is False
+    monkeypatch.setattr(run, "load_reps", lambda *a, **k: fake[:1999])
+    ok, why = report_heldout.pooled_rerun_eligible(1, "H01", "STD", "heldout-a", tmp_path)
+    assert ok is False and "1999 of its 2000" in why
+
+
+def test_f5_a_pooled_rerun_that_is_not_eligible_is_refused(gate):
+    why = _why(gate, scenario="H01", size="STD", reps=6000, confirm=1, prereg_version="v3", pooled_rerun=True)
+    assert "no pooled re-run" in why and "0 of its 2000" in why
+
+
+def test_f5_the_report_pools_branch_10_plus_k(tmp_path):
+    code = run.code_hash("STD", version="heldout-a")
+    for branch, reps in ((1, range(2000)), (11, range(6001))):
+        p = run.reps_path("H01", "STD", branch, tmp_path, "heldout-a")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("".join(json.dumps({"rep": r, "code": code, "label": "confirmation"}) + "\n" for r in reps))
+    dev: list = []
+    found = report_heldout.collect(1, tmp_path, "heldout-a", dev)
+    v = found[("H01", "STD")]
+    assert sum(1 for r in v if r.get("pooled_rerun")) == 6000 and len(v) == 8000
+    assert any("beyond the count 6000" in d for d in dev)                       # rep 6000 of the re-run is not used
+
+
+# ------------------------------------------------------------------ F7: adopted files tracked and identical at HEAD
+
+def _repo(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for rel in (v3_guard.RECORD,) + v3_guard.GUARDED:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(f"{rel}\n")
+    return tmp_path
+
+
+def _commit(root):
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"],
+                   check=True)
+
+
+def test_f7_adopted_files_must_be_tracked_and_identical_at_head(tmp_path):
+    root = _repo(tmp_path)
+    assert any("not tracked" in p for p in v3_guard.not_at_head(root))           # untracked copies do not count
+    _commit(root)
+    assert v3_guard.not_at_head(root) == []
+    (root / v3_guard.TEXTS[0]).write_text("edited\n")
+    assert v3_guard.not_at_head(root) == [f"{v3_guard.TEXTS[0]}: differs from HEAD"]
+
+
+def test_f7_an_untracked_file_makes_the_tree_dirty(tmp_path):
+    root = _repo(tmp_path)
+    _commit(root)
+    assert runlog.git_state(root)["dirty"] is False
+    (root / "docs/manhattan/stray_copy.md").write_text("x\n")
+    assert runlog.git_state(root)["dirty"] is True
+    (root / "docs/manhattan/stray_copy.md").unlink()
+    (root / "results/manhattan_sim").mkdir(parents=True)
+    (root / "results/manhattan_sim/runs.jsonl").write_text("{}\n")             # the runner's own outputs are not dirt
+    assert runlog.git_state(root)["dirty"] is False
+
+
+def test_f7_a_confirmation_run_refuses_when_the_adopted_files_are_not_at_head(gate, monkeypatch):
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: ["docs/manhattan/SIM_PREREG_v3.md: not tracked"])
+    why = _why(gate, scenario="H01", size="STD", reps=2000, confirm=1, prereg_version="v3")
+    assert "committed at the tagged commit" in why

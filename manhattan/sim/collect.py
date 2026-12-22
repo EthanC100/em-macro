@@ -49,7 +49,7 @@ FILL = 0.6                          # a piece is sized to this share of what a j
 DEFAULT_SECONDS = {"v1-STD": 110.0, "v1-LONG": 70.0, "D11": 380.0, "twin": 320.0, "HB": 1500.0,
                    "v3-A": 5.0, "v3-B": 300.0, "v3b-twin": 330.0, "v3b-D11": 400.0}       # v3 route A has no bootstrap (about 2 s measured); D12 has 1,050 families
 TIMING_KEYS = ("seconds",)          # any key containing one of these is a timing, not a result
-IDENTITY_KEYS = ("run_id", "commit")
+IDENTITY_KEYS = ("run_id", "commit", "label")      # what a record was made as is identity, not a result
 
 
 class Refused(RuntimeError):

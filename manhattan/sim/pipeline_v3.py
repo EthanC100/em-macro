@@ -69,12 +69,10 @@ DROP_PREFIXES = ("m3_", "m4_", "rw_adm_any_", "m1_i_", "scr_rej_i_", "scr_false_
 
 
 def adopted(root: Path = prereg.ROOT) -> bool:
-    """True once Ethan has committed SIM_PREREG_v3.md and PROTOCOL_v4.0.md with their hash record, and it verifies."""
-    record = root / RECORD
-    if not record.exists():
-        return False
-    names = {rel for _, rel in prereg.read_record(record)}
-    return set(FILES) <= names and not prereg.verify(record, root)
+    """True once Ethan has committed SIM_PREREG_v3.md and PROTOCOL_v4.0.md with their hash record, the record also
+    lists every fence, verdict and code file of the v3 routes (``v3_guard.GUARDED``), and every hash verifies."""
+    from . import v3_guard
+    return v3_guard.adopted(root)
 
 
 def size_of(size_name: str) -> world.Size:
@@ -304,10 +302,15 @@ def run_replication_b(scenario_id: str, size_name: str, rep: int, *, branch: int
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["verify"]:
-        ok = adopted()
-        print("simulation pre-registration v3 and Protocol v4.0: " + ("adopted, hashes verify" if ok else
-              f"NOT adopted (no verifying {RECORD})"))
-        return 0 if ok else 1
+        from . import v3_guard
+        bad = v3_guard.problems()
+        print("simulation pre-registration v3 and Protocol v4.0: " + ("adopted, hashes verify" if not bad else
+              "NOT adopted: " + "; ".join(bad[:5]) + (f" (+{len(bad) - 5} more)" if len(bad) > 5 else "")))
+        return 0 if not bad else 1
+    if argv[:1] == ["record"]:              # Ethan, at adoption: python -m manhattan.sim.pipeline_v3 record > RECORD
+        from . import v3_guard
+        sys.stdout.write(v3_guard.record_text())
+        return 0
     print(__doc__)
     return 2
 

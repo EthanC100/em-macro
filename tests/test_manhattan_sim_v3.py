@@ -69,26 +69,43 @@ def test_the_runner_refuses_route_a_until_adopted(tmp_path):
     assert collect.find_pieces(tmp_path) == [tmp_path]
 
 
-def test_adoption_needs_both_files_in_a_verifying_record(tmp_path):
-    (tmp_path / "docs/manhattan").mkdir(parents=True)
-    assert not p3.adopted(tmp_path)
-    for rel in p3.FILES:
-        (tmp_path / rel).write_text("text\n")
-    import hashlib
-    lines = [f"{hashlib.sha256((tmp_path / rel).read_bytes()).hexdigest()}  {rel}" for rel in p3.FILES]
-    (tmp_path / p3.RECORD).write_text("\n".join(lines) + "\n")
+def test_adoption_needs_every_guarded_file_in_a_verifying_record(tmp_path):
+    """Route A review F3: the record covers the two texts and every fence, verdict and code file of the v3 routes."""
+    from manhattan.sim import v3_guard
+    assert not p3.adopted(tmp_path) and set(p3.FILES) <= set(v3_guard.GUARDED)
+    for rel in v3_guard.GUARDED:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(f"content of {rel}\n")
+    texts_only = "".join(l for l in v3_guard.record_text(tmp_path).splitlines(True) if l.split()[1] in p3.FILES)
+    (tmp_path / p3.RECORD).write_text(texts_only)
+    assert not p3.adopted(tmp_path)                                    # the two texts alone no longer adopt
+    (tmp_path / p3.RECORD).write_text(v3_guard.record_text(tmp_path))
+    assert p3.adopted(tmp_path) and v3_guard.problems(tmp_path) == []
+    for rel in (p3.FILES[0], "manhattan/sim/report_heldout.py", "manhattan/sim/runlog.py", "manhattan/sim/criteria.py"):
+        old = (tmp_path / rel).read_text()
+        (tmp_path / rel).write_text("edited\n")                       # a verdict or fence file edited after adoption
+        assert not p3.adopted(tmp_path), rel
+        (tmp_path / rel).write_text(old)
     assert p3.adopted(tmp_path)
-    (tmp_path / p3.FILES[0]).write_text("edited\n")
-    assert not p3.adopted(tmp_path)
 
 
 def test_the_route_a_report_reads_v3_records(tmp_path):
     from manhattan.sim import report_v3
     for sid, z in (("D13null", "CAMP1"), ("D04", "STD")):
         run.run_scenario(sid, z, 2, label="test", prereg_version="v3", out=tmp_path, quiet=True)
-    text, summary = report_v3.build(tmp_path)
+    text, summary = report_v3.build(tmp_path)          # route A review F6: test records before adoption never count
+    assert summary["runs"] == {} and len(summary["deviations"]) == 2 and "does not verify" in text
+    monkeypatch_adopt = pytest.MonkeyPatch()
+    monkeypatch_adopt.setattr(p3, "adopted", lambda root=None: True)
+    try:
+        for sid, z in (("D13null", "CAMP1"), ("D04", "STD")):
+            run.run_scenario(sid, z, 2, label="pilot", prereg_version="v3", out=tmp_path / "a", quiet=True)
+    finally:
+        monkeypatch_adopt.undo()
+    text, summary = report_v3.build(tmp_path / "a")
     assert "### D13null at CAMP1 (2 of 2000 replications)" in text and "### D04 at STD (2 of 2000 replications)" in text
-    assert "**Incomplete" in text and "not adopted" in text and summary["failures"] == []
+    assert "**Incomplete" in text and "does not verify" in text and summary["failures"] == []
+    assert summary["all_required_pass"] is False
     rows = {r["what"]: r for r in summary["runs"]["D13null_CAMP1"]["rows"]}
     assert rows["forward FDR, enrolment E-ALL (equal γ split), year 10"]["required"] is True
     assert rows["forward FDR, enrolment E-ALL (equal γ split), year 10"]["verdict"].startswith("pilot")
@@ -129,8 +146,9 @@ def test_the_route_b_report(tmp_path, monkeypatch):
     from manhattan.sim import report_v3
     monkeypatch.setitem(world.SIZES, "STD", SMALL)
     monkeypatch.setitem(p3.SIZES, "CAMP", world.Size("CAMP", 3, 3, 3, 2, 6, 4, 300))
+    monkeypatch.setattr(p3, "adopted", lambda root=None: True)     # records made after adoption, as a pilot
     for sid, z in (("D07ah", "STD"), ("D12", "CAMP")):
-        run.run_scenario(sid, z, 2, label="test", prereg_version="v3b", out=tmp_path, quiet=True)
+        run.run_scenario(sid, z, 2, label="pilot", prereg_version="v3b", out=tmp_path, quiet=True)
     text, summary = report_v3.build_b(tmp_path)
     assert "### D07ah at STD (2 of 400 replications)" in text and "### D12 at CAMP (2 of 2000 replications)" in text
     assert "prewhitened hedge-aware test (v4.0 C6): SPA size at 0.05" in text and summary["failures"] == []
