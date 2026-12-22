@@ -426,6 +426,50 @@ marked served):
     (the original's own assert failed).
   - Every bundle registers the primary binding (c1 × equal) that chat 03's `screen_stages` requires (tested).
 
+- Drift hold (below): B1-F03 and B4-F226 are not converted, pending a decision. Coverage is **45.2%**.
+
+| | total | convertible today | share |
+|---|---|---|---|
+| hypotheses | 316 | 137 | 43.4% |
+| variants | 17,205 | 8,151 | 47.4% |
+| executables | 1,000,080 | 451,824 | 45.2% |
+
+125 families, 168 HTE specs, 29,656 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+
+| not convertible: reason | hypothesis-universes | executables |
+|---|---|---|
+| awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 95 | 258,768 |
+| EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 30 | 54,096 |
+| record calendar or holiday anchor | 22 | 46,224 |
+| not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
+| declared non-price series (capture/vintages: chat 03) | 10 | 24,960 |
+| declared series unserved: not captured | 10 | 18,240 |
+| declared series unserved: licensed | 7 | 9,840 |
+| declared series unserved: no panel domain (fx_risk_betas) | 4 | 9,216 |
+| derived column, spread instrument or unmapped label | 2 | 8,352 |
+| series_xs on a characteristic needing volume, open interest or an outside factor | 4 | 8,064 |
+| held: implemented signal drifts from the stated mechanism (decision pending) | 3 | 6,240 |
+| ES (equity) | 1 | 4,320 |
+| ZQ2 (second fed funds contract: 03-D21) | 2 | 2,304 |
+| declared series unserved: no free fixing | 2 | 1,536 |
+| declared series unserved: no adapter | 1 | 960 |
+
+**Drift self-review, batches 1-6** (master's request, 22 December). Every hypothesis's stated mechanism was checked
+against its implemented signal after the day's interface changes. Nothing was fixed silently.
+
+| family | drift | severity | status |
+|---|---|---|---|
+| B1-F03 (forced selling after downgrades reverses, sign +) | chat 03's `rating_action` event carries a signed direction. Read through `value_known`, the family goes **short after a downgrade** and also trades upgrades: the opposite of its mechanism. The mechanism needs downgrades only, entered long (+1) | high | **held** (`DRIFT_HOLD`); proposal: an event filter `direction = -1` and a constant +1 value (a mapping change on chat 03's side, or a `fam_event` option) |
+| B4-F226 (drift after unscheduled policy moves, sign +) | the direction is +1 hike / -1 cut, in rate terms; the family trades bond futures, in price terms, so it would buy bonds after a hike | high | **held**; proposal: multiply the direction by -1 for price-quoted instruments (declared in the hypothesis), or restate the sign |
+| B1-F40, B1-F49 (gold/silver, wheat/corn ratios) | declared as the log ratio of front settlements; implemented on same-contract PIT log prices, which have no roll jumps | low | converted; declared (03-D18). The mechanism is unchanged |
+| H.10 drivers (B3-F134, F143, F167-F170, B4-F212, F214, F233) | declared as H.10 noon buying rates; served by the panel's fx_spot series, whose fixing source and time are chat 03's, so the timing differs by hours | low | converted; needs a sentence in each data note when chat 03 fixes the fx_spot sources |
+| every declared-series family | one vintage (F6): first-published values only, so a revision never enters | low | converted; stated in DECLARED_SERIES.md and the manifest's `vintage_rule`. No family's mechanism is about revisions, except B6-F258, whose series is itself the WASDE revision |
+| fam_lead / fam_spread families | `max_age_days` is dropped on price panels (a daily price is never stale) | none | documented approximation |
+| fam_window families | anchors use the panel's session calendar, so an anchor on an exchange holiday falls on the session before | low | documented approximation |
+| B6-F252 (hurricane landfalls), B4-F227, B4-F228, B5-F249 | events without a direction read value 1 (category for landfalls, positive), so positions follow the family sign | none | converted where the roots are held |
+| B6-F259 (tariffs, sign -) | direction +1 = tariff imposed or raised, giving short soybeans: the mechanism's direction | none | converted |
+
 **Unserved declared series, by chat 03's reason** (for the master's capture decisions). "Reading them" counts
 every hypothesis-universe that reads at least one reference with that reason. "Blocked only by this" counts those
 that would convert if it were served.

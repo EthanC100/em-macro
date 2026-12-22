@@ -425,3 +425,10 @@ def test_every_bundle_registers_the_primary_binding_for_chat_01s_stages():
         key = (r["hte_spec"], json.dumps(r["params"], sort_keys=True))
         pts.setdefault(key, set()).add((r["cost"], r["sizing"]))
     assert all(("c1", "equal") in v for v in pts.values())
+
+
+def test_families_held_for_drift_are_not_converted():
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys=set(HB.DRIFT_HOLD))
+    rows = [r for r in man["rows"] if r["hte_domain"] is not None]
+    assert rows and all(not r["converted"] and r["reason"].startswith("drift:") for r in rows)

@@ -132,6 +132,16 @@ HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"      # chat 03's declared calendar 
 # the column (the rehearsal layout's fictitious roots, for one), so the converter does not register it there.
 NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "pgm": ("PA", "PL"),
                 "sep_dots_gap": ("ZQ",), "ust_ret_since_foreign_close": ("ZN",)}
+# Families whose implemented signal no longer matches their stated mechanism after the interface changes of
+# 2026-12-21 (chat 02's drift self-review, README). They are not converted until the master decides; nothing is
+# changed silently.
+DRIFT_HOLD = {
+    "B1-F03": "drift: chat 03's rating_action event carries a signed direction (+1 upgrade, -1 downgrade); with sign + "
+              "the family would go short after a downgrade and trade upgrades, the opposite of its mechanism "
+              "(buy the forced selling after downgrades)",
+    "B4-F226": "drift: chat 03's unscheduled move direction is +1 hike / -1 cut (rate terms); the family trades bond "
+               "futures (price terms), so with sign + it would buy bonds after a hike, against its drift mechanism",
+}
 # Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
 # reason. They stay unconverted until the named input is served.
 REJECTED_PROXIES = {
@@ -1249,6 +1259,10 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                              "reason": f"domain {h['domain']} has no HTE panel domain (no EM swap source, 03-D9)"})
                 continue
             for uni in [h["universe"], *(h.get("alt_universes") or [])]:
+                if f["key"] in DRIFT_HOLD:
+                    rows.append({"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom,
+                                 "converted": False, "reason": DRIFT_HOLD[f["key"]]})
+                    continue
                 tname, grid = _grid_and_template(h, dom, layout, root_map, unis, uni)
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
                 if tname is None:
@@ -1377,6 +1391,7 @@ _BUCKETS = (
     ("warm-up", "look-back above the warm-up limit"),
     ("named column", "runner-side named column whose input roots the panel lacks"),
     ("rejected proxy", "served proxy rejected by chat 02 (mechanism changes)"),
+    ("drift:", "held: implemented signal drifts from the stated mechanism (decision pending)"),
     ("series_xs characteristic", "series_xs on a characteristic needing volume, open interest or an outside factor"),
 )
 
