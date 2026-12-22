@@ -2,8 +2,8 @@
 c31a8ea). Findings G1-G3 and the answers to master's four questions are in docs/manhattan/STARTUP_STATE_REVIEW.md
 (section "E1-E5 fix").
 
-Skips where the step is absent (this branch). G1-G3 are strict xfails at 6d07f1b: when one is fixed, its test
-passes and the strict mark fails the run, so the fix must remove the mark. The control documents that the E2 test
+Skips where the step is absent (this branch). G1-G3 were strict xfails at 6d07f1b; chat 03 removed the marks
+at the fix. The control documents that the E2 test
 still catches the original bug. Synthetic returns only; records are built in a rehearsal (unsealed)."""
 from __future__ import annotations
 
@@ -89,8 +89,6 @@ def test_g0_control_the_e2_test_still_catches_the_original_bug():
     assert {k: v for k, v in bn.items() if k in b1} == b1          # first-seen days keep it
 
 
-@pytest.mark.xfail(strict=True, reason="G1: a whole week that arrives late is counted twice in its scale: the late "
-                                       "days add to mult and the open week adds sqrt(weeks spanned)")
 def test_g1_a_late_whole_week_is_scaled_once():
     """3.1 section 6.6: a gap of k weeks enters as one period with scale s·sqrt(k). Here every day of one forward
     week is first seen after the week was due. late_shift moves the five values into the next week (mult 6 on its
@@ -110,8 +108,6 @@ def test_g1_a_late_whole_week_is_scaled_once():
     assert abs(ratio - math.sqrt(2)) < 0.15, f"s_w ratio {ratio:.3f}; ten days of returns need sqrt(2) = 1.414"
 
 
-@pytest.mark.xfail(strict=True, reason="G2: after a conflict the step keeps writing later weeks and e-LOND steps "
-                                       "built on the recomputed week, not on the stored one")
 def test_g2_no_later_week_is_built_on_a_rejected_week():
     """Master's question 3. The Store keeps the stored week and appends a conflict (store._append_local), but the
     step recomputes every week from tonight's series; it never reads the sealed stored week. Every later week and
@@ -137,8 +133,6 @@ def test_g2_no_later_week_is_built_on_a_rejected_week():
     assert later == [], f"{len(later)} later records built on the rejected week"
 
 
-@pytest.mark.xfail(strict=True, reason="G3: one family whose start-up never arrives blocks every e-LOND step, for "
-                                       "every freeze, for ever")
 def test_g3_one_waiting_family_does_not_block_e_lond_for_ever():
     """Master's question 4. F-XB's member never appears in the series (its predictions failed, say). E4 writes
     nothing for F-XB, and while any family waits no e-LOND step is written, so F-XA's evidence never reaches
@@ -150,3 +144,52 @@ def test_g3_one_waiting_family_does_not_block_e_lond_for_ever():
     assert any(it.type == "eprocess_week" for it in its)            # F-XA's own weeks are written
     assert c["families_waiting"] == 1
     assert any(it.type == "eprocess_elond" for it in its), "no e-LOND step a year after the freeze"
+
+
+# ------------------------------------------------- confirm review of 21fd6ae (STARTUP_STATE_REVIEW, section H)
+
+def _two_families_stored(nights):
+    """Night 1: F-XA and F-XB written into a store. Then ``nights``: [(days after night 1, series builder)]. Returns
+    the store and, per later night, the e-LOND step keys that are new (not stored before that night)."""
+    B = np.random.default_rng(9).normal(0.001, 0.006, len(DAYS))
+    fr = _freeze(["XA", "XB"])
+    st = _Store()
+    n1 = _week_last(20) + 1
+    a1 = _due(_week_last(19))
+    with ER.rehearsal():
+        i1, _ = ES.weekly_intents([fr], {"XA": (ISO[:n1], A[:n1], ISO[:n1]), "XB": (ISO[:n1], B[:n1], ISO[:n1])},
+                                  a1, have=st.get)
+    st.write(i1)
+    new = []
+    for extra, build in nights:
+        n = _week_last(20 + extra // 7) + 1
+        with ER.rehearsal():
+            its, _ = ES.weekly_intents([fr], build(n, B), a1 + timedelta(days=extra), have=st.get)
+        new.append([it.key for it in its if it.type == "eprocess_elond" and st.get(it.key) is None])
+        st.write(its)
+    return new
+
+
+@pytest.mark.xfail(strict=True, reason="H1: a member that stops having a series after its family's weeks were "
+                                       "stored makes the family idle at wealth 1 from its first week; every stored "
+                                       "e-LOND step then conflicts and no new step is ever written (G3 again)")
+def test_h1_a_member_that_drops_out_later_does_not_stall_e_lond():
+    """F-XB's member has a series on night 1 (its weeks and the e-LOND steps are stored), then none (its
+    prediction stopped, or its attempt fails every night). F-XA keeps recording. Within a quarter, some new e-LOND
+    step should be written."""
+    new = _two_families_stored([(k, lambda n, B: {"XA": (ISO[:n], A[:n], ISO[:n])}) for k in (30, 60, 90)])
+    assert any(new), "no new e-LOND step in 90 days after F-XB's member dropped out"
+
+
+@pytest.mark.xfail(strict=True, reason="H2 (proposal, master's decision): one family's conflict stops e-LOND for "
+                                       "every family until the custodian resolves it")
+def test_h2_one_familys_conflict_does_not_stop_e_lond_for_the_others():
+    """G2's stop, as built, is global. The narrower proposal: the conflicted family is frozen from the conflicting
+    week at its previous week's state (certified equal to the stored one, because every earlier week's digest
+    matched tonight), on a public stop record, and e-LOND continues for everyone."""
+    def moved(n, B):
+        a = A.copy()
+        a[_week_last(5) - 1] += 0.01                          # an on-time value of a stored F-XA week differs
+        return {"XA": (ISO[:n], a[:n], ISO[:n]), "XB": (ISO[:n], B[:n], ISO[:n])}
+    new = _two_families_stored([(k, moved) for k in (30, 60, 90)])
+    assert any(new), "no new e-LOND step in 90 days after one family's conflict"

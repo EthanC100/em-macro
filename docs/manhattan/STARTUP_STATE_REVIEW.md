@@ -278,3 +278,101 @@ Test: `test_g2_no_later_week_is_built_on_a_rejected_week`.
    e-LOND.
 
 Test: `test_g3_one_waiting_family_does_not_block_e_lond_for_ever`.
+
+## Confirm review of the U1-U9 and G0-G3 fixes (claude/m03-data-fills @ 21fd6ae, readiness §2e)
+
+Added on 22 December 2026 at master's request. My three test files are synced to chat 03's versions at 21fd6ae, with
+every earlier xfail removed. Two new strict xfails are added: H1 and H2. At 21fd6ae, 14 tests pass and the 2 xfails
+fail on their own assertions (checked with `--runxfail`).
+
+**The three test edits.**
+- **(a) U1. Accepted, with a caveat.** `split(res, freeze_day)` takes the anchor from its caller. A caller that
+  passed the first observation would pass this test. The anchor is now in the runner patch, which uses
+  `reg["registration_utc"][:10]`, and in the step, which uses `enrolment_time`. See H3. The `bounds` assertions
+  keep the declared read honest.
+- **(b) U7. Accepted.** `startup_digest` covers dates and net values, canonically rounded. The reconstructed flags
+  are not bound by the digest, so only their public count (`startup_reconstructed_days`) depends on them. That is
+  acceptable, because the flags feed no computation.
+- **(c) E4. Accepted.** It now follows the G3 decision:
+  - one public `eprocess_coverage` record with the burn-in components;
+  - no bet in a burn-in week;
+  - `series` refuses while the flag is off.
+
+**The freeze-to-first-observation days: excluded cleanly.**
+
+Probe: freeze 13 November 2026, first observation 14 December, read from 830 weekdays before the freeze. The read
+starts on 8 September 2023 (830 sessions before the freeze). The state is the 756 sessions up to 12 November. No
+day in [13 November, 13 December] is in the series, and the first forward day is 14 December.
+
+The left-out days are not on the family's calendar at all, so they are neither returns nor gaps. G1's
+"trading days covered" counts only days that are in the series.
+
+One note: the first observation's own day is in the series as the first forward day, although `forward.plan`'s
+observations start the session after it. It is a legitimate forward return (its position was decided at the
+previous close, and the return is realised after the freeze). It is also consistent across nights. But the
+e-process and the observation ledger then differ by that one day, so state it in the readiness document.
+
+**H1 (blocker). A member that drops out after its weeks are stored stalls e-LOND for ever. This is G3 again, by
+another route.**
+- A member with no series tonight makes its family idle at wealth 1 **from its first test week**. That is right
+  for a family that never wrote a week. It is wrong for one whose weeks and e-LOND steps are already stored.
+- Every night the recomputed path differs from the stored steps, the first stored step conflicts, and the loop
+  stops.
+- Probe: F-XA and F-XB are stored over 20 weeks, then XB has no series. On nights +30, +60 and +90, F-XA's weeks
+  are written, but every night e-LOND re-writes one conflicting stored step and **never writes a new one**.
+- A transient failure is milder: one night of a member missing records a spurious conflict and skips that night's
+  e-LOND.
+- The runner cannot idle the family "from where it was", because its earlier wealth is in sealed records, and the
+  missing member's past series is not computed tonight.
+
+**Fix:** compute every **enrolled** member's e-process series every night from the first-seen captures, whether or
+not its forward attempt ran tonight. The series is a deterministic function of the captures and the frozen
+executable, and §6.6 never drops a member's observations. An instrument that stops trading enters at its final
+value. Then a missing series means only that the computation failed tonight. In that case:
+- skip that night's e-LOND step and raise the alarm (a bounded, operator-visible pause);
+- keep idle-at-1 for families with **no** stored week.
+
+Test: `test_h1_a_member_that_drops_out_later_does_not_stall_e_lond`.
+
+**H2 (G2's stop is global). Yes, one conflict stops e-LOND for every family until resolved.**
+`weekly_intents` returns before the e-LOND loop when `families_stopped > 0`. A coverage-record conflict does the
+same.
+
+**Narrowest safe alternative.** It can be done without opening a sealed value:
+- When family F conflicts at week k, every earlier week of F was recomputed tonight and **matched its stored
+  digest**. So the recomputed state at week k−1 equals the stored one: the digest certifies it.
+- Freeze F at that state from week k on: wealth constant, no bet. Write a **public `eprocess_stop` record**
+  (family, week k).
+- `elond_path` reads the stop records from the ledger, so every later night reproduces the same idle path even if
+  the recomputation later matches again. e-LOND continues for everyone.
+- While F is stopped, allow no new claim for F. Its frozen e-value is still valid, because a stopped
+  supermartingale stays one, but the conflict needs the custodian first.
+- Resuming F is a custodian decision on a later public record. It never rewrites what was written.
+- Only a conflict in an **e-LOND step itself** while every family's weeks matched means a global fault, such as the
+  code or the freeze order changing. That case should keep the global stop.
+
+The same freeze-at-k−1 mechanism also gives a better H1 fallback than wealth 1, for a family whose earlier weeks
+still recompute.
+
+Test: `test_h2_one_familys_conflict_does_not_stop_e_lond_for_the_others` (strict xfail, pending master's decision).
+
+**H3 (condition for U8). One anchor day.**
+- The runner anchors a prediction's state to its registration day (`registration_utc`, the later of the merge and
+  the witness).
+- The step checks the state, and starts the test weeks, from the family's `enrolment_time` in the freeze record.
+- If the freeze-night computation (U8) ever writes an `enrolment_time` on a different day from a member's witnessed
+  registration day, `matches_freeze` fails for good, and the member's family is idle. That could happen with a late
+  witness, or with a batch frozen on another day.
+
+Build U8 so that the freeze record takes each member's registration day and refuses a batch whose members disagree.
+Test that in U8's own tests.
+
+**U8 (open).** The freeze-night computation is not built: it needs the core-factor captures. Until it exists,
+nothing writes the sealed start-up or the factors. The nightly U8 check is wired and fails closed per family.
+
+**Verdict: not yet READY TO ENABLE.**
+- **H1 is a blocker:** a single enrolled member losing its series stalls e-LOND for every family, permanently.
+- **H2 needs master's decision:** global stop versus the frozen-family alternative.
+
+Once H1 is fixed and H2 is decided: READY TO ENABLE once N1 is merged, the core factors are frozen, and the U8
+freeze-night computation is built with H3's single anchor.

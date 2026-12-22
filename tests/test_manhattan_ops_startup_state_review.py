@@ -2,8 +2,8 @@
 ``manhattan/ops/startup_state.py``). See docs/manhattan/STARTUP_STATE_REVIEW.md.
 
 Each test states the behaviour the proposal should have and was a strict xfail on e549a0a (U4 passes from
-6d07f1b): when a finding is fixed,
-its test starts passing and the strict mark fails the run, so the fix must remove the mark. The module is on
+6d07f1b). Chat 03 removed the marks at the fix; U1's test calls ``split`` with the freeze day (the fixed signature)
+and keeps both assertions. The module is on
 chat 03's branch only; on any branch without it, these tests skip. Synthetic data only."""
 from __future__ import annotations
 
@@ -30,8 +30,6 @@ def _iso(res):
     return [str(x)[:10] for x in res.dates.astype("datetime64[D]")]
 
 
-@pytest.mark.xfail(strict=True, reason="U1: the start-up window is anchored to the first observation, not the "
-                                       "freeze; a later first observation puts post-freeze test days in it")
 def test_u1_startup_days_are_pre_freeze_and_never_test_days():
     """A prediction may declare its first observation after the registration (``declared_first_observation``, or
     an execution lag of whole sessions). C9 rule 1 and 2: the start-up days are pre-freeze days and never enter
@@ -39,7 +37,9 @@ def test_u1_startup_days_are_pre_freeze_and_never_test_days():
     day after the freeze would be a test day as well."""
     first = date(2026, 12, 14)                                   # declared, a month after the freeze
     res = _res()
-    st = SS.split(res, first)
+    lo, hi = SS.bounds(FREEZE, first)                            # chat 03 (U1 fix): the read reaches the first
+    assert hi == first - timedelta(days=1) and lo < FREEZE       # observation, the state stops before the freeze
+    st = SS.split(res, FREEZE)                                   # the state is anchored to the freeze day
     days = _iso(res)
     fw = ER.first_test_week(days, FREEZE.isoformat())
     first_test_day = days[ER.weeks_of(days)[fw][0]]
@@ -47,8 +47,6 @@ def test_u1_startup_days_are_pre_freeze_and_never_test_days():
     assert max(st["dates"]) < first_test_day, "start-up days inside e-process test weeks"
 
 
-@pytest.mark.xfail(strict=True, reason="U2: startup_state.series ignores the flag; with it off the series takes "
-                                       "the signal warm-up's returns as start-up state")
 def test_u2_flag_off_series_takes_no_day_before_the_first_observation():
     """With ``ENABLED = False`` no start-up window is declared: the days before the first observation are the
     signal warm-up, whose returns are computed and discarded. The e-process series must not take them (or the
@@ -92,8 +90,6 @@ def test_u4_a_family_whose_members_use_two_calendars_still_bets():
     assert all(n > 20 for n in bets.values()), bets
 
 
-@pytest.mark.xfail(strict=True, reason="U6: assert_not_public misses values below 1e-4, which repr writes in "
-                                       "scientific notation and the Store writes in fixed point")
 def test_u6_the_public_check_sees_small_values_as_the_store_writes_them():
     from manhattan import spec as S
     import json
@@ -103,13 +99,11 @@ def test_u6_the_public_check_sees_small_values_as_the_store_writes_them():
         SS.assert_not_public({"net": [1.5e-05]}, [payload])
 
 
-@pytest.mark.xfail(strict=True, reason="U7: matches_freeze digests unrounded floats; a last-bit difference "
-                                       "between the freeze and a later night is a mismatch")
 def test_u7_a_last_bit_difference_still_matches_the_freeze():
     """Observations are rounded to 12 decimals before they are written or compared. The start-up part should be
     too, or a numpy/BLAS change between the freeze and a later night makes every check fail."""
     res = _res()
     st = SS.split(res, FREEZE)
-    frz = {"startup_sha256": {"XB-1": ER.public_digest(st)}}
+    frz = {"startup_sha256": {"XB-1": ER.startup_digest(st)}}          # chat 03: the freeze record's own digest
     nudged = NS(dates=res.dates, net=np.nextafter(res.net, 1.0))
     assert SS.matches_freeze(frz, "XB-1", SS.split(nudged, FREEZE))
