@@ -1167,3 +1167,13 @@ is not built, because JB is not in the subscription.
   days after the Tuesday at 18:00 New York (`release_lag_days=6`), the same rule as ICE's.
 - **Reconstructed start-up days (U8-3, master's rule):** a start-up day is reconstructed when its value's first-seen
   day is after that day's next session on the family calendar (or unknown); the freeze record counts them publicly.
+- **DM auction calendars** (`record:dm_auction_dates` -> `event:dmo_calendars:auction`, attribute country):
+  `calendar_adapters.finanzagentur_auctions` (Finanzagentur `emissionshistorie_en.xlsx`, auctions only, from Q4 2001:
+  known on the last weekday of the previous quarter, the stated publication of the quarterly calendar),
+  `dmo_auctions` (UK DMO report D2.1A, from April 1998: known on the Tuesday of the preceding week, when the DMO
+  announces auction details; this also covers auctions added mid-quarter) and `mof_auctions` (MoF
+  `Auction_Results_for_JGBs.xls`, all maturities: known on the previous weekday, since no calendar publication dates
+  exist before 2023). Never known on the auction day. Readers use the pinned optional openpyxl and xlrd. Up to 2019
+  the files hold 996 German, 720 UK and 1,687 Japanese auctions. Terms: the Finanzagentur permits reproduction with
+  the source stated; MoF is under Japan's Public Data License 1.0 (attribution); the DMO's terms page is behind a bot
+  check, so **Ethan: read the DMO terms before a capture** (likely the Open Government Licence, unconfirmed).

@@ -20,8 +20,9 @@ DOMAIN = {**{i["root"]: i["hte_domain"] for i in DRAFT if i.get("root") and i.ge
 def test_every_norgate_cumret_reference_but_one_is_a_panel_view():
     ans = {r: SC.panel_name(r) for r in REFS if r.startswith("norgate_cumret:")}
     left = {r: a for r, a in ans.items() if a["kind"] != "panel"}
-    assert set(left) == {"norgate_cumret:corr63_ES_TY"}, left          # not defined in chat 02's columns.py
-    assert left["norgate_cumret:corr63_ES_TY"]["reason"] == "needs_definition"
+    assert left == {}, left                    # corr63_ES_TY: chat 02's columns.py defines it now (63-row ES/ZN)
+    c = ans["norgate_cumret:corr63_ES_TY"]
+    assert c["view"] == "corr" and c["window"] == 63 and [x["root"] for x in c["legs"]] == ["ES", "ZN"]
 
 
 def test_each_leg_is_a_draft_root_in_its_own_domain_and_cross_domain_views_say_so():
@@ -83,7 +84,6 @@ def test_event_windows_and_the_typed_rest():
     hu = SC.panel_name("hurricane_landfalls:gulf")       # as-issued NHC advisories (calendar_adapters.nhc_landfalls)
     assert hu["kind"] == "event" and "capture" not in hu
     assert SC.panel_name("em_real_5y:BR")["reason"] == "not_captured"
-    assert SC.panel_name("record:dm_auction_dates")["reason"] == "not_captured"
+    assert SC.panel_name("record:dm_auction_dates")["kind"] == "event"          # DE, GB, JP adapters
     assert SC.panel_name("record:em_auction_dates")["reason"] == "manual_capture"
-    left = [r for r in REFS if SC.panel_name(r).get("reason") == "needs_definition"]
-    assert left == ["norgate_cumret:corr63_ES_TY"]
+    assert not [r for r in REFS if SC.panel_name(r).get("reason") == "needs_definition"]

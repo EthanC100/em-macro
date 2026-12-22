@@ -44,3 +44,16 @@ def test_markdown_and_csv_render(tmp_path):
     refs.write_text(json.dumps({"refs": [r["ref"] for r in rows]}))
     assert CT.main([str(refs), "--format", "csv", "--out", str(out)]) == 0
     assert out.read_text().splitlines()[0] == ",".join(CT.COLUMNS) and len(out.read_text().splitlines()) == 6
+
+
+def test_chat_02s_path_classification():
+    """Chat 02's rules (its README, "Chat 03's coverage table"): characteristics are runner characteristics,
+    EM-swap-only keys have no HTE domain, and nothing on the servable path needs a definition."""
+    rows = _rows()
+    assert rows["norgate_cumret:coskew252:CL"]["path"] == "runner characteristic (chat 02)"
+    assert rows["coskew252:FX_EURUSD"]["path"] == "runner characteristic (chat 02)"
+    assert rows["norgate_cumret:corr63_ES_TY"]["path"] == "panel (multi-leg)"
+    assert rows["em_fx_spot:BRL"]["path"] == rows["rating_actions:BRL5Y"]["path"] == "no HTE domain (03-D9)"
+    assert rows["norgate_cumret:CL"]["path"] == "panel" and rows["rrr_changes:BR"]["path"].startswith("no HTE")
+    assert not [r for r in rows.values() if r["reason"] in ("needs_definition", "unknown_key")
+                and r["path"] not in ("runner characteristic (chat 02)",)]

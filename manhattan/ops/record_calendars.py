@@ -244,6 +244,11 @@ ADAPTED = {
                                                          "announcement"),
     "ust_refunding_dates": ("event:treasury_ops:refunding", "Fiscal Data: the refunding statement day, known from "
                                                              "the previous statement"),
+    "dm_auction_dates": ("event:dmo_calendars:auction",
+                         "German, UK and Japanese government bond auctions from each office's free results file "
+                         "(calendar_adapters.finanzagentur_auctions, dmo_auctions, mof_auctions); known on the last "
+                         "weekday of the previous quarter (DE, from Q4 2001), the Tuesday of the preceding week (GB) "
+                         "or the previous weekday (JP), never on the auction day; attribute country"),
     "buyback_dates": ("event:treasury_ops:buyback", "Fiscal Data buybacks_operations, known on the operation day"),
 }
 # the other calendars: (kind, where or reason)
@@ -254,9 +259,6 @@ TYPED = {
                                     "roots have none (NaN); a spread takes its long leg's root"),
     "index_inclusion_dates": ("manual_capture", "index providers' announcements (JPM GBI-EM, FTSE WGBI, "
                                                 "Bloomberg): press releases, licence of the history unchecked"),
-    "dm_auction_dates": ("not_captured", "the DMOs' published auction calendars and results (Finanzagentur "
-                                         "Emissionsplanung, UK DMO gilt operations, MoF JGB auction results), all "
-                                         "free; event source dmo_calendars has no adapter yet (a new source)"),
     "em_auction_dates": ("manual_capture", "EM debt offices' auction calendars (one site per country, PDFs and "
                                            "press releases)"),
     "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),

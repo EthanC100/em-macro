@@ -495,3 +495,119 @@ def boc_meetings() -> list[tuple]:
     for d in BOC_UNSCHEDULED:
         out.append(("meeting", f"boc-{d.isoformat()}", d, d, {"bank": "boc", "kind": "unscheduled"}))
     return sorted(out, key=lambda e: e[2])
+
+
+# ------------------------------------------------------------------------------- DM auction calendars (master (ii))
+# ``dmo_calendars`` / ``auction`` events (attributes country, instrument, tenor) for chat 02's
+# ``record:dm_auction_dates``, from each office's free auction-results file. The event date is the auction day; the
+# known day is never the auction day itself, but a conservative bound on when the date was public:
+# - DE (Finanzagentur, ``emissionshistorie_en.xlsx``): the quarterly issuance calendar, "published separately at the
+#   end of the respective previous quarter" (finanzagentur.de, issuance calendar page): known on the last weekday of
+#   the previous quarter. Its press archive starts with the Q4 2001 calendar (25 September 2001), so earlier auctions
+#   are left out. Only auctions (process "Auc"), not syndications or own-holding taps.
+# - GB (UK DMO report D2.1A, outright gilt auctions from April 1998): "Full auction details ... announced at 3:30pm
+#   on the Tuesday of the week preceding the auction" (DMO remit 2003-04): known on that Tuesday. This also covers
+#   auctions added mid-quarter, which a quarterly-calendar rule would date too early.
+# - JP (MoF ``Auction_Results_for_JGBs.xls``, one sheet per maturity): no calendar publication dates before 2023,
+#   so known on the previous weekday (each offering is announced about one week before).
+
+
+def _excel_day(v) -> date | None:
+    if isinstance(v, datetime):
+        return v.date()
+    if isinstance(v, date):
+        return v
+    if isinstance(v, (int, float)) and v > 20000:
+        from datetime import timedelta
+        return date(1899, 12, 30) + timedelta(days=int(v))
+    return None
+
+
+def _last_weekday_before_quarter(d: date) -> date:
+    from datetime import timedelta
+    q0 = date(d.year, 3 * ((d.month - 1) // 3) + 1, 1)
+    e = q0 - timedelta(days=1)
+    while e.weekday() >= 5:
+        e -= timedelta(days=1)
+    return e
+
+
+def _tuesday_of_previous_week(d: date) -> date:
+    from datetime import timedelta
+    return d - timedelta(days=d.weekday() + 6)
+
+
+DE_CALENDARS_FROM = date(2001, 10, 1)
+
+
+def finanzagentur_auctions(rows) -> list[tuple]:
+    """Rows of the Finanzagentur's auction history (No., Date, ISIN, Bond, Coupon, Maturity, Maturity segment,
+    Issuance volume, Type, Issuance process, ...): German federal auctions from Q4 2001."""
+    out = {}
+    for r in rows:
+        r = list(r) + [None] * 10
+        d = _excel_day(r[1])
+        if d is None or str(r[9] or "").strip() != "Auc" or d < DE_CALENDARS_FROM:
+            continue
+        eid = f"de-{d.isoformat()}-{str(r[2]).strip()}"
+        out[eid] = ("auction", eid, d, _last_weekday_before_quarter(d),
+                    {"country": "DE", "instrument": str(r[3] or "").strip(), "tenor": str(r[6] or "").strip(),
+                     "rule": "known on the last weekday of the previous quarter (quarterly issuance calendar)"})
+    return sorted(out.values(), key=lambda x: (x[2], x[1]))
+
+
+def dmo_auctions(rows) -> list[tuple]:
+    """Rows of the UK DMO's report D2.1A (Auction Date, Gilt Name, ...): outright gilt auctions."""
+    out = {}
+    for r in rows:
+        if len(r) < 2:
+            continue
+        d = _excel_day(r[0])
+        name = str(r[1] or "").strip()
+        if d is None or not name:
+            continue
+        eid = f"gb-{d.isoformat()}-{re.sub(r'[^A-Za-z0-9]+', '_', name).strip('_')}"
+        out[eid] = ("auction", eid, d, _tuesday_of_previous_week(d),
+                    {"country": "GB", "instrument": name, "tenor": "",
+                     "rule": "known on the Tuesday of the preceding week (DMO: auction details announced then)"})
+    return sorted(out.values(), key=lambda x: (x[2], x[1]))
+
+
+def mof_auctions(sheets: dict) -> list[tuple]:
+    """``sheets``: {sheet name: rows} of the MoF's JGB auction results workbook; a row is (Issue Number, Auction
+    Date, Issue Date, ...). The sheet's English title (row 0, "30-year" in "３０年債（30-year）") is the tenor."""
+    out = {}
+    for name, rows in sheets.items():
+        rows = list(rows)
+        title = " ".join(str(x) for x in (rows[0] if rows else []))
+        m = re.search(r"\(([^()]+)\)|（([^（）]+)）", title)
+        tenor = (m.group(1) or m.group(2)).strip() if m else name
+        for r in rows:
+            if len(r) < 2 or _excel_day(r[1]) is None or not isinstance(r[0], (int, float)):
+                continue
+            d = _excel_day(r[1])
+            eid = f"jp-{d.isoformat()}-{re.sub(r'[^A-Za-z0-9]+', '_', tenor)}-{int(r[0])}"
+            out[eid] = ("auction", eid, d, _previous_weekday(d),
+                        {"country": "JP", "instrument": "JGB", "tenor": tenor,
+                         "rule": "known on the previous weekday (no calendar publication dates before 2023)"})
+    return sorted(out.values(), key=lambda x: (x[2], x[1]))
+
+
+def read_xlsx_rows(raw: bytes) -> list[tuple]:
+    """The first sheet of an .xlsx file (openpyxl, the pinned optional requirements-manhattan-data.txt)."""
+    try:
+        import openpyxl
+    except ImportError:
+        raise V.VintageError("reading .xlsx needs openpyxl (pip install -r requirements-manhattan-data.txt)") from None
+    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    return list(wb.worksheets[0].iter_rows(values_only=True))
+
+
+def read_xls_sheets(raw: bytes) -> dict:
+    """{sheet name: rows} of an old-format .xls file (xlrd, the pinned optional requirements-manhattan-data.txt)."""
+    try:
+        import xlrd
+    except ImportError:
+        raise V.VintageError("reading .xls needs xlrd (pip install -r requirements-manhattan-data.txt)") from None
+    book = xlrd.open_workbook(file_contents=raw)
+    return {sh.name: [sh.row_values(i) for i in range(sh.nrows)] for sh in book.sheets()}

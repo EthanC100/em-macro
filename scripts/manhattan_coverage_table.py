@@ -24,8 +24,32 @@ sys.path.insert(0, str(ROOT))
 from manhattan.ops import record_calendars as RC  # noqa: E402,F401  (registers the calendars)
 from manhattan.ops import source_catalogue as SC  # noqa: E402
 
-COLUMNS = ("ref", "key", "keying", "kind", "reason", "vintage", "capture", "intermediate", "sources",
+COLUMNS = ("ref", "key", "keying", "kind", "reason", "path", "vintage", "capture", "intermediate", "sources",
            "history_from", "name_or_view")
+# chat 02's classification (its README, "Chat 03's coverage table"): keys read only by EM-swap hypotheses have no HTE
+# domain (03-D9), nor do the EM-rates entities (a tenor suffix: BRL5Y) of these event keys
+EM_SWAP_ONLY = frozenset({"em_fx_spot", "em_real_5y", "rrr_changes"})
+EM_RATES_EVENT_KEYS = frozenset({"rating_actions", "rating_upgrades_ig", "em_eurobond_dates"})
+
+
+def path(ref: str, p: dict) -> str:
+    """How chat 02's converter reaches the reference: a runner characteristic its templates compute on the panel,
+    a panel cumulative return or multi-leg column, an event or record calendar, a series, or no HTE domain."""
+    import re
+    key, _, sub = ref.partition(":")
+    if key in EM_SWAP_ONLY or (key in EM_RATES_EVENT_KEYS and re.search(r"\d+Y$", sub)):
+        return "no HTE domain (03-D9)"
+    if p.get("reason") == "unknown_key" and (key in SC.PANEL_CHARACTERISTICS or key in SC.FX_CHARACTERISTICS):
+        return "runner characteristic (chat 02)"          # chat 02's internal "<char>:<instrument>" strings
+    if p.get("characteristic") or (p.get("kind") == "panel" and p.get("view") not in (None, "cum")
+                                   and key in ("norgate_cumret", "h10_logfx") and not p.get("legs")):
+        return "runner characteristic (chat 02)"
+    if p.get("kind") == "panel":
+        return "panel (multi-leg)" if p.get("legs") else "panel"
+    if key == "record" or ref.startswith("calendar:"):
+        return "record calendar" if p.get("kind") != "unserved" else p.get("reason", "")
+    return {"event": "event", "series": "series", "derived": "series (derived)",
+            "runner_derived": "runner derived"}.get(p.get("kind"), p.get("reason", ""))
 
 
 def _refs(path: Path) -> list[str]:
@@ -93,7 +117,7 @@ def row(ref: str) -> dict:
     starts = [f"{s} {SC.HISTORY_FROM[s]}" for s in sources if s in SC.HISTORY_FROM]
     return {"ref": ref, "key": p.get("key") or ref.partition(":")[0], "keying": p.get("keying", ""),
             "kind": p.get("kind", ""), "reason": p.get("reason", ""), "vintage": "; ".join(x for x in (p.get("vintage", ""), "revised history" if p.get("history_note") else "") if x),
-            "capture": p.get("capture", "").partition(":")[0], "intermediate": "yes" if p.get("intermediate") else "",
+            "path": path(ref, p), "capture": p.get("capture", "").partition(":")[0], "intermediate": "yes" if p.get("intermediate") else "",
             "sources": " ".join(sources),
             "history_from": "; ".join(starts),
             "name_or_view": p.get("name") or (f"{p.get('domain')}:{p.get('root')}" if p.get("root") else "")
@@ -114,8 +138,10 @@ def render(rows: list[dict], fmt: str) -> str:
     out = ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
     out += ["| " + " | ".join(str(r[c]).replace("|", "/") for c in COLUMNS) + " |" for r in rows]
     kinds = collections.Counter((r["kind"], r["reason"]) for r in rows)
+    paths = collections.Counter(r["path"] for r in rows)
     out += ["", f"**{len(rows)} references.** By kind:", ""]
     out += [f"- {k}{' (' + why + ')' if why else ''}: {n}" for (k, why), n in sorted(kinds.items())]
+    out += ["", "By chat 02's path:", ""] + [f"- {k}: {n}" for k, n in sorted(paths.items())]
     latest = sorted({r["key"] for r in rows if "latest-only" in r["vintage"]})
     revised = sorted({r["key"] for r in rows if "revised history" in r["vintage"]})
     if latest:

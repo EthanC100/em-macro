@@ -12,16 +12,16 @@ free source, (iii) licensed or impossible. Regenerate the table with `python scr
 | norgate_cumret (columns.py indices) | 3 | (i) | view `linear`: cattle_feeding_margin, oilshare, CC_minus_LCC_usd (GBP leg from H.10) |
 | norgate_cumret (period-to-date baskets) | 3 | (i) | view `ptd_basket`: TY_vs_world_mtd, cmdty_vs_ty_qtd, ES_vs_TY_mtd |
 | norgate_cumret:ZQ2 | 1 | (i) | the panel's ZQ2 spread root |
-| norgate_cumret:basismom (9 roots) | 9 | (i) for CL, CO, NG, HO, ZC, ZS, ZW, HG, GC; KC is (ii) | the root's M1M2 spread column; KC has no M1M2 spread in the panel |
-| norgate_cumret:corr63_ES_TY | 1 | undefined | not in chat 02's columns.py: chat 02 to define |
+| norgate_cumret:basismom (9 roots) | 9 | (i) | the root's M1M2 spread column (SPR_KC_M1M2 added for KC) |
+| norgate_cumret:corr63_ES_TY | 1 | (i) | view `corr` (63-row correlation of ES and ZN daily returns, each leg at its driver_shift), defined by chat 02 after this table was first written |
 | em_fx_spot | 9 | (i) | panel fx_spot root (FX_USDxxx) |
 | rrr_changes | 9 | (i) | event `cb_decisions:rrr_change:direction@country=XX` |
 | unscheduled_cb_moves | 4 | (i) | derived event (`vintages.with_unscheduled`) |
 | rating_actions, rating_upgrades_ig | 34 | event name ready; history a manual capture (licence unchecked) | event, `capture: manual` |
 | em_eurobond_dates | 5 | event name ready; manual capture (issuer press releases) | event, `capture: manual` |
 | export_bans, mine_disruptions, tariff_events, lng_train_starts | 6 | event name ready; manual capture (outcome-blind collection rule, for Ethan) | event, `capture: manual` |
-| hurricane_landfalls | 1 | (ii) NOAA HURDAT2 (free) | event, `capture: no adapter` |
-| record:dm_auction_dates | 1 | (ii) Finanzagentur, UK DMO, MoF JGB auction calendars (free) | unserved `not_captured` |
+| hurricane_landfalls | 1 | (i) | event from NHC's as-issued public advisories (`calendar_adapters.nhc_landfalls`); HURDAT2 not used (revised best track) |
+| record:dm_auction_dates | 1 | (i) since built | event `dmo_calendars:auction` from the Finanzagentur, UK DMO and MoF results files (REAL_DATA section 28) |
 | record:em_auction_dates | 1 | manual capture (one site per country) | unserved `manual_capture` |
 | em_real_5y | 9 | (ii)/(iii): no free official daily EM 5-year yield found | unserved `not_captured` |
 
@@ -37,3 +37,8 @@ domains. Values never enter this repository.
 **Still blocked by the panel, not by a definition:** roots awaiting the re-export (ZT, ZF, ZN, ZB, ZQ, CGB, FGBS, C,
 W, RC, XT, ZO, DC, OJ) and roots outside the subscription (JB, ALI). The answers name them; chat 02's executable
 counts decide what is servable today.
+
+**Chat 02's path column** (its README, "Chat 03's coverage table"): the table's `path` column classifies each ref the
+way chat 02's converter reaches it: runner characteristic, panel (one root or multi-leg), event, record calendar,
+series, or `no HTE domain (03-D9)` for keys read only by EM-swap hypotheses (em_fx_spot, em_real_5y, rrr_changes,
+and the EM-rates entities of ratings and eurobond dates). No ref on the servable path needs a definition.

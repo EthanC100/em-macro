@@ -751,6 +751,8 @@ PANEL_CHARACTERISTICS = {
 SIGNED_BASKETS = {"TY_vs_world_mtd": (("TY",), ("RX", "G", "JB"), "M"),
                   "cmdty_vs_ty_qtd": (("CL", "CO", "NG", "ZC", "ZW", "ZS", "HG", "SB"), ("TY",), "Q"),
                   "ES_vs_TY_mtd": (("ES",), ("TY",), "M")}
+# rolling correlations of two roots' daily returns (columns.py): name -> (label A, label B, window)
+CORR_COLUMNS = {"corr63_ES_TY": ("ES", "TY", 63)}
 # fixed-weight log indices of roots (columns.py): name -> ({label: weight}, {label: currency converted to USD})
 LINEAR_COLUMNS = {"cattle_feeding_margin": ({"LE": 1.0, "GF": -0.6, "ZC": -0.4}, {}),
                   "oilshare": ({"ZL": 1.0, "ZM": -1.0}, {}),
@@ -853,6 +855,11 @@ def cumret_answer(base: dict, sub: str) -> dict | None:
         return multi("ptd_basket", legs, period=period,
                      function=f"period-to-date ({period}) equal-weight basket difference of cum views; NaN if any leg "
                               "is NaN (columns.py)")
+    if sub in CORR_COLUMNS:
+        a, b, W = CORR_COLUMNS[sub]
+        return multi("corr", _legs({a: 1.0, b: 1.0}), window=W,
+                     function=f"{W}-row correlation of the two legs' daily log returns, each leg at its driver_shift "
+                              "(chat 02's columns.py)")
     if sub in LINEAR_COLUMNS:
         w, fx = LINEAR_COLUMNS[sub]
         return multi("linear", _legs(w, fx), function="sum of weight x cum view per leg (columns.py); an FX leg "
