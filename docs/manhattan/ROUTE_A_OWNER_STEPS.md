@@ -5,6 +5,8 @@ held-out set 1 (Protocol v4.0 draft C2; SIM_PREREG v3 draft §3). Written 2026-1
 below is Ethan's**: adoption, protection, merges, dispatch and tags. No session takes any of them (CLAUDE.md hard
 rules 1, 2 and 16). Times are Ethan's own time; machine time is listed separately.
 
+**Reviewed head: `35ac6c34`.** Chat 04's final gate check found route A safe to sign at commit `35ac6c34` (2026-12-22). Any later commit on the branch changes only this brief and the owner steps, and no guarded file. Check this before signing with `git diff --stat 35ac6c34 HEAD`.
+
 What is ready on branch `claude/m01-sim-recovery` (PR #123):
 
 - route A's development code: `manhattan/sim/pipeline_v3.py` (no SPA, equal γ split, D13, D12);

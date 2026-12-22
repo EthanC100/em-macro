@@ -1,6 +1,9 @@
 # Adoption brief: what you are signing
 
 > **Status: ready for adoption (2026-12-21).**
+>
+> **Reviewed head: `35ac6c34`.** Chat 04's final gate check found route A safe to sign at commit `35ac6c34` (2026-12-22). Any later commit on the branch changes only this brief and the owner steps, and no guarded file. Check this before signing with `git diff --stat 35ac6c34 HEAD`.
+>
 > - **The drafts are final.** Protocol v4.0 (C1–C5, C7, C9 and Annex A, the pre-screen stages; C6 is "not specified
 >   in 4.0"; C8 is unused, with its history in a separate notes file that is not frozen), SIM_PREREG v3 and route A's
 >   code, runner and workflow are finished. Chat 04's independent review of route A is fixed: sets bound to routes,
