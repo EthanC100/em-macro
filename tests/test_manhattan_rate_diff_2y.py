@@ -12,7 +12,7 @@ import pytest
 from manhattan.ops import source_catalogue as C
 from manhattan.ops import vintages as V
 
-SERVED = ("CA", "SE", "EU", "JP", "CH", "AU", "GB")
+SERVED = ("CA", "SE", "EU", "JP", "CH", "AU", "GB", "NO")
 ALL = ("AU", "BR", "CA", "CH", "CL", "CO", "CZ", "EU", "GB", "HU", "JP", "KR", "MX", "NO", "NZ", "PL", "SE", "TH",
        "ZA")
 
@@ -89,7 +89,7 @@ def test_every_new_source_is_a_market_yield_with_its_publication_lag():
         assert s.licence == "public" and s.revisions == "first_seen_only"
 
 
-def test_the_catalogue_serves_seven_of_nineteen_and_names_why_the_rest_are_not():
+def test_the_catalogue_serves_eight_of_nineteen_and_names_why_the_rest_are_not():
     got = {cc: C.panel_name(f"rate_diff_2y:{cc}") for cc in ALL}
     served = {cc for cc, r in got.items() if r["kind"] == "derived"}
     assert served == set(SERVED)
@@ -99,7 +99,7 @@ def test_the_catalogue_serves_seven_of_nineteen_and_names_why_the_rest_are_not()
         assert any(f"y2:{cc}" in [n for _, n in s.series_map] for s in V.SOURCES.values())
     for cc in set(ALL) - set(SERVED):
         assert got[cc]["kind"] == "unserved" and got[cc]["reason"] == "not_captured" and got[cc]["detail"]
-    assert "3, 5 and 10" in got["NO"]["detail"] and "key" in got["KR"]["detail"]
+    assert "key" in got["KR"]["detail"]
 
 
 def test_z5_the_rba_lag_widens_over_the_year_end():
@@ -109,3 +109,15 @@ def test_z5_the_rba_lag_widens_over_the_year_end():
     assert [V.lag_days(s, date(2019, m, d)) for m, d in ((12, 19), (12, 20), (12, 31), (1, 2), (1, 3))] == \
         [12, 16, 16, 16, 12]
     assert V.lag_days(V.SOURCES["mof_jgb_2y"], date(2019, 12, 24)) == 1          # other sources unchanged
+
+
+def test_norway_is_the_zero_coupon_2y_from_2015_with_labelled_sdmx_headers():
+    """Master's Z4 decision (b): rate_diff_2y:NO from Norges Bank's zero-coupon 2-year (from 2015-01-02), next-day
+    lag; the SDMX-CSV headers are labelled ("TIME_PERIOD:Time Period")."""
+    raw = ("STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,TENOR:Tenor,TIME_PERIOD:Time Period,"
+           "OBS_VALUE:Observation Value,DECIMALS:Decimals\n"
+           "dataflow,NB:GOVT_ZEROCOUPON(1.0): x,I,B: Business,2Y: 2 years,2015-01-02,0.893,3\n"
+           "dataflow,NB:GOVT_ZEROCOUPON(1.0): x,I,B: Business,2Y: 2 years,2015-01-05,,3\n").encode()
+    assert V.parse_vintage(V.SOURCES["norges_zc_2y"], raw) == [("y2:NO", date(2015, 1, 2), 0.893, None)]
+    s = V.SOURCES["norges_zc_2y"]
+    assert s.release_lag_days == 1 and "2015" in s.reference and s.families == ("rate_diff_2y",)

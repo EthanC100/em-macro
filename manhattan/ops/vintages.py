@@ -507,7 +507,9 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
             p = date.fromisoformat(p[:10]) if p else date(int(r["year"]), 12, 31)
             out.append((name, p, v, date.fromisoformat(r["load_time"].strip()[:10])))
     elif src.layout == "sdmx_csv":
-        # SDMX-CSV (Bundesbank, Norges Bank): KEY or SERIES_KEY, TIME_PERIOD, OBS_VALUE (one or many series)
+        # SDMX-CSV (Bundesbank, Norges Bank): KEY or SERIES_KEY, TIME_PERIOD, OBS_VALUE (one or many series).
+        # Norges Bank labels its headers "TIME_PERIOD:Time Period": keep the id before the colon
+        rows = [{(k.split(":")[0] if k else k): v for k, v in r.items()} for r in rows]
         if rows and not {"TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
             raise VintageError(f"{src.id}: not an SDMX-CSV layout")
         keycol = next((k for k in ("KEY", "SERIES_KEY") if rows and k in rows[0]), None)

@@ -324,6 +324,15 @@ V._reg(V.ReleaseSource("snb_2y", "Swiss National Bank (data portal)", "snb_csv",
                                  "not confirmed. The cube's history to 1988 was recomputed in 2025 when it replaced "
                                  "rendoblid/rendoblim (a methodology vintage; a per-day cross-sectional fit, so no "
                                  "later market data enters)"))
+V._reg(V.ReleaseSource("norges_zc_2y", "Norges Bank (data API)", "sdmx_csv", "daily", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       series_map=(("value", "y2:NO"),), families=("rate_diff_2y",),
+                       reference="data.norges-bank.no/api/data/GOVT_ZEROCOUPON/B.2Y?format=sdmx-csv: Norwegian government "
+                                 "zero-coupon yield, 2 years, from 2015-01-02 (the API's history). Published each "
+                                 "business day after 9:00 Oslo (Norges Bank's statistics page), so used from the next "
+                                 "day at 18:00 New York. A direct 2-year: no interpolation (02-D23 superseded). Before "
+                                 "2015 no history is served: the generic-yield history is not downloadable (one "
+                                 "attempt, 22 December 2026), so rate_diff_2y:NO starts in 2015"))
 V._reg(V.ReleaseSource("rba_2y", "Reserve Bank of Australia (table F2)", "rba_csv", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=12, layout_verified=True,
                        series_map=(("FCMYGBAG2D", "y2:AU"),), families=("rate_diff_2y",),
@@ -596,6 +605,7 @@ _DERIVED = {
     "rate_diff_2y:CH": {"op": "diff", "inputs": ["y2:CH", "ust_2y"]},
     "rate_diff_2y:AU": {"op": "diff", "inputs": ["y2:AU", "ust_2y"]},
     "rate_diff_2y:GB": {"op": "diff", "inputs": ["y2:GB", "ust_2y"]},
+    "rate_diff_2y:NO": {"op": "diff", "inputs": ["y2:NO", "ust_2y"]},       # from 2015 only (Z4)
     # Fed assets (millions) over nominal GDP (billions, SAAR), per cent
     "cb_balance_sheets:fed": {"op": "ratio_asof", "inputs": ["fed_assets", "us_gdp"], "scale": 0.001},
     "cp_spread": {"op": "diff", "inputs": ["cp_fin_3m", "tbill_3m"]},
@@ -642,8 +652,6 @@ _IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production inde
             "TH": "not in the OECD revisions database or the IMF production indexes; OIE's MPI site refuses automated "
                   "downloads and the BOT API needs a free key the owner would hold"}
 _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
-            "NO": "Norges Bank GOVT_GENERIC_RATES has 3, 5 and 10 years and bills, no 2-year tenor: a proxy or "
-                  "interpolation is chat 02's choice",
             "KR": "BOK ECOS (free API key needed; owner registers)", "TH": "BOT API (free API key needed)",
             "CL": "BCCh API (free registration needed)", "MX": "Banxico SIE (free token needed)",
             "CZ": "CNB ARAD (free API key needed)", "HU": "AKK benchmark yields (page moved; not found)",

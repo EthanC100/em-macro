@@ -1130,3 +1130,16 @@ dates, so each operation is taken as **known on the previous weekday** (approved
 public. Attributes are `bank`, `operation_type` and the maturity range. The BoJ leg (`record:purchase_ops_dates:boj`)
 is not built, because JB is not in the subscription.
 
+## 27. Norway's 2-year yield (chat 04's Z4, master's decision (b) and best-effort (c), 22 December 2026)
+
+- **`rate_diff_2y:NO`** is served from Norges Bank's zero-coupon 2-year yield
+  (`data.norges-bank.no/api/data/GOVT_ZEROCOUPON/B.2Y`, SDMX-CSV, no key), source `norges_zc_2y`. The history starts
+  on 2015-01-02. Norges Bank publishes each business day after 9:00 Oslo, so it is used from the next day at 18:00
+  New York (lag 1). This direct 2-year supersedes 02-D23's interpolation.
+- **Before 2015: none.** The API serves the generic 12-month bill and 3-year bond yields only from 2019. Norges Bank's
+  generic-yield page has no history download: one attempt on 22 December 2026 found only a JavaScript-rendered table
+  and monthly or annual averages. So `rate_diff_2y:NO` starts in 2015, and the interpolation op is not built
+  (master's rule).
+- `sdmx_csv` now accepts Norges Bank's labelled headers (`TIME_PERIOD:Time Period`).
+- 8 of 19 economies are served.
+
