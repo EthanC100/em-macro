@@ -1073,6 +1073,19 @@ def serving_events(ledger, sources: dict | None = None) -> EventTable:
     return tab
 
 
+# chat 04's E1 (master, 23 December 2026): an event whose ``announced`` comes from a RULE (the adapters' "rule"
+# attribute "known ...": OPEC one weekday before, the DE floor, "known from the previous release"), or from a
+# latest-only effective date (BIS policy rates), is not the source's own published fact. Such an event absent from
+# the source's first capture is known at the first capture holding it, never back-dated to its rule date (P1's
+# rule for events). ``announced`` back-dates only a published fact, or an event the first capture held
+RULE_DATED_SOURCES = frozenset({"bis_policy_rates"})
+
+
+def rule_dated(source_id: str, e) -> bool:
+    """Whether event ``e``'s ``announced`` is a rule's or a latest-only effective date (E1), not a published fact."""
+    return source_id in RULE_DATED_SOURCES or str(dict(e.attributes).get("rule", "")).startswith("known")
+
+
 def event_table(ledger, sources: dict) -> EventTable:
     tab = EventTable()
     first_day: dict = {}
@@ -1086,16 +1099,23 @@ def event_table(ledger, sources: dict) -> EventTable:
             if vs and vs[-1][1] == e:
                 continue
             prev = vs[-1][1] if vs else None
+            ruled = rule_dated(src.id, e) and seen != start         # E1: a rule date, absent from the first capture
             if vs and e.announced is not None and (prev.announced is None or e.announced > prev.announced):
                 # a later version with its own, later announcement (a new decision that changed an attribute;
                 # master's H2b): known from that announcement when backfilled, never before the version it replaces
                 ann = cal.next_session(e.announced)
-                d, rec = (max(ann, vs[-1][0]), True) if ann < start else (max(seen, ann, vs[-1][0]), False)
+                if ruled and ann < start:
+                    d, rec = max(seen, ann, vs[-1][0]), True
+                else:
+                    d, rec = (max(ann, vs[-1][0]), True) if ann < start else (max(seen, ann, vs[-1][0]), False)
             elif vs:                                     # a reschedule or correction: known when seen
                 d, rec = max(seen, vs[-1][0]), False
             elif e.announced is not None:
                 ann = cal.next_session(e.announced)      # announcement time unknown: usable the session after
-                d, rec = (ann, True) if ann < start else (max(seen, ann), False)
+                if ruled and ann < start:
+                    d, rec = max(seen, ann), True        # E1: known when first held, never at its rule date
+                else:
+                    d, rec = (ann, True) if ann < start else (max(seen, ann), False)
             else:                                        # no announcement date: known when seen, never earlier
                 d, rec = seen, seen > e.event_date
             vs.append((d, e, rec))

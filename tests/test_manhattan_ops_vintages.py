@@ -270,3 +270,27 @@ def test_sahm_realtime_uses_each_vintage_as_published():
     out = V.sahm_realtime(snaps)
     assert out[0] == (D(2019, 6, 7), months[-2], 0.2)                    # (4 + 4 + 4.6) / 3 - 4: what was seen
     assert out[1] == (D(2019, 7, 5), months[-1], 0.1)                    # the revision only enters later
+
+
+def test_e1_rule_dated_events_absent_from_the_first_capture_are_known_when_first_held(ledger):
+    """Chat 04's E1: P1's rule for events. A rule-dated announcement (OPEC one weekday before) absent from the first
+    capture is known at the first capture holding it; one in the first capture keeps its rule date (backfill); a
+    published announcement keeps today's treatment."""
+    src = V.EVENT_SOURCES["cb_decisions"]
+
+    def ev(eid, d, ann, rule=None):
+        attrs = {"bank": "fed", "country": "US"} | ({"rule": rule} if rule else {})
+        return ("meeting", eid, d, ann, attrs)
+    first = V.synthetic_events([ev("m1", date(2019, 3, 20), date(2019, 3, 19), "known one weekday before")])
+    later = V.synthetic_events([ev("m1", date(2019, 3, 20), date(2019, 3, 19), "known one weekday before"),
+                                ev("m2", date(2019, 4, 10), date(2019, 4, 9), "known one weekday before"),
+                                ev("m3", date(2019, 4, 17), date(2019, 4, 1))])                 # a published fact
+    _put(ledger, V.capture_event_intent(src, first, _at(2019, 5, 1)))
+    _put(ledger, V.capture_event_intent(src, later, _at(2019, 6, 3)))
+    tab = V.event_table(ledger, {src.id: src})
+    known = {eid: tab.known_day(src.id, "meeting", eid) for eid in ("m1", "m2", "m3")}
+    assert known["m1"] == date(2019, 3, 20)                       # held by the first capture: its rule date (backfill)
+    assert known["m2"] == date(2019, 6, 4)                        # absent from it: the day the later capture is used
+    assert tab.reconstructed(src.id, "meeting", "m2")
+    assert known["m3"] == date(2019, 4, 2)                        # a published announcement: unchanged treatment
+    assert V.rule_dated("bis_policy_rates", V.parse_events(src, later)[2])
