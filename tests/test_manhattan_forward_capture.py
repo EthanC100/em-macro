@@ -242,3 +242,34 @@ def test_semicolon_and_gpr_converters_and_the_newly_verified_sources():
                                                                        456056.0, None)]
     gpr = b"date,GPRD,N10D\n2026-12-21,214.87,370\n"
     assert V.parse_vintage(V.SOURCES["gpr_daily"], gpr) == [("gpr_index", date(2026, 12, 21), 214.87, None)]
+
+
+def test_the_cleveland_chart_file_becomes_daily_as_published_nowcasts():
+    import json
+    chart = [{"chart": {"subcaption": "2026:Q4"},
+              "categories": [{"category": [{"label": "12/30"}, {"label": "CPI Nov", "vline": "true"},
+                                           {"label": "12/31"}, {"label": "01/02"}]}],
+              "dataset": [{"seriesname": "CPI Inflation", "data": [{"value": "3.1"}, {"value": "3.2"},
+                                                                   {"value": "3.3"}]},
+                          {"seriesname": "Core PCE Inflation", "data": [{"value": "2.5"}, {"value": ""},
+                                                                        {"value": "2.6"}]}]}]
+    raw = FC.cleveland_json(json.dumps(chart).encode(), date(2027, 1, 2))
+    rows = sorted(V.parse_vintage(V.SOURCES["cleveland_nowcast"], raw), key=lambda r: (r[0], r[3]))
+    assert rows == [("cleveland_nowcast", date(2026, 10, 1), 3.1, date(2026, 12, 30)),
+                    ("cleveland_nowcast", date(2026, 10, 1), 3.2, date(2026, 12, 31)),
+                    ("cleveland_nowcast", date(2026, 10, 1), 3.3, date(2027, 1, 2)),      # January: next year
+                    ("cleveland_nowcast:core_pce", date(2026, 10, 1), 2.5, date(2026, 12, 30)),
+                    ("cleveland_nowcast:core_pce", date(2026, 10, 1), 2.6, date(2027, 1, 2))]
+    with pytest.raises(V.VintageError):
+        FC.cleveland_json(b"<html/>", date(2027, 1, 2))
+
+
+def test_the_nbs_builder_reads_each_pmi_release_on_the_list():
+    listing = ('<li><a title="Purchasing Managers\u2019 Index for November 2026" href="./202612/t20261201_1965979.html">'
+               '</a></li>').encode()
+    page = ("<p>In November, the purchasing managers\u2019 index (PMI) of China\u2019s manufacturing industry was "
+            "49.4 percent, a decrease of ...</p>").replace("49.4 percent", "49.4%").encode()
+    raw = FC.build_nbs_pmi(lambda u, h: listing if u.endswith("PressRelease/") else page, date(2026, 12, 22))
+    assert V.parse_vintage(V.SOURCES["nbs_pmi"], raw) == [("nbs_pmi", date(2026, 11, 1), 49.4, date(2026, 12, 1))]
+    with pytest.raises(V.VintageError):
+        FC.build_nbs_pmi(lambda u, h: b"<html>redesigned</html>", date(2026, 12, 22))

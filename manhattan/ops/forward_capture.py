@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import sys
 import zipfile
 from dataclasses import dataclass
@@ -177,7 +178,50 @@ def gpr_xls(raw: bytes, seen: date) -> bytes:                                   
     return out.getvalue().encode()
 
 
-CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
+_CLEV = {"CPI Inflation": "cleveland_nowcast", "Core CPI Inflation": "cleveland_nowcast:core_cpi",
+         "PCE Inflation": "cleveland_nowcast:pce", "Core PCE Inflation": "cleveland_nowcast:core_pce"}
+
+
+def cleveland_json(raw: bytes, seen: date) -> bytes:                              # noqa: ARG001
+    """The Cleveland Fed's quarterly nowcast chart file (``nowcast_quarter.json``: one chart per quarter,
+    subcaption ``2026:Q4``, a category label ``MM/DD`` per business day, four datasets) as ``canonical_vintage`` rows:
+    each day's nowcast of the quarter's annualized inflation, released that day (the series as published, one point
+    per day). Headline CPI is ``cleveland_nowcast``; core CPI, PCE and core PCE carry a suffix. Labels in months before
+    the quarter's first belong to the next year (a quarter's nowcasts run until its data are out)."""
+    import json
+    try:
+        charts = json.loads(raw.decode("utf-8-sig"))
+        assert isinstance(charts, list) and charts
+    except Exception:                                                            # noqa: BLE001
+        raise V.VintageError("format: not the Cleveland nowcast chart file") from None
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    n = 0
+    for ch in charts:
+        try:
+            y, q = ch["chart"]["subcaption"].split(":Q")
+            y, q = int(y), int(q)
+            labels = [c.get("label", "") for c in ch["categories"][0]["category"] if not c.get("vline")]
+            sets = {d["seriesname"]: d["data"] for d in ch["dataset"]}
+        except (KeyError, ValueError, IndexError, TypeError):
+            raise V.VintageError("format: a nowcast chart without its quarter, labels or datasets") from None
+        start = date(y, 3 * q - 2, 1)
+        for name, series in _CLEV.items():
+            for lab, pt in zip(labels, sets.get(name, [])):
+                v = (pt or {}).get("value", "")
+                if not re.fullmatch(r"\d\d/\d\d", lab) or v in ("", None):
+                    continue
+                mm, dd = int(lab[:2]), int(lab[3:])
+                rel = date(y + (mm < start.month), mm, dd)
+                w.writerow([series, start.isoformat(), v, rel.isoformat()])
+                n += 1
+    if not n:
+        raise V.VintageError("format: no nowcast points")
+    return out.getvalue().encode()
+
+
+CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
                                                          "semicolon": semicolon_csv, "gpr_xls": gpr_xls}
 
@@ -257,7 +301,39 @@ def build_bot_ca(fetch, asof: date) -> bytes:
     return buf.getvalue().encode()
 
 
-BUILDERS: dict = {"cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
+_NBS = "https://www.stats.gov.cn/english/PressRelease/"
+_NBS_LINK = re.compile(r"Purchasing Managers.{1,3} Index for (\w+) (\d{4})\"\s*href=\"\./(\d{6}/t(\d{8})_\d+\.html)\"")
+_NBS_HEAD = re.compile(r"purchasing managers.{1,3} index \(PMI\) of China.{1,3}s manufacturing industry was "
+                       r"(\d{2}\.\d)\s*%", re.I)
+
+
+def build_nbs_pmi(fetch, asof: date) -> bytes:
+    """``nbs_pmi`` going forward: the NBS English press-release list, each "Purchasing Managers' Index for <month>
+    <year>" release on it, the headline manufacturing PMI from its first paragraph, released on the date in its
+    URL (``tYYYYMMDD``, 09:30 Beijing). Canonical rows ``nbs_pmi`` (period = the month)."""
+    import html as _html
+    from . import calendar_adapters as CA
+    listing = fetch(_NBS, ()).decode("utf-8", "replace")
+    links = _NBS_LINK.findall(listing)
+    if not links:
+        raise V.VintageError("format: no PMI release on the NBS list")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    for mon, year, path, ymd in links:
+        m = CA.MONTHS.get(mon)
+        if m is None:
+            raise V.VintageError(f"format: month {mon!r}")
+        page = _html.unescape(re.sub(r"<[^>]+>", " ", fetch(_NBS + path, ()).decode("utf-8", "replace")))
+        hit = _NBS_HEAD.search(re.sub(r"\s+", " ", page))
+        if hit is None:
+            raise V.VintageError("format: no headline manufacturing PMI in the release")
+        w.writerow(["nbs_pmi", date(int(year), m, 1).isoformat(), hit.group(1),
+                    f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}"])
+    return out.getvalue().encode()
+
+
+BUILDERS: dict = {"nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca}
 
@@ -431,12 +507,14 @@ FORWARD: dict[str, Plan] = {
                            ("https://quickstats.nass.usda.gov/api/api_GET/?format=CSV&commodity_desc=HOGS"
                             "&statisticcat_desc=INVENTORY&year={year}",),
                            needs="a free NASS Quick Stats key (ETHAN_FREE_KEYS.md)"),
-    "cleveland_nowcast": Plan("cleveland_nowcast", "none", "nightly",
-                              needs=_CANONICAL + " (the Cleveland Fed's nowcast page serves today's values: a "
-                                                 "nightly first-seen capture is a route once a converter is written)"),
+    "cleveland_nowcast": Plan("cleveland_nowcast", "fetch_convert", "nightly",
+                              ("https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/"
+                               "nowcast_quarter.json?sc_lang=en",), convert="cleveland", max_age_days=120,
+                              expect=("cleveland_nowcast",)),
     "atl_gdpnow": Plan("atl_gdpnow", "none", "nightly",
                        needs="to build: a converter from GDPTrackingModelDataAndForecasts.xlsx to canonical_vintage"),
-    "nbs_pmi": Plan("nbs_pmi", "none", "monthly", needs=_CANONICAL + " (NBS release pages, Chinese and English)"),
+    "nbs_pmi": Plan("nbs_pmi", "adapter", "nightly", builder="nbs_pmi", max_age_days=75,
+                    expect=("nbs_pmi",)),
     "nyfed_acm": Plan("nyfed_acm", "none", "weekly",
                       needs="to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to "
                             "an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is "
@@ -604,7 +682,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "nbs_pmi", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",

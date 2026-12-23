@@ -60,7 +60,7 @@ a protected path.
   - The User-Agent names the client (`manhattan-forward-capture/1`). FRED refuses unknown agents, so its plans send
     Python's own. No plan imitates a browser.
 
-## 3. Every source, ranked by the executables that read it (regenerated after chunk 2, 23 December 2026)
+## 3. Every source, ranked by the executables that read it (regenerated after chunk 3, 23 December 2026)
 
 Gaps are marked **gap**. "A person" lists what the person does and how often.
 
@@ -82,11 +82,11 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 9,600 | `agency_ratings` | manual | a person (per event); **blocked** | licence of the history unchecked (MANUAL_EVENT_SOURCES) | capture each sovereign rating action from the agency's press release the day it is issued (about 2-6 a month across the countries) |
 | 9,600 | `fred_wresbal` | fetch_convert | automatic (live-checked) |  |  |
 | 8,928 | `cftc_tff` | fetch_convert | automatic (live-checked) |  |  |
-| 8,640 | `cleveland_nowcast` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (the Cleveland Fed's nowcast page serves today's values: a nightly first-seen capture is a route once a converter is written) |  |
+| 8,640 | `cleveland_nowcast` | fetch_convert | automatic (live-checked) |  |  |
 | 8,640 | `fred_t10yie` | fetch_convert | automatic (live-checked) |  |  |
 | 8,160 | `usda_esr` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (FAS ESR API: free key) |  |
 | 7,680 | `fred_swpt` | fetch_convert | automatic (live-checked) |  |  |
-| 7,680 | `nbs_pmi` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (NBS release pages, Chinese and English) |  |
+| 7,680 | `nbs_pmi` | adapter | automatic (live-checked) |  |  |
 | 7,488 | `eia_storage` | adapter | **gap** | a free EIA API key, and a converter to the weekly_table columns |  |
 | 7,488 | `nyfed_acm` | none | **gap** | to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is not yet located |  |
 | 6,912 | `fred_dcoilwtico` | fetch_convert | automatic (live-checked) |  |  |
@@ -237,6 +237,7 @@ captured automatically:
 | audit (2de80919) | 343,056 (41 sources) | 168,000 (31) | 68,976 (10) | 59.1% |
 | chunk 1: TreasuryDirect converter, cb_decisions, FOMC calendar, BIS policy rates | 378,000 (44) | 133,056 (28) | 68,976 (10) | 65.2% |
 | chunk 2: treasury_ops, SNB sight deposits (cube snbgwdchfsgw, TG), Bundesbank 10-year (us_de_10y now UST 10y - Bund 10y), GPR daily, bot_ca | 394,176 (48) | 116,880 (24) | 68,976 (10) | 68.0% |
+| chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

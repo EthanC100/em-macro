@@ -15,7 +15,7 @@ backdated. The code's own list is `manhattan.ops.forward_capture.human_queue()`.
 |---|---|
 | Apply `docs/manhattan/ops/drafts/runner-forward-capture.patch` and add `--forward-sources auto` to the runner workflow | Without it nothing in this file is captured forward |
 | Install poppler-utils (`pdftotext`) on the capture host | `bot_ca`, Thailand's current account, reads the Bank of Thailand's PDF tables |
-| Allow the hosts below in the runner's network policy (section 6 of FORWARD_CAPTURE_AUDIT.md lists the first 15) | fred.stlouisfed.org, www.cftc.gov, www.ice.com, api.imf.org, sdmx.oecd.org, www.bis.org, stats.bis.org, www.cpc.ncep.noaa.gov, www.bankofcanada.ca, api.riksbank.se, www.riksbank.se, data-api.ecb.europa.eu, www.ecb.europa.eu, www.mof.go.jp, data.snb.ch, data.norges-bank.no, www.rba.gov.au, www.bankofengland.co.uk, www.treasurydirect.gov, api.fiscaldata.treasury.gov, www.federalreserve.gov, markets.newyorkfed.org, api.statistiken.bundesbank.de, www.matteoiacoviello.com, www.bot.or.th |
+| Allow the hosts below in the runner's network policy (section 6 of FORWARD_CAPTURE_AUDIT.md lists the first 15) | fred.stlouisfed.org, www.cftc.gov, www.ice.com, api.imf.org, sdmx.oecd.org, www.bis.org, stats.bis.org, www.cpc.ncep.noaa.gov, www.bankofcanada.ca, api.riksbank.se, www.riksbank.se, data-api.ecb.europa.eu, www.ecb.europa.eu, www.mof.go.jp, data.snb.ch, data.norges-bank.no, www.rba.gov.au, www.bankofengland.co.uk, www.treasurydirect.gov, api.fiscaldata.treasury.gov, www.federalreserve.gov, markets.newyorkfed.org, api.statistiken.bundesbank.de, www.matteoiacoviello.com, www.bot.or.th, www.clevelandfed.org, www.stats.gov.cn |
 | Decide the agency-ratings licence question (MANUAL_EVENT_SOURCES) | `agency_ratings` (9,600) stays blocked until then |
 | Approve the commodity-policy collection rule (EVENT_COLLECTION_RULES_DRAFT.md) | `commodity_policy_events` (14,160) has no rule to apply until then |
 
@@ -58,7 +58,7 @@ backdated. The code's own list is `manhattan.ops.forward_capture.human_queue()`.
 ## 6. Not automatic, and not a person's job yet (chat 03 builds or finds)
 
 These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
-- `cleveland_nowcast`, `nbs_pmi`, `imf_iip`, `cpi_vintages`, `atl_gdpnow`, `nyfed_pd` and `jp_mof_flows` need converters.
+- `imf_iip`, `cpi_vintages`, `atl_gdpnow`, `nyfed_pd` and `jp_mof_flows` need converters.
 - `nyfed_acm`, `cpc_hdd` and `cpc_cdd` need their moved files found.
 - `dane_emm`, `nhc_events`, `usda_wasde` and `dmo_calendars` need page fetches for existing parsers.
 - `usdm_drought` and `nrcs_snotel` need their queries verified.
