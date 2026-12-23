@@ -222,3 +222,32 @@ def test_runner_derived_and_holiday_views(world, monkeypatch):
                                           "sign": "+", "density": "dense"}, {"col": ("choice", ("crack_321",))},
                                 lambda p: 6, _derived_lead, lambda p: [("cum", {})]))
     assert pit.probe(name)["passed"]                      # synthetic levels and holiday flags, perturbed after tau
+
+
+def test_a_where_filter_can_join_several_attributes(world, tmp_path):
+    """Chat 02's B2-F102: one crop's window end, ``@window=kc_frost,edge=end``; every pair must match, and a
+    one-pair filter (``@country=PE``) still works on the same events."""
+    panel, store, _, _ = world
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    ledger = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    ops = V.EVENT_SOURCES["treasury_ops"]
+    rows = [("auction", f"{w}-{e}-{y}", d, date(y, 1, 2), {"window": w, "edge": e, "size": s})
+            for y in (2018, 2019)
+            for w, e, d, s in (("kc_frost", "start", date(y, 6, 1), 1), ("kc_frost", "end", date(y, 8, 31), 2),
+                               ("zc_pollination", "start", date(y, 7, 1), 3),
+                               ("zc_pollination", "end", date(y, 7, 31), 4))]
+    it, files = V.capture_event_intent(ops, V.synthetic_events(rows), datetime(2017, 6, 1, tzinfo=UTC))
+    ledger.write([it], "capture", files)
+    ev = V.event_table(ledger, {ops.id: ops})
+    spec = DC.DeclaredSpec(events=(("treasury_ops", "auction", "size", "window=kc_frost,edge=end"),
+                                   ("treasury_ops", "auction", "size", "window=kc_frost")))
+    dec = DC.build(panel, store, spec, events=ev, fence=FENCE)
+    end = dec.arrays["event:treasury_ops:auction:size@window=kc_frost,edge=end"]
+    both = dec.arrays["event:treasury_ops:auction:size@window=kc_frost"]
+    t = _row(panel, date(2019, 7, 15))                  # after the corn start and the frost start, before the end
+    assert end["value"][t] == 2 and both["value"][t] == 1   # the end filter never opens on a start or on corn
+    assert end["rows_to_next"][t] == _row(panel, date(2019, 8, 31)) - t       # the frost end, not the corn end
+    assert DC.where_pairs("window=kc_frost,edge=end") == (("window", "kc_frost"), ("edge", "end"))
+    with pytest.raises(ValueError):
+        DC.where_pairs("window=kc_frost,end")

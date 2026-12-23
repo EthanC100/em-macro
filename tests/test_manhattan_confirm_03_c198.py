@@ -61,3 +61,11 @@ def test_f1_a_calendar_date_inside_a_shutdown_is_used(ledger):
     vs = V.vintages(ledger, {"cftc_tff": V.SOURCES["cftc_tff"]}, V.event_table(ledger, V.EVENT_SOURCES))
     (avail, _, _), = vs.versions[("cot_tff:EUR", tuesday)]
     assert avail >= date(2019, 2, 1)
+
+
+def test_f1_2013_window_follows_cftc_release_6745_13():
+    """Master's ask (23 December): the 2013 window covers the five delayed periods (1-29 October) and the 5 November
+    period released on the resumed date (8 November, PR 6745-13); the 12 November period has its normal lag."""
+    w13 = V.NO_FALLBACK_WINDOWS["cftc_release"][0]
+    assert w13 == (date(2013, 10, 1), date(2013, 11, 5))
+    assert "6745-13" in open(V.__file__).read()

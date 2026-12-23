@@ -68,9 +68,23 @@ class DeclaredSpec:
 
 
 def event_name(source: str, event_type: str, attribute: str | None = None, where: str | None = None) -> str:
-    """``event:<source>:<type>[:<attribute>][@<key>=<value>]``; ``where`` keeps the events whose attribute ``key``
-    equals ``value`` (one country's policy rate, one root's margin change)."""
+    """``event:<source>:<type>[:<attribute>][@<key>=<value>[,<key>=<value>...]]``; ``where`` keeps the events whose
+    attributes equal every given value (one country's policy rate, one root's margin change, one window's end)."""
     return f"event:{source}:{event_type}" + (f":{attribute}" if attribute else "") + (f"@{where}" if where else "")
+
+
+def where_pairs(where: str | None) -> tuple:
+    """The (key, value) pairs of a ``where`` filter: ``key=value`` or several joined by commas
+    (``window=kc_frost,edge=end``); an event is kept when every pair matches."""
+    if not where:
+        return ()
+    out = []
+    for part in where.split(","):
+        k, eq, v = part.partition("=")
+        if not eq or not k or not v:
+            raise ValueError(f"{where!r}: the filter is key=value[,key=value...]")
+        out.append((k, v))
+    return tuple(out)
 
 
 def parse_event_name(name: str) -> tuple:
@@ -130,14 +144,15 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
         for ev in spec.events:
             src, typ, attr = ev[:3]
             where = ev[3] if len(ev) > 3 else None
-            wk, _, wv = (where or "").partition("=")
+            conds = where_pairs(where)
             val, age = np.full(n, np.nan), np.full(n, np.nan)
             since, to_next = np.full(n, np.nan), np.full(n, np.nan)
             since_known, val_known = np.full(n, np.nan), np.full(n, np.nan)
             for t, d in enumerate(days):
                 known = events.as_of(d, typ, src)
-                if where:
-                    known = [e for e in known if str(dict(e.attributes).get(wk)) == wv]
+                if conds:
+                    known = [e for e in known
+                             if all(str(dict(e.attributes).get(k)) == v for k, v in conds)]
                 past = sorted((e for e in known if e.event_date <= d), key=lambda e: (e.event_date, e.event_id))
                 fut = sorted(e.event_date for e in known if e.event_date > d)
                 if past:

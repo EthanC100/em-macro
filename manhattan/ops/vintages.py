@@ -914,9 +914,13 @@ MONTH_END_SESSIONS = {"rba_2y_hist": 10,
 # the report PERIODS whose release a US federal shutdown delayed. 2018-19: the last report before the lapse came out on
 # 21 December 2018 (period 18 December); CFTC resumed on 1 February 2019 with two reports a week (press release
 # 7864-19, 29 January 2019), which reaches the period of 26 February 2019 on 5 March, after which the 5 March report
-# came out on its normal Friday. 2013 (1-16 October): the catch-up schedule (cftc.gov) is not reachable here, so
-# periods through 5 November 2013 are covered (conservative). The 20-22 January 2018 lapse delayed no report. Such a
-# period is refused unless the release calendar holds its actual date.
+# came out on its normal Friday. 2013 (1-16 October): CFTC press release 6745-13 (23 October 2013) issued the delayed
+# reports "on a rolling basis as soon as they are ready", the first (due 4 October, period 1 October) on 25 October, two
+# in the week of 28 October and at least two in the week of 4 November, and resumed the normal schedule "by the
+# November 8, 2013 release date" (period 5 November). The per-report dates are not published, so the five delayed
+# periods (1-29 October) and the 5 November period (which may have been one of the catch-up releases) are refused;
+# from 12 November the normal lag holds. The 20-22 January 2018 lapse delayed no report. Such a period is refused
+# unless the release calendar holds its actual date.
 NO_FALLBACK_WINDOWS = {"cftc_release": ((date(2013, 10, 1), date(2013, 11, 5)),
                                         (date(2018, 12, 25), date(2019, 2, 26)))}
 
