@@ -39,9 +39,10 @@ These sources show **no look-ahead**:
 - CFTC (TFF and disaggregated);
 - the IMF aggregators (CTOT, QNEA, ER, BoP, per-economy reserves);
 - the 2-year yields of JP, AU (current), DE, CH;
+- MoF's weekly bond flows (`jp_mof_flows`: its release days come from MoF's schedule, and the fallback for weeks before the first capture is 10 days, or 21 over Japan's long holidays, `vintages.SEASON_LAG`);
 - the GPR index, SNB balance sheet and sight deposits, Riksbank balance sheet, CPC ONI and primary dealers.
 
-## 3. The run after the fixes (23 December 2026, 87 series in 35 sources, look-ahead 0, fetch failures 0)
+## 3. The run after the fixes (23 December 2026, 87 series in 35 sources, look-ahead 0, fetch failures 0; `jp_mof_flows` added in chunk 5, ok)
 
 | source | series | newest period (23 Dec 2026) | published (stated) | first unpublished | declared known | status |
 |---|---:|---|---|---|---|---|
@@ -69,6 +70,7 @@ These sources show **no look-ahead**:
 | `imf_il_reserves_th` | 1 | 2026-11-01 |  | 2026-12-01 | 2027-03-01 | ok |
 | `imf_il_reserves_tw` | 1 | 2026-09-01 |  | 2026-10-01 | 2027-03-01 | ok |
 | `imf_qnea_gdp` | 2 | 2026-07-01 |  | 2026-10-01 | 2027-05-02 | ok |
+| `jp_mof_flows` | 1 | 2026-12-12 | 2026-12-17 (Final Update) | 2026-12-19 | 2027-01-09 (fallback; MoF's schedule says 2026-12-24) | ok |
 | `mof_jgb_2y` | 1 | 2026-12-22 |  | 2026-12-23 | 2026-12-24 | ok |
 | `mof_jgb_2y_hist` | 1 | 2026-11-30 |  | 2026-12-01 | 2026-12-02 | reviewed: the history file is refreshed monthly; the curr... |
 | `norges_zc_2y` | 1 | 2026-12-21 |  | 2026-12-22 | 2026-12-24 | ok |

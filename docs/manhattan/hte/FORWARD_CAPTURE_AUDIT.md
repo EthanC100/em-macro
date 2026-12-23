@@ -128,7 +128,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 2,880 | `jp_mof_intervention` | manual | a person (monthly) |  | at each month end (and each quarterly release), capture MoF's intervention totals page with its release date |
 | 2,880 | `nass_cattle_on_feed` | fetch | **gap** | a free NASS Quick Stats key (ETHAN_FREE_KEYS.md) |  |
 | 2,400 | `fred_wmtsecl1` | fetch_convert | automatic (live-checked) |  |  |
-| 2,400 | `jp_mof_flows` | none | **gap** | to build: a converter from MoF's weekly portfolio flows table (layout unverified) |  |
+| 2,400 | `jp_mof_flows` | fetch_convert | automatic (live-checked) |  |  |
 | 2,400 | `snb_sight` | fetch | automatic (live-checked) |  |  |
 | 2,400 | `usda_wasde` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.wasde_events dates the reports; the values need a reader of the WASDE tables) |  |
 | 2,160 | `nrcs_snotel` | none | **gap** | to verify: the SNOTEL report generator query and its columns (layout unverified) |  |
@@ -195,7 +195,7 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
    - **Agency ratings stay blocked** until the history's licence is checked.
 7. **Canonical sources without a forward converter** (`cleveland_nowcast` 8,640, `usda_esr` 8,160, `nbs_pmi` 7,680,
    `nyfed_acm` 7,488, `usda_ams` 5,568, `imf_iip` 4,608, `gpr_daily` 4,320, `nyfed_pd` 3,840, `atl_gdpnow`,
-   `cpi_vintages`, `gacc_imports` 2,880 each, `jp_mof_flows` 2,400, `nrcs_snotel` 2,160).
+   `cpi_vintages`, `gacc_imports` 2,880 each, `nrcs_snotel` 2,160; `jp_mof_flows` 2,400 is automatic since chunk 5).
    - Each needs a converter from the publisher's current file to the source's layout. A nightly first-seen capture
      then dates each value honestly.
    - `gacc_imports` stays manual: GACC's site refuses scripts.
@@ -239,6 +239,7 @@ captured automatically:
 | chunk 2: treasury_ops, SNB sight deposits (cube snbgwdchfsgw, TG), Bundesbank 10-year (us_de_10y now UST 10y - Bund 10y), GPR daily, bot_ca | 394,176 (48) | 116,880 (24) | 68,976 (10) | 68.0% |
 | chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
 | chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
+| chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end) | 419,616 (53) | 91,440 (19) | 68,976 (10) | 72.3% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

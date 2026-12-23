@@ -37,6 +37,7 @@ import csv
 import io
 import re
 import sys
+import unicodedata
 import zipfile
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -262,9 +263,57 @@ def gdpnow_xlsx(raw: bytes, seen: date) -> bytes:                               
     return out.getvalue().encode()
 
 
+_MOF_WEEK = re.compile(r"^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\s*~\s*(?:(\d{4})\D+)?(\d{1,2})\D+(\d{1,2})\s*$")
+
+
+def _mof_week_end(cell: str) -> date | None:
+    """The last day of a MoF week label (``2026．12．6～12．12``, ``2006．12．31～ 2007．1．6``); None if not a week."""
+    m = _MOF_WEEK.match(unicodedata.normalize("NFKC", cell).strip())
+    if not m:
+        return None
+    y = int(m[4]) if m[4] else int(m[1]) + (int(m[5]) < int(m[2]))
+    return date(y, int(m[5]), int(m[6]))
+
+
+def mof_week(raw: bytes, seen: date) -> bytes:                                    # noqa: ARG001
+    """MoF's weekly International Transactions in Securities (``week.csv``, cp932) as the ``wide_table`` CSV
+    ``jp_mof_flows`` reads: ``week_ending`` (the week's Saturday) and ``pia_lt_debt_net``, column 7 of the file:
+    1. Portfolio Investment Assets (residents), long-term debt securities, Net (100 million yen). The header rows are
+    checked so a moved column fails closed."""
+    try:
+        rows = list(csv.reader(io.StringIO(raw.decode("cp932"))))
+    except UnicodeDecodeError:
+        raise V.VintageError("format: not MoF's cp932 weekly file") from None
+    norm = [[unicodedata.normalize("NFKC", c).strip() for c in r] for r in rows]
+    have = (any(len(r) > 6 and r[1].startswith("1. Portfolio Investment Assets") for r in norm)
+            and any(len(r) > 6 and r[4] == "Long-term debt securities" for r in norm)
+            and any(len(r) > 6 and r[4:7] == ["Acquisition", "Disposition", "Net"] for r in norm)
+            and any("Unit: 100 million Yen" in " ".join(r) for r in norm))
+    if not have:
+        raise V.VintageError("format: MoF weekly file without its Portfolio Investment Assets / Long-term debt "
+                             "securities / Net header or its unit")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["week_ending", "pia_lt_debt_net"])
+    n = 0
+    for r in rows:
+        end = _mof_week_end(r[0]) if r else None
+        if end is None or len(r) < 7:
+            continue
+        v = r[6].replace(",", "").strip()
+        if not re.fullmatch(r"-?\d+(\.\d+)?", v):
+            continue
+        w.writerow([end.isoformat(), v])
+        n += 1
+    if not n:
+        raise V.VintageError("format: no weekly rows")
+    return out.getvalue().encode()
+
+
 CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"gdpnow": gdpnow_xlsx, "cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
-                                                         "semicolon": semicolon_csv, "gpr_xls": gpr_xls}
+                                                         "semicolon": semicolon_csv, "gpr_xls": gpr_xls,
+                                                         "mof_week": mof_week}
 
 
 # -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
@@ -327,6 +376,56 @@ def build_treasury_ops(fetch, asof: date) -> bytes:
     buybacks = fetch("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
                      f"buybacks_operations?filter=operation_date:gte:{frm}&page[size]=1000", ())
     return CA.canonical(CA.treasury_events(auctions, buybacks))
+
+_MOF = "https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/"
+_REIWA = re.compile(r"令和(\d+|元)年(\d{1,2})月(\d{1,2})日")
+
+
+def _reiwa(m) -> date:
+    return date(2018 + (1 if m[1] == "元" else int(m[1])), int(m[2]), int(m[3]))
+
+
+def mof_schedule(page: bytes) -> dict:
+    """{week's last day: release day} from MoF's release schedule (``schedule.htm``: a row per release day, 令和 dates,
+    listing the weeks it covers ``令和8年12月20日～12月26日`` and the months it covers, which are skipped)."""
+    text = unicodedata.normalize("NFKC", re.sub(r"<[^>]+>", " ", page.decode("utf-8", "replace")))
+    text = " ".join(text.split())
+    out = {}
+    day = None
+    for m in re.finditer(r"令和(?:\d+|元)年\d{1,2}月\d{1,2}日(?:\s*\([月火水木金土日]\))?(?:\s*~\s*(?:令和(?:\d+|元)年)?"
+                         r"\d{1,2}月\d{1,2}日)?", text):
+        tok = m.group(0)
+        if "~" in tok:                                  # a week covered: from ~ to (the year only when it changes)
+            a, b = tok.split("~")
+            start = _reiwa(_REIWA.search(a))
+            mm = re.search(r"(?:令和(\d+|元)年)?(\d{1,2})月(\d{1,2})日", b)
+            y = (2018 + (1 if mm[1] == "元" else int(mm[1]))) if mm[1] else start.year + (int(mm[2]) < start.month)
+            if day is not None:
+                out[date(y, int(mm[2]), int(mm[3]))] = day
+        elif "(" in tok:                                # a release day (with its weekday)
+            day = _reiwa(_REIWA.search(tok))
+    if not out:
+        raise V.VintageError("format: no weeks in MoF's release schedule (layout changed?)")
+    return out
+
+
+def build_jp_mof_release(fetch, asof: date) -> bytes:                              # noqa: ARG001
+    """``jp_mof_release`` going forward: a ``release`` event per week (attribute period = its Saturday) on its day in
+    MoF's release schedule, and for the newest week in ``week.csv`` the later of that and the file's Final Update day
+    (the day it actually came out)."""
+    sched = mof_schedule(fetch(_MOF + "schedule.htm", ()))
+    rows = list(csv.reader(io.StringIO(fetch(_MOF + "week.csv", ()).decode("cp932"))))
+    upd = next((m for r in rows[:3] for c in r
+                if (m := re.search(r"Final Update\s+([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})", c))), None)
+    weeks = [e for r in rows if r and (e := _mof_week_end(r[0])) is not None]
+    if upd is None or not weeks:
+        raise V.VintageError("format: week.csv without its Final Update date or weeks")
+    final = datetime.strptime(f"{upd[1]} {upd[2]} {upd[3]}", "%B %d %Y").date()
+    newest = max(weeks)
+    sched[newest] = max(sched.get(newest, final), final)
+    return V.synthetic_events([("release", f"jp_mof_release-{p.isoformat()}", d, None, {"period": p.isoformat()})
+                               for p, d in sorted(sched.items())])
+
 
 
 def build_bot_ca(fetch, asof: date) -> bytes:
@@ -404,7 +503,7 @@ def build_nyfed_pd(fetch, asof: date) -> bytes:
 
 BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
-                  "bot_ca": build_bot_ca}
+                  "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release}
 
 
 def _fred_id(sid: str) -> str:
@@ -597,8 +696,10 @@ FORWARD: dict[str, Plan] = {
     "gpr_daily": Plan("gpr_daily", "fetch_convert", "nightly",
                       ("https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",), convert="gpr_xls",
                       max_age_days=10),
-    "jp_mof_flows": Plan("jp_mof_flows", "none", "weekly",
-                         needs="to build: a converter from MoF's weekly portfolio flows table (layout unverified)"),
+    "jp_mof_flows": Plan("jp_mof_flows", "fetch_convert", "weekly", (_MOF + "week.csv",), convert="mof_week",
+                         max_age_days=21, expect=("jp_mof_flows",)),
+    "jp_mof_release": Plan("jp_mof_release", "adapter", "weekly", (_MOF + "schedule.htm", _MOF + "week.csv"),
+                           builder="jp_mof_release"),
     "jp_mof_intervention": Plan("jp_mof_intervention", "manual", "monthly",
                                 human="at each month end (and each quarterly release), capture MoF's intervention "
                                       "totals page with its release date"),
@@ -763,7 +864,7 @@ LIVE_CHECKED = frozenset({
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
     "imf_ctot", "imf_er_q", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
-    "imf_qnea_gdp", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
+    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 

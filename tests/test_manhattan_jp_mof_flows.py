@@ -1,0 +1,154 @@
+"""Japan MoF weekly bond flows (``jp_mof_flows`` + ``jp_mof_release``): the ``week.csv`` converter, the release
+schedule parser, the release-calendar builder and the replay with its holiday fallback lags.
+
+Synthetic vendor-layout fixtures only (MoF's cp932 layout as read on 23 December 2026, made-up values): no fetch.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import subprocess
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from manhattan.ops import forward_capture as F
+from manhattan.ops import store as ST
+from manhattan.ops import vintages as V
+
+UTC = timezone.utc
+
+_HEAD = [
+    ["対外及び対内証券売買契約等の状況　(週次・指定報告機関ベース）"] + [""] * 18 + ["最終更新日  令和8年12月17日", "", "", ""],
+    ["International Transactions in Securities (Weekly; based on reports from designated major investors)"]
+    + [""] * 18 + ["Final Update  December  17 , 2026", "", "", ""],
+    [""] * 23,
+    [""] * 19 + ["Unit: 100 million Yen", "", "", ""],
+    ["", "1. Portfolio Investment Assets"] + [""] * 10 + ["2. Portfolio Investment Liabilities"] + [""] * 10,
+    ["", "Equity and investment fund shares", "", "", " Long-term debt securities", "", "", "Subtotal",
+     "Short-term debt securities", "", "", "Total"] + [""] * 11,
+    ["", "Acquisition", "Disposition", "Net", "Acquisition", "Disposition", "Net", "Net", "Acquisition",
+     "Disposition", "Net", "Net"] + [""] * 11,
+]
+
+
+def _week(label: str, net: str) -> list:
+    return [label, "1,000 ", "900 ", "100 ", "20,000 ", "19,000 ", net, "1,100 ", "10 ", "5 ", "5 ", "1,105 "] \
+        + ["1 "] * 11
+
+
+def mof_csv(weeks, head=_HEAD) -> bytes:
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerows(head)
+    w.writerows(_week(lab, net) for lab, net in weeks)
+    w.writerow(["   (Note 2)", "Totals may not add due to rounding."] + [""] * 21)
+    return buf.getvalue().encode("cp932")
+
+
+WEEKS = [("2006．12．24～ 12．30", "1,709 "), ("2006．12．31～ 2007．1．6", "-798 "),
+         ("2026．12．6～12．12", "6,115 "), ("2026．12．13～12．19", "-2,000 ")]
+
+
+def test_converter_serves_residents_long_term_bond_net_by_week_end():
+    out = F.mof_week(mof_csv(WEEKS), date(2026, 12, 23)).decode().splitlines()
+    assert out == ["week_ending,pia_lt_debt_net", "2006-12-30,1709", "2007-01-06,-798", "2026-12-12,6115",
+                   "2026-12-19,-2000"]
+    rows = V.parse_vintage(V.SOURCES["jp_mof_flows"], F.mof_week(mof_csv(WEEKS), date(2026, 12, 23)))
+    assert rows[2] == ("jp_mof_flows", date(2026, 12, 12), 6115.0, None)
+
+
+def test_week_label_without_the_end_year_rolls_over_the_year_end():
+    assert F._mof_week_end("2026．12．27～ 1．2") == date(2027, 1, 2)
+    assert F._mof_week_end("期間") is None
+
+
+def test_a_moved_column_fails_closed():
+    moved = [r[:] for r in _HEAD]
+    moved[6] = ["", "Acquisition", "Disposition", "Net", "Net", "Acquisition", "Disposition", "Net"] + [""] * 15
+    with pytest.raises(V.VintageError, match="header"):
+        F.mof_week(mof_csv(WEEKS, moved), date(2026, 12, 23))
+    with pytest.raises(V.VintageError):
+        F.mof_week("not, the file\n".encode("cp932"), date(2026, 12, 23))
+
+
+SCHEDULE = """<table><tr><th>公表予定日</th><th>内容</th></tr>
+<tr><td>令和8年10月1日（木）</td><td>令和8年9月13日～9月19日、令和8年9月20日～9月26日</td></tr>
+<tr><td>令和8年11月10日（火）</td><td>令和8年10月</td></tr>
+<tr><td>令和8年12月17日（木）</td><td>令和8年12月6日～12月12日</td></tr>
+<tr><td>令和8年12月24日（木）</td><td>令和8年12月13日～12月19日</td></tr>
+<tr><td>令和9年1月7日（木）</td><td>令和8年12月20日～12月26日、令和8年12月27日～令和9年1月2日</td></tr>
+</table>""".encode()
+
+
+def test_schedule_maps_each_week_to_its_release_day_and_skips_months():
+    s = F.mof_schedule(SCHEDULE)
+    assert s == {date(2026, 9, 19): date(2026, 10, 1), date(2026, 9, 26): date(2026, 10, 1),
+                 date(2026, 12, 12): date(2026, 12, 17), date(2026, 12, 19): date(2026, 12, 24),
+                 date(2026, 12, 26): date(2027, 1, 7), date(2027, 1, 2): date(2027, 1, 7)}
+    with pytest.raises(V.VintageError):
+        F.mof_schedule(b"<p>no table</p>")
+
+
+def _fetcher(final="December  17 , 2026", weeks=WEEKS[:3]):
+    head = [r[:] for r in _HEAD]
+    head[1][19] = f"Final Update  {final}"
+
+    def fetch(url, headers=()):
+        return SCHEDULE if url.endswith("schedule.htm") else mof_csv(weeks, head)
+    return fetch
+
+
+def _releases(raw):
+    return {dict(e.attributes)["period"]: e.event_date for e in V.parse_events(V.EVENT_SOURCES["jp_mof_release"], raw)}
+
+
+def test_release_builder_takes_the_actual_day_of_the_newest_week():
+    on_time = _releases(F.build_jp_mof_release(_fetcher(), date(2026, 12, 18)))
+    assert on_time["2026-12-12"] == date(2026, 12, 17) and on_time["2027-01-02"] == date(2027, 1, 7)
+    late = _releases(F.build_jp_mof_release(_fetcher("December  18 , 2026"), date(2026, 12, 18)))
+    assert late["2026-12-12"] == date(2026, 12, 18)                 # out a day late: the later day is the release
+    early = _releases(F.build_jp_mof_release(_fetcher("December  16 , 2026"), date(2026, 12, 18)))
+    assert early["2026-12-12"] == date(2026, 12, 17)                # never earlier than the schedule said
+    assert F.check("jp_mof_release", F.build_jp_mof_release(_fetcher(), date(2026, 12, 18)),
+                   date(2026, 12, 18))["rows"] == 6
+
+
+def test_fallback_lag_is_longer_in_mofs_holiday_windows():
+    src = V.SOURCES["jp_mof_flows"]
+    assert V.lag_days(src, date(2026, 12, 12)) == 10
+    assert V.lag_days(src, date(2026, 12, 26)) == 21 and V.lag_days(src, date(2027, 1, 2)) == 21
+    assert V.lag_days(src, date(2019, 4, 27)) == 21                 # Golden Week 2019: out 10 May (13 days)
+    assert V.lag_days(src, date(2026, 9, 19)) == 21                 # Silver Week 2026: out 1 October (12 days)
+    assert V.lag_days(src, date(2020, 7, 18)) == 10                 # Olympic holidays 2020: 4th business day 27 July
+    assert V.lag_days(src, date(2026, 1, 10)) == 10
+
+
+@pytest.fixture
+def ledger(tmp_path):
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    return ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+
+
+def _put(ledger, intent_files):
+    it, files = intent_files
+    ledger.write([it], "capture", files)
+
+
+def test_replay_stamps_weeks_on_their_calendar_day_and_history_on_the_fallback(ledger):
+    src, cal = V.SOURCES["jp_mof_flows"], V.EVENT_SOURCES["jp_mof_release"]
+    seen = datetime(2026, 12, 17, 6, 0, tzinfo=UTC)                 # 15:00 Tokyo on 17 December, the release day
+    _put(ledger, V.capture_event_intent(cal, F.build_jp_mof_release(_fetcher(), date(2026, 12, 18)), seen))
+    hist = [("2026．11．22～11．28", "100 "), ("2026．11．29～12．5", "200 "), ("2026．12．6～12．12", "300 ")]
+    _put(ledger, V.capture_vintage_intent(src, F.mof_week(mof_csv(hist), seen.date()), seen))
+    nxt = datetime(2026, 12, 24, 3, 0, tzinfo=UTC)
+    _put(ledger, V.capture_vintage_intent(src, F.mof_week(mof_csv(hist + [("2026．12．13～12．19", "400 ")]),
+                                                          nxt.date()), nxt))
+    vs = V.vintages(ledger, {"jp_mof_flows": src}, V.event_table(ledger, V.EVENT_SOURCES))
+    first = {p: vs.versions[("jp_mof_flows", p)][0][0] for p in
+             (date(2026, 11, 28), date(2026, 12, 12), date(2026, 12, 19))}
+    assert first[date(2026, 12, 12)] == date(2026, 12, 17)          # its calendar day (08:50 Tokyo, before the close)
+    assert ("jp_mof_flows", date(2026, 12, 19)) in vs.versions and not vs.late
+    assert first[date(2026, 12, 19)] == date(2026, 12, 24)          # scheduled 24 December, first seen that day
+    assert first[date(2026, 11, 28)] == date(2026, 12, 8)           # not in the calendar: week end + 10 days

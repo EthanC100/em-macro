@@ -932,6 +932,13 @@ def _meeting_days(tab: EventTable, bank: str | None, day: date, source: str) -> 
 # Sources whose publication pauses over the year end: values dated 20 December to 2 January take this lag instead of
 # ``release_lag_days`` (chat 04's consistency audit Z5: RBA F2 may skip the Christmas Friday).
 YEAR_END_LAG = {"rba_2y": 16, "rba_2y_hist": 16}
+# periods (month, day) from .. to (inclusive, may wrap the year end) whose declared fallback lag is longer: a
+# publisher that moves and bundles releases around its holidays. jp_mof_flows: MoF publishes a week (ending Saturday)
+# on Tokyo's 4th business day after it, and bundles weeks over Golden Week, Silver Week and the year end (week of 13-19
+# September 2026 out on 1 October; 20-26 December 2026 and 27 December-2 January out on 7 January 2027, MoF's
+# schedule.htm read 23 December 2026). Checked against Japan's holidays 2005-2026: the 4th business day is at most
+# 9 days after the week outside these windows and at most 13 inside them.
+SEASON_LAG = {"jp_mof_flows": (((4, 19), (5, 9), 21), ((9, 12), (9, 26), 21), ((12, 19), (1, 4), 21))}
 
 
 # Sources whose publication timing is unknown: a value is known only at the end of its month plus this many sessions
@@ -966,8 +973,8 @@ NO_FALLBACK_WINDOWS = {"cftc_release": ((date(2013, 10, 1), date(2013, 11, 5)),
 
 
 def lag_days(src: ReleaseSource, period: date) -> int:
-    """The declared lag of a row without a release date: ``release_lag_days``, :data:`YEAR_END_LAG` for a period
-    dated 20 December to 2 January, or, for :data:`MONTH_END_SESSIONS`, the days to the month end plus those
+    """The declared lag of a row without a release date: ``release_lag_days``, :data:`SEASON_LAG` inside a source's
+    holiday windows, :data:`YEAR_END_LAG` for a period dated 20 December to 2 January, or, for :data:`MONTH_END_SESSIONS`, the days to the month end plus those
     sessions (whichever is the latest)."""
     if src.id in MONTH_END_SESSIONS:
         rule = MONTH_END_SESSIONS[src.id]
@@ -976,6 +983,10 @@ def lag_days(src: ReleaseSource, period: date) -> int:
         nxt = date(k // 12, k % 12 + 1, 1)
         known = TM.calendar(src.calendar).advance(nxt - timedelta(days=1), sessions)
         return max((known - period).days, src.release_lag_days or 0)
+    md = (period.month, period.day)
+    for a, b, days in SEASON_LAG.get(src.id, ()):
+        if (a <= md <= b) if a <= b else (md >= a or md <= b):
+            return max(days, src.release_lag_days or 0)
     if src.id in YEAR_END_LAG and ((period.month == 12 and period.day >= 20) or (period.month == 1 and period.day <= 2)):
         return max(YEAR_END_LAG[src.id], src.release_lag_days or 0)
     return src.release_lag_days

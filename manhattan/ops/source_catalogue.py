@@ -167,11 +167,24 @@ V._reg(V.ReleaseSource("norges_fx", "Norges Bank", "canonical_vintage", "monthly
                        LATE, 7, families=("norges_fx",),
                        reference="Norges Bank FX purchase announcements (last business day of the prior month), "
                                  "release date per row; UNVERIFIED"))
-V._reg(V.EventSource("jp_mof_release", "Japan MoF", "canonical_event", "us_fed_fx", ("release",),
-                     reference="MoF weekly international transactions in securities, Thursday 08:50 JST (UNVERIFIED)"))
+V._reg(V.EventSource("jp_mof_release", "Japan MoF", "canonical_event", "us_fed_fx", ("release",), layout_verified=True,
+                     reference="MoF's release schedule for the weekly international transactions in securities "
+                               "(itn_transactions_in_securities/schedule.htm: release day, the weeks it covers; 08:50 "
+                               "JST), and the actual day of the newest week (week.csv's Final Update); one release "
+                               "event per week, attribute period = the week's last day (Saturday). Read 23 December "
+                               "2026"))
 V._reg(V.ReleaseSource("jp_mof_flows", "Japan MoF", "wide_table", "weekly", "period_end", "us_fed_fx", "Asia/Tokyo",
                        time(8, 50), 7, release_calendar="jp_mof_release", date_column="week_ending",
-                       families=("jp_mof_flows",), reference="MoF weekly flows table; columns UNVERIFIED"))
+                       release_lag_days=10, families=("jp_mof_flows",), layout_verified=True,
+                       series_map=(("pia_lt_debt_net", "jp_mof_flows"),),
+                       reference="MoF weekly International Transactions in Securities (designated major investors), "
+                                 "itn_transactions_in_securities/week.csv (cp932, from the week of 2-8 January 2005): "
+                                 "1. Portfolio Investment Assets (residents), long-term debt securities, net "
+                                 "acquisitions, 100 million yen (chat 02's definition: residents' net purchases of "
+                                 "foreign medium/long-term bonds). Week ending Saturday, out Thursday 08:50 JST "
+                                 "(week of 6-12 December 2026 on 17 December). Release days from jp_mof_release; a "
+                                 "week it does not hold takes the declared fallback: 10 days, 21 in the holiday "
+                                 "windows (vintages.SEASON_LAG). Checked live 23 December 2026"))
 V._reg(V.EventSource("nbs_release", "China NBS", "canonical_event", "us_fed_fx", ("release",),
                      reference="NBS PMI release calendar, last day of the month 09:30 Beijing (UNVERIFIED)"))
 V._reg(V.ReleaseSource("nbs_pmi", "China NBS", "canonical_vintage", "monthly", "period_start", "us_fed_fx",
