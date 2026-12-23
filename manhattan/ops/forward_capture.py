@@ -684,16 +684,14 @@ FORWARD: dict[str, Plan] = {
                      ("https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A."
                       "_Z._Z.A?startPeriod={from}",), headers=(("Accept", "application/vnd.sdmx.data+csv;version=1.0.0"),),
                      convert="semicolon", max_age_days=10),
-    "cpc_hdd": Plan("cpc_hdd", "adapter", "weekly",
-                    ("https://ftp.cpc.ncep.noaa.gov/htdocs/products/analysis_monitoring/cdus/degree_days/archives/"
-                     "Heating Degree Days/weekly states/{year}/",),
-                    needs="to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is "
-                          "a 2008 forecast; the current weekly summary's location is not yet located"),
-    "cpc_cdd": Plan("cpc_cdd", "adapter", "weekly",
-                    ("https://ftp.cpc.ncep.noaa.gov/htdocs/products/analysis_monitoring/cdus/degree_days/archives/"
-                     "Cooling Degree Days/weekly states/{year}/",),
-                    needs="to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is "
-                          "a 2008 forecast; the current weekly summary's location is not yet located"),
+    # the current week only (each file is overwritten weekly, Monday about 07:00 UTC): fetched nightly so no week is
+    # missed; the archives' weekly-states folders hold the history
+    "cpc_hdd": Plan("cpc_hdd", "fetch", "nightly",
+                    ("https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/cdus/degree_days/wsahddy.txt",),
+                    max_age_days=14, expect=("hdd_dev",)),
+    "cpc_cdd": Plan("cpc_cdd", "fetch", "nightly",
+                    ("https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/cdus/degree_days/wsacddy.txt",),
+                    max_age_days=14, expect=("cdd_dev",)),
     "nass_cattle_on_feed": Plan("nass_cattle_on_feed", "fetch", "monthly",
                                 ("https://quickstats.nass.usda.gov/api/api_GET/?format=CSV&commodity_desc=CATTLE"
                                  "&statisticcat_desc=INVENTORY&year={year}",),
@@ -880,7 +878,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",

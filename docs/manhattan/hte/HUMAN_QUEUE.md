@@ -59,7 +59,7 @@ backdated. The code's own list is `manhattan.ops.forward_capture.human_queue()`.
 
 These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
 - `imf_iip` and `cpi_vintages` need converters (`jp_mof_flows` is automatic since chunk 5).
-- `cpc_hdd` and `cpc_cdd` need their moved files found (`nyfed_acm` is automatic since chunk 5).
+- `nyfed_acm`, `cpc_hdd` and `cpc_cdd` are automatic since chunk 5 (their files were found).
 - `dane_emm`, `nhc_events`, `usda_wasde` and `dmo_calendars` need page fetches for existing parsers.
 - `usdm_drought` and `nrcs_snotel` need their queries verified.
 - `gacc_imports` refuses scripts, so it may move to section 2.

@@ -313,7 +313,9 @@ for _sid, _kind in (("cpc_hdd", "Heating"), ("cpc_cdd", "Cooling")):
                                      f"products/analysis_monitoring/cdus/degree_days/archives/{_kind} Degree Days/"
                                      "weekly states/YYYY/), population-weighted national week deviation from normal; "
                                      "each file is as issued, used from the Wednesday after the Saturday week end "
-                                     "(lag 4 days). Layout checked on 21 Dec 2026"))
+                                     "(lag 4 days). Layout checked on 21 Dec 2026. Going forward: the current week's "
+                                     "file on CPC's degree_days page (wsahddy.txt / wsacddy.txt, Last-Modified Monday "
+                                     "about 07:00 UTC for the week to Saturday 19 December 2026), checked 23 Dec 2026"))
 V._reg(V.ReleaseSource("cpc_oni", "NOAA Climate Prediction Center", "cpc_oni_ascii", "monthly", "period_start",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=150, layout_verified=True, families=("oni_index",),
                        reference="CPC ONI (cpc.ncep.noaa.gov/data/indices/oni.ascii.txt), keyed on each season's "

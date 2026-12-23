@@ -202,3 +202,24 @@ def test_acm_converter_refuses_a_workbook_without_the_ten_year_premium(monkeypat
         F.acm_xls(XLS, date(2026, 12, 23))
     with pytest.raises(V.VintageError, match="workbook"):
         F.acm_xls(b"<html>moved</html>", date(2026, 12, 23))
+
+
+# ---- CPC weekly degree days (cpc_hdd, cpc_cdd): the current week's file, fetched nightly
+
+def _cpc(kind="HEATING", us=" UNITED STATES     162  -24  -23    1066  -332  -238   -24   -18"):
+    return (f"\n              {kind} DEGREE DAY DATA WEEKLY SUMMARY\n"
+            "     POPULATION-WEIGHTED STATE,REGIONAL,AND NATIONAL AVERAGES\n"
+            "          LAST DATE OF DATA COLLECTION PERIOD IS DEC 19, 2026\n"
+            " ALABAMA           128    -7  -13     594  -250  -377   -30   -39\n" + us + "\n").encode("latin-1")
+
+
+def test_cpc_plans_fetch_the_current_week_nightly_and_fail_closed():
+    for sid, kind, name in (("cpc_hdd", "HEATING", "hdd_dev"), ("cpc_cdd", "COOLING", "cdd_dev")):
+        plan = F.FORWARD[sid]
+        assert plan.automatic and plan.cadence == "nightly" and plan.urls[0].endswith(".txt")
+        info = F.check(sid, _cpc(kind), date(2026, 12, 23))
+        assert info["last_period"] == date(2026, 12, 19) and not info["stale"]
+        assert V.parse_vintage(V.SOURCES[sid], _cpc(kind))[0][:3] == (name, date(2026, 12, 19), -24.0)
+        with pytest.raises(F.ForwardCaptureError, match="format"):
+            F.check(sid, _cpc(kind, us=""), date(2026, 12, 23))
+    assert F.check("cpc_hdd", _cpc(), date(2027, 1, 20))["stale"]       # a file that stops updating is flagged
