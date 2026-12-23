@@ -131,6 +131,37 @@ class SyntheticEngine:
         return Evaluation(self._dates[rows], net, avail)
 
 
+class LaggedEngine(SyntheticEngine):
+    """Chat 03's lagged execution model (``hte.execution``, on ``claude/m03-data-fills`` until it merges):
+    ``ExecutionContext.inputs`` (the execution offset, cost slices, roll mask and scale shift of the domain) and
+    ``kernels.stage3_series`` with ``rolls`` and ``scale_shift``, exactly as that branch's ``runner._series``.
+    On a synthetic panel the offset and the scale shift are the policy's execution lag. ``EngineBlocked`` where the
+    module is absent (main today)."""
+
+    def __init__(self, panel, policy=None, seen=None):
+        try:
+            from manhattan.hte import execution  # noqa: F401
+        except ImportError:
+            raise EngineBlocked("chat 03's hte.execution is not on this branch") from None
+        super().__init__(panel, policy, seen)
+
+    def evaluate(self, member: Member, night) -> Evaluation:
+        from manhattan.hte import execution as EX, features, kernels, runner as HR
+        self.calls += 1
+        f = self.fence(night)
+        p = self.policy
+        if f <= p.warmup:
+            return Evaluation(self._dates[:0], np.array([]), self._dates[:0])
+        panel = dataclasses.replace(self.panel, fence=f, data_hash=f"{self.panel.data_hash}@{f}")
+        cache = features.FeatureCache(panel, enabled=True)
+        Pw, Rw, c, k, rollw, shift = EX.ExecutionContext(panel, p).inputs(HR.signed_positions(cache, member.describe),
+                                                                          member.describe, f)
+        with np.errstate(all="ignore"):
+            net = kernels.stage3_series([Pw], [Rw], [c], [k], p, rolls=[rollw], scale_shift=[shift])["net"][0]
+        rows = slice(p.warmup, f)
+        return Evaluation(self._dates[rows], net, np.maximum.accumulate(self.seen[:f])[rows])
+
+
 class VendorEngine:
     """The vendor-panel path (chat 03's execution model): ``vendor_panel.build`` and ``declared.build`` through the
     night's forward-role ``pit.Window``, then ``execution.ExecutionContext.inputs`` and ``kernels.stage3_series``

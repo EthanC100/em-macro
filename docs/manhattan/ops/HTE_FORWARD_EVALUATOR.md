@@ -253,9 +253,15 @@ Approved by master, with 01-F1 to 01-F4 as recommended.
   `EngineBlocked` until chat 03's modules (`hte.execution`, `hte.vendor_panel`, `hte.declared`) are on main and
   `realdata.REAL_DATA_ENABLED` is on.
 - **On main, the HTE kernel is the earlier same-close one** (`kernels.align` has no offset). Chat 03's lagged
-  execution model lives on `claude/m03-data-fills`. The parity test proves the evaluator against whichever
-  engine is installed. When chat 03's modules merge, the same test runs with the vendor engine on a synthetic
-  vendor panel (to add then).
+  execution model lives on `claude/m03-data-fills`.
+- `LaggedEngine` uses that model: `hte.execution.ExecutionContext.inputs` (offset, cost slices, roll mask, scale
+  shift), then `kernels.stage3_series(..., rolls, scale_shift)`.
+- Its parity test, `tests/test_manhattan_ops_hte_forward_lagged.py`, **passes against claude/m03-data-fills at
+  2de80919**. It was run there from a scratch copy: a 60-night replay is bit-identical to the lagged backtest at
+  execution lags 1 and 2 for all five templates. A control shows the lagged series differs from the same-close one.
+  On main the test is skipped (the module is absent), so it runs the moment chat 03's modules merge.
+- The vendor-panel timing (feature shift, decision offset, mark shift), rolls and contract costs are tested through
+  `VendorEngine` once chat 03's `build_night` exists.
 
 **Unapplied patch:** `docs/manhattan/ops/drafts/runner-hte-forward.patch` (`runner.py`, `blinding.py`). It applies
 cleanly to main, and the runner, e2e and blinding tests pass with it applied (91).

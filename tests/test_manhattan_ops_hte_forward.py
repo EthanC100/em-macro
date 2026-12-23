@@ -289,3 +289,12 @@ def test_the_patched_runner_stage_fails_closed(tmp_path):
     assert h["hte_config_missing"] == ["XB-x"]
     with pytest.raises(HF.EngineBlocked):                            # the production engine is blocked here
         R.evaluate_hte(_cfg(tmp_path, ("synthetic", "agency_ratings")), Store(), {})
+
+
+def test_the_lagged_engine_is_blocked_where_chat_03s_execution_is_absent(panel):
+    try:
+        import manhattan.hte.execution  # noqa: F401
+        pytest.skip("hte.execution is present: the lagged parity test runs instead")
+    except ImportError:
+        with pytest.raises(HF.EngineBlocked):
+            HF.LaggedEngine(panel)
