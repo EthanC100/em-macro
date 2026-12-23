@@ -298,3 +298,20 @@ def test_the_lagged_engine_is_blocked_where_chat_03s_execution_is_absent(panel):
     except ImportError:
         with pytest.raises(HF.EngineBlocked):
             HF.LaggedEngine(panel)
+
+
+def test_members_file_checks_its_count_and_digest_and_needs_sources(tmp_path):
+    import hashlib
+    import json
+    d = tmp_path / "b" / "AB-2"
+    d.mkdir(parents=True)
+    rows = [{"id": "XB-1", "family": "F", "describe": DESCRIBE["trend"], "sources": ["synthetic"]}]
+    sha = hashlib.sha256("XB-1".encode()).hexdigest()
+    (d / "hte_members.json").write_text(json.dumps({"members": rows, "n_enrolled": 1, "members_sha256": sha}))
+    assert [m.id for m in HF.load_members(tmp_path / "b")] == ["XB-1"]
+    (d / "hte_members.json").write_text(json.dumps({"members": rows, "n_enrolled": 2, "members_sha256": sha}))
+    with pytest.raises(HF.NightRefused, match="count or digest"):
+        HF.load_members(tmp_path / "b")
+    (d / "hte_members.json").write_text(json.dumps([{"id": "XB-1", "family": "F", "describe": DESCRIBE["trend"]}]))
+    with pytest.raises(HF.NightRefused, match="neither sources nor row_keys"):
+        HF.load_members(tmp_path / "b")

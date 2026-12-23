@@ -195,14 +195,40 @@ def load_members(batches_dir) -> list[Member]:
     """The enrolled screen members of every batch: ``<batch>/hte_members.json``, a list of ``{id, family, describe,
     sources}`` written by chat 02's converter at the freeze (``bundle_for``; the interface requested in the design,
     §7). No file: no screen members (route A batches only)."""
+    import hashlib
     import json
     from pathlib import Path
     out = []
     root = Path(batches_dir)
     for f in sorted(root.glob("*/hte_members.json")) if root.exists() else []:
-        for m in json.loads(f.read_text(encoding="utf-8")):
-            out.append(Member(m["id"], m["family"], dict(m["describe"]), tuple(m.get("sources", ()))))
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        rows = doc["members"] if isinstance(doc, dict) else doc
+        if isinstance(doc, dict):                     # chat 02's checks: the count and the digest of the member ids
+            ids = sorted(m["id"] for m in rows)
+            if doc.get("n_enrolled", len(ids)) != len(ids) or (
+                    "members_sha256" in doc and hashlib.sha256("\n".join(ids).encode()).hexdigest()
+                    != doc["members_sha256"]):
+                raise NightRefused(f"{f.parent.name}: hte_members.json does not match its count or digest")
+        for m in rows:
+            out.append(Member(m["id"], m["family"], dict(m["describe"]), _sources_of(m)))
     return out
+
+
+def _sources_of(entry: dict) -> tuple:
+    """The member's sources: as written, or from its ``row_keys`` through ``forward_capture.sources_of`` plus its
+    panel inputs. Without either, the member cannot be checked (H1b), so loading fails closed."""
+    if "sources" in entry:
+        return tuple(entry["sources"])
+    keys = entry.get("row_keys")
+    if keys is None:
+        raise NightRefused(f"{entry.get('id')}: neither sources nor row_keys in hte_members.json")
+    try:
+        from manhattan.ops import forward_capture as FC
+    except ImportError:
+        raise NightRefused("hte_members.json gives row_keys, but forward_capture.sources_of is not on this "
+                           "branch") from None
+    panel = {k for k in keys if k in ("norgate_panel", "h10_fx_spot")}
+    return tuple(sorted(panel | {s for k in keys if k not in panel for s in FC.sources_of(k)}))
 
 
 def prior_payloads(store) -> list[dict]:
