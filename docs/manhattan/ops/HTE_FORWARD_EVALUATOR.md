@@ -285,3 +285,13 @@ cleanly to main, and the runner, e2e and blinding tests pass with it applied (91
 **Cost:** the Python loop over dates per member is O(history) per night. At 3,700 members and about 3,000 dates
 that is about 11 million light steps a night, on top of the engine's compute. If it is slow, the revision check can
 be vectorised without changing any rule.
+
+**End-to-end check of the members file** (23 December).
+- Chat 02's `hte_bundles.write_members` (`claude/m02-families` at bc7cd86, the pin for the vendor engine; fixture
+  B1-F09 and B2-F55) writes a file that `load_members` reads: 168 members, with the count and digest checks
+  passing.
+- **Gap:** chat 02's `row_keys` are served panel refs (`cot_tff:AUD`, `record:<name>`, `event:<src>`), but
+  `forward_capture.sources_of` expects census count-row keys and passes unknown keys through unchanged. So H1b
+  would refuse every night. That fails closed, so it is safe, but it is unusable.
+- **Requested of chat 03:** `sources_of_ref(served_key)`, which raises on an unknown ref. `load_members` switches to
+  it once it exists.
