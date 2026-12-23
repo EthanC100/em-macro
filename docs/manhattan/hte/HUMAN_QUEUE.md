@@ -62,5 +62,5 @@ These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
 - `nyfed_acm`, `cpc_hdd` and `cpc_cdd` are automatic since chunk 5 (their files were found).
 - `nhc_events`: **verify at season start (June)**. On 23 December 2026 NHC's 2026 archive page listed no storms and the live advisory feed (index-at.xml) was empty, so a builder cannot be checked live until the Atlantic season opens; chat 03 builds and live-checks it then (master).
 - `dmo_calendars` needs a page fetch (the UK DMO is behind a bot check: Ethan reads its terms first); `dane_emm` and `usda_wasde` are automatic since chunks 5 and 7.
-- `nrcs_snotel` needs its query verified (`usdm_drought` is automatic since chunk 6).
+- `nrcs_snotel` and `usdm_drought` are automatic since chunks 9 and 6.
 - `gacc_imports` refuses scripts, so it may move to section 2.

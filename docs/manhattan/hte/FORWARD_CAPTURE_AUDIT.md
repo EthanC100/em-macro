@@ -131,7 +131,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 2,400 | `jp_mof_flows` | fetch_convert | automatic (live-checked) |  |  |
 | 2,400 | `snb_sight` | fetch | automatic (live-checked) |  |  |
 | 2,400 | `usda_wasde` | adapter | automatic (live-checked) |  |  |
-| 2,160 | `nrcs_snotel` | none | **gap** | to verify: the SNOTEL report generator query and its columns (layout unverified) |  |
+| 2,160 | `nrcs_snotel` | adapter | automatic (live-checked) |  |  |
 | 1,920 | `alfred_gdp` | fetch_convert | automatic (live-checked) |  |  |
 | 1,920 | `fred_walcl` | fetch_convert | automatic (live-checked) |  |  |
 | 1,920 | `imf_ctot` | fetch | automatic (live-checked) |  |  |
@@ -195,7 +195,7 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
    - **Agency ratings stay blocked** until the history's licence is checked.
 7. **Canonical sources without a forward converter** (`cleveland_nowcast` 8,640, `usda_esr` 8,160, `nbs_pmi` 7,680,
    `usda_ams` 5,568, `gpr_daily` 4,320, `nyfed_pd` 3,840, `atl_gdpnow`,
-   `cpi_vintages`, `gacc_imports` 2,880 each, `nrcs_snotel` 2,160; `jp_mof_flows` 2,400 and `nyfed_acm` 7,488 are automatic since chunk 5, `imf_iip` 4,608 since chunk 6: forward only, see the vintage note in chunk 6).
+   `cpi_vintages`, `gacc_imports` 2,880 each; `jp_mof_flows` 2,400 and `nyfed_acm` 7,488 are automatic since chunk 5, `imf_iip` 4,608 since chunk 6: forward only, see the vintage note in chunk 6).
    - Each needs a converter from the publisher's current file to the source's layout. A nightly first-seen capture
      then dates each value honestly.
    - `gacc_imports` stays manual: GACC's site refuses scripts.
@@ -243,6 +243,7 @@ captured automatically:
 | chunk 6: USDA Ag in Drought (`usdm_drought`: percent of corn, soybean and winter-wheat production area in D1-D4, served as the change on the week, chat 02's pin; history on today's crop weights, reconstructed); IMF IIP (`imf_iip`: nfa_gdp for 14 economies = net IIP / four quarters of USD GDP, chat 02's pin; latest-only API, so values are dated at first sighting. The 2000-2019 history must be first-release or typed latest-only, which is master's call) | 446,784 (59) | 64,272 (13) | 68,976 (10) | 77.0% |
 | chunk 7: WASDE (`usda_wasde`: USDA's monthly report data files, ending-stocks revision in pp of use for the newest marketing year in two consecutive reports, chat 02's pin; period = release date). Also cpi_yoy for BR/CO/KR moved to the OECD CPI vintages (no share change: oecd_mei_revisions was already automatic) | 449,184 (60) | 61,872 (12) | 68,976 (10) | 77.4% |
 | chunk 8: split-source cpi_yoy:HU (master's rule): OECD first-release vintages to 2025-12, KSH STADAT 1.2.1.2 after (`ksh_cpi`); splice test 2017-01..2025-12, 108 months, max 0.098pp (`scripts/manhattan_cpi_splice.py`). CZ and PL failed the splice; ZA refuses scripts; CL and MX need keys. `cpi_vintages` stays a gap for those | 449,184 (60) | 61,872 (12) | 68,976 (10) | 77.4% |
+| chunk 9: SNOTEL (`nrcs_snotel`: West-wide snowpack = 100 x sum SWE / sum 1991-2020 median - 100 over the 11 western states' SNTL sites, Sundays, 1 November to 29 June (melt-out), chat 02's pin; history QC-revised, flagged). NRCS's server needs about 75-240 s, so its host gets a 240 s timeout and the plan runs nightly | 451,344 (61) | 59,712 (11) | 68,976 (10) | 77.8% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

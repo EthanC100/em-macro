@@ -464,3 +464,64 @@ def test_splice_test_fails_closed_without_overlap_or_beyond_tolerance():
     assert F.splice_test({m[0]: 2.0, m[1]: 2.1}, {m[0]: 2.05, m[1]: 2.0, m[2]: 9.0})["ok"]
     assert not F.splice_test({m[0]: 2.0}, {m[0]: 2.2})["ok"]
     assert not F.splice_test({m[0]: 2.0}, {m[1]: 2.0})["ok"]                    # no overlap
+
+
+# ---- SNOTEL (nrcs_snotel): chat 02's pin, West-wide aggregate SWE vs the 1991-2020 median, Sundays, in season
+
+def _snotel(days):
+    """days: {iso day: [(swe, median), ...]} per site."""
+    lines = ["#comment line", "Date,Station Id,Station Name,Snow Water Equivalent (in) Start of Day Values,"
+             "Median Snow Water Equivalent (1991-2020) (in) Start of Day Values"]
+    for d, sites in days.items():
+        for k, (sw, md) in enumerate(sites):
+            lines.append(f"{d},{k},Site {k},{'' if sw is None else sw},{'' if md is None else md}")
+    return ("\n".join(lines) + "\n").encode()
+
+
+def test_snotel_index_is_the_aggregate_ratio_on_sundays_in_season():
+    idx = F.snotel_west_index(_snotel({"2026-12-20": [(10.0, 8.0), (1.0, 4.0), (2.0, 0.0), (None, 5.0)]}))
+    assert idx == {date(2026, 12, 20): round(100 * 11 / 12 - 100, 6)}         # median 0 and missing SWE skipped
+    asked = []
+
+    def fetch(url, headers=()):
+        asked.append(url)
+        return _snotel({"2026-12-19": [(5.0, 5.0)], "2026-12-20": [(6.0, 5.0)], "2026-12-13": [(4.0, 5.0)]})
+    rows = V.parse_vintage(V.SOURCES["nrcs_snotel"], F.build_nrcs_snotel(fetch, date(2026, 12, 23)))
+    assert [(r[0], r[1], r[2]) for r in rows] == [("snowpack", date(2026, 12, 13), -20.0),
+                                                   ("snowpack", date(2026, 12, 20), 20.0)]    # Sundays only
+    assert "2026-12-02,2026-12-22" in asked[0] and 'state=%22WY%22' not in asked[0] and 'state="WY"' in asked[0]
+    assert V.lag_days(V.SOURCES["nrcs_snotel"], date(2026, 12, 20)) == 1                     # known Monday
+    assert not F._in_snow_season(date(2026, 7, 5)) and not F._in_snow_season(date(2026, 10, 25))
+    assert F._in_snow_season(date(2026, 11, 1)) and F._in_snow_season(date(2027, 3, 1))
+    assert F.snotel_west_index(_snotel({"2026-07-05": [(0.0, 0.0)]})) == {}                 # never 0 or -100
+    from manhattan.ops import source_catalogue as SC
+    assert SC.panel_name("snowpack")["vintage"].startswith("QC-revised")
+    with pytest.raises(V.VintageError):
+        F.snotel_west_index(b"<html>maintenance</html>")
+
+
+def test_snotel_out_of_season_rereads_the_last_in_season_weeks():
+    asked = []
+    F.build_nrcs_snotel(lambda u, h=(): asked.append(u) or _snotel({"2026-06-14": [(1.0, 2.0)]}), date(2026, 8, 3))
+    m, d = min(F.SNOWPACK_SEASON[1], F.MELT_OUT)
+    assert f",2026-{m:02d}-{d:02d}/" in asked[0]
+
+
+def test_slow_hosts_get_a_longer_fetch_timeout(monkeypatch):
+    import urllib.request
+    seen = []
+
+    class _R:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"ok"
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: seen.append(timeout) or _R())
+    F.http_fetch("https://wcc.sc.egov.usda.gov/reportGenerator/x")
+    F.http_fetch("https://api.imf.org/x")
+    F.http_fetch("https://api.imf.org/x", timeout=5)
+    assert seen == [240.0, 60.0, 5]

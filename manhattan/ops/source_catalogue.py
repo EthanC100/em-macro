@@ -287,10 +287,15 @@ V._reg(V.ReleaseSource("jp_mof_intervention", "Japan MoF", "canonical_vintage", 
                                  "first showed it, so a day's amount is known only from the quarterly release. 19:00 "
                                  "JST UNVERIFIED"))
 V._reg(V.ReleaseSource("nrcs_snotel", "USDA NRCS", "wide_table", "weekly", "observation_date", "us_fed_fx", ET, LATE,
-                       7, date_column="Date", release_lag_days=1, families=("snowpack",),
-                       reference="SNOTEL report generator CSV, basin snow water equivalent as % of median; values are "
-                                 "quality-controlled later, so first_seen_only keeps what was first captured and a "
-                                 "history downloaded now is the revised series (reconstructed). Lag 1 day UNVERIFIED"))
+                       7, date_column="Date", release_lag_days=1, families=("snowpack",), layout_verified=True,
+                       series_map=(("west_swe_pct", "snowpack"),),
+                       reference="NRCS SNOTEL report generator (daily, start of day, network SNTL, element WTEQ, the 11 "
+                                 "western states): snowpack = 100 x sum SWE / sum 1991-2020 median - 100 over the sites "
+                                 "reporting with a median > 0 (chat 02's pin), on Sundays, known Monday; served 1 "
+                                 "November to the melt-out date (forward_capture.MELT_OUT, at most 30 June). Values are "
+                                 "quality-controlled later: first_seen_only keeps what was first captured, and a "
+                                 "history downloaded now is QC-revised (reconstructed). Checked live 23 December 2026 "
+                                 "(about 710 sites; -13.2 on 22 December)"))
 V._reg(V.ReleaseSource("imf_iip", "IMF (BOP/IIP)", "canonical_vintage", "quarterly", "period_end", "us_fed_fx", ET,
                        LATE, 30, families=("nfa_gdp",),
                        reference="IIP net foreign assets per country with release dates per row. An IIP downloaded now "
@@ -1134,7 +1139,9 @@ SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision",
                         # revised; forward captures date each value at first sighting, the history stays latest-only
                         "nfa_gdp": "latest-only: history is the IMF's revised IIP, not first releases",
                         # chat 02: Ag in Drought's history uses today's crop-area weights (master rules on it)
-                        "drought_monitor": "weights as revised, not as issued: crop-area weights are today's"}
+                        "drought_monitor": "weights as revised, not as issued: crop-area weights are today's",
+                        # chat 02: SNOTEL's history is QC-revised daily data; forward captures are first-published
+                        "snowpack": "QC-revised history, not as first published (forward captures first-published)"}
 # values served as a source's history stands today, not as first issued (master's K3)
 HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
                                     "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "

@@ -693,6 +693,62 @@ def build_usda_wasde(fetch, asof: date) -> bytes:
     return out.getvalue().encode()
 
 
+_SNOTEL_STATES = ("AZ", "CA", "CO", "ID", "MT", "NV", "NM", "OR", "UT", "WA", "WY")
+_SNOTEL = ("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customMultipleStationReport/daily/start_of_period/"
+           "{q}/{a},{b}/WTEQ::value,WTEQ::median_1991")
+SNOWPACK_SEASON = ((11, 1), (6, 30))     # chat 02's pin; MELT_OUT can end it earlier
+# chat 02's melt-out rule (sum of medians < 1% of the water year's peak): the medians are 1991-2020 climatology, so the
+# date is fixed. Over the 11 states' active SNTL sites (23 December 2026) the sum peaks on 1 April (11,891 in) and
+# first falls below 1% on 30 June (0.99%): the last day served is 29 June
+MELT_OUT = (6, 29)
+
+
+def snotel_west_index(raw: bytes) -> dict:
+    """{day: 100 x sum SWE / sum 1991-2020 median - 100} over the western SNOTEL sites reporting that day with a
+    median > 0 (chat 02's pin: the aggregate ratio, not the mean of site percentages), from the NRCS report
+    generator's CSV (Date, Station Id, Station Name, SWE, median)."""
+    rows = [r for r in csv.reader(io.StringIO(raw.decode("utf-8", "replace"))) if r and not r[0].startswith("#")]
+    if not rows or rows[0][:2] != ["Date", "Station Id"] or len(rows[0]) < 5 or "Median" not in rows[0][4]:
+        raise V.VintageError("format: not the SNOTEL report with SWE and its 1991-2020 median")
+    acc: dict = {}
+    for r in rows[1:]:
+        if len(r) >= 5 and r[3].strip() and r[4].strip() and float(r[4]) > 0:
+            a = acc.setdefault(date.fromisoformat(r[0]), [0.0, 0.0])
+            a[0] += float(r[3])
+            a[1] += float(r[4])
+    return {d: round(100.0 * sw / md - 100.0, 6) for d, (sw, md) in acc.items() if md > 0}
+
+
+def _in_snow_season(d: date) -> bool:
+    (m1, d1), (m2, d2) = SNOWPACK_SEASON
+    md = (d.month, d.day)
+    return md >= (m1, d1) or md <= min((m2, d2), MELT_OUT)
+
+
+def build_nrcs_snotel(fetch, asof: date) -> bytes:
+    """``nrcs_snotel`` going forward: the West-wide SWE index (:func:`snotel_west_index`, 11 western states) on each
+    Sunday of the last three weeks, period = the Sunday, known Monday (chat 02's pin). Out of season (after the melt-out
+    date or 30 June, before 1 November) no value is served: the capture then re-reads the last in-season Sundays,
+    which first-seen-only replay ignores, and the source shows stale."""
+    from urllib.parse import quote
+    end = asof - timedelta(days=1)
+    if not _in_snow_season(end):                        # the last in-season week instead (unchanged, stale)
+        m2, d2 = min(SNOWPACK_SEASON[1], MELT_OUT)
+        end = date(end.year if (end.month, end.day) > (m2, d2) else end.year - 1, m2, d2)
+    q = ("(" + " OR ".join(f'state="{st}"' for st in _SNOTEL_STATES)
+         + ') AND network="SNTL" AND element="WTEQ" AND outServiceDate="2100-01-01"|name')
+    raw = fetch(_SNOTEL.format(q=quote(q, safe='|="'), a=(end - timedelta(days=20)).isoformat(), b=end.isoformat()),
+                ())
+    idx = snotel_west_index(raw)
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["Date", "west_swe_pct"])
+    for d in sorted(idx):
+        if d.weekday() == 6 and _in_snow_season(d):
+            w.writerow([d.isoformat(), repr(idx[d])])
+    return out.getvalue().encode()
+
+
 
 def build_bot_ca(fetch, asof: date) -> bytes:
     """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
@@ -771,7 +827,8 @@ BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_deci
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release,
                   "dane_emm": build_dane_emm, "usdm_drought": build_usdm_drought,
-                  "imf_iip": build_imf_iip, "usda_wasde": build_usda_wasde}
+                  "imf_iip": build_imf_iip, "usda_wasde": build_usda_wasde,
+                  "nrcs_snotel": build_nrcs_snotel}
 
 
 def _fred_id(sid: str) -> str:
@@ -972,8 +1029,10 @@ FORWARD: dict[str, Plan] = {
     "norges_fx": Plan("norges_fx", "manual", "monthly",
                       human="on the last business day of each month, capture Norges Bank's FX purchase "
                             "announcement for the next month"),
-    "nrcs_snotel": Plan("nrcs_snotel", "none", "weekly",
-                        needs="to verify: the SNOTEL report generator query and its columns (layout unverified)"),
+    # nightly: NRCS's report generator is slow and variable (75 s to over 240 s on 23 December 2026: one time-out,
+    # then a pass), so a failed night is retried the next; the 21-day window still holds the last three Sundays
+    "nrcs_snotel": Plan("nrcs_snotel", "adapter", "nightly", (_SNOTEL,), builder="nrcs_snotel", max_age_days=15,
+                        expect=("snowpack",)),
     "china_events": Plan("china_events", "manual", "per_event",
                          human="capture each China reserve cotton auction notice and GACC's annual release calendar "
                                "(published each December)"),
@@ -1122,7 +1181,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "usdm_drought", "usda_wasde", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "usdm_drought", "usda_wasde", "nbs_pmi", "nrcs_snotel", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",
@@ -1170,12 +1229,21 @@ def automatic_sources() -> tuple:
 UA = "manhattan-forward-capture/1"
 
 
-def http_fetch(url: str, headers: tuple = (), timeout: float = 60.0) -> bytes:
+# hosts that answer slowly but do answer: NRCS's report generator takes about 75 s for any SNTL-wide query (measured
+# 23 December 2026), whatever the date range
+SLOW_HOSTS = {"wcc.sc.egov.usda.gov": 240.0}
+
+
+def http_fetch(url: str, headers: tuple = (), timeout: float | None = None) -> bytes:
     """GET ``url`` (the runner's fetch). No credentials: every automatic plan is keyless. The User-Agent names this
-    client; FRED refuses unknown agents, so its plans send Python's own (``_PY_UA``). Neither imitates a browser."""
+    client; FRED refuses unknown agents, so its plans send Python's own (``_PY_UA``). Neither imitates a browser.
+    The timeout is 60 s, or the host's in :data:`SLOW_HOSTS`."""
     import urllib.request
+    from urllib.parse import urlsplit
     if not url.startswith("https://"):
         raise ValueError("https only")
+    if timeout is None:
+        timeout = SLOW_HOSTS.get(urlsplit(url).hostname or "", 60.0)
     req = urllib.request.Request(url, headers={"User-Agent": UA, **dict(headers)})
     with urllib.request.urlopen(req, timeout=timeout) as r:                       # noqa: S310  (https only)
         return r.read()
