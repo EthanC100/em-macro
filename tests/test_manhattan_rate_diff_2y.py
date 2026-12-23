@@ -83,7 +83,7 @@ def test_boe_glc_zip_reads_the_two_year_spot_from_old_and_new_sheet_names():
 def test_every_new_source_is_a_market_yield_with_its_publication_lag():
     """MoF and BoE publish by the next business day; RBA F2 weekly (Fridays) and the SNB's timing is unconfirmed,
     so both use 12 calendar days, at least 8 business days (chat 04's look-ahead audit A1, A2)."""
-    lag = {"mof_jgb_2y_hist": 1, "mof_jgb_2y": 1, "boe_glc_2y": 1, "snb_2y": 12, "rba_2y": 12}
+    lag = {"mof_jgb_2y_hist": 1, "mof_jgb_2y": 1, "boe_glc_2y": 14, "snb_2y": 12, "rba_2y": 12}   # BoE: lag audit
     for sid, want in lag.items():
         s = V.SOURCES[sid]
         assert s.release_lag_days == want and s.layout_verified and s.families == ("rate_diff_2y",)
@@ -124,7 +124,7 @@ def test_norway_is_the_zero_coupon_2y_from_2015_with_labelled_sdmx_headers():
            "dataflow,NB:GOVT_ZEROCOUPON(1.0): x,I,B: Business,2Y: 2 years,2015-01-05,,3\n").encode()
     assert V.parse_vintage(V.SOURCES["norges_zc_2y"], raw) == [("y2:NO", date(2015, 1, 2), 0.893, None)]
     s = V.SOURCES["norges_zc_2y"]
-    assert s.release_lag_days == 1 and "2015" in s.reference and s.families == ("rate_diff_2y",)
+    assert s.release_lag_days == 2 and "2015" in s.reference and s.families == ("rate_diff_2y",)   # lag audit
 
 
 def test_rba_history_rows_and_the_optional_xlrd_dependency(monkeypatch):

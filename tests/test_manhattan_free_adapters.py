@@ -70,7 +70,7 @@ def test_cpc_degree_days_oni_and_central_bank_yield_layouts():
     assert V.parse_vintage(V.SOURCES["riksbank_2y"], rb) == [("y2:SE", date(2019, 1, 2), -0.4, None)]
     ecb = (b"KEY,TIME_PERIOD,OBS_VALUE\nYC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y,2019-01-02,-0.6\n")
     assert V.parse_vintage(V.SOURCES["ecb_yc_2y"], ecb) == [("y2:EU", date(2019, 1, 2), -0.6, None)]
-    for sid, lag in (("cpc_hdd", 4), ("cpc_oni", 150), ("boc_2y", 1), ("riksbank_2y", 1), ("ecb_yc_2y", 1)):
+    for sid, lag in (("cpc_hdd", 4), ("cpc_oni", 150), ("boc_2y", 2), ("riksbank_2y", 2), ("ecb_yc_2y", 2)):
         assert V.SOURCES[sid].release_lag_days == lag        # rows carry no release date: the declared lag
 
 

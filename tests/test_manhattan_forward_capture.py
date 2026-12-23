@@ -312,3 +312,29 @@ def test_primary_dealer_coupon_positions_are_the_sum_of_the_seven_buckets():
     assert V.parse_vintage(V.SOURCES["nyfed_pd"], raw) == [("primary_dealer_positions", date(2026, 12, 9), 70.0,
                                                              None)]
     assert len(FC.PD_COUPONS) == 7
+
+
+def test_the_lag_audit_flags_a_declared_lag_that_reads_ahead_of_the_source():
+    """scripts/manhattan_lag_audit.py on a synthetic SNB file: the newest day published is 30 November (stated
+    PublishingDate 1 December); with the monthly-republish lag no look-ahead, with a 1-day lag the audit flags it."""
+    import importlib.util
+    from datetime import datetime as dt
+    spec = importlib.util.spec_from_file_location("lagaudit", ROOT / "scripts" / "manhattan_lag_audit.py")
+    LA = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(LA)
+    raw = ('"CubeId";"rendeiduebd"\n"PublishingDate";"2026-12-01 14:30"\n\n"Date";"D0";"D1";"Value"\n'
+           '"2026-11-30";"CHF";"2J";"-0.1"\n').encode()
+    rows = LA.audit_source("snb_2y", fetch=lambda u, h: raw, now=dt(2026, 12, 23, 7, 40, tzinfo=timezone.utc))
+    assert rows[0]["status"] == "ok" and rows[0]["published"] == "2026-12-01"
+    assert "boe_glc_2y" in LA.candidates() and "bis_eer_weights" not in LA.candidates()
+    import dataclasses
+    fast = dataclasses.replace(V.SOURCES["snb_2y"], release_lag_days=1)
+    old = V.SOURCES["snb_2y"]
+    V.SOURCES["snb_2y"] = fast
+    saved = V.MONTH_END_SESSIONS.pop("snb_2y")
+    try:
+        rows = LA.audit_source("snb_2y", fetch=lambda u, h: raw, now=dt(2026, 12, 23, 7, 40, tzinfo=timezone.utc))
+        assert rows[0]["status"].startswith("look-ahead")
+    finally:
+        V.SOURCES["snb_2y"] = old
+        V.MONTH_END_SESSIONS["snb_2y"] = saved

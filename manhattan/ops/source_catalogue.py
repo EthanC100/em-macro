@@ -305,17 +305,17 @@ V._reg(V.ReleaseSource("cpc_oni", "NOAA Climate Prediction Center", "cpc_oni_asc
                                  "and keeps no archive): conservative lag of 150 days from the middle month's start; "
                                  "backfill is reconstructed, not as issued"))
 V._reg(V.ReleaseSource("boc_2y", "Bank of Canada (Valet API)", "boc_valet_json", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=2, layout_verified=True,
                        series_map=(("BD.CDN.2YR.DQ.YLD", "y2:CA"),), families=("rate_diff_2y",),
                        reference="bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json; market yield, not revised; "
                                  "next-day lag. The series names CanDeal as its source: use under the Bank of "
                                  "Canada's terms, which the owner checks before a real capture"))
 V._reg(V.ReleaseSource("riksbank_2y", "Sveriges Riksbank (SWEA API)", "riksbank_json", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=2, layout_verified=True,
                        series_map=(("*", "y2:SE"),), families=("rate_diff_2y",),
                        reference="api.riksbank.se/swea/v1/Observations/SEGVB2YC/{from}/{to}; market yield; next-day lag"))
 V._reg(V.ReleaseSource("ecb_yc_2y", "European Central Bank (data API)", "sdmx_csv", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=2,
                        series_map=(("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "y2:EU"),), families=("rate_diff_2y",),
                        reference="data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y "
                                  "(format=csvdata): euro area AAA spot curve, 2 years; next-day lag"))
@@ -341,7 +341,7 @@ V._reg(V.ReleaseSource("snb_2y", "Swiss National Bank (data portal)", "snb_csv",
                                  "rendoblid/rendoblim (a methodology vintage; a per-day cross-sectional fit, so no "
                                  "later market data enters)"))
 V._reg(V.ReleaseSource("norges_zc_2y", "Norges Bank (data API)", "sdmx_csv", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=2, layout_verified=True,
                        series_map=(("value", "y2:NO"),), families=("rate_diff_2y",),
                        reference="data.norges-bank.no/api/data/GOVT_ZEROCOUPON/B.2Y?format=sdmx-csv: Norwegian government "
                                  "zero-coupon yield, 2 years, from 2015-01-02 (the API's history). Published each "
@@ -368,12 +368,17 @@ V._reg(V.ReleaseSource("rba_2y_hist", "Reserve Bank of Australia (table F2, hist
                                  "History as revised 2023, not as issued (the RBA's 2023 changes log). The RBA has no "
                                  "2-year value from 2013-05-20 to 2013-08-30 (a gap before f2-data.csv starts)"))
 V._reg(V.ReleaseSource("boe_glc_2y", "Bank of England (yield curves)", "boe_glc_zip", "daily", "observation_date",
-                       "us_fed_fx", ET, LATE, 7, release_lag_days=1, layout_verified=True,
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=14, layout_verified=True,
                        series_map=(("2", "y2:GB"),), families=("rate_diff_2y",),
                        reference="bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip "
                                  "(history from 1979) and latest-yield-curve-data.zip (the current month): UK "
                                  "nominal government spot curve, 2 years (fitted by the Bank; the IADB has no 2-year "
-                                 "series); next-day lag"))
+                                 "series). Lag 14 calendar days (lag audit, 23 December 2026: the latest file's newest "
+                                 "day was 17 December, so the 18th was not out after 5 days; the next-day lag was "
+                                 "look-ahead)"))
+# lag audit (23 December 2026): at 07:40 UTC the previous day of boc_2y, riksbank_2y, norges_zc_2y and ecb_yc_2y was
+# not yet out, so a next-day lag (known at that day's US close) rests on a same-day publication not verified from here:
+# two days, one session of margin (scripts/manhattan_lag_audit.py, LAG_AUDIT.md)
 # ---- master's queue (b): current account for CO and TH from the IMF data API (22 December 2026; layouts checked
 # against the live responses that day). Latest-only: no vintages, so a conservative publication-lag rule applies:
 # every quarter is used from its quarter end + 120 days (period start + 213 days), for all three inputs
