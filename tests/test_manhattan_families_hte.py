@@ -1177,3 +1177,48 @@ def test_vintage_guard_exempts_only_price_based_low_revision(monkeypatch):
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B1-F01"})
     assert man["vintage_exemption"] == HB.VINTAGE_EXEMPTION
+
+
+def test_view_bundles_declare_their_inputs():
+    """Chat 03 (2026-12-23): the screen attaches only the manifest's declared_names, so a bundle reading a feature
+    view lists the view's inputs itself: breakeven_10y for inflbeta (B4-F204), the CME limit schedule per root for
+    limit (B3-F186), and the BIS weight names of chat 03's partners answer (B4-F218)."""
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B4-F204", "B3-F186", "B4-F218"})
+    conv = {(r["key"], r["universe"]) for r in man["rows"] if r["converted"]}
+    assert ("B4-F204", "U_CMDTY16") in conv and ("B3-F186", "U_LIMIT5") in conv and ("B4-F218", "U_H10_14") in conv
+    names = set(man["declared_names"])
+    assert "breakeven_10y" in names
+    assert {n for n in names if n.startswith("event:cme_price_limits:")} >= {
+        f"event:cme_price_limits:limit_reset:limit_points@root={r}" for r in ("HE", "LE", "ZC")}
+    eur = HB.SERVED["h10_logfx:partners:EUR"]
+    assert set(eur["declared"]) | set(eur["declared_pre_publication"]) <= names
+    assert HB.feature_name(eur) == "feat:view:partners"
+
+
+def test_no_pit_source_is_structural_for_sr1_and_calendars_typed_structural_are_never_servable(monkeypatch):
+    """02-D27 (narrow): chat 03's "no_pit_source" drops a member under SR/1 like "not_published"; "access refused"
+    or any other reason never does. Record calendars chat 03 types structurally (index inclusions, syndications)
+    are never servable."""
+    doc = N.merged(C.load(HB.LATEST))
+    h = next(h for f in doc["families"] if f["key"] == "B2-F54" for h in f["hypotheses"])
+    ins = doc["universes"][h["universe"]]["instruments"]
+    th = next(lab for lab, r in h["signal"]["series"].items() if r.endswith(":TH"))
+    ref = HB.served_key(h["signal"]["series"][th], th)
+    assert "no_pit_source" in HB.STRUCTURAL_UNSERVED and "access_refused" not in HB.STRUCTURAL_UNSERVED
+    for reason, dropped in (("no_pit_source", True), ("access_refused", False), ("not_captured", False)):
+        served = {**HB.SERVED, ref: {"kind": "unserved", "reason": reason}}
+        monkeypatch.setattr(HB, "SERVED", served)
+        monkeypatch.setattr(HB, "NOT_PUBLISHED", frozenset(
+            r for r, x in served.items() if x.get("kind") == "unserved" and x.get("reason") in HB.STRUCTURAL_UNSERVED))
+        kept = HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins)
+        assert (kept is not None and th not in kept) == dropped, reason
+    assert "02-D27" in C.SR1_RULE and "no_pit_source" in C.SR1_RULE
+    cals = {**HB._SERVED_DOC.get("calendars", {}),
+            "record:index_inclusion_dates": {"kind": "unserved", "reason": "no_complete_free_archive"},
+            "record:syndication_dates": {"kind": "unserved", "reason": "mechanism_needs_unavailable_mandate_dates"}}
+    monkeypatch.setattr(HB, "_SERVED_DOC", {**HB._SERVED_DOC, "calendars": cals})
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F06", "B2-F75"})
+    rows = [r for r in man["rows"] if not r["converted"] and "record calendar" in r["reason"]]
+    assert {r["key"] for r in rows} == {"B1-F06", "B2-F75"} and all(HB.bucket(r["reason"]) == "record calendar structurally unservable (chat 03)" for r in rows)

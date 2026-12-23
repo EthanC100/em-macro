@@ -90,14 +90,19 @@ COLUMNS = {
         "used_as": "h10_logfx:partners:<ccy> (series_ts, change)",
         "formula": [
             "w_kj(t) = BIS broad effective-exchange-rate weight of area j in area k's basket (declared "
-            "eer_weight:<k>:<j>), renormalised over the 14 H.10 areas and the US (the euro area is one area, XM), "
+            "eer_weight:<k>:<j>), renormalised over the partner set chat 03's answer lists (its 'partners' field: "
+            "every H.10 area the BIS broad matrix holds, 21 with the euro area as XM, plus the US; chat 04's H1), "
             "from the latest weight set BIS had published before row t",
+            "dh_j is area j's H.10 log change; DKK and HKD, in the weights but not in the fx_spot panel, enter "
+            "through their own H.10 series (DEXDNUS, DEXHKUS), never dropped (dropping them would renormalise "
+            "the weights again)",
             "before March 2006 (no BIS broad weight set published yet) the first published set is used, read from "
             "the declared names eer_weight_first:<k>:<j> so that every such row is flagged",
             "partners_k(t) = sum over rows s <= t of sum over j != k of w_kj(s) dh_j(s)  (dh_USD = 0)",
             "a missing dh_j(s) counts as 0 in that row and the row's weights are not renormalised",
         ],
-        "params": {"source": "BIS broad EER weights (public)", "areas": "14 H.10 areas + US",
+        "params": {"source": "BIS broad EER weights (public)", "areas": "chat 03's partners list (H.10 areas in "
+                   "the BIS broad matrix) + US",
                    "first_set_before": "2006-03"},
         "inputs": ["h10_logfx", "eer_weight", "eer_weight_first"], "licence": "public", "decision": "keep",
         "note": "Replaces UN Comtrade y-2 shares (master, 2026-12-22, chat 03's 933bb735). BIS weights are trade "

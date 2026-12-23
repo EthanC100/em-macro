@@ -72,6 +72,11 @@ XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 2
             "resmom": ("resmom", 252), "idvol63": ("idvol", 63), "coskew252": ("coskew", 252), "ret5": ("ret", 5)}
 # Feature views chat 03 serves (inputs: ES in the equity domain; declared breakeven_10y; cme_price_limits per root).
 PANEL_VIEWS_SERVED: frozenset = frozenset({"downbeta", "inflbeta", "limit"})   # chat 03, 4b74042
+# Declared names a feature view reads (chat 03, 2026-12-23): the screen attaches only the manifest's declared_names,
+# so every bundle reading a view lists its inputs itself. Chat 03's answer carries them ("declared", and
+# "declared_pre_publication" for the partners weights before 2006); these are the fallbacks its message gave.
+VIEW_DECLARED = {"inflbeta": lambda root: ["breakeven_10y"],
+                 "limit": lambda root: [f"event:cme_price_limits:limit_reset:limit_points@root={root}"]}
 SERVED_PATH = C.HERE / "served_refs.json"
 SERVED = json.loads(SERVED_PATH.read_text())["refs"] if SERVED_PATH.exists() else {}
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
@@ -252,7 +257,7 @@ def feature_name(x) -> str | None:
         if x.get("characteristic") or ":" in str(x.get("root", "")):
             return None                     # chat 04's K5: a characteristic is never the spot's cum (level) view
         return f"feat:cum:{x['domain']}:{x['root']}"
-    if x["kind"] == "panel" and x.get("view") in ("volbeta", "downbeta"):
+    if x["kind"] == "panel" and x.get("view") in ("volbeta", "downbeta", "partners"):
         return f"feat:view:{x['view']}"
     return None
 
@@ -459,7 +464,11 @@ NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI", "AH", "LBS"})
 # Declared refs whose source never publishes the series, so no capture can ever serve them: a permanent,
 # STRUCTURAL block read from chat 03's own typing (reason "not_published"), never from a manual list or a reason's
 # text (02-D26, chat 04's W5). SR/1 drops such a member; if chat 03 ever serves it, the restriction lifts by itself.
-STRUCTURAL_UNSERVED = frozenset({"not_published"})
+STRUCTURAL_UNSERVED = frozenset({"not_published", "no_pit_source"})
+# Record calendars chat 03 types as structurally unservable (source_catalogue.STRUCTURAL_REASONS; master 2026-12-23):
+# index inclusions (no complete free archive) and syndications (the mechanism needs mandate dates nobody publishes).
+STRUCTURAL_CALENDAR_REASONS = frozenset({"not_published", "no_pit_source", "no_complete_free_archive",
+                                         "mechanism_needs_unavailable_mandate_dates"})     # 02-D26; 02-D27 (narrow: typed by 03 only)
 NOT_PUBLISHED = frozenset(r for r, x in SERVED.items()
                           if x.get("kind") == "unserved" and x.get("reason") in STRUCTURAL_UNSERVED)
 TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
@@ -1624,6 +1633,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 name = _attr_calendar(name, key, {root_map[lab]: ent[lab] for lab in labs})
             if name is None:
                 x = _SERVED_DOC.get("calendars", {}).get(a, {})
+                if x.get("reason") in STRUCTURAL_CALENDAR_REASONS:          # chat 03's structural blocks
+                    return None, f"structural: record calendar {a} ({x['reason']}): never servable"
                 why = f"{x.get('reason')}" if x else "not typed"
                 return None, f"anchor {a} needs a record calendar or holidays (chat 03: {why})"
             return "fam_recwin", {"calendar": [name], "assets": [mask], "entry_sessions": grid["entry_sessions"],
@@ -1838,7 +1849,9 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
 #   W5  permanence comes from the structured set NOT_IN_SUBSCRIPTION, never from a reason's text; a delisted
 #       contract (LBS) is excluded (dropping a dead contract is a survivorship choice).
 # 02-D26 (master, 2026-12-22): condition (c) also covers a member whose declared series chat 03 types
-# "not_published" (NOT_PUBLISHED, structural): CFTC's TFF for SEK and NOK.
+# "not_published" (NOT_PUBLISHED, structural): CFTC's TFF for SEK and NOK. 02-D27 (approved narrowly): also
+# "no_pit_source" (published, but no point-in-time history and the master rejected the proxy: IP TH). Only these
+# two reasons, and only as chat 03 types them; never "access refused".
 SR1_DELISTED = frozenset({"LBS"})
 SR1_PERMANENT_ROOTS = NOT_IN_SUBSCRIPTION - SR1_DELISTED
 SR1_KINDS = ("scheduled_window", "event_window", "series_ts", "series_xs")
@@ -1876,7 +1889,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     doc = N.merged(doc) if include_inherited else doc
     doc = C.with_density(doc, density)
     unis = doc["universes"]
-    bundles, rows, links, formulas = [], [], [], set()
+    bundles, rows, links, formulas, view_decl = [], [], [], set(), set()
     for f in doc["families"]:
         if keys is not None and f["key"] not in keys:
             continue
@@ -1933,6 +1946,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 if probs:
                     raise ConvertError(f"{f['key']} {uni}: {probs}")
                 bundles.append(b)
+                view_decl.update(_view_declared(h, unis_j[uni]["instruments"], root_map))
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
                              "candidates": R.grid_size(spec)})
                 links.append((spec, job_spec, uni))
@@ -1952,7 +1966,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     manifest = {"source": str(path.name), "density": density, "rows": rows,
                 "layout": {d: list(r) for d, r in layout.items()}, "template_modules": list(TEMPLATE_MODULES),
                 "root_map": dict(sorted(root_map.items())), "root_map_sha256": root_map_sha256(root_map),
-                "declared_names": _declared_names(bundles),
+                "declared_names": sorted(set(_declared_names(bundles)) | view_decl),
                 "needs_activity": any(c in ACTIVITY_CHARS for b in bundles
                                       if b.spec["template"] in ("fam_own", "fam_xs")
                                       for c in b.spec["grid"]["char"]),
@@ -1975,6 +1989,26 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     manifest["formulas_sha256"] = hashlib.sha256(json.dumps(manifest["formulas"], sort_keys=True).encode()).hexdigest()
     manifest["candidate_map"] = _candidate_map(manifest_links)
     return bundles, manifest
+
+
+def _view_declared(h: dict, instruments, root_map: dict) -> set:
+    """Declared names the feature views a hypothesis reads need on its instruments: chat 03's ``declared`` lists on
+    the served answer, else VIEW_DECLARED for the panel's own views (inflbeta, limit)."""
+    out = set()
+    for lab, ref in (h["signal"].get("series") or {}).items():
+        if lab not in instruments:
+            continue
+        x = SERVED.get(served_key(ref, lab)) or {}
+        if x.get("declared") or x.get("declared_pre_publication"):
+            out.update(x.get("declared") or [])
+            out.update(x.get("declared_pre_publication") or [])
+            continue
+        p = ref.split(":")
+        if ref.startswith(DRIVER) and len(p) == 3 and p[1] in PANEL_VIEWS_SERVED and p[1] in VIEW_DECLARED:
+            root = root_map.get(lab)
+            if root is not None:
+                out.update(VIEW_DECLARED[p[1]](root))
+    return out
 
 
 def _declared_names(bundles) -> list:
@@ -2060,6 +2094,8 @@ _BUCKETS = (
     ("unserved: licensed", "declared series unserved: licensed"),
     ("unserved: not_captured", "declared series unserved: not captured"),
     ("unserved: not_published", "declared series never published at source (CFTC: no TFF for SEK, NOK)"),
+    ("unserved: no_pit_source", "declared series with no point-in-time source (02-D27)"),
+    ("structural: record calendar", "record calendar structurally unservable (chat 03)"),
     ("unserved: no_free_fixing", "declared series unserved: no free fixing"),
     ("unserved: no_adapter", "declared series unserved: no adapter"),
     ("unserved: needs_definition", "declared series unserved: needs definition"),
