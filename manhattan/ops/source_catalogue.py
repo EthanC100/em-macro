@@ -775,8 +775,13 @@ _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fe
             "CL": "BCCh API (free registration needed)", "MX": "Banxico SIE (free token needed)",
             "CZ": "CNB ARAD (free API key needed)", "HU": "AKK benchmark yields (page moved; not found)",
             "PL": "no free official daily 2-year series found", "BR": "no free official daily 2-year series "
-                  "found (Tesouro Direto prices are a possible route)", "CO": "BanRep TES curve (not verified)",
-            "ZA": "SARB (not verified)"}
+                  "found (Tesouro Direto prices are a possible route)", "CO": "search pending, one pass done (master's L4, 23 December 2026): BanRep publishes the daily TES "
+                  "zero-coupon curve in pesos from January 2003 (Nelson-Siegel betas, so the 2-year is exact), but "
+                  "banrep.gov.co answers scripted requests with an empty page and suameca.banrep.gov.co fails TLS "
+                  "through the proxy: Ethan-actionable as a manual download (BLOCKER_LEDGER E)",
+            "ZA": "search pending, one pass done (master's L4, 23 December 2026): no official free daily 2-year. "
+                  "SARB's web API (custom.resbank.co.za) serves benchmark-bond closing yields (R2030, R209) for "
+                  "recent years only (R209 has no 2019 observations) and no constant 2-year maturity"}
 
 # event references: (source, type, attribute, where key or None); the attribute names are the capture contract of
 # the event rows (EVENT_COLLECTION_RULES_DRAFT.md for the judgement-based ones)

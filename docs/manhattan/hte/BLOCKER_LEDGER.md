@@ -41,7 +41,7 @@ which its converter computes.
 | record:syndication_dates | 1 | mechanism_needs_unavailable_mandate_dates (mandate dates only for Ireland) | 1,200 (B2-F75) |
 | roots outside the subscription: ALI, JB, LBS (e.g. norgate_cumret:HG_minus_ALI, TY_vs_world_mtd) | 2 refs here | not in subscription (no substitution; a reduced universe is a new hypothesis) | 44,832 after the re-export (today ALI 18,432, JB 12,480, LBS 5,280) |
 | em_real_5y (9), rrr_changes (9), em_fx_spot (9) and the EM-rates entities | 27+ | no HTE domain (03-D9): read only by EM-swap hypotheses | 58,944 |
-| rate_diff_2y: BR, PL, CO, ZA | 4 | no free official daily 2-year series (BR, PL); CO and ZA sources unverified | part of 2,880 (B1-F11) |
+| rate_diff_2y: BR, PL, ZA | 3 | no free official daily 2-year series (BR, PL; ZA after master's L4 search: SARB's API has benchmark bonds for recent years only) | part of 2,880 (B1-F11) |
 | eq_bond_qtd, levetf_rebalance, MSCI (B2-F68) | 5+ | licensed | 27,024 |
 | no_free_fixing (e.g. fx_exporter_basket) | | no_free_fixing (CLP has no free daily fixing) | 1,536 |
 | no_adapter | | no_adapter | 960 |
@@ -70,6 +70,7 @@ census), each with a candidate source for a later pass:
 |---|---:|---|---:|
 | rate_diff_2y:NZ | 1 | In a browser open rbnz.govt.nz, Statistics, Exchange and interest rates, Wholesale interest rates (table B2). Download `hb2-daily.xlsx` (and any historical daily file) **unchanged**; sheet "Data", group "Secondary market government bond yields", series "2 year" (write its series id in the capture note). Hand the files to the sealed runner's manual capture as latest-only, with the download date; repeat weekly for the current end. The site refuses scripted access, and no free mirror carries the 2-year. | part of 2,880 (B1-F11; NZ on G10FX9) |
 | rate_diff_2y: KR, TH, CL, MX, CZ | 5 | Register free API keys: BOK ECOS (KR), BOT API (TH), BCCh (CL, registration), Banxico SIE token (MX), CNB ARAD (CZ). Keys go in the environment's network secrets, never the repository (ETHAN_FREE_KEYS.md). | part of 2,880 (B1-F11) |
+| rate_diff_2y:CO | 1 | BanRep's daily TES zero-coupon curve (pesos, from January 2003) refuses scripted access. In a browser open banrep.gov.co, Estadísticas, Tasas de interés, "Tasas cero cupón TES" (curva spot), download every series **unchanged** (pesos; the betas file if offered), and hand it to the sealed runner's manual capture as latest-only with the download date. The 2-year comes from the Nelson-Siegel betas. | part of 2,880 (B1-F11) |
 | rate_diff_2y:HU | 1 | None yet: AKK's benchmark-yield page has moved; chat 03 searches again if Ethan wants HU. | part of 2,880 |
 | rig_counts: oil, gas | 2 | Baker Hughes refuses automated fetches: download the weekly archive workbook by hand; it is captured as canonical_vintage, used from the next trading day after Friday 13:00 ET. | in manual_capture |
 | tfx_retail_fx (8) | 8 | Read TFX's terms for the Click 365 open-position history before a capture (03-D12). | in manual_capture |
