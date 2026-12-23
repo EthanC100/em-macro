@@ -307,7 +307,7 @@ new file mode 100644
 index 00000000..7098170b
 --- /dev/null
 +++ b/tests/test_manhattan_access_hte.py
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,179 @@
 +"""The HTE forward-observation attempt kind (master, 23 December 2026: chat 03 drafts it for chat 01's evaluate_hte
 +stage). The HTE screen's frozen members write the protected observation / missed_observation types under route A's
 +protections: declared by the runner after a recorded freeze on forward-role windows under the verified fence, one
@@ -439,12 +439,15 @@ index 00000000..7098170b
 +    ctx = _ctx(led, store)
 +    res = A.run_bound_hte(ctx, ctx.forward_window(store), _member(), _Engine())
 +    its = _intents(res)
++    import manhattan.ops as OPS                # `from manhattan.ops import x` reads the package attribute first
 +    monkeypatch.setitem(sys.modules, "manhattan.ops.hte_forward", None)       # chat 01's module absent
++    monkeypatch.delattr(OPS, "hte_forward", raising=False)                    # (chat 01's fix: even if imported)
 +    with pytest.raises(pit.AccessError, match="hte_forward.plan"):
 +        A.completion(ctx, led, its)
 +    fake = types.ModuleType("manhattan.ops.hte_forward")
 +    fake.plan = lambda store_, start, res_, member: its[:1]                    # the plan has one observation
 +    monkeypatch.setitem(sys.modules, "manhattan.ops.hte_forward", fake)
++    monkeypatch.setattr(OPS, "hte_forward", fake, raising=False)
 +    with pytest.raises(pit.AccessError, match="HTE forward plan"):
 +        A.completion(ctx, led, its)
 +    forged = [ST.Intent(its[0].type, its[0].key, dict(its[0].payload, net=0.5))]
@@ -475,7 +478,9 @@ index 00000000..7098170b
 +    its = _intents(res)
 +    fake = types.ModuleType("manhattan.ops.hte_forward")
 +    fake.plan = lambda store_, start, res_, member: its
++    import manhattan.ops as OPS
 +    monkeypatch.setitem(sys.modules, "manhattan.ops.hte_forward", fake)
++    monkeypatch.setattr(OPS, "hte_forward", fake, raising=False)              # chat 01's fix
 +    A.commit_results(led, its, [A.completion(ctx, led, its)], "hte observations")
 +    r = attempts.reconcile(store_chain=led.workdir / ST.CHAIN, store_anchor={"records": len(led.records),
 +                                                                           "head": led.head})
