@@ -920,7 +920,8 @@ def cumret_answer(base: dict, sub: str) -> dict | None:
 
 # currency <-> BIS economy code for the partners set (the euro area is XM)
 EER_ISO = {"AUD": "AU", "BRL": "BR", "CAD": "CA", "CHF": "CH", "EUR": "XM", "GBP": "GB", "INR": "IN", "JPY": "JP",
-           "KRW": "KR", "MXN": "MX", "NOK": "NO", "NZD": "NZ", "SEK": "SE", "ZAR": "ZA", "USD": "US"}
+           "KRW": "KR", "MXN": "MX", "NOK": "NO", "NZD": "NZ", "SEK": "SE", "ZAR": "ZA", "USD": "US", "CNY": "CN",
+           "DKK": "DK", "HKD": "HK", "MYR": "MY", "SGD": "SG", "TWD": "TW", "THB": "TH"}
 EER_CCY = {v: k for k, v in EER_ISO.items()}
 
 
@@ -1029,7 +1030,8 @@ def cot_sign_vs_panel(ccy: str, panel_root_id: str) -> int:
 
 # STRUCTURAL unserved reasons (master's 02-D26/02-D27; chat 02's SR/1 reads the reason, never its text):
 # not_published = the source does not exist; no_pit_source = published, but no vintage-safe history (proxy rejected)
-STRUCTURAL_REASONS = ("not_published", "no_pit_source")
+STRUCTURAL_REASONS = ("not_published", "no_pit_source", "no_complete_free_archive",
+                      "mechanism_needs_unavailable_mandate_dates")
 NOT_PUBLISHED_TFF = frozenset({"SEK", "NOK"})
 
 
@@ -1172,6 +1174,10 @@ def _panel_name(ref: str) -> dict:
                     "declared": [f"eer_weight:{k}:{j}" for j in js],
                     "declared_pre_publication": [f"eer_weight_first:{k}:{j}" for j in js],
                     "partners": {j: EER_CCY[j] for j in js},
+                    "partner_roots": {EER_CCY[j]: (panel_root(EER_CCY[j]) or (None, None))[1] for j in js
+                                      if j != "US"},
+                    "partners_without_panel_root": sorted(EER_CCY[j] for j in js if j != "US"
+                                                          and panel_root(EER_CCY[j]) is None),
                     "function": "chat 02's columns.partners: sum over partners j of w_kj dh_j (dh_USD = 0), with the "
                                 "BIS broad EER weights renormalised over the set, the latest vintage published at "
                                 "each row (master: BIS instead of Comtrade)",

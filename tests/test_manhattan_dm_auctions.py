@@ -85,3 +85,14 @@ def test_opec_meetings_are_known_by_master_s_rule():
     real = CA.opec_events()
     assert len(real) == 80 and all(e[3] < e[2] for e in real) and all(e[4]["source_url"] for e in real)
     assert SC.panel_name("record:opec_dates")["name"] == "event:commodity_calendar:opec_meeting"
+
+
+def test_h2_the_pace_is_the_latest_decision_known_before_the_month():
+    """Chat 04's H2 (master): 10 March 2016 raised the pace to 80bn from April 2016; October 2016 was first covered by
+    the 3 December 2015 extension (known then) but bought at the pace of the later 10 March 2016 decision."""
+    by = {e[1]: e for e in CA.ecb_purchase_events()}
+    assert by["ecb-pspp-2016-03"][4]["pace_bn"] == 60 and by["ecb-pspp-2016-04"][4]["pace_bn"] == 80
+    assert by["ecb-pspp-2016-10"][3] == date(2015, 12, 3) and by["ecb-pspp-2016-10"][4]["pace_bn"] == 80
+    assert by["ecb-pspp-2016-10"][4]["pace_decision"] == "2016-03-10"
+    assert by["ecb-pspp-2017-04"][4]["pace_bn"] == 60 and by["ecb-pspp-2018-10"][4]["pace_bn"] == 15
+    assert all(date.fromisoformat(e[4]["pace_decision"]) < e[2] for e in by.values())

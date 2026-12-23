@@ -1185,8 +1185,9 @@ is not built, because JB is not in the subscription.
   for all seven currencies, FX_USDJPY, FX_USDCHF and FX_USDCAD included.
 - **h10_logfx:partners** (blocker item B, master: BIS instead of Comtrade): source `bis_eer_weights`
   (bis.org/statistics/eer/weightsb.xlsx, free; layout `bis_eer_weights`, openpyxl). Series `eer_weight:<k>:<j>`:
-  economy k's broad BIS weight on partner j, renormalised over chat 02's set (`vintages.EER_PARTNERS`: the 14 H.10
-  currency areas of its refs and the US; the euro area as XM, its members dropped), dated at the trade period's first
+  economy k's broad BIS weight on partner j, renormalised over the full H.10 set the BIS matrix holds
+  (`vintages.EER_PARTNERS`: 21 currency areas and the US, the euro area as XM, its members dropped; Sri Lanka and
+  Venezuela are not in the matrix; chat 04's H1: dropping China inflated the others), dated at the trade period's first
   year and released on the vintage's publication date (`BIS_EER_PUBLISHED`, upper bounds from dated notices: March
   2006 for the broad indices' launch with 1993-95 to 1999-2001, late 2011 for 2008-10, 20 November 2015 for 2011-13,
   26 January 2023 for 2017-19; undated vintages ride with the next dated one and are never the latest; 2020-22 is not
@@ -1265,3 +1266,8 @@ is not built, because JB is not in the subscription.
   release and are replaced by the reference month's start + 88 days (the longest gap observed). Six releases hold
   variation tables only and five 2006 annexes are PDFs: those months enter through the next workbook release.
   The sealed runner captures the workbooks; nothing is committed.
+- **Partners without a panel root:** DKK (pegged to the euro) and HKD (pegged to the dollar) are in the weights but
+  not in the fx_spot panel; `panel_name` lists them (`partners_without_panel_root`), so chat 02 reads their H.10
+  series (DEXDNUS, DEXHKUS) or states how it treats them.
+- **ECB pace** (chat 04's H2): each purchase month carries the pace of the latest covering decision announced before
+  it (`pace_decision`), while its known-at stays the first decision that covered it.

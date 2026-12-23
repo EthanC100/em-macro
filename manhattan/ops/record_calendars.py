@@ -313,11 +313,16 @@ TYPED = {
                                     "day, fixed at listing, so known in advance): market arrays rows_to_notice and "
                                     "rows_since_notice per root, feature views of the same names; cash-settled "
                                     "roots have none (NaN); a spread takes its long leg's root"),
-    "index_inclusion_dates": ("manual_capture", "index providers' announcements (JPM GBI-EM, FTSE WGBI, "
-                                                "Bloomberg): press releases, licence of the history unchecked"),
+    "index_inclusion_dates": ("no_complete_free_archive",
+                              "structural (master): no free archive of index providers' inclusion announcements "
+                              "(J.P. Morgan publishes none; Bloomberg refuses access), so a complete 2003-2019 table "
+                              "for B1-F06 cannot be shown from issuer statements; a partial table would bias results"),
     "em_auction_dates": ("manual_capture", "EM debt offices' auction calendars (one site per country, PDFs and "
                                            "press releases)"),
-    "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),
+    "syndication_dates": ("mechanism_needs_unavailable_mandate_dates",
+                          "structural (master): B2-F75's mechanism is the window between mandate and pricing; mandate "
+                          "announcement dates are published only by Ireland (NTMA); Belgium, Germany and France give "
+                          "pricing dates only"),
     "jp_lifer_plan_dates": ("manual_capture", "Japanese life insurers' plan announcements (issuance_events, a "
                                               "judgement rule)"),
 }

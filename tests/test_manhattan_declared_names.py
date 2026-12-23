@@ -19,7 +19,8 @@ from manhattan.ops import vintages as V
 REFS = json.loads((Path(__file__).parent / "data" / "declared_series_refs_6075adb.json").read_text())["refs"]
 KINDS = {"series", "event", "derived", "panel", "runner_derived", "unserved"}
 REASONS = {"manual_capture", "licensed", "not_captured", "needs_definition", "no_free_fixing", "no_adapter",
-           "no_panel_domain", "not_published", "no_pit_source"}
+           "no_panel_domain", "not_published", "no_pit_source", "no_complete_free_archive",
+           "mechanism_needs_unavailable_mandate_dates"}
 FENCE = roles.Fence(date(2019, 12, 31), {}, False)
 
 

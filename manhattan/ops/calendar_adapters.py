@@ -664,9 +664,11 @@ def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
     (B3-F197, monthly windows): one per month with Eurosystem public-sector net purchases, dated on its first weekday
     (9 March 2015 for the first month) and known from the first decision whose stated horizon covered the month. Under
     an open-ended decision (from November 2019) the first month is known from the decision and each later month on
-    the last weekday of the month before it (the programme had not been ended by then)."""
+    the last weekday of the month before it (the programme had not been ended by then). ``pace_bn`` is the pace of the
+    latest covering decision announced before the month (chat 04's H2: 10 March 2016 -> 80bn from April 2016)."""
     from datetime import timedelta
     known: dict = {}
+    covering: dict = {}
     for ann, first, last, pace, url in ECB_PSPP_DECISIONS:
         end = last or until
         for k, (y, m) in enumerate(_months(first, end)):
@@ -678,13 +680,17 @@ def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
                     kn -= timedelta(days=1)
             else:
                 kn = ann
+            covering.setdefault((y, m), []).append((ann, pace, url))
             if (y, m) not in known or kn < known[(y, m)][0]:
-                known[(y, m)] = (kn, pace, url)
+                known[(y, m)] = (kn, url)
     out = []
-    for (y, m), (kn, pace, url) in sorted(known.items()):
+    for (y, m), (kn, url) in sorted(known.items()):
         d = ECB_PSPP_FIRST_DAY if (y, m) == (2015, 3) else _first_weekday(y, m)
+        # chat 04's H2: the pace is the latest covering decision announced before the month starts
+        ann, pace, purl = max(c for c in covering[(y, m)] if c[0] < d)
         out.append(("purchase_calendar", f"ecb-pspp-{y}-{m:02d}", d, kn,
-                    {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "source_url": url}))
+                    {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "pace_decision": ann.isoformat(),
+                     "source_url": url}))
     return out
 
 

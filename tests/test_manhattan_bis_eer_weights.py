@@ -49,3 +49,17 @@ def test_partners_refs_are_the_panel_view_with_their_declared_weights():
     assert a["partners"]["XM"] == "EUR" and "2006-03-31" in a["pre_publication"]
     assert SC.panel_name("h10_logfx:partners:EUR")["declared"][0].startswith("eer_weight:XM:")
     assert V.BIS_EER_PUBLISHED["2017_2019"] == date(2023, 1, 26)
+
+
+def test_h1_the_partners_set_is_every_h10_area_the_bis_matrix_holds():
+    """Chat 04's H1 (master): leaving China out inflated the other weights; the set is the full H.10 set present in
+    the BIS matrix (Sri Lanka and Venezuela are not), plus the US, the euro area as XM."""
+    assert len(V.EER_PARTNERS) == 22 and {"CN", "HK", "TW", "SG", "MY", "TH", "DK", "XM", "US"} <= set(V.EER_PARTNERS)
+    assert not {"LK", "VE", "DE", "FR"} & set(V.EER_PARTNERS)
+    w = {"MX": {"US": 54.6, "CN": 16.3, "XM": 10.0, "DE": 5.0}}
+    rows = V.bis_eer_rows({"2011_2013": _sheet("2011-13", w)})
+    mx = {n.split(":")[2]: v for n, p, v, r in rows if n.startswith("eer_weight:MX:")}
+    assert mx["CN"] == pytest.approx(16.3 / 80.9) and mx["US"] == pytest.approx(54.6 / 80.9)
+    a = SC.panel_name("h10_logfx:partners:FX_USDMXN")
+    assert len(a["declared"]) == 21 and a["partners_without_panel_root"] == ["DKK", "HKD"]
+    assert a["partner_roots"]["CNY"] == "FX_USDCNY"

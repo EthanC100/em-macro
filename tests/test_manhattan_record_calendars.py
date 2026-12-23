@@ -28,7 +28,7 @@ def test_every_calendar_chat_02_lists_has_one_typed_answer():
         elif x["kind"] == "panel":
             assert x["view"] == "rows_to_notice", cal
         else:
-            assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
+            assert x["reason"] in ("manual_capture", "no_adapter", *SC.STRUCTURAL_REASONS) and x["detail"], cal
     served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] in ("event", "panel")]
     assert len(served) == 16                             # all but the 2 manual ones (ECB: C; B1-F39 festivals; OPEC: D)
 

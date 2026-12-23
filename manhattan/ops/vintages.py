@@ -523,8 +523,11 @@ def _cot_nets(src: ReleaseSource, market: str, period: date, r: dict) -> list[tu
 BIS_EER_PUBLISHED = {"1993_1995": date(2006, 3, 31), "1996_1998": date(2006, 3, 31), "1999_2001": date(2006, 3, 31),
                      "2008_2010": date(2011, 12, 17), "2011_2013": date(2015, 11, 20), "2017_2019": date(2023, 1, 26)}
 BIS_EER_FIRST = "1999_2001"            # the latest set of the first publication: used before it, flagged (master)
-# chat 02's partners set: the H.10 currency areas of its h10_logfx:partners refs and the US (the euro area as XM)
-EER_PARTNERS = ("AU", "BR", "CA", "CH", "XM", "GB", "IN", "JP", "KR", "MX", "NO", "NZ", "SE", "ZA", "US")
+# the partners set (chat 04's H1, master): every H.10 currency area the BIS broad matrix holds, and the US, the euro
+# area as XM (its members dropped). Sri Lanka and Venezuela are in H.10 but not in the BIS matrix. Leaving an area
+# out (China above all) would inflate the others' weights.
+EER_PARTNERS = ("AU", "BR", "CA", "CN", "DK", "XM", "HK", "IN", "JP", "KR", "MY", "MX", "NZ", "NO", "SG", "ZA", "SE",
+                "CH", "TW", "TH", "GB", "US")
 
 
 def bis_eer_rows(sheets: dict) -> list[tuple]:
