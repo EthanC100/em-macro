@@ -1,0 +1,27 @@
+{
+ "book": "janus",
+ "id": "J258",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-22T23:15:28+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "unclear",
+  "what_happened": "J258 went long the yen at the 21 Dec ECB mark (161.623 yen per dollar) from a 51% forecast and closed at the next mark on 22 Dec (161.684) when the 21 Dec review flipped the forecast to 49%. USD/JPY barely moved in thin pre-holiday trade: the dollar slipped against most majors on 22 Dec while the yen stayed near 161.6 after the BoJ's hike to 1.5% on 18 Dec failed to lift it. The loss was about 0.01% of the account, almost all of it costs.",
+  "assessment": "The 20-day thesis (intervention risk near 161-162 and a hiking BoJ cap USD/JPY) was never tested: one day is noise for a 20-trading-day question. The decision to open was reasonable at 51%, but so was the flip to 49%, and that is the problem: a two-point move across 50 carries almost no information yet triggers a full round trip with costs. The loss came from the process, not from the market or the thesis.",
+  "do_differently": "Treat a forecast within 1-2 points of 50 as no view on side, and move across 50 only on a new driver, not on a re-weighting of known ones. Record, in the reasoning, what new information justifies a side flip. Raise with Ethan whether the CLI should hold a position when the forecast crosses 50 by only one or two points (a side band, like the 25% size band).",
+  "sources": [
+   {
+    "title": "FOREX-Dollar slips ahead of inflation data (22 Dec 2026)",
+    "url": "https://devdiscourse.com/article/international/4024629-forex-dollar-slips-ahead-of-inflation-data"
+   },
+   {
+    "title": "Bank of Japan Lifts Rates to 1.5%, Yet Yen Stalls",
+    "url": "https://streamlinefeed.co.ke/news/bank-of-japan-lifts-rates-to-15-yet-yen-stalls"
+   },
+   {
+    "title": "BoJ hiked to 1.50%, Ueda mum on future tightening (18 Dec 2026)",
+    "url": "https://babypips.com/news/headline-boj-hiked-150-ueda-mum-future-tightening-2026-12-18"
+   }
+  ]
+ }
+}
