@@ -13,7 +13,7 @@ backdated. The code's own list is `manhattan.ops.forward_capture.human_queue()`.
 
 | step | why |
 |---|---|
-| Apply `docs/manhattan/ops/drafts/runner-forward-capture.patch` and add `--forward-sources auto` to the runner workflow | Without it nothing in this file is captured forward |
+| Apply the drafts in order: `access-startup-state.patch`, `runner-eprocess-step.patch`, `runner-forward-capture.patch`, `access-hte-observation.patch` (tests/test_manhattan_access_hte_patch.py pins the order), and add `--forward-sources auto` to the runner workflow | Without it nothing in this file is captured forward |
 | Install poppler-utils (`pdftotext`) on the capture host | `bot_ca`, Thailand's current account, reads the Bank of Thailand's PDF tables |
 | Allow the hosts below in the runner's network policy (section 6 of FORWARD_CAPTURE_AUDIT.md lists the first 15) | fred.stlouisfed.org, www.cftc.gov, www.ice.com, api.imf.org, sdmx.oecd.org, www.bis.org, stats.bis.org, www.cpc.ncep.noaa.gov, www.bankofcanada.ca, api.riksbank.se, www.riksbank.se, data-api.ecb.europa.eu, www.ecb.europa.eu, www.mof.go.jp, data.snb.ch, data.norges-bank.no, www.rba.gov.au, www.bankofengland.co.uk, www.treasurydirect.gov, api.fiscaldata.treasury.gov, www.federalreserve.gov, markets.newyorkfed.org, api.statistiken.bundesbank.de, www.matteoiacoviello.com, www.bot.or.th, www.clevelandfed.org, www.stats.gov.cn, www.atlantafed.org |
 | Decide the agency-ratings licence question (MANUAL_EVENT_SOURCES) | `agency_ratings` (9,600) stays blocked until then |

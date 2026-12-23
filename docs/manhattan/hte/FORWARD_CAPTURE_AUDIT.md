@@ -209,7 +209,7 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
 
 ## 6. The runner hook (unapplied patch)
 
-`docs/manhattan/ops/drafts/runner-forward-capture.patch` (runner.py, blinding.py, one runner test):
+`docs/manhattan/ops/drafts/runner-forward-capture.patch` (runner.py, blinding.py, one runner test). It applies third, after `access-startup-state.patch` and `runner-eprocess-step.patch` and before `access-hte-observation.patch`; with all four applied, 301 related tests pass. It contains:
 - `RunConfig.forward_sources`, and `nightly(..., forward_fetch=...)` for tests;
 - after the existing capture loop, one `forward_capture.capture` per due plan, under the same lock;
 - four public health fields: `forward_captured` and `forward_unchanged` (counts), and `forward_stale` and

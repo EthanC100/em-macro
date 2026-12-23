@@ -1,9 +1,9 @@
 diff --git a/manhattan/ops/blinding.py b/manhattan/ops/blinding.py
-index df943208..fa7ba1ad 100644
+index 87c71ab2..4f7e3f62 100644
 --- a/manhattan/ops/blinding.py
 +++ b/manhattan/ops/blinding.py
-@@ -52,6 +52,7 @@ HEALTH_SCHEMA = {
-     "observations_new": "int", "observations_total": "int", "observations_reconstructed": "int",
+@@ -56,6 +56,7 @@ HEALTH_SCHEMA = {
+     "eprocess_elond_stopped": "int", "eprocess_config_missing": "words",
      "observations_expected": "int", "missed_observations": "int", "missed_runs": "dates", "missed_runs_new": "int",
      "captures_new": "int", "captures_total": "int", "sources_ok": "words", "sources_failed": "words",
 +    "forward_captured": "int", "forward_unchanged": "int", "forward_stale": "words", "forward_failed": "words",
@@ -11,7 +11,7 @@ index df943208..fa7ba1ad 100644
      "attempts_registered": "int", "attempts_recovered": "int",
  }
 diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
-index 4d6842b9..c2514682 100644
+index a6ddba61..834dcb91 100644
 --- a/manhattan/ops/runner.py
 +++ b/manhattan/ops/runner.py
 @@ -46,6 +46,7 @@ from . import blinding as B
@@ -20,9 +20,9 @@ index 4d6842b9..c2514682 100644
  from . import forward as FW
 +from . import forward_capture as FC
  from . import promotion
- from . import store as ST
- from . import timing as TM
-@@ -61,6 +62,7 @@ class RunConfig:
+ from . import eprocess_step as ES
+ from . import startup_state as SS
+@@ -63,6 +64,7 @@ class RunConfig:
      batches_dir: Path
      asof: date
      sources: tuple = ()
@@ -30,7 +30,7 @@ index 4d6842b9..c2514682 100644
      mirror: str | None = None
      run_id: str = "local"
      run_attempt: int = 1
-@@ -236,7 +238,7 @@ def _counts(health: dict, **kw) -> None:
+@@ -248,7 +250,7 @@ def _counts(health: dict, **kw) -> None:
  
  
  def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = ST.utcnow,
@@ -39,7 +39,7 @@ index 4d6842b9..c2514682 100644
      """One nightly run. Returns the public health record (already checked by ``blinding.health``)."""
      started = clock()
      private = Path(cfg.private_dir or Path(cfg.ledger_dir).parent / "private")
-@@ -299,8 +301,17 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+@@ -311,8 +313,17 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
                  res = s.write([it], f"capture {sid}", files=files)
                  new_caps += res["appended"]
                  ok.append(sid)
@@ -58,7 +58,7 @@ index 4d6842b9..c2514682 100644
              health["checkpoints"].append("capture")
              stage = "evaluate"
              regs = registrations(s)
-@@ -570,6 +581,8 @@ def main(argv=None) -> int:
+@@ -608,6 +619,8 @@ def main(argv=None) -> int:
          if name == "nightly":
              p.add_argument("--asof", default=datetime.now(timezone.utc).date().isoformat())
              p.add_argument("--sources", default="fred_DEXBZUS,fred_DEXMXUS,fred_DEXSFUS")
@@ -67,7 +67,7 @@ index 4d6842b9..c2514682 100644
              p.add_argument("--mirror", default=os.environ.get("MANHATTAN_MIRROR_URL") or None)
              p.add_argument("--config-sha256", default=os.environ.get("MANHATTAN_CONFIG_SHA256") or None)
          else:
-@@ -610,6 +623,8 @@ def _run_cli(a) -> int:
+@@ -648,6 +661,8 @@ def _run_cli(a) -> int:
                      commit=a.commit, private_dir=Path(a.private_dir) if a.private_dir else None)
      if a.cmd == "nightly":
          cfg.sources = tuple(x for x in a.sources.split(",") if x)
