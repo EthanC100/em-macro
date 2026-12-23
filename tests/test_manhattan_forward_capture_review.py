@@ -1,7 +1,7 @@
 """Chat 04's review of chat 03's forward capture (2de80919: ops.forward_capture, the replay in ops.vintages.vintages).
 Findings in docs/manhattan/FORWARD_CAPTURE_REVIEW.md.
 
-P1 is a strict xfail: when fixed the test passes and the strict mark fails the run, so the fix must remove the mark.
+P1 is fixed (chat 03, d6e5d258: availability at least the first capture that holds a row); the mark is removed.
 The module skips where the code is absent (this branch)."""
 from __future__ import annotations
 
@@ -32,8 +32,6 @@ def ledger(tmp_path):
     return ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
 
 
-@pytest.mark.xfail(strict=True, reason="P1: a row absent from the source's first capture and first seen later is "
-                                       "stamped with its declared release when that falls before the first capture")
 def test_p1_a_row_first_seen_later_is_never_available_before_it_was_seen(ledger):
     """The first capture (30 April 2016) holds the week of 22 March only; the week of 29 March first appears on 1 June.
     Its declared release (Tuesday + 7 days: 5 April) is before the first capture, so the replay's reconstructed branch

@@ -1,7 +1,7 @@
 """Chat 04's confirm of chat 03's f6e06f0c .. 0b7d10e0 (H2b, L1-L4). Findings in docs/manhattan/BLOCKER_LEDGER_REVIEW.md
 (section "Confirm").
 
-M1 is a strict xfail: when fixed the test passes and the strict mark fails the run, so the fix must remove the mark.
+M1 is fixed (chat 03, master 23 December 2026: one source per economy, the observed lag + 1 month): the mark is removed.
 The module skips where the code is absent (this branch)."""
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 
 V = pytest.importorskip("manhattan.ops.vintages")
 pytest.importorskip("manhattan.ops.source_catalogue")          # registers the catalogue's sources
-if "imf_il_reserves" not in V.SOURCES:
+if not any(s.startswith("imf_il_reserves") for s in V.SOURCES):
     pytest.skip("chat 03's IMF reserves source is not on this branch", allow_module_level=True)
 
 # Live check, 23 December 2026 (api.imf.org IMF.STA:IL, <ISO3>.TRGMV_REVS.USD.M): the newest month per economy.
@@ -28,8 +28,7 @@ _M1 = pytest.mark.xfail(strict=True, reason="M1: one 2-month lag for all eleven 
                                             "behind on 23 December 2026, so February-September 2026 read as known")
 
 
-@pytest.mark.parametrize("cc", [pytest.param(c, marks=_M1) if c in ("CO", "PE") else c
-                                for c in sorted(NEWEST_ON_2026_12_23)])
+@pytest.mark.parametrize("cc", sorted(NEWEST_ON_2026_12_23))
 def test_m1_no_reserves_month_is_known_before_the_imf_publishes_it(cc):
     """The first month NOT yet published on 23 December 2026 must not be declared known by that day."""
     y, m = NEWEST_ON_2026_12_23[cc]

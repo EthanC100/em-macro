@@ -84,3 +84,63 @@ report lists its own checks: tests and ledger rebuild failed in the promote envi
 
 When pushed, rerun this simulation from step 4b. Their interaction with A (`v3_guard.py`) and with 03's `core_api`
 check is the thing to look at.
+
+## Update, 23 December 2026 (afternoon): #73 off the critical path; 4b and hte-forward simulated
+
+Master's decisions:
+- **#73 is not on the critical path.** Its promote checks fail for structural reasons, and only promote-merge may
+  merge it.
+- **Fix A** is chat 01's test-only scan patch (step 4b). It makes `binding_access`'s scan precise: a module's own
+  top-level names are not private access, and cross-module access is still flagged (a 9-case regression test).
+  `v3_guard.py` is not renamed (it is a guarded file), so **no re-record is needed**.
+- **Fix B** is done by chat 03 (be137312).
+
+Re-simulated on `origin/main` @ 97987245. The heads:
+
+| PR | branch @ head |
+|---|---|
+| #125 | 256bf4e5 |
+| #106 | 7a5876b5 |
+| #123 | 8f9c602e |
+| 4b | chat 01's `m01-scan-precise.patch` |
+| #124 | be137312 |
+| #122 | b0efa0d5 |
+| #126 | chat 04's branch with the owners' copies synced |
+| hte-forward | `claude/m01-hte-forward` @ 51a5ecb8 |
+
+| step | merge | conflicts | notes |
+|---|---|---|---|
+| 1 | #125 | none | |
+| 2 | #106 | none | |
+| 3 | #123 @ 8f9c602e | none | the 2 scan failures of A are **expected** here; step 4b clears them |
+| 4b | chat 01's scan patch (test-only; first commit of its post-#123 push) | applies cleanly (`git apply --check`) | `binding_access` + `freeze_verification`: 172 passed |
+| 5 | #124 @ be137312 | none | |
+| 6 | #122 @ b0efa0d5 | none | |
+| 7 | #126 | **none** (the l1l4 test follows 03's copy; P1's mark is removed, as 03 fixed P1 in d6e5d258) | |
+| 8 | claude/m01-hte-forward @ 51a5ecb8 | none | |
+
+**#73 is not needed.** Every step merges without it. Full suites at steps 4, 6 and 8: see "Suites" below.
+
+**Still not simulated:** chat 01's core-factor restore, which reverts 8f9c602e and cherry-picks 5a7003a2 and
+7f33de43. Those commits are only on chat 01's local branch, and they follow the 4b patch in 01's post-#123 push.
+
+**Adoption after the merges (chat 01's order, HTE_FORWARD_ADOPTION.md on m01-hte-forward).** Apply the patches in
+a clean tree with `git apply docs/manhattan/ops/drafts/<name>.patch`, and run the listed tests after each:
+1. access-startup-state (03)
+2. runner-eprocess-step (03)
+3. runner-forward-capture (03)
+4. access-hte-observation (03)
+5. runner-hte-forward (01)
+6. eprocess-step-hte-config (01)
+
+Then run the full suite. Expected after applying: the two "patch still applies to an unpatched tree" tests fail by
+design.
+
+Then Ethan's switches, in order:
+1. the network hosts for forward captures;
+2. `--forward-sources auto`;
+3. the iMac's nightly Norgate and spot capture;
+4. `startup_state.ENABLED` (C9);
+5. `REAL_DATA_ENABLED` and the real-data screen run;
+6. enrolment via 02's `write_members`. This one is **last**: once a batch carries `hte_members.json`, every night
+   refuses until switches 1–5 are done.
