@@ -68,6 +68,7 @@ class Plan:
     needs: str = ""                  # what blocks automation (a free key, an adapter fetch to build, a URL to verify)
     headers: tuple = ()              # extra request headers ((name, value), ...)
     expect: tuple = ()               # series a layout-named source must emit (its series_map names come for free)
+    builder: str | None = None       # a BUILDERS key: fetches several pages and returns the source's canonical file
 
     def __post_init__(self):
         if self.route not in ROUTES:
@@ -76,6 +77,8 @@ class Plan:
             raise ValueError(f"{self.source}: cadence {self.cadence!r}")
         if self.route in AUTOMATIC and not self.urls:
             raise ValueError(f"{self.source}: a {self.route} plan needs a URL")
+        if self.builder is not None and (self.route != "adapter" or self.builder not in BUILDERS):
+            raise ValueError(f"{self.source}: builder {self.builder!r} (adapter plans only)")
         if self.route == "fetch_convert" and self.convert not in CONVERTERS:
             raise ValueError(f"{self.source}: converter {self.convert!r}")
         if self.route in ("rule", "reference_table", "manual") and not self.human:
@@ -83,7 +86,7 @@ class Plan:
 
     @property
     def automatic(self) -> bool:
-        return self.route in AUTOMATIC and not self.needs
+        return (self.route in AUTOMATIC or self.builder is not None) and not self.needs
 
     def render(self, asof: date) -> list[str]:
         frm = asof - timedelta(days=self.lookback_days)
@@ -120,7 +123,82 @@ def unzip_single(raw: bytes, seen: date) -> bytes:                 # noqa: ARG00
         return z.read(names[0])
 
 
-CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"fredgraph": fredgraph_to_realtime, "unzip": unzip_single}
+def treasurydirect_to_fiscaldata(raw: bytes, seen: date) -> bytes:              # noqa: ARG001
+    """TreasuryDirect's same-day announcements (``TA_WS/securities/announced?format=json``) as the Fiscal Data
+    ``auctions_query`` JSON the ``fiscaldata_auctions`` layout reads (announcement fields only). Checked on 23
+    December 2026: the 23 announcements both carried (24 September - 15 October 2026) agree on every field used
+    (offering and maturing public amounts, issue and auction dates, terms, reopening, FRN and TIPS flags)."""
+    import json
+    rows = json.loads(raw.decode("utf-8"))
+    if not isinstance(rows, list) or (rows and "announcementDate" not in rows[0]):
+        raise V.VintageError("format: not a TreasuryDirect announced list")
+    yn = lambda x: x if x in ("Yes", "No") else "No"                                       # noqa: E731
+    num = lambda x: "null" if x in ("", None) else str(int(float(x)))                      # noqa: E731
+    out = [{"cusip": r["cusip"], "security_type": r["securityType"], "security_term": r["securityTerm"],
+            "original_security_term": r.get("originalSecurityTerm") or r["securityTerm"],
+            "reopening": yn(r.get("reopening")), "floating_rate": yn(r.get("floatingRate")),
+            "inflation_index_security": yn(r.get("inflationProtected")),
+            "announcemt_date": r["announcementDate"][:10], "auction_date": r["competitiveAuctionCloseDate"][:10],
+            "issue_date": r["issueDate"][:10], "offering_amt": num(r.get("offeringAmount")),
+            "est_pub_held_mat_by_type_amt": num(r.get("privateHoldings"))} for r in rows]
+    return json.dumps({"data": sorted(out, key=lambda x: (x["announcemt_date"], x["cusip"]))}).encode()
+
+
+CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
+                                                         "treasurydirect": treasurydirect_to_fiscaldata}
+
+
+# -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
+
+def build_cb_decisions(fetch, asof: date) -> bytes:
+    """``cb_decisions`` going forward: ECB meetings (this year's decision list, and next year's from December), BoE
+    MPC pages of this year to the current month (a month without a meeting answers 404 and is skipped) and the NY
+    Fed's outright Treasury purchases of the last 60 days (policy-rate changes are ``bis_policy_rates``). The
+    BoC's fixed dates, CME and ECB purchase months stay with a person (``human_queue``)."""
+    from . import calendar_adapters as CA
+    ev = []
+    for y in ([asof.year, asof.year + 1] if asof.month == 12 else [asof.year]):
+        try:
+            ev += CA.ecb_meetings(fetch(f"https://www.ecb.europa.eu/press/govcdec/mopo/{y}/html/index_include.en.html",
+                                        ()), y)
+        except Exception as e:                                       # noqa: BLE001
+            if y == asof.year:
+                raise V.VintageError(f"format: ECB decisions {y} ({type(e).__name__})") from None
+    for u in CA.boe_page_urls(asof.year)[: asof.month]:
+        try:
+            page = fetch(u, ())
+        except Exception as e:                                       # noqa: BLE001  (404: no meeting that month)
+            if "404" in str(e):
+                continue
+            raise
+        ev += CA.boe_meeting(page)
+    frm = (asof - timedelta(days=60)).isoformat()
+    ev += CA.fed_purchase_events(fetch("https://markets.newyorkfed.org/api/tsy/all/results/summary/search.json"
+                                       f"?startDate={frm}&endDate={asof.isoformat()}", ()))
+    uniq = sorted(set((e[0], e[1], e[2], e[3], tuple(sorted(e[4].items()))) for e in ev))
+    return CA.canonical([(a, b, c, d, dict(t)) for a, b, c, d, t in uniq])
+
+
+def build_us_release_calendar(fetch, asof: date) -> bytes:
+    """``us_release_calendar`` going forward: FOMC meetings from the Fed's current calendar (this year and the next),
+    as ``fomc`` and as ``ust_announcement`` (kind fomc). CPI and employment release dates need the FRED releases API
+    (a free key) or BLS's schedule (refuses scripts): a person's step until then."""
+    from . import calendar_adapters as CA
+    fomc = [e for e in CA.fomc_calendar_events(fetch("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+                                                     ())) if e[2].year >= asof.year]
+    return CA.canonical(fomc + CA.ust_announcement_events(fomc))
+
+
+def build_bis_policy_rates(fetch, asof: date) -> bytes:
+    """``bis_policy_rates`` going forward: rate changes in the BIS WS_CBPOL daily data of the last 60 days."""
+    from . import calendar_adapters as CA
+    frm = (asof - timedelta(days=60)).isoformat()
+    return CA.canonical(CA.bis_policy_rate_changes(
+        fetch(f"https://stats.bis.org/api/v1/data/WS_CBPOL/D..?format=csv&startPeriod={frm}", ())))
+
+
+BUILDERS: dict = {"cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
+                  "bis_policy_rates": build_bis_policy_rates}
 
 
 def _fred_id(sid: str) -> str:
@@ -245,13 +323,9 @@ FORWARD: dict[str, Plan] = {
     "usda_wasde": Plan("usda_wasde", "adapter", "monthly", ("https://www.usda.gov/oce/commodity/wasde",),
                        needs=_BUILD + " (calendar_adapters.wasde_events dates the reports; the values need a "
                                       "reader of the WASDE tables)"),
-    "fiscal_auctions": Plan("fiscal_auctions", "fetch", "nightly",
-                            ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
-                             "auctions_query?filter=announcemt_date:gte:{from}&page[size]=10000",),
-                            lookback_days=200, max_age_days=14,
-                            needs="to build: a converter from TreasuryDirect's announcements (TA_WS/securities/"
-                                  "announced, same day) to the auctions_query fields; Fiscal Data lags by weeks "
-                                  "(its newest announcement was 15 October on 22 December 2026)"),
+    "fiscal_auctions": Plan("fiscal_auctions", "fetch_convert", "nightly",
+                            ("https://www.treasurydirect.gov/TA_WS/securities/announced?format=json&days=200",),
+                            convert="treasurydirect", max_age_days=14),   # Fiscal Data lags by weeks: TD same day
     "cpi_vintages": Plan("cpi_vintages", "none", "monthly",
                          needs=_CANONICAL + " (the US rows can come from ALFRED as alfred_cpi does; other "
                                             "countries need their statistics offices' release pages)"),
@@ -326,24 +400,19 @@ FORWARD: dict[str, Plan] = {
                          human="capture each China reserve cotton auction notice and GACC's annual release calendar "
                                "(published each December)"),
     # ---- events
-    "cb_decisions": Plan("cb_decisions", "adapter", "nightly",
-                         ("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-                          "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
-                          "https://stats.bis.org/api/v1/data/WS_CBPOL/D..?format=csv&startPeriod={from}"),
-                         needs=_BUILD + " (fomc_events, ecb_meetings, boe_meeting, boc_meetings, "
-                                        "bis_policy_rate_changes; ECB purchases are a fixed table to 2019-12, so "
-                                        "purchase months after freeze need a person or a reader)"),
-    "bis_policy_rates": Plan("bis_policy_rates", "adapter", "nightly",
-                             ("https://stats.bis.org/api/v1/data/WS_CBPOL/D..?format=csv&startPeriod={from}",),
-                             needs="a converter: calendar_adapters.bis_policy_rate_changes to the "
-                                                    "canonical_event CSV (the parser exists)"),
+    "cb_decisions": Plan("cb_decisions", "adapter", "nightly", builder="cb_decisions",
+                         human="each December, add the BoC's next-year fixed announcement dates (calendar_adapters."
+                               "BOC_FADS, from the BoC's schedule release); after each ECB decision that changes "
+                               "net asset purchases, add its row to ECB_PSPP_DECISIONS (purchases ended in 2022)"),
+    "bis_policy_rates": Plan("bis_policy_rates", "adapter", "nightly", builder="bis_policy_rates"),
     "treasury_ops": Plan("treasury_ops", "adapter", "nightly",
                          ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
                           "auctions_query?filter=announcemt_date:gte:{from}&format=csv",),
                          needs=_BUILD + " (calendar_adapters.treasury_events; buybacks from TreasuryDirect)"),
-    "us_release_calendar": Plan("us_release_calendar", "adapter", "weekly",
-                                ("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",),
-                                needs=_BUILD + " (fomc_events, alfred_release_events, ust_announcement_events)"),
+    "us_release_calendar": Plan("us_release_calendar", "adapter", "nightly", builder="us_release_calendar",
+                                human="CPI and employment release dates (ust_announcement kinds cpi, employment): "
+                                      "each December, enter BLS's next-year schedule, until a free FRED key lets "
+                                      "the releases API do it"),
     "dmo_calendars": Plan("dmo_calendars", "adapter", "monthly",
                           ("https://www.dmo.gov.uk/data/ExportReport?reportCode=D1A",),
                           needs=_BUILD + " (dmo_auctions, finanzagentur_auctions, mof_auctions read the files; "
@@ -393,7 +462,10 @@ def check(sid: str, raw: bytes, asof: date) -> dict:
     the newest period, the row count and ``stale`` (newest period older than the plan's ``max_age_days``)."""
     plan = FORWARD[sid]
     if sid in V.EVENT_SOURCES:
-        evs = V.parse_events(V.EVENT_SOURCES[sid], raw)
+        try:
+            evs = V.parse_events(V.EVENT_SOURCES[sid], raw)
+        except V.VintageError as e:
+            raise ForwardCaptureError(f"format: {e}") from None
         last = max((e.event_date for e in evs), default=None)
         return {"rows": len(evs), "last_period": last, "stale": False}
     src = V.SOURCES[sid]
@@ -419,7 +491,10 @@ def capture(store, sid: str, asof: date, fetch: Callable[[str, tuple], bytes], c
     if not plan.automatic:
         return {"source": sid, "status": "skipped", "detail": plan.route}
     try:
-        raw = join_parts([fetch(u, plan.headers) for u in plan.render(asof)])
+        if plan.builder is not None:
+            raw = BUILDERS[plan.builder](fetch, asof)
+        else:
+            raw = join_parts([fetch(u, plan.headers) for u in plan.render(asof)])
         seen = clock()
         if plan.convert:
             raw = CONVERTERS[plan.convert](raw, seen.date())
@@ -429,7 +504,8 @@ def capture(store, sid: str, asof: date, fetch: Callable[[str, tuple], bytes], c
         else:
             it, files = V.capture_vintage_intent(V.SOURCES[sid], raw, seen)
     except Exception as e:                                       # noqa: BLE001  (a source failure is not fatal)
-        reason = str(e).split(":")[0] if isinstance(e, (ForwardCaptureError, V.VintageError)) else type(e).__name__
+        reason = (str(e).split(":")[0] if isinstance(e, ForwardCaptureError)
+                  else "format" if isinstance(e, V.VintageError) else type(e).__name__)
         store.write([ST.Intent("forward_capture_failed", ("forward_capture_failed", sid, asof.isoformat()),
                                {"source": sid, "asof": asof.isoformat(), "reason": reason[:40]})],
                     f"forward capture failed {sid}")
@@ -470,7 +546,8 @@ def human_queue() -> list[tuple]:
 # this container, through ``http_fetch``); ice_cot parsed but was stale (newest week 3 November 2026). A new automatic
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
-    "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "boc_2y", "boe_glc_2y",
+    "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
+    "boe_glc_2y", "cb_decisions", "fiscal_auctions", "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",
     "fred_dtwexbgs", "fred_ecbassetsw", "fred_empire", "fred_houst", "fred_icsa", "fred_iorb", "fred_jpnassets",

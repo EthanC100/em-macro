@@ -125,7 +125,7 @@ def test_due_by_cadence():
     mon, tue = date(2027, 1, 4), date(2027, 1, 5)
     assert FC.due("fred_dgs2", tue) and FC.due("fred_dgs2", mon)
     assert FC.due("oecd_mei_revisions", mon) and not FC.due("oecd_mei_revisions", tue)
-    assert not FC.due("fiscal_auctions", mon)                          # Fiscal Data lags: a converter to build
+    assert FC.due("fiscal_auctions", tue)                              # TreasuryDirect, same day
     assert FC.due("imf_ctot", mon) and not FC.due("imf_ctot", tue)
     assert not FC.due("agency_ratings", mon)
 
@@ -164,3 +164,58 @@ def test_every_source_in_chat_02s_counts_has_a_plan():
 
 def test_every_automatic_plan_was_live_checked():
     assert set(FC.automatic_sources()) == FC.LIVE_CHECKED
+
+
+def test_treasurydirect_announcements_become_fiscal_data_rows():
+    import json
+    td = [{"cusip": "912797XX1", "securityType": "Bill", "securityTerm": "4-Week", "originalSecurityTerm": "17-Week",
+           "reopening": "Yes", "floatingRate": "", "inflationProtected": "", "announcementDate": "2026-12-22T00:00:00",
+           "competitiveAuctionCloseDate": "2026-12-24T00:00:00", "issueDate": "2026-12-29T00:00:00",
+           "offeringAmount": "90000000000", "privateHoldings": "286992845500"}]
+    out = json.loads(FC.treasurydirect_to_fiscaldata(json.dumps(td).encode(), date(2026, 12, 22)))["data"][0]
+    assert out == {"cusip": "912797XX1", "security_type": "Bill", "security_term": "4-Week",
+                   "original_security_term": "17-Week", "reopening": "Yes", "floating_rate": "No",
+                   "inflation_index_security": "No", "announcemt_date": "2026-12-22", "auction_date": "2026-12-24",
+                   "issue_date": "2026-12-29", "offering_amt": "90000000000",
+                   "est_pub_held_mat_by_type_amt": "286992845500"}
+    with pytest.raises(V.VintageError):
+        FC.treasurydirect_to_fiscaldata(b'{"error": "maintenance"}', date(2026, 12, 22))
+
+
+FOMC_PAGE = """<h4><a id="1">2027 FOMC Meetings</a></h4>
+<div class="fomc-meeting__month col"><strong>Jan/Feb</strong></div><div class="fomc-meeting__date col">31-1</div>
+<div class="fomc-meeting__month col"><strong>March</strong></div><div class="fomc-meeting__date col">16-17*</div>
+<div class="fomc-meeting__month col"><strong>April</strong></div><div class="fomc-meeting__date col">8 (unscheduled)</div>"""
+
+
+def test_the_fomc_calendar_builder_and_the_cb_builder_skip_404_months():
+    from manhattan.ops import calendar_adapters as CA
+    ev = CA.fomc_calendar_events(FOMC_PAGE)
+    assert [(e[2], e[3], e[4]["kind"]) for e in ev] == [(date(2027, 2, 1), date(2027, 1, 1), "scheduled"),
+                                                        (date(2027, 3, 17), date(2027, 1, 1), "scheduled"),
+                                                        (date(2027, 4, 8), date(2027, 4, 8), "unscheduled")]
+    raw = FC.build_us_release_calendar(lambda u, h: FOMC_PAGE.encode(), date(2027, 1, 4))
+    types = {e.event_type for e in V.parse_events(V.EVENT_SOURCES["us_release_calendar"], raw)}
+    assert types == {"fomc", "ust_announcement"}
+    with pytest.raises(V.VintageError):
+        CA.fomc_calendar_events("<html>redesigned</html>")
+    calls = []
+
+    def fetch(u, h):
+        calls.append(u)
+        if "ecb.europa.eu" in u:
+            return b'<dt><div>17 December 2026</div></dt>'
+        if "newyorkfed" in u:
+            return b'{"treasury": {"auctions": []}}'
+        raise OSError("HTTP Error 404: Not Found")                   # BoE months without a meeting
+    raw = FC.build_cb_decisions(fetch, date(2026, 3, 9))
+    assert sum("bankofengland" in u for u in calls) == 3                # January to March only
+    evs = V.parse_events(V.EVENT_SOURCES["cb_decisions"], raw)
+    assert [(e.event_type, e.event_date) for e in evs] == [("meeting", date(2026, 12, 17))]
+
+
+def test_builders_are_automatic_and_fail_closed_by_reason():
+    st = _Store()
+    assert FC.FORWARD["cb_decisions"].automatic and FC.FORWARD["bis_policy_rates"].automatic
+    r = FC.capture(st, "us_release_calendar", date(2027, 1, 4), lambda u, h: b"<html>redesigned</html>", lambda: SEEN)
+    assert r == {"source": "us_release_calendar", "status": "failed", "detail": "format"}

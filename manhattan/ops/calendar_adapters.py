@@ -75,6 +75,41 @@ def fomc_events(page: bytes | str, year: int) -> list[tuple]:
     return sorted(out, key=lambda x: x[2])
 
 
+_CAL_YEAR = re.compile(r">(\d{4}) FOMC Meetings<")
+_CAL_ROW = re.compile(r'fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<', re.S)
+
+
+def fomc_calendar_events(page: bytes | str) -> list[tuple]:
+    """``fomc`` events (``us_release_calendar``) from the Fed's current calendar page
+    (federalreserve.gov/monetarypolicy/fomccalendars.htm: this year and the next, layout checked 23 December 2026),
+    the forward capture's counterpart of ``fomc_events`` (the historical pages). Each row: month (``April/May`` across
+    a month end), days (``27-28``, ``*`` for a Summary of Economic Projections); the decision is the last day.
+    Scheduled meetings are known from 1 January of their year or their first sighting, whichever is later (the
+    capture's first-seen rule); a row marked unscheduled is known on its day."""
+    text = page.decode("utf-8", "ignore") if isinstance(page, bytes) else page
+    heads = [(m.start(), int(m.group(1))) for m in _CAL_YEAR.finditer(text)]
+    out = []
+    for k, (pos, year) in enumerate(heads):
+        seg = text[pos: heads[k + 1][0] if k + 1 < len(heads) else len(text)]
+        for mon, days in _CAL_ROW.findall(seg):
+            mon, days = html.unescape(mon).strip(), html.unescape(days).strip()
+            unscheduled = "unscheduled" in days.lower()
+            nums = re.findall(r"\d{1,2}", days)
+            if not nums:
+                continue
+            last = mon.split("/")[-1].strip()
+            m = MONTHS.get(last) or {k[:3]: v for k, v in MONTHS.items()}.get(last[:3])
+            if m is None:
+                raise V.VintageError(f"FOMC calendar: unknown month {mon!r}")
+            d = date(year, m, int(nums[-1]))
+            kind = "unscheduled" if unscheduled else "scheduled"
+            ann = d if unscheduled else min(date(year, 1, 1), d)
+            out.append(("fomc", f"fomc-{d.isoformat()}", d, ann, {"kind": kind, "title": f"{mon} {days} - {year}"}))
+    if not out:
+        raise V.VintageError("no FOMC meetings in the current calendar page (layout changed?)")
+    return sorted(out, key=lambda x: x[2])
+
+
 # ----------------------------------------------------------------------------------------------------------- NHC
 
 _ISSUED = re.compile(r"\n\s*(\d{3,4}) ([AP]M) ([A-Z]{3}) \w{3} (\w{3}) (\d{1,2}) (\d{4})")
