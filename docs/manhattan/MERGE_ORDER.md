@@ -187,3 +187,24 @@ retracted. To simulate them here, chat 01 needs Ethan's OK to push a preview bra
 
 **C1 decision (master, accepted):** Z1's forbidden set becomes `{"current_account:CO"}`. The one-line change is made
 in chat 04's copy, and chat 03 makes it byte-identically (blob f0ee53c1). Chat 02 has no copy.
+
+### Re-run after C1 and C2 (main f138676c; #124 @ 27ad4231, #122 @ b0efa0d5, hte-forward @ 51a5ecb8)
+
+Every step merges with zero conflicts. The shared test files are byte-identical in #124 and #126:
+`consistency_02_03` is blob f0ee53c1, and `norgate_reexport_review` is cc40003e.
+
+| step | result |
+|---|---|
+| 6 (#124 + #122) | **green**: 4,976 passed, 0 failed. C1 and C2 cleared |
+| 8 (+ #126 + hte-forward) | 2 failed (C3) |
+
+- **C3 (chat 01 × chat 03 interface).** `tests/test_manhattan_ops_hte_forward_vendor.py`:
+  - `test_the_window_must_end_at_the_night` fails with
+    `TypeError: build_night() missing 1 required keyword-only argument: 'started_utc'`.
+  - `test_the_vendor_replay_is_bit_identical_to_the_screens_build` checks 0 nights. It is the same cause: every
+    night errors, so none is observed.
+
+  Chat 03's V1 fix (587bf3fe) made `started_utc` a required argument of `forward_night.build_night`. Chat 01's
+  evaluator at 51a5ecb8 predates it. Fix (chat 01): pass the attempt's `started_utc`, the runner's clock at
+  registration, as the V1 design says, and rerun its vendor tests on 03's head. It is order-independent: it needs
+  both branches.
