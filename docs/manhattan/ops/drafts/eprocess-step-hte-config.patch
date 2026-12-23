@@ -1,0 +1,37 @@
+diff --git a/manhattan/ops/eprocess_step.py b/manhattan/ops/eprocess_step.py
+index c6f0e5af..6bc0212e 100644
+--- a/manhattan/ops/eprocess_step.py
++++ b/manhattan/ops/eprocess_step.py
+@@ -309,20 +309,30 @@ def weekly_intents(freezes: list[dict], series: dict, asof: date, *, have=None,
+     return out, counts
+ 
+ 
+-def config_problems(freezes: list[dict], executables: dict, sources) -> dict:
++def config_problems(freezes: list[dict], executables: dict, sources, hte_members: dict | None = None) -> dict:
+     """Review H1b (decided by master): every enrolled member must be computable every night. ``executables``:
+     {executable id: compiled executable (with ``universe.sources``)} from tonight's batch manifests; ``sources``: the
+     run's configured sources. Returns {executable id: reason} for each enrolled member that is missing from the
+     manifests or needs a source the configuration omits. The runner refuses the night (and the freeze-night
+     computation refuses the freeze) on any problem, naming the members in the health record, instead of silently
+-    skipping their predictions."""
++    skipping their predictions.
++
++    ``hte_members``: {executable id: ``hte_forward.Member``} of the enrolled HTE screen members
++    (``hte_forward.load_members``); a member found there is checked by ``hte_forward.config_problems`` (its declared
++    rows' sources through ``forward_capture.sources_of_ref``). Imported lazily, so this module does not depend on
++    ``hte_forward`` when no HTE member is enrolled."""
+     have = set(sources)
+     out = {}
++    hte_members = hte_members or {}
+     for fr in freezes:
+         for f in fr["families"]:
+             for m in f["members"]:
+                 x = m["executable"]
+                 exe = executables.get(x)
++                if exe is None and x in hte_members:
++                    from manhattan.ops import hte_forward as HF
++                    out.update(HF.config_problems([hte_members[x]], have))
++                    continue
+                 if exe is None:
+                     out[x] = "not in the batch manifests"
+                     continue

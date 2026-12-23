@@ -310,3 +310,38 @@ be vectorised without changing any rule.
   is skipped.
 - `default_engine()` stays blocked until real data is enabled and the runner stage builds each member's forward
   window.
+
+**The access path** (23 December, after chat 03's d6e5d258).
+- `hte_forward.plan(store, start_payload, res, member)` is what chat 03's `access._check_hte_plan` recomputes at
+  completion. It follows route A's `forward.plan` rules and payload fields:
+  - registration in force;
+  - write once against the Store's records for the prediction;
+  - `pit_available` = the later of the Store's `forward_capture.first_seen_by_date` (`ops.vintages` sources) and
+    the engine's first-seen day (vendor marks are not in the Store);
+  - reconstructed after date + lag + late (or a Store input backfilled or late);
+  - weight from `ledger.forward_observation_weight`;
+  - missed after date + lag + grace.
+- `AccessEngine` is the `engine(window, member)` for `access.run_bound_hte`. It calls `build_night` through the
+  attempt's own window, then the vendor computation.
+- Every engine now returns the per-day fields `observation_values` reads (gross, cost, turnover, exposure), rebuilt
+  from the kernel's scale with its own cost helpers. `net == gross − cost` is checked bit for bit, and a difference
+  fails closed.
+- `tests/test_manhattan_ops_hte_forward_access.py` runs once `access-hte-observation.patch` is applied, and is
+  skipped otherwise. It passes against chat 03's d6e5d258 with their four patches applied:
+  - completion accepts exactly the plan, and refuses it with one observation dropped;
+  - a late input makes the date reconstructed, with weight 0;
+  - missed only after lag and grace;
+  - write once after the commit;
+  - no registration in force, no results.
+- `load_members` uses `forward_capture.sources_of_ref` and refuses the night on an unknown ref.
+- **Patches, in order:** chat 03's four (access-startup-state, runner-eprocess-step, runner-forward-capture,
+  access-hte-observation), then:
+  - `runner-hte-forward.patch`, rebased onto them. It reads `forward_failed` and `forward_stale` from the health
+    record. With the five applied, the runner, e2e, blinding, access, eprocess and HTE tests pass (221), apart from
+    chat 03's own patch-order tests, which re-apply patches already applied, and one of their tests that hides a
+    module only from `sys.modules` (reported to chat 03, with the fix).
+  - `eprocess-step-hte-config.patch`: `config_problems(..., hte_members=)`, which checks an enrolled HTE member
+    through `hte_forward.config_problems`, imported lazily.
+- **Still to wire (next):** inside the runner stage, one `hte_forward_observation` attempt per member and night
+  (registration, a window ending at the night, `run_bound_hte`, `plan`, completion). Until then the stage refuses a
+  night with new HTE observations.

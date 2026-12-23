@@ -46,6 +46,8 @@ from typing import Iterable, Protocol
 import numpy as np
 
 HEDGE_SESSIONS = 756           # C9-A1: the start-up window, in sessions (startup_state.HEDGE_SESSIONS)
+LAG_DAYS, GRACE_DAYS, LATE_DAYS = 1, 3, 1     # missed after date + lag + grace; reconstructed after date + lag + late
+PANEL_REFS = ("norgate_panel", "h10_fx_spot")  # panel inputs: no ops.vintages source (their first-seen is the engine's)
 
 
 class NightRefused(RuntimeError):
@@ -68,10 +70,47 @@ class Member:
 
 @dataclass
 class Evaluation:
-    """One member as known on one night: rows ``dates`` with ``net`` and the first-seen day ``available`` of each."""
+    """One member as known on one night: rows ``dates`` with ``net`` and the first-seen day ``available`` of each,
+    and the per-day fields ``access.observation_values`` reads (``gross``, ``cost``, ``turnover``, ``exposure``),
+    with ``net == gross - cost`` exactly. ``sessions``: every scheduled row from the anchor to the night (rows
+    past the panel's fence included), for the missed rule."""
     dates: np.ndarray            # datetime64[D]
     net: np.ndarray
     available: np.ndarray        # datetime64[D]
+    gross: np.ndarray = None
+    cost: np.ndarray = None
+    turnover: np.ndarray = None
+    exposure: np.ndarray = None
+    sessions: np.ndarray = None
+
+
+def _stage3(Pw, Rw, c, k, policy, rollw=None, shift=0) -> dict:
+    """The kernel's stage-3 net series and its per-day parts: ``kernels.stage3_series`` for the net and the scale,
+    then gross, cost, turnover and exposure rebuilt with the kernel's own cost helpers in its order of operations.
+    ``net == gross - cost`` is checked bit for bit: a difference means the kernel changed, and the member fails
+    closed rather than recording parts that do not add up."""
+    from manhattan.hte import kernels
+    kw = {} if rollw is None and not shift else {"rolls": [rollw], "scale_shift": [shift]}
+    with np.errstate(all="ignore"):
+        o = kernels.stage3_series([Pw], [Rw], [c], [k], policy, **kw)
+        net, s = o["net"][0], o["scale"][0]
+        g = (Pw * Rw).sum(axis=1)
+        W = s[:, None] * Pw
+        if rollw is None and np.ndim(c) == 0 and np.ndim(k) == 0:
+            dW = np.empty_like(W)
+            dW[0] = W[0]
+            np.subtract(W[1:], W[:-1], out=dW[1:])
+            adW = np.abs(dW)
+            lin = adW.sum(axis=1)
+            cost = c * lin + k * (adW * np.sqrt(adW)).sum(axis=1)
+        else:
+            legs, ileg = kernels._legs(W, rollw), kernels._impact_legs(W, rollw)
+            lin = legs.sum(axis=1) if legs.ndim == 2 else legs
+            cost = kernels._cost_rows(c, legs) + kernels._cost_rows(k, ileg)
+        gross = s * g
+    if not np.array_equal(gross - cost, net, equal_nan=True):
+        raise EngineBlocked("the kernel's net is not gross minus cost: its parts cannot be recorded")
+    return {"net": net, "gross": gross, "cost": cost, "turnover": lin, "exposure": W}
 
 
 class Engine(Protocol):
@@ -124,11 +163,12 @@ class SyntheticEngine:
         R = panel.returns(d["domain"])
         Pw, Rw = kernels.align(P, R, p.warmup, f)
         c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
-        with np.errstate(all="ignore"):
-            net = kernels.stage3_series([Pw], [Rw], [c], [k], p)["net"][0]
+        o = _stage3(Pw, Rw, c, k, p)
         rows = slice(p.warmup, f)
         avail = np.maximum.accumulate(self.seen[:f])[rows]          # every row up to the date was used
-        return Evaluation(self._dates[rows], net, avail)
+        sess = self._dates[p.warmup:][self._dates[p.warmup:] <= _d(night)]
+        return Evaluation(self._dates[rows], o["net"], avail, o["gross"], o["cost"], o["turnover"], o["exposure"],
+                          sess)
 
 
 class LaggedEngine(SyntheticEngine):
@@ -156,10 +196,11 @@ class LaggedEngine(SyntheticEngine):
         cache = features.FeatureCache(panel, enabled=True)
         Pw, Rw, c, k, rollw, shift = EX.ExecutionContext(panel, p).inputs(HR.signed_positions(cache, member.describe),
                                                                           member.describe, f)
-        with np.errstate(all="ignore"):
-            net = kernels.stage3_series([Pw], [Rw], [c], [k], p, rolls=[rollw], scale_shift=[shift])["net"][0]
+        o = _stage3(Pw, Rw, c, k, p, rollw, shift)
         rows = slice(p.warmup, f)
-        return Evaluation(self._dates[rows], net, np.maximum.accumulate(self.seen[:f])[rows])
+        sess = self._dates[p.warmup:][self._dates[p.warmup:] <= _d(night)]
+        return Evaluation(self._dates[rows], o["net"], np.maximum.accumulate(self.seen[:f])[rows], o["gross"],
+                          o["cost"], o["turnover"], o["exposure"], sess)
 
 
 class VendorEngine:
@@ -200,12 +241,13 @@ class VendorEngine:
         cache = features.FeatureCache(panel, enabled=True)
         Pw, Rw, c, k, rollw, shift = EX.ExecutionContext(panel, p).inputs(HR.signed_positions(cache, member.describe),
                                                                           member.describe, f)
-        with np.errstate(all="ignore"):
-            net = kernels.stage3_series([Pw], [Rw], [c], [k], p, rolls=[rollw], scale_shift=[shift])["net"][0]
+        o = _stage3(Pw, Rw, c, k, p, rollw, shift)
         seen = np.asarray(n.first_seen_by_row, dtype="datetime64[D]")[:f]
         never = np.datetime64("9999-12-31")
         avail = np.maximum.accumulate(np.where(np.isnat(seen), never, seen))[p.warmup:f]   # NaT: not yet known
-        return Evaluation(dates[p.warmup:f], net, avail)
+        sess = dates[p.warmup:][dates[p.warmup:] <= _d(night)]
+        return Evaluation(dates[p.warmup:f], o["net"], avail, o["gross"], o["cost"], o["turnover"], o["exposure"],
+                          sess)
 
 
 def default_engine():
@@ -252,12 +294,19 @@ def _sources_of(entry: dict) -> tuple:
     if keys is None:
         raise NightRefused(f"{entry.get('id')}: neither sources nor row_keys in hte_members.json")
     try:
-        from manhattan.ops import forward_capture as FC
+        from manhattan.ops.forward_capture import sources_of_ref
     except ImportError:
-        raise NightRefused("hte_members.json gives row_keys, but forward_capture.sources_of is not on this "
+        raise NightRefused("hte_members.json gives row_keys, but forward_capture.sources_of_ref is not on this "
                            "branch") from None
-    panel = {k for k in keys if k in ("norgate_panel", "h10_fx_spot")}
-    return tuple(sorted(panel | {s for k in keys if k not in panel for s in FC.sources_of(k)}))
+    out = {k for k in keys if k in PANEL_REFS}
+    for k in keys:
+        if k in PANEL_REFS:
+            continue
+        try:
+            out |= set(sources_of_ref(k))
+        except KeyError:                       # an unknown or unserved ref: the member cannot be checked (H1b)
+            raise NightRefused(f"{entry.get('id')}: row key {k!r} is not a served ref") from None
+    return tuple(sorted(out))
 
 
 def prior_payloads(store) -> list[dict]:
@@ -435,4 +484,91 @@ def history(engine, members: Iterable[Member], freeze_day, sessions: int = HEDGE
         idx = np.flatnonzero(keep)[-sessions:]
         out[m.id] = ([str(x) for x in ev.dates[idx]], [float(x) for x in ev.net[idx]],
                      [str(x) for x in ev.available[idx]])
+    return out
+
+
+# ------------------------------------------------------------------ the access path (chat 03's hte_forward_observation)
+
+class AccessEngine:
+    """``engine(window, member)`` for ``access.run_bound_hte``: the member's night built through the attempt's own
+    window (``forward_night.build_night``, which refuses a window ending after the night), then the vendor engine's
+    computation. ``member`` is an ``access.HteMember``; its executable is ``view.describe(index)``.
+    ``engine_sha256`` must be the lineage's engine digest (access checks it)."""
+
+    def __init__(self, store, night, *, vintages, spec, contracts, declared=None, events=None, calendars=None,
+                 fence=None, policy=None, engine_sha256: str = ""):
+        self.store, self.night, self.policy, self.engine_sha256 = store, _d(night), policy, engine_sha256
+        self.kw = dict(vintages=vintages, spec=spec, contracts=contracts, declared=declared, events=events,
+                       calendars=calendars, fence=fence)
+
+    def __call__(self, window, member) -> Evaluation:
+        from manhattan.hte import forward_night as FN
+        built = FN.build_night(window, self.store, self.night.astype(object), **self.kw)
+        sessions = np.asarray(built.panel.dates, dtype="datetime64[D]")
+        eng = VendorEngine(lambda night: built, sessions, self.policy)
+        d = dict(member.view.describe(int(member.index)))
+        return eng.evaluate(Member("bound", "", d, ()), self.night)
+
+
+def plan(store, start: dict, res, member) -> list:
+    """The results of one HTE forward attempt (``access._check_hte_plan`` recomputes this and requires equality):
+    route A's ``forward.plan`` rules, for an HTE member.
+
+    - Dates: the member's sessions after the registration's ``first_observation``, up to the night, not yet recorded
+      for the prediction (write once: a date already observed or missed is never written again).
+    - Observed: the bound result has a finite value for the date, and its inputs were first seen by the night:
+      ``pit_available`` = the later of the Store's ``forward_capture.first_seen_by_date`` over the subject's
+      ``ops.vintages`` sources and the engine's first-seen day (the vendor panel's marks are not in the Store).
+    - Reconstructed: a Store input was backfilled or late, or ``pit_available`` is after ``date + lag + late``.
+      Weight: ``ledger.forward_observation_weight`` with the registration in force.
+    - Missed: not observed, and ``date + lag + grace`` is before the night.
+    - No registration in force: no results (the reconciler reports the attempt, as for route A)."""
+    from datetime import date as _date, timedelta
+    from manhattan import access as A
+    from manhattan import ledger as L
+    from . import forward as FW
+    from . import store as ST
+    subj = start["subject"]
+    pred, night = subj["prediction"], _date.fromisoformat(subj["asof"])
+    raw = subj.get("sources", "")
+    srcs = tuple(x for x in (raw.split(",") if isinstance(raw, str) else raw) if x and x not in PANEL_REFS)
+    reg = FW.registration_in_force(store.of_type, pred)
+    if reg is None:
+        return []
+    first = _date.fromisoformat(reg["first_observation"])
+    done = {r["payload"]["date"] for t in ("observation", "missed_observation") for r in store.of_type(t)
+            if r["payload"].get("prediction") == pred}
+    at = {str(x): i for i, x in enumerate(np.asarray(res.dates, dtype="datetime64[D]"))}
+    sessions = np.asarray(getattr(res, "sessions", None) if getattr(res, "sessions", None) is not None
+                          else res.dates, dtype="datetime64[D]")
+    days = [x.astype(object) for x in sessions if first < x.astype(object) <= night and str(x) not in done]
+    seen = {}
+    if srcs and days:
+        from .forward_capture import first_seen_by_date
+        seen = first_seen_by_date(store, srcs, days)
+    executable = start["identity"]["executable"]
+    out = []
+    for dy in days:
+        ds = dy.isoformat()
+        i = at.get(ds)
+        st_day, st_recon = seen.get(dy, (None, False)) if srcs else (dy, False)
+        eng_day = None
+        if i is not None and np.isfinite(res.net[i]):
+            a = np.datetime64(res.available[i], "D") if getattr(res, "available", None) is not None else None
+            eng_day = None if a is None or np.isnat(a) or a > np.datetime64("9000-01-01") else a.astype(object)
+        avail = None if (st_day is None or eng_day is None) else max(st_day, eng_day)
+        if avail is not None and avail <= night:
+            recon = bool(st_recon) or avail > dy + timedelta(days=LAG_DAYS + LATE_DAYS)
+            weight = L.forward_observation_weight(eligible=bool(reg["eligible"]),
+                                                  registration_weight=reg["evidential_weight"],
+                                                  reconstructed=recon, channel=reg.get("channel", "blind"))
+            payload = {"prediction": pred, "executable": executable, "date": ds,
+                       **A.observation_values(res, i, label=f"{pred}|{ds}"),
+                       "pit_available": avail.isoformat(), "eligible": bool(reg["eligible"]),
+                       "reconstructed": recon, "evidential_weight": weight,
+                       "registration_status": reg["registration_status"], "role": "forward"}
+            out.append(ST.Intent("observation", ("observation", pred, ds), payload, source=",".join(srcs)))
+        elif dy + timedelta(days=LAG_DAYS + GRACE_DAYS) < night:
+            out.append(ST.Intent("missed_observation", ("missed_observation", pred, ds),
+                                 {"prediction": pred, "date": ds, "reason": "data_not_available_by_grace"}))
     return out
