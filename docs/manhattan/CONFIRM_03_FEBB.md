@@ -24,3 +24,33 @@ Checked, nothing found:
 2013 catch-up was complete by the period + 6 days (11 November). 03 notes that the 2013 catch-up schedule was not
 reachable. If the catch-up ran later, the window must extend to the last delayed period. This is a sourcing check,
 not a code change.
+
+## Master's remaining items, and b80f500c .. 53a97361
+
+Checked at 53a97361. The new tests are in `tests/test_manhattan_confirm_03_b80f.py`. My 933b tests with every mark
+removed: 4 of 4 pass.
+
+- **Gold festivals.** Spot-checked against the dates I know: Akshaya Tritiya and Dhanteras for 2010, 2014, 2016,
+  2018 and 2019. All 10 match the CSV, which marks them `agree=yes`.
+- **SUNAT.** Known on the gazette publication date. In the three years where it is an upper bound (2010, 2012 and
+  2017 filings), the bound is later than the resolution's signing and before the earliest due date, so it is
+  conservative.
+- **DANE.**
+  - The year-on-year change is computed within each release, so the 2001 → 2014 → 2018 base changes are never mixed
+    across releases.
+  - Nothing dated after its release is used.
+  - The reference month 2006-01 has no release date. No capture driver reads `releases()` yet, and `yoy_rows` and
+    `canonical` would fail on a missing release rather than date it. The future driver should skip such a row
+    explicitly.
+  - The two flagged releases are reference months 2007-02 and 2008-01.
+  - The misprint rule catches a printed date earlier than the previous release, which is the dangerous direction, and
+    replaces it with the longest observed gap (88 days).
+- **H1: fixed.** `EER_PARTNERS` holds 21 H.10 areas (CN, DK, HK, MY, SG, TW, TH included) and the US.
+- **H2b (low; strict xfail): new, a look-ahead in an attribute.** Each month's `pace_bn` now comes from the latest
+  decision (`pace_decision`), but the event keeps the known day of the first covering decision.
+  - April 2016 shows 80 bn (the decision of 10 March 2016) and is known from 22 January 2015.
+  - October 2016 – March 2017 do the same, known from 3 December 2015.
+
+  So the record states a pace before it was decided. Nothing in chat 02 reads `pace_bn`. Fix: store a new version of
+  the month on each pace decision (the event table keeps versions), or keep the pace known at the first decision.
+  Test: `test_h2b_a_pace_is_never_known_before_the_decision_that_set_it`.
