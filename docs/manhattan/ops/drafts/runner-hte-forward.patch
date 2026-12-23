@@ -14,7 +14,7 @@ index 4f7e3f62..40cdfcb5 100644
  STATUSES = ("ok", "failed", "locked", "partial", "dry_run", "nothing_to_do")
  
 diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
-index 834dcb91..12daf6d7 100644
+index 834dcb91..cceed3b4 100644
 --- a/manhattan/ops/runner.py
 +++ b/manhattan/ops/runner.py
 @@ -75,6 +75,8 @@ class RunConfig:
@@ -26,12 +26,12 @@ index 834dcb91..12daf6d7 100644
  
  
  def run_fence(cfg: RunConfig) -> A.VerifiedFence:
-@@ -249,6 +251,81 @@ def _counts(health: dict, **kw) -> None:
+@@ -249,6 +251,80 @@ def _counts(health: dict, **kw) -> None:
          health[k] = health.get(k, 0) + v
  
  
 +def hte_run_night(ledger, store, asof, jobs, *, fence, commit: str, require_lock: bool = True,
-+                  started_utc: datetime | None = None) -> dict:
++                  started_utc: datetime) -> dict:
 +    """One night of the HTE members (the runner stage's body). ``jobs``: one dict per member with a registration
 +    in force: ``reg``, ``member`` (an ``access.HteMember``), ``lineage``, ``engine`` (``engine(window, member)``),
 +    ``sources``, ``domain``, ``warmup_days``. Registration before exposure: every attempt is registered (durable)
@@ -46,8 +46,7 @@ index 834dcb91..12daf6d7 100644
 +    version = code_identity(commit)
 +    # chat 04's V1: the night's actual start, recorded in every attempt (a required subject key) and given to
 +    # build_night through each job's engine; a root settled after it withholds the night
-+    started = (started_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
-+    started_iso = started.strftime("%Y-%m-%dT%H:%M:%SZ")
++    started_iso = HF.iso_z(started_utc)          # required, aware (V2): the instant the night's engines read at
 +    decl = [HF.hte_attempt(j["reg"], j["lineage"], night, store.data_hash(), version, j["sources"], domain=j["domain"],
 +                           warmup_days=j["warmup_days"], started_utc=started_iso) for j in due]
 +    ctxs = A.register_store_attempts(ledger, decl, fence=fence, label=f"hte forward attempts {night}",
@@ -108,7 +107,7 @@ index 834dcb91..12daf6d7 100644
  def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = ST.utcnow,
              summary_path: str | None = None, forward_fetch: Callable | None = None) -> dict:
      """One nightly run. Returns the public health record (already checked by ``blinding.health``)."""
-@@ -400,6 +477,9 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+@@ -400,6 +476,9 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
              health["predictions_provisional"] = sum(1 for r in regs.values() if r["registration_status"] == "provisional")
              health["observations_total"] = len(s.of_type("observation"))
              health["checkpoints"].append("evaluate")

@@ -27,6 +27,7 @@ import manhattan_attempt_fixtures as F  # noqa: E402
 H = lambda c: c * 64                                                          # noqa: E731
 LIN = {"executable": H("a"), "variant": H("b"), "hypothesis": H("c"), "family": H("d"), "engine_sha256": H("e")}
 START, ASOF = date(2026, 11, 9), date(2026, 11, 18)
+STARTED = "2026-11-19T06:00:00Z"
 REG = {"prediction": "P1", "first_observation": "2026-11-09", "eligible": True, "evidential_weight": 1,
        "registration_status": "witnessed", "channel": "blind"}
 
@@ -47,7 +48,7 @@ def _attempt(store):
     windows = (A.DeclaredWindow(wid, "syn_daily", START, ASOF, roles.FORWARD, "evaluation", store.data_hash()),)
     return A.StoreAttempt("hte_forward_observation", ident, windows,
                           {"prediction": "P1", "asof": ASOF.isoformat(), "sources": "norgate_panel",
-                           "member": LIN["executable"], "started_utc": "2026-11-19T06:00:00Z"},
+                           "member": LIN["executable"], "started_utc": STARTED},
                           freeze=date(2026, 11, 6), caller=roles.RUNNER)
 
 
@@ -74,7 +75,8 @@ class Engine:
         avail = d.copy()
         avail[2] = np.datetime64("2026-11-17")
         return HF.Evaluation(d, z, avail, z + 0.0001, np.full(6, 0.0001), np.full(6, 0.1),
-                             np.ones((6, 1)), np.append(d, np.datetime64("2026-11-18")))
+                             np.ones((6, 1)), np.append(d, np.datetime64("2026-11-18")),
+                             started_utc=getattr(self, "started", STARTED))
 
 
 def _member():
@@ -124,3 +126,18 @@ def test_no_registration_in_force_gives_no_results(led, monkeypatch):
     start = start or {"subject": {"prediction": "P1", "asof": ASOF.isoformat(), "sources": "norgate_panel"},
                       "identity": {"executable": LIN["executable"]}}
     assert HF.plan(led, start, res, _member()) == []
+
+
+def test_an_engine_built_at_another_instant_records_nothing(led):
+    """Chat 04's V2: the night the engine read must be the night the attempt recorded (its subject's started_utc)."""
+    store = _pit()
+    (ctx,) = A.register_store_attempts(led, [_attempt(store)], fence=A.verified_fence(F.HEAD))
+    eng = Engine()
+    eng.started = "2026-11-19T05:59:59Z"                                  # one second off
+    res = A.run_bound_hte(ctx, ctx.forward_window(store), _member(), eng)
+    start = led.get((A.STORE_START, ctx.attempt_id))["payload"]
+    with pytest.raises(HF.StartMismatch):
+        HF.plan(led, start, res, _member())
+    res.started_utc = None                                                # an engine that does not say
+    with pytest.raises(HF.StartMismatch):
+        HF.plan(led, start, res, _member())

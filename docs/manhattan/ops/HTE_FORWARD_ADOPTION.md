@@ -84,7 +84,9 @@ every declared series' release for that night are final:
   taking the latest over the calendar year (time-zone changes move it), in UTC. Recompute it whenever a batch adds
   a root or a declared source.
 - **What a late start does:** nothing unsafe. Each attempt records its actual start (`started_utc`, a required
-  subject key), and `build_night` uses the same instant. A root not yet settled withholds the night: the panel ends
+  subject key), and `build_night` uses the same instant. That instant is required in `night_jobs` and
+  `hte_run_night`, with no default and no fallback, and must be an aware time. `plan` refuses (`StartMismatch`,
+  nothing recorded) when the engine's instant is missing or differs from the attempt's (chat 04's V2). A root not yet settled withholds the night: the panel ends
   at the previous session, and `NightPanel.late` names the roots. The night's date stays pending, is recorded the
   next night with its final value, and is missed only after lag + grace. It is never read early or stale (tested:
   `tests/test_manhattan_ops_hte_forward_vendor.py`, the late-root case).

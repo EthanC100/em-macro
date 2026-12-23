@@ -315,3 +315,22 @@ def test_members_file_checks_its_count_and_digest_and_needs_sources(tmp_path):
     (d / "hte_members.json").write_text(json.dumps([{"id": "XB-1", "family": "F", "describe": DESCRIBE["trend"]}]))
     with pytest.raises(HF.NightRefused, match="neither sources nor row_keys"):
         HF.load_members(tmp_path / "b")
+
+
+def test_started_utc_is_required_and_aware():
+    """Chat 04's V2: the night's start has no default and no fallback; a naive time is refused."""
+    import inspect
+    from datetime import datetime, timezone
+    p = inspect.signature(HF.night_jobs).parameters["started_utc"]
+    assert p.default is inspect.Parameter.empty and p.kind is inspect.Parameter.KEYWORD_ONLY
+    assert HF.iso_z("2026-11-19T06:00:00Z") == HF.iso_z(datetime(2026, 11, 19, 6, tzinfo=timezone.utc)) \
+        == "2026-11-19T06:00:00Z"
+    with pytest.raises(ValueError, match="aware"):
+        HF.iso_z(datetime(2026, 11, 19, 6))
+    try:
+        from manhattan.ops import runner as R
+        fn = R.hte_run_night
+    except (ImportError, AttributeError):
+        return                                                    # the runner patch is not applied in this tree
+    p = inspect.signature(fn).parameters["started_utc"]
+    assert p.default is inspect.Parameter.empty

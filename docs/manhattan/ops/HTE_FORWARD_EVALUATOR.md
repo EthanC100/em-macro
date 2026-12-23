@@ -320,7 +320,9 @@ be vectorised without changing any rule.
     the engine's first-seen day (vendor marks are not in the Store);
   - reconstructed after date + lag + late (or a Store input backfilled or late);
   - weight from `ledger.forward_observation_weight`;
-  - missed after date + lag + grace.
+  - missed after date + lag + grace;
+  - the engine's `started_utc` must equal the attempt subject's, to the second, or `StartMismatch` and nothing is
+    recorded (chat 04's V2). `night_jobs` and `hte_run_night` require it, with no default.
 - `AccessEngine` is the `engine(window, member)` for `access.run_bound_hte`. It calls `build_night` through the
   attempt's own window, then the vendor computation.
 - Every engine now returns the per-day fields `observation_values` reads (gross, cost, turnover, exposure), rebuilt

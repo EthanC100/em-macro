@@ -63,7 +63,7 @@ class Engine:
             z[d == np.datetime64(self.hole)] = np.nan
         sess = np.array([x for x in DAYS if x <= night], dtype="datetime64[D]")
         return HF.Evaluation(d, z, d.copy(), z + 1e-4, np.full(d.size, 1e-4), np.full(d.size, 0.1),
-                             np.ones((d.size, 1)), sess)
+                             np.ones((d.size, 1)), sess, started_utc=HF.iso_z(self.started))
 
 
 @pytest.fixture
@@ -92,8 +92,13 @@ def test_five_nights_write_once_missed_after_grace_and_the_eprocess_reads_them(w
     first = date.fromisoformat(jobs[0]["reg"]["first_observation"])
     assert first == date(2026, 11, 16)                          # the session after the merge, lag one session
     nights = [d for d in DAYS if d > first][:5]                 # 17-23 November
-    counts = [R.hte_run_night(led, store, n, jobs, fence=A.verified_fence(F.HEAD), commit=F.HEAD, require_lock=False)
-              for n in nights]
+    counts = []
+    for n in nights:
+        started = datetime.combine(n, datetime.min.time(), timezone.utc) + timedelta(days=1, hours=6)
+        for j in jobs:
+            j["engine"].started = started                                 # the instant the engine builds with
+        counts.append(R.hte_run_night(led, store, n, jobs, fence=A.verified_fence(F.HEAD), commit=F.HEAD,
+                                      require_lock=False, started_utc=started))
     obs = lambda p: {r["payload"]["date"]: r["payload"] for r in led.of_type("observation")
                      if r["payload"]["prediction"] == p}
     p0, p1 = (j["reg"]["prediction"] for j in jobs)

@@ -82,7 +82,21 @@ class Evaluation:
     turnover: np.ndarray = None
     exposure: np.ndarray = None
     sessions: np.ndarray = None
+    started_utc: str | None = None   # the instant the engine built the night with (ISO Z, to the second)
 
+
+def iso_z(t) -> str:
+    """An instant as ISO 8601 UTC to the second with ``Z`` (aware datetime or ISO text); a naive time is refused."""
+    from datetime import datetime, timezone
+    if isinstance(t, str):
+        t = datetime.fromisoformat(t.replace("Z", "+00:00"))
+    if not isinstance(t, datetime) or t.tzinfo is None:
+        raise ValueError("started_utc must be an aware instant (ISO 8601 with Z)")
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class StartMismatch(RuntimeError):
+    """The engine built the night at another instant than the attempt recorded (chat 04's V2): nothing is recorded."""
 
 def _stage3(Pw, Rw, c, k, policy, rollw=None, shift=0) -> dict:
     """The kernel's stage-3 net series and its per-day parts: ``kernels.stage3_series`` for the net and the scale,
@@ -510,7 +524,9 @@ class AccessEngine:
         sessions = np.asarray(built.panel.dates, dtype="datetime64[D]")
         eng = VendorEngine(lambda night: built, sessions, self.policy)
         d = dict(member.view.describe(int(member.index)))
-        return eng.evaluate(Member("bound", "", d, ()), self.night)
+        ev = eng.evaluate(Member("bound", "", d, ()), self.night)
+        ev.started_utc = iso_z(self.kw["started_utc"])
+        return ev
 
 
 def plan(store, start: dict, res, member) -> list:
@@ -525,7 +541,9 @@ def plan(store, start: dict, res, member) -> list:
     - Reconstructed: a Store input was backfilled or late, or ``pit_available`` is after ``date + lag + late``.
       Weight: ``ledger.forward_observation_weight`` with the registration in force.
     - Missed: not observed, and ``date + lag + grace`` is before the night.
-    - No registration in force: no results (the reconciler reports the attempt, as for route A)."""
+    - No registration in force: no results (the reconciler reports the attempt, as for route A).
+    - The bound result's ``started_utc`` must equal the subject's (to the second), or ``StartMismatch``: the night
+      read must be the night recorded (chat 04's V2)."""
     from datetime import date as _date, timedelta
     from manhattan import access as A
     from manhattan import ledger as L
@@ -533,6 +551,10 @@ def plan(store, start: dict, res, member) -> list:
     from . import store as ST
     subj = start["subject"]
     pred, night = subj["prediction"], _date.fromisoformat(subj["asof"])
+    # chat 04's V2: the instant the engine built the night with must be the attempt's recorded start
+    if getattr(res, "started_utc", None) is None or "started_utc" not in subj or \
+            iso_z(res.started_utc) != iso_z(subj["started_utc"]):
+        raise StartMismatch("the engine's started_utc is not the attempt's: nothing is recorded")
     raw = subj.get("sources", "")
     srcs = tuple(x for x in (raw.split(",") if isinstance(raw, str) else raw) if x and x not in PANEL_REFS)
     reg = FW.registration_in_force(store.of_type, pred)
@@ -650,7 +672,7 @@ def series_from_ledger(ledger, executables: dict) -> dict:
     return out
 
 
-def night_jobs(cfg, ledger, members, *, started_utc=None) -> list:
+def night_jobs(cfg, ledger, members, *, started_utc) -> list:
     """The runner stage's jobs for ``run_night``: per member with a registration in force, its frozen registry view
     and index (``access.HteMember``), lineage, ``AccessEngine`` (its vendor panel spec, contracts and declared spec
     from chat 02's bundle, and ``started_utc``, the same instant the attempts record) and sources. These need the
