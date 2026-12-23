@@ -2,6 +2,8 @@
 
 Reviewer: chat 04, on master's request of 22 December 2026, at claude/m03-data-fills @ 4c700d3c.
 
+Still open at 5fcf7140: F1, whose test fails there as at 4c700d3c.
+
 Tests: `tests/test_manhattan_confirm_03_c198.py`. One test checks what is right, and F1 is a strict xfail with two
 cases. It skips on this branch. On 4c700d3c, F1 fails under `--runxfail` as stated. 03's freeze, vintages, record and
 auction tests pass there: 52 passed.

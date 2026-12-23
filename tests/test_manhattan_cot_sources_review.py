@@ -1,8 +1,9 @@
 """Chat 04's review of chat 03's COT sources (1b2e2214 on claude/m03-data-fills: cftc_disagg / cftc_tff series_map,
 ice_cot, _cot_answer). Findings in docs/manhattan/COT_SOURCES_REVIEW.md.
 
-Strict xfails: when chat 03 fixes a finding the test passes and the strict mark fails the run, so the fix must remove
-the mark. The module skips where the COT sources are absent (this branch)."""
+Brought onto chat 03's branch with the fixes (master, 22 December 2026): the strict xfails are removed. D2's expected
+signs are corrected by chat 03 (the panel owner): see that test's docstring. The module skips where the COT sources
+are absent."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
@@ -32,9 +33,6 @@ def test_unit_and_sign_follow_02s_columns():
     assert S.panel_name("cot_tff:FX_USDJPY")["name"] == "cot_tff:JPY"
 
 
-@pytest.mark.xfail(strict=True, reason="D1: ice_cot is known Tuesday + 6 days; in weeks whose Friday and Monday are "
-                                       "both UK bank holidays (Easter, a Friday Christmas) that is a holiday Monday, "
-                                       "before ICE's next publication day")
 @pytest.mark.parametrize("tuesday", [date(2016, 3, 22), date(2019, 4, 16), date(2015, 12, 22), date(2020, 12, 22)])
 def test_d1_ice_cot_is_never_known_before_the_next_london_business_day(tuesday):
     src = V.SOURCES["ice_cot"]
@@ -46,15 +44,19 @@ def test_d1_ice_cot_is_never_known_before_the_next_london_business_day(tuesday):
     assert datetime.combine(known, src.release_time, tzinfo=ZoneInfo(src.release_tz)) >= first_possible
 
 
-@pytest.mark.parametrize("ccy", ["JPY", "CHF", "CAD", "EUR", "GBP", "AUD", "NZD"])
-def test_d2_withdrawn_cot_tff_has_the_panels_sign(ccy):
-    """D2 withdrawn (master, 22 December 2026): vendor_panel inverts USD-based quotes (``last / px - 1``), so every
-    fx_spot instrument is long the non-USD currency, the same as a CME futures long. ``sign_vs_panel`` is +1 for all
-    seven (field added by chat 03 with the fix commits; this test fails until then on 1b2e2214)."""
-    assert S.panel_name(f"cot_tff:{ccy}").get("sign_vs_panel") == 1
+@pytest.mark.parametrize("ccy,sign", [("JPY", 1), ("CHF", 1), ("CAD", 1), ("EUR", 1), ("GBP", 1), ("AUD", 1),
+                                      ("NZD", 1)])
+def test_d2_cot_tff_states_its_sign_against_the_panel_instrument(ccy, sign):
+    """02's B1-F09 trades cot_tff:<ccy> on the panel's <ccy> instrument with a fixed fade sign, so the answer carries
+    the sign relative to the panel root. Chat 04 expected -1 for the USD-based pairs (FX_USDJPY long the dollar), but
+    the vendor panel's fx_spot domain returns the value of one unit of the non-USD currency for every pair: it inverts
+    USD-based quotes (vendor_panel.spot_domain, ``last / px - 1``; tests/test_manhattan_hte_realdata.py "USDJPY: long
+    JPY"). CME's FX futures are long the currency too, so the sign is +1 for all seven (chat 03, the panel owner)."""
+    a = S.panel_name(f"cot_tff:{ccy}")
+    assert a.get("sign_vs_panel") == sign and a["panel_root"].startswith("FX_")
+    assert S.cot_sign_vs_panel(ccy, "FX_USD" + ccy) == S.cot_sign_vs_panel(ccy, "FX_" + ccy + "USD") == 1
 
 
-@pytest.mark.xfail(strict=True, reason="D3: an ICE file without the mapped Brent market parses to no rows, silently")
 def test_d3_an_ice_file_without_the_mapped_market_is_refused():
     raw = HEAD + "ICE Brent Crude - ICE Futures Europe,03/22/2016,FutOnly,1000,300,100,200,500\n"
     with pytest.raises(V.VintageError):

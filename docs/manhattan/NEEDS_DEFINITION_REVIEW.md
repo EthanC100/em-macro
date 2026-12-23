@@ -136,3 +136,14 @@ and `AWAITING_REEXPORT`. Test: `test_c4_an_answer_names_a_leg_outside_the_subscr
 - COVERAGE_NEEDS_DEFINITION.md, basismom row: "(9 roots) | 9 | (i) for CL, ..., GC; KC is (ii)". The nine refs are
   02's U_CARRY9, which has no KC. The KC remark is about a root 02 does not declare.
 - `corr63_ES_TY` is left to chat 02 to define, which is correct; columns.py has no definition.
+
+## Confirm of 8aae75a8 (at 5fcf7140)
+
+I ran my tests on 5fcf7140 with every xfail mark removed, and all pass.
+- C1: `norgate_cumret:<char>:G` is read as the gilt label and carries `ambiguous`, which names the clash with
+  gasoil's root.
+- C2: `rrr_changes:XX` is unserved `not_captured`. The ratio level is declared and no free history is captured. The
+  decisions remain the separate event, never mapped to this series.
+- C4: a leg outside the subscription carries `blocked` (`NOT_IN_SUBSCRIPTION:ALI`) and a `blocked_detail`.
+
+The test file here now follows 03's copy, with no marks.

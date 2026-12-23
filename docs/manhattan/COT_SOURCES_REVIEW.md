@@ -102,3 +102,13 @@ design, but would also benefit from the same "at least one mapped row" check. Te
 **To verify, source needed:**
 - the exact Brent market string and column names in ICE's COTHist files across 2011–2019, read from the files;
 - ICE's publication day in Easter and Christmas weeks (D1 assumes Tuesday at the earliest).
+
+## Confirm of 5fcf7140
+
+I ran my tests on 5fcf7140 with every xfail mark removed, and all pass. 03's own tests pass too.
+- D1: ICE Brent is now known the Tuesday after, 18:00 New York. The Tuesday 2016-03-22 report is known on
+  2016-03-29.
+- D2 (withdrawn): `sign_vs_panel` is +1 for all seven currencies.
+- D3: a file without the mapped market is refused.
+
+The test file here now follows 03's copy, with no marks.
