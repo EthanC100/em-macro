@@ -22,3 +22,19 @@ a stated user agent (to check).
 
 Still unserved with no free route found: HU (the AKK page has moved), and BR, CO, PL and ZA (no free official daily
 2-year series).
+
+## Keys that would make more forward capture automatic (master, 23 December 2026)
+
+Each key is free and goes in the environment's network secrets, never the repository. "Executables" is chat 02's
+count of screened executables that read the source (dense, after the re-export; FORWARD_CAPTURE_AUDIT.md). Until a
+key exists, these sources have no forward capture, so their families starve after freeze.
+
+| key | who issues it | where to sign up | what it makes automatic | executables |
+|---|---|---|---|---:|
+| EIA Open Data API key | US Energy Information Administration | eia.gov/opendata → register (email) | `eia_wpsr` (weekly petroleum: refinery utilisation, Cushing, commercial stocks) and `eia_storage` (weekly gas storage) | 17,280 + 7,488 |
+| NASS Quick Stats API key | USDA National Agricultural Statistics Service | quickstats.nass.usda.gov/api → request a key (email) | `nass_crop_progress`, `nass_cattle_on_feed`, `nass_hogs_pigs` | 6,336 + 2,880 + 1,920 |
+| FAS Open Data API key | USDA Foreign Agricultural Service | apps.fas.usda.gov/opendatawebv2 → API key | `usda_esr` (weekly export sales) | 8,160 |
+| MyMarketNews API key | USDA Agricultural Marketing Service | mymarketnews.ams.usda.gov → My Account → API key | `usda_ams` (boxed beef and pork cutout, grain cash bids) | 5,568 |
+| FRED API key | Federal Reserve Bank of St. Louis | fredaccount.stlouisfed.org → API keys | CPI and employment release dates in `us_release_calendar` (today a yearly manual entry, HUMAN_QUEUE.md) | part of 3,744 |
+
+Each still needs its converter after the key arrives (chat 03 builds it against a synthetic file, then checks it live).

@@ -3,7 +3,7 @@
 
     store = forward_night.merged_store(vendor_vintages.pit_store(), ops_vintages.pit_store(), names=...)
     ...                                  # register the member's hte_forward_observation attempt on store.data_hash()
-    win = ctx.forward_window(store)      # inside access.run_bound_hte: engine(window, member) calls build_night
+    win = <the attempt's own forward window on store>   # opened by the runner stage (chat 01), never here
     night = forward_night.build_night(win, day, vintages=vendor_vintages, spec=..., contracts=..., declared=...)
     night.panel, night.fence_row, night.first_seen_by_row
 

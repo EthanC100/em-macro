@@ -219,3 +219,26 @@ def test_builders_are_automatic_and_fail_closed_by_reason():
     assert FC.FORWARD["cb_decisions"].automatic and FC.FORWARD["bis_policy_rates"].automatic
     r = FC.capture(st, "us_release_calendar", date(2027, 1, 4), lambda u, h: b"<html>redesigned</html>", lambda: SEEN)
     assert r == {"source": "us_release_calendar", "status": "failed", "detail": "format"}
+
+
+def test_semicolon_and_gpr_converters_and_the_newly_verified_sources():
+    raw = ("DATAFLOW;BBK_STD_FREQ;TIME_PERIOD;OBS_VALUE\nBBK:BBSIS(1.0);D;2026-12-21;2.61\n").encode()
+    assert FC.semicolon_csv(raw, date(2026, 12, 22)).decode().splitlines() == [
+        "DATAFLOW,BBK_STD_FREQ,TIME_PERIOD,OBS_VALUE", "BBK:BBSIS(1.0),D,2026-12-21,2.61"]
+    with pytest.raises(V.VintageError):
+        FC.semicolon_csv(b"<html/>", date(2026, 12, 22))
+    with pytest.raises(V.VintageError):
+        FC.gpr_xls(b"<!DOCTYPE html>", date(2026, 12, 22))
+    key = "D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A"
+    head = "DATAFLOW;BBK_STD_FREQ;BBK_SEIS_BEARER_REG;BBK_SEIS_ITEM;BBK_SEIS_VALUATION;BBK_STD_CURRENCY;" \
+           "BBK_SEIS_ISSUER_CLASS;BBK_SEIS_LISTED_SUB;BBK_SEIS_SECURITY_CLASS;BBK_SEIS_MATURITY;BBK_SEIS_INTEREST_TYPE;" \
+           "BBK_SEIS_INTEREST_RATE;BBK_SEIS_REDEMPTION;BBK_X1;BBK_X2;BBK_X3;TIME_PERIOD;OBS_VALUE\n"
+    row = "BBK:BBSIS(1.0);" + key.replace(".", ";") + ";2026-12-21;2.61\n"
+    got = V.parse_vintage(V.SOURCES["buba_10y"], FC.semicolon_csv((head + row).encode(), date(2026, 12, 22)))
+    assert got == [("de_10y", date(2026, 12, 21), 2.61, None)]
+    assert source_catalogue.panel_name("us_de_10y")["derivation"] == {"op": "diff", "inputs": ["ust_10y", "de_10y"]}
+    snb = '"CubeId";"snbgwdchfsgw"\n\n"Date";"D0";"Value"\n"2026-12-18";"GI";"1"\n"2026-12-18";"TG";"456056"\n'
+    assert V.parse_vintage(V.SOURCES["snb_sight"], snb.encode()) == [("snb_sight_deposits", date(2026, 12, 18),
+                                                                       456056.0, None)]
+    gpr = b"date,GPRD,N10D\n2026-12-21,214.87,370\n"
+    assert V.parse_vintage(V.SOURCES["gpr_daily"], gpr) == [("gpr_index", date(2026, 12, 21), 214.87, None)]

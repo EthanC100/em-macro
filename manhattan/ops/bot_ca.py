@@ -165,3 +165,35 @@ def capture_file(fetch, current_quarterly: dict, rows=None, text=pdf_text, log=N
     for s, p, v, rel in out:
         w.writerow([s, p.isoformat(), repr(v), rel.isoformat()])
     return buf.getvalue().encode(), flags
+
+
+_TH_MONTHS = {"มกราคม": 1, "กุมภาพันธ์": 2, "มีนาคม": 3, "เมษายน": 4, "พฤษภาคม": 5, "มิถุนายน": 6, "กรกฎาคม": 7,
+              "สิงหาคม": 8, "กันยายน": 9, "ตุลาคม": 10, "พฤศจิกายน": 11, "ธันวาคม": 12}
+_TH_DATE = re.compile(r"(\d{1,2})\s+(" + "|".join(_TH_MONTHS) + r")\s+(25\d\d)")
+
+
+def printed_release_date(press_text: str, reference: date) -> date | None:
+    """The latest Thai date (Buddhist year) printed in a press release after its reference month, or None."""
+    found = [date(int(y) - 543, _TH_MONTHS[m], int(d)) for d, m, y in _TH_DATE.findall(press_text)]
+    after = [d for d in found if d > reference]
+    return max(after) if after else None
+
+
+def forward_rows(fetch, asof: date, text=pdf_text) -> list[tuple]:
+    """The newest quarter-end release published by ``asof`` (its printed date, never before the last weekday of the
+    following month; skipped until then): canonical rows of the quarters it covers."""
+    m = asof.month - 1 - (asof.month - 1) % 3                    # the last quarter end before this quarter
+    ref = date(asof.year, m, 1) if m else date(asof.year - 1, 12, 1)
+    floor = _last_weekday(ref.year, ref.month + 1)
+    if asof < floor:                                             # not out yet: the quarter before
+        k = ref.year * 12 + ref.month - 1 - 3
+        ref = date(k // 12, k % 12 + 1, 1)
+        floor = _last_weekday(ref.year, ref.month + 1)
+    base = ("https://www.bot.or.th/content/dam/bot/documents/th/thai-economy/state-of-thai-economy/monthly-report/"
+            f"macro-{ref.year + 543}-{ref.month:02d}")
+    months = table_months(text(fetch(base + "-table_m.pdf")), ref)
+    printed = printed_release_date(text(fetch(base + "-press.pdf")), ref)
+    release = max(printed or floor + timedelta(days=7), floor)
+    if release > asof:
+        release = asof                                           # seen now; the first-seen rule dates it no earlier
+    return quarter_rows(months, release)

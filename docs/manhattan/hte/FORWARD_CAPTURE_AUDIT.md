@@ -60,7 +60,7 @@ a protected path.
   - The User-Agent names the client (`manhattan-forward-capture/1`). FRED refuses unknown agents, so its plans send
     Python's own. No plan imitates a browser.
 
-## 3. Every source, ranked by the executables that read it
+## 3. Every source, ranked by the executables that read it (regenerated after chunk 2, 23 December 2026)
 
 Gaps are marked **gap**. "A person" lists what the person does and how often.
 
@@ -70,7 +70,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 38,400 | `fred_payems` | fetch_convert | automatic (live-checked) |  |  |
 | 38,400 | `fred_philly` | fetch_convert | automatic (live-checked) |  |  |
 | 38,400 | `fred_sloos` | fetch_convert | automatic (live-checked) |  |  |
-| 28,032 | `cb_decisions` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (fomc_events, ecb_meetings, boe_meeting, boc_meetings, bis_policy_rate_changes; ECB purchases are a fixed table to 2019-12, so purchase months after freeze need a person or a reader) |  |
+| 28,032 | `cb_decisions` | adapter | automatic (live-checked) |  | each December, add the BoC's next-year fixed announcement dates (calendar_adapters.BOC_FADS, from the BoC's schedule release); after each ECB decision that changes net asset purchases, add its row to ECB_PSPP_DECISIONS (purchases ended in 2022) |
 | 27,984 | `rule_calendars` | rule | a person (annual) |  | each January, check that the rule (statute, exchange or agency schedule) still holds for the year; add the year's rows to reference/gold_festivals.csv and sunat_annual_return.csv (SUNAT's resolution, published each December or January) |
 | 19,200 | `oecd_mei_revisions` | fetch | automatic (live-checked) |  |  |
 | 17,280 | `eia_wpsr` | adapter | **gap** | a free EIA API key, and a converter to the weekly_table columns |  |
@@ -88,36 +88,36 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 7,680 | `fred_swpt` | fetch_convert | automatic (live-checked) |  |  |
 | 7,680 | `nbs_pmi` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (NBS release pages, Chinese and English) |  |
 | 7,488 | `eia_storage` | adapter | **gap** | a free EIA API key, and a converter to the weekly_table columns |  |
-| 7,488 | `nyfed_acm` | none | **gap** | to build: a converter from the NY Fed ACM workbook to wide_table (layout unverified) |  |
+| 7,488 | `nyfed_acm` | none | **gap** | to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is not yet located |  |
 | 6,912 | `fred_dcoilwtico` | fetch_convert | automatic (live-checked) |  |  |
 | 6,336 | `nass_crop_progress` | fetch | **gap** | a free NASS Quick Stats key (ETHAN_FREE_KEYS.md) |  |
 | 5,856 | `fred_dgs10` | fetch_convert | automatic (live-checked) |  |  |
 | 5,760 | `bis_eer_weights` | fetch | automatic (live-checked) |  |  |
 | 5,568 | `usda_ams` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (MyMarketNews API: free key) |  |
 | 5,184 | `fred_dfii10` | fetch_convert | automatic (live-checked) |  |  |
-| 5,136 | `treasury_ops` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.treasury_events; buybacks from TreasuryDirect) |  |
+| 5,136 | `treasury_ops` | adapter | automatic (live-checked) |  |  |
 | 4,800 | `fred_houst` | fetch_convert | automatic (live-checked) |  |  |
 | 4,800 | `fred_mortgage30us` | fetch_convert | automatic (live-checked) |  |  |
 | 4,608 | `fred_iorb` | fetch_convert | automatic (live-checked) |  |  |
 | 4,608 | `fred_sofr` | fetch_convert | automatic (live-checked) |  |  |
 | 4,608 | `imf_iip` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (the IMF API serves IIP latest-only; a forward capture would date each value at its first sighting, which is a route once a Plan is written) |  |
-| 4,320 | `buba_10y` | fetch | **gap** | a converter: the API's SDMX-CSV is semicolon-separated (live, 22 Dec 2026) |  |
+| 4,320 | `buba_10y` | fetch_convert | automatic (live-checked) |  |  |
 | 4,320 | `fred_baa10y` | fetch_convert | automatic (live-checked) |  |  |
 | 4,320 | `fred_dgs5` | fetch_convert | automatic (live-checked) |  |  |
 | 4,320 | `fred_stlfsi4` | fetch_convert | automatic (live-checked) |  |  |
-| 4,320 | `gpr_daily` | none | **gap** | to build: a converter from the authors' daily xls to wide_table (layout unverified) |  |
+| 4,320 | `gpr_daily` | fetch_convert | automatic (live-checked) |  |  |
 | 4,032 | `fred_dtwexbgs` | fetch_convert | automatic (live-checked) |  |  |
-| 3,888 | `cpc_cdd` | adapter | **gap** | to build: list the year's directory and fetch the newest weekly file (the parser exists) |  |
-| 3,888 | `cpc_hdd` | adapter | **gap** | to build: list the year's directory and fetch the newest weekly file (the parser exists) |  |
+| 3,888 | `cpc_cdd` | adapter | **gap** | to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is a 2008 forecast; the current weekly summary's location is not yet located |  |
+| 3,888 | `cpc_hdd` | adapter | **gap** | to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is a 2008 forecast; the current weekly summary's location is not yet located |  |
 | 3,840 | `dane_emm` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (ops.dane_emm reads each release's annex; the page links the new one) |  |
 | 3,840 | `energy_events` | manual | a person (per event) |  | capture each DoE SPR notice of sale and BSEE storm shut-in report when issued (a few a year) |
 | 3,840 | `nyfed_pd` | none | **gap** | to build: the NY Fed primary dealer statistics API to wide_table (layout unverified) |  |
-| 3,744 | `us_release_calendar` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (fomc_events, alfred_release_events, ust_announcement_events) |  |
+| 3,744 | `us_release_calendar` | adapter | automatic (live-checked) |  | CPI and employment release dates (ust_announcement kinds cpi, employment): each December, enter BLS's next-year schedule, until a free FRED key lets the releases API do it |
 | 3,456 | `cpc_oni` | fetch | automatic (live-checked) |  |  |
 | 3,456 | `usdm_drought` | fetch | **gap** | to verify: the USDM statistics service's crop-area CSV and its columns (the source's layout is UNVERIFIED) |  |
 | 3,360 | `issuance_events` | manual | a person (per event) |  | capture each sovereign eurobond pricing from the issuer's press release (about 1-4 a month) |
 | 3,360 | `nhc_events` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.nhc_landfalls reads the advisories; June-November) |  |
-| 3,168 | `fiscal_auctions` | fetch | **gap** | to build: a converter from TreasuryDirect's announcements (TA_WS/securities/announced, same day) to the auctions_query fields; Fiscal Data lags by weeks (its newest announcement was 15 October on 22 December 2026) |  |
+| 3,168 | `fiscal_auctions` | fetch_convert | automatic (live-checked) |  |  |
 | 3,072 | `china_events` | manual | a person (per event) |  | capture each China reserve cotton auction notice and GACC's annual release calendar (published each December) |
 | 2,880 | `alfred_cpi` | fetch_convert | automatic (live-checked) |  |  |
 | 2,880 | `alfred_unrate` | fetch_convert | automatic (live-checked) |  |  |
@@ -129,7 +129,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 2,880 | `nass_cattle_on_feed` | fetch | **gap** | a free NASS Quick Stats key (ETHAN_FREE_KEYS.md) |  |
 | 2,400 | `fred_wmtsecl1` | fetch_convert | automatic (live-checked) |  |  |
 | 2,400 | `jp_mof_flows` | none | **gap** | to build: a converter from MoF's weekly portfolio flows table (layout unverified) |  |
-| 2,400 | `snb_sight` | fetch | **gap** | to verify: the cube parses (live, 22 Dec 2026: data to 18 December, PublishingDate Monday 10:00), but layout_verified is False and the served ref's D0 code is unpinned |  |
+| 2,400 | `snb_sight` | fetch | automatic (live-checked) |  |  |
 | 2,400 | `usda_wasde` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.wasde_events dates the reports; the values need a reader of the WASDE tables) |  |
 | 2,160 | `nrcs_snotel` | none | **gap** | to verify: the SNOTEL report generator query and its columns (layout unverified) |  |
 | 1,920 | `alfred_gdp` | fetch_convert | automatic (live-checked) |  |  |
@@ -226,3 +226,17 @@ workflow's network policy must allow the 53 plans' hosts:
 - fred.stlouisfed.org, www.cftc.gov, www.ice.com, api.imf.org, sdmx.oecd.org, www.bis.org, www.cpc.ncep.noaa.gov;
 - www.bankofcanada.ca, api.riksbank.se, data-api.ecb.europa.eu, www.mof.go.jp, data.snb.ch, data.norges-bank.no;
 - www.rba.gov.au, www.bankofengland.co.uk.
+
+## 7. Progress (master's order: close the automatic-able gaps; report the share after each chunk)
+
+Share of executable-reads (chat 02's counts, an executable counted under each source it reads) whose source is
+captured automatically:
+
+| step | automatic | gaps | a person | automatic share |
+|---|---:|---:|---:|---:|
+| audit (2de80919) | 343,056 (41 sources) | 168,000 (31) | 68,976 (10) | 59.1% |
+| chunk 1: TreasuryDirect converter, cb_decisions, FOMC calendar, BIS policy rates | 378,000 (44) | 133,056 (28) | 68,976 (10) | 65.2% |
+| chunk 2: treasury_ops, SNB sight deposits (cube snbgwdchfsgw, TG), Bundesbank 10-year (us_de_10y now UST 10y - Bund 10y), GPR daily, bot_ca | 394,176 (48) | 116,880 (24) | 68,976 (10) | 68.0% |
+
+Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
+person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

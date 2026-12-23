@@ -149,11 +149,20 @@ V._reg(V.ReleaseSource("usda_esr", "USDA FAS", "canonical_vintage", "weekly", "p
                        reference="USDA FAS export inspections/sales and daily flash sales, release date per row "
                                  "(thin adapter to canonical_vintage); UNVERIFIED"))
 V._reg(V.ReleaseSource("buba_10y", "Deutsche Bundesbank", "sdmx_csv", "daily", "observation_date", "us_fed_fx", ET,
-                       LATE, 7, release_lag_days=1, families=("us_de_10y",),
-                       reference="Bundesbank time-series SDMX-CSV, 10-year Bund yield; declared lag 1 day (UNVERIFIED)"))
+                       LATE, 7, release_lag_days=1, families=("us_de_10y",), layout_verified=True,
+                       series_map=(("D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A", "de_10y"),),
+                       reference="api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A (Accept: "
+                                 "application/vnd.sdmx.data+csv;version=1.0.0, semicolon-separated: "
+                                 "forward_capture's converter): yields of listed Federal securities, 10-year residual "
+                                 "maturity, daily, from the term structure; next-day lag (checked live 23 December "
+                                 "2026)"))
 V._reg(V.ReleaseSource("snb_sight", "Swiss National Bank", "snb_csv", "weekly", "period_end", "us_fed_fx", ET, LATE, 7,
-                       release_lag_days=3, families=("snb_sight_deposits",),
-                       reference="SNB data portal CSV, weekly sight deposits (Monday release); lag 3 days UNVERIFIED"))
+                       release_lag_days=3, families=("snb_sight_deposits",), layout_verified=True,
+                       series_map=(("TG", "snb_sight_deposits"),),
+                       reference="data.snb.ch/api/cube/snbgwdchfsgw/data/csv/en: total sight deposits in Swiss francs "
+                                 "at the SNB (D0 = TG), weekly (Friday) from January 2009, published Monday 10:00 "
+                                 "(PublishingDate 2026-12-21 10:00 for 18 December): lag 3 days (checked live 23 "
+                                 "December 2026)"))
 V._reg(V.ReleaseSource("norges_fx", "Norges Bank", "canonical_vintage", "monthly", "period_start", "us_fed_fx", ET,
                        LATE, 7, families=("norges_fx",),
                        reference="Norges Bank FX purchase announcements (last business day of the prior month), "
@@ -169,7 +178,8 @@ V._reg(V.ReleaseSource("nbs_pmi", "China NBS", "canonical_vintage", "monthly", "
                        "Asia/Shanghai", time(9, 30), 7, families=("nbs_pmi",),
                        reference="NBS manufacturing PMI first release, release date per row; UNVERIFIED"))
 V._reg(V.ReleaseSource("gpr_daily", "Caldara-Iacoviello", "wide_table", "daily", "observation_date", "us_fed_fx", ET,
-                       LATE, 30, date_column="date", release_lag_days=7, families=("gpr_index",),
+                       LATE, 30, date_column="date", release_lag_days=7, families=("gpr_index",), layout_verified=True,
+                       series_map=(("GPRD", "gpr_index"),),
                        reference="GPR daily index file from the authors' site; declared lag 7 days and revisions "
                                  "when the method changes (UNVERIFIED)"))
 V._reg(V.ReleaseSource("cpi_vintages", "national statistics offices", "canonical_vintage", "monthly", "period_start",
@@ -498,7 +508,8 @@ CATALOGUE = {
     "wti_spot": ("capture", "fred_dcoilwtico"), "ust10_yield": ("capture", "fred_dgs10"),
     "tips10_yield": ("capture", "fred_dfii10"), "ust_fly_h15": ("capture", "fred_dgs2 fred_dgs5 fred_dgs10"),
     "cp_spread": ("capture", "fred_dcpf3m - fred_dtb3"), "jobless_claims": ("capture", "fred_icsa"),
-    "us_de_10y": ("capture", "fred_dgs10 - buba_10y"), "snb_sight_deposits": ("capture", "snb_sight"),
+     "us_de_10y": ("capture", "fred_dgs10 - buba_10y (derived: ust_10y - de_10y)"),
+    "snb_sight_deposits": ("capture", "snb_sight"),
     "norges_fx": ("capture", "norges_fx"), "jp_mof_flows": ("capture", "jp_mof_flows + jp_mof_release"),
     "nbs_pmi": ("capture", "nbs_pmi"), "gpr_index": ("capture", "gpr_daily"),
     "crop_condition": ("capture", "nass_crop_progress"), "planting_progress": ("capture", "nass_crop_progress"),
@@ -689,6 +700,7 @@ _FRED_NAMES = {"tips10_yield": "tips_10y", "h15_curve:tips10": "tips_10y", "fred
                "h41:custody": "h41_custody", "h41:soma": "h41_soma_treasuries"}
 _DERIVED = {
     "hdd_anomaly": {"op": "sum", "inputs": ["hdd_dev", "cdd_dev"]},
+    "us_de_10y": {"op": "diff", "inputs": ["ust_10y", "de_10y"]},          # UST 10y - Bund 10y (forward audit)
     "sahm_realtime": {"op": "sahm_rule", "inputs": ["unrate"]},
     "rate_diff_2y:CA": {"op": "diff", "inputs": ["y2:CA", "ust_2y"]},
     "rate_diff_2y:SE": {"op": "diff", "inputs": ["y2:SE", "ust_2y"]},

@@ -83,3 +83,27 @@ def test_current_account_th_is_served_from_bot_vintages_with_the_denominator_fla
     src = V.SOURCES["bot_ca"]
     assert src.revisions == "versioned" and src.licence == "public" and src.series_map == (("ca_usd:TH", "ca_usd:TH"),)
     assert "current_account:TH" not in SC.NO_PIT_SOURCE
+
+
+def test_the_forward_builder_takes_the_newest_published_quarter_end_release():
+    from datetime import timedelta
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        return url.encode()
+
+    def text(b):
+        u = b.decode()
+        if u.endswith("table_m.pdf"):
+            return _table((1640, 4046, 3553, 2905, 3375, 4109))                 # July to December 2019
+        return "รายงาน ... 31 มกราคม 2563 ..."                                    # printed 31 January 2020
+    rows = B.forward_rows(fetch, date(2020, 2, 10), text=text)
+    assert seen[0].endswith("macro-2562-12-table_m.pdf") and seen[1].endswith("macro-2562-12-press.pdf")
+    assert [(r[1], r[3]) for r in rows] == [(date(2019, 7, 1), date(2020, 1, 31)), (date(2019, 10, 1), date(2020, 1, 31))]
+    seen.clear()
+    B.forward_rows(fetch, date(2020, 1, 20), text=lambda b: _table((1, 2, 3, 4, 5, 6)) if b.decode().endswith(
+        "table_m.pdf") else "")                                                  # December's not out: September's
+    assert seen[0].endswith("macro-2562-09-table_m.pdf")
+    assert B.printed_release_date("31 มกราคม 2563 และ 1 มกราคม 2562", date(2019, 12, 1)) == date(2020, 1, 31)
+    assert timedelta

@@ -144,8 +144,42 @@ def treasurydirect_to_fiscaldata(raw: bytes, seen: date) -> bytes:              
     return json.dumps({"data": sorted(out, key=lambda x: (x["announcemt_date"], x["cusip"]))}).encode()
 
 
+def semicolon_csv(raw: bytes, seen: date) -> bytes:                                # noqa: ARG001
+    """A semicolon-separated CSV (the Bundesbank's SDMX-CSV) as a comma-separated one, cells unchanged."""
+    rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig")), delimiter=";"))
+    if not rows or "TIME_PERIOD" not in rows[0]:
+        raise V.VintageError("format: not a semicolon SDMX-CSV")
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue().encode()
+
+
+def gpr_xls(raw: bytes, seen: date) -> bytes:                                     # noqa: ARG001
+    """The authors' daily GPR workbook (``data_gpr_daily_recent.xls``: DAY as YYYYMMDD, GPRD, ...) as the
+    ``wide_table`` CSV the source reads (``date``, then the columns). Needs xlrd."""
+    import xlrd
+    try:
+        sh = xlrd.open_workbook(file_contents=raw).sheet_by_index(0)
+    except Exception as e:                                                       # noqa: BLE001
+        raise V.VintageError(f"format: not the GPR workbook ({type(e).__name__})") from None
+    head = [str(x).strip() for x in sh.row_values(0)]
+    if "DAY" not in head or "GPRD" not in head:
+        raise V.VintageError("format: no DAY / GPRD columns")
+    di, gi = head.index("DAY"), head.index("GPRD")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["date", "GPRD"])
+    for k in range(1, sh.nrows):
+        r = sh.row_values(k)
+        d = str(r[di]).split(".")[0]
+        if len(d) == 8 and d.isdigit() and r[gi] not in ("", None):
+            w.writerow([f"{d[:4]}-{d[4:6]}-{d[6:]}", r[gi]])
+    return out.getvalue().encode()
+
+
 CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
-                                                         "treasurydirect": treasurydirect_to_fiscaldata}
+                                                         "treasurydirect": treasurydirect_to_fiscaldata,
+                                                         "semicolon": semicolon_csv, "gpr_xls": gpr_xls}
 
 
 # -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
@@ -197,8 +231,35 @@ def build_bis_policy_rates(fetch, asof: date) -> bytes:
         fetch(f"https://stats.bis.org/api/v1/data/WS_CBPOL/D..?format=csv&startPeriod={frm}", ())))
 
 
+def build_treasury_ops(fetch, asof: date) -> bytes:
+    """``treasury_ops`` going forward: ``calendar_adapters.treasury_events`` on TreasuryDirect's same-day
+    announcements (through ``treasurydirect_to_fiscaldata``) and Fiscal Data's buyback operations of the last 200 days
+    (timely: the operation of 22 December 2026 was listed that day)."""
+    from . import calendar_adapters as CA
+    auctions = treasurydirect_to_fiscaldata(
+        fetch("https://www.treasurydirect.gov/TA_WS/securities/announced?format=json&days=200", ()), asof)
+    frm = (asof - timedelta(days=200)).isoformat()
+    buybacks = fetch("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
+                     f"buybacks_operations?filter=operation_date:gte:{frm}&page[size]=1000", ())
+    return CA.canonical(CA.treasury_events(auctions, buybacks))
+
+
+def build_bot_ca(fetch, asof: date) -> bytes:
+    """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
+    poppler's pdftotext on the capture host), parsed with its trade-balance identity, released on its printed date."""
+    from . import bot_ca as B
+    rows = B.forward_rows(fetch, asof)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    for s, p, v, rel in rows:
+        w.writerow([s, p.isoformat(), repr(v), rel.isoformat()])
+    return buf.getvalue().encode()
+
+
 BUILDERS: dict = {"cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
-                  "bis_policy_rates": build_bis_policy_rates}
+                  "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
+                  "bot_ca": build_bot_ca}
 
 
 def _fred_id(sid: str) -> str:
@@ -330,11 +391,7 @@ FORWARD: dict[str, Plan] = {
                          needs=_CANONICAL + " (the US rows can come from ALFRED as alfred_cpi does; other "
                                             "countries need their statistics offices' release pages)"),
     # ---- other countries
-    "bot_ca": Plan("bot_ca", "adapter", "quarterly",
-                   ("https://www.bot.or.th/content/dam/bot/documents/th/thai-economy/state-of-thai-economy/"
-                    "monthly-report/macro-{beyear}-{mm}-table_m.pdf",),
-                   needs=_BUILD + " (ops.bot_ca reads each quarter-end table with pdftotext and guards it; the "
-                                  "forward fetch needs the Buddhist-year URL and the release's printed date)"),
+    "bot_ca": Plan("bot_ca", "adapter", "weekly", builder="bot_ca", max_age_days=200),   # needs pdftotext
     "dane_emm": Plan("dane_emm", "adapter", "monthly",
                      ("https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-"
                       "manufacturera-con-enfoque-territorial-emmet",),
@@ -350,22 +407,22 @@ FORWARD: dict[str, Plan] = {
                         ("https://www.riksbank.se/globalassets/media/statistik/tillgangar-och-skulder/eng/{year}/"
                          "time-series-weekly-report.xlsx",), max_age_days=21),   # the year's folder: check each January
     # ---- sources in chat 02's executable counts (23 December 2026) whose layouts are not yet verified
-    "snb_sight": Plan("snb_sight", "fetch", "weekly", ("https://data.snb.ch/api/cube/snbgwdzid/data/csv/en",),
-                      max_age_days=14,
-                      needs="to verify: the cube parses (live, 22 Dec 2026: data to 18 December, PublishingDate "
-                            "Monday 10:00), but layout_verified is False and the served ref's D0 code is unpinned"),
-    "buba_10y": Plan("buba_10y", "fetch", "nightly",
+    "snb_sight": Plan("snb_sight", "fetch", "weekly", ("https://data.snb.ch/api/cube/snbgwdchfsgw/data/csv/en",),
+                      max_age_days=14),
+    "buba_10y": Plan("buba_10y", "fetch_convert", "nightly",
                      ("https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A."
                       "_Z._Z.A?startPeriod={from}",), headers=(("Accept", "application/vnd.sdmx.data+csv;version=1.0.0"),),
-                     max_age_days=10, needs="a converter: the API's SDMX-CSV is semicolon-separated (live, 22 Dec 2026)"),
+                     convert="semicolon", max_age_days=10),
     "cpc_hdd": Plan("cpc_hdd", "adapter", "weekly",
                     ("https://ftp.cpc.ncep.noaa.gov/htdocs/products/analysis_monitoring/cdus/degree_days/archives/"
                      "Heating Degree Days/weekly states/{year}/",),
-                    needs="to build: list the year's directory and fetch the newest weekly file (the parser exists)"),
+                    needs="to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is "
+                          "a 2008 forecast; the current weekly summary's location is not yet located"),
     "cpc_cdd": Plan("cpc_cdd", "adapter", "weekly",
                     ("https://ftp.cpc.ncep.noaa.gov/htdocs/products/analysis_monitoring/cdus/degree_days/archives/"
                      "Cooling Degree Days/weekly states/{year}/",),
-                    needs="to build: list the year's directory and fetch the newest weekly file (the parser exists)"),
+                    needs="to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is "
+                          "a 2008 forecast; the current weekly summary's location is not yet located"),
     "nass_cattle_on_feed": Plan("nass_cattle_on_feed", "fetch", "monthly",
                                 ("https://quickstats.nass.usda.gov/api/api_GET/?format=CSV&commodity_desc=CATTLE"
                                  "&statisticcat_desc=INVENTORY&year={year}",),
@@ -381,11 +438,14 @@ FORWARD: dict[str, Plan] = {
                        needs="to build: a converter from GDPTrackingModelDataAndForecasts.xlsx to canonical_vintage"),
     "nbs_pmi": Plan("nbs_pmi", "none", "monthly", needs=_CANONICAL + " (NBS release pages, Chinese and English)"),
     "nyfed_acm": Plan("nyfed_acm", "none", "weekly",
-                      needs="to build: a converter from the NY Fed ACM workbook to wide_table (layout unverified)"),
+                      needs="to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to "
+                            "an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is "
+                            "not yet located"),
     "nyfed_pd": Plan("nyfed_pd", "none", "weekly",
                      needs="to build: the NY Fed primary dealer statistics API to wide_table (layout unverified)"),
-    "gpr_daily": Plan("gpr_daily", "none", "weekly",
-                      needs="to build: a converter from the authors' daily xls to wide_table (layout unverified)"),
+    "gpr_daily": Plan("gpr_daily", "fetch_convert", "nightly",
+                      ("https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",), convert="gpr_xls",
+                      max_age_days=10),
     "jp_mof_flows": Plan("jp_mof_flows", "none", "weekly",
                          needs="to build: a converter from MoF's weekly portfolio flows table (layout unverified)"),
     "jp_mof_intervention": Plan("jp_mof_intervention", "manual", "monthly",
@@ -405,10 +465,7 @@ FORWARD: dict[str, Plan] = {
                                "BOC_FADS, from the BoC's schedule release); after each ECB decision that changes "
                                "net asset purchases, add its row to ECB_PSPP_DECISIONS (purchases ended in 2022)"),
     "bis_policy_rates": Plan("bis_policy_rates", "adapter", "nightly", builder="bis_policy_rates"),
-    "treasury_ops": Plan("treasury_ops", "adapter", "nightly",
-                         ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/"
-                          "auctions_query?filter=announcemt_date:gte:{from}&format=csv",),
-                         needs=_BUILD + " (calendar_adapters.treasury_events; buybacks from TreasuryDirect)"),
+    "treasury_ops": Plan("treasury_ops", "adapter", "nightly", builder="treasury_ops"),
     "us_release_calendar": Plan("us_release_calendar", "adapter", "nightly", builder="us_release_calendar",
                                 human="CPI and employment release dates (ust_announcement kinds cpi, employment): "
                                       "each December, enter BLS's next-year schedule, until a free FRED key lets "
@@ -547,7 +604,8 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "boe_glc_2y", "cb_decisions", "fiscal_auctions", "us_release_calendar",
+    "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",
     "fred_dtwexbgs", "fred_ecbassetsw", "fred_empire", "fred_houst", "fred_icsa", "fred_iorb", "fred_jpnassets",
