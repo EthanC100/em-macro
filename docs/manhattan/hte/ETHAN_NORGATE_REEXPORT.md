@@ -4,6 +4,9 @@
 2026-12-21. Ethan runs the export: it reads licensed data on the Norgate server. **Time:** about 1–1.5 hours, most
 of it waiting.
 
+**One command (23 December 2026):** steps 3-7 below are now `scripts/norgate_reexport.py`. See
+`NORGATE_REEXPORT_ONE_COMMAND.md`; the manual steps stay here as the reference.
+
 **Why.** The November export holds 28 of the instrument draft's futures and no US curve. The screen needs these:
 
 | group | roots (Norgate symbol) |
