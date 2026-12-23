@@ -26,7 +26,7 @@
   },
   "record:ecb_purchase_dates": {
    "calendar": "record:ecb_purchase_dates",
-   "detail": "Eurosystem PSPP purchase months from the ECB's dated Governing Council decisions (calendar_adapters.ecb_purchase_events, ECB_PSPP_DECISIONS with the source URL per row): one event per month with net purchases, dated on its first weekday, known from the first decision whose stated horizon covered it (open-ended from November 2019: later months known on the last weekday of the month before)",
+   "detail": "Eurosystem PSPP purchase months from the ECB's dated Governing Council decisions (calendar_adapters.ecb_purchase_events, ECB_PSPP_DECISIONS with the source URL per row): one event per month with net purchases, dated on its first weekday, known from the first decision whose stated horizon covered it (open-ended from November 2019: later months known on the last weekday of the month before); a later decision that changes a month's pace adds a version known from that decision (H2b; ecb_purchase_captures)",
    "kind": "event",
    "name": "event:cb_decisions:purchase_calendar@bank=ecb"
   },
@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "1cdda9b",
+ "commit": "0b7d10e",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -863,7 +863,7 @@
    ]
   },
   "cb_balance_sheets:boe_rel": {
-   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
+   "detail": "BoE total assets: the Bank Return (IADB RPWB75A) ends 24 September 2014 and the Weekly Report that replaced it carries no total-assets line, so no free weekly total exists for 2014-2019 (master's L3 probe); the Fed, ECB, BoJ, SNB and Riksbank shares are derived",
    "key": "cb_balance_sheets",
    "keying": "entity",
    "kind": "unserved",
@@ -962,20 +962,84 @@
    "ref": "cb_balance_sheets:fed"
   },
   "cb_balance_sheets:riks_rel": {
-   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
+   "derivation": {
+    "inputs": [
+     "cb_share:riks",
+     "cb_balance_sheets:fed"
+    ],
+    "op": "diff"
+   },
+   "detail": "latest-only numerator: the Riksbank's weekly-report time series as it stands today (a stock, low-revision), known 7 days after the balance-sheet date; GDP from the OECD's dated editions",
    "key": "cb_balance_sheets",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "cb_balance_sheets:riks_rel"
+   "kind": "derived",
+   "name": "cb_balance_sheets:riks_rel",
+   "ref": "cb_balance_sheets:riks_rel",
+   "requires": [
+    [
+     "cb_share:riks",
+     {
+      "inputs": [
+       "riksbank_assets",
+       "gdp_4q:SE"
+      ],
+      "op": "ratio_asof",
+      "scale": 1000000.0
+     }
+    ],
+    [
+     "cb_balance_sheets:fed",
+     {
+      "inputs": [
+       "fed_assets",
+       "us_gdp"
+      ],
+      "op": "ratio_asof",
+      "scale": 0.001
+     }
+    ]
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "cb_balance_sheets:snb_rel": {
-   "detail": "BoE, SNB and Riksbank total assets are not captured (agency files, manual); the Fed, ECB and BoJ shares are derived",
+   "derivation": {
+    "inputs": [
+     "cb_share:snb",
+     "cb_balance_sheets:fed"
+    ],
+    "op": "diff"
+   },
+   "detail": "latest-only numerator: the SNB portal's balance sheet as it stands today (a stock, low-revision), known one month after the month end + 1 session; GDP from the OECD's dated editions",
    "key": "cb_balance_sheets",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "cb_balance_sheets:snb_rel"
+   "kind": "derived",
+   "name": "cb_balance_sheets:snb_rel",
+   "ref": "cb_balance_sheets:snb_rel",
+   "requires": [
+    [
+     "cb_share:snb",
+     {
+      "inputs": [
+       "snb_assets",
+       "gdp_4q:CH"
+      ],
+      "op": "ratio_asof",
+      "scale": 1000000.0
+     }
+    ],
+    [
+     "cb_balance_sheets:fed",
+     {
+      "inputs": [
+       "fed_assets",
+       "us_gdp"
+      ],
+      "op": "ratio_asof",
+      "scale": 0.001
+     }
+    ]
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "cb_gold_holdings": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",
@@ -2036,12 +2100,51 @@
    ]
   },
   "current_account:TH": {
-   "detail": "the Bank of Thailand's monthly report tables (bot.or.th, macro-<BE year>-<MM>-table_m.pdf, from 2006) parse cleanly (exports - imports = trade balance in every release; the press text agrees), but master's validation guard fails them: against the IMF's current quarterly BOT series, 4 of 55 quarters (7 per cent, over the 5 per cent limit) differ by more than the largest revision seen between consecutive releases (1,069m USD a month), 15 of 55 beyond the 95th percentile (745m), so the source fails closed (master, 23 December). The IMF latest-only chain is not served for a first-release hypothesis",
+   "derivation": {
+    "inputs": [
+     "ca_4q:TH",
+     "gdp_usd_4q:TH"
+    ],
+    "op": "ratio",
+    "scale": 100.0
+   },
+   "detail": "latest-only denominator: the current account is the Bank of Thailand's first releases (bot_ca vintages from 2006); the GDP denominator (IMF QNEA in baht, over IMF's quarterly average rate) is today's values, low-revision, lagged quarter end + 120 days",
    "key": "current_account",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "no_pit_source",
-   "ref": "current_account:TH"
+   "kind": "derived",
+   "name": "current_account:TH",
+   "ref": "current_account:TH",
+   "requires": [
+    [
+     "gdp_usd:TH",
+     {
+      "inputs": [
+       "gdp_xdc:TH",
+       "fx_xdc_usd:TH"
+      ],
+      "op": "ratio"
+     }
+    ],
+    [
+     "ca_4q:TH",
+     {
+      "inputs": [
+       "ca_usd:TH"
+      ],
+      "op": "sum4q"
+     }
+    ],
+    [
+     "gdp_usd_4q:TH",
+     {
+      "inputs": [
+       "gdp_usd:TH"
+      ],
+      "op": "sum4q"
+     }
+    ]
+   ],
+   "vintage": "latest-only denominator: low-revision (GDP)"
   },
   "current_account:ZA": {
    "key": "current_account",
@@ -2555,92 +2658,125 @@
    ]
   },
   "fx_reserves:BR": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:BR"
+   "kind": "series",
+   "name": "fx_reserves:BR",
+   "ref": "fx_reserves:BR",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:CL": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:CL"
+   "kind": "series",
+   "name": "fx_reserves:CL",
+   "ref": "fx_reserves:CL",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:CO": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:CO"
+   "kind": "series",
+   "name": "fx_reserves:CO",
+   "ref": "fx_reserves:CO",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:ID": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:ID"
+   "kind": "series",
+   "name": "fx_reserves:ID",
+   "ref": "fx_reserves:ID",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:IN": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:IN"
+   "kind": "series",
+   "name": "fx_reserves:IN",
+   "ref": "fx_reserves:IN",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:KR": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:KR"
+   "kind": "series",
+   "name": "fx_reserves:KR",
+   "ref": "fx_reserves:KR",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:MX": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:MX"
+   "kind": "series",
+   "name": "fx_reserves:MX",
+   "ref": "fx_reserves:MX",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:PE": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:PE"
+   "kind": "series",
+   "name": "fx_reserves:PE",
+   "ref": "fx_reserves:PE",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:PH": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:PH"
+   "kind": "series",
+   "name": "fx_reserves:PH",
+   "ref": "fx_reserves:PH",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:TH": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:TH"
+   "kind": "series",
+   "name": "fx_reserves:TH",
+   "ref": "fx_reserves:TH",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_reserves:TW": {
-   "detail": "IMF IRFCL (api.imf.org) is free but latest-only and the test query was refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days (REAL_DATA 13)",
    "key": "fx_reserves",
    "keying": "entity",
-   "kind": "unserved",
-   "reason": "manual_capture",
-   "ref": "fx_reserves:TW"
+   "kind": "series",
+   "name": "fx_reserves:TW",
+   "ref": "fx_reserves:TW",
+   "sources": [
+    "imf_il_reserves"
+   ],
+   "vintage": "latest-only: low-revision (stock)"
   },
   "fx_risk_betas:downbeta:AUD": {
    "domain": "fx",
@@ -7439,7 +7575,7 @@
    "ref": "rate_diff_2y:CL"
   },
   "rate_diff_2y:CO": {
-   "detail": "BanRep TES curve (not verified)",
+   "detail": "search pending, one pass done (master's L4, 23 December 2026): BanRep publishes the daily TES zero-coupon curve in pesos from January 2003 (Nelson-Siegel betas, so the 2-year is exact), but banrep.gov.co answers scripted requests with an empty page and suameca.banrep.gov.co fails TLS through the proxy: Ethan-actionable as a manual download (BLOCKER_LEDGER E)",
    "key": "rate_diff_2y",
    "keying": "entity",
    "kind": "unserved",
@@ -7573,7 +7709,7 @@
    "ref": "rate_diff_2y:TH"
   },
   "rate_diff_2y:ZA": {
-   "detail": "SARB (not verified)",
+   "detail": "search pending, one pass done (master's L4, 23 December 2026): no official free daily 2-year. SARB's web API (custom.resbank.co.za) serves benchmark-bond closing yields (R2030, R209) for recent years only (R209 has no 2019 observations) and no constant 2-year maturity",
    "key": "rate_diff_2y",
    "keying": "entity",
    "kind": "unserved",

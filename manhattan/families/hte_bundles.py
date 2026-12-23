@@ -169,7 +169,9 @@ LATEST_ONLY_REFS: frozenset = frozenset()
 # exempt from the vintage guard. Every other latest-only series stays refused for first-release hypotheses.
 VINTAGE_EXEMPTION = "latest-only: price-based, low-revision"
 # Extended by the master (2026-12-23): stocks reported with low revision (IMF fx_reserves, month end + 2 months).
-VINTAGE_EXEMPTIONS = (VINTAGE_EXEMPTION, "latest-only: low-revision (stock)")
+# And (master's L1): a first-release series whose denominator alone is latest-only and low-revision (CA TH over GDP).
+VINTAGE_EXEMPTIONS = (VINTAGE_EXEMPTION, "latest-only: low-revision (stock)",
+                      "latest-only denominator: low-revision (gdp)")
 
 
 def _vintage(x: dict) -> str:
@@ -177,7 +179,7 @@ def _vintage(x: dict) -> str:
 
 
 def vintage_exempt(pref: str) -> bool:
-    return _vintage(SERVED.get(pref) or {}) in VINTAGE_EXEMPTIONS
+    return _vintage(SERVED.get(pref) or {}) in {_vintage({"vintage": v}) for v in VINTAGE_EXEMPTIONS}
 
 
 def latest_only(pref: str) -> bool:
@@ -186,7 +188,7 @@ def latest_only(pref: str) -> bool:
     if vintage_exempt(pref):
         return False
     x = SERVED.get(pref) or {}
-    return pref in LATEST_ONLY_REFS or _vintage(x) == "latest-only"
+    return pref in LATEST_ONLY_REFS or _vintage(x).startswith("latest-only")    # any latest-only flag not exempted
 
 
 def spot_characteristic(pref: str) -> bool:
@@ -1961,7 +1963,9 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                     raise ConvertError(f"{f['key']} {uni}: {probs}")
                 bundles.append(b)
                 view_decl.update(_view_declared(h, unis_j[uni]["instruments"], root_map))
+                held = restricted["kept"] if restricted else unis_j[uni]["instruments"]
                 rows.append({**row, "converted": True, "template": tname, "hte_spec": HID.full_hash(spec),
+                             "row_keys": member_row_keys(h, held, dom, root_map),
                              "candidates": R.grid_size(spec)})
                 links.append((spec, job_spec, uni))
                 formulas.update(DC.used_by(h, unis_j[uni]["instruments"]))
@@ -2003,6 +2007,28 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
     manifest["formulas_sha256"] = hashlib.sha256(json.dumps(manifest["formulas"], sort_keys=True).encode()).hexdigest()
     manifest["candidate_map"] = _candidate_map(manifest_links)
     return bundles, manifest
+
+
+def member_row_keys(h: dict, instruments, dom: str, root_map: dict) -> list:
+    """Every forward input a converted hypothesis-universe reads (chat 01's hte_members.json): its declared refs as
+    chat 03 serves them (served_key) over the instruments it holds (an SR/1 member's kept list only), its record
+    calendar (``record:<name>``), its event source (``event:<source>``), the declared inputs of the feature views
+    it reads, and its price panel (``h10_fx_spot`` on fx, else ``norgate_panel``)."""
+    sig = h["signal"]
+    out = {"h10_fx_spot" if dom == "fx" else "norgate_panel"}
+    for lab, ref in (sig.get("series") or {}).items():
+        if lab in instruments and not ref.startswith(DRIVER):
+            out.add(served_key(ref, lab))
+    drv = sig.get("driver") or ""
+    if drv and not drv.startswith(DRIVER):
+        out.add(drv)
+    a = sig.get("anchor") or ""
+    if a.startswith("record:"):
+        out.add(a)
+    if sig["kind"] == "event_window" and sig.get("event_source"):
+        out.add(f"event:{sig['event_source']}")
+    out |= _view_declared(h, instruments, root_map)
+    return sorted(out)
 
 
 def _view_declared(h: dict, instruments, root_map: dict) -> set:
@@ -2225,6 +2251,57 @@ def write(bundles, manifest, out: Path) -> Path:
 
 def read(path: Path) -> list:
     return [R.Bundle(x["family"], x["hypothesis"], x["spec"]) for x in json.loads((Path(path) / "bundles.json").read_text())]
+
+
+def members(view, bundles_dir: Path, *, screened: dict | None = None) -> dict:
+    """``hte_members.json`` for chat 01's forward evaluator, built at a freeze: one entry per campaign executable
+    (m02-bind/1's primary binding) whose HTE candidate the frozen ``view`` holds, with ``describe`` exactly as
+    ``view.describe(i)`` returns it, the view's root and the index, and the member's ``row_keys``. A campaign
+    candidate missing from the view is an error (it was never screened), and so is a member whose census hypothesis
+    is not in the screened census. ``screened`` is the census's screened block (computed when omitted)."""
+    d = Path(bundles_dir)
+    man = json.loads((d / "manifest.json").read_text())
+    raw = (d / "candidates.json").read_text()
+    if hashlib.sha256(raw.encode()).hexdigest() != man.get("candidates_sha256"):
+        raise ConvertError("candidates.json does not match the manifest's candidates_sha256")
+    if screened is None:
+        from . import census as N
+        screened = N.census(C.with_density(N.merged(C.load(LATEST)), "dense"))["screened"]
+    by_spec = {r["hte_spec"]: r for r in man["rows"] if r.get("converted")}
+    idx = {view.candidate_hash(i): i for i in range(len(view))}
+    root = str(getattr(view, "root", ""))
+    out = []
+    for c in json.loads(raw):
+        if not c["campaign"]:
+            continue
+        i = idx.get(c["candidate"])
+        if i is None:
+            raise ConvertError(f"candidate {c['candidate']} ({c['hte_spec']}) is not in the frozen view")
+        row = by_spec[c["hte_spec"]]
+        if row["hypothesis"] not in screened["hypotheses_sha256"]:
+            raise ConvertError(f"{row['key']} {row['universe']}: hypothesis {row['hypothesis']} is not screened")
+        desc = {**view.describe(i), "view": root, "index": i}
+        for xb in c["executables"]:
+            out.append({"id": xb, "family": row["family"], "key": row["key"], "universe": row["universe"],
+                        "hypothesis": row["hypothesis"], "describe": desc, "row_keys": row["row_keys"]})
+    out.sort(key=lambda e: e["id"])
+    ids_ = [e["id"] for e in out]
+    if len(set(ids_)) != len(ids_):
+        raise ConvertError("an executable appears twice among the members")
+    return {"members": out, "n_enrolled": len(out),
+            "members_sha256": hashlib.sha256("\n".join(ids_).encode()).hexdigest(),
+            "view": root, "candidates_sha256": man["candidates_sha256"],
+            "census_executables_sha256": screened["executables_sha256"],
+            "sources": "not filled: forward_capture.sources_of is not importable on this branch (chat 01's "
+                       "load_members computes them from row_keys)"}
+
+
+def write_members(view, bundles_dir: Path, out: Path, **kw) -> Path:
+    """Write ``members(...)`` to ``out`` (``<batches_dir>/<batch>/hte_members.json``)."""
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(members(view, bundles_dir, **kw), indent=1, sort_keys=True) + "\n")
+    return out
 
 
 # ---------------------------------------------------------------- the declared-series request to chat 03

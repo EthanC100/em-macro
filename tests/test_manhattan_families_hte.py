@@ -798,9 +798,9 @@ def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):
     _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B2-F53"})
     by = {r["universe"]: r for r in man["rows"]}
-    # chat 03 now types CO/TH no_pit_source (53a97361): the IT10 parent is structural and runs as ~SR1[-COP-THB]
+    # chat 03 types CO no_pit_source; TH is served again from BOT vintages (0b7d10e): the IT10 parent runs as ~SR1[-COP]
     assert not by["U_EMFX_IT10"]["converted"] and "no_pit_source" in by["U_EMFX_IT10"]["reason"]
-    assert by["U_EMFX_IT10~SR1[-COP-THB]"]["converted"] and by["U_EMFX_IT5"]["converted"]
+    assert by["U_EMFX_IT10~SR1[-COP]"]["converted"] and by["U_EMFX_IT5"]["converted"]
     monkeypatch.setattr(HB, "SERVED", {**HB.SERVED, "current_account:KR": {**HB.SERVED["current_account:KR"],
                                                                          "vintage": "latest-only"}})
     _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
@@ -1187,6 +1187,10 @@ def test_vintage_guard_exempts_only_price_based_low_revision(monkeypatch):
     assert man["vintage_exemption"] == list(HB.VINTAGE_EXEMPTIONS)
     served["fx_reserves:KR"] = {"kind": "series", "name": "fx_reserves:KR", "vintage": "latest-only: low-revision (stock)"}
     assert not HB.latest_only("fx_reserves:KR") and HB.vintage_exempt("fx_reserves:KR")       # master, 2026-12-23
+    served["current_account:TH"] = {"kind": "derived", "vintage": "latest-only denominator: low-revision (GDP)"}
+    assert not HB.latest_only("current_account:TH")                                           # master's L1
+    served["x:Y"] = {"kind": "series", "vintage": "latest-only: some other reason"}
+    assert HB.latest_only("x:Y")                     # any latest-only flag the master has not exempted is refused
 
 
 def test_view_bundles_declare_their_inputs():
@@ -1264,15 +1268,60 @@ def test_sr1_restriction_lifts_when_the_dropped_member_is_served(monkeypatch):
         monkeypatch.setattr(HB, "SERVED", served)
         monkeypatch.setattr(HB, "NOT_PUBLISHED", frozenset(
             r for r, x in served.items() if x.get("kind") == "unserved" and x.get("reason") in HB.STRUCTURAL_UNSERVED))
-        monkeypatch.setattr(HB, "DECLARED_NAMES", {**HB.DECLARED_NAMES, **{k: k for k in served_refs}})
+        names = {k: v for k, v in HB.DECLARED_NAMES.items() if k not in served_refs}
+        monkeypatch.setattr(HB, "DECLARED_NAMES", {**names, **{k: k for k, x in served_refs.items()
+                                                                if x["kind"] != "unserved"}})
         monkeypatch.setattr(HB, "SERIES_SETS", tuple(sorted(set(HB.SERIES_SETS) | set(HB.series_sets()))))
         _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                             keys={"B2-F53"})
         return {r["universe"]: r for r in man["rows"] if r["universe"].startswith("U_EMFX_IT10")}
-    base = run({})
+    base = run({"current_account:TH": {"kind": "unserved", "reason": "no_pit_source"}})
     assert set(base) == {"U_EMFX_IT10", "U_EMFX_IT10~SR1[-COP-THB]"}
     th = {"current_account:TH": {"kind": "series", "name": "current_account:TH"}}
     one = run(th)
     assert set(one) == {"U_EMFX_IT10", "U_EMFX_IT10~SR1[-COP]"} and one["U_EMFX_IT10~SR1[-COP]"]["converted"]
     both = run({**th, "current_account:CO": {"kind": "series", "name": "current_account:CO"}})
     assert set(both) == {"U_EMFX_IT10"} and both["U_EMFX_IT10"]["converted"]
+
+
+def test_members_file_for_the_forward_evaluator(tmp_path):
+    """Chat 01's hte_members.json: one entry per campaign executable, describe verbatim from the frozen view with
+    the view's root and index, row_keys over the held instruments only (an SR/1 member never lists a dropped
+    member's ref); a campaign candidate missing from the view is refused."""
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F09", "B2-F55"})
+    d = HB.write(b, man, tmp_path / "bundles")
+    cands = json.loads((d / "candidates.json").read_text())
+    hashes = sorted({c["candidate"] for c in cands})
+
+    class View:
+        root = "view-root-test"
+
+        def __init__(self, hs):
+            self.hs = hs
+
+        def __len__(self):
+            return len(self.hs)
+
+        def candidate_hash(self, i):
+            return self.hs[i]
+
+        def describe(self, i):
+            return {"template": "t", "domain": "d", "params": {"i": i}, "cost_model": "c1", "sizing": "equal",
+                    "spec_hash": "s", "hypothesis_hash": "h", "family_hash": "f", "sign": "+"}
+    screened = {"hypotheses_sha256": {r["hypothesis"]: "x" for r in man["rows"]}, "executables_sha256": "e"}
+    m = HB.members(View(hashes), d, screened=screened)
+    camp = [c for c in cands if c["campaign"]]
+    assert m["n_enrolled"] == sum(len(c["executables"]) for c in camp) == len(m["members"]) > 0
+    e = m["members"][0]
+    i = hashes.index(next(c["candidate"] for c in camp if e["id"] in c["executables"]))
+    assert e["describe"] == {**View(hashes).describe(i), "view": "view-root-test", "index": i}
+    sr1 = [x for x in m["members"] if x["universe"] == "U_G10FX9~SR1[-NOK-SEK]"]
+    assert sr1 and all("cot_tff:SEK" not in x["row_keys"] and "cot_tff:NOK" not in x["row_keys"] for x in sr1)
+    assert all("cot_tff:EUR" in x["row_keys"] and "h10_fx_spot" in x["row_keys"] for x in sr1)
+    remit = [x for x in m["members"] if x["key"] == "B2-F55"]
+    assert remit and all("record:remittance_peak_dates" in x["row_keys"] for x in remit)
+    with pytest.raises(HB.ConvertError):
+        HB.members(View(hashes[1:]), d, screened=screened)
+    out = HB.write_members(View(hashes), d, tmp_path / "b8" / "hte_members.json", screened=screened)
+    assert json.loads(out.read_text())["members_sha256"] == m["members_sha256"]

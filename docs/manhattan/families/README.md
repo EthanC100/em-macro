@@ -913,21 +913,21 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at chat 03's 1cdda9bc), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's 0b7d10e0), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 391 | 223 | 57.0% |
-| variants | 20,679 | 12,258 | 59.3% |
-| executables | 1,186,512 | 680,448 | 57.3% |
+| hypotheses | 391 | 225 | 57.5% |
+| variants | 20,679 | 12,290 | 59.4% |
+| executables | 1,186,512 | 683,520 | 57.6% |
 
-189 families, 268 HTE specs, 46,112 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+190 families, 272 HTE specs, 46,368 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 120 | 311,664 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| declared series unserved: manual capture | 32 | 56,496 |
+| declared series unserved: manual capture | 28 | 53,424 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
 | declared series unserved: licensed | 8 | 15,792 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
@@ -942,16 +942,16 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 391 | 310 | 79.3% |
-| variants | 20,679 | 17,171 | 83.0% |
-| executables | 1,186,512 | 967,056 | 81.5% |
+| hypotheses | 391 | 312 | 79.8% |
+| variants | 20,679 | 17,203 | 83.2% |
+| executables | 1,186,512 | 970,128 | 81.8% |
 
-242 families, 379 HTE specs, 64,952 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+243 families, 383 HTE specs, 65,208 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
-| declared series unserved: manual capture | 34 | 61,680 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
+| declared series unserved: manual capture | 30 | 58,608 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
 | declared series unserved: licensed | 13 | 27,024 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
@@ -963,15 +963,22 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | declared series unserved: no adapter | 1 | 960 |
 
 **Registered total.** 02-D26 and 02-D27 register four SR/1 restricted hypotheses (B1-F09 and B8-F295 on
-U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~SR1[-COP-THB]): 391 hypotheses,
-20,679 variants, **1,186,512** executables registered; 388 hypotheses, 20,535 variants and 1,179,600 executables
-screened (B7-F270 excluded).
+U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~SR1[-COP], which was
+~SR1[-COP-THB] until chat 03 served current_account:TH from BOT vintages at 0b7d10e0, the restriction narrowing by
+itself): 391 hypotheses, 20,679 variants, **1,186,512** executables registered; 388 hypotheses, 20,535 variants
+and 1,179,600 executables screened (B7-F270 excluded).
 
-**HTE-servable ceiling once every temporary block clears:** 1,186,512 − 209,664 (never servable: manual capture
-61,680; EM swaps 58,944; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656
-(index inclusions, syndications); the SR/1 parents of the four restricted hypotheses 10,032 (not_published 3,312,
+**HTE-servable ceiling once every temporary block clears:** 1,186,512 − 206,592 (never servable: EM swaps 58,944;
+manual capture 58,608; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656 (index
+inclusions, syndications); the SR/1 parents of the four restricted hypotheses 10,032 (not_published 3,312,
 no_pit_source 6,720), which run restricted instead and so are screenable through SR/1; no free fixing or adapter
-2,496) − 6,912 (long-history engine) = **969,936**. Every partial-calendar judgement is lifted.
+2,496) − 6,912 (long-history engine) = **973,008**.
+
+**Vintage guard (master, 2026-12-23).** Any ref chat 03 flags "latest-only…" is refused unless its flag is one of
+the master's exemptions (`VINTAGE_EXEMPTIONS`, in every manifest): "price-based, low-revision" (IMF CTOT),
+"low-revision (stock)" (IMF fx_reserves, SNB and Riksbank balance sheets) and "denominator: low-revision (GDP)"
+(current_account TH from BOT first releases). fx_reserves and cb_balance_sheets snb_rel/riks_rel convert at
+0b7d10e0; boe_rel stays manual capture.
 
 **Second round of 2026-12-23 (chat 03's c7730a8 and 4b7ffb5).**
 - 02-D27 (approved narrowly): `no_pit_source` joins `not_published` as a structural SR/1 reason, typed by chat 03

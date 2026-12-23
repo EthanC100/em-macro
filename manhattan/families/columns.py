@@ -328,6 +328,26 @@ COLUMNS = {
 }
 
 
+# The exact published measure behind a declared series whose source offers several (answered to chat 03, 2026-12-23).
+# Not derived columns: the catalogue's declared descriptions already state them, so no identity changes; this pins
+# the column chat 03 maps each bare name to.
+DECLARED_MEASURES = {
+    "cleveland_nowcast": {
+        "measure": "Cleveland Fed inflation nowcast, headline CPI, current quarter, quarter-over-quarter annualised",
+        "not": "core CPI, PCE, core PCE; the month or year horizons",
+        "period": "the quarter (first day); each day's value as first released that day",
+        "read_by": ("B5-F234", "B7-F268"),
+    },
+    "jp_mof_flows": {
+        "measure": "MoF weekly International Transactions in Securities: portfolio investment assets (residents), "
+                   "medium/long-term bonds, net acquisitions, 100 million yen",
+        "not": "the subtotal, the total, short-term bonds, equity; non-residents' flows",
+        "period": "period_end (the week), usable from MoF's release (Thursday 08:50 JST)",
+        "read_by": ("B2-F61",),
+    },
+}
+
+
 # Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
 # bound to them by this list (name -> family keys) and its hashes, not by their identity.
 BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",),

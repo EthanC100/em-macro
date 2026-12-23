@@ -121,3 +121,18 @@ def test_batch_1_formulas_are_pinned_in_the_committed_mapping():
         for k in keys:
             pinned = [h.get("formulas", {}) for h in m[k]["hypotheses"]]
             assert any(f.get(name) == DC.entry_sha256(name) for f in pinned), (k, name)
+
+
+def test_declared_measures_are_pinned_and_match_the_catalogue():
+    """The bare declared names chat 03 maps (2026-12-23): cleveland_nowcast is headline CPI current-quarter q/q
+    annualised; jp_mof_flows is residents' medium/long-term foreign bonds. Each pin names readers that read it."""
+    from manhattan.families import catalogue as C, census as N, hte_bundles as HB
+    doc = N.merged(C.load(HB.LATEST))
+    for name, pin in DC.DECLARED_MEASURES.items():
+        assert name in doc["data"], name
+        readers = {f["key"] for f in doc["families"] for h in f["hypotheses"]
+                   if name in (h.get("data") or [])}
+        assert set(pin["read_by"]) == readers, (name, readers)
+    assert "headline CPI" in DC.DECLARED_MEASURES["cleveland_nowcast"]["measure"]
+    assert "current quarter" in doc["data"]["cleveland_nowcast"]["description"]
+    assert "foreign bonds" in doc["data"]["jp_mof_flows"]["description"]

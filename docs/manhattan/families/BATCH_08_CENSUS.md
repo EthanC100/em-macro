@@ -22,9 +22,9 @@ Mapping version `m02-map/1`; catalogue SHA-256 `6c3a181d31d5098f25ba917a227f9dd4
 ## Batches 1 to 8 together: duplicates and mirrors across batches
 
 - **coarse**: 297 families, 297 scientific classes, 571680 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 9294 variants, 568224 executables; executables_sha256 `931c3e9340fa6b05db52c5736589b05f124d8528d9e041c8c5df8a7b672dc4d9`.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 9294 variants, 568224 executables; executables_sha256 `dd10d58bae76f7461b6490175b88e2f957b81e6803d4d304b3bf4eacf9fe02f3`.
 - **dense**: 297 families, 297 scientific classes, 1186512 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 20535 variants, 1179600 executables; executables_sha256 `661f8ae6e476e476626562495b18383e0a7d679fbe5438941cdb4c0f56101150`.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 20535 variants, 1179600 executables; executables_sha256 `4531d78593978b31796ef419545a03e6f58fad3923a31001cfcfc67c5906dbae`.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
