@@ -144,3 +144,29 @@ Then Ethan's switches, in order:
 5. `REAL_DATA_ENABLED` and the real-data screen run;
 6. enrolment via 02's `write_members`. This one is **last**: once a batch carries `hte_members.json`, every night
    refuses until switches 1–5 are done.
+
+### Suites (without #73)
+
+| step | result |
+|---|---|
+| 4 (after 4b) | **green**: 4,389 passed, 0 failed. 4b clears A |
+| 6 (#124 + #122) | 2 failed: C1 and C2 below |
+| 8 (everything, hte-forward included) | 2 failed: the same C1 and C2. 4,995 passed |
+
+Neither failure depends on #73 or on the order.
+
+- **C1, Z1 is out of date after L1 (needs master's decision).**
+  `test_manhattan_consistency_02_03.py::test_z1_...` asserts that B2-F53, a first-release hypothesis, reads neither
+  current_account:CO nor current_account:TH.
+  - At b0efa0d5, chat 02's converter reads **TH** again (not CO).
+  - That is by design since L1: TH is served from the BOT's first-release vintages, and only its GDP denominator is
+    latest-only (flagged "latest-only denominator: low-revision (GDP)").
+  - If master accepts that mixed vintage for B2-F53, Z1's set becomes `{"current_account:CO"}`. The change has to
+    be made identically in chat 03's copy and chat 04's copy, so the two do not conflict. If master does not, 02
+    drops TH from B2-F53.
+- **C2, an environment-dependent test in #124.**
+  `test_manhattan_forward_capture.py::test_semicolon_and_gpr_converters_...` fails where `xlrd` is not installed.
+  `forward_capture.gpr_xls` imports xlrd bare, so it raises `ModuleNotFoundError` where the test expects
+  `VintageError`. It fails on chat 03's branch alone too, in any environment without the optional requirements.
+  Fix (03): wrap the import as `read_xls_sheets` does, raising `VintageError` with the requirements message, or have
+  the test `importorskip("xlrd")`.
