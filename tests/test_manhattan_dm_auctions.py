@@ -9,7 +9,7 @@ from manhattan.ops import calendar_adapters as CA
 from manhattan.ops import source_catalogue as SC
 
 
-def test_finanzagentur_auctions_known_at_the_previous_quarter_end():
+def test_finanzagentur_auctions_known_at_the_later_of_quarter_end_and_a_week_before():
     rows = [("Auction Results since 1999",), (None, None, "ISIN"),
             ("1", datetime(2001, 3, 7), "DE0001", "Bund", 0.05, datetime(2011, 1, 4), "10 Y", 5000, "N", "Auc"),
             ("2", datetime(2002, 4, 3), "DE0002", "Schatz", 0.04, datetime(2004, 3, 12), "2 Y", 7000, "N", "Auc"),
@@ -17,8 +17,11 @@ def test_finanzagentur_auctions_known_at_the_previous_quarter_end():
             ("3", datetime(2002, 7, 1), "DE0004", "Bubill", None, datetime(2003, 1, 10), "6 M", 5000, "N", "Auc")]
     ev = CA.finanzagentur_auctions(rows)
     assert [(e[2], e[3], e[4]["tenor"]) for e in ev] == [
-        (date(2002, 4, 3), date(2002, 3, 29), "2 Y"),          # Q2 calendar: last weekday of March 2002
+        (date(2002, 4, 3), date(2002, 3, 29), "2 Y"),          # early in the quarter: the calendar's day is later
         (date(2002, 7, 1), date(2002, 6, 28), "6 M")]          # the first day of a quarter: still the day before
+    mid = CA.finanzagentur_auctions([("9", datetime(2002, 5, 22), "DE0005", "Bobl", 0.05, datetime(2007, 5, 18),
+                                      "5 Y", 5000, "N", "Auc")])
+    assert mid[0][3] == date(2002, 5, 15)                      # F3: mid-quarter, 7 days before, not 29 March
     assert all(e[0] == "auction" and e[4]["country"] == "DE" and e[3] < e[2] for e in ev)   # 2001 Q1 and taps out
 
 
@@ -58,3 +61,27 @@ def test_ecb_purchase_months_are_known_from_the_decision_that_covered_them():
     assert all(e[3] < e[2] and e[4]["source_url"].startswith("https://www.ecb.europa.eu/") for e in ev)
     a = SC.panel_name("record:ecb_purchase_dates")
     assert a["kind"] == "event" and a["name"] == "event:cb_decisions:purchase_calendar@bank=ecb"
+
+
+def test_opec_meetings_are_known_by_master_s_rule():
+    """Master's item D (B1-F18): ordinary Conferences known from the verified communique that set them, verified
+    moves from their announcement, every other meeting one weekday before; facts with one URL per row."""
+    rows = [{"event_date": "2016-06-02", "kind": "ordinary", "number": "169th", "scheduled_by_date": "2015-12-04",
+             "scheduled_for_date": "2016-06-02", "moved_announced_date": "", "verified": "yes",
+             "source_url_event": "https://example.org/a"},
+            {"event_date": "2016-09-28", "kind": "extraordinary", "number": "170th", "scheduled_by_date": "",
+             "scheduled_for_date": "", "moved_announced_date": "", "verified": "yes", "source_url_event": "u"},
+            {"event_date": "2019-07-01", "kind": "ordinary", "number": "176th", "scheduled_by_date": "2019-03-18",
+             "scheduled_for_date": "2019-06-25", "moved_announced_date": "2019-06-19", "verified": "yes",
+             "source_url_event": "u"},
+            {"event_date": "2005-06-15", "kind": "ordinary", "number": "136th", "scheduled_by_date": "2005-01-30",
+             "scheduled_for_date": "2005-06-07", "moved_announced_date": "2005-04-04", "verified": "no",
+             "source_url_event": "u"}]
+    ev = {e[4]["number"]: e for e in CA.opec_events(rows)}
+    assert ev["169th"][3] == date(2015, 12, 4)                  # set by the earlier communique
+    assert ev["170th"][3] == date(2016, 9, 27)                  # extraordinary: one weekday before
+    assert ev["176th"][3] == date(2019, 6, 19)                  # moved: the move's announcement
+    assert ev["136th"][3] == date(2005, 6, 14)                  # unverified: one weekday before
+    real = CA.opec_events()
+    assert len(real) == 80 and all(e[3] < e[2] for e in real) and all(e[4]["source_url"] for e in real)
+    assert SC.panel_name("record:opec_dates")["name"] == "event:commodity_calendar:opec_meeting"

@@ -902,7 +902,20 @@ YEAR_END_LAG = {"rba_2y": 16, "rba_2y_hist": 16}
 # Sources whose publication timing is unknown: a value is known only at the end of its month plus this many sessions
 # of the source's calendar (released at the source's time, 18:00 New York). Master's K3 (22 December 2026): no RBA
 # source confirms F2's publication frequency for 1995-2013, and that history was revised in 2023.
-MONTH_END_SESSIONS = {"rba_2y_hist": 10}
+MONTH_END_SESSIONS = {"rba_2y_hist": 10,
+                      # master (item E): IMF CTOT known one month after the reference month's end + 5 business days
+                      "imf_ctot": (1, 5)}
+
+
+# Publication outages in which a calendar's fallback lag must not be used (chat 04's F1; master, 22 December 2026):
+# the report PERIODS whose release a US federal shutdown delayed. 2018-19: the last report before the lapse came out on
+# 21 December 2018 (period 18 December); CFTC resumed on 1 February 2019 with two reports a week (press release
+# 7864-19, 29 January 2019), which reaches the period of 26 February 2019 on 5 March, after which the 5 March report
+# came out on its normal Friday. 2013 (1-16 October): the catch-up schedule (cftc.gov) is not reachable here, so
+# periods through 5 November 2013 are covered (conservative). The 20-22 January 2018 lapse delayed no report. Such a
+# period is refused unless the release calendar holds its actual date.
+NO_FALLBACK_WINDOWS = {"cftc_release": ((date(2013, 10, 1), date(2013, 11, 5)),
+                                        (date(2018, 12, 25), date(2019, 2, 26)))}
 
 
 def lag_days(src: ReleaseSource, period: date) -> int:
@@ -910,8 +923,11 @@ def lag_days(src: ReleaseSource, period: date) -> int:
     dated 20 December to 2 January, or, for :data:`MONTH_END_SESSIONS`, the days to the month end plus those
     sessions (whichever is the latest)."""
     if src.id in MONTH_END_SESSIONS:
-        nxt = date(period.year + period.month // 12, period.month % 12 + 1, 1)
-        known = TM.calendar(src.calendar).advance(nxt - timedelta(days=1), MONTH_END_SESSIONS[src.id])
+        rule = MONTH_END_SESSIONS[src.id]
+        months, sessions = rule if isinstance(rule, tuple) else (0, rule)
+        k = period.year * 12 + period.month - 1 + months + 1            # the month after the (shifted) month end
+        nxt = date(k // 12, k % 12 + 1, 1)
+        known = TM.calendar(src.calendar).advance(nxt - timedelta(days=1), sessions)
         return max((known - period).days, src.release_lag_days or 0)
     if src.id in YEAR_END_LAG and ((period.month == 12 and period.day >= 20) or (period.month == 1 and period.day <= 2)):
         return max(YEAR_END_LAG[src.id], src.release_lag_days or 0)
@@ -1048,8 +1064,14 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
                     raise VintageError(f"{src.id}: release dates come from {src.release_calendar}; pass the events")
                 rel = events.release_date(src.release_calendar, p)
                 if rel is None and src.release_lag_days is not None:
-                    # the calendar does not hold this period: the declared fallback lag, at 18:00 (after the close)
-                    rel, at = p + timedelta(days=lag_days(src, p)), time(18, 0)
+                    # the calendar does not hold this period: the declared fallback lag, at 18:00 (after the close),
+                    # never across a publication outage (chat 04's F1: refused, the calendar must hold those weeks)
+                    fb = p + timedelta(days=lag_days(src, p))
+                    hit = [w for w in NO_FALLBACK_WINDOWS.get(src.release_calendar, ()) if w[0] <= p <= w[1]]
+                    if hit:
+                        raise VintageError(f"{src.id}: period {p} is in the publication outage {hit[0][0]} to "
+                                           f"{hit[0][1]}; its release date must come from {src.release_calendar}")
+                    rel, at = fb, time(18, 0)
                 if rel is None:
                     raise VintageError(f"{src.id}: no release date for period {p} in {src.release_calendar}")
             if src.public_from is not None and rel < src.public_from:

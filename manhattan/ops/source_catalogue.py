@@ -380,6 +380,21 @@ for _sid, _flow, _pairs, _what in (
                                      ". Used from quarter end + 120 days (conservative: BOT and BanRep publish the "
                                      "quarter's balance of payments within about 90 days, and the IMF later). "
                                      + _IMF_TERMS))
+# ---- master's item E: tot_index from the IMF Commodity Terms of Trade database (IMF.RES:CTOT, checked 22-23 December
+# 2026): the net-export commodity terms-of-trade index with rolling, lagged three-year trade weights (CEMPI_CTOTNX_TT,
+# R_RW_IX), monthly, complete 2000-2019 for chat 02's seven countries. Latest-only, but price-based with lagged weights:
+# flagged "latest-only: price-based, low-revision" (02 exempts that flag from the vintage guard).
+CTOT_ISO3 = {"AU": "AUS", "BR": "BRA", "CA": "CAN", "CL": "CHL", "NO": "NOR", "NZ": "NZL", "ZA": "ZAF"}
+V._reg(V.ReleaseSource("imf_ctot", "International Monetary Fund (data API)", "sdmx_csv", "monthly", "period_start",
+                       "us_fed_fx", ET, LATE, 31, release_lag_days=36, layout_verified=True,
+                       series_map=tuple((f"{c3}.CEMPI_CTOTNX_TT.R_RW_IX.M", f"tot_index:{c2}")
+                                        for c2, c3 in CTOT_ISO3.items()),
+                       families=("tot_index",),
+                       reference="api.imf.org/external/sdmx/2.1/data/IMF.RES,CTOT/<ISO3>.CEMPI_CTOTNX_TT.R_RW_IX.M "
+                                 "(SDMX-CSV 1.0, free with attribution; Gruss and Kebhaj 2019): country commodity "
+                                 "terms of trade, rolling lagged 3-year trade weights. Known one month after the "
+                                 "reference month's end + 5 business days (vintages.MONTH_END_SESSIONS). Latest-only: "
+                                 "price-based, low-revision. " + _IMF_TERMS))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
                        "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
@@ -473,7 +488,7 @@ CATALOGUE = {
     "fomc_2y_change": ("derived_public", "fred_dgs2 + us_release_calendar"),
     "rate_diff_2y": ("derived_public", "fred_dgs2 + foreign 2y (Bundesbank-style SDMX per country)"),
     "em_real_5y": ("derived_public", "local 5y yield + cpi_vintages"),
-    "tot_index": ("derived_public", "public commodity prices and Comtrade weights"),
+    "tot_index": ("capture", "imf_ctot (IMF Commodity Terms of Trade, master's item E)"),
     "cny_fix_gap": ("manual_capture", "PBoC parity (CFETS publication)"),
     "crush_margin": ("derived_runner", "ZS ZM ZL settlements"), "crack_margin": ("derived_runner", "CL RB HO"),
     "gold_silver_ratio": ("derived_runner", "GC SI"), "wheat_corn_ratio": ("derived_runner", "ZW ZC"),
@@ -694,12 +709,6 @@ _UNSERVED = {
     "em_real_5y": ("not_captured", "local 5-year nominal yield less inflation (cpi_vintages): no free official "
                                    "daily 5-year yield found for BR, CL, CO, CZ, HU, KR, MX, PL or ZA (the same "
                                    "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
-    "tot_index": ("not_captured", "found (item E): the IMF Commodity Terms of Trade database (data.imf.org, "
-                                  "IMF.RES:CTOT, Gruss and Kebhaj 2019; free with attribution): country commodity "
-                                  "export/import/net-export price indices, monthly from 1980, rolling lagged 3-year "
-                                  "trade weights, which matches the draft definition; latest-only (no vintages), an "
-                                  "assumed ~1-month publication lag. RBA I2, BCPI (Valet, from 1972) and ANZ as "
-                                  "checks for AUD, CAD, NZD. Adapter not built"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
     "cb_balance_sheets": ("manual_capture", "BoE, SNB and Riksbank total assets are not captured (agency files, "
@@ -937,6 +946,8 @@ ENTITY_KEYED = frozenset({"current_account", "industrial_production", "cb_policy
                           "ca_usd", "ca_4q", "gdp_xdc", "gdp_usd", "gdp_usd_4q", "fx_xdc_usd"})
 # chat 02's instrument names that are not the reference draft's roots (instrument-keyed namespaces only)
 ROOT_ALIASES = {"CO": "B"}                 # ICE Brent; in entity-keyed namespaces CO stays Colombia
+# vintage flags of whole served keys (master): chat 02's vintage guard reads the flag, never its text
+SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision"}
 # values served as a source's history stands today, not as first issued (master's K3)
 HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
                                     "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "
@@ -969,6 +980,8 @@ def panel_name(ref: str) -> dict:
             out["capture"] = "no adapter: " + UNCAPTURED_EVENT_SOURCES[src0]
     if ref in HISTORY_NOTES:
         out["history_note"] = HISTORY_NOTES[ref]
+    if out.get("kind") == "series" and (out.get("key") or key) in SERIES_VINTAGE_FLAGS:
+        out["vintage"] = SERIES_VINTAGE_FLAGS[out.get("key") or key]
     if out.get("kind") == "panel":
         last = ref.rpartition(":")[2]
         if last in AMBIGUOUS_LABELS and key == "norgate_cumret":
@@ -1002,6 +1015,12 @@ def cot_sign_vs_panel(ccy: str, panel_root_id: str) -> int:
     return 1 if _long_side(f"CME:{ccy}", ccy) == _long_side(panel_root_id, ccy) else -1
 
 
+# STRUCTURAL unserved reasons (master's 02-D26/02-D27; chat 02's SR/1 reads the reason, never its text):
+# not_published = the source does not exist; no_pit_source = published, but no vintage-safe history (proxy rejected)
+STRUCTURAL_REASONS = ("not_published", "no_pit_source")
+NOT_PUBLISHED_TFF = frozenset({"SEK", "NOK"})
+
+
 def _cot_answer(base: dict, key: str, sub: str) -> dict:
     """A COT reference: the net-position series a COT source emits (``series_map``), or not_captured. cot_tff takes
     a currency or its H.10 pair id (FX_AUDUSD -> AUD)."""
@@ -1020,8 +1039,11 @@ def _cot_answer(base: dict, key: str, sub: str) -> dict:
                 out["sign_vs_panel"] = cot_sign_vs_panel(sub, hit[1])
                 out["panel_root"] = hit[1]
         return out
-    why = {"cot_tff": "CFTC publishes no Traders in Financial Futures report for this contract (none for SEK or NOK "
-                      "futures)",
+    if key == "cot_tff" and sub in NOT_PUBLISHED_TFF:
+        return {**base, "kind": "unserved", "reason": "not_published",
+                "detail": f"CFTC publishes no Traders in Financial Futures report for {sub} futures (structural: "
+                          "checked on CFTC's public reporting API, 22 December 2026)"}
+    why = {"cot_tff": "CFTC publishes no Traders in Financial Futures report mapped to this contract",
            "cot_disagg": "no CFTC disaggregated or ICE Futures Europe COT market is mapped to this root"}[key]
     return {**base, "kind": "unserved", "reason": "not_captured", "detail": why}
 
@@ -1064,6 +1086,8 @@ def _panel_name(ref: str) -> dict:
             out["vintage"] = "latest-only"
             out["detail"] = _LATEST_ONLY[ref]
         return out
+    if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)
+        return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": _IP_PLAN[sub]}
     if key == "industrial_production" and sub in _OECD_GAPS:
         return {**base, "kind": "unserved", "reason": "not_captured", "detail": _IP_PLAN[sub]}
     if key == "rate_diff_2y":

@@ -30,7 +30,7 @@ def test_every_calendar_chat_02_lists_has_one_typed_answer():
         else:
             assert x["reason"] in ("manual_capture", "no_adapter") and x["detail"], cal
     served = [c for c in CHAT02 if RC.calendar_name(c)["kind"] in ("event", "panel")]
-    assert len(served) == 14                                               # all but the 4 manual ones (ECB: item C)
+    assert len(served) == 16                             # all but the 2 manual ones (ECB: C; B1-F39 festivals; OPEC: D)
 
 
 def test_rule_calendars_are_canonical_events_known_before_the_window():
@@ -39,6 +39,12 @@ def test_rule_calendars_are_canonical_events_known_before_the_window():
         ev = RC.events(name, range(2000, 2020))
         parsed = V.parse_events(src, CA.canonical(ev))
         assert parsed and all(e.event_type == name for e in parsed), name
+        if name == "mining_tax_dates":                       # Peru: known from each SUNAT resolution (B2-F56)
+            assert all(e.announced < e.event_date for e in parsed)
+            parsed = [e for e in parsed if dict(e.attributes).get("country") != "PE"]
+        if name == "gold_festival_dates":                    # lunisolar tables: known from the start of the year before
+            assert all(e.announced == date(e.event_date.year - 1, 1, 1) for e in parsed)
+            continue
         assert all(e.announced <= date(1999, 12, 31) for e in parsed if not dict(e.attributes).get("unscheduled"))
 
 
@@ -53,7 +59,7 @@ def test_the_rules_give_the_known_dates():
     ph = [e for e in RC.events("remittance_peak_dates", [2019]) if e[4]["country"] == "PH"
           and e[4]["occasion"] == "mothers_day"]
     assert ph[0][2] == date(2019, 5, 12)                                                 # second Sunday of May
-    assert [e[2] for e in RC.events("mining_tax_dates", [2017])] == [date(2017, 4, 28)]  # 30 April was a Sunday
+    assert [e[2] for e in RC.events("mining_tax_dates", [2017]) if e[4]["country"] == "CL"] == [date(2017, 4, 28)]
     sandy = [e for e in RC.events("holiday_eve", [2012]) if e[4].get("unscheduled")]
     assert sandy and sandy[0][3] == date(2012, 10, 28)                                  # known when announced
 
@@ -107,3 +113,27 @@ def test_every_calendar_key_resolves_through_panel_name():
     assert "Peru" in SC.panel_name("mining_tax_dates")["detail"] and "licensed" in \
         SC.panel_name("equity_index_review_dates")["detail"]
     assert SC.panel_name("jp_lifer_plan_dates")["reason"] == "manual_capture"
+
+
+def test_gold_festival_dates_pool_three_festivals_known_a_year_ahead():
+    """B1-F39 (chat 02's spec, master): Lunar New Year, Akshaya Tritiya and Dhanteras, 1990-2026, one pooled rule
+    calendar, each date known from 1 January of the year before; disagreements resolved to the observance day."""
+    ev = RC.events("gold_festival_dates", range(1990, 2027))
+    by = {(dict(e[4])["festival"], e[2].year): e[2] for e in ev}
+    assert len(ev) == 3 * 37 and {f for f, _ in by} == {"lunar_new_year", "akshaya_tritiya", "dhanteras"}
+    assert by[("akshaya_tritiya", 2013)] == date(2013, 5, 13) and by[("dhanteras", 2016)] == date(2016, 10, 28)
+    assert by[("lunar_new_year", 1990)] == date(1990, 1, 27) and by[("lunar_new_year", 2026)] == date(2026, 2, 17)
+    assert all(e[3] == date(e[2].year - 1, 1, 1) for e in ev)
+    assert all(4 <= d.month <= 5 for (f, _), d in by.items() if f == "akshaya_tritiya")
+    assert all(10 <= d.month <= 11 for (f, _), d in by.items() if f == "dhanteras")
+    assert RC.calendar_name("record:gold_festival_dates")["name"] == "event:rule_calendars:gold_festival_dates"
+
+
+def test_peru_mining_tax_dates_come_from_sunat_resolutions():
+    """B2-F56 (master): Peru's annual return deadline per filing year, known from the resolution's publication."""
+    ev = [e for e in RC.events("mining_tax_dates", range(1999, 2021)) if dict(e[4])["country"] == "PE"]
+    by = {e[2].year: e for e in ev}
+    assert sorted(by) == list(range(1999, 2021))
+    assert by[2005][2] == date(2005, 4, 8) and by[2005][3] == date(2005, 1, 21)
+    assert by[2010][3] == date(2010, 1, 15)                 # gazette date not found: the documented upper bound
+    assert all(e[3] < date.fromisoformat(dict(e[4])["earliest_due"]) <= e[2] for e in ev)

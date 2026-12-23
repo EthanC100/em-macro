@@ -99,7 +99,10 @@ def _last_business_day(y, m, closed=frozenset()):
 
 # Lunar New Year (first day of the lunar year), a published lunisolar table, known years ahead (checked against
 # several published tables on 22 December 2026)
-LUNAR_NEW_YEAR = {2000: (2, 5), 2001: (1, 24), 2002: (2, 12), 2003: (2, 1), 2004: (1, 22), 2005: (2, 9),
+LUNAR_NEW_YEAR = {1990: (1, 27), 1991: (2, 15), 1992: (2, 4), 1993: (1, 23), 1994: (2, 10), 1995: (1, 31),
+                  1996: (2, 19), 1997: (2, 7), 1998: (1, 28), 1999: (2, 16),
+                  2021: (2, 12), 2022: (2, 1), 2023: (1, 22), 2024: (2, 10), 2025: (1, 29), 2026: (2, 17),
+                  2000: (2, 5), 2001: (1, 24), 2002: (2, 12), 2003: (2, 1), 2004: (1, 22), 2005: (2, 9),
                   2006: (1, 29), 2007: (2, 18), 2008: (2, 7), 2009: (1, 26), 2010: (2, 14), 2011: (2, 3),
                   2012: (1, 23), 2013: (2, 10), 2014: (1, 31), 2015: (2, 19), 2016: (2, 8), 2017: (1, 28),
                   2018: (2, 16), 2019: (2, 5), 2020: (1, 25)}
@@ -179,6 +182,14 @@ def events(name: str, years) -> list[tuple]:
         elif name == "lunar_new_year_dates":
             if y in LUNAR_NEW_YEAR:
                 add(date(y, *LUNAR_NEW_YEAR[y]), RULE_KNOWN, festival="lunar_new_year")
+        elif name == "gold_festival_dates":                       # B1-F39 (chat 02's spec): one pooled event set
+            prior = date(y - 1, 1, 1)                                # published years ahead: the year before
+            if y in LUNAR_NEW_YEAR:
+                add(date(y, *LUNAR_NEW_YEAR[y]), prior, festival="lunar_new_year")
+            for fest in ("akshaya_tritiya", "dhanteras"):
+                d = gold_festivals().get((fest, y))
+                if d is not None:
+                    add(d, prior, festival=fest)
         elif name == "mx_tax_deadlines":
             mx = mx_bank_holidays(y) | mx_bank_holidays(y + 1)
             for m in range(1, 13):                                   # monthly provisional payments: the 17th
@@ -214,15 +225,48 @@ def events(name: str, years) -> list[tuple]:
             while d.weekday() >= 5:
                 d -= timedelta(days=1)
             add(d, RULE_KNOWN, country="CL")
+            pe = sunat_annual_return().get(y)                      # Peru: filed in year y (master, B2-F56)
+            if pe is not None:
+                add(pe["latest_due"], pe["known"], country="PE", earliest_due=pe["earliest_due"].isoformat(),
+                    resolution=pe["resolution"])
         else:
             raise ValueError(f"{name} is not a rule calendar here")
     return sorted(out, key=lambda e: (e[2], e[1]))
 
 
+def sunat_annual_return() -> dict:
+    """{filing year: row} of Peru's annual income-tax return calendars, filing years 1999-2020, from
+    docs/manhattan/hte/reference/sunat_annual_return.csv (facts compiled 23 December 2026, one SUNAT URL per row):
+    the resolution, the day it was public (``known``: the gazette publication; for 2010, 2012 and 2017 filing years,
+    where the gazette date was not found, a documented upper bound) and the earliest and latest due dates of the
+    calendar by the RUC's last digit. Large taxpayers (mining companies) follow that calendar; the event is the latest
+    due date, by which every one of them has filed and paid."""
+    import csv as _csv
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "docs/manhattan/hte/reference/sunat_annual_return.csv"
+    out = {}
+    for r in _csv.DictReader(p.open()):
+        out[int(r["filing_year"])] = {"resolution": r["resolution"], "known": date.fromisoformat(r["known"]),
+                                      "earliest_due": date.fromisoformat(r["earliest_due"]),
+                                      "latest_due": date.fromisoformat(r["latest_due"]), "url": r["source_url"]}
+    return out
+
+
+def gold_festivals() -> dict:
+    """{(festival, year): civil date in India} for Akshaya Tritiya and Dhanteras, 1990-2026, from
+    docs/manhattan/hte/reference/gold_festivals.csv (facts compiled 23 December 2026, one source URL per row, a second
+    agreeing source on 42 of 74 rows; where sources disagreed, the observance (purchase) day reported in dated news
+    is used; Akshaya Tritiya 2005 is noted unresolved). Lunisolar dates are published years ahead."""
+    import csv as _csv
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "docs/manhattan/hte/reference/gold_festivals.csv"
+    return {(r["festival"], int(r["year"])): date.fromisoformat(r["date"]) for r in _csv.DictReader(p.open())}
+
+
 RULE_CALENDARS = ("weather_windows", "tourism_season_dates", "remittance_peak_dates", "rvp_transition_dates",
                   "holiday_eve", "equity_index_review_dates", "mining_tax_dates", "lunar_new_year_dates",
                   "mx_tax_deadlines", "pension_contribution_dates", "eia_wpsr_dates", "eia_gas_report_dates",
-                  "payout_months", "southern_harvest_months")
+                  "payout_months", "southern_harvest_months", "gold_festival_dates")
 WINDOW_CALENDARS = ("payout_months", "southern_harvest_months")     # start/end edges per country: column = country
 # calendars served by the free adapters (ops.calendar_adapters), as event names
 ADAPTED = {
@@ -250,11 +294,17 @@ ADAPTED = {
                            "one event per month with net purchases, dated on its first weekday, known from the first "
                            "decision whose stated horizon covered it (open-ended from November 2019: later months "
                            "known on the last weekday of the month before)"),
+    "opec_dates": ("event:commodity_calendar:opec_meeting",
+                   "OPEC Conference, consultative and OPEC/non-OPEC ministerial meetings 2000-2019 "
+                   "(calendar_adapters.opec_events, docs/manhattan/hte/reference/opec_meetings.csv, one URL per row): "
+                   "an ordinary Conference known from the verified earlier communique that set it, a moved meeting "
+                   "from the move's announcement, every other meeting one weekday before"),
     "dm_auction_dates": ("event:dmo_calendars:auction",
                          "German, UK and Japanese government bond auctions from each office's free results file "
-                         "(calendar_adapters.finanzagentur_auctions, dmo_auctions, mof_auctions); known on the last "
-                         "weekday of the previous quarter (DE, from Q4 2001), the Tuesday of the preceding week (GB) "
-                         "or the previous weekday (JP), never on the auction day; attribute country"),
+                         "(calendar_adapters.finanzagentur_auctions, dmo_auctions, mof_auctions); known on the later "
+                         "of the previous quarter's last weekday and 7 days before (DE, from Q4 2001), the Tuesday "
+                         "of the preceding week (GB) or the previous weekday (JP), never on the auction day; "
+                         "attribute country"),
     "buyback_dates": ("event:treasury_ops:buyback", "Fiscal Data buybacks_operations, known on the operation day"),
 }
 # the other calendars: (kind, where or reason)
@@ -268,20 +318,16 @@ TYPED = {
     "em_auction_dates": ("manual_capture", "EM debt offices' auction calendars (one site per country, PDFs and "
                                            "press releases)"),
     "syndication_dates": ("manual_capture", "euro-area DMO mandate announcements (press releases per agency)"),
-    "opec_dates": ("manual_capture", "OPEC and OPEC+ meeting announcements (irregular, press releases)"),
     "jp_lifer_plan_dates": ("manual_capture", "Japanese life insurers' plan announcements (issuance_events, a "
                                               "judgement rule)"),
-    "gold_festival_dates": ("manual_capture", "Akshaya Tritiya and Dhanteras: Hindu lunisolar dates, a published "
-                                              "table to transcribe once for 2000-2019. The Lunar New Year part is "
-                                              "served (rule calendar lunar_new_year_dates)"),
 }
 
 
 NOTES = {
-    "mining_tax_dates": "Chile only. Peru's annual-return deadlines are set each December by a SUNAT resolution "
-                        "(cronograma by the RUC's last digit, PDF): not a fixed rule and not reliably parsable; "
-                        "a 20-row table (2000-2019: the earliest-due date and the resolution's publication day) is "
-                        "a manual capture",
+    "mining_tax_dates": "Chile (30 April, statute) and Peru (attribute country=PE: SUNAT's annual-return calendar, "
+                        "the latest due date by RUC digit, known from the resolution's publication; "
+                        "docs/manhattan/hte/reference/sunat_annual_return.csv, one URL per row, filing years "
+                        "1999-2020)",
     "pension_contribution_dates": "Mexico (bimonthly, by the 17th of Jan, Mar, May, Jul, Sep, Nov) and Chile (AFP, "
                                   "within the first 10 days of the month) as statute read; Colombia (PILA by the "
                                   "employer's NIT digit, set by decree) is a manual capture",

@@ -71,5 +71,5 @@ def test_coverage_names_for_co_and_th():
     for cc in ("CO", "TH"):
         assert SC.panel_name(f"current_account:{cc}")["kind"] == "derived"
         ip = SC.panel_name(f"industrial_production:{cc}")
-        assert ip["kind"] == "unserved" and ip["reason"] == "not_captured" and "IMF production indexes" in ip["detail"]
+        assert ip["kind"] == "unserved" and ip["reason"] == ("no_pit_source" if cc == "TH" else "not_captured") and "IMF production indexes" in ip["detail"]
     assert "rejected" in SC.panel_name("industrial_production:CO")["detail"]        # master: proxy rejected

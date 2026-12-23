@@ -1170,7 +1170,8 @@ is not built, because JB is not in the subscription.
   day is after that day's next session on the family calendar (or unknown); the freeze record counts them publicly.
 - **DM auction calendars** (`record:dm_auction_dates` -> `event:dmo_calendars:auction`, attribute country):
   `calendar_adapters.finanzagentur_auctions` (Finanzagentur `emissionshistorie_en.xlsx`, auctions only, from Q4 2001:
-  known on the last weekday of the previous quarter, the stated publication of the quarterly calendar),
+  known on the later of the previous quarter's last weekday and 7 days before the auction, chat 04's F3 floor, since
+  an auction added or moved mid-quarter would otherwise be dated from the quarter's calendar),
   `dmo_auctions` (UK DMO report D2.1A, from April 1998: known on the Tuesday of the preceding week, when the DMO
   announces auction details; this also covers auctions added mid-quarter) and `mof_auctions` (MoF
   `Auction_Results_for_JGBs.xls`, all maturities: known on the previous weekday, since no calendar publication dates
@@ -1222,3 +1223,35 @@ is not built, because JB is not in the subscription.
     (BDA historical PDF, pricing dates, readable from 2014), Germany (5 syndications 2000-2019) and France (AFT page
     403; pricing dates via a mirror) give pricing dates only; Italy, Spain and Portugal need press releases one by
     one. With pricing dates only, the known-at must be the pricing day itself.
+- **CFTC shutdown windows** (chat 04's F1): the fallback lag is refused for report periods whose release a federal
+  shutdown delayed (`vintages.NO_FALLBACK_WINDOWS`: 25 December 2018 - 26 February 2019, from CFTC's catch-up plan of
+  29 January 2019, two reports a week from 1 February; 1 October - 5 November 2013, conservative); such a week needs
+  its actual date in `cftc_release`.
+- **Structural reasons** (master's 02-D26/02-D27): `cot_tff:SEK`/`NOK` are `not_published`;
+  `industrial_production:TH` is `no_pit_source` (published, but no vintage-safe history; proxy rejected).
+- **tot_index** (item E, built): source `imf_ctot` (IMF Commodity Terms of Trade, `api.imf.org` SDMX-CSV, free with
+  attribution): `<ISO3>.CEMPI_CTOTNX_TT.R_RW_IX.M`, the net-export commodity terms of trade with rolling lagged 3-year
+  trade weights, monthly, complete 2000-2019 for AU, BR, CA, CL, NO, NZ, ZA. Known one month after the reference
+  month's end + 5 business days (`MONTH_END_SESSIONS["imf_ctot"] = (1, 5)`). Answers carry
+  `vintage = "latest-only: price-based, low-revision"` (`SERIES_VINTAGE_FLAGS`).
+- **record:gold_festival_dates** (B1-F39, chat 02's spec): rule calendar `gold_festival_dates`, one pooled event set
+  with attribute festival (lunar_new_year, akshaya_tritiya, dhanteras), 1990-2026, each known from 1 January of the
+  year before. Akshaya Tritiya and Dhanteras come from `docs/manhattan/hte/reference/gold_festivals.csv` (one
+  source URL per row; 42 of 74 rows confirmed by a second source; three disagreements resolved to the observance day
+  reported in dated news: Akshaya Tritiya 2013, Dhanteras 2015 and 2016; Akshaya Tritiya 2005 noted unresolved).
+  Drik Panchang and timeanddate refuse automated access, so they were not used.
+- **Item D decisions applied:** syndications (B2-F75) stay blocked: its mechanism is the window between mandate and
+  pricing, and mandate dates exist only for Ireland. Index inclusions (B1-F06) stay blocked: no free provider archive,
+  so a complete 2003-2019 table cannot be shown from issuer statements.
+- **record:opec_dates** (item D, built): `calendar_adapters.opec_events` -> `event:commodity_calendar:opec_meeting`,
+  80 meetings 2000-2019 (41 ordinary, 24 extraordinary, 3 consultative, 7 OPEC/non-OPEC ministerial) from
+  `docs/manhattan/hte/reference/opec_meetings.csv` (one URL per row; Kanzig 2021 appendix B for 2000-2017 event
+  days; dated news for the scheduling and 2018-2019; opec.org refuses automated access). Known-at (master): an
+  ordinary Conference from the verified earlier communique that set its date (22 meetings), a verified move from its
+  announcement (3), every other meeting one weekday before (55, including 16 ordinary ones whose scheduling could not
+  be verified).
+- **Peru in record:mining_tax_dates** (B2-F56): country=PE events from SUNAT's annual-return calendars (filing years
+  1999-2020, `docs/manhattan/hte/reference/sunat_annual_return.csv`, one URL per row): the latest due date by RUC
+  digit, known from the resolution's gazette publication; for filing years 2010, 2012 and 2017 the gazette date was
+  not found and a documented upper bound is used (filing opening; El Peruano coverage; the amending resolution).
+  Calendars changed after publication (2005, 2018, 2020) did not move the latest due date for large taxpayers.

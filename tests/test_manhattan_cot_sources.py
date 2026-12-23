@@ -66,10 +66,11 @@ def test_every_cot_reference_is_a_written_series_or_not_captured():
         if a["kind"] == "series":
             assert a["name"] in names, r                                 # a source writes exactly this name
         else:
-            assert a["reason"] == "not_captured", r
+            assert a["reason"] in ("not_captured", "not_published"), r
     co, b = SC.panel_name("cot_disagg:mm:CO"), SC.panel_name("cot_disagg:mm:B")
     assert co["name"] == b["name"] == "cot_disagg:mm:B" and b["sources"] == ["ice_cot"]   # ICE Brent, not NYMEX
     assert SC.panel_name("cot_tff:FX_USDJPY")["name"] == "cot_tff:JPY"
     assert SC.panel_name("cot_tff:FX_AUDUSD")["name"] == "cot_tff:AUD"
-    for r in ("cot_tff:SEK", "cot_tff:FX_USDNOK"):
-        assert SC.panel_name(r)["reason"] == "not_captured"
+    for r in ("cot_tff:SEK", "cot_tff:FX_USDNOK"):          # structural (master's 02-D26)
+        assert SC.panel_name(r)["reason"] == "not_published"
+    assert SC.panel_name("industrial_production:TH")["reason"] == "no_pit_source"     # 02-D27

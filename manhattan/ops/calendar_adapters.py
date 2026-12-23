@@ -501,10 +501,12 @@ def boc_meetings() -> list[tuple]:
 # ``dmo_calendars`` / ``auction`` events (attributes country, instrument, tenor) for chat 02's
 # ``record:dm_auction_dates``, from each office's free auction-results file. The event date is the auction day; the
 # known day is never the auction day itself, but a conservative bound on when the date was public:
-# - DE (Finanzagentur, ``emissionshistorie_en.xlsx``): the quarterly issuance calendar, "published separately at the
-#   end of the respective previous quarter" (finanzagentur.de, issuance calendar page): known on the last weekday of
-#   the previous quarter. Its press archive starts with the Q4 2001 calendar (25 September 2001), so earlier auctions
-#   are left out. Only auctions (process "Auc"), not syndications or own-holding taps.
+# - DE (Finanzagentur, ``emissionshistorie_en.xlsx``): the quarterly issuance calendar is "published separately at
+#   the end of the respective previous quarter" (finanzagentur.de, issuance calendar page), but an auction added or
+#   moved mid-quarter would be dated too early by it, and the quarterly calendar PDFs are not parsed (chat 04's F3).
+#   Known on the LATER of the previous quarter's last weekday and 7 calendar days before the auction (master's
+#   floor). The press archive starts with the Q4 2001 calendar (25 September 2001), so earlier auctions are left
+#   out. Only auctions (process "Auc"), not syndications or own-holding taps.
 # - GB (UK DMO report D2.1A, outright gilt auctions from April 1998): "Full auction details ... announced at 3:30pm
 #   on the Tuesday of the week preceding the auction" (DMO remit 2003-04): known on that Tuesday. This also covers
 #   auctions added mid-quarter, which a quarterly-calendar rule would date too early.
@@ -549,10 +551,14 @@ def finanzagentur_auctions(rows) -> list[tuple]:
         d = _excel_day(r[1])
         if d is None or str(r[9] or "").strip() != "Auc" or d < DE_CALENDARS_FROM:
             continue
+        from datetime import timedelta
         eid = f"de-{d.isoformat()}-{str(r[2]).strip()}"
-        out[eid] = ("auction", eid, d, _last_weekday_before_quarter(d),
+        known = max(_last_weekday_before_quarter(d), d - timedelta(days=7))
+        out[eid] = ("auction", eid, d, known,
                     {"country": "DE", "instrument": str(r[3] or "").strip(), "tenor": str(r[6] or "").strip(),
-                     "rule": "known on the last weekday of the previous quarter (quarterly issuance calendar)"})
+                     "rule": "known on the later of the previous quarter's last weekday and 7 days before the auction "
+                             "(chat 04's F3: an auction added or moved mid-quarter is never dated from the quarter's "
+                             "calendar)"})
     return sorted(out.values(), key=lambda x: (x[2], x[1]))
 
 
@@ -680,3 +686,43 @@ def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
         out.append(("purchase_calendar", f"ecb-pspp-{y}-{m:02d}", d, kn,
                     {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "source_url": url}))
     return out
+
+
+# ------------------------------------------------------------------------------------ OPEC meetings (master's item D)
+
+def opec_events(rows=None) -> list[tuple]:
+    """``opec_meeting`` events (``commodity_calendar``) for chat 02's ``record:opec_dates`` (B1-F18) from
+    docs/manhattan/hte/reference/opec_meetings.csv (facts compiled 23 December 2026, 2000-2019, one source URL per
+    row; opec.org refuses automated access, so news coverage and Kanzig (2021) appendix B are the sources). Known-at,
+    master's rule:
+    - a meeting moved after it was set, verified: the day the move was announced;
+    - an ordinary Conference whose date was set by an earlier communique, verified: that communique's day (and only
+      when the date it set is the meeting's own day);
+    - every other meeting (extraordinary, consultative, OPEC/non-OPEC ministerial, or an ordinary one without a
+      verified scheduling date): one weekday before.
+    Attributes: kind, number, rule."""
+    import csv as _csv
+    from datetime import timedelta
+    from pathlib import Path
+    if rows is None:
+        p = Path(__file__).resolve().parents[2] / "docs/manhattan/hte/reference/opec_meetings.csv"
+        rows = list(_csv.DictReader(p.open()))
+    out = []
+    for r in rows:
+        d = date.fromisoformat(r["event_date"])
+        moved = r.get("moved_announced_date") or ""
+        sched, sched_for = r.get("scheduled_by_date") or "", r.get("scheduled_for_date") or ""
+        if moved and r.get("verified") == "yes":
+            known, rule = date.fromisoformat(moved), "moved: known when the move was announced"
+        elif (r["kind"] == "ordinary" and r.get("verified") == "yes" and sched
+              and sched_for and abs((date.fromisoformat(sched_for) - d).days) <= 2):
+            known, rule = date.fromisoformat(sched), "ordinary: set by the earlier communique"
+        else:
+            known, rule = _previous_weekday(d), "known one weekday before"
+        if known >= d:
+            known, rule = _previous_weekday(d), "known one weekday before"
+        n = re.sub(r"\D", "", r.get("number") or "") or d.isoformat()
+        out.append(("opec_meeting", f"opec-{r['kind']}-{n}-{d.isoformat()}", d, known,
+                    {"kind": r["kind"], "number": r.get("number") or "", "rule": rule,
+                     "source_url": r.get("source_url_event") or ""}))
+    return sorted(out, key=lambda e: (e[2], e[1]))
