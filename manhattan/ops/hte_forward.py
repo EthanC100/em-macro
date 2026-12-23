@@ -576,20 +576,23 @@ def plan(store, start: dict, res, member) -> list:
 
 # ------------------------------------------------------------------ the nightly attempts (mirrors route A's runner path)
 
-def registration_intents(batch: str, members, *, manifest_hash: str, merged, merge_commit: str, witness, timing: dict,
-                         channel: str = "blind") -> list:
+def registration_intents(batch: str, members, *, lineages: dict, manifest_hash: str, merged, merge_commit: str,
+                         witness, timing: dict, channel: str = "blind") -> list:
     """The ``registration`` record of each HTE member at its batch's freeze, as route A's
     ``runner.registration_intents``: ``timing.assess`` (registration time, first observation, eligibility), keyed by
-    ``runner.prediction_id(manifest_hash, executable)``, so the reconciler finds a registration in force."""
+    ``runner.prediction_id(manifest_hash, executable)``. ``executable`` and ``spec_hash`` are the member's
+    **lineage** executable (``lineages[member id]``, ``hte.adapters.lineage``): the attempt's identity carries it,
+    and the reconciler (``attempts._registration_matches``) compares the two; the census ``XB-`` id is ``member``."""
     from . import runner as R
     from . import store as ST
     from . import timing as TM
     out = []
     for m in members:
-        pred = R.prediction_id(manifest_hash, m.id)
-        a = TM.assess(prediction_id=pred, spec_hash=m.describe.get("spec_hash", m.id), manifest_hash=manifest_hash,
+        x = lineages[m.id]["executable"]
+        pred = R.prediction_id(manifest_hash, x)
+        a = TM.assess(prediction_id=pred, spec_hash=x, manifest_hash=manifest_hash,
                       merged=merged, merge_commit=merge_commit, witness=witness, timing=timing)
-        a.update(batch=batch, executable=m.id, family=m.family, channel=channel, kind="hte")
+        a.update(batch=batch, executable=x, member=m.id, family=m.family, channel=channel, kind="hte")
         out.append(ST.Intent("registration", ("registration", pred, a["registration_status"]), a,
                              source="github_api"))
     return out

@@ -75,10 +75,11 @@ def world(tmp_path, monkeypatch):
     led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
     store = pit.PitStore()
     store.add("x", DAYS, np.arange(len(DAYS), dtype=float), lag_days=0)
-    members = [HF.Member(LINS[i]["executable"], LINS[i]["family"], {"spec_hash": LINS[i]["executable"]},
-                         ("norgate_panel",)) for i in (0, 1)]
-    regs = HF.registration_intents("AB-0001", members, manifest_hash=MH, merged=MERGED, merge_commit=H("9"),
-                                   witness=None, timing=TIMING)
+    members = [HF.Member(f"XB-{i}", LINS[i]["family"], {"spec_hash": LINS[i]["executable"]}, ("norgate_panel",))
+               for i in (0, 1)]                                   # census XB ids differ from the lineage hashes
+    regs = HF.registration_intents("AB-0001", members, lineages={f"XB-{i}": LINS[i] for i in (0, 1)},
+                                   manifest_hash=MH, merged=MERGED, merge_commit=H("9"), witness=None,
+                                   timing=TIMING)
     led.write(regs, "registrations AB-0001")
     jobs = [{"reg": r.payload, "member": A.HteMember(view=object(), index=i, code={}, policy=object(), fence=1),
              "lineage": LINS[i], "engine": Engine(i, hole="2026-11-18" if i == 1 else None),
@@ -109,6 +110,12 @@ def test_five_nights_write_once_missed_after_grace_and_the_eprocess_reads_them(w
     # every attempt completed
     assert len(led.of_type("attempt_completed")) == 2 * len(nights)
     assert not led.of_type("attempt_failed") and not led.of_type("attempt_aborted")
+    # the reconciler finds each attempt's registration in force and every result linked
+    from manhattan import attempts
+    r = attempts.reconcile(store_chain=led.workdir / ST.CHAIN, store_anchor={"records": len(led.records),
+                                                                           "head": led.head})
+    codes = sorted({v["code"] for v in r["violations"]})
+    assert not {"registration_mismatch", "result_linkage_mismatch", "invalid_identity_or_authorization"} & set(codes), codes
     # the e-process step reads the recorded series: no member missing, the missed date is NaN
     series = HF.series_from_ledger(led, {p0: members[0].id, p1: members[1].id})
     assert np.isnan(series[members[1].id][1][series[members[1].id][0].index("2026-11-18")])

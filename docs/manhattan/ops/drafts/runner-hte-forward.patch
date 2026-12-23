@@ -87,7 +87,7 @@ index 834dcb91..89fdf8b2 100644
 +        health["hte_config_missing"] = sorted(bad)
 +        raise HF.NightRefused(f"{len(bad)} enrolled screen members are not computable every night (H1b)")
 +    regs = registrations(s)
-+    preds = {r["executable"]: p for p, r in regs.items() if r.get("kind") == "hte"}
++    preds = {r.get("member"): p for p, r in regs.items() if r.get("kind") == "hte"}
 +    unregistered = sorted(m.id for m in members if m.id not in preds)
 +    if unregistered:
 +        health["hte_config_missing"] = unregistered
