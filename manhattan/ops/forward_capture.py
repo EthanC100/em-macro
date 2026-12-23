@@ -812,3 +812,77 @@ def http_fetch(url: str, headers: tuple = (), timeout: float = 60.0) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA, **dict(headers)})
     with urllib.request.urlopen(req, timeout=timeout) as r:                       # noqa: S310  (https only)
         return r.read()
+
+
+# -- for chat 01's forward evaluator (master, 23 December 2026) --------------------------------------------------------
+
+def _sources_of_series(name: str) -> set:
+    out = {sid for sid, src in V.SOURCES.items() if name in [n for _, n in src.series_map]}
+    if not out:
+        for sid, src in V.SOURCES.items():
+            if not src.series_map and V.layout_emits(name) and any(
+                    n == name or (n.endswith("*") and name.startswith(n[:-1]))
+                    for n in V.LAYOUT_SERIES.get(src.layout, ())):
+                out.add(sid)
+    return out
+
+
+def sources_of_ref(ref: str) -> tuple:
+    """The ``ops.vintages`` source ids a served reference reads (``source_catalogue.panel_name``): a series' own
+    sources, a derivation's inputs' sources (recursively, through ``requires``), an event's source. A panel reference
+    (Norgate / H.10 panel) reads none: ``()``. Raises ``KeyError`` for an unknown or unserved reference, so a member
+    can never be enrolled on a source the screen does not serve."""
+    from . import source_catalogue as SC
+    a = SC.panel_name(ref)
+    kind = a.get("kind")
+    if kind == "unserved":
+        raise KeyError(f"{ref}: unserved ({a.get('reason')})")
+    if kind in ("panel", "runner_derived"):
+        return ()
+    if kind == "event":
+        name = a["name"]
+        return (name.split(":")[1],) if name.startswith("event:") else ()
+    out: set = set(a.get("sources") or ())
+    if kind == "derived":
+        steps = [d for _, d in a.get("requires", [])] + [a["derivation"]]
+        made = {n for n, _ in a.get("requires", [])}
+        for d in steps:
+            for inp in d.get("inputs", []):
+                if inp in made:
+                    continue
+                srcs = _sources_of_series(inp)
+                if not srcs:
+                    raise KeyError(f"{ref}: input {inp} has no serving source")
+                out |= srcs
+            if d.get("event"):
+                out.add(d["event"][0])
+    if kind == "series" and not out:
+        raise KeyError(f"{ref}: a series with no source")
+    out |= {V.SOURCES[x].release_calendar for x in out if x in V.SOURCES and V.SOURCES[x].release_calendar}
+    return tuple(sorted(out))
+
+
+def first_seen_by_date(ledger, sources: tuple, dates, events=None) -> dict:
+    """For chat 01's ``hte_forward.plan`` (recomputed at completion from the Store, no window): for each date, the
+    latest first-seen day among the values of ``sources`` known at that date's close (each series' newest period's
+    version in force), with whether any of them is reconstructed (backfilled or late). ``{date: (day | None, bool)}``.
+    Same rules as ``vintages.vintages`` (first capture session backfill, chat 04's P1 for rows absent from it)."""
+    vs = V.vintages(ledger, {s: V.SOURCES[s] for s in sources}, events)
+    by_series: dict = {}
+    for (s, p), versions in vs.versions.items():
+        by_series.setdefault(s, []).append((p, versions))
+    out = {}
+    for d in dates:
+        day, recon = None, False
+        for s, rows in by_series.items():
+            best = None
+            for p, versions in rows:
+                known = [v for v in versions if v[0] <= d]
+                if p <= d and known and (best is None or p > best[0]):
+                    best = (p, known[-1])
+            if best is not None:
+                a, _, r = best[1]
+                day = a if day is None or a > day else day
+                recon = recon or r
+        out[d] = (day, recon)
+    return out

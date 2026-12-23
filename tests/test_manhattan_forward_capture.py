@@ -338,3 +338,36 @@ def test_the_lag_audit_flags_a_declared_lag_that_reads_ahead_of_the_source():
     finally:
         V.SOURCES["snb_2y"] = old
         V.MONTH_END_SESSIONS["snb_2y"] = saved
+
+
+def test_sources_of_ref_follows_derivations_events_and_calendars_and_refuses_the_unserved():
+    assert FC.sources_of_ref("fx_reserves:CO") == ("imf_il_reserves_co",)
+    assert FC.sources_of_ref("us_de_10y") == ("buba_10y", "fred_dgs10")
+    assert FC.sources_of_ref("current_account:TH") == ("bot_ca", "imf_er_q", "imf_qnea_gdp")
+    assert FC.sources_of_ref("cot_tff:EUR") == ("cftc_release", "cftc_tff")          # the weeks' release calendar
+    assert FC.sources_of_ref("record:ecb_purchase_dates") == ("cb_decisions",)
+    for ref in ("nonsense_key", "current_account:CO", "cb_balance_sheets:boe_rel"):
+        with pytest.raises(KeyError):
+            FC.sources_of_ref(ref)
+
+
+def test_first_seen_by_date_is_the_latest_input_sighting_known_at_each_close(tmp_path):
+    import subprocess
+
+    from manhattan.ops import store as ST
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    src = V.SOURCES["fred_dgs2"]
+    for day, rows in ((date(2027, 1, 5), [("2027-01-04", "4.25")]), (date(2027, 1, 7), [("2027-01-04", "4.25"),
+                                                                                         ("2027-01-06", "4.30")])):
+        raw = FC.fredgraph_to_realtime(("observation_date,DGS2\n" + "".join(f"{a},{b}\n" for a, b in rows)).encode(),
+                                       day)
+        it, files = V.capture_vintage_intent(src, raw, datetime(day.year, day.month, day.day, 23, 0,
+                                                                tzinfo=timezone.utc))
+        led.write([it], "capture", files)
+    days = [date(2027, 1, 4), date(2027, 1, 6), date(2027, 1, 7), date(2027, 1, 8)]
+    got = FC.first_seen_by_date(led, ("fred_dgs2",), days)
+    assert got[date(2027, 1, 4)] == (None, False)                   # nothing known at the 4th's close
+    assert got[date(2027, 1, 6)][0] == got[date(2027, 1, 7)][0] == date(2027, 1, 6)   # the 4th's value, seen 5th pm
+    assert got[date(2027, 1, 8)][0] == date(2027, 1, 8)             # the 6th's value, seen after the 7th's close
