@@ -54,3 +54,14 @@ removed: 4 of 4 pass.
   So the record states a pace before it was decided. Nothing in chat 02 reads `pace_bn`. Fix: store a new version of
   the month on each pace decision (the event table keeps versions), or keep the pace known at the first decision.
   Test: `test_h2b_a_pace_is_never_known_before_the_decision_that_set_it`.
+
+## Correction (2de80919)
+
+Above, I passed CTOT as known at the month end + 1 month + 5 business days. That was master's rule, and I checked
+only that the code implemented it, not that the IMF met it. Chat 03's forward-capture live check found that July 2026
+was the newest month on 22 December 2026, so the 1-month rule was a look-ahead of several months. At 2de80919 it is
+6 months + 5 business days, which is conservative because the IMF publishes no cadence. The same audit set `snb_2y`
+to its month end + 5 sessions (never before 12 days), since the portal republishes monthly. Both are correct. I
+reviewed the rest of 2de80919 (forward_capture.py) and found nothing: FRED rows are first-seen on the capture day, or
+on their own date when dated ahead; a missing mapped series or a format change fails closed; and failures are
+recorded. Its tests pass (24).
