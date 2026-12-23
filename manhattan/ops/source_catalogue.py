@@ -464,7 +464,9 @@ V._reg(V.ReleaseSource("dane_emm", "DANE (Colombia)", "canonical_vintage", "mont
                                  "release, 2006-2019 (docs/manhattan/hte/reference/dane_emm_releases.csv, release "
                                  "dates from the dated bulletins): the real production index of total industry, "
                                  "year on year in per cent within each release (rebasings never enter); served from "
-                                 "January 2006 (master: no latest-only history before)"))
+                                 "January 2006 (master: no latest-only history before). Going forward: the newest "
+                                 "EMMET national annex (anex-EMMET-TotalNacional-<mon><year>.xlsx, layout as 2015-2019) "
+                                 "on its printed publication day (15 December 2026 for October), checked 23 Dec 2026"))
 # ---- master's item E: tot_index from the IMF Commodity Terms of Trade database (IMF.RES:CTOT, checked 22-23 December
 # 2026): the net-export commodity terms-of-trade index with rolling, lagged three-year trade weights (CEMPI_CTOTNX_TT,
 # R_RW_IX), monthly, complete 2000-2019 for chat 02's seven countries. Latest-only, but price-based with lagged weights:

@@ -223,3 +223,45 @@ def test_cpc_plans_fetch_the_current_week_nightly_and_fail_closed():
         with pytest.raises(F.ForwardCaptureError, match="format"):
             F.check(sid, _cpc(kind, us=""), date(2026, 12, 23))
     assert F.check("cpc_hdd", _cpc(), date(2027, 1, 20))["stale"]       # a file that stops updating is flagged
+
+
+# ---- DANE EMMET (dane_emm): the newest national annex under its printed publication day
+
+def _emmet_xlsx() -> bytes:
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "7. Indices total por clase "
+    ws.append(["Dominios", "AÑO", "MES ", "Clases industriales", "Producción \nNominal", "Producción \nreal"])
+    for y in (2025, 2026):
+        for m in range(1, 11 if y == 2026 else 13):
+            ws.append(["T_IND", y, m, "Total Industria", 1.0, 100.0 + (y - 2025) * 10 + m])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _dane_page(day="15-dic-2026"):
+    return (f'<p>Boletín técnico</p><span>{day}</span><a href="/files/b.pdf">Descargar</a>'
+            '<p>Anexo total nacional</p><span>' + day + '</span>'
+            '<a href="/files/operaciones/EMMET/anex-EMMET-TotalNacional-oct2026.xlsx">Descargar</a>').encode()
+
+
+def test_dane_builder_dates_the_newest_annex_at_its_printed_day():
+    pytest.importorskip("openpyxl")
+    seen = []
+
+    def fetch(url, headers=()):
+        seen.append(url)
+        return _dane_page() if "index.php" in url else _emmet_xlsx()
+    raw = F.build_dane_emm(fetch, date(2026, 12, 23))
+    assert seen[1] == "https://www.dane.gov.co/files/operaciones/EMMET/anex-EMMET-TotalNacional-oct2026.xlsx"
+    rows = V.parse_vintage(V.SOURCES["dane_emm"], raw)
+    assert {r[3] for r in rows} == {date(2026, 12, 15)} and max(r[1] for r in rows) == date(2026, 10, 1)
+    assert rows[-1][2] == pytest.approx(100.0 * (120.0 / 110.0 - 1.0), abs=1e-6)
+    assert F.check("dane_emm", raw, date(2026, 12, 23))["last_period"] == date(2026, 10, 1)
+    with pytest.raises(V.VintageError, match="after the capture day"):
+        F.build_dane_emm(lambda u, h=(): _dane_page("24-dic-2026") if "index.php" in u else _emmet_xlsx(),
+                         date(2026, 12, 23))
+    with pytest.raises(V.VintageError, match="annex"):
+        F.build_dane_emm(lambda u, h=(): b"<p>moved</p>", date(2026, 12, 23))

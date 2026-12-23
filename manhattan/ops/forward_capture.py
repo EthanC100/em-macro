@@ -452,6 +452,35 @@ def build_jp_mof_release(fetch, asof: date) -> bytes:                           
                                for p, d in sorted(sched.items())])
 
 
+_ES_MONTHS = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10,
+              "nov": 11, "dic": 12}
+_DANE_PAGE = ("https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-manufacturera-con-"
+              "enfoque-territorial-emmet")
+
+
+def build_dane_emm(fetch, asof: date) -> bytes:
+    """``dane_emm`` going forward: the newest EMMET release. The survey page links the national annex
+    (``anex-EMMET-TotalNacional-<mon><year>.xlsx``) under its printed publication day (``15-dic-2026``); the annex is
+    read by ``ops.dane_emm`` (sheet "Indices total por clase", total industry) and served year on year within the
+    release, released on that day. A printed day after the capture day, or none, fails closed."""
+    from . import dane_emm as D
+    page = fetch(_DANE_PAGE, ()).decode("utf-8", "replace")
+    link = re.search(r'href="([^"]*anex-EMMET-TotalNacional-[a-z]+\d{4}\.xlsx)"', page, re.I)
+    days = list(re.finditer(r"\b(\d{1,2})-(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)-(\d{4})\b",
+                            page[:link.start()] if link else "", re.I))
+    if link is None or not days:
+        raise V.VintageError("format: no national EMMET annex with its publication day on DANE's page")
+    d = days[-1]
+    rel = date(int(d[3]), _ES_MONTHS[d[2].lower()], int(d[1]))
+    if rel > asof:
+        raise V.VintageError(f"format: the annex's printed day {rel} is after the capture day")
+    url = link[1] if link[1].startswith("http") else "https://www.dane.gov.co" + link[1]
+    rows = D.yoy_rows(D.annex_levels(D.read_sheets(fetch(url, ()))), rel)
+    if not rows:
+        raise V.VintageError("format: the EMMET annex gave no year-on-year rows")
+    return D.canonical(rows)
+
+
 
 def build_bot_ca(fetch, asof: date) -> bytes:
     """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
@@ -528,7 +557,8 @@ def build_nyfed_pd(fetch, asof: date) -> bytes:
 
 BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
-                  "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release}
+                  "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release,
+                  "dane_emm": build_dane_emm}
 
 
 def _fred_id(sid: str) -> str:
@@ -663,10 +693,8 @@ FORWARD: dict[str, Plan] = {
                                             "countries need their statistics offices' release pages)"),
     # ---- other countries
     "bot_ca": Plan("bot_ca", "adapter", "weekly", builder="bot_ca", max_age_days=200),   # needs pdftotext
-    "dane_emm": Plan("dane_emm", "adapter", "monthly",
-                     ("https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-"
-                      "manufacturera-con-enfoque-territorial-emmet",),
-                     needs=_BUILD + " (ops.dane_emm reads each release's annex; the page links the new one)"),
+    "dane_emm": Plan("dane_emm", "adapter", "monthly", (_DANE_PAGE,), builder="dane_emm", max_age_days=100,
+                     expect=("industrial_production:CO",)),
     "gacc_imports": Plan("gacc_imports", "none", "monthly", needs=_CANONICAL + " (GACC's site refuses scripts)"),
     "imf_iip": Plan("imf_iip", "none", "quarterly",
                     needs=_CANONICAL + " (the IMF API serves IIP latest-only; a forward capture would date each "
@@ -878,7 +906,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",

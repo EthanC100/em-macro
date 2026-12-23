@@ -109,7 +109,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 4,032 | `fred_dtwexbgs` | fetch_convert | automatic (live-checked) |  |  |
 | 3,888 | `cpc_cdd` | fetch | automatic (live-checked) |  |  |
 | 3,888 | `cpc_hdd` | fetch | automatic (live-checked) |  |  |
-| 3,840 | `dane_emm` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (ops.dane_emm reads each release's annex; the page links the new one) |  |
+| 3,840 | `dane_emm` | adapter | automatic (live-checked) |  |  |
 | 3,840 | `energy_events` | manual | a person (per event) |  | capture each DoE SPR notice of sale and BSEE storm shut-in report when issued (a few a year) |
 | 3,840 | `nyfed_pd` | adapter | automatic (live-checked) |  |  |
 | 3,744 | `us_release_calendar` | adapter | automatic (live-checked) |  | CPI and employment release dates (ust_announcement kinds cpi, employment): each December, enter BLS's next-year schedule, until a free FRED key lets the releases API do it |
@@ -199,8 +199,8 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
    - Each needs a converter from the publisher's current file to the source's layout. A nightly first-seen capture
      then dates each value honestly.
    - `gacc_imports` stays manual: GACC's site refuses scripts.
-8. **Small adapters with existing parsers:** `treasury_ops` 5,136, `us_release_calendar` 3,744, `dane_emm` 3,840,
-   `nhc_events` 3,360, `usda_wasde` 2,400, `dmo_calendars` 960 (`cpc_hdd` and `cpc_cdd`, 3,888 each, are automatic since chunk 5). Also
+8. **Small adapters with existing parsers:** `treasury_ops` 5,136, `us_release_calendar` 3,744,
+   `nhc_events` 3,360, `usda_wasde` 2,400, `dmo_calendars` 960 (`cpc_hdd` and `cpc_cdd`, 3,888 each, and `dane_emm` 3,840 are automatic since chunk 5). Also
    `buba_10y` 4,320 (semicolon CSV), `snb_sight` 2,400 (D0 code to pin), `usdm_drought` 3,456 (query to verify) and
    `fiscal_auctions` 3,168.
 9. **`cftc_release`.** The CFTC release-schedule page has no parser yet. Until it does, captured weeks use the
@@ -239,7 +239,7 @@ captured automatically:
 | chunk 2: treasury_ops, SNB sight deposits (cube snbgwdchfsgw, TG), Bundesbank 10-year (us_de_10y now UST 10y - Bund 10y), GPR daily, bot_ca | 394,176 (48) | 116,880 (24) | 68,976 (10) | 68.0% |
 | chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
 | chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
-| chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end); NY Fed ACM (`nyfed_acm`: ACMTermPremium.xls is a workbook again, sheet ACM Daily, newest day 21 December); CPC degree days (`cpc_hdd`, `cpc_cdd`: the current week's wsahddy.txt / wsacddy.txt, fetched nightly) | 434,880 (56) | 76,176 (16) | 68,976 (10) | 75.0% |
+| chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end); NY Fed ACM (`nyfed_acm`: ACMTermPremium.xls is a workbook again, sheet ACM Daily, newest day 21 December); CPC degree days (`cpc_hdd`, `cpc_cdd`: the current week's wsahddy.txt / wsacddy.txt, fetched nightly); DANE EMMET (`dane_emm`: the newest national annex through `ops.dane_emm`, released on its printed day, 15 December 2026 for October) | 438,720 (57) | 72,336 (15) | 68,976 (10) | 75.6% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).
