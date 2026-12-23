@@ -37,4 +37,30 @@ key exists, these sources have no forward capture, so their families starve afte
 | MyMarketNews API key | USDA Agricultural Marketing Service | mymarketnews.ams.usda.gov → My Account → API key | `usda_ams` (boxed beef and pork cutout, grain cash bids) | 5,568 |
 | FRED API key | Federal Reserve Bank of St. Louis | fredaccount.stlouisfed.org → API keys | CPI and employment release dates in `us_release_calendar` (today a yearly manual entry, HUMAN_QUEUE.md) | part of 3,744 |
 
+| Banco Central de Chile statistics API (user + password) | Banco Central de Chile | si3.bcentral.cl/Siete/es/Siete/API → register | `cpi_yoy:CL` forward (the OECD CPI vintages stop at 2023-12) and `rate_diff_2y:CL` | part of `cpi_vintages` 2,880 + part of 2,880 |
+| INEGI indicators API token | INEGI (Mexico) | inegi.org.mx/servicios/api_indicadores.html → request a token (email) | `cpi_yoy:MX` forward (the OECD CPI vintages stop at 2026-01) | part of `cpi_vintages` 2,880 |
+| Banxico SIE API token | Banco de México | banxico.org.mx/SieAPIRest → token request page | `rate_diff_2y:MX`, and `cpi_yoy:MX` as an alternative to INEGI | part of 2,880 |
+
 Each still needs its converter after the key arrives (chat 03 builds it against a synthetic file, then checks it live).
+The CL and MX CPI series would then be spliced on to the OECD history under master's rule (the last 60 overlap
+months within 0.1pp; `scripts/manhattan_cpi_splice.py`).
+
+## Checking the keys: one command
+
+```
+python scripts/manhattan_check_keys.py
+```
+
+For each key it reads the environment variable below, makes one tiny live call, and prints OK, MISSING or REJECTED,
+plus the executable-reads the key unlocks. It never prints a key. Missing keys are fine: every key is optional.
+
+| key | environment variable(s) |
+|---|---|
+| FRED | `FRED_API_KEY` |
+| EIA | `EIA_API_KEY` |
+| NASS | `NASS_API_KEY` |
+| FAS/ESR | `FAS_API_KEY` |
+| AMS | `AMS_API_KEY` |
+| Banco Central de Chile | `BCCH_USER` and `BCCH_PASS` |
+| INEGI | `INEGI_TOKEN` |
+| Banxico | `BANXICO_TOKEN` |

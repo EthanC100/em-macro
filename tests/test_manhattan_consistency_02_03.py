@@ -11,8 +11,6 @@ from datetime import date, datetime, timezone
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="Z1: chat 02's converter still reads current_account:CO/TH for B2-F53, a "
-                                       "first-release key; chat 03 marks both latest-only at 71cc9d0")
 def test_z1_no_first_release_hypothesis_reads_a_latest_only_series():
     HB = pytest.importorskip("manhattan.families.hte_bundles")
     if not hasattr(HB, "DRAFT_NORGATE_ROOTS"):
