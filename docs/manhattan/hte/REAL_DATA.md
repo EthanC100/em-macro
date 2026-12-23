@@ -1271,3 +1271,15 @@ is not built, because JB is not in the subscription.
   series (DEXDNUS, DEXHKUS) or states how it treats them.
 - **ECB pace** (chat 04's H2): each purchase month carries the pace of the latest covering decision announced before
   it (`pace_decision`), while its known-at stays the first decision that covered it.
+- **current_account:CO** -> `no_pit_source` (master's rule, 23 December 2026): Banco de la Republica's
+  balance-of-payments releases are archived for 2001-2005 (dated press releases, cumulative before 2004) and
+  2014-2019 (quarterly reports `ibp_<q>_<yyyy>.pdf`); 2006-2013 was not found, and banrep.gov.co sends scripted
+  requests to a bot challenge, so a complete vintage capture is not possible. BPM5 before June 2014, BPM6 after.
+- **current_account:TH**: still the IMF latest-only chain, pending master's decision. Real vintages exist from
+  January 2006: the Bank of Thailand's monthly "Economic and Monetary Conditions" press releases
+  (`bot.or.th/.../monthly-report/macro-<Buddhist year>-<MM>-press.pdf`, with `-table_m.pdf` and, from 2010,
+  `-table_q.pdf`), release date printed in each (about one month after the reference month), no bot challenge. They
+  give the current account in US$ (no % of GDP); the 2006-2009 tables' Thai labels extract garbled, so the row would
+  be located by position. 2000-2005: no point-in-time source found.
+- **rate_diff_2y:NZ**: no free automated route (every mirror carries 10-year or 90-day rates only; RBNZ and NZDM
+  refuse scripted access). Ethan-actionable: a manual download of RBNZ table B2 `hb2-daily.xlsx` (BLOCKER_LEDGER).

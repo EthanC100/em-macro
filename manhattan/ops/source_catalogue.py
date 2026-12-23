@@ -1028,6 +1028,12 @@ def cot_sign_vs_panel(ccy: str, panel_root_id: str) -> int:
     return 1 if _long_side(f"CME:{ccy}", ccy) == _long_side(panel_root_id, ccy) else -1
 
 
+# refs with no vintage-safe source after the search for release archives (master, 23 December 2026)
+NO_PIT_SOURCE = {
+    "current_account:CO": "Banco de la Republica's balance-of-payments releases are archived for 2001-2005 and "
+                          "2014-2019 only (2006-2013 not found) and its site sends scripted requests to a bot "
+                          "challenge, so no complete vintage capture is possible; the IMF latest-only chain is not "
+                          "served for a first-release hypothesis (02-D27). BPM5 before 2014, BPM6 after"}
 # STRUCTURAL unserved reasons (master's 02-D26/02-D27; chat 02's SR/1 reads the reason, never its text):
 # not_published = the source does not exist; no_pit_source = published, but no vintage-safe history (proxy rejected)
 STRUCTURAL_REASONS = ("not_published", "no_pit_source", "no_complete_free_archive",
@@ -1092,6 +1098,8 @@ def _panel_name(ref: str) -> dict:
                 "sources": sorted(s for s, x in V.SOURCES.items() if nm in [n for _, n in x.series_map])}
     if ref in _DERIVED:
         return {**base, "kind": "derived", "name": ref, "derivation": dict(_DERIVED[ref])}
+    if ref in NO_PIT_SOURCE:                                        # master: no vintage-safe source (02-D27)
+        return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": NO_PIT_SOURCE[ref]}
     if ref in _CHAINS:
         chain = _CHAINS[ref]
         out = {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),

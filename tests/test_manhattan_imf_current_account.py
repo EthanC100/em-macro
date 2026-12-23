@@ -68,8 +68,9 @@ def test_the_current_account_chain_is_four_quarter_ca_over_dollar_gdp_in_per_cen
 
 
 def test_coverage_names_for_co_and_th():
+    assert SC.panel_name("current_account:CO")["reason"] == "no_pit_source"     # master: no complete vintages
     for cc in ("CO", "TH"):
-        assert SC.panel_name(f"current_account:{cc}")["kind"] == "derived"
+        assert cc == "CO" or SC.panel_name(f"current_account:{cc}")["kind"] == "derived"
         ip = SC.panel_name(f"industrial_production:{cc}")
         if cc == "CO":                                     # master's item E: DANE's monthly releases (2006 on)
             assert ip["kind"] == "series" and ip["sources"] == ["dane_emm"]

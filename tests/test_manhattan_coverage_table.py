@@ -26,7 +26,7 @@ def test_one_row_per_reference_with_every_column():
 
 def test_keying_vintage_sources_and_history_columns():
     rows = _rows()
-    co = rows["current_account:CO"]
+    co = rows["current_account:TH"]                       # CO: no_pit_source (master); TH keeps the IMF chain
     assert co["vintage"] == "latest-only" and co["keying"] == "entity"
     assert set(co["sources"].split()) == {"imf_bop_ca", "imf_er_q", "imf_qnea_gdp"}
     assert rows["cot_disagg:mm:CO"]["name_or_view"] == "cot_disagg:mm:B"      # CO is Brent where instrument-keyed
