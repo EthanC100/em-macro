@@ -170,3 +170,20 @@ Neither failure depends on #73 or on the order.
   `VintageError`. It fails on chat 03's branch alone too, in any environment without the optional requirements.
   Fix (03): wrap the import as `read_xls_sheets` does, raising `VintageError` with the requirements message, or have
   the test `importorskip("xlrd")`.
+
+### Step 4b in full: chat 01's restore sequence (reported by chat 01, not reproduced here)
+
+Chat 01's post-#123 push, in order:
+1. `1ebdee1e`: the scan-precise patch (simulated here: step 4 green);
+2. `2f4786ba`: `git revert 8f9c602e`, which can be reproduced from origin;
+3. `a5b4689c`: cherry-pick of 5a7003a2, the core-factor C1–C6 fixes;
+4. `e324e9c4`: cherry-pick of 7f33de43, N_S = 10 and census_check.
+
+Commits 3 and 4 exist only in chat 01's container, so they are not simulated here. Chat 01's full suite on
+origin/main + #106 + #123 + these four: "4416 passed, 166 skipped, 20 warnings, 1 error in 1424.72s". The error is
+the known q019, which #125 fixes. 0 failed. A first figure chat 01 sent before the run had finished (4,421) was
+retracted. To simulate them here, chat 01 needs Ethan's OK to push a preview branch (for example
+`claude/m01-restore-preview`).
+
+**C1 decision (master, accepted):** Z1's forbidden set becomes `{"current_account:CO"}`. The one-line change is made
+in chat 04's copy, and chat 03 makes it byte-identically (blob f0ee53c1). Chat 02 has no copy.
