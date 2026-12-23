@@ -57,11 +57,9 @@ def test_the_current_account_chain_is_four_quarter_ca_over_dollar_gdp_in_per_cen
     ca = [(p, _avail(p), 10.0) for p in Q]                                 # USD
     gdp = [(p, _avail(p), 2000.0) for p in Q]                              # domestic currency
     fx = [(p, _avail(p), 4.0) for p in Q]                                  # domestic per USD
-    chain = SC.panel_name("current_account:TH")
-    assert chain["kind"] == "derived" and [n for n, _ in chain["requires"]] == ["gdp_usd:TH", "ca_4q:TH",
-                                                                             "gdp_usd_4q:TH"]
-    spec = {n: d for n, d in chain["requires"]}
-    spec[chain["name"]] = chain["derivation"]
+    chain = SC._CHAINS["current_account:TH"]          # kept for a later pass; panel_name types TH no_pit_source
+    assert [n for n, _ in chain[:-1]] == ["gdp_usd:TH", "ca_4q:TH", "gdp_usd_4q:TH"]
+    spec = {n: dict(d) for n, d in chain}
     st = DC.derive(_vs({"ca_usd:TH": ca, "gdp_xdc:TH": gdp, "fx_xdc_usd:TH": fx}), spec)
     assert st._value["current_account:TH"].tolist() == pytest.approx([100 * 40 / 2000.0] * 2)   # 2 per cent
     assert st._available["current_account:TH"].astype("datetime64[D]").astype(object)[0] == _avail(Q[3])
@@ -69,8 +67,9 @@ def test_the_current_account_chain_is_four_quarter_ca_over_dollar_gdp_in_per_cen
 
 def test_coverage_names_for_co_and_th():
     assert SC.panel_name("current_account:CO")["reason"] == "no_pit_source"     # master: no complete vintages
+    th = SC.panel_name("current_account:TH")                                    # master's BOT guard failed
+    assert th["reason"] == "no_pit_source" and "7 per cent" in th["detail"]
     for cc in ("CO", "TH"):
-        assert cc == "CO" or SC.panel_name(f"current_account:{cc}")["kind"] == "derived"
         ip = SC.panel_name(f"industrial_production:{cc}")
         if cc == "CO":                                     # master's item E: DANE's monthly releases (2006 on)
             assert ip["kind"] == "series" and ip["sources"] == ["dane_emm"]

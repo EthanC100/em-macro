@@ -1036,7 +1036,14 @@ NO_PIT_SOURCE = {
     "current_account:CO": "Banco de la Republica's balance-of-payments releases are archived for 2001-2005 and "
                           "2014-2019 only (2006-2013 not found) and its site sends scripted requests to a bot "
                           "challenge, so no complete vintage capture is possible; the IMF latest-only chain is not "
-                          "served for a first-release hypothesis (02-D27). BPM5 before 2014, BPM6 after"}
+                          "served for a first-release hypothesis (02-D27). BPM5 before 2014, BPM6 after",
+    "current_account:TH": "the Bank of Thailand's monthly report tables (bot.or.th, macro-<BE year>-<MM>-table_m.pdf, "
+                          "from 2006) parse cleanly (exports - imports = trade balance in every release; the press "
+                          "text agrees), but master's validation guard fails them: against the IMF's current "
+                          "quarterly BOT series, 4 of 55 quarters (7 per cent, over the 5 per cent limit) differ by "
+                          "more than the largest revision seen between consecutive releases (1,069m USD a month), "
+                          "15 of 55 beyond the 95th percentile (745m), so the source fails closed (master, 23 "
+                          "December). The IMF latest-only chain is not served for a first-release hypothesis"}
 # STRUCTURAL unserved reasons (master's 02-D26/02-D27; chat 02's SR/1 reads the reason, never its text):
 # not_published = the source does not exist; no_pit_source = published, but no vintage-safe history (proxy rejected)
 STRUCTURAL_REASONS = ("not_published", "no_pit_source", "no_complete_free_archive",

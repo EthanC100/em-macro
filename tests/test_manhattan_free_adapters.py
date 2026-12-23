@@ -124,8 +124,8 @@ def test_a_derivation_after_event_change_still_reads_the_vintages():
 def test_the_new_keys_resolve_as_planned():
     def kinds(key):
         return Counter((SC.panel_name(r)["kind"], SC.panel_name(r).get("reason")) for r in REFS[key])
-    assert kinds("current_account") == {("series", None): 17, ("derived", None): 1,     # TH: IMF, queue (b)
-                                        ("unserved", "no_pit_source"): 1}           # CO: master, 23 December
+    assert kinds("current_account") == {("series", None): 17,                           # OECD MEI vintages
+                                        ("unserved", "no_pit_source"): 2}           # CO, TH: master, 23 December
     assert kinds("industrial_production") == {("series", None): 9,                       # CO: DANE vintages (E)
                                               ("unserved", "no_pit_source"): 1}           # TH: master, 02-D27
     assert kinds("rate_diff_2y") == {("derived", None): 8, ("unserved", "not_captured"): 11}   # queue (a), Z4
@@ -137,5 +137,5 @@ def test_the_new_keys_resolve_as_planned():
     assert SC.panel_name("current_account:KR")["sources"] == ["oecd_mei_revisions"]
     for ref in ("industrial_production:CO", "industrial_production:TH"):
         assert "OECD" in SC.panel_name(ref)["detail"]
-    assert SC.panel_name("current_account:TH")["derivation"]["op"] == "ratio"         # IMF chain, queue (b)
+    assert SC._CHAINS["current_account:TH"][-1][1]["op"] == "ratio"                   # IMF chain, kept unserved
     assert "ECOS" in SC.panel_name("rate_diff_2y:KR")["detail"]

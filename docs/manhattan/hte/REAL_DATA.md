@@ -810,7 +810,7 @@ Owner checks before a real capture:
 |---|---|---|---|---|
 | fx_reserves (3.1k) | IMF IRFCL (api.imf.org) | latest only | month end + 45 days | the test query returned HTTP 400; query format to work out |
 | rate_diff_2y, other 12 (after section 19) | NZ RBNZ (site refuses automated fetches), NO Norges Bank (no 2-year tenor), KR BOK ECOS, TH BOT, CL BCCh, MX Banxico, CZ CNB ARAD (free key or registration), HU AKK (page moved) | market yields | next day | BR, CO, PL, ZA: no free official daily 2-year source found |
-| current_account CO, TH | IMF data API (section 20) | latest only | quarter end + 120 days (CA, GDP, FX) | **served** (section 20) |
+| current_account CO, TH | IMF data API (section 20) | latest only | quarter end + 120 days (CA, GDP, FX) | unserved: `no_pit_source` (master, 23 December 2026; chain kept for a later pass) |
 | industrial_production CO, TH | none built (section 20) | - | - | unserved: not in the IMF production indexes; DANE (CO) latest-only xlsx; OIE (TH) refuses automated downloads, BOT needs a key |
 | tot_index, h10_logfx partners | UN Comtrade API | latest only | year-t weights usable from 1 July of t+2 | **Ethan:** a free Comtrade key (about 500 calls a day); no spending |
 | cb_balance_sheets boe_rel, snb_rel, riks_rel | BoE, SNB and Riksbank balance-sheet files | as issued, per agency | per release | manual capture |
@@ -1023,7 +1023,7 @@ República publish a quarter's balance of payments within about 90 days, and the
 -2 to -2.5 per cent).
 
 **Latest-only, flagged (chat 04's look-ahead audit A4).** The lag fixes timing, not vintage: the values are today's
-(BPM6 restatements, GDP rebasings). `panel_name` marks `current_account:CO` and `:TH` with `vintage: latest-only`.
+(BPM6 restatements, GDP rebasings). Both are now `no_pit_source` (see the end of this file); the chain stays defined for a later pass.
 A first-release hypothesis (B2-F53, `U_EMFX_IT10`) should exclude them, or report with and without them.
 
 **Industrial production for CO and TH stays unserved:**
@@ -1275,11 +1275,16 @@ is not built, because JB is not in the subscription.
   balance-of-payments releases are archived for 2001-2005 (dated press releases, cumulative before 2004) and
   2014-2019 (quarterly reports `ibp_<q>_<yyyy>.pdf`); 2006-2013 was not found, and banrep.gov.co sends scripted
   requests to a bot challenge, so a complete vintage capture is not possible. BPM5 before June 2014, BPM6 after.
-- **current_account:TH**: still the IMF latest-only chain, pending master's decision. Real vintages exist from
-  January 2006: the Bank of Thailand's monthly "Economic and Monetary Conditions" press releases
-  (`bot.or.th/.../monthly-report/macro-<Buddhist year>-<MM>-press.pdf`, with `-table_m.pdf` and, from 2010,
-  `-table_q.pdf`), release date printed in each (about one month after the reference month), no bot challenge. They
-  give the current account in US$ (no % of GDP); the 2006-2009 tables' Thai labels extract garbled, so the row would
-  be located by position. 2000-2005: no point-in-time source found.
+- **current_account:TH** -> `no_pit_source` (master's guard, 23 December 2026). The Bank of Thailand's monthly
+  report tables (`bot.or.th/.../monthly-report/macro-<Buddhist year>-<MM>-table_m.pdf`, quarter-end releases June
+  2006 to December 2019; March 2006 is missing) parse cleanly: in every release exports - imports = the trade
+  balance, the current account is the next row, the press text agrees, and months not revised between releases
+  carry identical values. The release date is printed in the press PDF from 2009 (last weekday of the following
+  month, one release four days late), absent in most of 2007-2009. Master's guard compares each parsed value with
+  BOT's current series: no free current monthly series was found (the IMF API has Thailand's CA quarterly only), so
+  the check ran on quarters (three-month sums from each quarter-end release, as a monthly mean). 4 of 55 quarters
+  (7 per cent, over the 5 per cent limit) differ by more than the largest revision seen between consecutive releases
+  (1,069m USD a month); 15 of 55 beyond its 95th percentile (745m). The gaps cluster in 2011-2014 and 2017-2019,
+  consistent with BOT's benchmark revisions, not parse errors, but the rule fails the source closed.
 - **rate_diff_2y:NZ**: no free automated route (every mirror carries 10-year or 90-day rates only; RBNZ and NZDM
   refuse scripted access). Ethan-actionable: a manual download of RBNZ table B2 `hb2-daily.xlsx` (BLOCKER_LEDGER).

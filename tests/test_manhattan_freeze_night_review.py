@@ -184,6 +184,6 @@ def test_u8_6_a_served_intermediate_is_not_reported_unserved():
 
 def test_u8_7_revised_history_is_not_listed_as_latest_only():
     CT = _ct()
-    md = CT.render(CT.table(["rate_diff_2y:AU", "current_account:TH"]), "md")
+    md = CT.render(CT.table(["rate_diff_2y:AU", "tot_index:CL"]), "md")     # CO/TH CA now no_pit_source
     line = next(x for x in md.splitlines() if x.startswith("Latest-only"))
-    assert "current_account" in line and "rate_diff_2y" not in line
+    assert "tot_index" in line and "rate_diff_2y" not in line
