@@ -26,6 +26,7 @@ which its converter computes.
 | B1-F05 | tot_index (IMF CTOT, flagged low-revision) | 1,920 |
 | B1-F39 | record:gold_festival_dates (all three festivals) | 1,728 |
 | B1-F18 | record:opec_dates | 576 |
+| (fx_reserves) | fx_reserves: all 11 (IMF International Liquidity, latest-only, flagged low-revision (stock); master's L2) | see 02's census |
 | B2-F53 | current_account:TH (BOT first-release vintages from 2006, master's revised L1 guard; GDP denominator latest-only, flagged) | part of 2,880 (CO is S) |
 
 ## S: structural
@@ -50,7 +51,6 @@ census), each with a candidate source for a later pass:
 
 | refs | n | candidate source for a later pass |
 |---|---:|---|
-| fx_reserves: BR CL CO ID IN KR MX PE PH TH TW | 11 | IMF IRFCL / IFS (free, latest-only) and each central bank's dated monthly reserve press releases (vintages) |
 | foreign_bond_holdings: BR CL CO CZ HU ID KR MX PL TH ZA | 11 | debt offices' and central banks' monthly non-resident holdings tables (e.g. Indonesia DJPPR, Bank of Korea, Banxico); US Treasury TIC for the US side only |
 | foreign_equity_netbuy: ID IN KR PH TH TW | 6 | exchanges' daily foreign net-buy statistics (KRX, TWSE, IDX, NSDL/SEBI FPI, PSE, SET) |
 | dividend_calendar: ID IN KR PH TH TW | 6 | exchange disclosure systems (KRX KIND, TWSE MOPS, IDX, BSE/NSE, PSE EDGE, SET) |

@@ -808,7 +808,7 @@ Owner checks before a real capture:
 
 | key | free source found | vintages? | lag rule when built | blocker |
 |---|---|---|---|---|
-| fx_reserves (3.1k) | IMF IRFCL (api.imf.org) | latest only | month end + 45 days | the test query returned HTTP 400; query format to work out |
+| fx_reserves (3.1k) | IMF International Liquidity (`imf_il_reserves`: IMF.STA,IL `<ISO3>.TRGMV_REVS.USD.M`, total reserves with gold at market value, all 11 from 1999, Taiwan included) | latest only, flagged `latest-only: low-revision (stock)` | month end + 2 months + 1 session (master's L2) | **served** (23 December 2026) |
 | rate_diff_2y, other 12 (after section 19) | NZ RBNZ (site refuses automated fetches), NO Norges Bank (no 2-year tenor), KR BOK ECOS, TH BOT, CL BCCh, MX Banxico, CZ CNB ARAD (free key or registration), HU AKK (page moved) | market yields | next day | BR, CO, PL, ZA: no free official daily 2-year source found |
 | current_account CO, TH | IMF data API (section 20) | latest only | quarter end + 120 days (CA, GDP, FX) | unserved: `no_pit_source` (master, 23 December 2026; chain kept for a later pass) |
 | industrial_production CO, TH | none built (section 20) | - | - | unserved: not in the IMF production indexes; DANE (CO) latest-only xlsx; OIE (TH) refuses automated downloads, BOT needs a key |

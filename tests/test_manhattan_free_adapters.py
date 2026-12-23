@@ -130,8 +130,8 @@ def test_the_new_keys_resolve_as_planned():
                                               ("unserved", "no_pit_source"): 1}           # TH: master, 02-D27
     assert kinds("rate_diff_2y") == {("derived", None): 8, ("unserved", "not_captured"): 11}   # queue (a), Z4
     assert kinds("cb_balance_sheets") == {("derived", None): 3, ("unserved", "manual_capture"): 3}
-    assert kinds("fx_reserves") == {("unserved", "manual_capture"): 11}
-    assert "IRFCL" in SC.panel_name("fx_reserves:BR")["detail"]
+    assert kinds("fx_reserves") == {("series", None): 11}                           # master's L2: IMF IL
+    assert SC.panel_name("fx_reserves:BR")["vintage"] == "latest-only: low-revision (stock)"
     assert SC.panel_name("oni_index")["sources"] == ["cpc_oni"]
     assert SC.panel_name("hdd_anomaly")["derivation"]["op"] == "sum"
     assert SC.panel_name("current_account:KR")["sources"] == ["oecd_mei_revisions"]

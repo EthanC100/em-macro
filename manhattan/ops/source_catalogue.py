@@ -427,6 +427,21 @@ V._reg(V.ReleaseSource("imf_ctot", "International Monetary Fund (data API)", "sd
                                  "reference month's end + 5 business days (vintages.MONTH_END_SESSIONS; on 22 December "
                                  "2026 the newest month was July 2026, so one month was look-ahead). Latest-only: "
                                  "price-based, low-revision. " + _IMF_TERMS))
+# ---- master's L2 (23 December 2026): fx_reserves from the IMF data API, International Liquidity (IMF.STA:IL), total
+# reserves with gold at market value in US dollars (TRGMV_REVS), monthly from 1999 for all eleven economies (Taiwan as
+# "Taiwan Province of China"; checked live 23 December 2026). Latest-only, low-revision (a stock): known two months
+# after the month end + 1 session (vintages.MONTH_END_SESSIONS)
+RESERVES_ISO3 = {"BR": "BRA", "CL": "CHL", "CO": "COL", "ID": "IDN", "IN": "IND", "KR": "KOR", "MX": "MEX", "PE": "PER",
+                 "PH": "PHL", "TH": "THA", "TW": "TWN"}
+V._reg(V.ReleaseSource("imf_il_reserves", "International Monetary Fund (data API)", "sdmx_csv", "monthly",
+                       "period_start", "us_fed_fx", ET, LATE, 31, release_lag_days=62, layout_verified=True,
+                       series_map=tuple((f"{c3}.TRGMV_REVS.USD.M", f"fx_reserves:{c2}")
+                                        for c2, c3 in RESERVES_ISO3.items()),
+                       families=("fx_reserves",),
+                       reference="api.imf.org/external/sdmx/2.1/data/IMF.STA,IL/<ISO3>.TRGMV_REVS.USD.M (SDMX-CSV "
+                                 "1.0): total reserves, gold at market value, US dollars, monthly. Known two months "
+                                 "after the month end + 1 session (master's L2). Latest-only: low-revision (a stock). "
+                                 + _IMF_TERMS))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
                        "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
@@ -521,6 +536,8 @@ CATALOGUE = {
     "rate_diff_2y": ("derived_public", "fred_dgs2 + foreign 2y (Bundesbank-style SDMX per country)"),
     "em_real_5y": ("derived_public", "local 5y yield + cpi_vintages"),
     "tot_index": ("capture", "imf_ctot (IMF Commodity Terms of Trade, master's item E)"),
+    "fx_reserves": ("capture", "imf_il_reserves (IMF International Liquidity: total reserves, gold at market "
+                               "value, US dollars; master's L2)"),
     "cny_fix_gap": ("manual_capture", "PBoC parity (CFETS publication)"),
     "crush_margin": ("derived_runner", "ZS ZM ZL settlements"), "crack_margin": ("derived_runner", "CL RB HO"),
     "gold_silver_ratio": ("derived_runner", "GC SI"), "wheat_corn_ratio": ("derived_runner", "ZW ZC"),
@@ -591,9 +608,6 @@ CATALOGUE.update({
                                              "collection are unchecked, so it stays a manual capture (not on Ethan's "
                                              "list; 2012-2019: about 8 releases)"),
     "eq_index_ret": ("panel", "ES in the vendor equity domain (item 15; chat 02's substitute for index levels)"),
-    "fx_reserves": ("manual_capture", "IMF IRFCL (api.imf.org) is free but latest-only and the test query was "
-                                      "refused (HTTP 400): no adapter yet; lag rule when built, month end + 45 days "
-                                      "(REAL_DATA 13)"),
 })
 for _k in ("afp_forwards", "ars_official", "cb_gold_holdings", "certified_stocks", "cocoa_arrivals",
            "current_account", "dividend_calendar", "exchange_stocks", "ext_debt_service", "fiscal_balance",
@@ -986,7 +1000,8 @@ ENTITY_KEYED = frozenset({"current_account", "industrial_production", "cb_policy
 # chat 02's instrument names that are not the reference draft's roots (instrument-keyed namespaces only)
 ROOT_ALIASES = {"CO": "B"}                 # ICE Brent; in entity-keyed namespaces CO stays Colombia
 # vintage flags of whole served keys (master): chat 02's vintage guard reads the flag, never its text
-SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision"}
+SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision",
+                        "fx_reserves": "latest-only: low-revision (stock)"}                  # master's L2
 # values served as a source's history stands today, not as first issued (master's K3)
 HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
                                     "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "
