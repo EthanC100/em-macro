@@ -430,9 +430,12 @@ def _on_tick(x: float, tick: float) -> float:
     return round(q * tick, 12)
 
 
-def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "session", fence=None) -> VendorPanel:
+def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "session", fence=None,
+          windows: dict | None = None) -> VendorPanel:
     """Build the panel. ``contracts``: contract_id -> ``marketdata.schema.Contract`` (reference data; public).
-    ``fence``: a ``manhattan.roles.Fence`` (default: this checkout's ``config/manhattan.yaml``)."""
+    ``fence``: a ``manhattan.roles.Fence`` (default: this checkout's ``config/manhattan.yaml``). ``windows``
+    ({domain: pit.Window}): windows a caller already opened (a registered forward attempt's own window,
+    ``hte.forward_night``); every read then goes through them and none is opened here."""
     from manhattan.marketdata.fence import default_fence
     fence = fence or default_fence()
     insts = vintages.instruments
@@ -445,12 +448,17 @@ def build(vintages, spec: VendorPanelSpec, *, contracts: dict, caller: str = "se
     by_root: dict = {}
     for c in contracts.values():
         by_root.setdefault(c.instrument_id, []).append(c)
-    windows, store_hashes = {}, {}
+    windows, store_hashes, given = {}, {}, windows
 
     def window_for(inst):
         key = inst.domain
         if key not in windows:
-            w = vintages.reader(caller=caller, domain=inst.domain, fence=fence).window(spec.start, spec.end)
+            if given is not None:
+                if key not in given:
+                    raise MarketDataError(f"no window was given for domain {key}")
+                w = given[key]
+            else:
+                w = vintages.reader(caller=caller, domain=inst.domain, fence=fence).window(spec.start, spec.end)
             windows[key] = w
             store_hashes[key] = w.data_hash()
         return windows[key]

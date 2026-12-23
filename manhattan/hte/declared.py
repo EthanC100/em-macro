@@ -110,7 +110,7 @@ def _days(dates) -> list:
 
 
 def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "session", fence=None,
-          calendars: dict | None = None) -> Declared:
+          calendars: dict | None = None, window=None) -> Declared:
     """Declared arrays aligned to ``panel``'s rows (see the module docstring). ``calendars``: {name: date -> bool}
     from published holiday lists (``ops.rule_calendars``), served as ``{"value": 1.0 on a holiday row, else 0.0}``
     (for example ``calendar:holidays:UK+JP`` for ``holiday_ret``); lists are published ahead, so known at each row."""
@@ -122,7 +122,8 @@ def build(panel, store, spec: DeclaredSpec, *, events=None, caller: str = "sessi
     out: dict = {}
     reads = 0
     if spec.series:
-        w = Reader(store, caller=caller, domain=spec.domain, fence=fence).window(
+        # ``window``: a window a caller already opened (a registered forward attempt's, hte.forward_night)
+        w = window if window is not None else Reader(store, caller=caller, domain=spec.domain, fence=fence).window(
             days[0] - timedelta(days=LOOKBACK_DAYS), days[-1])
         for name in spec.series:
             val, age, per = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
