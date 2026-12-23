@@ -1,15 +1,15 @@
 """One night's HTE panel for a frozen screen member, read only through its forward attempt's window (chat 01's
 ``VendorEngine(build_night)`` for ``manhattan.ops.hte_forward``; chat 03, 23 December 2026).
 
-    store = forward_night.merged_store(vendor_vintages.pit_store(), ops_vintages.pit_store(), names=...)
+    store = forward_night.merged_store(vendor_vintages, ops_vintages, names=...)
     ...                                  # register the member's hte_forward_observation attempt on store.data_hash()
     win = <the attempt's own forward window on store>   # opened by the runner stage (chat 01), never here
-    night = forward_night.build_night(win, day, vintages=vendor_vintages, spec=..., contracts=..., declared=...)
+    night = forward_night.build_night(win, store, day, vintages=vendor_vintages, spec=..., contracts=..., declared=...)
     night.panel, night.fence_row, night.first_seen_by_row
 
 **One window, one store.** An attempt declares one evaluation window over one data identity (``access``), so the
 vendor marks (the iMac's first-seen captures, ``marketdata.vintages``) and the declared series (``ops.vintages``
-captures) go into one ``PitStore`` (``merged_store``: series names do not collide; a collision is refused). Every read
+captures) go into one ``PitStore`` (``merged_store``, built by each vintage set's own ``pit_store``: a series in two sets is refused). Every read
 of the panel (``vendor_panel.build(windows=...)``) and of its declared series (``declared.build(window=...)``) goes
 through the attempt's window, so nothing is read outside the registered forward attempt and its one computation. A
 multi-domain panel reads its other domains through the same window; ``build_night`` refuses one whose other domains
@@ -38,26 +38,28 @@ class NightPanel:
     first_seen_by_row: np.ndarray     # datetime64[D], one per panel row (NaT where nothing was known yet)
 
 
-def merged_store(*stores: pit.PitStore, names=None) -> pit.PitStore:
-    """One ``PitStore`` holding every series of ``stores`` (only ``names`` when given), values and availability
-    unchanged. A series in two stores is refused; the reconstructed flag is kept."""
-    out = pit.PitStore()
+def merged_store(*vintage_sets, names=None) -> pit.PitStore:
+    """One ``PitStore`` holding the series of every vintage set (a ``marketdata.vintages`` set and an
+    ``ops.vintages.Vintages``; only ``names`` when given), built by each set's own ``pit_store(store=...)``. A series
+    in two sets is refused."""
     seen: set = set()
-    keep = None if names is None else set(names)
-    for st in stores:
-        for s in st.names():
-            if keep is not None and s not in keep:
-                continue
-            if s in seen:
-                raise pit.PitError(f"{s}: in two stores")
-            seen.add(s)
-            out.add(s, st._period[s], st._value[s], available=st._available[s], reconstructed=st._reconstructed)
+    for v in vintage_sets:
+        mine = set(v.names()) if hasattr(v, "names") else {k[0] for k in v.versions}
+        if names is not None:
+            mine &= set(names)
+        clash = seen & mine
+        if clash:
+            raise pit.PitError(f"{sorted(clash)[0]}: in two stores")
+        seen |= mine
+    out = pit.PitStore()
+    for v in vintage_sets:
+        v.pit_store(store=out, names=names)
     return out
 
 
-def _first_seen(window: pit.Window, dates: np.ndarray, extra=None) -> np.ndarray:
+def _first_seen(window, store: pit.PitStore, dates: np.ndarray, extra=None) -> np.ndarray:
     out = np.full(len(dates), np.datetime64("NaT"), dtype="datetime64[D]")
-    for name in window._store.names():
+    for name in store.names():
         for t, d in enumerate(dates):
             p, _, a = window.as_of_with_availability(name, d.astype(object))
             if p.size:
@@ -70,8 +72,8 @@ def _first_seen(window: pit.Window, dates: np.ndarray, extra=None) -> np.ndarray
     return out
 
 
-def build_night(window: pit.Window, night: date, *, vintages, spec, contracts: dict, declared=None, events=None,
-                calendars: dict | None = None, fence=None) -> NightPanel:
+def build_night(window, store: pit.PitStore, night: date, *, vintages, spec, contracts: dict, declared=None,
+                events=None, calendars: dict | None = None, fence=None) -> NightPanel:
     """The member's panel through ``night``, read through ``window`` only. ``vintages``: the vendor
     ``marketdata.vintages`` set (instruments and the decision clock; its data are read through ``window``);
     ``spec``: the member's ``VendorPanelSpec`` (its end is set to ``night``); ``declared``: its
@@ -80,8 +82,8 @@ def build_night(window: pit.Window, night: date, *, vintages, spec, contracts: d
     from . import declared as DC
     from . import vendor_panel as VP
     fence = fence or default_fence()
-    if not isinstance(window, pit.Window):
-        raise pit.AccessError("build_night reads through the attempt's window")
+    if not hasattr(window, "as_of_with_availability") or window.data_hash() != store.data_hash():
+        raise pit.AccessError("build_night reads through the attempt's window over this store")
     spec = dataclasses.replace(spec, end=night)
     domains = sorted({vintages.instruments[iid].domain for ds in spec.domains for iid in ds.instruments})
     for d in domains:
@@ -91,12 +93,12 @@ def build_night(window: pit.Window, night: date, *, vintages, spec, contracts: d
                      windows={d: window for d in domains})
     ev_seen = None
     if declared is not None:
-        dec = DC.build(panel, window._store, declared, events=events, caller=window.caller, fence=fence, calendars=calendars,
+        dec = DC.build(panel, store, declared, events=events, caller=window.caller, fence=fence, calendars=calendars,
                        window=window)
         panel = panel.with_declared(dec)
         if events is not None and declared.events:
             ev_seen = _event_seen(panel.dates, declared, events)
-    return NightPanel(panel, int(panel.fence), _first_seen(window, panel.dates, ev_seen))
+    return NightPanel(panel, int(panel.fence), _first_seen(window, store, panel.dates, ev_seen))
 
 
 def _event_seen(dates: np.ndarray, declared, events) -> np.ndarray:

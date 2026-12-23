@@ -1078,10 +1078,14 @@ class Vintages:
     captures: int
     not_public: int = 0      # vintages dropped because they were released before the source's ``public_from``
 
-    def pit_store(self) -> PitStore:
-        st = PitStore()
+    def pit_store(self, store: PitStore | None = None, names=None) -> PitStore:
+        """The PIT store; ``store``: add into an existing store (hte.forward_night's merged store), ``names``: only
+        these series."""
+        st = PitStore() if store is None else store
         by: dict = {}
         for (s, p), vs in self.versions.items():
+            if names is not None and s not in names:
+                continue
             per_day = {}
             for d, v, _ in vs:
                 per_day[d] = v

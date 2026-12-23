@@ -41,22 +41,23 @@ def world(tmp_path_factory):
     it, files = V.capture_event_intent(ops, raw, datetime(2018, 1, 1, tzinfo=UTC))
     ledger.write([it], "capture", files)
     ev = V.event_table(ledger, {ops.id: ops})
-    dstore = V.vintages(ledger, {cpi.id: cpi}, ev).pit_store()
+    dvint = V.vintages(ledger, {cpi.id: cpi}, ev)
+    dstore = dvint.pit_store()
     fs = FP.fixture_store(tmp / "store", ("XA", "XB"), first_year=2016, last_year=2020)
     spec = VP.VendorPanelSpec(fs.source_id, (VP.DomainSpec("commodity", ("SYN_XA", "SYN_XB")),), START, END,
                               fixture_seed=0)
     dspec = DC.DeclaredSpec(series=("us_cpi",), events=(("treasury_ops", "auction", "size"),))
-    return fs, spec, dspec, dstore, ev
+    return fs, spec, dspec, dstore, ev, dvint
 
 
 def test_one_window_over_the_merged_store_gives_the_normal_build(world):
-    fs, spec, dspec, dstore, ev = world
+    fs, spec, dspec, dstore, ev, dvint = world
     base = VP.build(fs.vintages, spec, contracts=fs.contracts, fence=FP.FENCE)
     base_dec = DC.build(base, dstore, dspec, events=ev, fence=FENCE)
-    merged = FN.merged_store(fs.vintages.pit_store(), dstore)
+    merged = FN.merged_store(fs.vintages, dvint)
     win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
         START - timedelta(days=DC.LOOKBACK_DAYS), END)
-    night = FN.build_night(win, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
+    night = FN.build_night(win, merged, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
                            events=ev, fence=FENCE)
     p = night.panel
     assert night.fence_row == base.fence and (p.dates == base.dates).all()
@@ -68,11 +69,11 @@ def test_one_window_over_the_merged_store_gives_the_normal_build(world):
 
 
 def test_first_seen_by_row_is_the_latest_input_availability_known_at_the_row(world):
-    fs, spec, dspec, dstore, ev = world
-    merged = FN.merged_store(fs.vintages.pit_store(), dstore)
+    fs, spec, dspec, dstore, ev, dvint = world
+    merged = FN.merged_store(fs.vintages, dvint)
     win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
         START - timedelta(days=DC.LOOKBACK_DAYS), END)
-    night = FN.build_night(win, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
+    night = FN.build_night(win, merged, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
                            events=ev, fence=FENCE)
     fsr, dates = night.first_seen_by_row, night.panel.dates.astype("datetime64[D]")
     assert not np.isnat(fsr).any() and (fsr <= dates).all()
@@ -84,8 +85,8 @@ def test_first_seen_by_row_is_the_latest_input_availability_known_at_the_row(wor
 
 
 def test_merged_store_refuses_a_collision_and_build_night_needs_a_window(world):
-    fs, spec, dspec, dstore, ev = world
+    fs, spec, dspec, dstore, ev, dvint = world
     with pytest.raises(pit.PitError, match="two stores"):
-        FN.merged_store(dstore, dstore)
+        FN.merged_store(dvint, dvint)
     with pytest.raises(pit.AccessError):
-        FN.build_night(object(), END, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
+        FN.build_night(object(), dstore, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
