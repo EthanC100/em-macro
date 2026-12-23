@@ -1,0 +1,802 @@
+[
+ {
+  "scenario": "D13",
+  "rep": 100100,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 2,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100101,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100102,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 2,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100103,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 3,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100104,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 1,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100105,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100106,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 4,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100107,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 1,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100108,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 3,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100109,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100110,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100111,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 1,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100112,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100113,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 4,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100114,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100115,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 2,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100116,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 5,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100117,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 1,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100118,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13",
+  "rep": 100119,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 1,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100100,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100101,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100102,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100103,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100104,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100105,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100106,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100107,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100108,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100109,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100110,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100111,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100112,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100113,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100114,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100115,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100116,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100117,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100118,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D13null",
+  "rep": 100119,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 300
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100100,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 437
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100101,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 483
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100102,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 471
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100103,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 483
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100104,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 470
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100105,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 502
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100106,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 482
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100107,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 507
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100108,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 493
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100109,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 459
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100110,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 479
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100111,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 491
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100112,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 475
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100113,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 466
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100114,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 485
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100115,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 486
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100116,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 462
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100117,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 489
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100118,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 450
+ },
+ {
+  "scenario": "D07a",
+  "rep": 100119,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 509
+ },
+ {
+  "scenario": "D01",
+  "rep": 100100,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 460
+ },
+ {
+  "scenario": "D01",
+  "rep": 100101,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 484
+ },
+ {
+  "scenario": "D01",
+  "rep": 100102,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 476
+ },
+ {
+  "scenario": "D01",
+  "rep": 100103,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 442
+ },
+ {
+  "scenario": "D01",
+  "rep": 100104,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 491
+ },
+ {
+  "scenario": "D01",
+  "rep": 100105,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 483
+ },
+ {
+  "scenario": "D01",
+  "rep": 100106,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 503
+ },
+ {
+  "scenario": "D01",
+  "rep": 100107,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 491
+ },
+ {
+  "scenario": "D01",
+  "rep": 100108,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 493
+ },
+ {
+  "scenario": "D01",
+  "rep": 100109,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 478
+ },
+ {
+  "scenario": "D01",
+  "rep": 100110,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 434
+ },
+ {
+  "scenario": "D01",
+  "rep": 100111,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 497
+ },
+ {
+  "scenario": "D01",
+  "rep": 100112,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 489
+ },
+ {
+  "scenario": "D01",
+  "rep": 100113,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 509
+ },
+ {
+  "scenario": "D01",
+  "rep": 100114,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 480
+ },
+ {
+  "scenario": "D01",
+  "rep": 100115,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 488
+ },
+ {
+  "scenario": "D01",
+  "rep": 100116,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 492
+ },
+ {
+  "scenario": "D01",
+  "rep": 100117,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 467
+ },
+ {
+  "scenario": "D01",
+  "rep": 100118,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 477
+ },
+ {
+  "scenario": "D01",
+  "rep": 100119,
+  "agree": true,
+  "m2_matches": true,
+  "m2_y10": 0.0,
+  "rejections_y10": 0,
+  "false_y10": 0,
+  "enrolled": 470
+ }
+]
