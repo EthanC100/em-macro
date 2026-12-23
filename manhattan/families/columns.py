@@ -345,6 +345,14 @@ DECLARED_MEASURES = {
         "period": "period_end (the week), usable from MoF's release (Thursday 08:50 JST)",
         "read_by": ("B2-F61",),
     },
+    "drought_monitor": {
+        "measure": "USDA Ag in Drought (US Drought Monitor): percent of the crop's production area in D1-D4 (in "
+                   "drought; D0 excluded), as the WEEK-ON-WEEK CHANGE in percentage points of first-published "
+                   "releases; columns corn, soybeans, wheat = WINTER wheat (ZW is SRW; B7-F276's winter-wheat pasture)",
+        "not": "D0-D4; CONUS area; spring or durum wheat; the share's level",
+        "period": "the valid Tuesday; known from the Thursday 08:30 ET release",
+        "read_by": ("B3-F184", "B7-F276"),
+    },
 }
 
 

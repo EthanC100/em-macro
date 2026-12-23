@@ -136,3 +136,5 @@ def test_declared_measures_are_pinned_and_match_the_catalogue():
     assert "headline CPI" in DC.DECLARED_MEASURES["cleveland_nowcast"]["measure"]
     assert "current quarter" in doc["data"]["cleveland_nowcast"]["description"]
     assert "foreign bonds" in doc["data"]["jp_mof_flows"]["description"]
+    assert "change on the week" in doc["data"]["drought_monitor"]["description"]
+    assert "WEEK-ON-WEEK CHANGE" in DC.DECLARED_MEASURES["drought_monitor"]["measure"]
