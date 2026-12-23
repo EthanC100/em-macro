@@ -10,11 +10,11 @@ Mapping version `m02-map/1`; catalogue SHA-256 `50538f803872abdc03a74072c241c493
 |---|---|---|
 | families | 50 | mechanisms with a predicted sign (AF-) |
 | scientific classes | 50 | after merging economic duplicates and mirror pairs |
-| hypotheses | 77 | family x domain x universe (AH-) |
-| variants | 2022 | grid points (AV-), all adaptive |
-| primary executables | 2022 | one per variant; the family portfolio's inputs |
-| executables | 153936 | variant x universe x cost model x sizing (XB-); compute only |
-| unique executables | 153936 | distinct XB- identities |
+| hypotheses | 78 | family x domain x universe (AH-) |
+| variants | 2046 | grid points (AV-), all adaptive |
+| primary executables | 2046 | one per variant; the family portfolio's inputs |
+| executables | 155088 | variant x universe x cost model x sizing (XB-); compute only |
+| unique executables | 155088 | distinct XB- identities |
 | identity duplicates | 0 | XB- registered twice |
 
 Economic duplicates across families: none. Mirror pairs (same economics, opposite sign): none. Behavioural aliases need data and are measured by HTE at run time; they are not estimated here.
@@ -26,7 +26,7 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | commodities_daily | 33504 |
 | dm_rates_daily | 35856 |
 | em_rates_daily | 27552 |
-| fx_daily | 49152 |
+| fx_daily | 50304 |
 | gold_daily | 7872 |
 
 ## By signal kind (hypotheses)
@@ -35,7 +35,7 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 |---|---|
 | event_window | 2 |
 | scheduled_window | 27 |
-| series_ts | 35 |
+| series_ts | 36 |
 | series_xs | 1 |
 | signed_window | 4 |
 | spread_ts | 8 |
@@ -52,7 +52,7 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 | B1-F06 | `AF-14de07b1267581b9` | + | flow | 2 | 72 | 72 | 6912 | Bond-index inclusion flows into effective dates |
 | B1-F07 | `AF-dd39bf22e75119d1` | - | flow | 1 | 12 | 12 | 1152 | Dividend repatriation season weakens payout-heavy currencies |
 | B1-F08 | `AF-84836b9bb6123cfa` | + | flow | 3 | 78 | 78 | 7488 | Foreign portfolio flows persist and move prices |
-| B1-F09 | `AF-52c2a0f953d0b998` | - | flow | 3 | 72 | 72 | 6912 | Crowded speculative positioning unwinds |
+| B1-F09 | `AF-52c2a0f953d0b998` | - | flow | 4 | 96 | 96 | 8064 | Crowded speculative positioning unwinds |
 | B1-F10 | `AF-c7d3b1e8feb27c52` | + | flow | 1 | 54 | 54 | 5184 | Asian exporters sell dollars into month end |
 | B1-F11 | `AF-60dba332db4e8e93` | + | informational | 2 | 40 | 40 | 3840 | Currencies underreact to changes in rate differentials |
 | B1-F12 | `AF-342cba3ac6c53ffb` | + | flow | 1 | 32 | 32 | 1536 | Japanese fiscal-year-end repatriation |
@@ -101,13 +101,13 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | domain | families | hyp./family | variants/hyp. | bindings/variant | hypotheses | variants (= primary executables) | executables | batch 1 families | batch 1 executables |
 |---|---|---|---|---|---|---|---|---|---|
-| fx_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 13 | 61440 |
+| fx_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 13 | 62592 |
 | dm_rates_daily | 70 | 2.5 | 100 | 10 | 175 | 17500 | 175000 | 11 | 36624 |
 | em_rates_daily | 60 | 2.5 | 100 | 10 | 150 | 15000 | 150000 | 6 | 17952 |
 | commodities_daily | 110 | 2.5 | 100 | 10 | 275 | 27500 | 275000 | 15 | 30048 |
 | gold_daily | 20 | 2.5 | 100 | 10 | 50 | 5000 | 50000 | 5 | 7872 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 1.5 | 100 | 10 | 60 | 6000 | 60000 | 0 | 0 |
-| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 153936 |
+| **total** | 410 |  |  |  | 985 | 98500 | **985000** | 50 | 155088 |
 
 ## By mechanism class (families)
 
@@ -123,12 +123,12 @@ Economic duplicates across families: none. Mirror pairs (same economics, opposit
 
 | quantity | value |
 |---|---|
-| hypotheses_per_family | 1.54 |
-| variants_per_hypothesis | 26.3 |
-| bindings_per_variant | 76.13 |
-| executables_per_family | 3079 |
-| families_needed | 325 |
+| hypotheses_per_family | 1.56 |
+| variants_per_hypothesis | 26.2 |
+| bindings_per_variant | 75.8 |
+| executables_per_family | 3102 |
+| families_needed | 323 |
 | batches_of_50 | 7 |
-| variants_at_target | 13135 |
-| primary_executables_at_target | 13135 |
-| hypotheses_at_target | 500 |
+| variants_at_target | 13193 |
+| primary_executables_at_target | 13193 |
+| hypotheses_at_target | 503 |

@@ -219,6 +219,20 @@
      "track": null,
      "universe": "U_G10FX9",
      "variants": 45
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2160,
+     "executables_sha256": "806e4e7d72f398da3263ee6037e493f13a48df7127aa458f76d733581cc0b740",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
+     "id": "AH-9bdbd0cf0646b22d",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_G10FX9~SR1[-NOK-SEK]",
+     "variants": 45
     }
    ],
    "sign": "-"
@@ -273,13 +287,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 37296,
-  "executables_unique": 37296,
+  "executables": 39456,
+  "executables_unique": 39456,
   "families": 8,
-  "hypotheses": 18,
+  "hypotheses": 19,
   "identity_duplicates": 0,
-  "primary_executables": 777,
+  "primary_executables": 822,
   "scientific_classes": 8,
-  "variants": 777
+  "variants": 822
  }
 }

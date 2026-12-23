@@ -21,8 +21,8 @@ Mapping version `m02-map/1`; catalogue SHA-256 `ff4471a032cc2319a5df0470132077de
 
 ## Batches 1 to 3 together: duplicates and mirrors across batches
 
-- **coarse**: 199 families, 199 scientific classes, 383232 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 199 families, 199 scientific classes, 809136 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 199 families, 199 scientific classes, 386688 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 199 families, 199 scientific classes, 817008 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -140,22 +140,22 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 3 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 199 families and 383232 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 199 families and 386688 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 47 | 120864 |
+| fx_daily | 110 | 275000 | 47 | 124320 |
 | dm_rates_daily | 70 | 175000 | 40 | 88512 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 85 | 122688 |
 | gold_daily | 20 | 50000 | 15 | 19392 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 199 families and 809136 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 199 families and 817008 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 47 | 215136 |
+| fx_daily | 110 | 275000 | 47 | 223008 |
 | dm_rates_daily | 70 | 175000 | 40 | 194976 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 85 | 305136 |

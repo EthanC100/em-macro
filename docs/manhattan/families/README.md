@@ -44,21 +44,21 @@ Two executable counts are shown: with each hypothesis's **declared** bindings (i
 
 | density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
 |---|---|---|---|---|---|---|---|---|---|
-| coarse | 297 | 387 | 9,270 | 70,884 | 567,072 | 7.65 | 24.0 | 24 (192) | 2.52 |
-| coarse without the 10 weakest | 287 | 375 | 9,032 | 69,240 | 553,920 | 7.67 | 24.1 | 24 (192) | 2.52 |
-| dense | 297 | 387 | 20,470 | 147,060 | 1,176,480 | 7.18 | 52.9 | 60 (360) | 2.86 |
-| dense without the 10 weakest | 287 | 375 | 19,956 | 143,616 | 1,148,928 | 7.20 | 53.2 | 60 (360) | 2.86 |
-| cap 200 | 297 | 387 | 26,740 | 185,940 | 1,487,520 | 6.95 | 69.1 | 60 (600) | 2.86 |
-| cap 200 without the 10 weakest | 287 | 375 | 26,148 | 182,028 | 1,456,224 | 6.96 | 69.7 | 60 (600) | 2.86 |
+| coarse | 297 | 391 | 9,366 | 71,460 | 571,680 | 7.63 | 24.0 | 24 (192) | 2.52 |
+| coarse without the 10 weakest | 287 | 379 | 9,128 | 69,816 | 558,528 | 7.65 | 24.1 | 24 (192) | 2.52 |
+| dense | 297 | 391 | 20,679 | 148,314 | 1,186,512 | 7.17 | 52.9 | 60 (360) | 2.86 |
+| dense without the 10 weakest | 287 | 379 | 20,165 | 144,870 | 1,158,960 | 7.18 | 53.2 | 60 (360) | 2.86 |
+| cap 200 | 297 | 391 | 26,949 | 187,194 | 1,497,552 | 6.95 | 68.9 | 60 (600) | 2.86 |
+| cap 200 without the 10 weakest | 287 | 379 | 26,357 | 183,282 | 1,466,256 | 6.95 | 69.5 | 60 (600) | 2.86 |
 
-**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 297 families, 20,470 variants (= primary executables), **1,176,480 executables** under `m02-bind/1`, about 57 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
+**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 297 families, 20,679 variants (= primary executables), **1,186,512 executables** under `m02-bind/1`, about 57 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
 
-**Levers from the dense set without the 10 weakest, declared bindings** (287 families, 19,956 variants, 143,616 executables). Each lever is applied alone.
+**Levers from the dense set without the 10 weakest, declared bindings** (287 families, 20,165 variants, 144,870 executables). Each lever is applied alone.
 
 | lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |
 |---|---|---|---|---|
-| (a) more families | 1,999 families at 500 executables each, so 1,712 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
-| (b) denser grids | 371 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 182,028 | on average about 484 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
+| (a) more families | 1,982 families at 505 executables each, so 1,695 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
+| (b) denser grids | 367 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 183,282 | on average about 485 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
 | (c) more bindings | 50 bindings per variant at dense (38 at the cap), against 7.2 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
 
 Compute per one million executables, whichever lever produces them:
@@ -913,15 +913,15 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at chat 03's 5fcf714; feature views and DM auctions read), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's 1cdda9bc), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 213 | 55.0% |
-| variants | 20,470 | 11,729 | 57.3% |
-| executables | 1,176,480 | 651,216 | 55.4% |
+| hypotheses | 391 | 223 | 57.0% |
+| variants | 20,679 | 12,258 | 59.3% |
+| executables | 1,186,512 | 680,448 | 57.3% |
 
-183 families, 256 HTE specs, 43,676 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+189 families, 268 HTE specs, 46,112 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -929,12 +929,12 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | declared series unserved: manual capture | 32 | 56,496 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
-| declared series unserved: not captured | 10 | 17,712 |
 | declared series unserved: licensed | 8 | 15,792 |
-| record calendar or holiday anchor | 5 | 9,840 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| record calendar served only in part (blocked by chat 02's judgement) | 2 | 6,336 |
-| declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
+| declared series with no point-in-time source (02-D27) | 2 | 6,720 |
+| record calendar structurally unservable (chat 03) | 3 | 4,656 |
+| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
+| declared series unserved: not captured | 3 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
@@ -942,11 +942,11 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 300 | 77.5% |
-| variants | 20,470 | 16,642 | 81.3% |
-| executables | 1,176,480 | 937,824 | 79.7% |
+| hypotheses | 391 | 310 | 79.3% |
+| variants | 20,679 | 17,171 | 83.0% |
+| executables | 1,186,512 | 967,056 | 81.5% |
 
-237 families, 367 HTE specs, 62,516 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+242 families, 379 HTE specs, 64,952 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -954,18 +954,49 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
 | declared series unserved: licensed | 13 | 27,024 |
-| declared series unserved: not captured | 10 | 17,712 |
-| record calendar or holiday anchor | 5 | 9,840 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| record calendar served only in part (blocked by chat 02's judgement) | 2 | 6,336 |
-| declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
+| declared series with no point-in-time source (02-D27) | 2 | 6,720 |
+| record calendar structurally unservable (chat 03) | 3 | 4,656 |
+| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
+| declared series unserved: not captured | 3 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
-**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 194,976 (never servable: manual capture
-61,680; EM swaps 58,944; outside the subscription 44,832; licensed 27,024, B2-F68's MSCI weight changes now
-included; no free fixing or adapter 2,496) − 6,912 (long-history engine) = **974,592**. That is 968,256 if the two
-blocked partial calendars (Peru's mining tax, the Indian gold festivals) are never completed.
+**Registered total.** 02-D26 and 02-D27 register four SR/1 restricted hypotheses (B1-F09 and B8-F295 on
+U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~SR1[-COP-THB]): 391 hypotheses,
+20,679 variants, **1,186,512** executables registered; 388 hypotheses, 20,535 variants and 1,179,600 executables
+screened (B7-F270 excluded).
+
+**HTE-servable ceiling once every temporary block clears:** 1,186,512 − 209,664 (never servable: manual capture
+61,680; EM swaps 58,944; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656
+(index inclusions, syndications); the SR/1 parents of the four restricted hypotheses 10,032 (not_published 3,312,
+no_pit_source 6,720), which run restricted instead and so are screenable through SR/1; no free fixing or adapter
+2,496) − 6,912 (long-history engine) = **969,936**. Every partial-calendar judgement is lifted.
+
+**Second round of 2026-12-23 (chat 03's c7730a8 and 4b7ffb5).**
+- 02-D27 (approved narrowly): `no_pit_source` joins `not_published` as a structural SR/1 reason, typed by chat 03
+  only (IP TH). SR1_RULE records it. "Access refused" or any untyped reason never restricts (test).
+- Chat 03 typed `cot_tff:SEK`/`NOK` not_published and `industrial_production:TH` no_pit_source: the three ~SR1
+  hypotheses above are registered and convert.
+- Served and converting: partners (BIS weights, view `partners`, B4-F218), the ECB purchase calendar (B3-F197),
+  tot_index (IMF CTOT, vintage-exempt, B1-F05), OPEC meetings (B1-F18), all three gold festivals (B1-F39), Peru's
+  SUNAT dates (B2-F56), IP CO from 2006.
+- Index inclusions (B1-F06 FX) and syndications (B2-F75) are never servable: chat 03's calendar answer types them
+  no_complete_free_archive and mechanism_needs_unavailable_mandate_dates (53a97361), read structurally.
+- current_account CO and TH are typed no_pit_source by chat 03 (TH failed the master's validation guard): B2-F53
+  runs on U_EMFX_IT10~SR1[-COP-THB], and the converter's own latest-only list is empty.
+- Every rule calendar served with a country attribute is read per instrument, as F2 does for DM auctions: B2-F56
+  CLP@CL and PEN@PE, B2-F55 MXN@MX and PHP@PH, B2-F67 THB@TH and TRY@TR. Before this, B2-F55 and B2-F67 read one
+  pooled calendar, so each currency also traded the other country's dates (ids change, counts do not).
+- B2-F102 (weather windows) reads each crop's own window end through chat 03's two-pair filter (1cdda9bc): KC
+  `@window=kc_frost,edge=end`, ZC `@window=zc_pollination,edge=end` (`RECORD_ATTR`). Before this, the calendar
+  pooled both crops' starts and ends.
+- Bundles reading a feature view declare its inputs in the manifest (breakeven_10y for inflbeta, the CME limit
+  schedule per root for limit, the BIS weight names of the partners answer), because the screen attaches only the
+  manifest's declared names (chat 03).
+- columns.partners reads its partner set from chat 03's answer (chat 04's H1: every H.10 area in the BIS broad
+  matrix plus the US; DKK and HKD through their H.10 series h10_per_usd:DKK/HKD, never dropped). At 53a97361 each
+  answer declares 21 weight names plus the two H.10 series, all in the bundle's declared names.
 
 **Changes of 2026-12-23 (master's queue).**
 - Feature views `downbeta`, `inflbeta` and `limit` are served (chat 03, 4b74042): `PANEL_VIEWS_SERVED` holds all
@@ -1001,22 +1032,11 @@ U_G10FX9 (3,312 executables) move from converting to never servable, which is th
 928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. 02-D26 (above) restricts them to
 U_G10FX9~SR1[-NOK-SEK] once chat 03 types the two refs not_published.
 
-**The 36,768 temporarily blocked executables after the re-export, by blocker (chat 03's adapter priority):**
+**The 2,880 temporarily blocked executables after the re-export:**
 
 | executables | blocker | families | what unblocks it |
 |---|---|---|---|
-| 5,760 | `h10_logfx:partners` not served yet | B4-F218 | chat 03's partners view on BIS weights (933bb735) |
-| 4,608 | partial calendar `mining_tax_dates` (Chile only) | B2-F56 | Peru's SUNAT due dates (above) |
-| 4,608 | record calendar `ecb_purchase_dates` | B3-F197 | chat 03's purchase_calendar@bank=ecb (933bb735) |
-| 3,840 | `industrial_production` not captured (CO, TH) | B2-F54 | CO from 2006 (DANE vintages); TH rejected: SR/1 only if typed not_published |
-| 3,456 | record calendar `index_inclusion_dates` (manual capture) | B1-F06 (FX) | index providers' announcement dates (conditional) |
-| 3,312 | `cot_tff` SEK/NOK (CFTC publishes none) | B1-F09, B8-F295 | chat 03 types them not_published: SR/1 (02-D26) |
-| 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed or unfound EM sources | B1-F11 | RBNZ B2 download; the free keys |
-| 2,880 | `current_account` CO/TH latest-only (look-ahead) | B2-F53 (IT10) | first-release vintages for CO and TH |
-| 1,920 | `tot_index` not captured | B1-F05 | IMF CTOT (price-based, low-revision: exempt) |
-| 1,728 | partial calendar `gold_festival_dates` (Lunar New Year only) | B1-F39 | the Indian festivals (spec sent to chat 03) |
-| 1,200 | record calendar `syndication_dates` (manual capture) | B2-F75 | DMO mandate dates (conditional) |
-| 576 | record calendar `opec_dates` (manual capture) | B1-F18 | OPEC meeting dates (coming from chat 03) |
+| 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed or unfound EM sources | B1-F11 | RBNZ B2 download; the free keys (Ethan) |
 
 Groups from master's list that are not temporary here:
 - `em_real_5y`, `em_auction_dates`, and the EM-rates parts of `rating_actions` and `em_eurobond_dates` are read only

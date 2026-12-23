@@ -12,19 +12,19 @@ Mapping version `m02-map/1`; catalogue SHA-256 `6c3a181d31d5098f25ba917a227f9dd4
 |---|---|---|
 | families | 8 | 8 |
 | scientific_classes | 8 | 8 |
-| hypotheses | 18 | 18 |
-| variants | 432 | 777 |
-| primary_executables | 432 | 777 |
-| executables | 20736 | 37296 |
-| executables_unique | 20736 | 37296 |
+| hypotheses | 19 | 19 |
+| variants | 456 | 822 |
+| primary_executables | 456 | 822 |
+| executables | 21888 | 39456 |
+| executables_unique | 21888 | 39456 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 8 together: duplicates and mirrors across batches
 
-- **coarse**: 297 families, 297 scientific classes, 567072 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 384 hypotheses, 9198 variants, 563616 executables; executables_sha256 `b4c8c834c4289a7a3d305f8d6fa967bb360fa02868d56ff6e5f1d2443bf331d7`.
-- **dense**: 297 families, 297 scientific classes, 1176480 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 384 hypotheses, 20326 variants, 1169568 executables; executables_sha256 `cc9cffb3de96ec3cb5e0f95d236cb40adc10596ddb69a54469084c0cfc37ed2a`.
+- **coarse**: 297 families, 297 scientific classes, 571680 executables. Economic duplicates: none. Mirror pairs: none.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 9294 variants, 568224 executables; executables_sha256 `931c3e9340fa6b05db52c5736589b05f124d8528d9e041c8c5df8a7b672dc4d9`.
+- **dense**: 297 families, 297 scientific classes, 1186512 executables. Economic duplicates: none. Mirror pairs: none.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 296 families, 388 hypotheses, 20535 variants, 1179600 executables; executables_sha256 `661f8ae6e476e476626562495b18383e0a7d679fbe5438941cdb4c0f56101150`.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -34,14 +34,14 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 |---|---|---|
 | commodities_daily | 10368 | 18384 |
 | dm_rates_daily | 4608 | 8304 |
-| fx_daily | 5760 | 10608 |
+| fx_daily | 6912 | 12768 |
 
 ## By signal kind (hypotheses)
 
 | kind | hypotheses |
 |---|---|
 | scheduled_window | 3 |
-| series_ts | 3 |
+| series_ts | 4 |
 | series_xs | 12 |
 
 ## By mechanism class (families)
@@ -62,29 +62,29 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | B8-F292 | `AF-302b15bb711fc661` | - | risk_premium | 3 | 72 / 3456 | 144 / 6912 | Coskewness with equities earns a premium |
 | B8-F293 | `AF-9c9982142d7258c0` | - | flow | 3 | 72 / 3456 | 96 / 4608 | Short-term reversal across futures and currencies |
 | B8-F294 | `AF-23b2ef73065af3e8` | - | flow | 2 | 48 / 2304 | 72 / 3456 | Speculators pay for immediacy in commodity futures |
-| B8-F295 | `AF-a374bc2205e41c42` | - | flow | 2 | 48 / 2304 | 90 / 4320 | Leveraged funds' flows in Treasury and currency futures reverse |
+| B8-F295 | `AF-a374bc2205e41c42` | - | flow | 3 | 72 / 3456 | 135 / 6480 | Leveraged funds' flows in Treasury and currency futures reverse |
 | B8-F296 | `AF-c1035552f22755c1` | + | structural | 2 | 48 / 2304 | 90 / 4320 | Heating-season calendar spreads tighten |
 | B8-F297 | `AF-dc0a03c71b20569d` | - | structural | 1 | 24 / 1152 | 45 / 2160 | The old-crop premium collapses at the crop switch |
 
 ## Campaign plan with batches 1 to 8 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 297 families and 567072 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 297 families and 571680 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 71 | 176928 |
-| dm_rates_daily | 70 | 175000 | 64 | 131904 |
+| fx_daily | 110 | 275000 | 71 | 180384 |
+| dm_rates_daily | 70 | 175000 | 64 | 133056 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 128 | 199200 |
 | gold_daily | 20 | 50000 | 22 | 27264 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 297 families and 1176480 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 297 families and 1186512 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 71 | 332544 |
-| dm_rates_daily | 70 | 175000 | 64 | 282864 |
+| fx_daily | 110 | 275000 | 71 | 340416 |
+| dm_rates_daily | 70 | 175000 | 64 | 285024 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 128 | 448656 |
 | gold_daily | 20 | 50000 | 22 | 59808 |

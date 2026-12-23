@@ -52,7 +52,7 @@ def test_conversion_is_deterministic_and_lists_every_hypothesis():
     n_uni = sum(1 + (len(h.get("alt_universes") or []) if h["domain"] in HB.HTE_DOMAIN else 0)
                 for f in doc["families"] for h in C.live_hypotheses(f))
     n_sr1 = sum(len(C.sr1_universes(h, doc)) for f in doc["families"] for h in C.live_hypotheses(f))
-    assert n_sr1 == 7 and len(m1["rows"]) == n_uni + n_sr1
+    assert n_sr1 == 11 and len(m1["rows"]) == n_uni + n_sr1     # 7 + 02-D26 (B1-F09, B8-F295) + 02-D27 (B2-F54, B2-F53)
     assert all(r["converted"] or r["reason"] for r in m1["rows"])
 
 
@@ -500,7 +500,7 @@ def test_partial_calendars_and_the_coupon_substitution():
                         keys={"B2-F55", "B2-F56", "B2-F68"})
     rows = {r["key"]: r for r in man["rows"]}
     assert rows["B2-F55"]["converted"] and rows["B2-F55"]["template"] == "fam_recwin"
-    assert rows["B2-F56"]["reason"].startswith("partial calendar")
+    assert rows["B2-F56"]["converted"]                      # Peru's SUNAT dates served (chat 03, febb040)
     assert HB.bucket(rows["B2-F68"]["reason"]) == "declared series unserved: licensed"     # master, 2026-12-22
     assert HB.DECLARED_NAMES["ust_coupon_sizes"] == "ust_refunding_sizes" and not HB.REJECTED_PROXIES
 
@@ -530,7 +530,7 @@ def test_central_bank_meeting_windows_read_the_instruments_own_bank():
            zip([r for r in man["rows"] if r["converted"]], b)}
     assert cal["U_RX1"] == ["event:cb_decisions:meeting@bank=ecb"]
     assert cal["U_GILT1"] == ["event:cb_decisions:meeting@bank=boe"]
-    assert HB.PARTIAL_CALENDARS["record:gold_festival_dates"][0] == "block"
+    assert HB.PARTIAL_CALENDARS["record:gold_festival_dates"][0] == "accept"      # all three festivals served
 
 
 def test_msci_review_family_is_never_servable_licensed():
@@ -771,7 +771,7 @@ def test_sr1_reads_no_returns_and_is_deterministic(monkeypatch):
         return out
     first, second = ids(), ids()
     monkeypatch.setattr(builtins, "open", real_open)
-    assert first == second and len(first) == 7 and all(x[3] for x in first)
+    assert first == second and len(first) == 11 and all(x[3] for x in first)
 
 
 def test_sr1_registered_right_after_parent():
@@ -789,7 +789,7 @@ def test_sr1_registered_right_after_parent():
                     assert hyps[j]["restricted"]["parent"] == h["restricted"]["parent"]
                     j -= 1
                 n += 1
-    assert n == 7
+    assert n == 11
 
 
 def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):
@@ -798,8 +798,9 @@ def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):
     _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B2-F53"})
     by = {r["universe"]: r for r in man["rows"]}
-    assert not by["U_EMFX_IT10"]["converted"] and "latest-only" in by["U_EMFX_IT10"]["reason"]
-    assert by["U_EMFX_IT5"]["converted"]
+    # chat 03 now types CO/TH no_pit_source (53a97361): the IT10 parent is structural and runs as ~SR1[-COP-THB]
+    assert not by["U_EMFX_IT10"]["converted"] and "no_pit_source" in by["U_EMFX_IT10"]["reason"]
+    assert by["U_EMFX_IT10~SR1[-COP-THB]"]["converted"] and by["U_EMFX_IT5"]["converted"]
     monkeypatch.setattr(HB, "SERVED", {**HB.SERVED, "current_account:KR": {**HB.SERVED["current_account:KR"],
                                                                          "vintage": "latest-only"}})
     _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
@@ -921,7 +922,8 @@ def test_batch_8_bundles_run_on_the_post_reexport_panel():
                         keys={f"B8-F{i}" for i in range(290, 298)})
     blocked = [(r["key"], r["universe"]) for r in man["rows"] if not r["converted"]]
     assert blocked == [("B8-F295", "U_G10FX9")]              # cot_tff SEK/NOK: never published (NOT_PUBLISHED)
-    assert len(b) == len(man["rows"]) - 1 == 17
+    assert ("B8-F295", "U_G10FX9~SR1[-NOK-SEK]") in {(r["key"], r["universe"]) for r in man["rows"] if r["converted"]}
+    assert len(b) == len(man["rows"]) - 1 == 18                # 02-D26: it runs on the restricted universe
     cache = _PostCache(_PostPanel(HB.POST_REEXPORT_LAYOUT))
     for x in b:
         p, _, _ = RG_point(x.spec)
@@ -1046,9 +1048,9 @@ def test_not_published_refs_are_unserved_and_a_permanent_block(monkeypatch):
     temporary list), and NA/1 treats a hypothesis reading one as permanently unservable."""
     from manhattan.families import distinct as D
     assert HB.NOT_PUBLISHED == {r for r, x in HB.SERVED.items()
-                                if x.get("kind") == "unserved" and x.get("reason") == "not_published"}
+                                if x.get("kind") == "unserved" and x.get("reason") in HB.STRUCTURAL_UNSERVED}
     _retyped_not_published(monkeypatch)
-    assert HB.NOT_PUBLISHED == {"cot_tff:SEK", "cot_tff:NOK"}
+    assert {"cot_tff:SEK", "cot_tff:NOK"} <= HB.NOT_PUBLISHED and "industrial_production:TH" in HB.NOT_PUBLISHED
     _, man = HB.convert(density="dense", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B1-F09", "B8-F295"})
     hit = [r for r in man["rows"] if not r["converted"] and "not_published" in r["reason"]]
@@ -1067,7 +1069,12 @@ def test_sr1_drops_a_member_whose_series_is_never_published(monkeypatch):
     h = next(h for f in doc["families"] if f["key"] == "B1-F09" for h in f["hypotheses"]
              if h["universe"] == "U_G10FX9")
     ins = doc["universes"]["U_G10FX9"]["instruments"]
-    assert HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins) is None   # not retyped: waits
+    temp = {k: ({**v, "reason": "not_captured"} if k in ("cot_tff:SEK", "cot_tff:NOK") else v)
+            for k, v in HB.SERVED.items()}
+    monkeypatch.setattr(HB, "SERVED", temp)
+    monkeypatch.setattr(HB, "NOT_PUBLISHED", frozenset())
+    assert HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins) is None   # temporary: waits
+    monkeypatch.undo()
     _retyped_not_published(monkeypatch)
     kept = HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins)
     assert kept is not None and set(ins) - set(kept) == {"NOK", "SEK"} and len(kept) == 7
@@ -1173,6 +1180,7 @@ def test_vintage_guard_exempts_only_price_based_low_revision(monkeypatch):
     monkeypatch.setattr(HB, "SERVED", served)
     assert not HB.latest_only("tot_index:AU") and HB.vintage_exempt("tot_index:AU")
     assert HB.latest_only("tot_index:CA") and not HB.vintage_exempt("tot_index:CA")
+    served["current_account:CO"] = {"kind": "series", "name": "current_account:CO", "vintage": "latest-only"}
     assert HB.latest_only("current_account:CO")
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B1-F01"})
@@ -1222,3 +1230,23 @@ def test_no_pit_source_is_structural_for_sr1_and_calendars_typed_structural_are_
                         keys={"B1-F06", "B2-F75"})
     rows = [r for r in man["rows"] if not r["converted"] and "record calendar" in r["reason"]]
     assert {r["key"] for r in rows} == {"B1-F06", "B2-F75"} and all(HB.bucket(r["reason"]) == "record calendar structurally unservable (chat 03)" for r in rows)
+
+
+
+def test_country_attributed_rule_calendars_are_read_per_instrument():
+    """Chat 04's F2 applied to every rule calendar served with a country attribute (chat 02, 2026-12-23): each
+    currency reads only its own country's dates; weather windows read each crop's own window end."""
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B2-F55", "B2-F56", "B2-F67", "B2-F102"})
+    conv = [r for r in man["rows"] if r["converted"]]
+    cal = {r["key"]: x.spec["grid"]["calendar"][0] for r, x in zip(conv, b)}
+    ev = "event:rule_calendars:"
+    assert cal["B2-F56"] == f"FX_USDCLP={ev}mining_tax_dates@country=CL|FX_USDPEN={ev}mining_tax_dates@country=PE"
+    assert cal["B2-F55"] == (f"FX_USDMXN={ev}remittance_peak_dates@country=MX|"
+                             f"FX_USDPHP={ev}remittance_peak_dates@country=PH")
+    assert cal["B2-F67"] == (f"FX_USDTHB={ev}tourism_season_dates@country=TH|"
+                             f"FX_USDTRY={ev}tourism_season_dates@country=TR")
+    # weather windows: each crop's own window, at its end (two-pair filter, chat 03's 1cdda9bc)
+    assert cal["B2-F102"] == (f"KC={ev}weather_windows@window=kc_frost,edge=end|"
+                              f"ZC={ev}weather_windows@window=zc_pollination,edge=end")
+    assert all(c in HB.CALENDAR_CHOICES for c in cal.values())

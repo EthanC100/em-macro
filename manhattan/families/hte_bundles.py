@@ -159,8 +159,9 @@ VINTAGE_RULE = "first_published: every observation of a declared series, the cur
                "its value at the first row its period was known; later revisions are not used"
 # Refs chat 03 serves from latest-only data (no first-release vintages). The converter's VINTAGE_RULE makes every
 # hypothesis a first-release reader, so these are refused wherever they appear. Chat 03 marks them in its catalogue
-# ("vintage": "latest-only"); the explicit set covers chat 04's look-ahead audit (0dd4eec, A4) until it does.
-LATEST_ONLY_REFS = frozenset({"current_account:CO", "current_account:TH"})
+# ("vintage": "latest-only"). The explicit set covered chat 04's look-ahead audit (0dd4eec, A4) until chat 03 typed
+# current_account CO and TH as unserved no_pit_source (53a97361): it is empty now, and SR/1 (02-D27) drops them.
+LATEST_ONLY_REFS: frozenset = frozenset()
 
 
 # Master's decision (2026-12-22): a latest-only series chat 03 flags "latest-only: price-based, low-revision" (built
@@ -207,7 +208,7 @@ NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "p
 # Families whose implemented signal no longer matches their stated mechanism after the interface changes of
 # 2026-12-21 (chat 02's drift self-review, README). They are not converted until the master decides; nothing is
 # changed silently.
-DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22 (EVENT_RULES; quote_convention), see README
+DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22; B2-F102 released 2026-12-23 (chat 03's 1cdda9bc)
 _SERVED_DOC = json.loads(SERVED_PATH.read_text()) if SERVED_PATH.exists() else {}
 CALENDARS = {c: (x["name"] if x["kind"] == "event" else "feat:notice")
              for c, x in _SERVED_DOC.get("calendars", {}).items()
@@ -221,14 +222,23 @@ CB_MEETING_BANK = {"RX": "ecb", "G": "boe"}
 # Record calendars served under one name with a per-instrument attribute (chat 04's F2, master 2026-12-22): each
 # instrument reads ITS OWN entity's dates, never one pooled event. record:dm_auction_dates is chat 03's
 # event:dmo_calendars:auction with attribute country (4c700d3c): Bund <- DE, gilt <- GB, JGB <- JP.
-RECORD_ATTR = {"record:dm_auction_dates": ("country", {"RX": "DE", "G": "GB", "JB": "JP"})}
+# The same holds for every rule calendar served with a country attribute (chat 02, 2026-12-23): each currency reads
+# only its own country's dates (B2-F56 CLP <- CL, PEN <- PE; B2-F55 MXN <- MX, PHP <- PH; B2-F67 THB <- TH,
+# TRY <- TR).
+RECORD_ATTR = {"record:dm_auction_dates": ("country", {"RX": "DE", "G": "GB", "JB": "JP"}),
+               "record:mining_tax_dates": ("country", {"CLP": "CL", "PEN": "PE"}),
+               "record:remittance_peak_dates": ("country", {"MXN": "MX", "PHP": "PH"}),
+               "record:tourism_season_dates": ("country", {"THB": "TH", "TRY": "TR"}),
+               # each crop's own window, at its end (B2-F102; two-pair filter from chat 03's 1cdda9bc)
+               "record:weather_windows": (None, {"KC": "window=kc_frost,edge=end",
+                                                 "ZC": "window=zc_pollination,edge=end"})}
 # Served calendars that cover only part of what a hypothesis's calendar names (chat 02's judgement, 22 December):
 # accepted when the mechanism holds for each kept date type, blocked when the served part changes what is tested.
 PARTIAL_CALENDARS = {
     "record:remittance_peak_dates": ("accept", "Mother's Day and Christmas peaks without school-year starts: each "
                                      "peak is the same remittance mechanism, so fewer peaks test the same idea"),
-    "record:mining_tax_dates": ("block", "Chile only: the hypothesis trades CLP and PEN on their own statutory dates; "
-                                "without Peru's dates the PEN leg never trades, a different universe"),
+    "record:mining_tax_dates": ("accept", "Chile and Peru (SUNAT's annual-return calendar, latest due date by RUC "
+                                "digit; chat 03, febb040): each currency reads its own country's dates"),
     "record:equity_index_review_dates": ("licensed", "dates only: the mechanism is weight INCREASES per country, and "
                                          "the announced weight changes are MSCI's licensed content (master, "
                                          "2026-12-22: never servable)"),
@@ -236,8 +246,8 @@ PARTIAL_CALENDARS = {
                               "each remaining release is the same announcement premium"),
     "record:eia_gas_report_dates": ("accept", "standard Thursdays, holiday weeks left out by a rule fixed in advance: "
                                     "each remaining release is the same announcement premium"),
-    "record:gold_festival_dates": ("block", "Lunar New Year only: the family's festival demand is mostly Indian "
-                                   "(Akshaya Tritiya, Dhanteras); Chinese New Year alone tests a narrower idea"),
+    "record:gold_festival_dates": ("accept", "all three festivals served (Akshaya Tritiya, Dhanteras, Lunar New Year; "
+                                   "chat 03, febb040): the family's full calendar"),
 }
 # Served references chat 02 does not accept as the hypothesis's data (a proxy that changes the mechanism): ref ->
 # reason. They stay unconverted until the named input is served.
@@ -464,11 +474,11 @@ NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI", "AH", "LBS"})
 # Declared refs whose source never publishes the series, so no capture can ever serve them: a permanent,
 # STRUCTURAL block read from chat 03's own typing (reason "not_published"), never from a manual list or a reason's
 # text (02-D26, chat 04's W5). SR/1 drops such a member; if chat 03 ever serves it, the restriction lifts by itself.
-STRUCTURAL_UNSERVED = frozenset({"not_published", "no_pit_source"})
+STRUCTURAL_UNSERVED = frozenset({"not_published", "no_pit_source"})     # 02-D26; 02-D27 (narrow: typed by 03 only)
 # Record calendars chat 03 types as structurally unservable (source_catalogue.STRUCTURAL_REASONS; master 2026-12-23):
 # index inclusions (no complete free archive) and syndications (the mechanism needs mandate dates nobody publishes).
 STRUCTURAL_CALENDAR_REASONS = frozenset({"not_published", "no_pit_source", "no_complete_free_archive",
-                                         "mechanism_needs_unavailable_mandate_dates"})     # 02-D26; 02-D27 (narrow: typed by 03 only)
+                                         "mechanism_needs_unavailable_mandate_dates"})
 NOT_PUBLISHED = frozenset(r for r, x in SERVED.items()
                           if x.get("kind") == "unserved" and x.get("reason") in STRUCTURAL_UNSERVED)
 TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
@@ -1422,13 +1432,15 @@ def _recwin_rows(d, T, ent, ex, rev):
     return np.where(hold, 1.0, np.where(back, -1.0, 0.0))
 
 
-def _attr_calendar(name: str, key: str, by_root: dict) -> str:
+def _attr_calendar(name: str, key: str | None, by_root: dict) -> str:
     """The fam_recwin calendar of an attribute-keyed record calendar: ``name@key=v`` when every root has the same
-    entity, else ``ROOT=name@key=v|...`` (sorted by root), so each column reads only its own entity's dates."""
-    vals = set(by_root.values())
+    entity, else ``ROOT=name@key=v|...`` (sorted by root), so each column reads only its own entity's dates. With
+    ``key`` None each value is a whole filter (``window=kc_frost,edge=end``: every pair must match, chat 03)."""
+    flt = {r: (f"{key}={v}" if key else v) for r, v in by_root.items()}
+    vals = set(flt.values())
     if len(vals) == 1:
-        return f"{name}@{key}={vals.pop()}"
-    return "|".join(f"{r}={name}@{key}={v}" for r, v in sorted(by_root.items()))
+        return f"{name}@{vals.pop()}"
+    return "|".join(f"{r}={name}@{v}" for r, v in sorted(flt.items()))
 
 
 def _attr_calendar_choices() -> set:
@@ -1633,7 +1645,7 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
                 name = _attr_calendar(name, key, {root_map[lab]: ent[lab] for lab in labs})
             if name is None:
                 x = _SERVED_DOC.get("calendars", {}).get(a, {})
-                if x.get("reason") in STRUCTURAL_CALENDAR_REASONS:          # chat 03's structural blocks
+                if x.get("reason") in STRUCTURAL_CALENDAR_REASONS:          # chat 03's structural blocks (53a97361)
                     return None, f"structural: record calendar {a} ({x['reason']}): never servable"
                 why = f"{x.get('reason')}" if x else "not typed"
                 return None, f"anchor {a} needs a record calendar or holidays (chat 03: {why})"

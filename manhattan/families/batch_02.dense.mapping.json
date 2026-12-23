@@ -445,6 +445,17 @@
      "variants": 60
     },
     {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2880,
+     "executables_sha256": "00025d5597b374de1c838a1adfc7c033a3b4cce20112965518d09db27b1969fe",
+     "id": "AH-c385bde9cd20470c",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_EMFX_IT10~SR1[-COP-THB]",
+     "variants": 60
+    },
+    {
      "bindings_per_variant": 96,
      "domain": "fx_daily",
      "executables": 5760,
@@ -471,6 +482,17 @@
      "kind": "series_ts",
      "track": null,
      "universe": "U_EMFX_IT10",
+     "variants": 80
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 3840,
+     "executables_sha256": "9e3b3f52e71d578459357ef46070c7cfa5e9a98462c15f972a1d4f4083129cac",
+     "id": "AH-96e2191087b35ec6",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_EMFX_IT10~SR1[-THB]",
      "variants": 80
     }
    ],
@@ -1369,13 +1391,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 278496,
-  "executables_unique": 278496,
+  "executables": 285216,
+  "executables_unique": 285216,
   "families": 70,
-  "hypotheses": 79,
+  "hypotheses": 81,
   "identity_duplicates": 0,
-  "primary_executables": 5005,
+  "primary_executables": 5145,
   "scientific_classes": 70,
-  "variants": 5005
+  "variants": 5145
  }
 }

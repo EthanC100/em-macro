@@ -12,17 +12,17 @@ Mapping version `m02-map/1`; catalogue SHA-256 `ba1e61420c116363af3f63406a89c4b5
 |---|---|---|
 | families | 70 | 70 |
 | scientific_classes | 70 | 70 |
-| hypotheses | 79 | 79 |
-| variants | 1863 | 5005 |
-| primary_executables | 1863 | 5005 |
-| executables | 106752 | 278496 |
-| executables_unique | 106752 | 278496 |
+| hypotheses | 81 | 81 |
+| variants | 1911 | 5145 |
+| primary_executables | 1911 | 5145 |
+| executables | 109056 | 285216 |
+| executables_unique | 109056 | 285216 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 2 together: duplicates and mirrors across batches
 
-- **coarse**: 120 families, 120 scientific classes, 260688 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 120 families, 120 scientific classes, 432432 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 120 families, 120 scientific classes, 264144 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 120 families, 120 scientific classes, 440304 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -33,7 +33,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | commodities_daily | 33456 | 88656 |
 | dm_rates_daily | 21936 | 59952 |
 | em_rates_daily | 12672 | 31392 |
-| fx_daily | 34080 | 86496 |
+| fx_daily | 36384 | 93216 |
 | gold_daily | 4608 | 12000 |
 
 ## By signal kind (hypotheses)
@@ -42,7 +42,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 |---|---|
 | event_window | 3 |
 | scheduled_window | 16 |
-| series_ts | 54 |
+| series_ts | 56 |
 | series_xs | 1 |
 | spread_ts | 5 |
 
@@ -62,8 +62,8 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 |---|---|---|---|---|---|---|---|
 | B2-F51 | `AF-630c904a593e4f8f` | - | flow | 1 | 18 / 864 | 18 / 864 | Tokyo gotobi importer dollar demand |
 | B2-F52 | `AF-063037a5b35b37a2` | + | informational | 1 | 24 / 1152 | 100 / 4800 | Official intervention signals the direction of policy |
-| B2-F53 | `AF-a2759e1008e4cc71` | + | informational | 2 | 48 / 4608 | 120 / 11520 | Currencies underreact to current-account improvements |
-| B2-F54 | `AF-9026ace5034f743e` | + | informational | 1 | 24 / 2304 | 80 / 7680 | Currencies follow domestic activity news |
+| B2-F53 | `AF-a2759e1008e4cc71` | + | informational | 3 | 72 / 5760 | 180 / 14400 | Currencies underreact to current-account improvements |
+| B2-F54 | `AF-9026ace5034f743e` | + | informational | 2 | 48 / 3456 | 160 / 11520 | Currencies follow domestic activity news |
 | B2-F55 | `AF-feba5562f9038078` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Remittance peaks support recipient currencies |
 | B2-F56 | `AF-899789206d638b3b` | + | flow | 1 | 24 / 1152 | 96 / 4608 | Mining tax payments support the Chilean and Peruvian pesos |
 | B2-F57 | `AF-31f566ebca8ad80b` | - | flow | 1 | 20 / 960 | 20 / 960 | Heavy external amortisations weaken the currency |
@@ -133,22 +133,22 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 2 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 120 families and 260688 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 120 families and 264144 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 31 | 93216 |
+| fx_daily | 110 | 275000 | 31 | 96672 |
 | dm_rates_daily | 70 | 175000 | 26 | 59712 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 42 | 63504 |
 | gold_daily | 20 | 50000 | 9 | 12480 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 120 families and 432432 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 120 families and 440304 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 31 | 141216 |
+| fx_daily | 110 | 275000 | 31 | 149088 |
 | dm_rates_daily | 70 | 175000 | 26 | 100032 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 42 | 118704 |

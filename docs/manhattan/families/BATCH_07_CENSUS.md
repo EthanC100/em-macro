@@ -21,10 +21,10 @@ Mapping version `m02-map/1`; catalogue SHA-256 `572ae0eaf3bb6d4fefd0f4eb42de4d74
 
 ## Batches 1 to 7 together: duplicates and mirrors across batches
 
-- **coarse**: 289 families, 289 scientific classes, 546336 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 288 families, 366 hypotheses, 8766 variants, 542880 executables; executables_sha256 `03ea4f1baf5fd71f764cb4b7d4861a824ac3e8130dfd8e7b74ed4a9490980c6a`.
-- **dense**: 289 families, 289 scientific classes, 1139184 executables. Economic duplicates: none. Mirror pairs: none.
-  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 288 families, 366 hypotheses, 19549 variants, 1132272 executables; executables_sha256 `1efc24d1392d153326bf7c965f848a9c0d09951ab7b8095eec1b214f3006f00b`.
+- **coarse**: 289 families, 289 scientific classes, 549792 executables. Economic duplicates: none. Mirror pairs: none.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 288 families, 369 hypotheses, 8838 variants, 546336 executables; executables_sha256 `9a0a6498f4c4c145bb0d23e47f47a28abbbd6275f2c63122f70474a7c1d2116f`.
+- **dense**: 289 families, 289 scientific classes, 1147056 executables. Economic duplicates: none. Mirror pairs: none.
+  - **screened by HTE** (02-D24 excludes B7-F270, long-history engine): 288 families, 369 hypotheses, 19713 variants, 1140144 executables; executables_sha256 `2a9a7bc2a41739cd5820e3944bb30ec4c7a730879b2412ff9330d28f77ed4754`.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -93,22 +93,22 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 7 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 289 families and 546336 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 289 families and 549792 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 71 | 176928 |
+| fx_daily | 110 | 275000 | 71 | 180384 |
 | dm_rates_daily | 70 | 175000 | 63 | 129600 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 121 | 180768 |
 | gold_daily | 20 | 50000 | 22 | 27264 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 289 families and 1139184 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 289 families and 1147056 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 71 | 332544 |
+| fx_daily | 110 | 275000 | 71 | 340416 |
 | dm_rates_daily | 70 | 175000 | 63 | 278544 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 121 | 415680 |

@@ -37,17 +37,17 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `h41` | 4 | weekly | release_dates | public | 9 | 21,120 | B2-F59, B2-F60, B2-F71, B2-F79 ... |
 | `jobless_claims` | 1 | weekly | release_dates | public | 5 | 17,280 | B2-F77, B7-F272 |
 | `eia_weekly` | 4 | weekly | release_dates | public | 4 | 17,280 | B2-F104, B2-F105, B2-F116, B2-F97 |
+| `current_account` | 19 | quarterly | release_dates | public | 5 | 14,400 | B2-F53 |
 | `fred_macro_daily` | 2 | daily | 1 d | public | 5 | 13,248 | B4-F222, B4-F225, B5-F239 |
-| `current_account` | 19 | quarterly | release_dates | public | 4 | 11,520 | B2-F53 |
+| `cot_tff` | 13 | weekly | release_dates | public | 8 | 12,240 | B1-F09, B8-F295 |
+| `industrial_production` | 10 | monthly | release_dates | public | 3 | 11,520 | B2-F54 |
 | `nbs_pmi` | 1 | monthly | release_dates | public | 3 | 11,520 | B2-F99, B3-F175, B7-F262 |
 | `cot_disagg` | 32 | weekly | release_dates | public | 8 | 10,368 | B1-F09, B1-F33, B8-F294 |
 | `cb_policy_rate` | 10 | irregular | release_dates | public | 5 | 10,368 | B3-F176, B3-F177, B3-F179 |
 | `fred_housing` | 2 | monthly | release_dates | public | 4 | 10,080 | B3-F165, B3-F166, B7-F260 |
 | `gdpnow` | 1 | irregular | release_dates | public | 4 | 9,360 | B5-F235, B7-F271 |
 | `fx_risk_betas` | 28 | daily | 1 d | licensed | 4 | 9,216 | B4-F201, B4-F202 |
-| `cot_tff` | 13 | weekly | release_dates | public | 6 | 8,928 | B1-F09, B8-F295 |
 | `cleveland_nowcast` | 1 | daily | 1 d | public | 3 | 8,640 | B5-F234, B7-F268 |
-| `industrial_production` | 10 | monthly | release_dates | public | 2 | 7,680 | B2-F54 |
 | `acm_term_premium` | 1 | daily | 7 d | public | 3 | 7,488 | B4-F206, B7-F273 |
 | `wti_spot` | 1 | daily | 1 d | public | 2 | 6,912 | B2-F58, B2-F76 |
 | `eq_us_vs_world_mtd` | 1 | daily | 1 d | unknown | 4 | 6,144 | B1-F01 |

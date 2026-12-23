@@ -479,13 +479,13 @@
    "reference": "UNVERIFIED: CFTC release schedule, Tuesday positions released Friday 15:30 ET; shutdown delays per vintage"
   },
   "description": "CFTC Traders in Financial Futures, leveraged-fund net position by contract as a share of open interest (first release)",
-  "executables": 8928,
+  "executables": 12240,
   "families": [
    "B1-F09",
    "B8-F295"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 6,
+  "hypothesis_universes": 8,
   "keys": [
    "cot_tff:AUD",
    "cot_tff:CAD",
@@ -626,12 +626,12 @@
    "reference": "UNVERIFIED: national release calendars; vintages needed"
   },
   "description": "rolling four-quarter current account balance as a share of GDP, first release",
-  "executables": 11520,
+  "executables": 14400,
   "families": [
    "B2-F53"
   ],
   "frequency": "quarterly",
-  "hypothesis_universes": 4,
+  "hypothesis_universes": 5,
   "keys": [
    "current_account:AU",
    "current_account:BR",
@@ -1643,12 +1643,12 @@
    "reference": "UNVERIFIED: national release calendars; vintages needed"
   },
   "description": "industrial production, year-on-year, first release per country",
-  "executables": 7680,
+  "executables": 11520,
   "families": [
    "B2-F54"
   ],
   "frequency": "monthly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "industrial_production:BR",
    "industrial_production:CL",
