@@ -27,3 +27,28 @@ different schedule (ICE's yearly CSV, IMF aggregators), the lag stays a declared
 - event builders (cb_decisions, FOMC calendar, BIS policy rates, Treasury operations, MoF calendar, WASDE, SNOTEL)
   carry the source's `announced`, and `event_table` takes max(next session after the announcement, first seen) for
   events announced after the first capture. E1 is the exception.
+
+## Chat 01's V1 wiring (e1bc18c4)
+
+**Correct.**
+- **One instant.** The runner patch takes one `datetime.now(timezone.utc)`. It hands it to `night_jobs`, where
+  each `AccessEngine` passes it to `build_night`, and to `hte_run_night`, where each attempt records it as the
+  required subject key `started_utc`.
+- **A late root.** A root not yet settled withholds the night: the panel ends at the previous session and
+  `NightPanel.late` names the root. The date stays pending, is recorded the next night with its final value, and is
+  missed only after lag + grace. Tested: the late-root case.
+- **Scheduled start (HTE_FORWARD_ADOPTION.md).** The latest cut-off from `settlement.latest_cutoff`, plus 30
+  minutes, taking the latest over the calendar year because time-zone changes move it, recomputed when a batch adds
+  a root or a declared source. A start that is too early costs a day, never a wrong value.
+
+Merged with everything else, it gives a green full suite: 5,021 passed (MERGE_ORDER.md, final re-run).
+
+**V2 (low, note).** The instant is defaulted in two places:
+- `hte_run_night` uses `started_utc or datetime.now(...)`;
+- `night_jobs` has `started_utc=None`.
+
+A future caller that omits it would give the engines and the attempts different instants. Nothing checks that the
+engine's `started_utc` equals the attempt's subject `started_utc`. The read would still be as of real time, so this
+is no look-ahead, but the record would not describe what was read. Fix when convenient:
+- make `started_utc` required in both functions, with no `now()` default;
+- in `run_bound_hte`, refuse an engine whose instant differs from the attempt's subject.
