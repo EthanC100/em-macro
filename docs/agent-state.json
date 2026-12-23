@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-24T05:34:54+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qe4VWehLmyXqEsP9oJ"
- },
+ "lock": null,
  "night": "2026-12-23",
  "runs_used": 1,
  "last_kind": "worker",
@@ -1091,6 +1087,16 @@
    "cap": 4,
    "safe_mode": true,
    "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-24T05:34:54+08:00",
+   "finished_at": "2026-12-24T06:08:25+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: (b) Ledger rebuild differs without private store (em-macro-data 403); tests ok after installing requirements; PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qe4VWehLmyXqEsP9oJ"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
