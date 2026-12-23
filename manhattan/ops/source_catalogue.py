@@ -385,6 +385,27 @@ for _sid, _flow, _pairs, _what in (
                                      ". Used from quarter end + 120 days (conservative: BOT and BanRep publish the "
                                      "quarter's balance of payments within about 90 days, and the IMF later). "
                                      + _IMF_TERMS))
+# ---- master's L3 (23 December 2026): the SNB's monthly balance sheet (data.snb.ch cube snbbipo, total assets T0, CHF
+# millions, from 1996-12). The cube's PublishingDate on 23 December 2026 was 30 November for data to October: known one
+# month after the month end + 1 session (vintages.MONTH_END_SESSIONS)
+V._reg(V.ReleaseSource("snb_bs", "Swiss National Bank (data portal)", "snb_csv", "monthly", "period_start", "us_fed_fx",
+                       ET, LATE, 31, release_lag_days=31, layout_verified=True, series_map=(("T0", "snb_assets"),),
+                       families=("cb_balance_sheets",),
+                       reference="data.snb.ch/api/cube/snbbipo/data/csv/en: the SNB's balance sheet, total assets "
+                                 "(D0 = T0), CHF millions, monthly from December 1996. Latest-only, low-revision (a "
+                                 "stock); known one month after the month end + 1 session (PublishingDate 2026-11-30 "
+                                 "09:00 for October 2026)"))
+# ---- master's L3: the Riksbank's weekly report (assets and liabilities), total assets in SEK millions from 30 September
+# 1999 (riksbank.se time-series-weekly-report.xlsx). The report of 15 December 2026 was published on 17 December:
+# a 7-day lag is conservative
+V._reg(V.ReleaseSource("riksbank_bs", "Sveriges Riksbank", "riksbank_bs_xlsx", "weekly", "observation_date",
+                       "us_fed_fx", ET, LATE, 7, release_lag_days=7, layout_verified=True,
+                       families=("cb_balance_sheets",),
+                       reference="riksbank.se/globalassets/media/statistik/tillgangar-och-skulder/eng/<year>/"
+                                 "time-series-weekly-report.xlsx: the weekly report's time series, Total assets, SEK "
+                                 "millions, from 30 September 1999; published about two business days after the "
+                                 "balance-sheet date (15 December 2026 on the 17th): lag 7 days. Latest-only file, "
+                                 "low-revision (a stock)"))
 # ---- master's L1 (23 December 2026): Thailand's current account as first released, from the Bank of Thailand's
 # monthly report tables (manhattan.ops.bot_ca: parsed by structure, guarded, one quarter per release that covers it)
 V._reg(V.ReleaseSource("bot_ca", "Bank of Thailand", "canonical_vintage", "quarterly", "period_start", "us_fed_fx", ET,
@@ -693,7 +714,15 @@ _LATEST_ONLY = {f"current_account:{cc}": "latest-only: the IMF's current values 
                                           "included), not first releases; timing is lagged (quarter end + 120 days) but "
                                           "levels and changes are today's. Not for a first-release hypothesis (B2-F53): "
                                           "exclude or report with and without" for cc in ("CO",)}
-_VINTAGE_FLAG = {"current_account:TH": "latest-only denominator: low-revision (GDP)"}    # master's L1
+_VINTAGE_FLAG = {"current_account:TH": "latest-only denominator: low-revision (GDP)",    # master's L1
+                 "cb_balance_sheets:snb_rel": "latest-only: low-revision (stock)",          # master's L3
+                 "cb_balance_sheets:riks_rel": "latest-only: low-revision (stock)"}
+_LATEST_ONLY["cb_balance_sheets:riks_rel"] = ("latest-only numerator: the Riksbank's weekly-report time series as it "
+                                              "stands today (a stock, low-revision), known 7 days after the "
+                                              "balance-sheet date; GDP from the OECD's dated editions")
+_LATEST_ONLY["cb_balance_sheets:snb_rel"] = ("latest-only numerator: the SNB portal's balance sheet as it stands "
+                                             "today (a stock, low-revision), known one month after the month end + "
+                                             "1 session; GDP from the OECD's dated editions")
 # master's L1: TH's current account is BOT first-release vintages (bot_ca); only the GDP denominator is latest-only
 _LATEST_ONLY["current_account:TH"] = ("latest-only denominator: the current account is the Bank of Thailand's first "
                                       "releases (bot_ca vintages from 2006); the GDP denominator (IMF QNEA in baht, "
@@ -719,6 +748,15 @@ _CHAINS = {
                                                     "scale": 1e8}), _FED_SHARE,
                                   ("cb_balance_sheets:boj_rel", {"op": "diff",
                                                                  "inputs": ["cb_share:boj", "cb_balance_sheets:fed"]})],
+    # master's L3: SNB total assets (snbbipo T0, CHF millions) over four-quarter Swiss GDP (OECD editions)
+    "cb_balance_sheets:snb_rel": [("cb_share:snb", {"op": "ratio_asof", "inputs": ["snb_assets", "gdp_4q:CH"],
+                                                    "scale": 1e6}), _FED_SHARE,
+                                  ("cb_balance_sheets:snb_rel", {"op": "diff",
+                                                                 "inputs": ["cb_share:snb", "cb_balance_sheets:fed"]})],
+    "cb_balance_sheets:riks_rel": [("cb_share:riks", {"op": "ratio_asof", "inputs": ["riksbank_assets", "gdp_4q:SE"],
+                                                      "scale": 1e6}), _FED_SHARE,
+                                   ("cb_balance_sheets:riks_rel", {"op": "diff",
+                                                                   "inputs": ["cb_share:riks", "cb_balance_sheets:fed"]})],
     "current_account:TH": _ca_chain("TH"),
     "current_account:CO": _ca_chain("CO"),
 }
@@ -763,8 +801,10 @@ _UNSERVED = {
                                    "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
-    "cb_balance_sheets": ("manual_capture", "BoE, SNB and Riksbank total assets are not captured (agency files, "
-                                            "manual); the Fed, ECB and BoJ shares are derived"),
+    "cb_balance_sheets": ("manual_capture", "BoE total assets: the Bank Return (IADB RPWB75A) ends 24 September 2014 "
+                                            "and the Weekly Report that replaced it carries no total-assets line, so "
+                                            "no free weekly total exists for 2014-2019 (master's L3 probe); the Fed, "
+                                            "ECB, BoJ, SNB and Riksbank shares are derived"),
 }
 _CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root> feature views (commodity domain)
     "limit": ({"name": "limit", "source": "cme_price_limits"},

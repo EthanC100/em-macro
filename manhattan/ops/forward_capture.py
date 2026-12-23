@@ -269,6 +269,12 @@ FORWARD: dict[str, Plan] = {
     "imf_iip": Plan("imf_iip", "none", "quarterly",
                     needs=_CANONICAL + " (the IMF API serves IIP latest-only; a forward capture would date each "
                                        "value at its first sighting, which is a route once a Plan is written)"),
+    # ---- master's L3: central-bank balance sheets
+    "snb_bs": Plan("snb_bs", "fetch", "weekly", ("https://data.snb.ch/api/cube/snbbipo/data/csv/en",),
+                   max_age_days=95),             # published at the next month's end (period = month start)
+    "riksbank_bs": Plan("riksbank_bs", "fetch", "weekly",
+                        ("https://www.riksbank.se/globalassets/media/statistik/tillgangar-och-skulder/eng/{year}/"
+                         "time-series-weekly-report.xlsx",), max_age_days=21),   # the year's folder: check each January
     # ---- sources in chat 02's executable counts (23 December 2026) whose layouts are not yet verified
     "snb_sight": Plan("snb_sight", "fetch", "weekly", ("https://data.snb.ch/api/cube/snbgwdzid/data/csv/en",),
                       max_age_days=14,
@@ -471,7 +477,7 @@ LIVE_CHECKED = frozenset({
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
     "imf_ctot", "imf_er_q", "imf_il_reserves", "imf_qnea_gdp", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
-    "rba_2y", "rba_2y_hist", "riksbank_2y", "snb_2y"})
+    "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 
 # chat 02's count rows named by a ref key rather than a source id (its message of 23 December 2026)

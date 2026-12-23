@@ -69,11 +69,11 @@ from . import timing as TM
 LAYOUTS = ("canonical_vintage", "fred_realtime", "cftc_cot", "weekly_table", "wide_table", "nass_quickstats",
            "sdmx_csv", "snb_csv", "oecd_revisions", "cpc_degree_days", "cpc_oni_ascii", "boc_valet_json",
            "riksbank_json", "fiscaldata_auctions", "mof_jgb_csv", "rba_csv", "boe_glc_zip", "rba_xls", "ice_cot",
-           "bis_eer_weights")
+           "bis_eer_weights", "riksbank_bs_xlsx")
 NO_RELEASE_IN_ROW = ("cftc_cot", "ice_cot", "weekly_table", "wide_table", "sdmx_csv", "snb_csv", "cpc_degree_days",
                      "cpc_oni_ascii", "boc_valet_json", "riksbank_json", "mof_jgb_csv", "rba_csv", "boe_glc_zip",
-                     "rba_xls")
-BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls", "bis_eer_weights")      # not UTF-8 CSV: parsed by their own readers
+                     "rba_xls", "riksbank_bs_xlsx")
+BINARY_LAYOUTS = ("boe_glc_zip", "mof_jgb_csv", "rba_xls", "bis_eer_weights", "riksbank_bs_xlsx")      # not UTF-8 CSV: parsed by their own readers
 EVENT_LAYOUTS = ("canonical_event",)
 REVISIONS = ("first_seen_only", "versioned")
 
@@ -94,7 +94,8 @@ LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:
                  "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",),
                  "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes", "ust_refunding_sizes",
                                          "ust_refunding_size_change"),
-                 "bis_eer_weights": ("eer_weight:*", "eer_weight_first:*")}
+                 "bis_eer_weights": ("eer_weight:*", "eer_weight_first:*"),
+                 "riksbank_bs_xlsx": ("riksbank_assets",)}
 
 
 def layout_emits(name: str) -> bool:
@@ -434,6 +435,33 @@ def rba_table(src: ReleaseSource, rows, to_date) -> list[tuple]:
     return out
 
 
+def _riksbank_bs(raw: bytes) -> list[tuple]:
+    """The Riksbank's weekly report time series (``time-series-weekly-report.xlsx``, SEK millions, from 30 September
+    1999): the first sheet's header row names ``Total assets``; each later row with a date in the first column gives
+    ``riksbank_assets`` on that balance-sheet date. Needs ``openpyxl``, imported only here (master's L3)."""
+    try:
+        import openpyxl
+    except ImportError:
+        raise VintageError("riksbank_bs_xlsx needs openpyxl (requirements-manhattan-data.txt)") from None
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    except Exception as e:                                       # noqa: BLE001  (not a workbook: format change)
+        raise VintageError(f"riksbank_bs_xlsx: not a workbook ({type(e).__name__})") from None
+    rows = list(wb.worksheets[0].iter_rows(values_only=True))
+    col = next(((i, r.index(c)) for i, r in enumerate(rows[:10]) for c in r
+                if isinstance(c, str) and c.strip().lower() == "total assets"), None)
+    if col is None:
+        raise VintageError("riksbank_bs_xlsx: no 'Total assets' header")
+    out = []
+    for r in rows[col[0] + 1:]:
+        d, v = r[0], r[col[1]] if len(r) > col[1] else None
+        if isinstance(d, datetime) and isinstance(v, (int, float)):
+            out.append(("riksbank_assets", d.date(), float(v), None))
+    if not out:
+        raise VintageError("riksbank_bs_xlsx: no dated rows")
+    return out
+
+
 def _rba_xls(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """RBA historical table in the old Excel format (e.g. xls-hist/f02dhist.xls, daily 1995-2013): sheet ``Data``,
     a ``Mnemonic`` row, Excel serial dates. Needs ``xlrd`` (the pinned optional ``requirements-manhattan-data.txt``),
@@ -705,6 +733,8 @@ def parse_vintage(src: ReleaseSource, raw: bytes) -> list[tuple]:
         out += _boe_glc(src, raw)
     elif src.layout == "rba_xls":
         out += _rba_xls(src, raw)
+    elif src.layout == "riksbank_bs_xlsx":
+        out += _riksbank_bs(raw)
     elif src.layout == "oecd_revisions":
         out += _oecd_revisions(rows)
     elif src.layout == "fiscaldata_auctions":
@@ -914,7 +944,9 @@ MONTH_END_SESSIONS = {"rba_2y_hist": 10,
                       # (PublishingDate 2026-12-01 14:30 for data to 30 November); 5 sessions, conservative
                       "snb_2y": 5,
                       # master's L2: IMF International Liquidity reserves, month end + 2 months (+ 1 session)
-                      "imf_il_reserves": (2, 1)}
+                      "imf_il_reserves": (2, 1),
+                      # master's L3: the SNB's monthly balance sheet, published at the next month's end
+                      "snb_bs": (1, 1)}
 
 
 # Publication outages in which a calendar's fallback lag must not be used (chat 04's F1; master, 22 December 2026):

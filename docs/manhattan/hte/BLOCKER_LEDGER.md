@@ -27,6 +27,7 @@ which its converter computes.
 | B1-F39 | record:gold_festival_dates (all three festivals) | 1,728 |
 | B1-F18 | record:opec_dates | 576 |
 | (fx_reserves) | fx_reserves: all 11 (IMF International Liquidity, latest-only, flagged low-revision (stock); master's L2) | see 02's census |
+| (cb_balance_sheets) | cb_balance_sheets:snb_rel and :riks_rel (SNB snbbipo monthly from 1996; Riksbank weekly report from 1999; latest-only, flagged low-revision (stock); master's L3). boe_rel stays unserved: the Bank Return (RPWB75A) ends 24 September 2014 and the Weekly Report has no total-assets line | see 02's census |
 | B2-F53 | current_account:TH (BOT first-release vintages from 2006, master's revised L1 guard; GDP denominator latest-only, flagged) | part of 2,880 (CO is S) |
 
 ## S: structural
