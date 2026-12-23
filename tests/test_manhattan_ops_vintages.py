@@ -203,12 +203,12 @@ def test_added_layouts_parse_their_synthetic_files():
     nass = b"short_desc,year,week_ending,Value,load_time\nCORN - CONDITION GE,2019,2019-06-02,59,2019-06-03 16:00\n"
     rows = V.parse_vintage(V.SOURCES["nass_crop_progress"], nass)
     assert rows == [("CORN - CONDITION GE", date(2019, 6, 2), 59.0, date(2019, 6, 3))]
-    sdmx = b"KEY,TIME_PERIOD,OBS_VALUE\nBBSIS.D.10Y,2019-06-03,-0.21\nBBSIS.D.10Y,2019-06-04,\n"
-    assert V.parse_vintage(V.SOURCES["buba_10y"], sdmx) == [("BBSIS.D.10Y", date(2019, 6, 3), -0.21, None)]
-    snb = '"CubeId";"snbgwdzid"\n\n"Date";"D0";"Value"\n"2019-06-03";"GB";"480000"\n'.encode()
-    assert V.parse_vintage(V.SOURCES["snb_sight"], snb) == [("GB", date(2019, 6, 3), 480000.0, None)]
+    sdmx = b"KEY,TIME_PERIOD,OBS_VALUE\nD.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,2019-06-03,-0.21\nD.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,2019-06-04,\nOTHER,2019-06-03,1\n"
+    assert V.parse_vintage(V.SOURCES["buba_10y"], sdmx) == [("de_10y", date(2019, 6, 3), -0.21, None)]   # mapped
+    snb = '"CubeId";"snbgwdchfsgw"\n\n"Date";"D0";"Value"\n"2019-06-03";"GI";"1"\n"2019-06-03";"TG";"480000"\n'.encode()
+    assert V.parse_vintage(V.SOURCES["snb_sight"], snb) == [("snb_sight_deposits", date(2019, 6, 3), 480000.0, None)]
     gpr = b"date,GPRD,GPRD_THREAT\n2019-06-03,95.1,88\n"
-    assert len(V.parse_vintage(V.SOURCES["gpr_daily"], gpr)) == 2
+    assert V.parse_vintage(V.SOURCES["gpr_daily"], gpr) == [("gpr_index", date(2019, 6, 3), 95.1, None)]   # mapped
     with pytest.raises(V.VintageError):
         V.parse_vintage(V.SOURCES["buba_10y"], b"date,value\n2019-01-01,1\n")
 
@@ -216,11 +216,11 @@ def test_added_layouts_parse_their_synthetic_files():
 def test_a_declared_release_lag_dates_rows_without_a_release(ledger):
     import manhattan.ops.source_catalogue  # noqa: F401
     src = V.SOURCES["buba_10y"]
-    raw = b"KEY,TIME_PERIOD,OBS_VALUE\nX,2019-06-03,-0.21\nX,2019-06-04,-0.22\n"
+    raw = b"KEY,TIME_PERIOD,OBS_VALUE\nD.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,2019-06-03,-0.21\nD.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,2019-06-04,-0.22\n"
     _put(ledger, V.capture_vintage_intent(src, raw, _at(2019, 6, 4, 23)))
     vs = V.vintages(ledger, {src.id: src})
-    assert vs.versions[("X", date(2019, 6, 3))][0][0] == date(2019, 6, 5)     # lag 1 day, 18:00 ET: next session
-    assert vs.versions[("X", date(2019, 6, 4))][0][0] == date(2019, 6, 6)
+    assert vs.versions[("de_10y", date(2019, 6, 3))][0][0] == date(2019, 6, 5)     # lag 1 day, 18:00 ET: next session
+    assert vs.versions[("de_10y", date(2019, 6, 4))][0][0] == date(2019, 6, 6)
 
 
 def test_h15_series_are_real_time_vintages(ledger):
