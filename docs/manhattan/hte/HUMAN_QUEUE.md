@@ -58,7 +58,7 @@ backdated. The code's own list is `manhattan.ops.forward_capture.human_queue()`.
 ## 6. Not automatic, and not a person's job yet (chat 03 builds or finds)
 
 These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
-- `cpi_vintages` needs converters for CL, CZ, HU, MX, PL, TH, ZA. BR, CO and KR are served from the OECD revisions database's CPI vintages since chunk 7; the other OECD CPI vintages stopped advancing by early 2026 (`jp_mof_flows` and `imf_iip` are automatic since chunks 5-6).
+- `cpi_vintages` still serves CL, CZ, MX, PL, TH, ZA (no forward converter). BR, CO, KR come from the OECD CPI vintages; HU is split (OECD to 2025-12, KSH after; splice 108 months, max 0.098pp). CZ and PL failed the splice (CZ max 0.32pp before 2017, PL max 0.90pp), ZA's site refuses scripts (Incapsula), and CL and MX need free keys (BCCh, INEGI or Banxico; ETHAN_FREE_KEYS.md). (`jp_mof_flows` and `imf_iip` are automatic since chunks 5-6.)
 - `nyfed_acm`, `cpc_hdd` and `cpc_cdd` are automatic since chunk 5 (their files were found).
 - `nhc_events`: **verify at season start (June)**. On 23 December 2026 NHC's 2026 archive page listed no storms and the live advisory feed (index-at.xml) was empty, so a builder cannot be checked live until the Atlantic season opens; chat 03 builds and live-checks it then (master).
 - `dmo_calendars` needs a page fetch (the UK DMO is behind a bot check: Ethan reads its terms first); `dane_emm` and `usda_wasde` are automatic since chunks 5 and 7.

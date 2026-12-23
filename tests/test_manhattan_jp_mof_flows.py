@@ -359,7 +359,7 @@ def test_oecd_cpi_vintages_give_year_on_year_within_each_edition_from_the_first_
     assert F.sources_of_ref("cpi_yoy:CZ") == F.sources_of_ref("cpi_yoy:TH") == ("cpi_vintages",)
     assert F.sources_of_ref("cpi_yoy:US") == ("alfred_cpi",)
     assert "cpi_yoy:CO" in F.FORWARD["oecd_mei_revisions"].expect
-    assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+KOR.M.CP")
+    assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+HUN+KOR.M.CP")
     assert SC.panel_name("nfa_gdp:JP")["vintage"].startswith("latest-only")       # master: the IIP history
 
 
@@ -411,3 +411,56 @@ def test_wasde_revision_uses_the_newest_year_in_both_reports_and_rolls_over_in_m
                            date(2026, 8, 20))
     with pytest.raises(V.VintageError, match="WASDE"):
         F.wasde_report(b"a,b\n1,2\n")
+
+
+# ---- master's split-source cpi_yoy: HU from the OECD vintages to 2025-12, KSH after (splice test passed)
+
+def _ksh(rows_yoy, rows_mom=()):
+    lines = ["1.2.1.2. The consumer price index by main consumption groups;;;;;;;;;;",
+             "Year;Period;Food;Alcoholic beverages, tobacco;Clothing and footwear;Consumer durable goods;Fuel and power;"
+             "Other goods, including motor fuels;Services;Total;Consumer price index of pensioners",
+             "Corresponding period of the previous year = 100.0%;;;;;;;;;;"]
+    for y, m, v in rows_yoy:
+        lines.append(f"{y};{m};101,0;102,0;100,0;99,0;100,0;100,0;104,0;{v};101,0")
+    lines.append("Previous month = 100.0%;;;;;;;;;;")
+    for y, m, v in rows_mom:
+        lines.append(f"{y};{m};100,1;100,2;100,0;99,9;100,0;100,0;100,4;{v};100,1")
+    return ("\r\n".join(lines) + "\r\n").encode("cp1250")
+
+
+def test_ksh_cpi_reads_the_previous_year_block_total_and_serves_from_the_split():
+    raw = _ksh([("2025", "December", "104,1"), ("2026", "January", "102,1"), ("", "February", "101,4"),
+                ("", "March", "")], [("2026", "January", "100,9")])
+    yoy = F.ksh_cpi_yoy(raw)
+    assert yoy == {date(2025, 12, 1): 4.1, date(2026, 1, 1): 2.1, date(2026, 2, 1): 1.4}    # never the m/m block
+    rows = V.parse_vintage(V.SOURCES["ksh_cpi"], F.ksh_cpi(raw, date(2026, 12, 23)))
+    assert [(r[0], r[1], r[2]) for r in rows] == [("cpi_yoy:HU", date(2026, 1, 1), 2.1),
+                                                   ("cpi_yoy:HU", date(2026, 2, 1), 1.4)]   # 2025-12 is OECD's
+    assert V.lag_days(V.SOURCES["ksh_cpi"], date(2026, 11, 1)) > 29                    # month end + 15 sessions
+    with pytest.raises(V.VintageError):
+        F.ksh_cpi_yoy("nothing;here\n".encode("cp1250"))
+
+
+def test_the_split_is_declared_and_oecd_rows_after_the_freeze_are_not_served():
+    from manhattan.ops import source_catalogue as SC
+    a = SC.panel_name("cpi_yoy:HU")
+    assert a["sources"] == ["ksh_cpi", "oecd_mei_revisions"] and F.sources_of_ref("cpi_yoy:HU") == tuple(a["sources"])
+    assert [(x["source"], x["from"], x["to"]) for x in a["split"]] == [("oecd_mei_revisions", "1999-04", "2025-12"),
+                                                                       ("ksh_cpi", "2026-01", None)]
+    assert a["splice"]["max_abs_diff_pp"] <= 0.1 and a["splice"]["months"] > 0
+    import json
+    json.dumps(a)                                                               # manifest-safe
+    old = [(f"{y}-{m:02d}", 100 + (y - 2024) * 5 + m / 10) for y in (2024, 2025, 2026) for m in range(1, 13)]
+    raw = (_OECD_HEAD + _cp("HUN", "202612", old)).encode()
+    hu = [r for r in V.parse_vintage(V.SOURCES["oecd_mei_revisions"], raw) if r[0] == "cpi_yoy:HU"]
+    assert hu and max(r[1] for r in hu) == date(2025, 12, 1)                    # 2026 is KSH's, not OECD's
+    for cc in ("CZ", "PL"):                                                     # splice failed: no split, a gap
+        assert F.sources_of_ref(f"cpi_yoy:{cc}") == ("cpi_vintages",)
+        assert "split refused" in SC.panel_name(f"cpi_yoy:{cc}")["detail"]
+
+
+def test_splice_test_fails_closed_without_overlap_or_beyond_tolerance():
+    m = [date(2025, k, 1) for k in range(1, 4)]
+    assert F.splice_test({m[0]: 2.0, m[1]: 2.1}, {m[0]: 2.05, m[1]: 2.0, m[2]: 9.0})["ok"]
+    assert not F.splice_test({m[0]: 2.0}, {m[0]: 2.2})["ok"]
+    assert not F.splice_test({m[0]: 2.0}, {m[1]: 2.0})["ok"]                    # no overlap

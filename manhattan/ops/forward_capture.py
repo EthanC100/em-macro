@@ -334,11 +334,62 @@ def mof_week(raw: bytes, seen: date) -> bytes:                                  
         raise V.VintageError("format: no weekly rows")
     return out.getvalue().encode()
 
+_EN_MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                               "September", "October", "November", "December"])}
+
+
+def ksh_cpi_yoy(raw: bytes) -> dict:
+    """{month: CPI change on the same month a year earlier, per cent} from KSH STADAT 1.2.1.2 (ara0040.csv, cp1250,
+    ';'): the block "Corresponding period of the previous year = 100.0%", column Total (the year only on January)."""
+    try:
+        rows = list(csv.reader(io.StringIO(raw.decode("cp1250")), delimiter=";"))
+        head = next(r for r in rows if r and r[0] == "Year")
+        ti = head.index("Total")
+    except (UnicodeDecodeError, StopIteration, ValueError):
+        raise V.VintageError("format: not KSH's STADAT 1.2.1.2 with a Total column") from None
+    out, block, y = {}, "", None
+    for r in rows:
+        if r and "= 100" in r[0]:
+            block = r[0]
+        if not (block.startswith("Corresponding period of the previous year") and len(r) > ti and r[1] in _EN_MONTHS):
+            continue
+        y = int(r[0]) if r[0].strip() else y
+        if y and r[ti].strip():
+            out[date(y, _EN_MONTHS[r[1]], 1)] = round(float(r[ti].replace(",", ".")) - 100.0, 6)
+    if not out:
+        raise V.VintageError("format: no previous-year = 100 rows in KSH's table")
+    return out
+
+
+def ksh_cpi(raw: bytes, seen: date) -> bytes:                                      # noqa: ARG001
+    """``ksh_cpi``'s ``wide_table``: ``month`` and ``total_yoy`` for the months the split serves from KSH
+    (source_catalogue.CPI_SPLICE: from 2026-01)."""
+    from . import source_catalogue as SC
+    start = SC.CPI_SPLICE["HU"]["from"]
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["month", "total_yoy"])
+    for p, v in sorted(ksh_cpi_yoy(raw).items()):
+        if p >= start:
+            w.writerow([p.isoformat(), repr(v)])
+    return out.getvalue().encode()
+
+
+def splice_test(national: dict, oecd: dict, tol: float = 0.1) -> dict:
+    """Master's splice test: over every month in both, |national YoY - OECD YoY| <= ``tol`` pp. Returns months,
+    max_abs_diff_pp and ok (False with no overlap: fail closed)."""
+    common = sorted(set(national) & set(oecd))
+    d = max((abs(national[p] - oecd[p]) for p in common), default=None)
+    return {"months": len(common), "first": common[0] if common else None, "last": common[-1] if common else None,
+            "max_abs_diff_pp": None if d is None else round(d, 3), "ok": bool(common) and round(d, 9) <= tol}
+
+
 
 CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"gdpnow": gdpnow_xlsx, "cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
                                                          "semicolon": semicolon_csv, "gpr_xls": gpr_xls,
-                                                         "mof_week": mof_week, "acm_xls": acm_xls}
+                                                         "mof_week": mof_week, "acm_xls": acm_xls,
+                                                         "ksh_cpi": ksh_cpi}
 
 
 # -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
@@ -913,6 +964,8 @@ FORWARD: dict[str, Plan] = {
                          max_age_days=21, expect=("jp_mof_flows",)),
     "jp_mof_release": Plan("jp_mof_release", "adapter", "weekly", (_MOF + "schedule.htm", _MOF + "week.csv"),
                            builder="jp_mof_release"),
+    "ksh_cpi": Plan("ksh_cpi", "fetch_convert", "monthly", ("https://www.ksh.hu/stadat_files/ara/en/ara0040.csv",),
+                    convert="ksh_cpi", max_age_days=75, expect=("cpi_yoy:HU",)),
     "jp_mof_intervention": Plan("jp_mof_intervention", "manual", "monthly",
                                 human="at each month end (and each quarterly release), capture MoF's intervention "
                                       "totals page with its release date"),
@@ -1077,7 +1130,7 @@ LIVE_CHECKED = frozenset({
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
     "imf_ctot", "imf_er_q", "imf_iip", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
-    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
+    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "ksh_cpi", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 

@@ -551,13 +551,32 @@ V._reg(V.ReleaseSource("usda_wasde", "USDA WAOB", "canonical_vintage", "monthly"
                                  "(oce-wasde-report-data-YYYY-MM.csv, from 2022; checked 23 December 2026: December "
                                  "report released 10 December)"))
 
+# ---- master (23 December 2026): split-source cpi_yoy. HU: OECD first-release vintages to 2025-12, KSH after
+V._reg(V.ReleaseSource("ksh_cpi", "KSH (Hungarian Central Statistical Office)", "wide_table", "monthly", "period_start",
+                       "us_fed_fx", "Europe/Budapest", time(8, 30), 14, date_column="month", release_lag_days=21,
+                       layout_verified=True, series_map=(("total_yoy", "cpi_yoy:HU"),), families=("cpi_yoy",),
+                       reference="KSH STADAT 1.2.1.2 (ksh.hu/stadat_files/ara/en/ara0040.csv, cp1250): consumer price "
+                                 "index, Total, corresponding period of the previous year = 100, from January 2017; "
+                                 "served as the change in per cent from 2026-01 (the OECD vintages end at 2025-12). "
+                                 "November 2026 was out on 8 December 2026 (Last updated); declared known at the "
+                                 "month end + 15 sessions. Latest values, so each is dated at its first sighting"))
+V.MONTH_END_SESSIONS["ksh_cpi"] = (0, 15)
+# the splice test (scripts/manhattan_cpi_splice.py reruns it): national YoY minus the OECD YoY (each month's latest
+# edition) over every month where both exist; served only within 0.1pp. CZ and PL failed: no splice (forward stays a gap)
+CPI_SPLICE = {"HU": {"national": "ksh_cpi", "from": date(2026, 1, 1), "overlap": ("2017-01", "2025-12"), "months": 108,
+                     "max_abs_diff_pp": 0.098, "checked": "2026-12-23"}}
+CPI_SPLICE_FAILED = {"CZ": "CZSO monthly YoY (DataStat CEN0101HT02) vs OECD: 312 overlap months 2000-2025, max 0.32pp "
+                           "(31 months over 0.1pp, all before 2017; 2017-2025 within 0.05pp)",
+                     "PL": "GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD: 312 overlap months 2000-2025, max 0.90pp "
+                           "(183 months over 0.1pp): not the same measure"}
+
 CATALOGUE = {
     # key: (status, source ids or note)
     "h41": ("capture", "fred_wresbal fred_swpt fred_wshosho fred_wmtsecl1"),
     "eia_weekly": ("capture", "eia_wpsr + eia_wpsr_release"),
     "eia_storage": ("capture", "eia_storage + eia_storage_release"),
     "cot_disagg": ("capture", "cftc_disagg + cftc_release + ice_cot"), "cot_tff": ("capture", "cftc_tff + cftc_release"),
-    "cpi_yoy": ("capture", "alfred_cpi (US), oecd_mei_revisions (BR CO KR), cpi_vintages (others)"),
+    "cpi_yoy": ("capture", "alfred_cpi (US), oecd_mei_revisions (BR CO KR), oecd_mei_revisions + ksh_cpi (HU, split at 2026-01), cpi_vintages (others)"),
     "wti_spot": ("capture", "fred_dcoilwtico"), "ust10_yield": ("capture", "fred_dgs10"),
     "tips10_yield": ("capture", "fred_dfii10"), "ust_fly_h15": ("capture", "fred_dgs2 fred_dgs5 fred_dgs10"),
     "cp_spread": ("capture", "fred_dcpf3m - fred_dtb3"), "jobless_claims": ("capture", "fred_icsa"),
@@ -1267,6 +1286,14 @@ def _panel_name(ref: str) -> dict:
             out["vintage"] = _VINTAGE_FLAG.get(ref, "latest-only")
             out["detail"] = _LATEST_ONLY[ref]
         return out
+    if key == "cpi_yoy" and sub in CPI_SPLICE:                            # master's split-source rule
+        sp = CPI_SPLICE[sub]
+        return {**base, "kind": "series", "name": ref, "sources": sorted(["oecd_mei_revisions", sp["national"]]),
+                "split": [{"source": "oecd_mei_revisions", "from": f"{V.OECD_CPI_START[sub]:%Y-%m}",
+                           "to": f"{V.OECD_CPI_END[sub]:%Y-%m}", "vintages": "first release (OECD editions)"},
+                          {"source": sp["national"], "from": f"{sp['from']:%Y-%m}", "to": None,
+                           "vintages": "first sighting (forward capture)"}],
+                "splice": {k: (f"{v:%Y-%m}" if isinstance(v, date) else v) for k, v in sp.items() if k != "national"}}
     if key == "cpi_yoy" and sub in V.OECD_CPI_START:                     # master, 23 December 2026
         return {**base, "kind": "series", "name": ref, "sources": ["oecd_mei_revisions"],
                 "detail": f"OECD revisions database CPI vintages (CP, year on year within each edition), served from "
@@ -1274,7 +1301,8 @@ def _panel_name(ref: str) -> dict:
     if key == "cpi_yoy" and sub not in ("US",):
         return {**base, "kind": "series", "name": ref, "sources": ["cpi_vintages"],
                 "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI "
-                          "vintages for it (TH absent; CL, CZ, HU, MX, PL, ZA stopped advancing by early 2026)"}
+                          "vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)"
+                          + (f"; split refused: {CPI_SPLICE_FAILED[sub]}" if sub in CPI_SPLICE_FAILED else "")}
     if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)
         return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": _IP_PLAN[sub]}
     if key == "industrial_production" and sub == "CO":                  # master's item E: DANE vintages

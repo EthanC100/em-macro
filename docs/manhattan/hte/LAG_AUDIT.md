@@ -73,6 +73,7 @@ These sources show **no look-ahead**:
 | `imf_il_reserves_tw` | 1 | 2026-09-01 |  | 2026-10-01 | 2027-03-01 | ok |
 | `imf_qnea_gdp` | 2 | 2026-07-01 |  | 2026-10-01 | 2027-05-02 | ok |
 | `jp_mof_flows` | 1 | 2026-12-12 | 2026-12-17 (Final Update) | 2026-12-19 | 2027-01-09 (fallback; MoF's schedule says 2026-12-24) | ok |
+| `ksh_cpi` | 1 | 2026-11-01 | 2026-12-08 (Last updated) | 2026-12-01 | 2027-01-25 | ok (chunk 8; month end + 15 sessions) |
 | `nyfed_acm` | 30 | 2026-12-21 |  | 2026-12-22 | 2027-01-26 | ok (chunk 5; declared lag 35 days) |
 | `mof_jgb_2y` | 1 | 2026-12-22 |  | 2026-12-23 | 2026-12-24 | ok |
 | `mof_jgb_2y_hist` | 1 | 2026-11-30 |  | 2026-12-01 | 2026-12-02 | reviewed: the history file is refreshed monthly; the curr... |
