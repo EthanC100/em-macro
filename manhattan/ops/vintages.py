@@ -93,7 +93,8 @@ OECD_ISO2 = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "C
 LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*"),
                  "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",),
                  "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes", "ust_refunding_sizes",
-                                         "ust_refunding_size_change")}
+                                         "ust_refunding_size_change"),
+                 "bis_eer_weights": ("eer_weight:*", "eer_weight_first:*")}
 
 
 def layout_emits(name: str) -> bool:

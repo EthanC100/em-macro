@@ -48,8 +48,10 @@ def test_every_reference_resolves_to_exactly_one_typed_answer():
                     assert d["event"][1] in V.EVENT_SOURCES[d["event"][0]].event_types
             elif x["kind"] == "panel":
                 assert (x["domain"] == "fx" and x["root"] in fx_ids and x["view"] in ("cum", "holiday_ret", "volbeta",
-                                                                          "downbeta")) or \
+                                                                          "downbeta", "partners")) or \
                     (x["domain"] == "equity" and x["root"] == "ES" and x["view"] == "cum"), ref
+                if x.get("view") == "partners":            # item B: BIS weights a source emits, before and after
+                    assert all(V.layout_emits(n) for n in x["declared"] + x["declared_pre_publication"]), ref
             elif x["kind"] == "unserved":
                 assert x["reason"] in REASONS and x["detail"], ref
             elif x["kind"] == "runner_derived":
