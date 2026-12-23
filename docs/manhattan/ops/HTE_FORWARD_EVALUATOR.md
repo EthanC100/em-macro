@@ -1,0 +1,229 @@
+# The HTE forward evaluator: design (DRAFT, not built)
+
+Worker chat 01, 23 December 2026, at the master chat's request, following chat 03's forward-capture audit
+(`docs/manhattan/hte/FORWARD_CAPTURE_AUDIT.md` §1 item 4 and §5 item 1, on `claude/m03-data-fills` at 2de80919).
+
+**Status: design only.** Nothing is built yet and nothing here is applied. When it is built:
+- the module is new and unprotected (`manhattan/ops/hte_forward.py`);
+- every change to `ops.runner`, `ops.forward` or a workflow goes as an **unapplied patch** under
+  `docs/manhattan/ops/drafts/`, as chat 03's are;
+- applying the patches is the runner owners' step, and the workflow is Ethan's.
+
+References below are to `claude/m03-data-fills` at 2de80919 unless another branch is named.
+
+## 1. The gap
+
+- `ops.runner.nightly` evaluates only route-A executables, compiled over `ops.data.SOURCES` (`runner.py:161`
+  `forward_attempt`, `:185` `observation_intents`, then `forward.plan`).
+- An HTE screen executable is a candidate of a frozen view: `hte.registry.FrozenView` (`registry.py:460`), with
+  `describe(i)` giving its template, domain, parameters, cost model, sizing and sign. It is computed from:
+  - a **vendor panel** (`hte.vendor_panel.build`, from `marketdata.vintages.VintageSet`: the Norgate export and the
+    H.10 spot capture);
+  - **declared series** (`hte.declared.build`, from `ops.vintages(...).pit_store()`, which `ops.forward_capture`
+    now feeds).
+- Nothing computes such an executable after its freeze, so an enrolled screen family receives no observations.
+  `eprocess_step.weekly_intents` then pauses e-LOND every night (H1: `series_missing`, `elond_skipped`), and the
+  family starves.
+
+## 2. Principle: the forward observation is the backtest's computation, run each night on what was known that night
+
+There is no second implementation. Each night the evaluator runs the **same code path** the screen used:
+
+```
+panel  = vendor_panel.build(vintage_set, spec(anchor, night), contracts=..., caller=forward attempt, fence=night)
+panel  = panel.with_declared(declared.build(panel, vintages(ledger, sources, events).pit_store(), dspec, ...))
+cache  = features.FeatureCache(panel)
+P      = runner.signed_positions(cache, domain)                     # templates.positions, sign applied
+inputs = ExecutionContext(panel, policy).inputs(P, domain, fence)    # (Pw, Rw, c, k, rollw, scale_shift)
+net    = kernels.stage3_series(...)["net"]                          # the same kernel as the backtest
+```
+
+This inherits the backtest's timing exactly:
+- **Execution offset:** `DomainTiming.execution_offset(lag) = feature_shift + lag − 1 + exec_after_decision`
+  (`vendor_panel.py:193`), with lag 1 (`Policy.execution_lag`).
+- **Scale shift:** `scale_shift = execution_offset − feature_shift + mark_shift` (`:200`).
+- **Alignment:** `kernels.align` (`kernels.py:71`). The position from session `t` fills at the close of
+  `t + offset` and earns `R[t + offset + 1]`.
+- **Cross-domain leads:** chat 02's `hte_bundles.driver_shift(cache, driver, traded)`
+  (`claude/m02-families`, `hte_bundles.py:610`) moves a driver `max(0, a_driver − a_traded)` rows back. It is part
+  of the template, so it is inherited, not re-implemented.
+
+**Full recompute from a fixed anchor, every night** (decision 01-F1 below).
+- The stage-3 volatility scale is an EWMA of the candidate's own net returns from the window's start. A trailing
+  window of a different length would start that EWMA elsewhere and give different numbers.
+- So each night the evaluator recomputes every enrolled executable from the **frozen backtest's anchor** (the
+  screen's window start, recorded in the batch manifest) to the night.
+- The cost is linear in history and small (§6). Parity with the backtest then holds by construction, not by care.
+
+**As-of reads only.**
+- The panel and the declared series are built through a forward-role `engine.pit.Window` opened by the night's
+  registered attempt (`manhattan.access`), as `ops.runner` does for route A. Every read is "as known at the night's
+  close".
+- The panel's feature view uses `as_of_with_availability`. Its mark view (`final`) is "latest known at the window's
+  end", which is the night.
+
+**Write once.**
+- A date's observation is recorded the first night its inputs are all known and past their grace (§4). It is never
+  rewritten.
+- Later nights recompute the same date; a difference (a revised mark, a versioned source) is counted in health as
+  `hte_revised` and logged in the sealed record. It never changes the recorded value, as `forward.plan` already
+  does for route A (decision 01-F2).
+
+## 3. First-seen stamps and what an observation carries
+
+Each observation for executable `x` and date `d` carries the fields `forward.plan` writes for route A
+(`forward.py:72`; `access.observation_values`):
+- `net`, `gross`, `cost`, `turnover` and `exposure`, sealed when sealing is active;
+- `pit_available`: the latest first-seen day over every input the date used. That is:
+  - the panel rows up to `d`'s mark: the iMac capture's first-seen stamp per row (`capture.jsonl`);
+  - the declared series' `available` days: `ops.vintages`, `max(nominal release, first sighting)`
+    (`vintages.py:1097–1113`);
+  - events' `known_day`;
+- `reconstructed`: true when any input was backfill, or was seen later than its nominal release plus grace (the
+  `ops.vintages` rule). A reconstructed observation is recorded but carries **no evidential weight** (route-A rule).
+
+For the e-process, the evaluator returns the shape `weekly_intents` and `freeze_night` take:
+`series[x] = (dates, net, seen)`, with `seen` the ISO first-seen day per date (`eprocess_step.py:37`, `:143`). This
+is the same shape `runner-eprocess-step.patch` builds for route A.
+
+## 4. Missing, stale and failed inputs: fail closed per member
+
+1. **Configuration (H1b, before anything runs).** Every enrolled member's sources must be served.
+   - `eprocess_step.config_problems(freezes, executables, sources)` (`:312`) is extended to screen members. Each
+     member's sources are the union of `forward_capture.sources_of(row_key)` over its declared rows, plus the
+     panel inputs (the Norgate panel, `h10_fx_spot`).
+   - A member that reads a source with no automatic plan and no person assigned, or a blocked source (for example
+     `agency_ratings`), is a config problem.
+   - On any problem the runner refuses the night, and the freeze night refuses the freeze. The members are named in
+     `eprocess_config_missing`. This is H1b as decided: loud, never a silent skip.
+2. **A date whose inputs are not yet known.** No observation is written. The date stays pending, the
+   `weekly_intents` key is simply absent for it, and the H1 pause applies to the family. It is retried next night.
+   - A source in `forward_failed` tonight makes the night's new dates of every member reading it pending.
+   - The panel's `fence` (the first row whose mark is not known at the night) bounds what can be computed.
+3. **After the grace** (`forward.plan`'s `data_not_available_by_grace` rule):
+   - a `missed_observation` is written for that member and date;
+   - the e-process receives NaN for it, which it never fills;
+   - health counts `hte_missed`.
+4. **Stale sources.**
+   - A source in `forward_stale` is still read as of the night: its age is part of the series (`declared` gives
+     `age_days`), and the template's own staleness rule decides, exactly as in the backtest.
+   - The evaluator adds no rule of its own, because a different rule would break parity.
+   - Health lists `hte_stale_inputs` (member counts per source).
+5. **A failed computation** (an exception in a template, or a refused read) for one member:
+   - that member's new dates stay pending and are named in `hte_failed` (ids only, never values);
+   - the other members are unaffected;
+   - two consecutive nights failed for a member is an alarm (`status: degraded`).
+
+The health fields are counts and identifiers only (blinding rules). No value or partial result is ever public.
+
+## 5. Where it plugs in
+
+**Nightly** (unapplied patch to `ops.runner.nightly`). A new stage, `evaluate_hte`, runs after `capture`
+(including chat 03's `forward_capture` hook) and before `heartbeat`, under the same lock:
+1. Load the enrolled screen members from the batch manifests (`batches_dir`), each with its frozen view identity
+   (`FrozenView` id and candidate index, `describe(i)`, `spec_hash`) and its anchor.
+2. Run the H1b check (§4, item 1).
+3. Build the panel and the declared series once per night. Group members by domain, and compute positions and nets
+   with the feature cache on (§6).
+4. Write each new observation and `missed_observation` through `forward.plan`'s rules, committed with
+   `A.commit_results(..., require_lock=True)` as route A is.
+5. Hand `series` (§3) to `eprocess_step.weekly_intents`, in the same run as `runner-eprocess-step.patch`.
+
+**Freeze night (U8).** `eprocess_freeze.freeze_night(..., series=...)` needs each member's series over the start-up
+window. That window is the last 756 sessions strictly before the freeze day (C9-A1, `startup_state.HEDGE_SESSIONS`),
+read from `READ_WEEKDAYS = 830` weekdays.
+- The evaluator's **history mode** computes the same series once, on the sealed captures, and returns
+  `(dates, net, seen)` for the start-up window.
+- `reconstructed_from_seen` (`eprocess_freeze.py:143`) then marks the rows whose inputs were backfill.
+- The core factors come in separately, through `factors_slot` (chat 01's `manhattan/factors/core.py`,
+  `regression_set` and `hedge_matrix`).
+
+## 6. Cost at about 3,700 enrolled survivors
+
+Measured figures (`docs/manhattan/hte/REAL_DATA.md:109–118`, `BENCHMARKS.md:127–141`):
+- one candidate over about 2,306 days on a vendor fixture with contract costs: **3.6 ms** (±30% host noise);
+- panel build: 40 s; store: 147 s (fixed per night).
+
+Nightly estimate:
+- **Compute:** 3,700 × about 4.5 ms at about 2,900 days (2028), linear in history, comes to about 17 s of CPU.
+  By 2035 (about 4,700 days) it is about 27 s.
+- **Fixed:** the panel build (about 40 s, more at full universe) and the declared build. Building the declared
+  series per declared spec, not per member, keeps that bounded.
+- **Total:** a few minutes on one runner; memory is dominated by the panel.
+- **Without the feature cache** it is about 12 times slower (BENCHMARKS.md:127), which is still under 10 minutes.
+
+The contract stage (0.34 s per representative) is a screen-time check, not a nightly cost.
+
+The freeze night's history mode is one computation per member over the start-up window plus the anchor. That is
+the same order of cost, once per batch.
+
+## 7. What it needs from the other chats
+
+**From chat 02 (converter and census):**
+- `bundle_for(executable_id)`: from a batch manifest, the deterministic reconstruction of the executable's bundle
+  and binding, as the screen evaluated it. That is the `FrozenView` id and candidate index, and `describe(i)` with
+  `spec_hash`. It is checked against the census's `executables_sha256` (as `manhattan/screen/census_check.py` does
+  for the stages).
+- Each member's declared row keys, for `forward_capture.sources_of(row_key)`.
+- `hte_bundles` (with `driver_shift`) merged where the runner can import it.
+
+**From chat 03 (data, capture, recorder):**
+- `forward_capture.capture()` running nightly (the runner hook patch), `FORWARD` and `sources_of()`. Also the
+  health fields `forward_failed` and `forward_stale`, which feed §4.
+- `ops.vintages(ledger, sources, events).pit_store()` and `event_table(...)` over the ledger's captures, opened
+  under the night's forward attempt.
+- The **price panels with first-seen stamps**: the Norgate nightly export and `marketdata.spot_capture` run each
+  night on the iMac (audit §5 item 2). Until they exist, every panel row is backfill and every observation is
+  reconstructed, with no evidential weight. **This is the binding blocker.**
+- `vendor_panel.build` and `declared.build` callable under a **forward-role window**. Two things block that today:
+  - `realdata.REAL_DATA_ENABLED = False`;
+  - the real screen refuses capture-built declared bundles (`scripts/manhattan_real_screen.py:450–472`; the
+    `real-screen-serving-events.patch` draft).
+
+  Both stay chat 03's and Ethan's switches. The evaluator only calls through them.
+- `eprocess_step.weekly_intents` and `eprocess_freeze.freeze_night` with `series = {id: (dates, net, seen)}`, as
+  built (no change needed).
+
+## 8. The parity test (the acceptance test)
+
+`tests/test_manhattan_ops_hte_forward.py`, on synthetic stores only:
+1. **Replay equals backtest.** Build a synthetic `VintageSet` and an `ops.vintages` ledger whose every value is
+   first seen on its nominal release day.
+   - Run the backtest once (`execution.evaluate_candidate`, the reference kernel) to the end.
+   - Then run the forward evaluator **night by night** over the last `N = 60` sessions, each night seeing only what
+     was first seen by then, and collect each date's first-recorded observation.
+   - Assert the two are **bit-identical** for every date and every template kind of the batch (trend, xsmom,
+     meanrev, breakout, carry, and the `fam_*` templates), including a cross-domain lead (`driver_shift > 0`).
+2. **Late data.** One declared value is first seen 3 days after its release. The affected dates are recorded
+   later, are marked `reconstructed`, and carry the late value's `pit_available`. No date before its first sighting
+   ever uses it.
+3. **Look-ahead probe.** Tamper with every value first seen after night `n`. Every observation recorded by night `n`
+   must be unchanged (as in the core-factor probe), plus a positive control that peeks one day.
+4. **Write once.** Revise a mark after its observation is recorded. The record is unchanged, and `hte_revised`
+   counts it.
+5. **Fail closed.**
+   - A source in `forward_failed` leaves that member's dates pending.
+   - After the grace, a `missed_observation` is written and the e-process gets NaN.
+   - A member reading an unserved source fails H1b, and the night is refused with the member named.
+6. **Shape.** `series` feeds `weekly_intents` and `freeze_night` unchanged. This uses chat 03's existing fixtures.
+
+## 9. Decisions (01-F)
+
+- **01-F1. Full recompute from the anchor each night** (not incremental kernel state).
+  Recommended: it gives parity by construction, at about 20 s of CPU. *Blocks:* the module's structure.
+- **01-F2. Write once.** A recorded observation is never changed by a later revision; differences are counted
+  (`hte_revised`). Recommended: route A's rule, and no revisionist evidence. *Blocks:* the recording step.
+- **01-F3. No staleness rule of the evaluator's own.** Staleness is the template's, as in the backtest; the
+  evaluator only reports it. Recommended, because a separate rule would break parity. *Blocks:* §4 item 4.
+- **01-F4. Where it lives:** a new `manhattan/ops/hte_forward.py`, plus unapplied runner patches. Recommended.
+  *Blocks:* nothing in the runner until the owners apply the patch.
+
+## 10. Order of work after master's go
+
+1. `hte_forward.py` with a history mode and a nightly mode, on synthetic stores, and the parity test (§8).
+2. The unapplied patches: `runner-hte-forward.patch` (the stage, health fields and the series hand-off) and a
+   `config_problems` extension for screen members.
+3. A note to chat 02 and chat 03 with the interface requests of §7.
+
+Nothing in this work touches a protected path, reads real or licensed data, or flips `REAL_DATA_ENABLED` or
+`startup_state.ENABLED`.
