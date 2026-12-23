@@ -138,6 +138,13 @@ def test_g2_no_later_week_is_built_on_a_rejected_week():
             and it.payload["week_last_day"] > stored_last]
     assert held and all(step["guard"]["F-XA"] is False for step in held)
     assert len({step["wealth"]["F-XA"] for step in held}) == 1                  # wealth held, no new bet
+    # the held wealth is the STORED week k-1's family wealth (chat 04's probe: 1.06622), never a reset to 1
+    k = stops[0]["week"]
+    prev = [it.payload["values"]["components"] for it in i1 if it.type == "eprocess_week"
+            and next(iter(it.payload["values"]["components"].values()))["week"] == k - 1]
+    assert len(prev) == 1
+    stored = float(np.mean([c["wealth"] for c in prev[0].values()]))
+    assert stored != 1.0 and all(abs(step["wealth"]["F-XA"] - stored) < 1e-9 for step in held)
 
 
 def test_g3_one_waiting_family_does_not_block_e_lond_for_ever():

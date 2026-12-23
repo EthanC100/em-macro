@@ -161,10 +161,8 @@ def test_timelock_round_boundaries():
         beacon.unlock(blob, r)
 
 
-# ------------------------------------------------------------------------------------------ findings (strict xfail)
+# ----------------------------------------------- findings (strict xfails flipped once fixed on m03, 22 Dec 2026)
 
-@pytest.mark.xfail(strict=True, reason="R1 (C9): the variance-ratio rule bets when fewer than 252 days are recorded; "
-                                       "it must fail closed (no bet)")
 def test_vr_fails_closed_before_252_days():
     days = _weekdays(5 * 80)
     P = 0.004 * np.random.default_rng(0).standard_normal(5 * 80)
@@ -173,8 +171,6 @@ def test_vr_fails_closed_before_252_days():
     assert early and not any(r["bet"] for r in early)
 
 
-@pytest.mark.xfail(strict=True, reason="R2 (C9): nothing ties the first test week to the freeze; a first week that "
-                                       "holds pre-freeze start-up days is accepted, so they enter wealth, guard and tail")
 def test_a_test_week_holding_start_up_days_is_refused():
     days = _weekdays(5 * 80)
     freeze_day = days[5 * 60 + 2]                              # a Wednesday: its ISO week holds pre-freeze days
@@ -185,8 +181,6 @@ def test_a_test_week_holding_start_up_days_is_refused():
         EPR.week_records({"families": [fam]}, days, net, {"F": 60})
 
 
-@pytest.mark.xfail(strict=True, reason="R3: with sealing not configured the recorder writes outcomes in the clear "
-                                       "unless MANHATTAN_REQUIRE_SEAL happens to be set (fail open)")
 def test_recorder_refuses_plaintext_without_an_explicit_rehearsal_flag(monkeypatch):
     seal.disable()
     monkeypatch.delenv("MANHATTAN_REQUIRE_SEAL", raising=False)
@@ -194,8 +188,6 @@ def test_recorder_refuses_plaintext_without_an_explicit_rehearsal_flag(monkeypat
         EPR.sealed_elond({"week_index": 0, "wealth": {}, "guard": {}, "R": 0, "rejected": []}, "2027-01-08")
 
 
-@pytest.mark.xfail(strict=True, reason="R4: ciphertext length follows plaintext length, so a sealed e-LOND step "
-                                       "leaks whether a rejection happened (and guard and bet counts)")
 def test_ciphertext_length_does_not_reveal_rejections(sealed_on):
     w = {f"FAM-{i:03d}": 1.0 + 0.01 * i for i in range(5)}
     g = {k: False for k in w}
@@ -204,8 +196,6 @@ def test_ciphertext_length_does_not_reveal_rejections(sealed_on):
     assert len(a["sealed"]["ct"]) == len(b["sealed"]["ct"])
 
 
-@pytest.mark.xfail(strict=True, reason="R5: the public payload_sha256 is an unpeppered hash of the sealed plaintext, "
-                                       "so a guess is confirmable without the pepper, against seal.py's design")
 def test_public_hash_needs_the_pepper(sealed_on):
     step = {"week_index": 1, "wealth": {"F": 1.0}, "guard": {"F": False}, "R": 0, "rejected": []}
     rec = EPR.sealed_elond(step, "2027-01-08")
@@ -213,13 +203,11 @@ def test_public_hash_needs_the_pepper(sealed_on):
     assert rec["payload_sha256"] != plain
 
 
-@pytest.mark.xfail(strict=True, reason="R6: a naive opening time is read in the machine's local time zone")
 def test_round_at_refuses_a_naive_datetime():
     with pytest.raises((ValueError, timelock.TimelockError)):
         timelock.round_at(datetime(2033, 1, 1, 0, 0))
 
 
-@pytest.mark.xfail(strict=True, reason="R7: TleProvider.lock writes the recording private key to a file on disk")
 def test_tle_lock_never_writes_the_secret_to_disk(monkeypatch, tmp_path):
     import shutil
     import subprocess
@@ -242,7 +230,6 @@ def test_tle_lock_never_writes_the_secret_to_disk(monkeypatch, tmp_path):
     assert not any(b"PRIVATE-KEY-BYTES" in w for w in writes)
 
 
-@pytest.mark.xfail(strict=True, reason="R8: an anchor with records < 1 indexes records[-1] and passes")
 def test_anchor_with_no_length_is_broken():
     from manhattan.ops import store
     recs = [{"hash": "a"}, {"hash": "b"}]
@@ -254,8 +241,6 @@ def test_anchor_with_no_length_is_broken():
         store.verify_chain = orig
 
 
-@pytest.mark.xfail(strict=True, reason="R9: re-running tonight's anchor calls the stamper again on an existing "
-                                       "statement; 'ots stamp' refuses an existing proof, so a replay fails")
 def test_anchor_stamp_replay_is_idempotent(tmp_path):
     class OtsLike(anchor.Stamper):
         name = "ots-like"

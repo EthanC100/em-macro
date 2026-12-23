@@ -174,36 +174,32 @@ def _attempt(gate, **kw):
     return "ran"
 
 
-@pytest.mark.xfail(strict=True, reason="F1: once v3 is adopted, version 1's and 2's held-out pipelines (which compute the SPA) "
-                                       "still run on set 1; the workflow's prereg input defaults to v2")
+
 @pytest.mark.parametrize("prereg", ["v1", "v2"])
 def test_set_1_refuses_the_spa_pipelines(held_out_gate, prereg):
     assert _attempt(held_out_gate, scenario="H01", size="STD", reps=1, confirm=1, prereg_version=prereg,
                     label="test") == "refused"
 
 
-@pytest.mark.xfail(strict=True, reason="F1: a held-out set is not bound to its route (route B on set 1, route A on set 2)")
+
 @pytest.mark.parametrize("prereg,k", [("v3b", 1), ("v3", 2), ("v3", 3)])
 def test_each_set_runs_only_its_route(held_out_gate, prereg, k):
     assert _attempt(held_out_gate, scenario="H01", size="STD", reps=1, confirm=k, prereg_version=prereg,
                     label="test") == "refused"
 
 
-@pytest.mark.xfail(strict=True, reason="F2: a confirmation run may be extended beyond its count (optional stopping); "
-                                       "reports use every replication on file")
+
 def test_confirmation_run_refuses_more_than_its_count(held_out_gate):
     assert _attempt(held_out_gate, scenario="H01", size="STD", reps=2_001, confirm=1, prereg_version="v3") == "refused"
 
 
-@pytest.mark.xfail(strict=True, reason="F5: the §8.3 pooled re-run is neither gated on its condition nor sized at "
-                                       "3 × the count")
+
 def test_pooled_rerun_must_be_three_times_the_count(held_out_gate):
     assert _attempt(held_out_gate, scenario="H01", size="STD", reps=10, confirm=1, prereg_version="v3",
                     pooled_rerun=True, label="test") == "refused"
 
 
-@pytest.mark.xfail(strict=True, reason="F6: records made under --label test before adoption carry no label and count "
-                                       "in route A's development report")
+
 def test_records_made_before_adoption_are_not_evidence(monkeypatch, tmp_path):
     from manhattan.sim import report_v3
     out, log = tmp_path / "out", tmp_path / "runs.jsonl"
@@ -238,8 +234,7 @@ def _manhattan_imports(module: str) -> set[str]:
     return {m.replace(".", "/") + ".py" for m in seen}
 
 
-@pytest.mark.xfail(strict=True, reason="F11: route A's code identity omits modules its files import "
-                                       "(pipeline_v2, spa_hedged, spa_prewhiten, prereg; criteria in the held-out path)")
+
 @pytest.mark.parametrize("module,files", [("manhattan.sim.pipeline_v3", run.CODE_FILES_V3),
                                           ("manhattan.sim.pipeline_heldout", run.CODE_FILES_HELDOUT_A)])
 def test_code_identity_covers_every_imported_module(module, files):

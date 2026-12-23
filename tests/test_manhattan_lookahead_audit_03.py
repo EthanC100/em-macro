@@ -1,8 +1,7 @@
 """Chat 04's look-ahead audit of chat 03's new data (claude/m03-data-fills @ 6c73e78: beaff3f rate_diff_2y,
 6c73e78 current_account CO/TH, aa11247 calendars). Findings in docs/manhattan/LOOKAHEAD_AUDIT_03.md.
 
-A1 and A4 are strict xfails at 6c73e78: when one is fixed, its test passes and the strict mark fails the run, so the
-fix must remove the mark. They skip on branches without the sources. No data is read: the tests check the declared
+A1 and A4 were strict xfails at 6c73e78; chat 03 removed the marks at the fix. They skip on branches without the sources. No data is read: the tests check the declared
 availability rules."""
 from __future__ import annotations
 
@@ -26,8 +25,6 @@ def _rba_publication(p: date) -> date:
     return friday if p.weekday() <= 2 else friday + timedelta(days=7)
 
 
-@pytest.mark.xfail(strict=True, reason="A1: rba_2y is reconstructed with a next-day lag, but RBA F2 is published "
-                                       "weekly; history sees each yield up to 8 days early")
 def test_a1_rba_2y_is_never_available_before_the_rba_publishes_it():
     src = V.SOURCES["rba_2y"]
     if src.release_calendar is not None:                       # a weekly release calendar is a fix
@@ -44,8 +41,6 @@ def test_a1_control_the_other_2y_sources_publish_by_the_next_day():
         assert V.SOURCES[sid].release_lag_days >= 1
 
 
-@pytest.mark.xfail(strict=True, reason="A4: current_account:CO/TH is served from today's revised IMF values for a "
-                                       "hypothesis declared on first releases; nothing in the served entry says so")
 def test_a4_a_latest_only_current_account_says_it_is_not_a_first_release():
     """The declared data (batch_02 ``current_account``) is the first release, and B2-F53 trades 1-4 quarter changes
     with thresholds of 0 to 1 point of GDP. The other eight economies are served from OECD vintages (as issued). CO
