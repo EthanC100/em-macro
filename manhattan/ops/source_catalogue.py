@@ -554,7 +554,7 @@ CATALOGUE = {
     "eia_weekly": ("capture", "eia_wpsr + eia_wpsr_release"),
     "eia_storage": ("capture", "eia_storage + eia_storage_release"),
     "cot_disagg": ("capture", "cftc_disagg + cftc_release + ice_cot"), "cot_tff": ("capture", "cftc_tff + cftc_release"),
-    "cpi_yoy": ("capture", "alfred_cpi (US), cpi_vintages (others)"),
+    "cpi_yoy": ("capture", "alfred_cpi (US), oecd_mei_revisions (BR CO KR), cpi_vintages (others)"),
     "wti_spot": ("capture", "fred_dcoilwtico"), "ust10_yield": ("capture", "fred_dgs10"),
     "tips10_yield": ("capture", "fred_dfii10"), "ust_fly_h15": ("capture", "fred_dgs2 fred_dgs5 fred_dgs10"),
     "cp_spread": ("capture", "fred_dcpf3m - fred_dtb3"), "jobless_claims": ("capture", "fred_icsa"),
@@ -1107,7 +1107,10 @@ ENTITY_KEYED = frozenset({"current_account", "industrial_production", "cb_policy
 ROOT_ALIASES = {"CO": "B"}                 # ICE Brent; in entity-keyed namespaces CO stays Colombia
 # vintage flags of whole served keys (master): chat 02's vintage guard reads the flag, never its text
 SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision",
-                        "fx_reserves": "latest-only: low-revision (stock)"}                  # master's L2
+                        "fx_reserves": "latest-only: low-revision (stock)",                  # master's L2
+                        # master (23 December 2026): the IIP history is today's revised data, and net IIP is heavily
+                        # revised; forward captures date each value at first sighting, the history stays latest-only
+                        "nfa_gdp": "latest-only: history is the IMF's revised IIP, not first releases"}
 # values served as a source's history stands today, not as first issued (master's K3)
 HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
                                     "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "
@@ -1259,6 +1262,14 @@ def _panel_name(ref: str) -> dict:
             out["vintage"] = _VINTAGE_FLAG.get(ref, "latest-only")
             out["detail"] = _LATEST_ONLY[ref]
         return out
+    if key == "cpi_yoy" and sub in V.OECD_CPI_START:                     # master, 23 December 2026
+        return {**base, "kind": "series", "name": ref, "sources": ["oecd_mei_revisions"],
+                "detail": f"OECD revisions database CPI vintages (CP, year on year within each edition), served from "
+                          f"{V.OECD_CPI_START[sub]:%Y-%m}, its first edition"}
+    if key == "cpi_yoy" and sub not in ("US",):
+        return {**base, "kind": "series", "name": ref, "sources": ["cpi_vintages"],
+                "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI "
+                          "vintages for it (TH absent; CL, CZ, HU, MX, PL, ZA stopped advancing by early 2026)"}
     if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)
         return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": _IP_PLAN[sub]}
     if key == "industrial_production" and sub == "CO":                  # master's item E: DANE vintages

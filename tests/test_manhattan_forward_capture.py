@@ -148,7 +148,8 @@ def test_parts_of_one_capture_keep_one_header_and_must_agree():
 def test_the_oecd_plan_expects_every_current_account_economy():
     exp = FC.expected_series(V.SOURCES["oecd_mei_revisions"])
     assert "current_account:KR" in exp and "current_account:TH" not in exp
-    assert len(exp) == len({c for c in V.OECD_ISO2.values() if c not in ("CO", "TH")})
+    assert len(exp) == len({c for c in V.OECD_ISO2.values() if c not in ("CO", "TH")}) + len(V.OECD_CPI_START)
+    assert {f"cpi_yoy:{c}" for c in ("BR", "CO", "KR")} <= exp                 # master: OECD CPI vintages
     assert all("startPeriod=" in u and "..." in u for u in FC.FORWARD["oecd_mei_revisions"].render(date(2027, 1, 4)))
 
 

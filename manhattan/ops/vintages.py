@@ -92,7 +92,7 @@ OECD_ISO2 = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "CHL": "CL", "C
 
 
 # series names a layout emits itself (no ``series_map``); "<prefix>:*" stands for one name per area
-LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*"),
+LAYOUT_SERIES = {"oecd_revisions": ("industrial_production:*", "current_account:*", "gdp_4q:*", "cpi_yoy:*"),
                  "cpc_degree_days": ("hdd_dev", "cdd_dev"), "cpc_oni_ascii": ("oni_index",),
                  "fiscaldata_auctions": ("bill_supply", "ust_coupon_sizes", "ust_refunding_sizes",
                                          "ust_refunding_size_change"),
@@ -201,6 +201,15 @@ def _qend(p: date) -> date:
     return date(p.year + (p.month > 9), (p.month + 2) % 12 + 1, 1) - timedelta(days=1)
 
 
+# master (23 December 2026): cpi_yoy from the OECD revisions database's CPI vintages (MEASURE CP, an index, one edition
+# a month), each economy from the month of its first edition (read live 23 December 2026); earlier periods are the
+# first edition's history, not first releases, and are not served. Only economies whose CPI still advances in the
+# current editions are served here: on 23 December 2026 the 202612 edition ended at 2026-10 (BR, CO) and 2026-11 (KR),
+# while CZ, HU, PL stopped at 2025-12, MX at 2026-01 (last advance in 202603), ZA at 2025-01 and CL at 2023-12; those
+# and TH (absent) stay on cpi_vintages, as forward capture from here would starve
+OECD_CPI_START = {"BR": date(2001, 1, 1), "CO": date(2020, 5, 1), "KR": date(1999, 2, 1)}
+
+
 def _oecd_revisions(rows) -> list:
     """OECD MEI Original Release Data and Revisions (SDMX-CSV, dataflow DSD_STES_REVISIONS@DF_STES_REVISIONS):
     one row per (area, measure, edition, period). Within each edition (a vintage, known at the edition month's end):
@@ -208,7 +217,9 @@ def _oecd_revisions(rows) -> list:
       between editions never enters);
     - ``current_account:<ISO2>``: four-quarter sum of CA over four-quarter sum of B1GQ_V, per cent of GDP;
     - ``gdp_4q:<ISO2>``: four-quarter sum of nominal GDP (B1GQ_V), national currency (for central-bank balance
-      sheets as a share of GDP)."""
+      sheets as a share of GDP);
+    - ``cpi_yoy:<ISO2>``: CP (consumer price index) year on year, per cent, monthly, for :data:`OECD_CPI_START`'s
+      economies from their first edition's month."""
     if rows and not {"REF_AREA", "MEASURE", "EDITION", "TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
         raise VintageError("not an OECD revisions SDMX-CSV")
     by: dict = {}
@@ -238,6 +249,11 @@ def _oecd_revisions(rows) -> list:
                 y = date(p.year - 1, p.month, 1)
                 if y in ser and ser[y] != 0 and (rel >= (_qend(p) if freq == "Q" else p)):
                     out.append((f"industrial_production:{area}", p, round(100.0 * (ser[p] / ser[y] - 1.0), 6), rel))
+        elif meas == "CP" and freq == "M" and area in OECD_CPI_START:
+            for p in per:
+                y = date(p.year - 1, p.month, 1)
+                if p >= OECD_CPI_START[area] and y in ser and ser[y] != 0 and rel >= p:
+                    out.append((f"cpi_yoy:{area}", p, round(100.0 * (ser[p] / ser[y] - 1.0), 6), rel))
         elif meas == "B1GQ_V":
             gdp = ser
             ca = by.get((area, "CA", ed, rel, freq), {})

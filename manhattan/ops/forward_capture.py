@@ -660,6 +660,7 @@ _PY_UA = (("User-Agent", "Python-urllib/%d.%d" % sys.version_info[:2]),)
 _IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.{agency},{flow}/{keys}?startPeriod={{fromyear}}"   # a date: 403
 _IMF_CSV = (("Accept", "application/vnd.sdmx.data+csv"),)
 _OECD = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES_REVISIONS@DF_STES_REVISIONS,4.0/"
+_OECD_CPI = "+".join(sorted(a for a, c in V.OECD_ISO2.items() if c in V.OECD_CPI_START))
 _OECD_AREAS = "+".join(sorted(a for a, c in V.OECD_ISO2.items() if c not in ("CO", "TH")))   # not in the database
 _LOOKBACK = {"daily": 45, "weekly": 120, "monthly": 1100, "quarterly": 1100, "irregular": 400, "annual": 1100}
 _MAX_AGE = {"daily": 10, "weekly": 21, "monthly": 75, "quarterly": 200, "irregular": None, "annual": 800}
@@ -739,10 +740,12 @@ FORWARD: dict[str, Plan] = {
        for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")},      # chat 04's M1: per economy
     "oecd_mei_revisions": Plan("oecd_mei_revisions", "fetch", "weekly",
                                tuple(_OECD + k + "?startPeriod={fromyear}&format=csvfile"
-                                     for k in (_OECD_AREAS + ".Q.CA+B1GQ_V...", _OECD_AREAS + ".M.PRVM...")),
+                                     for k in (_OECD_AREAS + ".Q.CA+B1GQ_V...", _OECD_AREAS + ".M.PRVM...",
+                                               _OECD_CPI + ".M.CP...")),
                                lookback_days=800, max_age_days=120,
                                expect=tuple(f"current_account:{c}" for c in sorted(set(V.OECD_ISO2.values()))
-                                            if c not in ("CO", "TH"))),
+                                            if c not in ("CO", "TH"))
+                               + tuple(f"cpi_yoy:{c}" for c in sorted(V.OECD_CPI_START))),
     "bis_eer_weights": Plan("bis_eer_weights", "fetch", "weekly",
                             ("https://www.bis.org/statistics/eer/weightsb.xlsx",), max_age_days=None),
     # ---- weather and climate
@@ -752,7 +755,9 @@ FORWARD: dict[str, Plan] = {
                          max_age_days=14, expect=("drought_monitor:corn", "drought_monitor:soybeans",
                                                   "drought_monitor:wheat")),
     "nhc_events": Plan("nhc_events", "adapter", "per_event", ("https://www.nhc.noaa.gov/index-at.xml",),
-                       needs=_BUILD + " (calendar_adapters.nhc_landfalls reads the advisories; June-November)"),
+                       needs="to verify at season start (June): calendar_adapters.nhc_landfalls reads the "
+                             "advisories, but on 23 December 2026 the 2026 archive page listed no storms and the live "
+                             "feed was empty, so no builder could be checked live (master)"),
     # ---- US agencies with free keys or files to convert
     "eia_wpsr": Plan("eia_wpsr", "adapter", "weekly", ("https://api.eia.gov/v2/petroleum/",),
                      needs="a free EIA API key, and a converter to the weekly_table columns"),

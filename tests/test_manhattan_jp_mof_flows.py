@@ -331,3 +331,33 @@ def test_iip_builder_divides_by_four_quarters_of_dollar_gdp():
     pages["IIP"] = b"<html>maintenance</html>"
     with pytest.raises(V.VintageError, match="IIP"):
         F.build_imf_iip(fetch, date(2026, 12, 23))
+
+
+# ---- master (23 December 2026): cpi_yoy for BR, CO, KR from the OECD revisions database's CPI vintages
+
+_OECD_HEAD = "DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,EDITION,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT_MULT\n"
+
+
+def _cp(area, edition, months):
+    return "".join(f"X,{area},M,CP,IX,_Z,{edition},{p},{v},A,0\n" for p, v in months)
+
+
+def test_oecd_cpi_vintages_give_year_on_year_within_each_edition_from_the_first_edition():
+    old = [(f"{y}-{m:02d}", 100 + (y - 2000) * 12 + m) for y in (2000, 2001) for m in range(1, 13)]
+    raw = (_OECD_HEAD + _cp("BRA", "200103", old[:14]) + _cp("BRA", "200104", old[:14] + [("2001-03", "150")])
+           + _cp("CZE", "200103", old[:14])).encode()                   # CZ: OECD CPI no longer current, not served
+    rows = [r for r in V.parse_vintage(V.SOURCES["oecd_mei_revisions"], raw) if r[0].startswith("cpi_yoy")]
+    assert {r[0] for r in rows} == {"cpi_yoy:BR"}
+    got = {(r[1], r[3]): r[2] for r in rows}
+    assert got == {(date(2001, 1, 1), date(2001, 3, 31)): round(100 * (113 / 101 - 1), 6),   # from Jan 2001 (start)
+                   (date(2001, 2, 1), date(2001, 3, 31)): round(100 * (114 / 102 - 1), 6),
+                   (date(2001, 1, 1), date(2001, 4, 30)): round(100 * (113 / 101 - 1), 6),
+                   (date(2001, 2, 1), date(2001, 4, 30)): round(100 * (114 / 102 - 1), 6),
+                   (date(2001, 3, 1), date(2001, 4, 30)): round(100 * (150 / 103 - 1), 6)}
+    from manhattan.ops import source_catalogue as SC
+    assert F.sources_of_ref("cpi_yoy:KR") == ("oecd_mei_revisions",)
+    assert F.sources_of_ref("cpi_yoy:CZ") == F.sources_of_ref("cpi_yoy:TH") == ("cpi_vintages",)
+    assert F.sources_of_ref("cpi_yoy:US") == ("alfred_cpi",)
+    assert "cpi_yoy:CO" in F.FORWARD["oecd_mei_revisions"].expect
+    assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+KOR.M.CP")
+    assert SC.panel_name("nfa_gdp:JP")["vintage"].startswith("latest-only")       # master: the IIP history
