@@ -300,3 +300,34 @@ def test_drought_builder_serves_the_weekly_change_of_the_d1_to_d4_share():
     assert F.check("usdm_drought", raw, date(2026, 12, 23))["last_period"] == date(2026, 12, 15)
     with pytest.raises(V.VintageError, match="Date / D1"):
         F.build_usdm_drought(lambda u, h=(): b'{"d": [{"Date": "2026-12-15"}]}', date(2026, 12, 23))
+
+
+# ---- IMF IIP (imf_iip): nfa_gdp = net IIP / four quarters of USD GDP x 100 (chat 02's pin), first sighting
+
+def _sdmx(rows):
+    return ("DATAFLOW,COUNTRY,TIME_PERIOD,OBS_VALUE,SCALE\n"
+            + "".join(f"IMF.STA:X,{c},{t},{v},6\n" for c, t, v in rows)).encode()
+
+
+def test_iip_builder_divides_by_four_quarters_of_dollar_gdp():
+    quarters = ["2025-Q3", "2025-Q4", "2026-Q1", "2026-Q2"]
+    pages = {"IIP": _sdmx([("JPN", "2026-Q2", "300"), ("JPN", "2026-Q1", "290"), ("G163", "2026-Q2", "-50")]),
+             "QNEA": _sdmx([("JPN", q, "15000") for q in quarters] + [("JPN", "2025-Q2", "15000")]
+                           + [("G163", q, "100") for q in quarters[1:]]),            # EA misses 2025-Q3
+             "ER": _sdmx([("JPN", q, "150") for q in ["2025-Q2"] + quarters] + [("G163", q, "0.9") for q in quarters])}
+    seen = []
+
+    def fetch(url, headers=()):
+        seen.append(url)
+        assert dict(headers)["Accept"] == "application/vnd.sdmx.data+csv"
+        return pages[url.split("IMF.STA,")[1].split("/")[0]]
+    rows = V.parse_vintage(V.SOURCES["imf_iip"], F.build_imf_iip(fetch, date(2026, 12, 23)))
+    assert sorted(rows) == [("nfa_gdp:JP", date(2026, 3, 31), 290 / 400 * 100, date(2026, 12, 23)),
+                            ("nfa_gdp:JP", date(2026, 6, 30), 75.0, date(2026, 12, 23))]   # 300 / (4 x 100)
+    assert "G163+GBR" in seen[0] and seen[0].endswith("NETAL_P.NIIP.USD.Q?startPeriod=2023")
+    pages["IIP"] = _sdmx([("JPN", "2026-Q2", "300000")])                               # 75,000%: a unit change
+    with pytest.raises(V.VintageError, match="scale"):
+        F.build_imf_iip(fetch, date(2026, 12, 23))
+    pages["IIP"] = b"<html>maintenance</html>"
+    with pytest.raises(V.VintageError, match="IIP"):
+        F.build_imf_iip(fetch, date(2026, 12, 23))

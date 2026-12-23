@@ -100,7 +100,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 4,800 | `fred_mortgage30us` | fetch_convert | automatic (live-checked) |  |  |
 | 4,608 | `fred_iorb` | fetch_convert | automatic (live-checked) |  |  |
 | 4,608 | `fred_sofr` | fetch_convert | automatic (live-checked) |  |  |
-| 4,608 | `imf_iip` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (the IMF API serves IIP latest-only; a forward capture would date each value at its first sighting, which is a route once a Plan is written) |  |
+| 4,608 | `imf_iip` | adapter | automatic (live-checked) |  |  |
 | 4,320 | `buba_10y` | fetch_convert | automatic (live-checked) |  |  |
 | 4,320 | `fred_baa10y` | fetch_convert | automatic (live-checked) |  |  |
 | 4,320 | `fred_dgs5` | fetch_convert | automatic (live-checked) |  |  |
@@ -194,8 +194,8 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
      lateness (`late`, `reconstructed`), and a reconstructed session carries no confirmatory weight.
    - **Agency ratings stay blocked** until the history's licence is checked.
 7. **Canonical sources without a forward converter** (`cleveland_nowcast` 8,640, `usda_esr` 8,160, `nbs_pmi` 7,680,
-   `usda_ams` 5,568, `imf_iip` 4,608, `gpr_daily` 4,320, `nyfed_pd` 3,840, `atl_gdpnow`,
-   `cpi_vintages`, `gacc_imports` 2,880 each, `nrcs_snotel` 2,160; `jp_mof_flows` 2,400 and `nyfed_acm` 7,488 are automatic since chunk 5).
+   `usda_ams` 5,568, `gpr_daily` 4,320, `nyfed_pd` 3,840, `atl_gdpnow`,
+   `cpi_vintages`, `gacc_imports` 2,880 each, `nrcs_snotel` 2,160; `jp_mof_flows` 2,400 and `nyfed_acm` 7,488 are automatic since chunk 5, `imf_iip` 4,608 since chunk 6: forward only, see the vintage note in chunk 6).
    - Each needs a converter from the publisher's current file to the source's layout. A nightly first-seen capture
      then dates each value honestly.
    - `gacc_imports` stays manual: GACC's site refuses scripts.
@@ -240,7 +240,7 @@ captured automatically:
 | chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
 | chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
 | chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end); NY Fed ACM (`nyfed_acm`: ACMTermPremium.xls is a workbook again, sheet ACM Daily, newest day 21 December); CPC degree days (`cpc_hdd`, `cpc_cdd`: the current week's wsahddy.txt / wsacddy.txt, fetched nightly); DANE EMMET (`dane_emm`: the newest national annex through `ops.dane_emm`, released on its printed day, 15 December 2026 for October) | 438,720 (57) | 72,336 (15) | 68,976 (10) | 75.6% |
-| chunk 6: USDA Ag in Drought (`usdm_drought`: percent of corn, soybean and winter-wheat production area in D1-D4, served as the change on the week, chat 02's pin; history on today's crop weights, reconstructed) | 442,176 (58) | 68,880 (14) | 68,976 (10) | 76.2% |
+| chunk 6: USDA Ag in Drought (`usdm_drought`: percent of corn, soybean and winter-wheat production area in D1-D4, served as the change on the week, chat 02's pin; history on today's crop weights, reconstructed); IMF IIP (`imf_iip`: nfa_gdp for 14 economies = net IIP / four quarters of USD GDP, chat 02's pin; latest-only API, so values are dated at first sighting. The 2000-2019 history must be first-release or typed latest-only, which is master's call) | 446,784 (59) | 64,272 (13) | 68,976 (10) | 77.0% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

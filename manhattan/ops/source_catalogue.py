@@ -296,7 +296,13 @@ V._reg(V.ReleaseSource("imf_iip", "IMF (BOP/IIP)", "canonical_vintage", "quarter
                        reference="IIP net foreign assets per country with release dates per row. An IIP downloaded now "
                                  "is the revised series: rows backfilled from it are reconstructed; as-published "
                                  "values need archived vintages (manual where not archived). Lane-Milesi-Ferretti "
-                                 "EWN is annual and revised: not an as-published source"))
+                                 "EWN is annual and revised: not an as-published source. Series nfa_gdp:<ISO2> (AU BR CA "
+                                 "CH EA GB IN JP KR MX NO NZ SE ZA; chat 02's pin): net IIP (NETAL_P.NIIP, USD, quarter "
+                                 "end) / the last four quarters' GDP in USD x 100 (QNEA B1GQ NSA in domestic currency at "
+                                 "ER period-average XDC per USD), period = the quarter end. Going forward "
+                                 "(forward_capture.build_imf_iip): the IMF data API, latest-only, so each value is "
+                                 "dated at its first sighting; the catalogue wants first releases, so a latest-only "
+                                 "2000-2019 history must be typed latest-only (chat 02 refuses it)"))
 V._reg(V.ReleaseSource("fed_sep", "Federal Reserve Board", "canonical_vintage", "irregular", "observation_date",
                        "us_fed_fx", ET, time(14, 0), 3, public_from=date(2012, 1, 25), families=("sep_dots_gap",),
                        reference="Summary of Economic Projections, median federal funds dot per year-end, released "

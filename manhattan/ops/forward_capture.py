@@ -513,6 +513,58 @@ def build_usdm_drought(fetch, asof: date) -> bytes:                             
     return out.getvalue().encode()
 
 
+_IIP_AREAS = {"AUS": "AU", "BRA": "BR", "CAN": "CA", "CHE": "CH", "G163": "EA", "GBR": "GB", "IND": "IN", "JPN": "JP",
+              "KOR": "KR", "MEX": "MX", "NOR": "NO", "NZL": "NZ", "SWE": "SE", "ZAF": "ZA"}
+_IMF_API = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,{flow}/{key}?startPeriod={year}"
+
+
+def _imf_quarters(raw: bytes, what: str) -> dict:
+    """{(ISO3, quarter end): value} from an IMF SDMX-CSV response (COUNTRY, TIME_PERIOD ``2026-Q3``, OBS_VALUE in
+    units: the SCALE column is display metadata, the values are not scaled)."""
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    if not rows or not {"COUNTRY", "TIME_PERIOD", "OBS_VALUE"} <= set(rows[0]):
+        raise V.VintageError(f"format: the IMF {what} response without COUNTRY / TIME_PERIOD / OBS_VALUE")
+    out = {}
+    for r in rows:
+        m = re.fullmatch(r"(\d{4})-Q([1-4])", r["TIME_PERIOD"].strip())
+        v = r["OBS_VALUE"].strip()
+        if m and v not in ("", "NaN"):
+            y, q = int(m[1]), int(m[2])
+            end = date(y, 12, 31) if q == 4 else date(y, 3 * q + 1, 1) - timedelta(days=1)
+            out[(r["COUNTRY"].strip(), end)] = float(v)
+    return out
+
+
+def build_imf_iip(fetch, asof: date) -> bytes:
+    """``imf_iip`` going forward: ``nfa_gdp:<ISO2>`` = net IIP (NETAL_P.NIIP, US dollars, quarter end) / the last
+    four quarters' nominal GDP in US dollars x 100 (QNEA B1GQ, domestic currency, NSA, each quarter at the ER
+    period-average XDC per USD: the current_account:CO/TH construction), chat 02's pin; period = the quarter end; EA
+    is the euro-area aggregate (G163). The API is latest-only: every row is released on the capture day (first
+    sighting), and a later revision is a later version that first-seen-only replay ignores."""
+    keys, yr = "+".join(_IIP_AREAS), asof.year - 3
+    hdr = _IMF_CSV
+    niip = _imf_quarters(fetch(_IMF_API.format(flow="IIP", key=f"{keys}.NETAL_P.NIIP.USD.Q", year=yr), hdr), "IIP")
+    gdp = _imf_quarters(fetch(_IMF_API.format(flow="QNEA", key=f"{keys}.B1GQ.V.NSA.XDC.Q", year=yr - 1), hdr), "QNEA")
+    fx = _imf_quarters(fetch(_IMF_API.format(flow="ER", key=f"{keys}.XDC_USD.PA_RT.Q", year=yr - 1), hdr), "ER")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    for (c3, end), nfa in sorted(niip.items()):
+        qs = [end]
+        for _ in range(3):
+            first = date(qs[-1].year, qs[-1].month, 1)
+            qs.append(date(first.year, first.month - 2, 1) - timedelta(days=1) if first.month > 3
+                      else date(first.year - 1, 12, 31))
+        if not all((c3, q) in gdp and fx.get((c3, q)) for q in qs):
+            continue
+        usd = sum(gdp[(c3, q)] / fx[(c3, q)] for q in qs)
+        ratio = 100.0 * nfa / usd
+        if not -1000.0 < ratio < 1000.0:
+            raise V.VintageError(f"format: nfa_gdp:{_IIP_AREAS[c3]} {ratio:.0f}% at {end} (a unit or scale change?)")
+        w.writerow([f"nfa_gdp:{_IIP_AREAS[c3]}", end.isoformat(), repr(round(ratio, 6)), asof.isoformat()])
+    return out.getvalue().encode()
+
+
 
 def build_bot_ca(fetch, asof: date) -> bytes:
     """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
@@ -590,7 +642,8 @@ def build_nyfed_pd(fetch, asof: date) -> bytes:
 BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release,
-                  "dane_emm": build_dane_emm, "usdm_drought": build_usdm_drought}
+                  "dane_emm": build_dane_emm, "usdm_drought": build_usdm_drought,
+                  "imf_iip": build_imf_iip}
 
 
 def _fred_id(sid: str) -> str:
@@ -725,9 +778,8 @@ FORWARD: dict[str, Plan] = {
     "dane_emm": Plan("dane_emm", "adapter", "monthly", (_DANE_PAGE,), builder="dane_emm", max_age_days=100,
                      expect=("industrial_production:CO",)),
     "gacc_imports": Plan("gacc_imports", "none", "monthly", needs=_CANONICAL + " (GACC's site refuses scripts)"),
-    "imf_iip": Plan("imf_iip", "none", "quarterly",
-                    needs=_CANONICAL + " (the IMF API serves IIP latest-only; a forward capture would date each "
-                                       "value at its first sighting, which is a route once a Plan is written)"),
+    "imf_iip": Plan("imf_iip", "adapter", "weekly", ("https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IIP/",),
+                    builder="imf_iip", max_age_days=200, expect=tuple(f"nfa_gdp:{c}" for c in sorted(_IIP_AREAS.values()))),
     # ---- master's L3: central-bank balance sheets
     "snb_bs": Plan("snb_bs", "fetch", "weekly", ("https://data.snb.ch/api/cube/snbbipo/data/csv/en",),
                    max_age_days=95),             # published at the next month's end (period = month start)
@@ -942,7 +994,7 @@ LIVE_CHECKED = frozenset({
     "fred_dtwexbgs", "fred_ecbassetsw", "fred_empire", "fred_houst", "fred_icsa", "fred_iorb", "fred_jpnassets",
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
-    "imf_ctot", "imf_er_q", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
+    "imf_ctot", "imf_er_q", "imf_iip", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
     "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
