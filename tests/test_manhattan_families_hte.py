@@ -1184,7 +1184,9 @@ def test_vintage_guard_exempts_only_price_based_low_revision(monkeypatch):
     assert HB.latest_only("current_account:CO")
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B1-F01"})
-    assert man["vintage_exemption"] == HB.VINTAGE_EXEMPTION
+    assert man["vintage_exemption"] == list(HB.VINTAGE_EXEMPTIONS)
+    served["fx_reserves:KR"] = {"kind": "series", "name": "fx_reserves:KR", "vintage": "latest-only: low-revision (stock)"}
+    assert not HB.latest_only("fx_reserves:KR") and HB.vintage_exempt("fx_reserves:KR")       # master, 2026-12-23
 
 
 def test_view_bundles_declare_their_inputs():
@@ -1250,3 +1252,27 @@ def test_country_attributed_rule_calendars_are_read_per_instrument():
     assert cal["B2-F102"] == (f"KC={ev}weather_windows@window=kc_frost,edge=end|"
                               f"ZC={ev}weather_windows@window=zc_pollination,edge=end")
     assert all(c in HB.CALENDAR_CHOICES for c in cal.values())
+
+
+
+def test_sr1_restriction_lifts_when_the_dropped_member_is_served(monkeypatch):
+    """Master (2026-12-23): SR/1 is reversible. If chat 03 serves current_account:TH (true vintages) and CO stays
+    no_pit_source, B2-F53 drops only COP; if both are served it runs on the full U_EMFX_IT10 and no ~SR1 row
+    remains (never both)."""
+    def run(served_refs):
+        served = {**HB.SERVED, **served_refs}
+        monkeypatch.setattr(HB, "SERVED", served)
+        monkeypatch.setattr(HB, "NOT_PUBLISHED", frozenset(
+            r for r, x in served.items() if x.get("kind") == "unserved" and x.get("reason") in HB.STRUCTURAL_UNSERVED))
+        monkeypatch.setattr(HB, "DECLARED_NAMES", {**HB.DECLARED_NAMES, **{k: k for k in served_refs}})
+        monkeypatch.setattr(HB, "SERIES_SETS", tuple(sorted(set(HB.SERIES_SETS) | set(HB.series_sets()))))
+        _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                            keys={"B2-F53"})
+        return {r["universe"]: r for r in man["rows"] if r["universe"].startswith("U_EMFX_IT10")}
+    base = run({})
+    assert set(base) == {"U_EMFX_IT10", "U_EMFX_IT10~SR1[-COP-THB]"}
+    th = {"current_account:TH": {"kind": "series", "name": "current_account:TH"}}
+    one = run(th)
+    assert set(one) == {"U_EMFX_IT10", "U_EMFX_IT10~SR1[-COP]"} and one["U_EMFX_IT10~SR1[-COP]"]["converted"]
+    both = run({**th, "current_account:CO": {"kind": "series", "name": "current_account:CO"}})
+    assert set(both) == {"U_EMFX_IT10"} and both["U_EMFX_IT10"]["converted"]

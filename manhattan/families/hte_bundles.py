@@ -168,6 +168,8 @@ LATEST_ONLY_REFS: frozenset = frozenset()
 # from market prices, so its history is what was known then up to negligible revisions: IMF CTOT tot_index) is
 # exempt from the vintage guard. Every other latest-only series stays refused for first-release hypotheses.
 VINTAGE_EXEMPTION = "latest-only: price-based, low-revision"
+# Extended by the master (2026-12-23): stocks reported with low revision (IMF fx_reserves, month end + 2 months).
+VINTAGE_EXEMPTIONS = (VINTAGE_EXEMPTION, "latest-only: low-revision (stock)")
 
 
 def _vintage(x: dict) -> str:
@@ -175,7 +177,7 @@ def _vintage(x: dict) -> str:
 
 
 def vintage_exempt(pref: str) -> bool:
-    return _vintage(SERVED.get(pref) or {}) == VINTAGE_EXEMPTION
+    return _vintage(SERVED.get(pref) or {}) in VINTAGE_EXEMPTIONS
 
 
 def latest_only(pref: str) -> bool:
@@ -1987,7 +1989,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
-    manifest["vintage_exemption"] = VINTAGE_EXEMPTION
+    manifest["vintage_exemption"] = list(VINTAGE_EXEMPTIONS)
     manifest["long_history"] = [{"key": k, "reason": why} for k, why in sorted(C.LONG_HISTORY.items())]
     manifest["retired"] = [{"key": k, "universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())]
     manifest["sr1"] = {"rule": C.SR1_RULE, "rule_sha256": hashlib.sha256(C.SR1_RULE.encode()).hexdigest(),
