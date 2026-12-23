@@ -309,7 +309,7 @@ def test_every_job_runs_from_main_only_under_six_hours_with_pipefail():
         co = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout"))
         assert co["with"] == {"persist-credentials": False, "ref": "${{ env.CODE_REF }}"}   # main's head or the confirmation tag; no stored token
         opts = next(s for s in job["steps"] if s.get("name") == "Confirmation options")["run"]
-        assert '"$CONFIRM"' in opts and "CONFIRM_ARGS=--confirm $CONFIRM" in opts and "exit 1" in opts
+        assert '"$CONFIRM:$PREREG"' in opts and "1:v3|2:v3b)" in opts and "CONFIRM_ARGS=--confirm $CONFIRM" in opts and "exit 1" in opts
     piece = doc["jobs"]["piece"]
     assert piece["strategy"]["fail-fast"] is False and piece["strategy"]["max-parallel"] == 20
     assert piece["strategy"]["matrix"] == "${{ fromJSON(needs.plan.outputs.matrix) }}"

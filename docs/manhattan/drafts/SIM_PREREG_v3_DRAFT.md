@@ -43,7 +43,7 @@ which component it decides. A criterion not listed decides nothing in this versi
 | **S(i)**: screening candidate (i) | V1 and V4 for (i); V3 (its input); V10(a); V11 for (i) | as versions 1 and 2, plus D12 |
 | **W**: the within-family SPA test and Romano-Wolf | V3; V13 (code) | as versions 1 and 2 (D11, the twins, H12 hedge-aware) |
 | **F/S**: the forward test with enrolment by the selected screening candidate | V2 for that candidate's enrolment | as version 1 |
-| **M**: model, tiers, dormancy | V6, V7, V8, V12; V14 (code) | every HB scenario. **Outside sets 1 and 2** (Protocol v4.0 C7) |
+| **M**: model, tiers, dormancy | V6, V7, V8, V12; V14 (code) | **closed under this version** (Protocol v4.0 C7): not decided on any set |
 
 The selection rule of version 1 §7 is unchanged. It decides **once, at set 2**, between S(i) and S(ii).
 
@@ -53,24 +53,43 @@ The selection rule of version 1 §7 is unchanged. It decides **once, at set 2**,
 |---|---|---|---|---|
 | 1 | **route A** | F/E (S(ii) reported only) | the 13 at STD and H11 at LONG (`pipeline_heldout.READY`) | **the SPA and everything derived from it** (candidate (i)'s p-values, W, M4, Romano-Wolf): the route A runner does not compute them, so set 1 tells nobody anything about S(i) or W while they are being repaired. No HB run |
 | 2 | **route B** | S(i), S(ii), W, F/S; §7 selection | the same 14, every output computed | M |
-| 3 | M | M | the seven HB runs (H03, H05, H06, H07, H09, H10, H11) | – |
+| 3 | **none** | none: it was the model's, and M is closed (Protocol v4.0 C7). It stays reserved and unused; only a new simulation pre-registration may assign it | – | everything |
+
+**The binding is enforced.** Once this version is adopted, the runner refuses any held-out run on a set other than
+its route's: set 1 runs pre-registration `v3` only, set 2 `v3b` only, set 3 nothing (`run.SET_ROUTES`). The
+workflow refuses any other pairing before a job starts.
+
+**When a component is confirmed on its set.** Only if **every** held-out run of the set is at its pre-registered
+count, the component has at least one required row, and **every** required row of the component reads `pass`. A
+FAIL, a pilot, a "not evaluated", a "no data" row or a missing run each mean not confirmed. The held-out report
+states this as a boolean per component (`summary["confirmed"]`). Only replications 0 to count − 1 are used (plus
+§8.3's pooled re-run where it was allowed). Every other record on file is listed as a deviation and not used.
 
 **Burn rules** (version 1 §8.2, applied by component):
 
-1. A required criterion of the components a run decides that fails on its set **burns that set for every
-   component**. The set becomes development material, the failing component is revised (a new Protocol version),
-   the development runs it needs are repeated, and **the next confirmation run, for every component not yet
-   confirmed, uses the next set**.
-2. A component confirmed on one set stays confirmed. It is not re-decided on a later set, except F/S, which is a
-   different enrolment and is decided on set 2.
-3. Set 3 failing for any component exhausts this pre-registration for it (version 1 §8.2).
-4. Version 1's one pooled re-run (§8.3) applies per scenario and per run, as written.
+1. A required criterion of the components a run decides that fails on its set **burns that set**. The set becomes
+   development material. Under this version **the failing route has no second set**: sets are bound to routes
+   (above), so a retry needs a revised component (a new Protocol version) and a new simulation pre-registration
+   that assigns it an unused set.
+2. **A set is spent for its route by the first held-out run started on it, whatever its label or outcome; an abandoned or incomplete run spends it like a failure.** The runner accepts no test or pilot label on a confirmation run: only the run itself (the whole
+   count) and its **fixed pieces**. The pieces are fixed in code before the run (`run.confirmation_pieces`): they
+   tile replications 0 to count − 1 exactly, so every piece belongs to one planned run whose pieces add up to the
+   count. Route A's only piece is the whole run; route B's are 250 replications (H12: 80), one runner job each.
+   A short run, or any other range, is refused and logged. A confirmation run cannot be looked at, abandoned,
+   revised and run again on the same set.
+3. **One confirmation run per set, and no set is shared.** Route A uses set 1 and route B uses set 2, so the order of
+   the two runs never decides what a failure burns. A failure on set 1 does not touch set 2, and the reverse.
+4. A component confirmed on its set stays confirmed. F/S (forward test with enrolment by a selected screening
+   candidate) is a different enrolment and is decided on set 2.
+5. Version 1's one pooled re-run (§8.3) applies per scenario and per run, as written: exactly three times the count,
+   once, only when a rate criterion failed with its point estimate above its nominal level and at or below its
+   threshold. The runner refuses any other extension, and the report pools it automatically.
 
 ## 4. Development runs this version requires
 
 **Route A (before set 1).**
-1. Every STD and LONG development scenario of version 1 (D01–D10 where at STD/LONG, P1–P4, D01 and D02 at LONG; 18
-   runs × 2,000), with the forward test run with **E-ALL enrolment** (Protocol v4.0 C2: equal γ split among families
+1. Every STD and LONG development scenario of version 1 (D01–D10 where at STD/LONG, P1–P4, D01 and D02 at LONG),
+   **and D11 of version 2** (18 runs × 2,000 in all), with the forward test run with **E-ALL enrolment** (Protocol v4.0 C2: equal γ split among families
    enrolled together) and candidate (ii), **without the SPA**. Version 1's records hold E-ALL only for D01, D04 and
    D07a, and keep no per-family weekly record from which to rebuild it. These are new runs, in a new code file that
    leaves version 1's hashed files byte for byte untouched. Without the bootstrap they cost a small fraction of
@@ -138,9 +157,9 @@ tag, dispatch) are counted at days to two weeks each and dominate.
 | confirmation run 2 | – | tag, dispatch | 1–2 days |
 | **total** | | | **about 6–10 weeks**, if the repair is found on the first attempt |
 
-**M (set 3)**: after the model's repair; no estimate (research).
+**M**: closed (chat 04, 04-D1). Nothing is planned on set 3.
 
 **Years of forward data a family then needs** (route A, about 300 enrolled at once, equal split, no earlier
 rejections; Protocol §6.9's arithmetic): hedged Sharpe 0.5: about 68 years; 1.0: about 18; 2.0: about 5.6. "Formally
-supported" is the only forward tier open while M is off. Statistically supported, Live-experiment eligible and
-Scale eligible all need M.
+supported" is the only forward label: M is closed, so Statistically supported, Live-experiment eligible and Scale
+eligible are unavailable under this version.

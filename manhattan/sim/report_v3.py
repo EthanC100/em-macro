@@ -69,12 +69,33 @@ def rows_for(reps: list[dict], scenario: str, size: str) -> list[Row]:
     return rows
 
 
+def counted(reps: list[dict], need: int, deviations: list, where: str) -> list[dict]:
+    """The records a v3 verdict may use (route A review F2, F6): made after adoption, not under a test label, with
+    replication numbers 0 to ``need − 1``. Everything else on file is listed as a deviation and never used."""
+    keep = [r for r in reps if r["rep"] < need and r.get("adopted") is True and r.get("label") not in run.TEST_LABELS]
+    left = len(reps) - len(keep)
+    if left:
+        deviations.append(f"{where}: {left} records not counted (made before adoption, under a test label, or beyond "
+                          f"the count {need})")
+    return keep
+
+
+def guard_line() -> tuple[bool, list[str], str]:
+    from . import v3_guard
+    bad = v3_guard.problems()
+    return (not bad, bad, f"- Adoption record (`{v3_guard.RECORD}`): " + (
+        "verifies: every guarded file matches." if not bad else
+        "**does not verify: nothing here can be decided.** " + "; ".join(bad[:3])))
+
+
 def build(out: Path = run.OUT) -> tuple[str, dict]:
     sections, summary, fails, missing = [], {"runs": {}}, [], 0
     complete = True
+    deviations: list[str] = []
     for scenario, size in pipeline_v3.plan():
-        reps = run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version="v3"), "v3")
         need = run.replications(scenario, size)
+        reps = counted(run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version="v3"), "v3"),
+                       need, deviations, f"{scenario} {size}")
         if not reps:
             sections += [f"### {scenario} at {size}", "", f"No records on file (0 of {need}).", ""]
             complete, missing = False, missing + need
@@ -87,11 +108,13 @@ def build(out: Path = run.OUT) -> tuple[str, dict]:
     head = ["# Manhattan simulation, pre-registration v3: route A development report", "",
             f"Written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by `python -m manhattan.sim.report_v3`. "
             "**Synthetic data only.**", "",
-            f"- Code `{run.code_hash('STD', version='v3')}`; SIM_PREREG_v3 and Protocol v4.0 "
-            + ("adopted." if pipeline_v3.adopted() else "**not adopted: nothing here can be decided**."),
+            f"- Code `{run.code_hash('STD', version='v3')}`.", guard_line()[2],
             "- " + ("Every run is at its count." if complete else "**Incomplete: verdicts are pilots or missing.**"),
-            f"- Required checks failed: {len(fails)}." + ("" if not fails else " " + "; ".join(fails)), ""]
-    summary.update(complete=complete, failures=fails, adopted=pipeline_v3.adopted())
+            f"- Required checks failed: {len(fails)}." + ("" if not fails else " " + "; ".join(fails)),
+            "- Deviations: " + ("none." if not deviations else "; ".join(deviations)), ""]
+    ok = guard_line()[0]
+    summary.update(complete=complete, failures=fails, adopted=ok, deviations=deviations,
+                   all_required_pass=bool(ok and complete and not fails))
     return "\n".join(head + ["## Every run", ""] + sections) + "\n", summary
 
 
@@ -173,9 +196,11 @@ def build_b(out: Path = run.OUT) -> tuple[str, dict]:
     sections, summary, fails = [], {"runs": {}}, []
     complete = True
     from . import pipeline_v2
+    deviations: list[str] = []
     for scenario, size in pipeline_v3.plan_b():
-        reps = run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version="v3b"), "v3b")
         need = run.replications(scenario, size)
+        reps = counted(run.load_reps(scenario, size, seeds.DEVELOPMENT, out, run.code_hash(size, version="v3b"), "v3b"),
+                       need, deviations, f"{scenario} {size}")
         if not reps:
             sections += [f"### {scenario} at {size}", "", f"No records on file (0 of {need}).", ""]
             complete = False
@@ -195,11 +220,13 @@ def build_b(out: Path = run.OUT) -> tuple[str, dict]:
     head = ["# Manhattan simulation, pre-registration v3: route B development report", "",
             f"Written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by `python -m manhattan.sim.report_v3 --route-b`. "
             "**Synthetic data only.** The SPA test of record is the one-sided prewhitened test of Protocol v4.0 draft C6.", "",
-            f"- Code `{run.code_hash('STD', version='v3b')}`; SIM_PREREG_v3 and Protocol v4.0 "
-            + ("adopted." if pipeline_v3.adopted() else "**not adopted: nothing here can be decided**."),
+            f"- Code `{run.code_hash('STD', version='v3b')}`.", guard_line()[2],
             "- " + ("Every run is at its count." if complete else "**Incomplete: verdicts are pilots or missing.**"),
-            f"- Required checks failed: {len(fails)}." + ("" if not fails else " " + "; ".join(fails)), ""]
-    summary.update(complete=complete, failures=fails, adopted=pipeline_v3.adopted())
+            f"- Required checks failed: {len(fails)}." + ("" if not fails else " " + "; ".join(fails)),
+            "- Deviations: " + ("none." if not deviations else "; ".join(deviations)), ""]
+    ok = guard_line()[0]
+    summary.update(complete=complete, failures=fails, adopted=ok, deviations=deviations,
+                   all_required_pass=bool(ok and complete and not fails))
     return "\n".join(head + ["## Every run", ""] + sections) + "\n", summary
 
 

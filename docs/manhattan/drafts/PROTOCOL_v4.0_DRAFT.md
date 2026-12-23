@@ -39,7 +39,7 @@ components:
 | **F**: forward e-process and e-LOND (§6), with the §6.11 tail-risk check for the label | e-LOND rejections; the label "Formally supported" | an enrolment route (C2) |
 | **S(i)**, **S(ii)**: the screening candidates (§4.3, §4.4) | screening rejections | S(i): W's test as its input |
 | **W**: within-family SPA and Romano-Wolf (§5) | within-family claims | a screening pass (§5.5) |
-| **M**: the hierarchical model, posterior tiers, dormancy (§7–§9) | `Π_f`, tiers from Promising (b) up, dormancy | F; a selected screening candidate |
+| **M**: the hierarchical model, posterior tiers, dormancy (§7–§9) | `Π_f`, tiers from Promising (b) up, dormancy: **off under 4.0** (C7) | F; a selected screening candidate |
 
 A component whose criteria are not met stays off, with everything that depends on it (3.1 §10.4 and SIM_PREREG
 §8.1(2), unchanged in substance).
@@ -47,32 +47,36 @@ A component whose criteria are not met stays off, with everything that depends o
 ### C2. §6.8, enrolment: a staged-screen route, used while no screening candidate is selected
 
 Add to "Enrolment": **Until a screening candidate is selected under SIM_PREREG §7, every family of a frozen batch
-that passes the pre-screen stages (a) to (c) (at least one primary executable survives them) of the staged-screen
-pre-registration
-([MILLION_SCREEN_PREREG_DRAFT.md](MILLION_SCREEN_PREREG_DRAFT.md)) is enrolled at its freeze.** The pre-screen stages
+that passes the pre-screen stages (a) to (c) of **Annex A** of this protocol (at least one of its primary
+executables survives them) is enrolled at its freeze.** Annex A is part of this text and frozen with it; the rest of
+the staged-screen pre-registration is a later, separate signature. The pre-screen stages
 are fixed before the batch is frozen and do not use reserve or forward returns. Stage (b) uses history the model may
 know: it is a filter, never evidence (C4).
 
 **Families enrolled at the same time share the γ mass of their positions equally.** 3.1 orders ties by family ID. For
-a batch of about 300 that gives the first family a bar of about 2,039 and the 300th one of about 11,364, for no
+a batch of about 300 that gives the first family a bar of about 2,039 and the 300th one of about 11,336, for no
 reason but its ID. Here each of the `n` families enrolled at one time gets `γ̄ = (1/n) Σ_{i=r+1}^{r+n} γ(i; N_F)`,
 where `r` is the number already enrolled. **`N_F = 300` is fixed before the first batch is frozen and is never refitted**, whatever the number enrolled turns out
 to be (a small first batch, an undershoot after stage (b), or later batches): the synthetic dry run at the catalogue's
 scale enrols 125–250 families ([../MILLION_DRYRUN.md](../MILLION_DRYRUN.md)), and the unspent γ waits for later
-enrolments. Enrolment may be staged (a first forward batch of 15, 02-D5): the equal split applies within each
-enrolment time. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
+enrolments. Enrolment may be staged: the equal split then applies within each enrolment time. **Who enters an earlier
+enrolment is decided by a rule fixed before the first freeze that reads no return:** a family is eligible when every
+source its primary executables read is served at that freeze, and eligible families enter in registration order
+(earliest registered first) up to the enrolment's declared size. A family is never placed in an earlier enrolment by
+judgement or by its history. Validity is unchanged: e-LOND needs only `Σ γ ≤ 1`, and an equal split of
 the same positions spends the same total (Appendix A.2 goes through with `γ_i` replaced by `γ̄`).
 
 **Why the forward test may be confirmed with this route.** Enrolment by history or by a pre-screen does not harm
 validity: each test process starts after enrolment and uses only later data (3.1 §6.8, "Validity"). The simulation
 already measured this design as "E-ALL" (SIM_PREREG §2.5(d)). Its V2 checks pass at full count in D01, D04 and D07a,
-with about 480 families enrolled.
+with about 480 families enrolled, measured under 3.1's ID order (version 1's E-ALL records); route A re-measures
+them under the equal split.
 
 **What it costs: power.** 3.1 §6.9: "enrolling all families at freeze would raise every bar several-fold". With
 about 300 enrolled at once, `N_F = 300` and the equal split, each family's bar is `1/(0.05 × 0.003) ≈ 6,667` until
 the first rejection. Expected years to formal support, by 3.1 §6.9's arithmetic:
 
-| true hedged net Sharpe ratio | years, first of 300 under 3.1's ID order (bar 2,039) | years, equal split of 300 (6,667) | years, last of 300 under ID order (11,364) | years if 1,000 are planned (`N_F` refit; about 22,222) |
+| true hedged net Sharpe ratio | years, first of 300 under 3.1's ID order (bar 2,039) | years, equal split of 300 (6,667) | years, last of 300 under ID order (11,336) | years if 1,000 are planned (`N_F` refit; about 22,222) |
 |---|---|---|---|---|
 | 0.5 | about 59 | about 68 | about 72 | about 77 |
 | 1.0 | about 15 | about 18 | about 19 | about 20 |
@@ -107,95 +111,125 @@ a few batches of 300–400, almost all of `α_S` is never spent: section 2 of
 allowance gives about 8. `α_S = 0.20` is unchanged. The schedule's formula is unchanged; only `N` changes. SIM_PREREG
 v3 adds a development scenario at the planned batch structure to measure it (D12).
 
-### C6. §5, the SPA test under positive serial correlation (route B): **not yet specified**
+### C6. §5, the SPA test under positive serial correlation (route B)
 
-V3 fails in D07a (serial correlation +0.2): size 0.0594 at 0.05 (bound 0.06) and 0.0017 at 0.001 (bound 0.0015).
-The obvious repair was tried and **does not work** (`results/manhattan_sim/v2/spa_block_floor.json`, run-log note
-`note-chat01-spa-block-floor`). Raising the block-length floor `L_min` from 5 to 10 or 20 leaves D07a's size at
-0.056–0.059, and raises the size where it was right (D01: 0.0485 → 0.0575; D07b: 0.047 → 0.059, 4,000 families
-each). This draft therefore **specifies no repair yet**. Three further candidates were measured on development worlds
-(`results/manhattan_sim/v2/spa_d07a_repairs.json`; run-log notes `note-chat01-spa-repairs-1` and `-2`; 4,000 families
-without an edge per world, 1,000 with an edge at a family Sharpe ratio of 1):
+**Not specified in 4.0.** Route B's repair of the within-family SPA test is specified, simulated and adopted in a
+later version, if it passes. Until then, nothing in 4.0 uses the SPA test: route A does not compute it, and no
+screening candidate is selected (C3).
 
-| SPA size at 0.05 (power at 0.05) | 3.1 test | AR(1) prewhitening | **one-sided prewhitening** (`φ⁺ = max(φ̂, 0)`) | Newey-West studentisation |
-|---|---|---|---|---|
-| D07a (+0.2) | 0.0580 (0.700) | 0.0495 (0.675) | **0.0495 (0.675)** | 0.0565 (0.693) |
-| D01 (none) | 0.0525 (0.776) | 0.0548 (0.776) | **0.0525 (0.776)** | 0.0525 (0.777) |
-| D07b (−0.2) | 0.0508 | 0.0583 | **0.0515** | 0.0512 |
+### C7. §7–§9, the model and its tiers
 
-**One-sided prewhitening is the leading candidate.** Before the bootstrap, each variant is filtered by its estimated
-first-order autocorrelation when that estimate is positive (`e_t = d_t − φ⁺_k d_{t−1}`). The mean's sign is
-unchanged for `0 ≤ φ⁺ < 1`. It holds the size in all three worlds, for about 2.5 points of power in D07a and none
-in D01. Two-sided prewhitening breaks D07b, and Newey-West studentisation barely helps. **Before this text can name
-it, it must still meet:** V3 at the pooled 0.001 level, which needs about 900,000 tests that only full development
-runs provide; V3 in every V3 scenario (D02–D08 as well); and a form inside the hedge-aware test of §5.1 for D11 and
-the twins, where the filter must come before the hedge is re-estimated in each resample. Those are route B's
-development runs (SIM_PREREG v3 §4). Until they pass, W and S(i) stay off.
+**The model's repair is closed** (chat 04, decision 04-D1: its two-group prior and the one authorised revision failed
+their identification criterion; `results/manhattan_sim/v2/m04/CLOSE_OUT.md`). Under 4.0:
+- the model of record is 3.1's, and nothing reads its posterior;
+- the posterior-based tiers (Promising (b), Statistically supported, Live-experiment eligible, Scale eligible) and
+  dormancy are **off**;
+- **the only forward label is "Formally supported"** (component F, C2 and 3.1 §6.8–§6.11).
 
-**The family-level form, measured.** The implementation (`manhattan/stats/spa_prewhiten.py`) uses one coefficient per
-family (`φ⁺ = max(0, mean of the variants' φ̂)`). The hedge-aware form needs that: it filters the factors too, and
-its resampled hedged means are one matrix product over shared factors. It filters the unhedged returns and the
-factors before the hedge is re-estimated in each resample. On new families (run-log note
-`note-chat01-spa-prewhiten-family`), size at 0.05 for the 3.1 test against the family-level prewhitened test is:
-D07a 0.0590/0.0512; D01 0.0568/0.0563; D07b 0.0462/0.0462 (nothing filtered); hedge-aware D11 0.0440/0.0440;
-D07ah 0.0465/0.0400.
+A repaired model would need a new protocol version and a new simulation pre-registration. Held-out set 3, which
+was the model's, serves no component under SIM_PREREG v3.
 
-### C7. §7–§9, the model and its tiers: outside set 2's scope (assessment)
+### C8. (not used)
 
-Route B may confirm S(i), W and the selection of a screening candidate on held-out set 2 **without** M. Nothing in
-F, S or W reads a posterior; the dependence runs the other way (C1). Keeping M off through set 2 costs this:
+No rule. A proposal under this number (daily test periods) was withdrawn after it failed its pre-check; its record
+is in PROTOCOL_v4.0_NOTES.md, which is not part of this text.
 
-- M must then be confirmed on set 3, the last. A failure there exhausts the pre-registration for M (SIM_PREREG §8.2),
-  and a new pre-registration would be needed.
-- Until M passes, there is no Promising (b), no Statistically supported, no live tier and no dormancy. Every
-  enrolled family stays under review, which costs attention, not error control.
+### C9. §2.2, §2.4, §6.7: start-up state from sealed captures (**adopted by master under Ethan's delegation, 2026-12-21**)
 
-**Assessment: acceptable**, because M's repair (a two-group prior in the apparent edge) is research with no date.
-Set 2 should not wait for it.
+**The gap.** 3.1 §2.2 asks for 252 periods of exploration-role returns before an executable's first forward period,
+otherwise a burn-in of 252 periods with no evidential weight. Every family written for the campaign has
+exploration-role history to 2019-12-31, so the clause is met as written. But the quantities each forward period
+needs are functions of the days **immediately** before it:
+- the scale (§2.4, an EWMA);
+- the variance-ratio window (§6.7, the 252 standardised days before each week);
+- the hedge β (§2.2, `L_β = 756` days, at least 252).
 
----
+For a freeze in 2027 those days are 2020 to the freeze: protected days that nobody may read in the clear. 3.1 does
+not say how to fill that gap.
 
-### C8. §6.3–§6.4, daily test periods (01-D14: adopted by master, suspended by its pre-check, then **formally reversed; not in v4.0**)
+**Rule.**
 
-> **Status, 2026-12-21.** Master adopted 01-D14 under delegation, on the condition that an exploratory pre-check of
-> D07a (serial correlation +0.2) came out clean. **It did not.** Over 20 exploratory replications, the daily forward
-> test's false discovery proportion at year 10 averaged **0.092 (0.005 to 0.179)** against V2's 0.06. The weekly test
-> on the same families gave 0. Null components reaching a tracking wealth of 20 were 4.6% (weekly 0.2%). Daily bets
-> on serially correlated returns are not a supermartingale under the "mean at most zero" null: the conditional mean
-> given yesterday is not zero, and the VR rule stops betting on only 57% of days. Weekly sums dilute the correlation.
-> **01-D14 was formally reversed by master under Ethan's delegation (2026-12-21). C8 is not part of v4.0**: the
-> forward e-process stays 3.1's weekly one. `manhattan/stats/eprocess_daily.py` stays on the branch as a tested
-> utility, wired into nothing. See
-> [../DAILY_EPROCESS_PRECHECK.md](../DAILY_EPROCESS_PRECHECK.md). The text below is kept as the record of what was
-> proposed.
+1. The pre-freeze days after the exploration fence are computed **only by the sealed forward runner**, from
+   captures. Days captured after the fact are labelled reconstructed.
+2. They are used **solely for the start-up state**: the EWMA scale, the variance-ratio window, the hedge β and its
+   ridge `κ`. They are never displayed. They never enter the test wealth, the guard, the tail record, the tracking
+   wealth or any reported statistic. Every test process still starts at 1 on the first period after enrolment
+   (3.1 §6.6, §6.8).
+3. **The variance-ratio rule fails closed:** a week whose window holds fewer than 252 recorded days places no bet.
+   3.1's reference code (`manhattan/stats/eprocess.py`) treats a short window as VR = 1, "the rule cannot fire".
+   That file is hashed into version 1's records and is **not changed**. The fail-closed rule is implemented in the
+   **forward recorder's wrapper** (chat 03, `manhattan/ops/eprocess_record.py`), which passes no bet for such a week.
+4. **3.1 §2.2's burn-in is a fallback only:** it applies where the runner cannot produce 252 start-up days for an
+   executable. That executable's first 252 forward periods then carry no evidential weight.
+5. **No forward batch is frozen before the core factors** (adopted by master under Ethan's delegation,
+   2026-12-21). A family's test is fixed at its enrolment, so a family enrolled before the factors are frozen would
+   be tested unhedged for life (CORE_FACTORS_DRAFT.md: in a synthetic check, families with no edge of their own but
+   carry-like exposure then reach "Formally supported" on the factor premia). The forward recorder refuses to freeze
+   a batch without a frozen, hashed core-factor record.
 
-**As proposed:** The forward e-process bets on
-**daily** standardised returns instead of weekly ones, with the **three largest** fractions of 3.1's grid:
+**Why it is valid.** E-LOND's error control needs only that every bet is a function of data before its period and
+that wealth starts at 1 at enrolment. Captures of pre-freeze days are known before every forward bet, however they
+were reconstructed. Their quality affects power, not the 5% bound. Rule 3 closes the one gap: an incomplete window
+can no longer switch off the protection against serial correlation.
 
-- test period: one trading day. `Z_d = P_d / s_d`, with `s_d` the EWMA scale of §6.3 from days before `d`;
-  `Y_d = max(Z_d, −c)`, `c = 6`;
-- fractions `Λ = {0.15, 0.075, 0.0375}` (3.1's `0.9/c · 2^(−j)`, `j = 0, 1, 2`);
-- the VR rule is decided before each day over the 252 standardised daily returns before it (limit 1.25, unchanged);
-- the guard of §6.3 runs on the daily `Z`, with start `m = 252` days;
-- e-LOND (§6.8) is still evaluated once a week, on the wealth at the week's end. Checking less often keeps validity.
+**Why not the burn-in.** It would delay every family by about a year (in the realistic harness, about 8.8 to about
+9.8 years at Sharpe 2), and no simulation modelled it. Route A, D12, D13 and the million-screen dry run all start
+the forward e-process at freeze with the full contiguous pre-freeze history. **C9 is therefore what the simulations
+did:** adopting it changes no route A criterion and needs no re-run.
 
-Unchanged: the components (hypothesis portfolios plus the family portfolio), the scale, the truncation, the guard's
-form, the tail-risk check, `α_F = 0.05`, `N_F = 300` and the equal split.
+## Annex A. The pre-screen stages (a) to (c) (frozen with this protocol; referred to by C2)
 
-**Why.** At Sharpe 2 the optimal weekly fraction (about 0.28) is above 3.1's largest (0.15), so weekly betting
-underbets. A day's optimal fraction (about 0.13) is inside the grid. On the million-screen harness
-([../FORWARD_POWER.md](../FORWARD_POWER.md)), the median time to "Formally supported" at Sharpe 2 falls from about
-7.1 to about 5.0 years (4.8 with varying volatility and t(4) shocks); the limit for any valid design at this bar is
-about 4.3. Sharpe-1 families confirmed within ten years rise from about 15% to about 23%. False rejections stayed at
-0–2 per about 7,000 null-family enrolments.
+Implemented by `manhattan/screen/stages.py` (version `m01-stages/2`), whose hash is in the adoption record. Where the
+code and this text differ, this text governs and the code is corrected.
 
-**What it requires: route A's checks must be run with it.** It changes component F. Route A's development checks
-(V2 and V5 in D01, D04, D07a, D12 and D13) and held-out set 1 must use it, with D07a (serial correlation) the one to
-watch. The code is a new module, `manhattan/stats/eprocess_daily.py`, because `eprocess.py` is hashed into version 1's
-records.
+**Units.** An executable is one frozen configuration: variant, universe, cost model, sizing, execution lag. The
+**primary executable** of a variant is its binding with the declared universe, cost model at multiplier 1 and the
+10% volatility target, at execution lag 1. Every other binding is a **robustness binding**: compute only, never in
+a family portfolio, a test or a count of tests. Stages (b) and (c), and enrolment, act on primary executables.
+
+**Ledger rule.** Every executable is registered before any protected read. Every one ends with exactly one terminal
+record: passed, or retired with its stage and reason. Retiring never erases: a retired executable stays in the
+ledger and in every census.
+
+**Stage (a), sign-blind.** An executable is retired, in this order of reasons, if:
+1. it failed to run, breached its point-in-time binding, or read outside its licence;
+2. it never holds a position;
+3. more than 5% of its periods are missing;
+4. it has fewer than 252 periods;
+5. its signal has zero variance;
+6. an exact bound on the absolute returns shows its net mean cannot be positive (sign-blind);
+7. its average annual cost exceeds **10% of capital**, under the screen's cost model at multiplier 1 and the 10%
+   volatility target;
+8. its positions are bit-identical to those of an executable of the same family registered earlier (the earlier one
+   is kept).
+
+A robustness binding gets reason 1 for the census and otherwise follows its primary executable. A robustness binding
+whose variant has no primary executable is retired with reason "no_primary_binding". Stage (a) reads no return in
+the direction of a P&L.
+
+**Stage (b), minimum predictive correlation (a filter on used history, never evidence).** On exploration-role dates
+only, ending **2019-12-31**:
+
+```
+ρ_e = corr( s_t , r_{t+k} ) × (the hypothesis's predicted sign)       pooled over the executable's instrument-periods
+retired if  ρ_e < θ_min / √(periods per year),   θ_min = 0.25:  0.0157 daily, 0.0347 weekly, 0.0722 monthly
+```
+
+`s_t` is the unscaled position signal at decision `t`. `r_{t+k}` is the return the decision at `t` earns with the
+screen's own timing (the execution offset `k`, lag 1). Any series breaching the exploration date refuses the batch:
+nothing is decided for it.
+
+**Stage (c), near-aliases.** Within each family, among stage (b)'s survivors, daily gross returns correlating at
+**0.98 or more** form groups. Groups are formed greedily in registration order: the earliest unassigned executable
+founds a group, and a later one joins the first founder it correlates with at 0.98 or more. Each group keeps its
+founder. Ties in registration time are broken by the executable's identity in byte order. Never by performance.
+
+**Passing.** A family passed the pre-screen if at least one of its primary executables passed. Its portfolio is
+those primary executables, equally weighted within each hypothesis, with the hypotheses averaged. It is fixed at
+freeze.
 
 ## Change-log row (to add to §10 on adoption)
 
 | version | date | change |
 |---|---|---|
-| 4.0.0 | (on adoption) | after the full development run under 3.1 (7 required failures, SIM_DEV_EVALUATION.md) and before any held-out run: C1 the gate by component; C2 enrolment of pre-screened families at freeze while no screening candidate is selected, with simultaneous enrolments sharing γ equally; C3 both screening candidates reported, neither used, until §7 selects; C4 a pre-screen pass is not evidence; C5 `N_S` = 1.2 × the planned screening batches; C6 the SPA repair under serial correlation, to be specified once one passes V3 on development worlds; C7 M outside set 2's scope. Motive: time to the owner's million-executable screen. No threshold moved |
+| 4.0.0 | (on adoption) | after the full development run under 3.1 (7 required failures, SIM_DEV_EVALUATION.md) and before any held-out run: C1 the gate by component; C2 enrolment of pre-screened families at freeze while no screening candidate is selected, with simultaneous enrolments sharing γ equally; C3 both screening candidates reported, neither used, until §7 selects; C4 a pre-screen pass is not evidence; C5 `N_S` = 1.2 × the planned screening batches; C6 the SPA repair not specified in 4.0 (a later version); C7 M closed: 3.1's model of record, posterior tiers and dormancy off, "Formally supported" the only forward label; C9 the forward start-up state from sealed captures, the variance-ratio rule failing closed; Annex A the pre-screen stages (a)–(c), frozen with this text. Motive: time to the owner's million-executable screen. No threshold moved |

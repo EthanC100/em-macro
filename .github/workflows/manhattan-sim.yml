@@ -114,9 +114,13 @@ jobs:
 
       - name: Confirmation options
         run: |
-          case "$CONFIRM" in
-            none) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
-            1|2|3) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM" ;;
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
             *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
           esac
 
@@ -194,9 +198,13 @@ jobs:
 
       - name: Confirmation options
         run: |
-          case "$CONFIRM" in
-            none) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
-            1|2|3) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM" ;;
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
             *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
           esac
 
@@ -258,9 +266,13 @@ jobs:
 
       - name: Confirmation options
         run: |
-          case "$CONFIRM" in
-            none) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
-            1|2|3) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM" ;;
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
             *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
           esac
 

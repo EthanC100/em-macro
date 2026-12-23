@@ -296,10 +296,16 @@ def test_hb_held_out_runs_are_refused_as_not_built(tmp_path, monkeypatch):
     from manhattan.sim import heldout_params
     monkeypatch.setattr(runlog, "check_heldout", lambda *a, **k: None)
     monkeypatch.setattr(heldout_params, "heldout_set", lambda k, a, b: dict(HAND, H12=HAND["H12"]))
+    from manhattan.sim import pipeline_v3, v3_guard
+    monkeypatch.setattr(pipeline_v3, "adopted", lambda root=None: True)          # route A, as on the adopted commit
+    monkeypatch.setattr(v3_guard, "not_at_head", lambda root=None: [])
     with pytest.raises(SystemExit, match="HB are not built"):
+        run.run_scenario("H09", "HB", 400, confirm=1, out=tmp_path, quiet=True, prereg_version="v3")
+    with pytest.raises(SystemExit, match="refused"):                             # version 1's pipeline: never (B1)
         run.run_scenario("H09", "HB", 400, confirm=1, out=tmp_path, quiet=True)
     end = runlog.read(tmp_path / "runs.jsonl")
-    assert end[0]["options"]["heldout_params"] == HAND["H09"] and end[-1]["status"] == "failed"
+    assert end[0]["options"]["heldout_params"] == HAND["H09"] and end[1]["status"] == "failed"
+    assert end[-1]["status"] == "refused" and "pre-registration v1" in end[-1]["reason"]     # B1: logged, refused
     assert not (tmp_path / "heldout").exists()
 
 

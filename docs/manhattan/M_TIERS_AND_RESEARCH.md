@@ -1,5 +1,16 @@
 # What the hierarchical model would unlock, and what repairing it involves
 
+> **Closed, 2026-12-21: M research is over.** Chat 04 tried the two-group prior in the apparent edge and its one
+> authorised revision. Both failed the identification criterion fixed before either was fitted: revision 1 is NO-GO
+> under decision 04-D1 (PR #126, `results/manhattan_sim/v2/m04/CLOSE_OUT.md` on `claude/m04-hb-model`).
+> - **The model of record stays Protocol 3.1's.** The posterior-based tiers stay off (Promising (b), Statistically
+>   supported, Live-experiment eligible, Scale eligible), and so does dormancy.
+> - **Nothing for M runs on held-out set 3.**
+> - **The only forward label is "Formally supported".**
+>
+> The rest of this note is kept as the record of what a repaired M would have unlocked. Its timings for the model's
+> tiers no longer apply to anything planned.
+
 Written 2026-12-21 by worker chat 01, at the master chat's request, to help decide whether to open a separate worker
 chat for the model (M). **Analysis only.** Synthetic data; no protocol text; nothing decided.
 

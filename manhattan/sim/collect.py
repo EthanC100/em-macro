@@ -49,7 +49,7 @@ FILL = 0.6                          # a piece is sized to this share of what a j
 DEFAULT_SECONDS = {"v1-STD": 110.0, "v1-LONG": 70.0, "D11": 380.0, "twin": 320.0, "HB": 1500.0,
                    "v3-A": 5.0, "v3-B": 300.0, "v3b-twin": 330.0, "v3b-D11": 400.0}       # v3 route A has no bootstrap (about 2 s measured); D12 has 1,050 families
 TIMING_KEYS = ("seconds",)          # any key containing one of these is a timing, not a result
-IDENTITY_KEYS = ("run_id", "commit")
+IDENTITY_KEYS = ("run_id", "commit", "label")      # what a record was made as is identity, not a result
 
 
 class Refused(RuntimeError):
@@ -132,12 +132,16 @@ def plan(out: Path = run.OUT, prereg_version: str = "v2", *, sizes=("STD", "LONG
         w = min(workers, HB_WORKERS) if size == "HB" else workers
         per_piece = max(1, int(job_minutes * 60.0 * w * fill // secs))          # core-seconds a piece is sized to
         hours += len(left) * secs / 3600.0
-        for a, b in _ranges(left):
-            for first in range(a, b, per_piece):
-                end = min(b, first + per_piece)
-                pieces.append({"id": f"{scenario}-{size}-{first:04d}-{end - 1:04d}", "scenario": scenario, "size": size,
-                               "first": first, "reps": end, "replications": end - first, "workers": w,
-                               "cpu_hours": round((end - first) * secs / 3600.0, 2)})
+        if confirm is not None:      # a confirmation run is made in its fixed pieces only (run.confirmation_pieces)
+            wanted = set(left)
+            spans = [(a, b) for a, b in run.confirmation_pieces(scenario, size, prereg_version)
+                     if wanted.intersection(range(a, b))]
+        else:
+            spans = [(first, min(b, first + per_piece)) for a, b in _ranges(left) for first in range(a, b, per_piece)]
+        for first, end in spans:
+            pieces.append({"id": f"{scenario}-{size}-{first:04d}-{end - 1:04d}", "scenario": scenario, "size": size,
+                           "first": first, "reps": end, "replications": end - first, "workers": w,
+                           "cpu_hours": round((end - first) * secs / 3600.0, 2)})
     return {"include": pieces[:max_jobs], "left_out": len(pieces[max_jobs:]), "cpu_hours": round(hours, 1),
             "job_minutes": job_minutes, "workers": workers}
 
