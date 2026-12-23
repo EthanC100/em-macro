@@ -200,9 +200,9 @@ def test_history_gives_the_startup_window_before_the_freeze_day(panel):
     assert net == [float(x) for x in want[-60:-10]]
 
 
-def test_the_vendor_engine_is_blocked_until_chat_03s_modules_and_real_data_are_enabled():
+def test_the_production_engine_is_blocked_until_real_data_is_enabled():
     with pytest.raises(HF.EngineBlocked):
-        HF.VendorEngine(lambda night: None)
+        HF.default_engine()
 
 
 def test_payloads_use_forward_plan_field_names(panel):

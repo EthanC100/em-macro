@@ -163,32 +163,61 @@ class LaggedEngine(SyntheticEngine):
 
 
 class VendorEngine:
-    """The vendor-panel path (chat 03's execution model): ``vendor_panel.build`` and ``declared.build`` through the
-    night's forward-role ``pit.Window``, then ``execution.ExecutionContext.inputs`` and ``kernels.stage3_series``
-    with the execution offset and scale shift (lag 1) and chat 02's ``hte_bundles.driver_shift`` inside the
-    templates. **Blocked** until chat 03's modules are on this branch and Ethan enables real data
-    (``realdata.REAL_DATA_ENABLED``); the forward-window builder is chat 03's (request in the design, §7)."""
+    """The vendor-panel path: chat 03's ``hte.forward_night.build_night`` (the member's panel and declared arrays,
+    read through one window over one merged store, with ``first_seen_by_row``), then the lagged execution model
+    (``hte.execution.ExecutionContext.inputs``: the domain's execution offset, scale shift, cost arrays and roll
+    mask) and ``kernels.stage3_series``, as the screen's runner.
 
-    def __init__(self, build_night, policy=None):
-        """``build_night(night) -> (panel, fence, available_by_row)``: chat 03's forward-window panel builder."""
+    ``night_panel(night) -> NightPanel``: builds the member's panel as known on ``night``. Its window must **end
+    at the night** (the vendor panel's mark view is "latest known at the window's end"), so a mark revised after
+    the night is never read. In the runner it is the member's registered forward attempt's window; in tests a
+    synthetic fixture's. ``sessions``: the panel calendar (all scheduled rows), for the recorder."""
+
+    def __init__(self, night_panel, sessions, policy=None):
         try:
-            from manhattan.hte import execution, realdata, vendor_panel  # noqa: F401
+            from manhattan.hte import execution, forward_night  # noqa: F401
         except ImportError as e:
-            raise EngineBlocked(f"chat 03's execution modules are not on this branch ({e.name})") from None
-        if not getattr(realdata, "REAL_DATA_ENABLED", False):
-            raise EngineBlocked("realdata.REAL_DATA_ENABLED is off (Ethan's switch)")
-        self.build_night, self.policy = build_night, policy
+            raise EngineBlocked(f"chat 03's modules are not on this branch ({e.name})") from None
+        from manhattan.hte.policy import Policy
+        self.night_panel, self.policy = night_panel, policy or Policy()
+        self._dates = np.asarray(sessions, dtype="datetime64[D]")
+        self.calls = 0
+        self._night = (None, None)          # members sharing a panel share one build per night
 
-    def sessions(self) -> np.ndarray:                                   # pragma: no cover - blocked here
-        raise EngineBlocked("not wired")
+    def sessions(self) -> np.ndarray:
+        return self._dates
 
-    def evaluate(self, member: Member, night) -> Evaluation:            # pragma: no cover - blocked here
-        raise EngineBlocked("not wired")
+    def evaluate(self, member: Member, night) -> Evaluation:
+        from manhattan.hte import execution as EX, features, kernels, runner as HR
+        self.calls += 1
+        if self._night[0] != _d(night):
+            self._night = (_d(night), self.night_panel(_d(night).astype(object)))
+        n = self._night[1]
+        panel, f, p = n.panel, int(n.fence_row), self.policy
+        dates = np.asarray(panel.dates, dtype="datetime64[D]")
+        if f <= p.warmup:
+            return Evaluation(dates[:0], np.array([]), dates[:0])
+        cache = features.FeatureCache(panel, enabled=True)
+        Pw, Rw, c, k, rollw, shift = EX.ExecutionContext(panel, p).inputs(HR.signed_positions(cache, member.describe),
+                                                                          member.describe, f)
+        with np.errstate(all="ignore"):
+            net = kernels.stage3_series([Pw], [Rw], [c], [k], p, rolls=[rollw], scale_shift=[shift])["net"][0]
+        seen = np.asarray(n.first_seen_by_row, dtype="datetime64[D]")[:f]
+        never = np.datetime64("9999-12-31")
+        avail = np.maximum.accumulate(np.where(np.isnat(seen), never, seen))[p.warmup:f]   # NaT: not yet known
+        return Evaluation(dates[p.warmup:f], net, avail)
 
 
 def default_engine():
-    """The production engine: chat 03's vendor panel through a forward-role window. Blocked here (EngineBlocked)."""
-    return VendorEngine(build_night=None)
+    """The production engine: the vendor panel on real captures, through each member's forward attempt window.
+    Blocked until Ethan enables real data and the runner stage builds the members' windows (EngineBlocked)."""
+    try:
+        from manhattan.hte import realdata
+    except ImportError:
+        raise EngineBlocked("chat 03's hte.realdata is not on this branch") from None
+    if not getattr(realdata, "REAL_DATA_ENABLED", False):
+        raise EngineBlocked("realdata.REAL_DATA_ENABLED is off (Ethan's switch)")
+    raise EngineBlocked("the runner stage's per-member forward windows are not wired yet")
 
 
 def load_members(batches_dir) -> list[Member]:

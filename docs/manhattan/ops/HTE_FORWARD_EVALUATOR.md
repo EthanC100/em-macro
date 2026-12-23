@@ -295,3 +295,18 @@ be vectorised without changing any rule.
   would refuse every night. That fails closed, so it is safe, but it is unusable.
 - **Requested of chat 03:** `sources_of_ref(served_key)`, which raises on an unknown ref. `load_members` switches to
   it once it exists.
+
+**Vendor engine wired** (23 December).
+- `VendorEngine(night_panel, sessions, policy)` calls chat 03's `hte.forward_night.build_night` (pushed at 37a89015),
+  then the lagged execution model.
+- The night's window must **end at the night**, because the vendor panel's mark view is "latest known at the
+  window's end".
+- Members that share a panel share one build per night.
+- Its parity test, `tests/test_manhattan_ops_hte_forward_vendor.py`, uses chat 03's synthetic vendor fixture: three
+  commodities and a declared CPI series captured through `ops.vintages`. Over the last nights it is bit-identical
+  to the screen's own `VP.build` plus `DC.build` and the lagged stage 3 (trend, meanrev and breakout; both signs and
+  both cost models).
+- It passes against `claude/m03-data-fills` at 851b1147, run there from a scratch copy, in about 95 s. On main it
+  is skipped.
+- `default_engine()` stays blocked until real data is enabled and the runner stage builds each member's forward
+  window.
