@@ -353,6 +353,15 @@ DECLARED_MEASURES = {
         "period": "the valid Tuesday; known from the Thursday 08:30 ET release",
         "read_by": ("B3-F184", "B7-F276"),
     },
+    "nfa_gdp": {
+        "measure": "IMF IIP net position (NETAL_P.NIIP, USD, quarter end) / sum of the last four quarters' nominal "
+                   "GDP in USD (QNEA domestic currency, NSA, at IMF ER period-average XDC per USD) x 100; EA = the "
+                   "euro-area aggregate",
+        "not": "a level; annual-calendar GDP; GDP in domestic currency; revised (latest-only) history",
+        "period": "quarter end; usable from the latest first-seen day of its inputs; first releases only (a "
+                  "latest-only history is refused by the vintage guard unless the master exempts it)",
+        "read_by": ("B6-F250",),
+    },
 }
 
 
