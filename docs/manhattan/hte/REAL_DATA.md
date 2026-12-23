@@ -1255,3 +1255,13 @@ is not built, because JB is not in the subscription.
   digit, known from the resolution's gazette publication; for filing years 2010, 2012 and 2017 the gazette date was
   not found and a documented upper bound is used (filing opening; El Peruano coverage; the amending resolution).
   Calendars changed after publication (2005, 2018, 2020) did not move the latest due date for large taxpayers.
+- **industrial_production:CO** (item E, built): source `dane_emm` (canonical_vintage, versioned) fed by
+  `manhattan/ops/dane_emm.py`: each DANE monthly survey release's annex workbook (MMM 2006-2014, EMM 2015-2018,
+  EMMET 2019; 168 releases in `docs/manhattan/hte/reference/dane_emm_releases.csv`, release dates read from the
+  dated bulletins, 163 verified) gives the real production index of total industry, turned into the year-on-year
+  change within that release (so the 2001, 2014 and 2018 rebasings never enter), released on its release day,
+  served from January 2006. DANE's Año column drifts in some 2008 files, so dates run on from the first row and are
+  checked against Mes. Two misprinted release dates (February 2007, January 2008) fall before the previous month's
+  release and are replaced by the reference month's start + 88 days (the longest gap observed). Six releases hold
+  variation tables only and five 2006 annexes are PDFs: those months enter through the next workbook release.
+  The sealed runner captures the workbooks; nothing is committed.

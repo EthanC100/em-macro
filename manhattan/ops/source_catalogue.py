@@ -380,6 +380,18 @@ for _sid, _flow, _pairs, _what in (
                                      ". Used from quarter end + 120 days (conservative: BOT and BanRep publish the "
                                      "quarter's balance of payments within about 90 days, and the IMF later). "
                                      + _IMF_TERMS))
+# ---- master's item E: Colombia's industrial production as first released (DANE monthly survey annexes, 2006-2019;
+# manhattan.ops.dane_emm turns each release's workbook into canonical_vintage rows: the year-on-year change within that
+# release, released on its release day)
+V._reg(V.ReleaseSource("dane_emm", "DANE (Colombia)", "canonical_vintage", "monthly", "period_start", "us_fed_fx", ET,
+                       LATE, 31, revisions="versioned", layout_verified=True,
+                       series_map=(("industrial_production:CO", "industrial_production:CO"),),
+                       families=("industrial_production",),
+                       reference="dane.gov.co monthly manufacturing survey (MMM/EMM/EMMET) annex workbooks, one per "
+                                 "release, 2006-2019 (docs/manhattan/hte/reference/dane_emm_releases.csv, release "
+                                 "dates from the dated bulletins): the real production index of total industry, "
+                                 "year on year in per cent within each release (rebasings never enter); served from "
+                                 "January 2006 (master: no latest-only history before)"))
 # ---- master's item E: tot_index from the IMF Commodity Terms of Trade database (IMF.RES:CTOT, checked 22-23 December
 # 2026): the net-export commodity terms-of-trade index with rolling, lagged three-year trade weights (CEMPI_CTOTNX_TT,
 # R_RW_IX), monthly, complete 2000-2019 for chat 02's seven countries. Latest-only, but price-based with lagged weights:
@@ -679,7 +691,7 @@ _IP_PLAN = {"CO": "not in the OECD revisions database or the IMF production inde
             "TH": "not in the OECD revisions database or the IMF production indexes. Found (item E): the Bank of "
                   "Thailand's real-sector page hosts OIE's MPI workbooks (Prodidx1_E.xlsx), latest-only and rebased "
                   "(2000, 2011, 2016, 2021); OIE's own portal was unreachable (503). No vintages before about 2020 "
-                  "found: latest-only with an assumed ~6-week lag would be a weak first-release proxy"}
+                  "found: latest-only with an assumed ~6-week lag would be a weak first-release proxy, rejected by master (02-D27)"}
 _Y2_PLAN = {"NZ": "RBNZ table B2 (hb2-daily.xlsx): the site refuses automated fetches (403); manual download only",
             "KR": "BOK ECOS (free API key needed; owner registers)", "TH": "BOT API (free API key needed)",
             "CL": "BCCh API (free registration needed)", "MX": "Banxico SIE (free token needed)",
@@ -1088,6 +1100,10 @@ def _panel_name(ref: str) -> dict:
         return out
     if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)
         return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": _IP_PLAN[sub]}
+    if key == "industrial_production" and sub == "CO":                  # master's item E: DANE vintages
+        return {**base, "kind": "series", "name": "industrial_production:CO", "sources": ["dane_emm"],
+                "detail": "not in the OECD revisions database: DANE monthly survey releases 2006-2019, year on year "
+                          "within each release; from 2006 (master's item E)"}
     if key == "industrial_production" and sub in _OECD_GAPS:
         return {**base, "kind": "unserved", "reason": "not_captured", "detail": _IP_PLAN[sub]}
     if key == "rate_diff_2y":
