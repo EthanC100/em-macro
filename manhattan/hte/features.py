@@ -323,6 +323,8 @@ class FeatureCache:
                 other = next(d for d in pn.domains() if d != dom)
                 eq, lag = np.asarray(pn.returns(other)[:, 0], dtype=float), 0
             return DV.fx_downbeta(dh, eq[: dh.shape[0]], lag)
+        if name == "partners":                   # h10_logfx:partners (chat 02's columns.partners, BIS weights)
+            return _partners(pn, dom, p)
         if name == "holiday_ret":                # returns on the calendar's holidays, else 0 (a declared calendar)
             flags = np.asarray(pn.declared(p.get("calendar", HOLIDAY_CALENDAR))["value"], dtype=float)
             r = pn.returns(dom)
@@ -335,6 +337,65 @@ class FeatureCache:
 
 
 HOLIDAY_CALENDAR = "calendar:holidays:UK+JP"     # chat 02's holiday_ret centres (families/columns.py)
+
+
+def _fx_ccy(root: str) -> str | None:
+    import re
+    m = re.fullmatch(r"(?:SYN_|FX_)?(?:USD([A-Z]{3})|([A-Z]{3})USD)", root)
+    return (m[1] or m[2]) if m else None
+
+
+def _known(pn, name: str, T: int) -> np.ndarray | None:
+    try:
+        return np.asarray(pn.declared(name)["value"], dtype=float)[:T]
+    except KeyError:
+        return None
+
+
+def _partners(pn, dom: str, p: dict) -> np.ndarray:
+    """partners_k(t) = sum over rows s <= t of sum_j w_kj(s) dh_j(s) (chat 02's columns.partners, master's BIS
+    weights): w_kj the BIS weight known at row s (declared eer_weight:<k>:<j>, else the flagged pre-publication
+    eer_weight_first:<k>:<j>), dh_j the log change of currency j's value in dollars (the panel's fx_spot return of
+    its root; DKK and HKD from their declared H.10 rates h10_per_usd:<ccy>; dh_USD = 0). A missing dh_j counts as 0
+    and the weights are not renormalised. Rows before any weight is known are NaN. Column k: the panel's root k."""
+    from manhattan.ops import source_catalogue as SC
+    r = np.asarray(pn.returns(dom), dtype=float)
+    T, A = r.shape
+    roots = list(p.get("roots") or ([m.root for m in pn.meta[dom]] if hasattr(pn, "meta") else []))
+    if len(roots) != A:
+        raise KeyError("the partners view needs the domain's roots (panel meta or roots=...)")
+    dh = {}
+    for j, root in enumerate(roots):
+        c = _fx_ccy(root)
+        if c:
+            dh[c] = np.log1p(r[:, j])
+    for c, series in (("DKK", "h10_per_usd:DKK"), ("HKD", "h10_per_usd:HKD")):
+        lv = _known(pn, series, T)
+        if c not in dh and lv is not None:
+            with np.errstate(invalid="ignore", divide="ignore"):
+                lg = np.log(lv)
+            d = np.full(T, np.nan)
+            d[1:] = -(lg[1:] - lg[:-1])                  # value of the currency in dollars: minus d log(per USD)
+            dh[c] = d
+    out = np.full((T, A), np.nan)
+    for k, root in enumerate(roots):
+        iso = SC.EER_ISO.get(_fx_ccy(root) or "")
+        if iso is None:
+            continue
+        contrib, any_w = np.zeros(T), np.zeros(T, bool)
+        for j in (x for x in SC.V.EER_PARTNERS if x not in (iso, "US")):
+            w = _known(pn, f"eer_weight:{iso}:{j}", T)
+            w0 = _known(pn, f"eer_weight_first:{iso}:{j}", T)
+            if w is None and w0 is None:
+                continue
+            ww = w if w0 is None else (w0 if w is None else np.where(np.isfinite(w), w, w0))
+            ok = np.isfinite(ww)
+            any_w |= ok
+            d = dh.get(SC.EER_CCY[j])
+            if d is not None:
+                contrib += np.where(ok & np.isfinite(d), ww * np.nan_to_num(d), 0.0)
+        out[:, k] = np.where(any_w, np.cumsum(np.where(any_w, contrib, 0.0)), np.nan)
+    return out
 
 
 def _synthetic_levels(panel, dom) -> dict:

@@ -85,6 +85,9 @@ def _ev(sid, agency, types, ref):
 # ---- release-dated series with implemented layouts
 _fred("fred_dgs2", "DGS2", "ust_2y", ("ust_fly_h15", "fomc_2y_change", "rate_diff_2y"), "H.15 2-year CMT")
 _fred("fred_dgs5", "DGS5", "ust_5y", ("ust_fly_h15",), "H.15 5-year CMT")
+# H.10 rates of the BIS partners without an fx_spot panel root (h10_logfx:partners; master: never dropped)
+_fred("fred_dexdnus", "DEXDNUS", "h10_per_usd:DKK", ("h10_logfx",), "H.10 Danish kroner per US dollar")
+_fred("fred_dexhkus", "DEXHKUS", "h10_per_usd:HKD", ("h10_logfx",), "H.10 Hong Kong dollars per US dollar")
 _fred("fred_dgs10", "DGS10", "ust_10y", ("ust10_yield", "ust_fly_h15", "us_de_10y"), "H.15 10-year CMT")
 _fred("fred_dfii10", "DFII10", "tips_10y", ("tips10_yield",), "H.15 10-year TIPS")
 _fred("fred_dtb3", "DTB3", "tbill_3m", ("cp_spread",), "H.15 3-month bill (secondary market)")
@@ -1179,13 +1182,16 @@ def _panel_name(ref: str) -> dict:
             js = [j for j in V.EER_PARTNERS if j != k]
             return {**base, "kind": "panel", "domain": "fx", "root": fx_pair(ccy), "view": "partners",
                     "feature": {"name": "partners", "weights": f"eer_weight:{k}:*"},
-                    "declared": [f"eer_weight:{k}:{j}" for j in js],
+                    "declared": [f"eer_weight:{k}:{j}" for j in js]
+                    + [f"h10_per_usd:{EER_CCY[j]}" for j in js if j != "US" and panel_root(EER_CCY[j]) is None],
                     "declared_pre_publication": [f"eer_weight_first:{k}:{j}" for j in js],
                     "partners": {j: EER_CCY[j] for j in js},
                     "partner_roots": {EER_CCY[j]: (panel_root(EER_CCY[j]) or (None, None))[1] for j in js
                                       if j != "US"},
                     "partners_without_panel_root": sorted(EER_CCY[j] for j in js if j != "US"
                                                           and panel_root(EER_CCY[j]) is None),
+                    "partner_series": {EER_CCY[j]: f"h10_per_usd:{EER_CCY[j]}" for j in js if j != "US"
+                                       and panel_root(EER_CCY[j]) is None},
                     "function": "chat 02's columns.partners: sum over partners j of w_kj dh_j (dh_USD = 0), with the "
                                 "BIS broad EER weights renormalised over the set, the latest vintage published at "
                                 "each row (master: BIS instead of Comtrade)",
