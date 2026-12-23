@@ -45,9 +45,6 @@ def test_ecb_purchase_months_are_known_from_the_first_covering_decision():
     assert all(e[3] < e[2] for e in ev.values())
 
 
-@pytest.mark.xfail(strict=True, reason="H1: weights renormalised over 02's 14 ref currencies + US, while 02's "
-                                       "columns.py says the H.10 set and the US: China (23-32% of the BIS weight of "
-                                       "the US, JP, KR, AU in 2017-19) is dropped")
 def test_h1_the_partner_set_is_the_h10_set_02_defines():
     """chat 02's columns.partners: 'over the partners in the H.10 set and the US'. The H.10 release includes the
     Chinese yuan (and HKD, TWD, SGD, MYR, THB, DKK, ...). Either the set includes them, or 02 restates the definition

@@ -26,8 +26,6 @@ def test_d1_the_screen_input_is_the_census_minus_the_declared_exclusions():
     assert all(r["executables"] == scr["executables"] for r in run["reps"])
 
 
-@pytest.mark.xfail(strict=True, reason="D1: B7-F270 is kept out of the HTE input only because 'seas' is unserved; "
-                                       "02-D24's long-history exclusion is not in the converter")
 def test_d1_b7_f270_is_excluded_by_its_decision_not_by_accident():
     HB = pytest.importorskip("manhattan.families.hte_bundles")
     if not hasattr(HB, "DRAFT_NORGATE_ROOTS"):
