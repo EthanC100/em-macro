@@ -464,15 +464,26 @@ V._reg(V.ReleaseSource("imf_ctot", "International Monetary Fund (data API)", "sd
 # after the month end + 1 session (vintages.MONTH_END_SESSIONS)
 RESERVES_ISO3 = {"BR": "BRA", "CL": "CHL", "CO": "COL", "ID": "IDN", "IN": "IND", "KR": "KOR", "MX": "MEX", "PE": "PER",
                  "PH": "PHL", "TH": "THA", "TW": "TWN"}
-V._reg(V.ReleaseSource("imf_il_reserves", "International Monetary Fund (data API)", "sdmx_csv", "monthly",
-                       "period_start", "us_fed_fx", ET, LATE, 31, release_lag_days=62, layout_verified=True,
-                       series_map=tuple((f"{c3}.TRGMV_REVS.USD.M", f"fx_reserves:{c2}")
-                                        for c2, c3 in RESERVES_ISO3.items()),
-                       families=("fx_reserves",),
-                       reference="api.imf.org/external/sdmx/2.1/data/IMF.STA,IL/<ISO3>.TRGMV_REVS.USD.M (SDMX-CSV "
-                                 "1.0): total reserves, gold at market value, US dollars, monthly. Known two months "
-                                 "after the month end + 1 session (master's L2). Latest-only: low-revision (a stock). "
-                                 + _IMF_TERMS))
+# chat 04's M1 (master, 23 December 2026): one lag for all eleven was look-ahead (CO and PE were eleven months behind).
+# One source per economy, each known (months behind on 23 December 2026 + 1) months after the month end + 1 session:
+# the observed live lag plus a month's margin. BCRP's API (Peru, with its own release timing) answers scripted requests
+# with an Incapsula challenge, so PE stays on the IMF
+RESERVES_NEWEST = {"BR": (2026, 11), "CL": (2026, 9), "CO": (2026, 1), "ID": (2026, 10), "IN": (2026, 10),
+                   "KR": (2026, 9), "MX": (2026, 11), "PE": (2026, 1), "PH": (2026, 10), "TH": (2026, 11),
+                   "TW": (2026, 9)}                                   # newest month on api.imf.org, 23 December 2026
+for _c2, _c3 in RESERVES_ISO3.items():
+    _sid = f"imf_il_reserves_{_c2.lower()}"
+    _y, _m = RESERVES_NEWEST[_c2]
+    _months = (2026 * 12 + 12) - (_y * 12 + _m) + 1
+    V.MONTH_END_SESSIONS[_sid] = (_months, 1)
+    V._reg(V.ReleaseSource(_sid, "International Monetary Fund (data API)", "sdmx_csv", "monthly", "period_start",
+                           "us_fed_fx", ET, LATE, 31, release_lag_days=62, layout_verified=True,
+                           series_map=((f"{_c3}.TRGMV_REVS.USD.M", f"fx_reserves:{_c2}"),), families=("fx_reserves",),
+                           reference=f"api.imf.org/external/sdmx/2.1/data/IMF.STA,IL/{_c3}.TRGMV_REVS.USD.M (SDMX-CSV "
+                                     "1.0): total reserves, gold at market value, US dollars, monthly. Known "
+                                     f"{_months} months after the month end + 1 session (newest month on 23 December "
+                                     f"2026: {_y}-{_m:02d}; chat 04's M1). Latest-only: low-revision (a stock). "
+                                     + _IMF_TERMS))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",
                        "observation_date", "us_fed_fx", ET, LATE, 3, layout_verified=True,
@@ -568,7 +579,9 @@ CATALOGUE = {
     "rate_diff_2y": ("derived_public", "fred_dgs2 + foreign 2y (Bundesbank-style SDMX per country)"),
     "em_real_5y": ("derived_public", "local 5y yield + cpi_vintages"),
     "tot_index": ("capture", "imf_ctot (IMF Commodity Terms of Trade, master's item E)"),
-    "fx_reserves": ("capture", "imf_il_reserves (IMF International Liquidity: total reserves, gold at market "
+    "fx_reserves": ("capture", " ".join(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx",
+                                                                        "pe", "ph", "th", "tw")) +
+                    " (IMF International Liquidity: total reserves, gold at market "
                                "value, US dollars; master's L2)"),
     "cny_fix_gap": ("manual_capture", "PBoC parity (CFETS publication)"),
     "crush_margin": ("derived_runner", "ZS ZM ZL settlements"), "crack_margin": ("derived_runner", "CL RB HO"),
@@ -1310,10 +1323,11 @@ def _panel_name(ref: str) -> dict:
     if status == "capture":
         srv = serving(key)
         if srv["series"]:
+            exact = sorted(s for s, x in V.SOURCES.items() if ref in [n for _, n in x.series_map])
             return {**base, "kind": "series", "name": ref,
-                    "sources": sorted({x.split(":")[0] for x in srv["series"] if x.endswith(":*")} or
-                                      {s for s, x in V.SOURCES.items()
-                                       if set(n for _, n in x.series_map) & set(srv["series"])})}
+                    "sources": exact or sorted({x.split(":")[0] for x in srv["series"] if x.endswith(":*")} or
+                                               {s for s, x in V.SOURCES.items()
+                                                if set(n for _, n in x.series_map) & set(srv["series"])})}
         if srv["events"]:
             return {**base, "kind": "unserved", "reason": "needs_definition",
                     "detail": f"event source {srv['events']} has no reference mapping yet"}

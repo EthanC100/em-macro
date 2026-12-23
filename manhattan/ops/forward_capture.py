@@ -495,7 +495,9 @@ FORWARD: dict[str, Plan] = {
     "imf_bop_ca": _imf("imf_bop_ca", "STA", "BOP", "quarterly", 300),
     "imf_qnea_gdp": _imf("imf_qnea_gdp", "STA", "QNEA", "quarterly", 300),
     "imf_er_q": _imf("imf_er_q", "STA", "ER", "quarterly", 300),
-    "imf_il_reserves": _imf("imf_il_reserves", "STA", "IL", "monthly", 120),  # CO and PE lag (newest Jan 2026)
+    **{f"imf_il_reserves_{c}": _imf(f"imf_il_reserves_{c}", "STA", "IL", "monthly",
+                                    31 * (V.MONTH_END_SESSIONS[f"imf_il_reserves_{c}"][0] + 1))
+       for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")},      # chat 04's M1: per economy
     "oecd_mei_revisions": Plan("oecd_mei_revisions", "fetch", "weekly",
                                tuple(_OECD + k + "?startPeriod={fromyear}&format=csvfile"
                                      for k in (_OECD_AREAS + ".Q.CA+B1GQ_V...", _OECD_AREAS + ".M.PRVM...")),
@@ -760,7 +762,8 @@ LIVE_CHECKED = frozenset({
     "fred_dtwexbgs", "fred_ecbassetsw", "fred_empire", "fred_houst", "fred_icsa", "fred_iorb", "fred_jpnassets",
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
-    "imf_ctot", "imf_er_q", "imf_il_reserves", "imf_qnea_gdp", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
+    "imf_ctot", "imf_er_q", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
+    "imf_qnea_gdp", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 

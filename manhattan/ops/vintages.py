@@ -943,8 +943,7 @@ MONTH_END_SESSIONS = {"rba_2y_hist": 10,
                       # forward-capture audit (23 December 2026): the SNB portal republishes the cube monthly
                       # (PublishingDate 2026-12-01 14:30 for data to 30 November); 5 sessions, conservative
                       "snb_2y": 5,
-                      # master's L2: IMF International Liquidity reserves, month end + 2 months (+ 1 session)
-                      "imf_il_reserves": (2, 1),
+                      # master's L2 / chat 04's M1: per-economy IMF reserves lags are set in source_catalogue
                       # master's L3: the SNB's monthly balance sheet, published at the next month's end
                       "snb_bs": (1, 1)}
 
