@@ -913,7 +913,7 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at chat 03's 074d1412), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's 2e086cc6), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
@@ -970,20 +970,23 @@ U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~S
 balance sheet no_pit_source at a844deb1): 392 hypotheses, 20,739 variants, **1,189,392** executables registered;
 389 hypotheses, 20,595 variants and 1,182,480 executables screened (B7-F270 excluded).
 
-**HTE-servable ceiling once every temporary block and hold clears:** 1,189,392 − 206,592 (never servable: EM swaps
-58,944; manual capture 55,728; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656;
-the SR/1 parents of the five restricted hypotheses 12,912 (not_published 3,312, no_pit_source 9,600), which run
-restricted instead and so are screenable through SR/1; no free fixing or adapter 2,496) − 6,912 (long-history
-engine) = **975,888**. Of it, 2,880 wait for rate_diff_2y (B1-F11) and 4,608 are refused by the vintage guard:
-B6-F250 reads nfa_gdp, whose 2000-2019 history chat 03 flags "latest-only" (the IMF's revised IIP; no free
-first-release archive found). It converts only if the master exempts that flag.
+**HTE-servable ceiling once every temporary block clears:** 1,189,392 − 211,200 (never servable: EM swaps 58,944;
+manual capture 55,728; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656; B6-F250
+4,608, whose nfa_gdp history is the IMF's revised IIP flagged latest-only, with no exemption (master, 2026-12-23:
+revisions are large, no first-release archive); the SR/1 parents of the five restricted hypotheses 12,912
+(not_published 3,312, no_pit_source 9,600), which run restricted instead and so are screenable through SR/1; no
+free fixing or adapter 2,496) − 6,912 (long-history engine) = **971,280**. The only temporary block left is 2,880
+(rate_diff_2y, B1-F11).
+
+**Declared caveats (master, 2026-12-23, non-blocking).** `columns.DECLARED_CAVEATS`, recorded as `caveats` on each
+census hypothesis that reads the series: drought_monitor's history uses today's crop-area weights (B3-F184,
+B7-F276); snowpack's history is QC-revised SNOTEL data, not as first published (B5-F248).
 
 **Declared measures pinned for chat 03** (`columns.DECLARED_MEASURES`, no identity change): cleveland_nowcast
 (headline CPI, current quarter, q/q annualised), jp_mof_flows (residents' medium/long-term foreign bonds),
 drought_monitor (D1-D4 production-area share, week-on-week change; winter wheat), nfa_gdp (net IIP over four-quarter
 USD GDP, first releases), wasde_stocks_revision (same-year ending-stocks revision in pp of use; release date) and
-snowpack (West-wide SWE over median minus 100; Sundays, 1 November to melt-out, NaN out of season). Flags chat 03
-carries for the master's ruling, none blocking: drought_monitor "weights as revised", snowpack "QC-revised history".
+snowpack (West-wide SWE over median minus 100; Sundays, 1 November to melt-out, NaN out of season).
 
 **Vintage guard (master, 2026-12-23).** Any ref chat 03 flags "latest-only…" is refused unless its flag is one of
 the master's exemptions (`VINTAGE_EXEMPTIONS`, in every manifest): "price-based, low-revision" (IMF CTOT),
@@ -1050,11 +1053,10 @@ U_G10FX9 (3,312 executables) move from converting to never servable, which is th
 928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. 02-D26 (above) restricts them to
 U_G10FX9~SR1[-NOK-SEK] once chat 03 types the two refs not_published.
 
-**The 7,488 executables still blocked after the re-export:**
+**The 2,880 temporarily blocked executables after the re-export:**
 
 | executables | blocker | families | what unblocks it |
 |---|---|---|---|
-| 4,608 | vintage guard: nfa_gdp history flagged latest-only (IMF revised IIP) | B6-F250 | the master's exemption, or first-release history |
 | 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed or unfound EM sources | B1-F11 | RBNZ B2 download; the free keys (Ethan) |
 
 Groups from master's list that are not temporary here:

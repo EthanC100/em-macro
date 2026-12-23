@@ -140,3 +140,16 @@ def test_declared_measures_are_pinned_and_match_the_catalogue():
     assert "WEEK-ON-WEEK CHANGE" in DC.DECLARED_MEASURES["drought_monitor"]["measure"]
     assert "share of use" in doc["data"]["wasde_stocks_revision"]["description"]
     assert "minus 100" in doc["data"]["snowpack"]["description"]
+
+
+
+def test_declared_caveats_are_recorded_on_the_census_hypotheses_that_read_them():
+    """Master (2026-12-23): drought_monitor's revised crop weights and snowpack's QC-revised history are
+    non-blocking caveats, recorded in the census on exactly the hypotheses that read them."""
+    doc = C.with_density(N.merged(C.load(HB.LATEST)), "dense")
+    got = {}
+    for key, fam in N.census(doc)["mapping"].items():
+        for h in fam["hypotheses"]:
+            for name in (h.get("caveats") or {}):
+                got.setdefault(name, set()).add(key)
+    assert got == {"drought_monitor": {"B3-F184", "B7-F276"}, "snowpack": {"B5-F248"}}

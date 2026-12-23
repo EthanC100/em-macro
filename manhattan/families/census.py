@@ -86,7 +86,11 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
                          **({"formulas": f} if (f := {n: DC.entry_sha256(n) for n in DC.used_by(
                              hyp, hyp["universe_instruments"])}) else {}),
                          **({"event_rule": DC.event_rule_sha256(b.key)} if b.key in DC.EVENT_RULES
-                            and hyp["signal"]["kind"] == "event_window" else {})})
+                            and hyp["signal"]["kind"] == "event_window" else {}),
+                         # caveats the master ruled non-blocking (columns.DECLARED_CAVEATS)
+                         **({"caveats": c} if (c := {d["name"]: DC.DECLARED_CAVEATS[d["name"]]
+                                                     for d in hyp.get("data_sources") or []
+                                                     if d["name"] in DC.DECLARED_CAVEATS}) else {})})
         keys[fid] = fam_keys
         owner_of[fid] = b.key
         if b.key not in C.LONG_HISTORY:

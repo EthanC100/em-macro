@@ -381,6 +381,15 @@ DECLARED_MEASURES = {
 }
 
 
+# Declared caveats the master ruled non-blocking (2026-12-23): a known departure of the served history from the
+# catalogue's first-release ideal, recorded on every census hypothesis that reads the series (no identity change).
+DECLARED_CAVEATS = {
+    "drought_monitor": "history on today's crop-area weights (chat 03: 'weights as revised, not as issued'); "
+                       "slow-moving and structural; non-blocking (master, 2026-12-23)",
+    "snowpack": "QC-revised SNOTEL history, not as first published (chat 03); non-blocking (master, 2026-12-23)",
+}
+
+
 # Batch-1 hypotheses whose columns are defined here; their AH ids stay as frozen by 02-D5, so these formulas are
 # bound to them by this list (name -> family keys) and its hashes, not by their identity.
 BATCH1_FORMULAS = {"ust_coupon_sizes": ("B1-F20",), "ust_ret_since_foreign_close": ("B1-F22",),

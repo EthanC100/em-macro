@@ -454,6 +454,9 @@
    "hypotheses": [
     {
      "bindings_per_variant": 48,
+     "caveats": {
+      "drought_monitor": "history on today's crop-area weights (chat 03: 'weights as revised, not as issued'); slow-moving and structural; non-blocking (master, 2026-12-23)"
+     },
      "domain": "commodities_daily",
      "executables": 1728,
      "executables_sha256": "8f3ada2d1588be3dba6011a11c80a58fe9b0edf10080df4f99b04adbed21c6f2",

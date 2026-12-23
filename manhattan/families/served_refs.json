@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "074d141",
+ "commit": "2e086cc",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1776,7 +1776,7 @@
    ]
   },
   "cpi_yoy:CL": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1798,14 +1798,45 @@
    ]
   },
   "cpi_yoy:CZ": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026); split refused: CZSO monthly YoY (DataStat CEN0101HT02) vs OECD: 312 overlap months 2000-2025, max 0.32pp (31 months over 0.1pp, all before 2017; 2017-2025 within 0.05pp)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:CZ",
    "ref": "cpi_yoy:CZ",
    "sources": [
-    "cpi_vintages"
+    "czso_cpi",
+    "oecd_mei_revisions"
+   ],
+   "splice": {
+    "checked": "2026-12-23",
+    "from": "2026-01",
+    "max_abs_diff_pp": 0.049,
+    "max_full_pp": 0.317,
+    "months": 60,
+    "overlap_months": 312,
+    "rule": {
+     "oecd": "latest edition per month",
+     "tolerance_pp": 0.1,
+     "window_months": 60
+    },
+    "window": [
+     "2021-01",
+     "2025-12"
+    ]
+   },
+   "split": [
+    {
+     "from": "1999-03",
+     "source": "oecd_mei_revisions",
+     "to": "2025-12",
+     "vintages": "first release (OECD editions)"
+    },
+    {
+     "from": "2026-01",
+     "source": "czso_cpi",
+     "to": null,
+     "vintages": "first sighting (forward capture)"
+    }
    ]
   },
   "cpi_yoy:HU": {
@@ -1822,9 +1853,16 @@
     "checked": "2026-12-23",
     "from": "2026-01",
     "max_abs_diff_pp": 0.098,
-    "months": 108,
-    "overlap": [
-     "2017-01",
+    "max_full_pp": 0.098,
+    "months": 60,
+    "overlap_months": 108,
+    "rule": {
+     "oecd": "latest edition per month",
+     "tolerance_pp": 0.1,
+     "window_months": 60
+    },
+    "window": [
+     "2021-01",
      "2025-12"
     ]
    },
@@ -1855,7 +1893,7 @@
    ]
   },
   "cpi_yoy:MX": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1866,7 +1904,7 @@
    ]
   },
   "cpi_yoy:PL": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026); split refused: GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD: 312 overlap months 2000-2025, max 0.90pp (183 months over 0.1pp): not the same measure",
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026); split refused: GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD, last 60 months to 2025-12: max 0.90pp (whole overlap 312 months, max 0.90pp): not the same measure",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1877,7 +1915,7 @@
    ]
   },
   "cpi_yoy:TH": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1901,7 +1939,7 @@
    "ref": "cpi_yoy:US"
   },
   "cpi_yoy:ZA": {
-   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -7834,7 +7872,8 @@
    "ref": "snowpack",
    "sources": [
     "nrcs_snotel"
-   ]
+   ],
+   "vintage": "QC-revised history, not as first published (forward captures first-published)"
   },
   "south_harvest": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",

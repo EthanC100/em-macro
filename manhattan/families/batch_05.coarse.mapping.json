@@ -299,6 +299,9 @@
    "hypotheses": [
     {
      "bindings_per_variant": 48,
+     "caveats": {
+      "snowpack": "QC-revised SNOTEL history, not as first published (chat 03); non-blocking (master, 2026-12-23)"
+     },
      "domain": "commodities_daily",
      "executables": 1152,
      "executables_sha256": "637fa6b54b7fdc6b00213c887c5d12765aaacd7436bc3fe942f6a96a9c668db2",
