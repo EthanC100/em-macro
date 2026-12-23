@@ -372,3 +372,13 @@ def test_first_seen_by_date_is_the_latest_input_sighting_known_at_each_close(tmp
     assert got[date(2027, 1, 4)] == (None, False)                   # nothing known at the 4th's close
     assert got[date(2027, 1, 6)][0] == got[date(2027, 1, 7)][0] == date(2027, 1, 6)   # the 4th's value, seen 5th pm
     assert got[date(2027, 1, 8)][0] == date(2027, 1, 8)             # the 6th's value, seen after the 7th's close
+
+
+def test_xls_converters_fail_closed_without_xlrd(monkeypatch):
+    """Master's C2: where the optional xlrd is absent (the tests workflow installs requirements.txt only), the .xls
+    converters raise VintageError (a format failure, recorded as such), never ModuleNotFoundError."""
+    import sys
+    monkeypatch.setitem(sys.modules, "xlrd", None)
+    for conv in (FC.gpr_xls, FC.acm_xls):
+        with pytest.raises(V.VintageError, match="needs xlrd"):
+            conv(b"\xd0\xcf\x11\xe0 not really", date(2026, 12, 23))

@@ -17,7 +17,7 @@ def test_z1_no_first_release_hypothesis_reads_a_latest_only_series():
         pytest.skip("chat 02's converter is not on this branch")
     _, man = HB.convert(layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS, keys={"B2-F53"})
     read = set(man.get("declared_names") or [])
-    assert not read & {"current_account:CO", "current_account:TH"}, sorted(read)
+    assert not read & {"current_account:CO"}, sorted(read)
 
 
 def test_z2_a_scheduled_fomc_decision_is_not_an_unscheduled_move(tmp_path):

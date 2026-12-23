@@ -159,7 +159,11 @@ def semicolon_csv(raw: bytes, seen: date) -> bytes:                             
 def gpr_xls(raw: bytes, seen: date) -> bytes:                                     # noqa: ARG001
     """The authors' daily GPR workbook (``data_gpr_daily_recent.xls``: DAY as YYYYMMDD, GPRD, ...) as the
     ``wide_table`` CSV the source reads (``date``, then the columns). Needs xlrd."""
-    import xlrd
+    try:
+        import xlrd
+    except ImportError:                                  # optional (requirements-manhattan-data.txt): a clear error
+        raise V.VintageError("format: reading .xls needs xlrd (pip install -r requirements-manhattan-data.txt)") \
+            from None
     try:
         sh = xlrd.open_workbook(file_contents=raw).sheet_by_index(0)
     except Exception as e:                                                       # noqa: BLE001
@@ -182,7 +186,11 @@ def acm_xls(raw: bytes, seen: date) -> bytes:                                   
     """The NY Fed's ACM term-structure workbook (``ACMTermPremium.xls``, sheet ``ACM Daily``: ``DATE`` as
     ``21-Dec-2026``, then ACMY01..10, ACMTP01..10, ACMRNY01..10) as the ``wide_table`` CSV ``nyfed_acm`` reads
     (``DATE`` in ISO form, the columns as named). Needs xlrd."""
-    import xlrd
+    try:
+        import xlrd
+    except ImportError:                                  # optional (requirements-manhattan-data.txt): a clear error
+        raise V.VintageError("format: reading .xls needs xlrd (pip install -r requirements-manhattan-data.txt)") \
+            from None
     try:
         sh = xlrd.open_workbook(file_contents=raw).sheet_by_name("ACM Daily")
     except Exception as e:                                                       # noqa: BLE001
