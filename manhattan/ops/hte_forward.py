@@ -1,0 +1,311 @@
+"""The HTE forward evaluator: each night, every enrolled screen executable's new observations, computed by the
+backtest's own code on what was known that night (design: docs/manhattan/ops/HTE_FORWARD_EVALUATOR.md, decisions
+01-F1 to 01-F4, approved by master on 23 December 2026).
+
+    engine = SyntheticEngine(panel, policy)              # main's HTE path; VendorEngine for the vendor panel
+    rec = Recorder(members, engine, served_sources=..., lag_days=1, grace_days=3)
+    out = rec.night(asof, failed_sources=set(...))       # new observations, missed ones, health counts
+    series = rec.series()                                # {id: (dates, net, seen)} for eprocess_step / freeze_night
+    hist = history(engine, members, freeze_day)          # the 756-session start-up series for the freeze night
+
+**01-F1: full recompute from the anchor.** Each night every member is recomputed from its frozen backtest's anchor
+(the window's first evaluated row) to the night, through the engine's own kernels. The stage-3 volatility scale is
+an EWMA of the member's own net returns, so only a recompute from the same start reproduces the backtest; parity
+is then a property of the code path, not of care (the acceptance test replays the last nights against the
+backtest, bit for bit).
+
+**01-F2: write once.** A date is recorded the first night its value is known (every input first seen by then).
+Its record is never changed. A later recompute that differs (a revised mark) is counted in ``hte_revised`` and
+kept in the sealed log; a date already recorded as missed stays missed (a later value is counted in
+``hte_late_after_missed``).
+
+**Missing data: fail closed per member.**
+- H1b: a member whose sources are not all served is a configuration problem; the night is refused (``NightRefused``),
+  naming the members. Never a silent skip.
+- A member reading a source that failed tonight gets no new dates tonight (they stay pending); after
+  ``date + lag + grace`` days a pending date is **missed** (the e-process receives NaN, never a filled value), as
+  route A's ``forward.plan`` rule.
+- 01-F3: staleness is the template's own rule, as in the backtest; the evaluator only reports stale sources.
+- An exception for one member leaves its dates pending and names it in ``hte_failed``; two nights running is an
+  alarm (``status: degraded``). Other members are unaffected.
+
+**Provenance.** ``available`` of a date is the latest first-seen day among the inputs it used (the engine reports
+it); it is ``reconstructed`` (recorded, no evidential weight) when that is later than ``date + lag + late_days``.
+
+Health fields are counts and identifiers only: no value leaves through them (blinding rules). Nothing here reads a
+file; an engine reads only what it is given (synthetic panels here; the vendor engine reads through a forward-role
+``pit.Window``, which is blocked until ``realdata.REAL_DATA_ENABLED``: see ``VendorEngine``).
+"""
+from __future__ import annotations
+
+import dataclasses
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Iterable, Protocol
+
+import numpy as np
+
+HEDGE_SESSIONS = 756           # C9-A1: the start-up window, in sessions (startup_state.HEDGE_SESSIONS)
+
+
+class NightRefused(RuntimeError):
+    """H1b: an enrolled member cannot be computed every night (its sources are not all served)."""
+
+
+class EngineBlocked(RuntimeError):
+    """The engine cannot run here (for the vendor engine: real data is not enabled, or chat 03's modules are absent)."""
+
+
+@dataclass(frozen=True)
+class Member:
+    """One enrolled screen executable: its id, family, the frozen view's description (``describe(i)``: template,
+    domain, params, cost_model, sizing, sign), and the sources it reads (declared rows' sources plus its panel)."""
+    id: str
+    family: str
+    describe: dict
+    sources: tuple = ()
+
+
+@dataclass
+class Evaluation:
+    """One member as known on one night: rows ``dates`` with ``net`` and the first-seen day ``available`` of each."""
+    dates: np.ndarray            # datetime64[D]
+    net: np.ndarray
+    available: np.ndarray        # datetime64[D]
+
+
+class Engine(Protocol):
+    def evaluate(self, member: Member, night: np.datetime64) -> Evaluation: ...
+    def sessions(self) -> np.ndarray: ...
+
+
+def _d(x) -> np.datetime64:
+    return np.datetime64(x, "D")
+
+
+# ------------------------------------------------------------------ engines
+
+class SyntheticEngine:
+    """Main's HTE path on a synthetic ``hte.data.FencedPanel``: ``runner.signed_positions``, ``kernels.align`` and
+    ``kernels.stage3_series``, exactly as the screen's stage 3. ``seen`` (optional, one day per panel row) is when
+    each row was first seen; by default a row is seen at its own close. The panel as known on night ``n`` is cut
+    at its first row not yet seen (a later row is never used before an earlier one: the vendor panel's fence)."""
+
+    def __init__(self, panel, policy=None, seen=None):
+        from manhattan.hte.policy import Policy
+        self.panel = panel
+        self.policy = policy or Policy()
+        dates = np.asarray(panel.dates, dtype="datetime64[D]")[: panel.fence]
+        self._dates = dates
+        self.seen = dates.copy() if seen is None else np.asarray(seen, dtype="datetime64[D]")
+        if self.seen.shape != dates.shape or (self.seen < dates).any():
+            raise ValueError("seen: one day per row, never before the row's own day")
+        self.calls = 0
+
+    def sessions(self) -> np.ndarray:
+        return self._dates
+
+    def fence(self, night) -> int:
+        """The first row not seen by the night's close."""
+        late = np.flatnonzero(self.seen > _d(night))
+        return int(late[0]) if late.size else self._dates.size
+
+    def evaluate(self, member: Member, night) -> Evaluation:
+        from manhattan.hte import features, kernels, runner as HR, templates as TP
+        self.calls += 1
+        f = self.fence(night)
+        p = self.policy
+        if f <= p.warmup:
+            return Evaluation(self._dates[:0], np.array([]), self._dates[:0])
+        panel = dataclasses.replace(self.panel, fence=f, data_hash=f"{self.panel.data_hash}@{f}")
+        cache = features.FeatureCache(panel, enabled=True)
+        d = member.describe
+        P = HR.signed_positions(cache, d)
+        R = panel.returns(d["domain"])
+        Pw, Rw = kernels.align(P, R, p.warmup, f)
+        c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
+        with np.errstate(all="ignore"):
+            net = kernels.stage3_series([Pw], [Rw], [c], [k], p)["net"][0]
+        rows = slice(p.warmup, f)
+        avail = np.maximum.accumulate(self.seen[:f])[rows]          # every row up to the date was used
+        return Evaluation(self._dates[rows], net, avail)
+
+
+class VendorEngine:
+    """The vendor-panel path (chat 03's execution model): ``vendor_panel.build`` and ``declared.build`` through the
+    night's forward-role ``pit.Window``, then ``execution.ExecutionContext.inputs`` and ``kernels.stage3_series``
+    with the execution offset and scale shift (lag 1) and chat 02's ``hte_bundles.driver_shift`` inside the
+    templates. **Blocked** until chat 03's modules are on this branch and Ethan enables real data
+    (``realdata.REAL_DATA_ENABLED``); the forward-window builder is chat 03's (request in the design, §7)."""
+
+    def __init__(self, build_night, policy=None):
+        """``build_night(night) -> (panel, fence, available_by_row)``: chat 03's forward-window panel builder."""
+        try:
+            from manhattan.hte import execution, realdata, vendor_panel  # noqa: F401
+        except ImportError as e:
+            raise EngineBlocked(f"chat 03's execution modules are not on this branch ({e.name})") from None
+        if not getattr(realdata, "REAL_DATA_ENABLED", False):
+            raise EngineBlocked("realdata.REAL_DATA_ENABLED is off (Ethan's switch)")
+        self.build_night, self.policy = build_night, policy
+
+    def sessions(self) -> np.ndarray:                                   # pragma: no cover - blocked here
+        raise EngineBlocked("not wired")
+
+    def evaluate(self, member: Member, night) -> Evaluation:            # pragma: no cover - blocked here
+        raise EngineBlocked("not wired")
+
+
+# ------------------------------------------------------------------ configuration (H1b)
+
+def config_problems(members: Iterable[Member], served_sources) -> dict:
+    """{member id: reason} for each member that reads a source not served by the run (review H1b)."""
+    served = set(served_sources)
+    out = {}
+    for m in members:
+        missing = sorted(set(m.sources) - served)
+        if missing:
+            out[m.id] = "sources not served: " + ", ".join(missing[:5])
+    return out
+
+
+# ------------------------------------------------------------------ the nightly recorder
+
+@dataclass
+class Record:
+    date: np.datetime64
+    net: float                  # NaN for a missed date
+    available: np.datetime64 | None
+    reconstructed: bool
+    status: str                 # "observed" or "missed"
+    night: np.datetime64
+
+
+@dataclass
+class Recorder:
+    """Write-once observations of the enrolled members, night by night (01-F2)."""
+    members: list
+    engine: object
+    served_sources: tuple = ()
+    lag_days: int = 1
+    grace_days: int = 3
+    late_days: int = 1
+    records: dict = field(default_factory=dict)          # (member id, date) -> Record
+    failed_nights: dict = field(default_factory=dict)    # member id -> consecutive nights failed
+    sealed_log: list = field(default_factory=list)       # revisions and late values: sealed only, never public
+    _noted: set = field(default_factory=set)             # (member, date, kind) already counted
+
+    def __post_init__(self):
+        bad = config_problems(self.members, self.served_sources)
+        if bad:
+            raise NightRefused(f"{len(bad)} enrolled members cannot be computed every night: "
+                               + "; ".join(f"{k}: {v}" for k, v in sorted(bad.items())[:5]))
+        self.members = list(self.members)
+        self._ids = {m.id for m in self.members}
+
+    def _due(self, d: np.datetime64, night: np.datetime64) -> bool:
+        return d + np.timedelta64(self.lag_days + self.grace_days, "D") < night
+
+    def night(self, asof, *, failed_sources=(), stale_sources=()) -> dict:
+        """Tonight's new observations and missed dates, and the health counts. Nothing already recorded changes."""
+        night = _d(asof)
+        failed_sources, stale_sources = set(failed_sources), set(stale_sources)
+        health = {"hte_members": len(self.members), "hte_new": 0, "hte_reconstructed": 0, "hte_missed": 0,
+                  "hte_pending": 0, "hte_revised": 0, "hte_late_after_missed": 0, "hte_failed": [],
+                  "hte_blocked_by_source": 0, "hte_stale_inputs": {}, "status": "ok"}
+        new = []
+        sessions = self.engine.sessions()
+        for m in self.members:
+            for s in sorted(stale_sources & set(m.sources)):
+                health["hte_stale_inputs"][s] = health["hte_stale_inputs"].get(s, 0) + 1
+            blocked = bool(failed_sources & set(m.sources))
+            ev = None
+            if blocked:
+                health["hte_blocked_by_source"] += 1
+            else:
+                try:
+                    ev = self.engine.evaluate(m, night)
+                    self.failed_nights[m.id] = 0
+                except Exception:                          # one member's failure never stops the others
+                    self.failed_nights[m.id] = self.failed_nights.get(m.id, 0) + 1
+                    health["hte_failed"].append(m.id)
+                    if self.failed_nights[m.id] >= 2:
+                        health["status"] = "degraded"
+            known = {}
+            if ev is not None:
+                ok = (ev.available <= night) & np.isfinite(ev.net)
+                known = {d: (float(v), a) for d, v, a, o in zip(ev.dates, ev.net, ev.available, ok) if o}
+            for d in sessions[sessions <= night]:
+                key = (m.id, d)
+                rec = self.records.get(key)
+                if rec is not None:
+                    if d in known:
+                        kind = "late_after_missed" if rec.status == "missed" else (
+                            "revised" if known[d][0] != rec.net else None)
+                        if kind and (m.id, d, kind) not in self._noted:
+                            self._noted.add((m.id, d, kind))
+                            health["hte_" + kind] += 1
+                            self.sealed_log.append({"member": m.id, "date": str(d), "kind": kind,
+                                                    "recorded": rec.net, "recomputed": known[d][0]})
+                    continue
+                if d in known:
+                    v, a = known[d]
+                    recon = bool(a > d + np.timedelta64(self.lag_days + self.late_days, "D"))
+                    rec = self.records[key] = Record(d, v, a, recon, "observed", night)
+                    health["hte_new"] += 1
+                    health["hte_reconstructed"] += recon
+                    new.append((m.id, rec))
+                elif self._first_row(m, d) and self._due(d, night):
+                    rec = self.records[key] = Record(d, float("nan"), None, False, "missed", night)
+                    health["hte_missed"] += 1
+                    new.append((m.id, rec))
+                elif self._first_row(m, d):
+                    health["hte_pending"] += 1
+        return {"new": new, "health": health}
+
+    def _first_row(self, m: Member, d) -> bool:
+        """Whether ``d`` is an evaluated row of the member (on or after its anchor: the policy's warm-up row)."""
+        anchor = self.engine.sessions()[getattr(self.engine, "policy").warmup]
+        return d >= anchor
+
+    def observations(self, member_id: str) -> list:
+        return sorted((r for (k, _), r in self.records.items() if k == member_id), key=lambda r: r.date)
+
+    def series(self) -> dict:
+        """``{id: (dates, net, seen)}`` for ``eprocess_step.weekly_intents`` and ``freeze_night``: ISO dates, the
+        recorded net (NaN for missed) and the first-seen ISO day (``None`` for a missed date: "tonight", G0)."""
+        out = {}
+        for m in self.members:
+            rs = self.observations(m.id)
+            out[m.id] = ([str(r.date) for r in rs], [r.net for r in rs],
+                         [None if r.available is None else str(r.available) for r in rs])
+        return out
+
+    def payloads(self, new: list) -> list[dict]:
+        """``observation`` / ``missed_observation`` payloads in ``forward.plan``'s field names, for the runner to
+        write (values are sealed by the runner's access layer when sealing is active)."""
+        out = []
+        for mid, r in new:
+            if r.status == "missed":
+                out.append({"type": "missed_observation", "executable": mid, "date": str(r.date),
+                            "reason": "data_not_available_by_grace"})
+            else:
+                out.append({"type": "observation", "executable": mid, "date": str(r.date), "net": r.net,
+                            "pit_available": str(r.available), "reconstructed": r.reconstructed,
+                            "evidential_weight": 0.0 if r.reconstructed else None})
+        return out
+
+
+# ------------------------------------------------------------------ the freeze night (U8)
+
+def history(engine, members: Iterable[Member], freeze_day, sessions: int = HEDGE_SESSIONS) -> dict:
+    """The start-up series for ``eprocess_freeze.freeze_night``: for each member, the last ``sessions`` evaluated
+    rows strictly before ``freeze_day``, as known on the freeze night, as ``(dates, net, seen)`` with ISO days."""
+    f = _d(freeze_day)
+    out = {}
+    for m in members:
+        ev = engine.evaluate(m, f)
+        keep = (ev.dates < f) & np.isfinite(ev.net) & (ev.available <= f)
+        idx = np.flatnonzero(keep)[-sessions:]
+        out[m.id] = ([str(x) for x in ev.dates[idx]], [float(x) for x in ev.net[idx]],
+                     [str(x) for x in ev.available[idx]])
+    return out
