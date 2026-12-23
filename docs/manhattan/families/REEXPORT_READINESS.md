@@ -7,7 +7,7 @@ post-re-export roots. When the data lands, only the layout changes: chat 03's pa
 `convert` runs unchanged. Roots are the instrument-draft (Norgate) symbols; chat 03 owns the `norgate_export.TARGETS`
 spelling (for example R is LLG, XT is YXT).
 
-**Expected coverage after the re-export: 78.9% of executables (928,320 of 1,176,480 registered; 79.4% of the 1,169,568 screened), 296 of 387 hypotheses and 80.7% of variants, up from 54.5% today (served refs at chat 03's c198cce; CFTC's missing SEK/NOK TFF reports cost 3,312).** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
+**Expected coverage after the re-export: 79.7% of executables (937,824 of 1,176,480 registered; 80.2% of the 1,169,568 screened), 300 of 387 hypotheses and 81.3% of variants, up from 55.4% today (served refs at chat 03's 5fcf714; feature views and DM auctions read).** The re-export also carries ZQ2 (chat 03's rank-2 SpreadSpec) and the USD cocoa spread (C with H.10 GBP inside it). The remaining blocks after the re-export are in the README.
 
 | root | families needing it |
 |---|---|

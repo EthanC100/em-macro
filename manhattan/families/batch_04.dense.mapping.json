@@ -359,11 +359,11 @@
      "bindings_per_variant": 96,
      "domain": "fx_daily",
      "executables": 5760,
-     "executables_sha256": "912bd554d1dff8846089e90805a02a69d7dd5c5287bce702351a947d1e703b9f",
+     "executables_sha256": "6e22f6e9687abd8b804dcfd8d650baf9b0193db58a71c2baca31684d21548897",
      "formulas": {
-      "partners": "91d0ecfbe23427403dd5601a19c14c4cb75fa9fbb9843080c2bc7a13789513ef"
+      "partners": "945990b7d5f114220c95a241491322b489d9598ba70a949fa42a7dbc5378184d"
      },
-     "id": "AH-d3aa3014c4ffb83e",
+     "id": "AH-4362b4a93aecd771",
      "kind": "series_ts",
      "track": null,
      "universe": "U_H10_14",

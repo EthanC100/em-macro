@@ -500,7 +500,8 @@ def test_partial_calendars_and_the_coupon_substitution():
                         keys={"B2-F55", "B2-F56", "B2-F68"})
     rows = {r["key"]: r for r in man["rows"]}
     assert rows["B2-F55"]["converted"] and rows["B2-F55"]["template"] == "fam_recwin"
-    assert all(rows[k]["reason"].startswith("partial calendar") for k in ("B2-F56", "B2-F68"))
+    assert rows["B2-F56"]["reason"].startswith("partial calendar")
+    assert HB.bucket(rows["B2-F68"]["reason"]) == "declared series unserved: licensed"     # master, 2026-12-22
     assert HB.DECLARED_NAMES["ust_coupon_sizes"] == "ust_refunding_sizes" and not HB.REJECTED_PROXIES
 
 
@@ -530,6 +531,16 @@ def test_central_bank_meeting_windows_read_the_instruments_own_bank():
     assert cal["U_RX1"] == ["event:cb_decisions:meeting@bank=ecb"]
     assert cal["U_GILT1"] == ["event:cb_decisions:meeting@bank=boe"]
     assert HB.PARTIAL_CALENDARS["record:gold_festival_dates"][0] == "block"
+
+
+def test_msci_review_family_is_never_servable_licensed():
+    """Master (2026-12-22): B2-F68's weight changes are MSCI's licensed content, so it is never servable, not a
+    temporary partial calendar."""
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B2-F68"})
+    rows = [r for r in man["rows"] if r["hte_domain"] is not None]
+    assert rows and all(not r["converted"] for r in rows)
+    assert {HB.bucket(r["reason"]) for r in rows} == {"declared series unserved: licensed"}
 
 
 class _PostPanel:
@@ -644,6 +655,8 @@ def RG_point(spec):
 
 
 def test_queued_views_and_series_flip_on_when_served(monkeypatch):
+    assert HB.PANEL_VIEWS_SERVED == {"downbeta", "inflbeta", "limit"}       # chat 03 serves all three (4b74042)
+    monkeypatch.setattr(HB, "PANEL_VIEWS_SERVED", frozenset())
     _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
                         keys={"B3-F186", "B4-F204", "B1-F11"})
     # rate_diff_2y is served for the G10 core (chat 03, beaff3f): only B1-F11 on U_G10FX_CORE4 converts today
@@ -1016,22 +1029,56 @@ def test_multi_leg_features_read_each_leg_as_known_at_the_decision_numerically()
             panel.cum[d2][:] = keep
 
 
-def test_not_published_refs_are_unserved_and_a_permanent_block():
-    """CFTC publishes no TFF report for SEK or NOK futures (chat 03, c198cce): those refs stay typed unserved by
-    chat 03, their rows carry the not-published reason (a permanent block, kept out of the temporary-blocker list),
-    and NA/1 treats a hypothesis reading one as permanently unservable."""
+def _retyped_not_published(monkeypatch):
+    """chat 03's typing of CFTC's missing SEK/NOK TFF reports as reason not_published (requested 2026-12-22)."""
+    served = {k: ({**v, "reason": "not_published"} if k in ("cot_tff:SEK", "cot_tff:NOK") else v)
+              for k, v in HB.SERVED.items()}
+    monkeypatch.setattr(HB, "SERVED", served)
+    monkeypatch.setattr(HB, "NOT_PUBLISHED", frozenset(
+        r for r, x in served.items() if x.get("kind") == "unserved" and x.get("reason") in HB.STRUCTURAL_UNSERVED))
+    sets = set(HB.SERIES_SETS)
+    monkeypatch.setattr(HB, "SERIES_SETS", tuple(sorted(sets | set(HB.series_sets()))))
+
+
+def test_not_published_refs_are_unserved_and_a_permanent_block(monkeypatch):
+    """CFTC publishes no TFF report for SEK or NOK futures. NOT_PUBLISHED is read from chat 03's structural reason
+    (never a manual list or a detail's text, W5); rows reading one carry it (a permanent block, kept out of the
+    temporary list), and NA/1 treats a hypothesis reading one as permanently unservable."""
     from manhattan.families import distinct as D
-    from manhattan.families import census as N
-    for ref in HB.NOT_PUBLISHED:
-        assert HB.SERVED[ref]["kind"] == "unserved", ref
-    _, man = HB.convert(density="dense", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS)
+    assert HB.NOT_PUBLISHED == {r for r, x in HB.SERVED.items()
+                                if x.get("kind") == "unserved" and x.get("reason") == "not_published"}
+    _retyped_not_published(monkeypatch)
+    assert HB.NOT_PUBLISHED == {"cot_tff:SEK", "cot_tff:NOK"}
+    _, man = HB.convert(density="dense", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F09", "B8-F295"})
     hit = [r for r in man["rows"] if not r["converted"] and "not_published" in r["reason"]]
-    assert {(r["key"], r["universe"]) for r in hit} >= {("B1-F09", "U_G10FX9"), ("B8-F295", "U_G10FX9")}
+    assert {(r["key"], r["universe"]) for r in hit} == {("B1-F09", "U_G10FX9"), ("B8-F295", "U_G10FX9")}
     assert all(HB.bucket(r["reason"]).startswith("declared series never published") for r in hit)
     doc = N.merged(C.load(HB.LATEST))
     f = next(f for f in doc["families"] if f["key"] == "B8-F295")
     h = next(h for h in f["hypotheses"] if "U_G10FX9" in [h["universe"], *(h.get("alt_universes") or [])])
     assert D.permanently_unservable(doc, h, "U_G10FX9")
+
+
+def test_sr1_drops_a_member_whose_series_is_never_published(monkeypatch):
+    """02-D26: SR/1's condition (c) covers a member whose declared series chat 03 types not_published. B1-F09 and
+    B8-F295 run on U_G10FX9~SR1[-NOK-SEK] (seven of nine kept); a temporary not_captured member never restricts."""
+    doc = N.merged(C.load(HB.LATEST))
+    h = next(h for f in doc["families"] if f["key"] == "B1-F09" for h in f["hypotheses"]
+             if h["universe"] == "U_G10FX9")
+    ins = doc["universes"]["U_G10FX9"]["instruments"]
+    assert HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins) is None   # not retyped: waits
+    _retyped_not_published(monkeypatch)
+    kept = HB._sr1_subset(h, HB.POST_REEXPORT_LAYOUT, HB.DRAFT_NORGATE_ROOTS, ins)
+    assert kept is not None and set(ins) - set(kept) == {"NOK", "SEK"} and len(kept) == 7
+    _, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F09", "B8-F295"})
+    rows = {(r["key"], r["universe"]): r for r in man["rows"]}
+    for k in ("B1-F09", "B8-F295"):
+        r = rows[(k, "U_G10FX9~SR1[-NOK-SEK]")]
+        assert r["converted"] and r["restricted"]["dropped"] == ["NOK", "SEK"]
+        assert rows[(k, "U_G10FX9")]["sr1"] == "U_G10FX9~SR1[-NOK-SEK]"
+    assert "02-D26" in C.SR1_RULE and "not_published" in C.SR1_RULE
 
 
 def test_sign_vs_panel_is_read_into_series_entries(monkeypatch):
@@ -1072,3 +1119,61 @@ def test_sign_vs_panel_is_read_into_series_entries(monkeypatch):
     up = HB._xsd(_Series(), "rates", p)
     down = HB._xsd(_Series(), "rates", {**p, "series": "A=s:a@-1|B=s:b@-1"})
     assert up[-1, 1] > 0 > up[-1, 0] and np.array_equal(down, -up)
+
+
+def test_dm_auction_dates_read_each_instruments_own_country():
+    """Chat 04's F2 (master, 2026-12-22): record:dm_auction_dates maps the Bund to Germany's auctions, the gilt to
+    the UK's and the JGB to Japan's (event:dmo_calendars:auction@country=..), never one pooled event; a JGB auction
+    opens no window on the Bund or the gilt."""
+    from types import SimpleNamespace as NS
+    b, man = HB.convert(density="coarse", layout=HB.POST_REEXPORT_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F15"})
+    cal = {r["universe"]: x.spec["grid"]["calendar"] for r, x in zip([r for r in man["rows"] if r["converted"]], b)}
+    assert cal["U_DMXUS3~SR1[-JB]"] == ["FGBL=event:dmo_calendars:auction@country=DE|"
+                                       "R=event:dmo_calendars:auction@country=GB"]
+    assert HB._attr_calendar("event:dmo_calendars:auction", "country", {"FGBL": "DE", "R": "GB", "JB": "JP"}) in \
+        HB.CALENDAR_CHOICES
+    T = 60
+    def arrays(at):
+        rs = np.full(T, np.nan)
+        rn = np.full(T, np.nan)
+        for t in range(T):
+            past = [a for a in at if a <= t]
+            fut = [a for a in at if a > t]
+            rs[t] = t - past[-1] if past else np.nan
+            rn[t] = fut[0] - t if fut else np.nan
+        return {"rows_since": rs, "rows_to_next": rn}
+    events = {"DE": [], "GB": [], "JP": [30]}
+    class Panel:
+        meta = {"rates": [NS(root="FGBL"), NS(root="R"), NS(root="JB")]}
+        @staticmethod
+        def declared(name):
+            return arrays(events[name.rsplit("=", 1)[1]])
+    class Cache:
+        panel = Panel()
+        def get(self, dom, name):
+            return np.zeros((T, 3))
+    p = {"calendar": HB._attr_calendar("event:dmo_calendars:auction", "country",
+                                       {"FGBL": "DE", "R": "GB", "JB": "JP"}),
+         "entry_sessions": 2, "exit_offset": 1, "reversal_sessions": 2, "assets": 7}
+    out = HB._recwin(Cache(), "rates", p)
+    assert not out[:, 0].any() and not out[:, 1].any()           # Bund and gilt: no window from a JGB auction
+    assert out[28:32, 2].tolist() == [1.0, 1.0, 1.0, 1.0] and out[32:34, 2].tolist() == [-1.0, -1.0]
+    events["DE"] = [30]
+    out = HB._recwin(Cache(), "rates", p)
+    assert np.array_equal(out[:, 0], out[:, 2]) and not out[:, 1].any()
+
+
+def test_vintage_guard_exempts_only_price_based_low_revision(monkeypatch):
+    """Master (2026-12-22): a latest-only series flagged "latest-only: price-based, low-revision" (IMF CTOT
+    tot_index) passes the vintage guard; any other latest-only series is still refused."""
+    served = dict(HB.SERVED)
+    served["tot_index:AU"] = {"kind": "series", "name": "tot_index:AU", "vintage": "latest-only: price-based, low-revision"}
+    served["tot_index:CA"] = {"kind": "series", "name": "tot_index:CA", "vintage": "latest_only"}
+    monkeypatch.setattr(HB, "SERVED", served)
+    assert not HB.latest_only("tot_index:AU") and HB.vintage_exempt("tot_index:AU")
+    assert HB.latest_only("tot_index:CA") and not HB.vintage_exempt("tot_index:CA")
+    assert HB.latest_only("current_account:CO")
+    _, man = HB.convert(density="coarse", layout=HB.EXPORT_2026_11_LAYOUT, root_map=HB.DRAFT_NORGATE_ROOTS,
+                        keys={"B1-F01"})
+    assert man["vintage_exemption"] == HB.VINTAGE_EXEMPTION

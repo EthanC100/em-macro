@@ -89,16 +89,21 @@ COLUMNS = {
     "partners": {
         "used_as": "h10_logfx:partners:<ccy> (series_ts, change)",
         "formula": [
-            "w_kj(y) = share of country k's goods trade (exports + imports) with currency area j in calendar year y-2, "
-            "over the partners in the H.10 set and the US (UN Comtrade; the euro area is one partner, and for EUR "
-            "itself the weights are extra-euro-area trade)",
-            "partners_k(t) = sum over rows s <= t of sum over j != k of w_kj(year(s)) dh_j(s)  (dh_USD = 0)",
+            "w_kj(t) = BIS broad effective-exchange-rate weight of area j in area k's basket (declared "
+            "eer_weight:<k>:<j>), renormalised over the 14 H.10 areas and the US (the euro area is one area, XM), "
+            "from the latest weight set BIS had published before row t",
+            "before March 2006 (no BIS broad weight set published yet) the first published set is used, read from "
+            "the declared names eer_weight_first:<k>:<j> so that every such row is flagged",
+            "partners_k(t) = sum over rows s <= t of sum over j != k of w_kj(s) dh_j(s)  (dh_USD = 0)",
             "a missing dh_j(s) counts as 0 in that row and the row's weights are not renormalised",
         ],
-        "params": {"weights_lag_years": 2, "source": "UN Comtrade (public)"},
-        "inputs": ["h10_logfx", "un_comtrade_annual"], "licence": "public", "decision": "keep",
-        "note": "Two-year lag, not one: year y-1's trade is incomplete in January of year y (supersedes the "
-                "data note's 'one-year-lagged').",
+        "params": {"source": "BIS broad EER weights (public)", "areas": "14 H.10 areas + US",
+                   "first_set_before": "2006-03"},
+        "inputs": ["h10_logfx", "eer_weight", "eer_weight_first"], "licence": "public", "decision": "keep",
+        "note": "Replaces UN Comtrade y-2 shares (master, 2026-12-22, chat 03's 933bb735). BIS weights are trade "
+                "shares with third-market competition, so the basket is still the currency's trade partners. Rows "
+                "before March 2006 use weights published later: a structural, slow-moving input, flagged, never "
+                "outcome-derived.",
     },
     "holiday_ret": {
         "used_as": "h10_logfx:holiday_ret:<ccy> (series_ts, level)",

@@ -70,8 +70,8 @@ XS_CHARS = {"skew252": ("skew", 252), "skew126": ("skew", 126), "w52": ("w52", 2
             "inflbeta": ("view:inflbeta", 1), "downbeta": ("view:downbeta", 1),
             # batch 8 (02-D25): residual momentum, idiosyncratic volatility, coskewness with ES, 5-row reversal
             "resmom": ("resmom", 252), "idvol63": ("idvol", 63), "coskew252": ("coskew", 252), "ret5": ("ret", 5)}
-# Feature views chat 03 has queued; a characteristic reading one converts once its name is here (flipped when served).
-PANEL_VIEWS_SERVED: frozenset = frozenset()
+# Feature views chat 03 serves (inputs: ES in the equity domain; declared breakeven_10y; cme_price_limits per root).
+PANEL_VIEWS_SERVED: frozenset = frozenset({"downbeta", "inflbeta", "limit"})   # chat 03, 4b74042
 SERVED_PATH = C.HERE / "served_refs.json"
 SERVED = json.loads(SERVED_PATH.read_text())["refs"] if SERVED_PATH.exists() else {}
 DECLARED_NAMES_PATH = C.HERE / "declared_names.json"
@@ -158,9 +158,27 @@ VINTAGE_RULE = "first_published: every observation of a declared series, the cur
 LATEST_ONLY_REFS = frozenset({"current_account:CO", "current_account:TH"})
 
 
+# Master's decision (2026-12-22): a latest-only series chat 03 flags "latest-only: price-based, low-revision" (built
+# from market prices, so its history is what was known then up to negligible revisions: IMF CTOT tot_index) is
+# exempt from the vintage guard. Every other latest-only series stays refused for first-release hypotheses.
+VINTAGE_EXEMPTION = "latest-only: price-based, low-revision"
+
+
+def _vintage(x: dict) -> str:
+    return " ".join(str(x.get("vintage", "")).replace("_", "-").lower().split())
+
+
+def vintage_exempt(pref: str) -> bool:
+    return _vintage(SERVED.get(pref) or {}) == VINTAGE_EXEMPTION
+
+
 def latest_only(pref: str) -> bool:
+    """A ref served only in its latest vintage, which the vintage guard refuses (VINTAGE_RULE), unless chat 03
+    flags it price-based and low-revision (VINTAGE_EXEMPTION)."""
+    if vintage_exempt(pref):
+        return False
     x = SERVED.get(pref) or {}
-    return pref in LATEST_ONLY_REFS or str(x.get("vintage", "")).replace("_", "-") == "latest-only"
+    return pref in LATEST_ONLY_REFS or _vintage(x) == "latest-only"
 
 
 def spot_characteristic(pref: str) -> bool:
@@ -195,6 +213,10 @@ CALENDAR_CHOICES = tuple(sorted(set(CALENDARS.values()) | {f"{v}@bank={b}" for c
 # record:cb_meeting_dates serves ECB and BoE meetings under one name with a bank key: each instrument reads its own
 # central bank's meetings (Bunds the ECB's, gilts the BoE's), as the hypothesis states.
 CB_MEETING_BANK = {"RX": "ecb", "G": "boe"}
+# Record calendars served under one name with a per-instrument attribute (chat 04's F2, master 2026-12-22): each
+# instrument reads ITS OWN entity's dates, never one pooled event. record:dm_auction_dates is chat 03's
+# event:dmo_calendars:auction with attribute country (4c700d3c): Bund <- DE, gilt <- GB, JGB <- JP.
+RECORD_ATTR = {"record:dm_auction_dates": ("country", {"RX": "DE", "G": "GB", "JB": "JP"})}
 # Served calendars that cover only part of what a hypothesis's calendar names (chat 02's judgement, 22 December):
 # accepted when the mechanism holds for each kept date type, blocked when the served part changes what is tested.
 PARTIAL_CALENDARS = {
@@ -202,8 +224,9 @@ PARTIAL_CALENDARS = {
                                      "peak is the same remittance mechanism, so fewer peaks test the same idea"),
     "record:mining_tax_dates": ("block", "Chile only: the hypothesis trades CLP and PEN on their own statutory dates; "
                                 "without Peru's dates the PEN leg never trades, a different universe"),
-    "record:equity_index_review_dates": ("block", "dates only: the mechanism is weight INCREASES per country; without "
-                                         "the announced changes the sign per currency is unknown"),
+    "record:equity_index_review_dates": ("licensed", "dates only: the mechanism is weight INCREASES per country, and "
+                                         "the announced weight changes are MSCI's licensed content (master, "
+                                         "2026-12-22: never servable)"),
     "record:eia_wpsr_dates": ("accept", "standard Wednesdays, holiday weeks left out by a rule fixed in advance: "
                               "each remaining release is the same announcement premium"),
     "record:eia_gas_report_dates": ("accept", "standard Thursdays, holiday weeks left out by a rule fixed in advance: "
@@ -316,8 +339,7 @@ def _entries(h: dict, root_map: dict, instruments):
             if x is None:
                 return None, f"declared series {ref.split(':')[0]}: no served name yet (chat 03 mapping, DECLARED_SERIES.md)"
             if x["kind"] == "unserved":
-                why = "not_published" if pref in NOT_PUBLISHED else x["reason"]
-                return None, f"declared series unserved: {why} ({ref.split(':')[0]})"
+                return None, f"declared series unserved: {x['reason']} ({ref.split(':')[0]})"
             return None, f"declared series served as {x['kind']} ({ref.split(':')[0]}): no template reads it yet"
         root = root_map.get(lab)
         if root is None:
@@ -434,12 +456,12 @@ AWAITING_REEXPORT = frozenset({"ZT", "ZF", "ZN", "ZB", "ZQ", "CGB", "FGBS",
 # a new hypothesis (AH), not a remap.
 NOT_IN_SUBSCRIPTION = frozenset({"JB", "ALI", "AH", "LBS"})
 
-# Declared refs whose source publishes no such series at all, so no capture can ever serve them: a permanent block
-# (chat 03 types them unserved/not_captured; tests check they still are). Kept out of the temporary-blocker list.
-NOT_PUBLISHED = {
-    "cot_tff:SEK": "CFTC publishes no Traders in Financial Futures report for SEK futures (chat 03, c198cce)",
-    "cot_tff:NOK": "CFTC publishes no Traders in Financial Futures report for NOK futures (chat 03, c198cce)",
-}
+# Declared refs whose source never publishes the series, so no capture can ever serve them: a permanent,
+# STRUCTURAL block read from chat 03's own typing (reason "not_published"), never from a manual list or a reason's
+# text (02-D26, chat 04's W5). SR/1 drops such a member; if chat 03 ever serves it, the restriction lifts by itself.
+STRUCTURAL_UNSERVED = frozenset({"not_published"})
+NOT_PUBLISHED = frozenset(r for r, x in SERVED.items()
+                          if x.get("kind") == "unserved" and x.get("reason") in STRUCTURAL_UNSERVED)
 TEMPLATE_MODULES = ("manhattan.families.hte_bundles",)
 
 # The panel the real run would build today, for the coverage count only (the screen checks the real panel's layout
@@ -1358,16 +1380,64 @@ def _recwin(cache, dom, p):
             hold = (np.isfinite(rn) & (rn >= 1) & (rn <= ent)) | (np.isfinite(rs) & (rs >= 0) & (rs <= ex))
             back = np.isfinite(rs) & (rs > ex) & (rs <= ex + rev) & ~hold
         return np.where(hold, 1.0, np.where(back, -1.0, 0.0)) * _signs(cache, p["assets"], A)[None, :]
+    if not str(p["calendar"]).startswith("event:"):         # ROOT=name|ROOT=name: each column its own calendar
+        roots = [m.root for m in cache.panel.meta[dom]] if _vendor(cache) else None
+        sel = _signs(cache, p["assets"], A)
+        for j, part in enumerate(p["calendar"].split("|")):
+            root, name = part.split("=", 1)
+            if roots is not None:
+                if root not in roots:
+                    raise PanelIndexError(f"root {root} is not in domain {dom}")
+                col = roots.index(root)
+            elif j < A:
+                col = j
+            else:
+                continue
+            d = _declared(cache, name)
+            if d is None:
+                continue
+            out[:, col] = _recwin_rows(d, T, ent, ex, rev) * sel[col]
+        return out
     d = _declared(cache, p["calendar"])
     if d is None:
         return out
+    return _recwin_rows(d, T, ent, ex, rev)[:, None] * _signs(cache, p["assets"], A)[None, :]
+
+
+def _recwin_rows(d, T, ent, ex, rev):
     rs = np.asarray(d["rows_since"], float)[:T]
     rn = np.asarray(d["rows_to_next"], float)[:T]
     with np.errstate(invalid="ignore"):
         hold = (np.isfinite(rn) & (rn >= 1) & (rn <= ent)) | (np.isfinite(rs) & (rs >= 0) & (rs <= ex))
         back = np.isfinite(rs) & (rs > ex) & (rs <= ex + rev) & ~hold
-    rows = np.where(hold, 1.0, np.where(back, -1.0, 0.0))
-    return rows[:, None] * _signs(cache, p["assets"], A)[None, :]
+    return np.where(hold, 1.0, np.where(back, -1.0, 0.0))
+
+
+def _attr_calendar(name: str, key: str, by_root: dict) -> str:
+    """The fam_recwin calendar of an attribute-keyed record calendar: ``name@key=v`` when every root has the same
+    entity, else ``ROOT=name@key=v|...`` (sorted by root), so each column reads only its own entity's dates."""
+    vals = set(by_root.values())
+    if len(vals) == 1:
+        return f"{name}@{key}={vals.pop()}"
+    return "|".join(f"{r}={name}@{key}={v}" for r, v in sorted(by_root.items()))
+
+
+def _attr_calendar_choices() -> set:
+    """Every calendar value RECORD_ATTR can produce under the rehearsal and draft root maps (template choices)."""
+    from itertools import combinations
+    out = set()
+    for cal, (key, ent) in RECORD_ATTR.items():
+        if cal not in CALENDARS:
+            continue
+        for rm in (REHEARSAL_ROOT_MAP, DRAFT_NORGATE_ROOTS):
+            labs = [lab for lab in ent if lab in rm]
+            for k in range(1, len(labs) + 1):
+                for sub in combinations(labs, k):
+                    out.add(_attr_calendar(CALENDARS[cal], key, {rm[lab]: ent[lab] for lab in sub}))
+    return out
+
+
+CALENDAR_CHOICES = tuple(sorted(set(CALENDAR_CHOICES) | _attr_calendar_choices()))
 
 
 def _event(cache, dom, p):
@@ -1538,12 +1608,20 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
             dec = PARTIAL_CALENDARS.get(a)
             if dec and dec[0] == "block":
                 return None, f"partial calendar {a}: {dec[1]}"
+            if dec and dec[0] == "licensed":                      # the missing part is licensed: never servable
+                return None, f"declared series unserved: licensed ({a}): {dec[1]}"
             name = CALENDARS.get(a)
             if name is not None and a == "record:cb_meeting_dates":     # the universe's own central bank
                 banks = {CB_MEETING_BANK.get(i) for i in unis[uni]["instruments"]}
                 if len(banks) != 1 or None in banks:
                     return None, f"cb_meeting_dates: no single central bank for {unis[uni]['instruments']}"
                 name = f"{name}@bank={banks.pop()}"
+            if name is not None and a in RECORD_ATTR:                       # each instrument its own entity
+                key, ent = RECORD_ATTR[a]
+                labs = unis[uni]["instruments"]
+                if any(lab not in ent for lab in labs):
+                    return None, f"{a}: no {key} for {[lab for lab in labs if lab not in ent]}"
+                name = _attr_calendar(name, key, {root_map[lab]: ent[lab] for lab in labs})
             if name is None:
                 x = _SERVED_DOC.get("calendars", {}).get(a, {})
                 why = f"{x.get('reason')}" if x else "not typed"
@@ -1759,6 +1837,8 @@ def _grid_and_template(h: dict, dom: str, layout: dict, root_map: dict, unis: di
 #   W4  series_xs keeps at least three instruments (two would be a spread on the pair);
 #   W5  permanence comes from the structured set NOT_IN_SUBSCRIPTION, never from a reason's text; a delisted
 #       contract (LBS) is excluded (dropping a dead contract is a survivorship choice).
+# 02-D26 (master, 2026-12-22): condition (c) also covers a member whose declared series chat 03 types
+# "not_published" (NOT_PUBLISHED, structural): CFTC's TFF for SEK and NOK.
 SR1_DELISTED = frozenset({"LBS"})
 SR1_PERMANENT_ROOTS = NOT_IN_SUBSCRIPTION - SR1_DELISTED
 SR1_KINDS = ("scheduled_window", "event_window", "series_ts", "series_xs")
@@ -1771,9 +1851,12 @@ def _sr1_subset(h: dict, layout: dict, root_map: dict, instruments) -> tuple | N
     if kind not in SR1_KINDS:
         return None
     keep, drop = [], []
+    series = (h["signal"].get("series") or {}) if kind in ("series_ts", "series_xs") else {}
     for ins in instruments:
         hit, _ = _locate(layout, root_map, ins)
-        if hit is not None:
+        if hit is not None and ins in series and served_key(series[ins], ins) in NOT_PUBLISHED:
+            drop.append(ins)                              # 02-D26: its series is never published at the source
+        elif hit is not None:
             keep.append(ins)
         elif ins not in UNMAPPED and root_map.get(ins) in SR1_PERMANENT_ROOTS:
             drop.append(ins)
@@ -1832,7 +1915,9 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 row = {"key": f["key"], "family": af, "hypothesis": ah, "universe": uni, "hte_domain": dom}
                 if restricted:
                     row["restricted"] = restricted
-                    served = [x for x in restricted["dropped"] if _locate(layout, root_map, x)[0] is not None]
+                    ser = h["signal"].get("series") or {}
+                    served = [x for x in restricted["dropped"] if _locate(layout, root_map, x)[0] is not None
+                              and not (x in ser and served_key(ser[x], x) in NOT_PUBLISHED)]   # 02-D26
                     if served:                                 # W2: the full universe replaces it
                         tname, grid = None, (f"SR/1 retired: dropped {served} served on this panel; the full "
                                              "universe replaces the restricted one (never both)")
@@ -1876,6 +1961,7 @@ def convert(path: Path = LATEST, layout: dict = REHEARSAL_LAYOUT, root_map: dict
                 "candidates": sum(r.get("candidates", 0) for r in rows),
                 "not_converted": dict(sorted(reasons.items(), key=lambda kv: -kv[1]))}
     manifest["vintage_rule"] = VINTAGE_RULE
+    manifest["vintage_exemption"] = VINTAGE_EXEMPTION
     manifest["long_history"] = [{"key": k, "reason": why} for k, why in sorted(C.LONG_HISTORY.items())]
     manifest["retired"] = [{"key": k, "universe": u, "reason": why} for (k, u), why in sorted(C.RETIRED.items())]
     manifest["sr1"] = {"rule": C.SR1_RULE, "rule_sha256": hashlib.sha256(C.SR1_RULE.encode()).hexdigest(),
@@ -1898,7 +1984,9 @@ def _declared_names(bundles) -> list:
     for b in bundles:
         t = b.spec["template"]
         if t == "fam_recwin":
-            out.update(c for c in b.spec["grid"]["calendar"] if not c.startswith("feat:"))
+            for c in b.spec["grid"]["calendar"]:
+                if not c.startswith("feat:"):
+                    out.update(x.split("=", 1)[1] if not x.startswith("event:") else x for x in c.split("|"))
             continue
         key = {"fam_series": "series", "fam_xsd": "series", "fam_event": "events"}.get(t)
         if not key:

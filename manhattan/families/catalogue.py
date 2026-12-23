@@ -393,12 +393,13 @@ def is_primary(hyp: dict, b: dict) -> bool:
         (p["universe_id"], p["cost_model_id"], p["sizing_id"], 1)
 
 
-SR1_RULE = ("SR/1 (02-D19, adopted 2026-12-22; chat 04's review W1-W6 applied): a hypothesis-universe blocked "
-            "only because some instruments can never be served runs on the instruments that can, as a declared "
+SR1_RULE = ("SR/1 (02-D19, adopted 2026-12-22; chat 04's review W1-W6 applied; 02-D26 applied): a "
+            "hypothesis-universe blocked only because some instruments can never be served runs on the instruments that can, as a declared "
             "restricted hypothesis, when (a) its signal is separable by instrument (scheduled_window, event_window, "
             "series_ts, series_xs; never a spread), (b) at least two instruments (three for series_xs) and at least "
             "half of the universe remain, and (c) every dropped instrument's root is in NOT_IN_SUBSCRIPTION, "
-            "delisted contracts excluded; the servable set is the panel after the requested re-export. A kept set "
+            "delisted contracts excluded, or (02-D26) the declared series it reads is typed not_published by chat 03 "
+            "(its source never publishes it); the servable set is the panel after the requested re-export. A kept set "
             "equal to a universe the hypothesis already declares adds nothing. The restricted universe is "
             "<universe>~SR1[-<dropped>], registered right after its parent hypothesis. If a dropped instrument "
             "becomes served, the restricted hypothesis is retired (excluded from the census) before the next freeze "

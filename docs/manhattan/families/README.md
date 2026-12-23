@@ -913,15 +913,15 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at chat 03's c198cce, with the COT sources), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's 5fcf714; feature views and DM auctions read), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 209 | 54.0% |
-| variants | 20,470 | 11,615 | 56.7% |
-| executables | 1,176,480 | 641,712 | 54.5% |
+| hypotheses | 387 | 213 | 55.0% |
+| variants | 20,470 | 11,729 | 57.3% |
+| executables | 1,176,480 | 651,216 | 55.4% |
 
-179 families, 250 HTE specs, 43,300 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+183 families, 256 HTE specs, 43,676 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
@@ -929,13 +929,11 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | declared series unserved: manual capture | 32 | 56,496 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
-| declared series unserved: not captured | 8 | 14,400 |
-| declared series unserved: licensed | 7 | 11,184 |
-| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
-| record calendar or holiday anchor | 6 | 10,800 |
-| chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
+| declared series unserved: not captured | 10 | 17,712 |
+| declared series unserved: licensed | 8 | 15,792 |
+| record calendar or holiday anchor | 5 | 9,840 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
+| record calendar served only in part (blocked by chat 02's judgement) | 2 | 6,336 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
@@ -944,58 +942,81 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 387 | 296 | 76.5% |
-| variants | 20,470 | 16,528 | 80.7% |
-| executables | 1,176,480 | 928,320 | 78.9% |
+| hypotheses | 387 | 300 | 77.5% |
+| variants | 20,470 | 16,642 | 81.3% |
+| executables | 1,176,480 | 937,824 | 79.7% |
 
-234 families, 361 HTE specs, 62,140 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+237 families, 367 HTE specs, 62,516 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | declared series unserved: manual capture | 34 | 61,680 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
-| declared series unserved: licensed | 12 | 22,416 |
-| declared series unserved: not captured | 8 | 14,400 |
-| record calendar served only in part (blocked by chat 02's judgement) | 3 | 10,944 |
-| record calendar or holiday anchor | 6 | 10,800 |
-| chat 03 feature view queued (limit, inflbeta, commodity downbeta) | 5 | 8,544 |
+| declared series unserved: licensed | 13 | 27,024 |
+| declared series unserved: not captured | 10 | 17,712 |
+| record calendar or holiday anchor | 5 | 9,840 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
+| record calendar served only in part (blocked by chat 02's judgement) | 2 | 6,336 |
 | declared series served latest-only (look-ahead; chat 04's audit A4) | 1 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
-**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 193,680 (never servable: manual capture
-61,680; EM swaps 58,944; outside the subscription 44,832; licensed 22,416; not published at source 3,312; no free
-fixing or adapter 2,496) − 6,912 (long-history engine) = **975,888**. That is 964,944 if the partial-calendar
-judgements stay blocked.
+**HTE-servable ceiling once every temporary block clears:** 1,176,480 − 194,976 (never servable: manual capture
+61,680; EM swaps 58,944; outside the subscription 44,832; licensed 27,024, B2-F68's MSCI weight changes now
+included; no free fixing or adapter 2,496) − 6,912 (long-history engine) = **974,592**. That is 968,256 if the two
+blocked partial calendars (Peru's mining tax, the Indian gold festivals) are never completed.
+
+**Changes of 2026-12-23 (master's queue).**
+- Feature views `downbeta`, `inflbeta` and `limit` are served (chat 03, 4b74042): `PANEL_VIEWS_SERVED` holds all
+  three, and B5-F244, B4-F204 and B3-F186 convert (8,544 executables).
+- `record:dm_auction_dates` is chat 03's `event:dmo_calendars:auction` (4c700d3c). Each instrument reads its own
+  country's auctions (chat 04's F2): the Bund `@country=DE`, the gilt `@country=GB`, the JGB `@country=JP`, as
+  `ROOT=name@country=..|..` in fam_recwin (`RECORD_ATTR`). A JGB auction opens no window on the Bund or the gilt
+  (test). B1-F15 on U_DMXUS3~SR1[-JB] converts (960).
+- 02-D26 (approved): SR/1's condition (c) also covers a member whose declared series chat 03 types
+  `not_published` (`STRUCTURAL_UNSERVED`; `NOT_PUBLISHED` is read from chat 03's typing, never a manual list or a
+  detail's text, W5). B1-F09 and B8-F295 then run on U_G10FX9~SR1[-NOK-SEK] (7 of 9), retired by W2 if the source
+  ever publishes. This waits for chat 03 to retype `cot_tff:SEK`/`NOK` (asked); until then the two rows count as
+  temporary "not captured" (3,312). SR1_RULE's text records 02-D26, so every ~SR1 hypothesis's id changes (counts
+  do not).
+- B2-F68 is never servable (licensed): the MSCI weight changes are licensed content (master).
+- B2-F56's missing piece is Peru's statutory dates: SUNAT's annual income-tax return due dates (the cronograma
+  de vencimientos of the Declaración Jurada Anual, late March to early April, by last RUC digit and for principal
+  taxpayers), published each year by SUNAT resolution before the year starts. Free; one row a year from 1999.
+- B1-F39's festival spec (Akshaya Tritiya, Dhanteras, by IST civil date, 1990 to 2026, rule calendar) is with
+  chat 03.
+- Vintage guard: a series chat 03 flags `latest-only: price-based, low-revision` (`VINTAGE_EXEMPTION`, recorded in
+  every manifest) passes; any other latest-only series is still refused (master).
+- `columns.partners` (B4-F218) now uses BIS broad EER weights (declared `eer_weight:<k>:<j>`, renormalised over
+  the 14 H.10 areas and the US; `eer_weight_first:*` before March 2006) instead of UN Comtrade y-2 shares. Its
+  derived-column record changes, so B4-F218's ids change. It converts once chat 03 serves the partners view
+  (933bb735, not yet pushed), as does B3-F197 on `event:cb_decisions:purchase_calendar@bank=ecb`.
+- `sign_vs_panel` is in chat 03's 5fcf714: +1 on every served cot_tff FX ref, read by the converter.
 
 **COT is served (chat 03's c198cce).** `cot_disagg` (32 refs, ICE Brent's `cot_disagg:mm:CO` served as `B` through
 the CO alias) and 11 of the 13 `cot_tff` refs are served. CFTC publishes no Traders in Financial Futures report for
 SEK or NOK futures, so `cot_tff:SEK` and `cot_tff:NOK` can never be served (`NOT_PUBLISHED`): B1-F09 and B8-F295 on
 U_G10FX9 (3,312 executables) move from converting to never servable, which is the whole drop from 931,632 to
-928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. SR/1 does not
-restrict them, because its condition (c) covers roots outside the subscription only: 02-D25 asks whether it should.
+928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. 02-D26 (above) restricts them to
+U_G10FX9~SR1[-NOK-SEK] once chat 03 types the two refs not_published.
 
-**The 47,568 temporarily blocked executables after the re-export, by blocker (chat 03's adapter priority):**
+**The 36,768 temporarily blocked executables after the re-export, by blocker (chat 03's adapter priority):**
 
 | executables | blocker | families | what unblocks it |
 |---|---|---|---|
-| 10,944 | partial calendars, blocked by chat 02's judgement (gold festivals beyond Lunar New Year; Peru's mining tax; MSCI weight changes) | B1-F39, B2-F56, B2-F68 | the missing parts (manual tables; MSCI content is licensed) |
-| 5,760 | `h10_logfx:partners` (trade-weighted partner baskets) not captured | B4-F218 | trade weights per currency |
-| 4,608 | record calendar `ecb_purchase_dates` (manual capture) | B3-F197 | a short reviewed table of Eurosystem purchase periods |
-| 4,608 | feature view `downbeta` (commodities) queued | B5-F244 | chat 03's view |
-| 3,840 | `industrial_production` not captured (OECD gaps) | B2-F54 | the missing countries' IP |
-| 3,456 | record calendar `index_inclusion_dates` (manual capture) | B1-F06 (FX) | index providers' announcement dates |
-| 3,456 | feature view `inflbeta` queued | B4-F204 | chat 03's view |
-| 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed EM sources (KR, TH, CL, MX, CZ) or unfound ones (BR, CO, HU, PL, ZA) | B1-F11 | RBNZ B2 download; the free keys |
+| 5,760 | `h10_logfx:partners` not served yet | B4-F218 | chat 03's partners view on BIS weights (933bb735) |
+| 4,608 | partial calendar `mining_tax_dates` (Chile only) | B2-F56 | Peru's SUNAT due dates (above) |
+| 4,608 | record calendar `ecb_purchase_dates` | B3-F197 | chat 03's purchase_calendar@bank=ecb (933bb735) |
+| 3,840 | `industrial_production` not captured (CO, TH) | B2-F54 | CO from 2006 (DANE vintages); TH rejected: SR/1 only if typed not_published |
+| 3,456 | record calendar `index_inclusion_dates` (manual capture) | B1-F06 (FX) | index providers' announcement dates (conditional) |
+| 3,312 | `cot_tff` SEK/NOK (CFTC publishes none) | B1-F09, B8-F295 | chat 03 types them not_published: SR/1 (02-D26) |
+| 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed or unfound EM sources | B1-F11 | RBNZ B2 download; the free keys |
 | 2,880 | `current_account` CO/TH latest-only (look-ahead) | B2-F53 (IT10) | first-release vintages for CO and TH |
-| 1,920 | `tot_index` not captured | B1-F05 | a terms-of-trade index |
-| 1,200 | record calendar `syndication_dates` (manual capture) | B2-F75 | DMO mandate dates |
-| 960 | record calendar `dm_auction_dates` | B1-F15 (~SR1) | the DM auction calendar |
-| 576 | record calendar `opec_dates` (manual capture) | B1-F18 | OPEC meeting dates |
-| 480 | feature view `limit` queued | B3-F186 | chat 03's limit view (CME schedule served at 0a35963) |
+| 1,920 | `tot_index` not captured | B1-F05 | IMF CTOT (price-based, low-revision: exempt) |
+| 1,728 | partial calendar `gold_festival_dates` (Lunar New Year only) | B1-F39 | the Indian festivals (spec sent to chat 03) |
+| 1,200 | record calendar `syndication_dates` (manual capture) | B2-F75 | DMO mandate dates (conditional) |
+| 576 | record calendar `opec_dates` (manual capture) | B1-F18 | OPEC meeting dates (coming from chat 03) |
 
 Groups from master's list that are not temporary here:
 - `em_real_5y`, `em_auction_dates`, and the EM-rates parts of `rating_actions` and `em_eurobond_dates` are read only
