@@ -63,3 +63,42 @@ I did not probe them.
 
 `rate_diff_2y: CO, ZA` are in S with "CO and ZA sources unverified". A ref whose source was not yet searched should
 not count as structural. Put it in a separate "search pending" line so the S total stays a true floor.
+
+## Confirm of f6e06f0c .. 0b7d10e0 (H2b, L1–L4)
+
+Checked at 0b7d10e0. Test: `tests/test_manhattan_confirm_03_l1l4.py`. On 0b7d10e0: 9 passed and 2 strict xfails
+(M1, CO and PE). 03's own tests pass (BOT CA, L3 balance sheets, reserves, DANE, b80f: 18).
+`tests/test_manhattan_confirm_03_b80f.py` now follows 03's copy (H2b test unmarked, and it passes).
+
+| # | at 0b7d10e0 |
+|---|---|
+| H2b | **fixed**: each pace is a version known from its deciding decision; the DANE driver skips undated releases |
+| L1 | **done**: current_account:TH served from BOT first-release vintages. The revised guard checks three things: the identities, release-to-release steps within 1,069m, and the December 2019 release against the current series |
+| L2 | served, but see **M1** |
+| L3 | **done**: snb_bs at one month after the month end + 1 session, which matches the live PublishingDate; riksbank_bs at a 7-day lag (published 2 days after). BoE probed: no free total after 2014 |
+| L4 | **done**: the CO/ZA search pass is recorded |
+
+### M1 (medium; strict xfail): the IMF reserves lag fails for Colombia and Peru
+
+`imf_il_reserves` declares every economy known at the month end + 2 months + 1 session. I checked the API live on 23
+December 2026 (`IMF.STA:IL`, `<ISO3>.TRGMV_REVS.USD.M`). The newest month per economy:
+
+| newest month | economies |
+|---|---|
+| November 2026 | BR, MX, TH |
+| October 2026 | ID, IN, PH |
+| September 2026 | CL, KR, TW (exactly at the rule's edge) |
+| **January 2026** | **CO, PE** |
+
+The rule declares February to September 2026 known for CO and PE, months the IMF has not published: about 8 months
+of look-ahead. The forward plan's own comment ("CO and PE lag (newest Jan 2026)") already saw it. This is the same
+pattern as CTOT. Today's reporting delay may not be the delay in 2010–2019, but nothing shows the historical lag was
+shorter, so a declared rule must cover what is observed.
+
+Fix, either:
+- per-economy lags at least as long as the live observation (CO and PE ≥ 12 months), with CL, KR and TW given a
+  margin; or
+- source CO and PE from BanRep and BCRP.
+
+Test: `test_m1_no_reserves_month_is_known_before_the_imf_publishes_it` (CO and PE strict xfail; the other nine
+pass).
