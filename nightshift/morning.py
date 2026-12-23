@@ -8,7 +8,9 @@ after each official month-end v1.0 run). A triggered rule appears as a FLAG line
 
 "Failed or empty runs" checks actual output, not the run's own status: a run logged as "merged" must have its
 commits on origin/dev, and an explorer run must have rows in results/exploration/log.csv for the night. A chain stop
-during the night whose reason is not a normal end of night (NORMAL_STOPS) is listed there too (Q011).
+during the night whose reason is not a normal end of night (NORMAL_STOPS) is listed there too (Q011). An empty-queue
+stop ("approved queue empty ...", "no approved items remain ...") is normal unless a later clause is not a known
+benign one (Q047).
 
 Janus is read, never written: the latest daily review and quick check from data/janus/records.jsonl through
 ledger.janus (review_status, budget_status, open positions), against mandate C05. The records are main's: the
@@ -158,8 +160,35 @@ NORMAL_STOPS = ("after 05:00", "outside the night window", "run cap reached", "n
                 "no approved items left")
 
 
+# Q047: sessions record guard.next's empty-queue stop as free text without its "nothing left to do:" prefix. These
+# prefixes are a normal end of night only when every later clause (split on ; and ,) is a known benign one, so a real
+# failure appended after them ("approved queue empty; tests failed on dev") is still listed. Prefix matches only.
+EMPTY_QUEUE_STOPS = ("approved queue empty", "no approved items remain")
+_ROUTINE_PREFIX = re.compile(r"(?:night-start|night-worker|night-explorer|pr-review|promote|morning-report)\s*:\s*")
+_BENIGN_CLAUSE = re.compile(r"(?:and\s+)?(?:after\s+q\d+\b|q\d+\s+merged\b|pr\s+#\d+\s+(?:\(q\d+\)\s+)?(?:awaits|left open)\b"
+                            r"|(?:night-)?explorer\s+(?:done|off)\b)")
+_GATED_CLAUSE = re.compile(r"(?:and\s+)?night-explorer gated \(q019\)")   # its own reasons follow, joined with "; "
+
+
 def normal_stop(reason: str) -> bool:
-    return (reason or "").strip().lower().startswith(NORMAL_STOPS)
+    r = (reason or "").strip().lower()
+    m = _ROUTINE_PREFIX.match(r)                     # "night-worker: approved queue empty, ..."
+    if m:
+        r = r[m.end():]
+    if r.startswith(NORMAL_STOPS):
+        return True
+    p = next((p for p in EMPTY_QUEUE_STOPS if r.startswith(p)), None)
+    if p is None:
+        return False
+    for clause in re.split(r"[;,]", r[len(p):]):
+        c = clause.strip()
+        if not c:
+            continue
+        if _GATED_CLAUSE.match(c):
+            return True
+        if not _BENIGN_CLAUSE.match(c):
+            return False
+    return True
 
 
 def chain_stop_line(st: dict, night: str) -> str | None:
