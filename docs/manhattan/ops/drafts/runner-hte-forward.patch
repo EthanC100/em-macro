@@ -14,29 +14,69 @@ index 4f7e3f62..40cdfcb5 100644
  STATUSES = ("ok", "failed", "locked", "partial", "dry_run", "nothing_to_do")
  
 diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
-index 834dcb91..8e4f7e4a 100644
+index 834dcb91..89fdf8b2 100644
 --- a/manhattan/ops/runner.py
 +++ b/manhattan/ops/runner.py
-@@ -75,6 +75,7 @@ class RunConfig:
+@@ -75,6 +75,8 @@ class RunConfig:
      crash_at: str | None = None
      extra: dict = field(default_factory=dict)
      config_sha256: str | None = None    # optional explicit pin of config/manhattan.yaml (D-12)
-+    hte_engine: object | None = None     # the HTE forward evaluator's engine; None: hte_forward.default_engine()
++    hte_engine: object | None = None     # unused by the access path (kept for tests of the in-memory recorder)
++    hte_store: object | None = None      # the merged PitStore of tonight's HTE members (forward_night.merged_store)
  
  
  def run_fence(cfg: RunConfig) -> A.VerifiedFence:
-@@ -249,6 +250,37 @@ def _counts(health: dict, **kw) -> None:
+@@ -249,6 +251,75 @@ def _counts(health: dict, **kw) -> None:
          health[k] = health.get(k, 0) + v
  
  
++def hte_run_night(ledger, store, asof, jobs, *, fence, commit: str, require_lock: bool = True) -> dict:
++    """One night of the HTE members (the runner stage's body). ``jobs``: one dict per member with a registration
++    in force: ``reg``, ``member`` (an ``access.HteMember``), ``lineage``, ``engine`` (``engine(window, member)``),
++    ``sources``, ``domain``, ``warmup_days``. Registration before exposure: every attempt is registered (durable)
++    before any window opens; each computes once through ``run_bound_hte``; its results are exactly ``plan``; results
++    and terminals are committed in one journal entry (a crash leaves both or neither). Returns counts."""
++    from . import hte_forward as HF
++    night = (asof if isinstance(asof, date) else date.fromisoformat(str(asof)))
++    due = [j for j in jobs if night > date.fromisoformat(j["reg"]["first_observation"])]
++    counts = {"hte_attempts": len(due), "hte_new": 0, "hte_reconstructed": 0, "hte_missed": 0}
++    if not due:
++        return counts
++    version = code_identity(commit)
++    decl = [HF.hte_attempt(j["reg"], j["lineage"], night, store.data_hash(), version, j["sources"], domain=j["domain"],
++                        warmup_days=j["warmup_days"]) for j in due]
++    ctxs = A.register_store_attempts(ledger, decl, fence=fence, label=f"hte forward attempts {night}",
++                                     require_lock=require_lock)
++    intents, terminals = [], []
++    try:
++        for j, ctx in zip(due, ctxs):
++            res = A.run_bound_hte(ctx, ctx.forward_window(store), j["member"], j["engine"])
++            start = ledger.get((A.STORE_START, ctx.attempt_id))["payload"]
++            its = HF.plan(ledger, start, res, j["member"])
++            for it in its:
++                if ledger.get(it.key) is None:
++                    if it.type == "observation":
++                        counts["hte_new"] += 1
++                        counts["hte_reconstructed"] += int(it.payload["reconstructed"])
++                    else:
++                        counts["hte_missed"] += 1
++            intents += its
++            terminals.append(A.completion(ctx, ledger, its))
++        A.commit_results(ledger, intents, terminals, f"hte observations to {night}", require_lock=require_lock)
++    except Exception:
++        _fail_attempts(ledger, ctxs, require_lock=require_lock)
++        raise
++    return counts
++
++
 +def evaluate_hte(cfg: RunConfig, s, health: dict) -> None:
 +    """The HTE forward evaluator's stage (docs/manhattan/ops/HTE_FORWARD_EVALUATOR.md). Fail closed: an enrolled
 +    screen member whose sources are not served refuses the night (H1b), and so does an engine that cannot run.
-+    Writing the members' sealed observations goes through ``access``'s ``hte_forward_observation`` kind
-+    (access-hte-observation.patch: one attempt per member and night, a window ending at the night,
-+    ``run_bound_hte`` with ``hte_forward.AccessEngine``, completion against ``hte_forward.plan``). The per-member
-+    registration and attempt wiring is the next step; until it is in, a night with new HTE observations is refused
-+    rather than skipped."""
++    Each member with a registration in force (``hte_forward.registration_intents`` at its freeze) gets one
++    ``hte_forward_observation`` attempt a night (``hte_run_night``: registered before any window opens, a
++    window ending at the night, ``run_bound_hte`` with ``hte_forward.AccessEngine``, results exactly
++    ``hte_forward.plan``, results and terminals in one commit). A member without a registration in force refuses
++    the night. Until real data is enabled, building the members' jobs fails closed (``EngineBlocked``)."""
 +    from . import hte_forward as HF
 +    members = HF.load_members(cfg.batches_dir)
 +    health["hte_members"] = len(members)
@@ -46,24 +86,23 @@ index 834dcb91..8e4f7e4a 100644
 +    if bad:
 +        health["hte_config_missing"] = sorted(bad)
 +        raise HF.NightRefused(f"{len(bad)} enrolled screen members are not computable every night (H1b)")
-+    engine = cfg.hte_engine or HF.default_engine()
-+    prior = HF.prior_payloads(s)
-+    rec = HF.Recorder.resume(members, engine, prior, served_sources=cfg.sources)
-+    # chat 03's forward-capture stage (runner-forward-capture.patch, applied before this one) has already put the
-+    # night's failed and stale source ids in the health record
-+    failed = set(health.get("sources_failed", ())) | set(health.get("forward_failed", ()))
-+    out = rec.night(cfg.asof, failed_sources=failed, stale_sources=set(health.get("forward_stale", ())))
-+    health.update(out["health"])
-+    if out["health"]["hte_degraded"]:
-+        health["status"] = "partial"
-+    if out["new"]:
-+        raise HF.NightRefused("HTE observations: the per-member access attempts are not wired into this stage yet")
++    regs = registrations(s)
++    preds = {r["executable"]: p for p, r in regs.items() if r.get("kind") == "hte"}
++    unregistered = sorted(m.id for m in members if m.id not in preds)
++    if unregistered:
++        health["hte_config_missing"] = unregistered
++        raise HF.NightRefused(f"{len(unregistered)} enrolled screen members have no registration in force")
++    jobs = HF.night_jobs(cfg, s, members)          # EngineBlocked until real data and the frozen views are wired
++    counts = hte_run_night(s, cfg.hte_store, cfg.asof, jobs, fence=run_fence(cfg), commit=cfg.commit,
++                          require_lock=True)
++    health.update(hte_new=counts["hte_new"], hte_reconstructed=counts["hte_reconstructed"],
++                  hte_missed=counts["hte_missed"])
 +
 +
  def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = ST.utcnow,
              summary_path: str | None = None, forward_fetch: Callable | None = None) -> dict:
      """One nightly run. Returns the public health record (already checked by ``blinding.health``)."""
-@@ -400,6 +432,9 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+@@ -400,6 +471,9 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
              health["predictions_provisional"] = sum(1 for r in regs.values() if r["registration_status"] == "provisional")
              health["observations_total"] = len(s.of_type("observation"))
              health["checkpoints"].append("evaluate")

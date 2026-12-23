@@ -572,3 +572,79 @@ def plan(store, start: dict, res, member) -> list:
             out.append(ST.Intent("missed_observation", ("missed_observation", pred, ds),
                                  {"prediction": pred, "date": ds, "reason": "data_not_available_by_grace"}))
     return out
+
+
+# ------------------------------------------------------------------ the nightly attempts (mirrors route A's runner path)
+
+def registration_intents(batch: str, members, *, manifest_hash: str, merged, merge_commit: str, witness, timing: dict,
+                         channel: str = "blind") -> list:
+    """The ``registration`` record of each HTE member at its batch's freeze, as route A's
+    ``runner.registration_intents``: ``timing.assess`` (registration time, first observation, eligibility), keyed by
+    ``runner.prediction_id(manifest_hash, executable)``, so the reconciler finds a registration in force."""
+    from . import runner as R
+    from . import store as ST
+    from . import timing as TM
+    out = []
+    for m in members:
+        pred = R.prediction_id(manifest_hash, m.id)
+        a = TM.assess(prediction_id=pred, spec_hash=m.describe.get("spec_hash", m.id), manifest_hash=manifest_hash,
+                      merged=merged, merge_commit=merge_commit, witness=witness, timing=timing)
+        a.update(batch=batch, executable=m.id, family=m.family, channel=channel, kind="hte")
+        out.append(ST.Intent("registration", ("registration", pred, a["registration_status"]), a,
+                             source="github_api"))
+    return out
+
+
+def hte_attempt(reg: dict, lineage: dict, asof, data_hash: str, version: dict, sources, *, domain: str,
+                warmup_days: int):
+    """The declaration of one night's observation of one HTE member (``access`` kind ``hte_forward_observation``):
+    the evaluation window from the first observation to the night (never after it: the vendor mark view), and the
+    signal warm-up before it, as route A's ``forward_attempt``. The identity is the member's lineage."""
+    from datetime import date as _date, timedelta
+    from manhattan import access as A, roles
+    night = _d(asof).astype(object)
+    start = _date.fromisoformat(reg["first_observation"])
+    wid = f"forward:{reg['prediction']}:{night.isoformat()}"
+    windows = [A.DeclaredWindow(wid, domain, start, night, roles.FORWARD, "evaluation", data_hash)]
+    if warmup_days > 0:
+        windows.insert(0, A.DeclaredWindow(wid + ":warmup", domain, start - timedelta(days=warmup_days),
+                                           start - timedelta(days=1), roles.FORWARD, "signal_warmup", data_hash))
+    identity = {"executable": lineage["executable"], "variant": lineage["variant"],
+                "hypothesis": lineage["hypothesis"], "family": lineage["family"], "batch": reg["batch"],
+                "role": roles.FORWARD, "channel": reg.get("channel", "blind"), "designated": False,
+                "spec_hash": lineage["executable"], "data_hash": data_hash,
+                "window": {"id": wid, "start": start.isoformat(), "end": night.isoformat(), "frequency": "daily"},
+                "code_version": version}
+    return A.StoreAttempt("hte_forward_observation", identity, tuple(windows),
+                          {"prediction": reg["prediction"], "asof": night.isoformat(),
+                           "sources": ",".join(sorted(sources)), "member": lineage["executable"]},
+                          freeze=_date.fromisoformat(reg["registration_utc"][:10]))
+
+
+def series_from_ledger(ledger, executables: dict) -> dict:
+    """``{executable id: (dates, net, seen)}`` for ``eprocess_step.weekly_intents`` from the recorded observations
+    (``executables``: {prediction: executable id}); a missed date is NaN with first-seen ``None``. Values are read
+    as recorded (in the clear only outside sealing; sealed runs hand the e-process the opened values)."""
+    rows: dict = {}
+    for t in ("observation", "missed_observation"):
+        for r in ledger.of_type(t):
+            p = r["payload"]
+            x = executables.get(p.get("prediction"))
+            if x is None:
+                continue
+            v = float(p["net"]) if t == "observation" else float("nan")
+            rows.setdefault(x, {})[p["date"]] = (v, p.get("pit_available"))
+    out = {}
+    for x, by in rows.items():
+        ds = sorted(by)
+        out[x] = (ds, [by[d][0] for d in ds], [by[d][1] for d in ds])
+    return out
+
+
+def night_jobs(cfg, ledger, members) -> list:
+    """The runner stage's jobs for ``run_night``: per member with a registration in force, its frozen registry view
+    and index (``access.HteMember``), lineage, ``AccessEngine`` (its vendor panel spec, contracts and declared spec
+    from chat 02's bundle) and sources. These need the frozen views and the real captures, so this fails closed
+    until real data is enabled (``EngineBlocked``)."""
+    default_engine()                       # raises EngineBlocked while real data is off
+    raise EngineBlocked("the frozen-view loader for HTE members is not wired yet")  # pragma: no cover

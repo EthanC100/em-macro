@@ -345,3 +345,28 @@ be vectorised without changing any rule.
 - **Still to wire (next):** inside the runner stage, one `hte_forward_observation` attempt per member and night
   (registration, a window ending at the night, `run_bound_hte`, `plan`, completion). Until then the stage refuses a
   night with new HTE observations.
+
+**The nightly attempts** (23 December, master's step (1)).
+- `hte_forward.registration_intents(...)` writes each member's `registration` at freeze, as route A does
+  (`timing.assess`, `runner.prediction_id`, `kind: "hte"`).
+- `hte_forward.hte_attempt(...)` declares one night's attempt: the evaluation window from the first observation to
+  the night, plus the signal warm-up, and the identity from the lineage.
+- In the runner patch, `runner.hte_run_night(...)` registers every due member's attempt before any window opens,
+  then `run_bound_hte`, then `plan`, then `completion`, and commits results and terminals together; it fails the
+  attempts on any error. It sits in the runner because `commit_results` and `forward_window` are runner, access and
+  data paths only (`tests/test_manhattan_binding_access.py`).
+- The `evaluate_hte` stage refuses a member with no registration in force, and calls `hte_forward.night_jobs`, which
+  fails closed (`EngineBlocked`) until real data and the frozen-view loader are wired.
+- `hte_forward.series_from_ledger` hands the recorded observations to `eprocess_step.weekly_intents`.
+
+**End to end:** `tests/test_manhattan_ops_hte_forward_e2e.py` runs once the patches are applied. Against chat 03's
+d6e5d258 with their four patches, mine and `eprocess-step-hte-config.patch`, it passes:
+- registration at freeze;
+- five nights of one attempt per member per night, through the real Store and access layer;
+- write once (every prediction and date recorded once), and every attempt completed;
+- a missed date only after lag + grace;
+- the recorded series consumed by `weekly_intents` with no member missing;
+- a night refused on H1b.
+
+The related suites pass (231), apart from chat 03's baseline patch-order test and their two tests that hide a
+module only from `sys.modules`.

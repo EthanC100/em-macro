@@ -287,7 +287,7 @@ def test_the_patched_runner_stage_fails_closed(tmp_path):
     with pytest.raises(HF.NightRefused, match="H1b"):
         R.evaluate_hte(_cfg(tmp_path, ("synthetic",)), Store(), h)
     assert h["hte_config_missing"] == ["XB-x"]
-    with pytest.raises(HF.EngineBlocked):                            # the production engine is blocked here
+    with pytest.raises(HF.NightRefused, match="registration"):       # a member with no registration in force
         R.evaluate_hte(_cfg(tmp_path, ("synthetic", "agency_ratings")), Store(), {})
 
 
