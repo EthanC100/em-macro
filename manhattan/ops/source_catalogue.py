@@ -118,9 +118,12 @@ _fred("fred_ecbassetsw", "ECBASSETSW", "ecb_assets", ("cb_balance_sheets",), "EC
 _fred("fred_jpnassets", "JPNASSETS", "boj_assets", ("cb_balance_sheets",), "BoJ total assets", "monthly")
 V._reg(V.ReleaseSource("nyfed_acm", "Federal Reserve Bank of New York", "wide_table", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 45, date_column="DATE", release_lag_days=35,
-                       families=("acm_term_premium",),
-                       reference="ACM term structure file (ACMTP10); the NY Fed updates it periodically: declared lag "
-                                 "35 days (UNVERIFIED)"))
+                       families=("acm_term_premium",), layout_verified=True,
+                       reference="NY Fed ACM term structure workbook (ACMTermPremium.xls, sheet ACM Daily: DATE, "
+                                 "ACMY01-10, ACMTP01-10, ACMRNY01-10, from 14 June 1961; forward_capture.acm_xls). "
+                                 "The model is refitted at each update, so later files revise history: first-seen "
+                                 "values only. On 23 December 2026 the newest day was 21 December; the declared lag "
+                                 "stays 35 days because the update cadence is not stated"))
 V._reg(V.ReleaseSource("usda_ams", "USDA AMS Market News", "canonical_vintage", "daily", "observation_date",
                        "us_fed_fx", ET, LATE, 7, families=("usda_meat_cutout", "usda_cash_basis"),
                        reference="AMS MyMarketNews reports (boxed beef and pork cutout, grain cash bids), release "

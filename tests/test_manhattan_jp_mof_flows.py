@@ -1,5 +1,6 @@
-"""Japan MoF weekly bond flows (``jp_mof_flows`` + ``jp_mof_release``): the ``week.csv`` converter, the release
-schedule parser, the release-calendar builder and the replay with its holiday fallback lags.
+"""Forward chunk 5. Japan MoF weekly bond flows (``jp_mof_flows`` + ``jp_mof_release``): the ``week.csv`` converter,
+the release schedule parser, the release-calendar builder and the replay with its holiday fallback lags. And the NY
+Fed ACM workbook converter (``nyfed_acm``).
 
 Synthetic vendor-layout fixtures only (MoF's cp932 layout as read on 23 December 2026, made-up values): no fetch.
 """
@@ -8,6 +9,8 @@ from __future__ import annotations
 import csv
 import io
 import subprocess
+import sys
+import types
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -152,3 +155,50 @@ def test_replay_stamps_weeks_on_their_calendar_day_and_history_on_the_fallback(l
     assert ("jp_mof_flows", date(2026, 12, 19)) in vs.versions and not vs.late
     assert first[date(2026, 12, 19)] == date(2026, 12, 24)          # scheduled 24 December, first seen that day
     assert first[date(2026, 11, 28)] == date(2026, 12, 8)           # not in the calendar: week end + 10 days
+
+
+# ---- NY Fed ACM workbook (nyfed_acm): xlrd replaced by a stand-in serving the publisher's sheet layout
+
+class _Sheet:
+    def __init__(self, rows):
+        self.rows, self.nrows = rows, len(rows)
+
+    def row_values(self, k):
+        return self.rows[k]
+
+
+def _fake_xlrd(monkeypatch, head=None):
+    cols = head or (["DATE"] + [f"ACMY{k:02d}" for k in range(1, 11)] + [f"ACMTP{k:02d}" for k in range(1, 11)])
+    sheets = {"ACM Monthly": _Sheet([cols, ["30-Nov-2026"] + [0.5] * (len(cols) - 1)]),
+              "ACM Daily": _Sheet([cols] + [[d] + [0.5 + i / 10 + j / 100 for j in range(1, len(cols))]
+                                            for i, d in enumerate(["18-Dec-2026", "21-Dec-2026", ""], 1)])}
+
+    class Book:
+        def sheet_by_name(self, name):
+            return sheets[name]
+
+    def open_workbook(file_contents):
+        if not file_contents.startswith(b"\xd0\xcf"):
+            raise ValueError("not an OLE2 file")
+        return Book()
+    monkeypatch.setitem(sys.modules, "xlrd", types.SimpleNamespace(open_workbook=open_workbook))
+
+
+XLS = b"\xd0\xcf\x11\xe0 synthetic"
+
+
+def test_acm_converter_reads_the_daily_sheet_with_iso_dates(monkeypatch):
+    _fake_xlrd(monkeypatch)
+    out = F.acm_xls(XLS, date(2026, 12, 23)).decode().splitlines()
+    assert out[0].startswith("DATE,ACMY01") and out[0].endswith("ACMTP10")
+    assert [r.split(",")[0] for r in out[1:]] == ["2026-12-18", "2026-12-21"]
+    info = F.check("nyfed_acm", F.acm_xls(XLS, date(2026, 12, 23)), date(2026, 12, 23))
+    assert info["last_period"] == date(2026, 12, 21) and not info["stale"]
+
+
+def test_acm_converter_refuses_a_workbook_without_the_ten_year_premium(monkeypatch):
+    _fake_xlrd(monkeypatch, ["DATE", "ACMY10"])
+    with pytest.raises(V.VintageError, match="ACMTP10"):
+        F.acm_xls(XLS, date(2026, 12, 23))
+    with pytest.raises(V.VintageError, match="workbook"):
+        F.acm_xls(b"<html>moved</html>", date(2026, 12, 23))

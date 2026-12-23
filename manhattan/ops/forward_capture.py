@@ -178,6 +178,31 @@ def gpr_xls(raw: bytes, seen: date) -> bytes:                                   
             w.writerow([f"{d[:4]}-{d[4:6]}-{d[6:]}", r[gi]])
     return out.getvalue().encode()
 
+def acm_xls(raw: bytes, seen: date) -> bytes:                                     # noqa: ARG001
+    """The NY Fed's ACM term-structure workbook (``ACMTermPremium.xls``, sheet ``ACM Daily``: ``DATE`` as
+    ``21-Dec-2026``, then ACMY01..10, ACMTP01..10, ACMRNY01..10) as the ``wide_table`` CSV ``nyfed_acm`` reads
+    (``DATE`` in ISO form, the columns as named). Needs xlrd."""
+    import xlrd
+    try:
+        sh = xlrd.open_workbook(file_contents=raw).sheet_by_name("ACM Daily")
+    except Exception as e:                                                       # noqa: BLE001
+        raise V.VintageError(f"format: not the ACM workbook with an ACM Daily sheet ({type(e).__name__})") from None
+    head = [str(x).strip() for x in sh.row_values(0)]
+    if not head or head[0] != "DATE" or "ACMTP10" not in head:
+        raise V.VintageError("format: ACM Daily without DATE / ACMTP10")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(head)
+    for k in range(1, sh.nrows):
+        r = sh.row_values(k)
+        try:
+            d = datetime.strptime(str(r[0]).strip(), "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        w.writerow([d.isoformat()] + ["" if x in ("", None) else repr(float(x)) for x in r[1:]])
+    return out.getvalue().encode()
+
+
 
 _CLEV = {"CPI Inflation": "cleveland_nowcast", "Core CPI Inflation": "cleveland_nowcast:core_cpi",
          "PCE Inflation": "cleveland_nowcast:pce", "Core PCE Inflation": "cleveland_nowcast:core_pce"}
@@ -313,7 +338,7 @@ def mof_week(raw: bytes, seen: date) -> bytes:                                  
 CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"gdpnow": gdpnow_xlsx, "cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
                                                          "semicolon": semicolon_csv, "gpr_xls": gpr_xls,
-                                                         "mof_week": mof_week}
+                                                         "mof_week": mof_week, "acm_xls": acm_xls}
 
 
 # -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
@@ -687,10 +712,9 @@ FORWARD: dict[str, Plan] = {
                        expect=("gdpnow",)),
     "nbs_pmi": Plan("nbs_pmi", "adapter", "nightly", builder="nbs_pmi", max_age_days=75,
                     expect=("nbs_pmi",)),
-    "nyfed_acm": Plan("nyfed_acm", "none", "weekly",
-                      needs="to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to "
-                            "an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is "
-                            "not yet located"),
+    "nyfed_acm": Plan("nyfed_acm", "fetch_convert", "weekly",
+                      ("https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls",),
+                      convert="acm_xls", max_age_days=45, expect=("ACMTP10",)),
     "nyfed_pd": Plan("nyfed_pd", "adapter", "weekly", builder="nyfed_pd", max_age_days=21,
                      expect=("primary_dealer_positions",)),
     "gpr_daily": Plan("gpr_daily", "fetch_convert", "nightly",
@@ -864,7 +888,7 @@ LIVE_CHECKED = frozenset({
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
     "imf_ctot", "imf_er_q", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
-    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
+    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 
