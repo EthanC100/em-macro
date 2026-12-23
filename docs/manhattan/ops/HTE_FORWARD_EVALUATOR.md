@@ -370,3 +370,23 @@ d6e5d258 with their four patches, mine and `eprocess-step-hte-config.patch`, it 
 
 The related suites pass (231), apart from chat 03's baseline patch-order test and their two tests that hide a
 module only from `sys.modules`.
+
+**The frozen-view loader** (master's item (a)). `hte_forward.load_frozen(members_path, registry,
+census_executables_sha256=, candidates_sha256=)` resolves chat 02's `hte_members.json` in the frozen registry view
+it names, failing closed (`NightRefused`) on any mismatch:
+- the file's count or `members_sha256`;
+- a duplicate id;
+- the census `executables_sha256` or the bundles manifest's `candidates_sha256`;
+- a view root the registry cannot reproduce (`Registry.frozen(root=)`);
+- an index outside the view;
+- a `describe` that is not exactly `view.describe(index)`.
+
+It returns `FrozenMember(member, view, index)`, which is what `access.HteMember` and `hte.adapters.lineage` take.
+`tests/test_manhattan_ops_hte_forward_frozen.py` covers it on a synthetic freeze (`Registry` with
+`fixtures.small_bundles()`, frozen): the accepted file, and each of the eight refusals.
+
+The vendor panel spec is per screen run, not per member: the real screen builds it from its ingest configuration,
+and the bundles manifest's `layout` must equal the panel's (`scripts/manhattan_real_screen.py`, `read_bundles`). So
+`night_jobs` takes it from the screen run's record, with the code identity, policy and fence that the lineage needs.
+That last binding needs the real-data run's records, so `night_jobs` stays blocked (`EngineBlocked`) until real
+data is enabled.

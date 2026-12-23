@@ -651,3 +651,60 @@ def night_jobs(cfg, ledger, members) -> list:
     until real data is enabled (``EngineBlocked``)."""
     default_engine()                       # raises EngineBlocked while real data is off
     raise EngineBlocked("the frozen-view loader for HTE members is not wired yet")  # pragma: no cover
+
+
+# ------------------------------------------------------------------ the frozen members (chat 02's hte_members.json)
+
+@dataclass(frozen=True)
+class FrozenMember:
+    """One enrolled member resolved against the frozen registry view it was screened in: its ``Member`` (id,
+    family, describe, sources), the view and its index (what ``access.HteMember`` and ``hte.adapters.lineage``
+    take)."""
+    member: Member
+    view: object
+    index: int
+
+
+def load_frozen(members_path, registry, *, census_executables_sha256: str | None = None,
+                candidates_sha256: str | None = None) -> list:
+    """The members of one batch file (chat 02's ``hte_bundles.write_members``, ``claude/m02-families`` at bc7cd86),
+    each resolved in the frozen registry view it names, every check failing closed (``NightRefused``):
+
+    - the file's count and ``members_sha256`` (SHA-256 of the sorted ids joined by newlines); no duplicate id;
+    - its ``census_executables_sha256`` and ``candidates_sha256`` equal the census's and the bundles manifest's,
+      when given;
+    - the view is ``registry.frozen(root=<the file's view>)`` (the registry reproduces its Merkle root);
+    - each member's ``describe`` is exactly ``view.describe(index)`` (plus ``view`` and ``index``), so the member
+      computed is the one screened."""
+    import hashlib
+    import json
+    from pathlib import Path
+    f = Path(members_path)
+    doc = json.loads(f.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or not {"members", "n_enrolled", "members_sha256", "view"} <= set(doc):
+        raise NightRefused(f"{f}: not an hte_members file (members, n_enrolled, members_sha256, view)")
+    rows = doc["members"]
+    ids = [m["id"] for m in rows]
+    if len(set(ids)) != len(ids):
+        raise NightRefused(f"{f}: a member appears twice")
+    if doc["n_enrolled"] != len(ids) or hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest() != \
+            doc["members_sha256"]:
+        raise NightRefused(f"{f}: the members do not match their count or digest")
+    for key, want in (("census_executables_sha256", census_executables_sha256),
+                      ("candidates_sha256", candidates_sha256)):
+        if want is not None and doc.get(key) != want:
+            raise NightRefused(f"{f}: {key} does not match the census or the bundles manifest")
+    try:
+        view = registry.frozen(root=doc["view"])
+    except Exception as e:                                   # noqa: BLE001 - no frozen view: fail closed
+        raise NightRefused(f"{f}: the frozen view {str(doc['view'])[:16]} does not resolve ({type(e).__name__})")
+    out = []
+    for m in rows:
+        d = dict(m["describe"])
+        i = d.pop("index", None)
+        if d.pop("view", None) != doc["view"] or not isinstance(i, int) or not 0 <= i < len(view):
+            raise NightRefused(f"{m['id']}: its view or index is not the file's frozen view")
+        if json.dumps(view.describe(i), sort_keys=True) != json.dumps(d, sort_keys=True):
+            raise NightRefused(f"{m['id']}: its describe is not the frozen view's at index {i}")
+        out.append(FrozenMember(Member(m["id"], m["family"], d, _sources_of(m)), view, i))
+    return out
