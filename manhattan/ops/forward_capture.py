@@ -375,21 +375,67 @@ def ksh_cpi(raw: bytes, seen: date) -> bytes:                                   
     return out.getvalue().encode()
 
 
-def splice_test(national: dict, oecd: dict, tol: float = 0.1) -> dict:
-    """Master's splice test: over every month in both, |national YoY - OECD YoY| <= ``tol`` pp. Returns months,
-    max_abs_diff_pp and ok (False with no overlap: fail closed)."""
-    common = sorted(set(national) & set(oecd))
-    d = max((abs(national[p] - oecd[p]) for p in common), default=None)
-    return {"months": len(common), "first": common[0] if common else None, "last": common[-1] if common else None,
-            "max_abs_diff_pp": None if d is None else round(d, 3), "ok": bool(common) and round(d, 9) <= tol}
+SPLICE_WINDOW = 60      # master (23 December 2026): the last 60 overlap months before the splice point
 
+
+def splice_test(national: dict, oecd: dict, before: date | None = None, window: int = SPLICE_WINDOW,
+                tol: float = 0.1) -> dict:
+    """Master's splice test (recent-window rule): the last ``window`` months before ``before`` (the splice point)
+    that both series hold must ALL have |national YoY - OECD YoY| <= ``tol`` pp. Fewer than ``window`` overlap
+    months fails closed. ``max_full_pp`` reports the whole overlap for the record."""
+    common = sorted(p for p in set(national) & set(oecd) if before is None or p < before)
+    last = common[-window:]
+    d = max((abs(national[p] - oecd[p]) for p in last), default=None)
+    full = max((abs(national[p] - oecd[p]) for p in common), default=None)
+    return {"months": len(last), "first": last[0] if last else None, "last": last[-1] if last else None,
+            "max_abs_diff_pp": None if d is None else round(d, 3),
+            "overlap_months": len(common), "max_full_pp": None if full is None else round(full, 3),
+            "ok": len(last) >= window and round(d, 9) <= tol}
+
+
+_CZ_MONTHS = {m: i + 1 for i, m in enumerate(["leden", "únor", "březen", "duben", "květen", "červen", "červenec",
+                                               "srpen", "září", "říjen", "listopad", "prosinec"])}
+
+
+def czso_cpi_yoy(raw: bytes) -> dict:
+    """{month: CPI change on the same month a year earlier, per cent} from CZSO DataStat selection CEN0101HT02
+    (Míra inflace - měsíční, CSV): rows "Přírůstek indexu spotřebitelských cen ke stejnému měsíci předchozího roku",
+    Česko, Měsíce "listopad 2026"."""
+    try:
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+        assert rows and {"Ukazatel", "Území", "Měsíce", "Hodnota"} <= set(rows[0])
+    except (UnicodeDecodeError, AssertionError):
+        raise V.VintageError("format: not CZSO's CEN0101HT02 CSV (Ukazatel, Území, Měsíce, Hodnota)") from None
+    out = {}
+    for r in rows:
+        if r["Ukazatel"].startswith("Přírůstek indexu spotřebitelských cen ke stejnému měsíci") and \
+                r["Území"] == "Česko" and r["Hodnota"].strip():
+            m, _, y = r["Měsíce"].strip().rpartition(" ")
+            if m in _CZ_MONTHS and y.isdigit():
+                out[date(int(y), _CZ_MONTHS[m], 1)] = float(r["Hodnota"])
+    if not out:
+        raise V.VintageError("format: no same-month-a-year-earlier rows for Česko")
+    return out
+
+
+def czso_cpi(raw: bytes, seen: date) -> bytes:                                     # noqa: ARG001
+    """``czso_cpi``'s ``wide_table`` (``month``, ``total_yoy``) for the months the split serves from CZSO."""
+    from . import source_catalogue as SC
+    start = SC.CPI_SPLICE["CZ"]["from"]
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["month", "total_yoy"])
+    for p, v in sorted(czso_cpi_yoy(raw).items()):
+        if p >= start:
+            w.writerow([p.isoformat(), repr(v)])
+    return out.getvalue().encode()
 
 
 CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"gdpnow": gdpnow_xlsx, "cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
                                                          "semicolon": semicolon_csv, "gpr_xls": gpr_xls,
                                                          "mof_week": mof_week, "acm_xls": acm_xls,
-                                                         "ksh_cpi": ksh_cpi}
+                                                         "ksh_cpi": ksh_cpi, "czso_cpi": czso_cpi}
 
 
 # -- builders (several pages through the existing, tested parsers -> one canonical file) ---------------------------
@@ -1021,6 +1067,9 @@ FORWARD: dict[str, Plan] = {
                          max_age_days=21, expect=("jp_mof_flows",)),
     "jp_mof_release": Plan("jp_mof_release", "adapter", "weekly", (_MOF + "schedule.htm", _MOF + "week.csv"),
                            builder="jp_mof_release"),
+    "czso_cpi": Plan("czso_cpi", "fetch_convert", "monthly",
+                     ("https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101HT02?format=CSV",),
+                     convert="czso_cpi", max_age_days=75, expect=("cpi_yoy:CZ",)),
     "ksh_cpi": Plan("ksh_cpi", "fetch_convert", "monthly", ("https://www.ksh.hu/stadat_files/ara/en/ara0040.csv",),
                     convert="ksh_cpi", max_age_days=75, expect=("cpi_yoy:HU",)),
     "jp_mof_intervention": Plan("jp_mof_intervention", "manual", "monthly",
@@ -1189,7 +1238,7 @@ LIVE_CHECKED = frozenset({
     "fred_mortgage30us", "fred_payems", "fred_philly", "fred_sloos", "fred_sofr", "fred_stlfsi4", "fred_swpt",
     "fred_t10yie", "fred_walcl", "fred_wmtsecl1", "fred_wresbal", "fred_wshosho", "ice_cot", "imf_bop_ca",
     "imf_ctot", "imf_er_q", "imf_iip", *(f"imf_il_reserves_{c}" for c in ("br", "cl", "co", "id", "in", "kr", "mx", "pe", "ph", "th", "tw")),
-    "imf_qnea_gdp", "jp_mof_flows", "jp_mof_release", "ksh_cpi", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
+    "imf_qnea_gdp", "czso_cpi", "jp_mof_flows", "jp_mof_release", "ksh_cpi", "nyfed_acm", "mof_jgb_2y", "mof_jgb_2y_hist", "norges_zc_2y", "oecd_mei_revisions",
     "rba_2y", "rba_2y_hist", "riksbank_2y", "riksbank_bs", "snb_2y", "snb_bs"})
 STALE_AT_CHECK = {"ice_cot": "newest week 3 November 2026 on 22 December"}
 

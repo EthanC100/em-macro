@@ -54,6 +54,7 @@ These sources show **no look-ahead**:
 | `cpc_cdd` | 1 | 2026-12-19 | 2026-12-21 (Last-Modified) | 2026-12-26 | 2026-12-30 | ok (chunk 5; lag 4 days) |
 | `cpc_hdd` | 1 | 2026-12-19 | 2026-12-21 (Last-Modified) | 2026-12-26 | 2026-12-30 | ok (chunk 5; lag 4 days) |
 | `cpc_oni` | 1 | 2026-10-01 |  | 2026-11-01 | 2027-03-31 | ok |
+| `czso_cpi` | 1 | 2026-11-01 |  | 2026-12-01 | 2027-01-25 | ok (chunk 10; month end + 15 sessions) |
 | `ecb_yc_2y` | 1 | 2026-12-21 |  | 2026-12-22 | 2026-12-24 | ok |
 | `gpr_daily` | 1 | 2026-12-21 |  | 2026-12-22 | 2026-12-29 | ok |
 | `ice_cot` | 2 | 2026-11-03 |  | 2026-11-10 | 2026-11-17 | reviewed: the yearly CSV is a compilation ICE refreshes i... |

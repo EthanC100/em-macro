@@ -207,11 +207,12 @@ def _qend(p: date) -> date:
 # current editions are served here: on 23 December 2026 the 202612 edition ended at 2026-10 (BR, CO) and 2026-11 (KR),
 # while CZ, HU, PL stopped at 2025-12, MX at 2026-01 (last advance in 202603), ZA at 2025-01 and CL at 2023-12; those
 # and TH (absent) stay on cpi_vintages, as forward capture from here would starve
-OECD_CPI_START = {"BR": date(2001, 1, 1), "CO": date(2020, 5, 1), "KR": date(1999, 2, 1), "HU": date(1999, 4, 1)}
+OECD_CPI_START = {"BR": date(2001, 1, 1), "CO": date(2020, 5, 1), "KR": date(1999, 2, 1), "HU": date(1999, 4, 1),
+                  "CZ": date(1999, 3, 1)}
 # master's split-source rule: an economy whose OECD CPI vintages froze is served from them up to the freeze (the last
 # period below) and from its national statistics office after, only where the splice test passed (CPI_SPLICE in
 # source_catalogue: YoY within 0.1pp over every overlap month); the OECD rows after the freeze are not served
-OECD_CPI_END = {"HU": date(2025, 12, 1)}
+OECD_CPI_END = {"HU": date(2025, 12, 1), "CZ": date(2025, 12, 1)}
 
 
 def _oecd_revisions(rows) -> list:

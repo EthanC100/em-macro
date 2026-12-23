@@ -1,6 +1,8 @@
 """Master's split-source splice test for cpi_yoy (23 December 2026): for each economy in
-``source_catalogue.CPI_SPLICE``, fetch the national CPI file and the OECD revisions database's CPI vintages, and
-check |national YoY - OECD YoY| <= 0.1pp over every month where both exist (OECD: each month's latest edition).
+``source_catalogue.CPI_SPLICE`` (and the refused ones, for the record), fetch the national CPI file and the OECD
+revisions database's CPI vintages and apply the RECENT-WINDOW rule (master, second ruling): the last 60 months before
+the splice point that both hold must all have |national YoY - OECD YoY| <= 0.1pp (OECD: each month's latest
+edition); fewer than 60 overlap months fails. The whole-overlap maximum is printed for the record.
 Exits 1 when a served splice no longer passes (the economy must then go back to a gap).
 
     python scripts/manhattan_cpi_splice.py
@@ -19,7 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from manhattan.ops import forward_capture as F  # noqa: E402
 from manhattan.ops import source_catalogue as SC  # noqa: E402
 
-NATIONAL = {"HU": ("https://www.ksh.hu/stadat_files/ara/en/ara0040.csv", F.ksh_cpi_yoy, "HUN")}
+NATIONAL = {"HU": ("https://www.ksh.hu/stadat_files/ara/en/ara0040.csv", F.ksh_cpi_yoy, "HUN"),
+            "CZ": ("https://data.csu.gov.cz/api/dotaz/v1/data/vybery/CEN0101HT02?format=CSV", F.czso_cpi_yoy, "CZE")}
+SPLIT_FROM = date(2026, 1, 1)           # the first month served from the national office (the OECD freeze + 1)
 OECD = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES_REVISIONS@DF_STES_REVISIONS,4.0/"
         "{iso3}.M.CP...?startPeriod=1999&format=csvfile")
 
@@ -47,13 +51,12 @@ def oecd_latest_yoy(raw: bytes) -> dict:
 
 def main() -> int:
     bad = 0
-    for cc, sp in SC.CPI_SPLICE.items():
-        url, parse, iso3 = NATIONAL[cc]
-        res = F.splice_test(parse(_get(url)), oecd_latest_yoy(_get(OECD.format(iso3=iso3))))
-        print(cc, sp["national"], res)
-        bad += not res["ok"]
+    for cc, (url, parse, iso3) in NATIONAL.items():
+        res = F.splice_test(parse(_get(url)), oecd_latest_yoy(_get(OECD.format(iso3=iso3))), before=SPLIT_FROM)
+        served = cc in SC.CPI_SPLICE
+        print(cc, "served" if served else "refused", res)
+        bad += served and not res["ok"]
     return 1 if bad else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

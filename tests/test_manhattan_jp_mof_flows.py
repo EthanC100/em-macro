@@ -345,7 +345,7 @@ def _cp(area, edition, months):
 def test_oecd_cpi_vintages_give_year_on_year_within_each_edition_from_the_first_edition():
     old = [(f"{y}-{m:02d}", 100 + (y - 2000) * 12 + m) for y in (2000, 2001) for m in range(1, 13)]
     raw = (_OECD_HEAD + _cp("BRA", "200103", old[:14]) + _cp("BRA", "200104", old[:14] + [("2001-03", "150")])
-           + _cp("CZE", "200103", old[:14])).encode()                   # CZ: OECD CPI no longer current, not served
+           + _cp("POL", "200103", old[:14])).encode()                   # PL: splice refused, never from OECD
     rows = [r for r in V.parse_vintage(V.SOURCES["oecd_mei_revisions"], raw) if r[0].startswith("cpi_yoy")]
     assert {r[0] for r in rows} == {"cpi_yoy:BR"}
     got = {(r[1], r[3]): r[2] for r in rows}
@@ -356,10 +356,10 @@ def test_oecd_cpi_vintages_give_year_on_year_within_each_edition_from_the_first_
                    (date(2001, 3, 1), date(2001, 4, 30)): round(100 * (150 / 103 - 1), 6)}
     from manhattan.ops import source_catalogue as SC
     assert F.sources_of_ref("cpi_yoy:KR") == ("oecd_mei_revisions",)
-    assert F.sources_of_ref("cpi_yoy:CZ") == F.sources_of_ref("cpi_yoy:TH") == ("cpi_vintages",)
+    assert F.sources_of_ref("cpi_yoy:PL") == F.sources_of_ref("cpi_yoy:TH") == ("cpi_vintages",)
     assert F.sources_of_ref("cpi_yoy:US") == ("alfred_cpi",)
     assert "cpi_yoy:CO" in F.FORWARD["oecd_mei_revisions"].expect
-    assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+HUN+KOR.M.CP")
+    assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+CZE+HUN+KOR.M.CP")
     assert SC.panel_name("nfa_gdp:JP")["vintage"].startswith("latest-only")       # master: the IIP history
 
 
@@ -454,16 +454,42 @@ def test_the_split_is_declared_and_oecd_rows_after_the_freeze_are_not_served():
     raw = (_OECD_HEAD + _cp("HUN", "202612", old)).encode()
     hu = [r for r in V.parse_vintage(V.SOURCES["oecd_mei_revisions"], raw) if r[0] == "cpi_yoy:HU"]
     assert hu and max(r[1] for r in hu) == date(2025, 12, 1)                    # 2026 is KSH's, not OECD's
-    for cc in ("CZ", "PL"):                                                     # splice failed: no split, a gap
+    for cc in ("PL",):                                                          # splice failed: no split, a gap
         assert F.sources_of_ref(f"cpi_yoy:{cc}") == ("cpi_vintages",)
         assert "split refused" in SC.panel_name(f"cpi_yoy:{cc}")["detail"]
 
 
-def test_splice_test_fails_closed_without_overlap_or_beyond_tolerance():
-    m = [date(2025, k, 1) for k in range(1, 4)]
-    assert F.splice_test({m[0]: 2.0, m[1]: 2.1}, {m[0]: 2.05, m[1]: 2.0, m[2]: 9.0})["ok"]
-    assert not F.splice_test({m[0]: 2.0}, {m[0]: 2.2})["ok"]
-    assert not F.splice_test({m[0]: 2.0}, {m[1]: 2.0})["ok"]                    # no overlap
+def test_splice_test_is_the_recent_window_rule_and_fails_closed():
+    months = [date(2020 + k // 12, k % 12 + 1, 1) for k in range(72)]           # 2020-01 .. 2025-12
+    nat = {m: 2.0 for m in months}
+    oecd = {m: 2.05 for m in months}
+    oecd[months[0]] = 9.0                                                      # outside the last 60: ignored
+    r = F.splice_test(nat, oecd, before=date(2026, 1, 1))
+    assert r["ok"] and r["months"] == 60 and r["first"] == date(2021, 1, 1) and r["max_full_pp"] == 7.0
+    oecd[months[-1]] = 2.2                                                     # inside the window: refused
+    assert not F.splice_test(nat, oecd, before=date(2026, 1, 1))["ok"]
+    assert F.splice_test(nat, oecd, before=date(2025, 12, 1))["ok"]            # window 2020-12..2025-11: within
+    short = {m: 2.0 for m in months[-59:]}
+    assert not F.splice_test(short, short, before=date(2026, 1, 1))["ok"]      # fewer than 60: fail closed
+    assert not F.splice_test({months[0]: 2.0}, {months[1]: 2.0})["ok"]          # no overlap
+    from manhattan.ops import source_catalogue as SC
+    assert SC.SPLICE_RULE["window_months"] == F.SPLICE_WINDOW == 60
+    assert all(v["months"] == 60 and v["max_abs_diff_pp"] <= 0.1 for v in SC.CPI_SPLICE.values())
+
+
+def test_czso_cpi_reads_the_same_month_rows_and_serves_from_the_split():
+    head = '"Ukazatel","Území","Měsíce","Hodnota","MJ_TEXT","MJ_SYMBOL","POZNAMKA","POZNAMKA_TEXT"\n'
+    rows = [("Přírůstek indexu spotřebitelských cen ke stejnému měsíci předchozího roku", "prosinec 2025", "2.1"),
+            ("Přírůstek indexu spotřebitelských cen ke stejnému měsíci předchozího roku", "leden 2026", "1.6"),
+            ("Přírůstek indexu spotřebitelských cen k předchozímu měsíci", "leden 2026", "0.9"),
+            ("Přírůstek průměrného ročního indexu spotřebitelských cen - měsíční", "leden 2026", "2.0")]
+    raw = (head + "".join(f'"{u}","Česko","{m}","{v}","procento","%","",""\n' for u, m, v in rows)).encode("utf-8")
+    assert F.czso_cpi_yoy(raw) == {date(2025, 12, 1): 2.1, date(2026, 1, 1): 1.6}
+    got = V.parse_vintage(V.SOURCES["czso_cpi"], F.czso_cpi(raw, date(2026, 12, 23)))
+    assert [(r[0], r[1], r[2]) for r in got] == [("cpi_yoy:CZ", date(2026, 1, 1), 1.6)]
+    assert F.sources_of_ref("cpi_yoy:CZ") == ("czso_cpi", "oecd_mei_revisions")
+    with pytest.raises(V.VintageError):
+        F.czso_cpi_yoy(b"a,b\n1,2\n")
 
 
 # ---- SNOTEL (nrcs_snotel): chat 02's pin, West-wide aggregate SWE vs the 1991-2020 median, Sundays, in season

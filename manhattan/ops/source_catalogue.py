@@ -566,14 +566,27 @@ V._reg(V.ReleaseSource("ksh_cpi", "KSH (Hungarian Central Statistical Office)", 
                                  "November 2026 was out on 8 December 2026 (Last updated); declared known at the "
                                  "month end + 15 sessions. Latest values, so each is dated at its first sighting"))
 V.MONTH_END_SESSIONS["ksh_cpi"] = (0, 15)
-# the splice test (scripts/manhattan_cpi_splice.py reruns it): national YoY minus the OECD YoY (each month's latest
-# edition) over every month where both exist; served only within 0.1pp. CZ and PL failed: no splice (forward stays a gap)
-CPI_SPLICE = {"HU": {"national": "ksh_cpi", "from": date(2026, 1, 1), "overlap": ("2017-01", "2025-12"), "months": 108,
-                     "max_abs_diff_pp": 0.098, "checked": "2026-12-23"}}
-CPI_SPLICE_FAILED = {"CZ": "CZSO monthly YoY (DataStat CEN0101HT02) vs OECD: 312 overlap months 2000-2025, max 0.32pp "
-                           "(31 months over 0.1pp, all before 2017; 2017-2025 within 0.05pp)",
-                     "PL": "GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD: 312 overlap months 2000-2025, max 0.90pp "
-                           "(183 months over 0.1pp): not the same measure"}
+V._reg(V.ReleaseSource("czso_cpi", "CZSO (Czech Statistical Office)", "wide_table", "monthly", "period_start",
+                       "us_fed_fx", "Europe/Prague", time(9, 0), 14, date_column="month", release_lag_days=21,
+                       layout_verified=True, series_map=(("total_yoy", "cpi_yoy:CZ"),), families=("cpi_yoy",),
+                       reference="CZSO DataStat selection CEN0101HT02 (data.csu.gov.cz/api/dotaz/v1/data/vybery/"
+                                 "CEN0101HT02?format=CSV): CPI change on the same month a year earlier, Česko, from "
+                                 "1997; served from 2026-01 (the OECD vintages end at 2025-12; CZSO moved to COICOP "
+                                 "2018 in 2026). Declared known at the month end + 15 sessions; latest values, each "
+                                 "dated at its first sighting. Checked 23 December 2026 (to November 2026)"))
+V.MONTH_END_SESSIONS["czso_cpi"] = (0, 15)
+# the splice test (scripts/manhattan_cpi_splice.py reruns it), master's RECENT-WINDOW rule (second ruling, 23 December
+# 2026): the last 60 months before the splice point that both hold must all have |national YoY - OECD YoY| <= 0.1pp
+# (OECD: each month's latest edition); fewer than 60 overlap months fails. No full-history requirement: the history
+# is served from the OECD first-release vintages, not from the national series
+SPLICE_RULE = {"window_months": 60, "tolerance_pp": 0.1, "oecd": "latest edition per month"}
+CPI_SPLICE = {
+    "HU": {"national": "ksh_cpi", "from": date(2026, 1, 1), "window": ("2021-01", "2025-12"), "months": 60,
+           "max_abs_diff_pp": 0.098, "overlap_months": 108, "max_full_pp": 0.098, "checked": "2026-12-23"},
+    "CZ": {"national": "czso_cpi", "from": date(2026, 1, 1), "window": ("2021-01", "2025-12"), "months": 60,
+           "max_abs_diff_pp": 0.049, "overlap_months": 312, "max_full_pp": 0.317, "checked": "2026-12-23"}}
+CPI_SPLICE_FAILED = {"PL": "GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD, last 60 months to 2025-12: max "
+                           "0.90pp (whole overlap 312 months, max 0.90pp): not the same measure"}
 
 CATALOGUE = {
     # key: (status, source ids or note)
@@ -581,7 +594,7 @@ CATALOGUE = {
     "eia_weekly": ("capture", "eia_wpsr + eia_wpsr_release"),
     "eia_storage": ("capture", "eia_storage + eia_storage_release"),
     "cot_disagg": ("capture", "cftc_disagg + cftc_release + ice_cot"), "cot_tff": ("capture", "cftc_tff + cftc_release"),
-    "cpi_yoy": ("capture", "alfred_cpi (US), oecd_mei_revisions (BR CO KR), oecd_mei_revisions + ksh_cpi (HU, split at 2026-01), cpi_vintages (others)"),
+    "cpi_yoy": ("capture", "alfred_cpi (US), oecd_mei_revisions (BR CO KR), oecd_mei_revisions + ksh_cpi / czso_cpi (HU, CZ: split at 2026-01), cpi_vintages (others)"),
     "wti_spot": ("capture", "fred_dcoilwtico"), "ust10_yield": ("capture", "fred_dgs10"),
     "tips10_yield": ("capture", "fred_dfii10"), "ust_fly_h15": ("capture", "fred_dgs2 fred_dgs5 fred_dgs10"),
     "cp_spread": ("capture", "fred_dcpf3m - fred_dtb3"), "jobless_claims": ("capture", "fred_icsa"),
@@ -1300,7 +1313,8 @@ def _panel_name(ref: str) -> dict:
                            "to": f"{V.OECD_CPI_END[sub]:%Y-%m}", "vintages": "first release (OECD editions)"},
                           {"source": sp["national"], "from": f"{sp['from']:%Y-%m}", "to": None,
                            "vintages": "first sighting (forward capture)"}],
-                "splice": {k: (f"{v:%Y-%m}" if isinstance(v, date) else v) for k, v in sp.items() if k != "national"}}
+                "splice": {**{k: (f"{v:%Y-%m}" if isinstance(v, date) else v) for k, v in sp.items()
+                              if k != "national"}, "rule": dict(SPLICE_RULE)}}
     if key == "cpi_yoy" and sub in V.OECD_CPI_START:                     # master, 23 December 2026
         return {**base, "kind": "series", "name": ref, "sources": ["oecd_mei_revisions"],
                 "detail": f"OECD revisions database CPI vintages (CP, year on year within each edition), served from "
@@ -1308,7 +1322,7 @@ def _panel_name(ref: str) -> dict:
     if key == "cpi_yoy" and sub not in ("US",):
         return {**base, "kind": "series", "name": ref, "sources": ["cpi_vintages"],
                 "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI "
-                          "vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)"
+                          "vintages for it (TH absent; CL, MX, PL, ZA stopped advancing by early 2026)"
                           + (f"; split refused: {CPI_SPLICE_FAILED[sub]}" if sub in CPI_SPLICE_FAILED else "")}
     if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)
         return {**base, "kind": "unserved", "reason": "no_pit_source", "detail": _IP_PLAN[sub]}
