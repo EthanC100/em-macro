@@ -22,6 +22,7 @@ from manhattan.ops import vintages as V
 UTC = timezone.utc
 FENCE = roles.Fence(date(2019, 12, 31), {}, False)
 START, END = date(2018, 1, 2), date(2019, 12, 31)
+AFTER = "2020-01-01T06:00:00Z"            # the attempt's start: every settlement of 31 December 2019 is final
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +58,7 @@ def test_one_window_over_the_merged_store_gives_the_normal_build(world):
     merged = FN.merged_store(fs.vintages, dvint)
     win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
         START - timedelta(days=DC.LOOKBACK_DAYS), END)
-    night = FN.build_night(win, merged, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
+    night = FN.build_night(win, merged, END, started_utc=AFTER, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
                            events=ev, fence=FENCE)
     p = night.panel
     assert night.fence_row == base.fence and (p.dates == base.dates).all()
@@ -73,7 +74,7 @@ def test_first_seen_by_row_is_the_latest_input_availability_known_at_the_row(wor
     merged = FN.merged_store(fs.vintages, dvint)
     win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
         START - timedelta(days=DC.LOOKBACK_DAYS), END)
-    night = FN.build_night(win, merged, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
+    night = FN.build_night(win, merged, END, started_utc=AFTER, vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec,
                            events=ev, fence=FENCE)
     fsr, dates = night.first_seen_by_row, night.panel.dates.astype("datetime64[D]")
     assert not np.isnat(fsr).any() and (fsr <= dates).all()
@@ -89,7 +90,7 @@ def test_merged_store_refuses_a_collision_and_build_night_needs_a_window(world):
     with pytest.raises(pit.PitError, match="two stores"):
         FN.merged_store(dvint, dvint)
     with pytest.raises(pit.AccessError):
-        FN.build_night(object(), dstore, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
+        FN.build_night(object(), dstore, END, started_utc=AFTER, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
 
 
 def test_build_night_refuses_a_window_that_ends_after_the_night(world):
@@ -98,4 +99,50 @@ def test_build_night_refuses_a_window_that_ends_after_the_night(world):
     win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
         START - timedelta(days=DC.LOOKBACK_DAYS), END)
     with pytest.raises(pit.AccessError, match="ends at the night"):
-        FN.build_night(win, merged, END - timedelta(days=7), vintages=fs.vintages, spec=spec, contracts=fs.contracts)
+        FN.build_night(win, merged, END - timedelta(days=7), started_utc=AFTER, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
+
+
+def test_v1_a_root_whose_settlement_is_not_final_at_start_withholds_the_night(world):
+    """Chat 04's V1: the night row is read only if every included root's settlement for it was final before the
+    attempt started; otherwise the fence stops before the night and its first-seen day is NaT."""
+    from manhattan.hte import settlement as SE
+    fs, spec, dspec, dstore, ev, dvint = world
+    merged = FN.merged_store(fs.vintages, dvint)
+    win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
+        START - timedelta(days=DC.LOOKBACK_DAYS), END)
+    insts = [fs.vintages.instruments[i] for i in ("SYN_XA", "SYN_XB")]
+    cut = SE.latest_cutoff(insts, END)
+    kw = dict(vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec, events=ev, fence=FENCE)
+    ok = FN.build_night(win, merged, END, started_utc=cut, **kw)                    # exactly at the cut-off: final
+    early = FN.build_night(win, merged, END, started_utc=cut - timedelta(minutes=1), **kw)
+    assert ok.late == () and ok.panel.dates[-1] == np.datetime64(END, "D")
+    latest = max(insts, key=lambda i: SE.root_cutoff(i, END))
+    assert early.late == (latest.root or latest.instrument_id,)                      # only the root not yet final
+    both = FN.build_night(win, merged, END, started_utc=min(SE.root_cutoff(i, END) for i in insts)
+                          - timedelta(minutes=1), **kw)
+    assert set(both.late) == {i.root or i.instrument_id for i in insts} and both.fence_row == early.fence_row
+    prev = np.datetime64("2019-12-30", "D")
+    assert early.panel.dates[-1] == prev                                             # built through the prior session
+    assert early.fence_row == ok.fence_row - 1                                       # the return needing the night
+    assert np.array_equal(early.first_seen_by_row, ok.first_seen_by_row[: len(early.first_seen_by_row)])
+    assert early.panel.pnl_returns("commodity").shape[0] == ok.panel.pnl_returns("commodity").shape[0] - 1
+    with pytest.raises(pit.AccessError, match="before the night"):
+        FN.build_night(win, merged, END, started_utc="2019-12-30T23:00:00Z", **kw)
+    with pytest.raises(ValueError, match="zone"):
+        FN.build_night(win, merged, END, started_utc=datetime(2020, 1, 1, 6), **kw)
+
+
+def test_v1_a_declared_series_released_after_the_start_withholds_the_night(world):
+    from manhattan.hte import settlement as SE
+    fs, spec, dspec, dstore, ev, dvint = world
+    merged = FN.merged_store(fs.vintages, dvint)
+    win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
+        START - timedelta(days=DC.LOOKBACK_DAYS), END)
+    kw = dict(vintages=fs.vintages, spec=spec, contracts=fs.contracts, declared=dspec, events=ev, fence=FENCE)
+    # us_cpi's newest value is known well before the night: a late release time on the night does not matter
+    late_cpi = {"us_cpi": ("America/New_York", datetime.max.time())}
+    night = FN.build_night(win, merged, END, started_utc=AFTER, series_cutoffs=late_cpi, **kw)
+    assert night.late == ()
+    assert SE.source_cutoffs({"x": V.SOURCES["alfred_cpi"]}) == {
+        n: (V.SOURCES["alfred_cpi"].release_tz, V.SOURCES["alfred_cpi"].release_time)
+        for _, n in V.SOURCES["alfred_cpi"].series_map}

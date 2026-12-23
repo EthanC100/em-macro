@@ -1,7 +1,16 @@
 diff --git a/manhattan/access.py b/manhattan/access.py
-index 2bd3417d..58b7780d 100644
+index 2bd3417d..d9d09aab 100644
 --- a/manhattan/access.py
 +++ b/manhattan/access.py
+@@ -25,7 +25,7 @@ import re
+ import secrets
+ import weakref
+ from dataclasses import dataclass
+-from datetime import date, timedelta
++from datetime import date, datetime, timedelta, timezone
+ 
+ from manhattan import ledger as L
+ from manhattan import roles
 @@ -34,7 +34,11 @@ from manhattan.engine import pit
  
  AccessError = pit.AccessError
@@ -75,7 +84,7 @@ index 2bd3417d..58b7780d 100644
  STORE_TERMINAL_TYPES = {"completed": "attempt_completed", "failed": "attempt_failed", "aborted": "attempt_aborted"}
 -SUBJECT_KEYS = {"forward_observation": ("prediction", "asof", "sources"), "screening": ("window",)}
 +SUBJECT_KEYS = {"forward_observation": ("prediction", "asof", "sources"), "screening": ("window",),
-+                "hte_forward_observation": ("prediction", "asof", "sources", "member")}
++                "hte_forward_observation": ("prediction", "asof", "sources", "member", "started_utc")}
  
  
  def store_attempt_id(payload: dict) -> str:
@@ -88,16 +97,17 @@ index 2bd3417d..58b7780d 100644
                      require_lock: bool = True) -> int:
      """Write the recovery terminals of ``recover_interrupted`` (and the accounting epoch once). Returns how many
      attempts were closed. With ``require_lock`` the write is refused unless this run still holds the Store lock."""
-@@ -841,6 +846,8 @@ def start_payload(a: StoreAttempt, *, fence, run_id: str, run_attempt: int, nonc
+@@ -841,6 +846,9 @@ def start_payload(a: StoreAttempt, *, fence, run_id: str, run_attempt: int, nonc
              any(not isinstance(v, str) or not v for v in a.subject.values()):
          raise AccessError("an operational attempt names its subject")
      dws = tuple(DeclaredWindow.from_any(w) for w in a.windows)
 +    if a.kind == "hte_forward_observation":
 +        hte_window_ends_at_the_night(dws, a.subject)
++        hte_started_utc(a.subject)
      config = None
      if isinstance(fence, VerifiedFence):
          if not fence.valid():
-@@ -848,7 +855,7 @@ def start_payload(a: StoreAttempt, *, fence, run_id: str, run_attempt: int, nonc
+@@ -848,7 +856,7 @@ def start_payload(a: StoreAttempt, *, fence, run_id: str, run_attempt: int, nonc
          if fence.commit != ident["code_version"]["commit"]:
              raise AccessError("the fence was verified against another commit than the attempt's code identity")
          config, fence = fence.record(), fence.fence
@@ -106,7 +116,7 @@ index 2bd3417d..58b7780d 100644
          raise AccessError("a forward observation needs the verified fence capability (access.verified_fence)")
      elif not isinstance(fence, roles.Fence):
          raise AccessError("a fence is a roles.Fence or an access.VerifiedFence")
-@@ -929,7 +936,8 @@ def terminal_intent(attempt_id: str, status: str, *, reason: str | None = None,
+@@ -929,7 +937,8 @@ def terminal_intent(attempt_id: str, status: str, *, reason: str | None = None,
      return ST.Intent(STORE_TERMINAL_TYPES[status], (STORE_TERMINAL, attempt_id), payload, source="runner")
  
  
@@ -116,7 +126,7 @@ index 2bd3417d..58b7780d 100644
  _BOUND: dict[str, object] = {}     # attempt ID -> the backtest result computed by run_bound (S7 N2)
  
  
-@@ -947,10 +955,12 @@ def run_bound(ctx: AttemptContext, window: pit.Window, executable):
+@@ -947,10 +956,12 @@ def run_bound(ctx: AttemptContext, window: pit.Window, executable):
      from manhattan.ops import compiler as CP
      if not isinstance(ctx, AttemptContext) or ctx.kind not in RESULT_TYPES:
          raise AccessError("only an operational attempt binds a computation")
@@ -130,10 +140,32 @@ index 2bd3417d..58b7780d 100644
      if (window.attempt_id, window.window_id, window.purpose) != (ctx.attempt_id, ctx.evaluation_window.id, purpose):
          raise AccessError("the window is not this attempt's own")
      try:
-@@ -971,6 +981,71 @@ def run_bound(ctx: AttemptContext, window: pit.Window, executable):
+@@ -971,6 +982,93 @@ def run_bound(ctx: AttemptContext, window: pit.Window, executable):
      return res
  
  
++def hte_started_utc(subject: dict, recorded_utc: str | None = None) -> datetime:
++    """Chat 04's V1 (with chat 01): an HTE forward attempt records its actual start (``subject["started_utc"]``,
++    ISO 8601 with Z: the runner's clock when it registers the night's attempts). It is on the night's date or later
++    (``asof``) and, for a recorded start, not after the start record's own time (``ts_utc``, to the second).
++    ``forward_night.build_night`` withholds any root whose settlement for the night was final only after it."""
++    try:
++        night = date.fromisoformat(subject["asof"])
++        s = subject["started_utc"]
++        if not (isinstance(s, str) and s.endswith("Z")):
++            raise ValueError
++        started = datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
++    except (KeyError, TypeError, ValueError):
++        raise AccessError("an HTE forward attempt records its start (subject started_utc, ISO 8601 with Z)") from None
++    if started.date() < night:
++        raise AccessError("an HTE forward attempt starts on its night or later, never before")
++    if recorded_utc is not None:
++        rec = datetime.fromisoformat(recorded_utc.replace("Z", "+00:00")).astimezone(timezone.utc)
++        if started.replace(microsecond=0) > rec:
++            raise AccessError("an HTE forward attempt's start is after its own start record")
++    return started
++
++
 +def hte_window_ends_at_the_night(windows, subject: dict) -> None:
 +    """Chat 01's look-ahead requirement (master, 23 December 2026): an HTE forward attempt's windows end at its night
 +    (``subject["asof"]``). The vendor mark view reads the latest value known at the window's end, so route A's asof + 7
@@ -202,7 +234,7 @@ index 2bd3417d..58b7780d 100644
  def observation_values(res, i: int, label: str | None = None) -> dict:
      """The computed fields of one forward observation (day ``i`` of a bound result). With outcome sealing on
      (``manhattan.ops.seal``) they are returned sealed to the outcome custodian, deterministically, so the ledger
-@@ -1061,12 +1136,29 @@ def _check_forward_plan(store, start: dict, res, x, result_intents: list) -> Non
+@@ -1061,12 +1159,29 @@ def _check_forward_plan(store, start: dict, res, x, result_intents: list) -> Non
                            "(provenance, eligibility, weight, omission or an unjustified missed observation)")
  
  
@@ -233,7 +265,7 @@ index 2bd3417d..58b7780d 100644
          raise AccessError("an operational completion belongs to an operational attempt")
      ctx._require_active()
      if not ctx.data_read:
-@@ -1083,6 +1175,8 @@ def completion(ctx: AttemptContext, store, result_intents: list):
+@@ -1083,6 +1198,8 @@ def completion(ctx: AttemptContext, store, result_intents: list):
              raise AccessError("a result's values are not those of the attempt's bound computation")
      if ctx.kind == "forward_observation":
          _check_forward_plan(store, start, res, x, result_intents)
@@ -242,7 +274,7 @@ index 2bd3417d..58b7780d 100644
      links = []
      for it in result_intents:
          h = ST.content_hash(it.type, it.key, ST._canon(it.payload))
-@@ -1099,7 +1193,7 @@ def completion(ctx: AttemptContext, store, result_intents: list):
+@@ -1099,7 +1216,7 @@ def completion(ctx: AttemptContext, store, result_intents: list):
      return it
  
  
@@ -252,7 +284,7 @@ index 2bd3417d..58b7780d 100644
      unknown). Call only while holding the Store lock and **before** registering anything in this process: every
      unfinished attempt is then a dead process's, whatever run identity it carries (a local rerun can reuse one).
 diff --git a/manhattan/attempts.py b/manhattan/attempts.py
-index 35bac6f7..269cd24c 100644
+index 35bac6f7..d3a0e43a 100644
 --- a/manhattan/attempts.py
 +++ b/manhattan/attempts.py
 @@ -112,7 +112,7 @@ class ReconciliationError(L.LedgerError):
@@ -264,12 +296,13 @@ index 35bac6f7..269cd24c 100644
  LIMITATIONS = (
      "covers Manhattan code paths only (ARCHITECTURE section 8): reads outside Manhattan code leave no record",
      "in-process enforcement is structural, not a sandbox: deliberate use of private names can bypass it",
-@@ -387,12 +387,14 @@ def _store_pass(records: list, audit: _Audit) -> set:
+@@ -387,12 +387,15 @@ def _store_pass(records: list, audit: _Audit) -> set:
                      raise A.AccessError("run")
                  if not isinstance(p["subject"], dict) or set(p["subject"]) != set(A.SUBJECT_KEYS[p["kind"]]):
                      raise A.AccessError("subject")
 +                if p["kind"] == "hte_forward_observation":
 +                    A.hte_window_ends_at_the_night(p["authorization"]["windows"], p["subject"])
++                    A.hte_started_utc(p["subject"], r.get("ts_utc"))
                  if not isinstance(p.get("nonce"), str) or re.fullmatch(r"[0-9a-f]{32}", p["nonce"]) is None:
                      raise A.AccessError("nonce")
              except (KeyError, TypeError, L.LedgerError, PermissionError):
@@ -280,7 +313,7 @@ index 35bac6f7..269cd24c 100644
                  audit.v("registration_mismatch", "store", seq)
              ident_key = S.canonical_bytes(A.comparable(p))
              prior = p.get("retry_of")
-@@ -603,7 +605,7 @@ def _check_links(p, aid, sseq, sp, tseq, writer, by_key, linked, audit) -> None:
+@@ -603,7 +606,7 @@ def _check_links(p, aid, sseq, sp, tseq, writer, by_key, linked, audit) -> None:
              key = tuple(link["key"])
              have = by_key.get(key)
              ok = link["type"] in allowed and link["disposition"] in ("new", "duplicate", "conflict")
@@ -304,10 +337,10 @@ index 7a747e8d..110570b7 100644
          raise StartupStateError("at most one start-up state window")
 diff --git a/tests/test_manhattan_access_hte.py b/tests/test_manhattan_access_hte.py
 new file mode 100644
-index 00000000..7098170b
+index 00000000..4fe2971b
 --- /dev/null
 +++ b/tests/test_manhattan_access_hte.py
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,189 @@
 +"""The HTE forward-observation attempt kind (master, 23 December 2026: chat 03 drafts it for chat 01's evaluate_hte
 +stage). The HTE screen's frozen members write the protected observation / missed_observation types under route A's
 +protections: declared by the runner after a recorded freeze on forward-role windows under the verified fence, one
@@ -333,6 +366,7 @@ index 00000000..7098170b
 +H = lambda c: c * 64                                                          # noqa: E731
 +LIN = {"executable": H("a"), "variant": H("b"), "hypothesis": H("c"), "family": H("d"), "engine_sha256": H("e")}
 +START, ASOF = date(2026, 11, 16), date(2026, 11, 18)
++STARTED = "2026-11-18T23:30:00Z"         # chat 04's V1: the attempt's actual start, after the night's settlements
 +
 +
 +def _pit():
@@ -351,7 +385,8 @@ index 00000000..7098170b
 +    windows = (A.DeclaredWindow(wid, "syn_daily", START, end, role, "evaluation", store.data_hash()),)
 +    return A.StoreAttempt("hte_forward_observation", ident, windows,
 +                          subject or {"prediction": "P1", "asof": ASOF.isoformat(), "sources": "fred_dgs2",
-+                                      "member": LIN["executable"]}, freeze=freeze, caller=caller)
++                                      "member": LIN["executable"], "started_utc": STARTED}, freeze=freeze,
++                          caller=caller)
 +
 +
 +@pytest.fixture
@@ -393,6 +428,14 @@ index 00000000..7098170b
 +        A.register_store_attempts(led, [_attempt(store)], fence=F.OPEN_FENCE)
 +    with pytest.raises(pit.AccessError, match="ends at its night"):        # route A's asof + 7 would leak revisions
 +        A.register_store_attempts(led, [_attempt(store, end=date(2026, 11, 25))], fence=vf)
++    subj = {"prediction": "P1", "asof": ASOF.isoformat(), "sources": "fred_dgs2", "member": LIN["executable"]}
++    for bad, msg in ((dict(subj, started_utc="2026-11-17T23:00:00Z"), "on its night or later"),
++                     (dict(subj, started_utc="2026-11-18T23:30:00"), "records its start"),
++                     (subj, "names its subject")):                           # chat 04's V1: started_utc required
++        with pytest.raises(pit.AccessError, match=msg):
++            A.register_store_attempts(led, [_attempt(store, subject=bad)], fence=vf)
++    with pytest.raises(pit.AccessError, match="after its own start record"):
++        A.hte_started_utc(dict(subj, started_utc=STARTED), recorded_utc="2026-11-18T23:00:00Z")
 +    ctx = _ctx(led, store)
 +    assert ctx.kind == "hte_forward_observation" and ctx.active()
 +    assert "hte_forward_observation" in A.FORWARD_KINDS and A.RESULT_TYPES[ctx.kind] == ("observation",

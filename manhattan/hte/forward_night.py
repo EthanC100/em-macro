@@ -4,8 +4,9 @@
     store = forward_night.merged_store(vendor_vintages, ops_vintages, names=...)
     ...                                  # register the member's hte_forward_observation attempt on store.data_hash()
     win = <the attempt's own forward window on store>   # opened by the runner stage (chat 01), never here
-    night = forward_night.build_night(win, store, day, vintages=vendor_vintages, spec=..., contracts=..., declared=...)
-    night.panel, night.fence_row, night.first_seen_by_row
+    night = forward_night.build_night(win, store, day, started_utc=..., vintages=vendor_vintages, spec=...,
+                                      contracts=..., declared=..., series_cutoffs=settlement.source_cutoffs(...))
+    night.panel, night.fence_row, night.first_seen_by_row, night.late
 
 **One window, one store.** An attempt declares one evaluation window over one data identity (``access``), so the
 vendor marks (the iMac's first-seen captures, ``marketdata.vintages``) and the declared series (``ops.vintages``
@@ -36,6 +37,7 @@ class NightPanel:
     panel: object                     # hte.vendor_panel.VendorPanel, with declared arrays when a spec was given
     fence_row: int                    # rows the night may mark (panel.fence)
     first_seen_by_row: np.ndarray     # datetime64[D], one per panel row (NaT where nothing was known yet)
+    late: tuple = ()                  # roots / declared series whose settlement for the night was not final at start
 
 
 def merged_store(*vintage_sets, names=None) -> pit.PitStore:
@@ -72,16 +74,28 @@ def _first_seen(window, store: pit.PitStore, dates: np.ndarray, extra=None) -> n
     return out
 
 
-def build_night(window, store: pit.PitStore, night: date, *, vintages, spec, contracts: dict, declared=None,
-                events=None, calendars: dict | None = None, fence=None) -> NightPanel:
+def build_night(window, store: pit.PitStore, night: date, *, started_utc, vintages, spec, contracts: dict,
+                declared=None, events=None, calendars: dict | None = None, fence=None,
+                series_cutoffs: dict | None = None) -> NightPanel:
     """The member's panel through ``night``, read through ``window`` only. ``vintages``: the vendor
     ``marketdata.vintages`` set (instruments and the decision clock; its data are read through ``window``);
     ``spec``: the member's ``VendorPanelSpec`` (its end is set to ``night``); ``declared``: its
-    ``hte.declared.DeclaredSpec`` (``events``: the ``ops.vintages`` EventTable, ledger-derived)."""
+    ``hte.declared.DeclaredSpec`` (``events``: the ``ops.vintages`` EventTable, ledger-derived).
+
+    ``started_utc`` (chat 04's V1, with chat 01): the attempt's actual start, the runner's clock recorded in the
+    attempt's subject (ISO 8601 with Z, or an aware datetime). Any included root whose settlement for ``night`` is
+    final after it (``hte.settlement.root_cutoff``), or any declared series (``series_cutoffs``: {name: (tz, time)},
+    ``settlement.source_cutoffs``) holding a value dated ``night`` released after it, withholds the night: the fence
+    is built as if it ended at the previous session (no row reads a value dated ``night``; ``late`` names them).
+    Never the previous value."""
     from manhattan.marketdata.fence import default_fence
     from . import declared as DC
+    from . import settlement as SE
     from . import vendor_panel as VP
     fence = fence or default_fence()
+    started = SE.as_utc(started_utc)
+    if started.date() < night:
+        raise pit.AccessError(f"started_utc {started:%Y-%m-%dT%H:%MZ} is before the night {night}")
     if not hasattr(window, "as_of_with_availability") or window.data_hash() != store.data_hash():
         raise pit.AccessError("build_night reads through the attempt's window over this store")
     end = getattr(window, "end", None)
@@ -89,7 +103,22 @@ def build_night(window, store: pit.PitStore, night: date, *, vintages, spec, con
         # chat 01's requirement (master, 23 December 2026): marks are read as known at the window's end, so a window
         # past the night would let values revised after the night into it
         raise pit.AccessError("build_night needs a window that ends at the night, never after")
-    spec = dataclasses.replace(spec, end=night)
+    insts = {vintages.instruments[iid] for ds in spec.domains for iid in ds.instruments}
+    late = sorted({i.root or i.instrument_id for i in insts if SE.root_cutoff(i, night) > started})
+    for name, (tz, at) in sorted((series_cutoffs or {}).items()):
+        if name in store.names() and SE.series_cutoff(tz, at, night) > started:
+            p, _, a = window.as_of_with_availability(name, night)
+            if p.size and a[-1].astype("datetime64[D]") == np.datetime64(night, "D"):
+                late.append(name)
+    end = night
+    if late:
+        # the night's settlements are not all final: build as if the panel ended at the previous session, so no row
+        # reads a value dated the night (the last return before the night needs the night's settlement)
+        prev = [d for d in VP.session_dates(spec.start, night) if d < night]
+        if not prev:
+            raise pit.AccessError("the night's settlements are not final and there is no earlier session")
+        end = prev[-1]
+    spec = dataclasses.replace(spec, end=end)
     domains = sorted({vintages.instruments[iid].domain for ds in spec.domains for iid in ds.instruments})
     for d in domains:
         if d != window.domain and isinstance(fence.reserve, dict) and fence.reserve.get(d):
@@ -103,7 +132,8 @@ def build_night(window, store: pit.PitStore, night: date, *, vintages, spec, con
         panel = panel.with_declared(dec)
         if events is not None and declared.events:
             ev_seen = _event_seen(panel.dates, declared, events)
-    return NightPanel(panel, int(panel.fence), _first_seen(window, store, panel.dates, ev_seen))
+    seen = _first_seen(window, store, panel.dates, ev_seen)
+    return NightPanel(panel, int(panel.fence), seen, tuple(late))
 
 
 def _event_seen(dates: np.ndarray, declared, events) -> np.ndarray:
