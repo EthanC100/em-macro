@@ -12,17 +12,17 @@ Mapping version `m02-map/1`; catalogue SHA-256 `55ba7eca08f0fdba8ec706c82a03a90d
 |---|---|---|
 | families | 34 | 34 |
 | scientific_classes | 34 | 34 |
-| hypotheses | 36 | 36 |
-| variants | 864 | 1926 |
-| primary_executables | 864 | 1926 |
-| executables | 63360 | 138240 |
-| executables_unique | 63360 | 138240 |
+| hypotheses | 37 | 37 |
+| variants | 888 | 1986 |
+| primary_executables | 888 | 1986 |
+| executables | 64512 | 141120 |
+| executables_unique | 64512 | 141120 |
 | identity_duplicates | 0 | 0 |
 
 ## Batches 1 to 4 together: duplicates and mirrors across batches
 
-- **coarse**: 233 families, 233 scientific classes, 450048 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 233 families, 233 scientific classes, 955248 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 233 families, 233 scientific classes, 451200 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 233 families, 233 scientific classes, 958128 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -32,7 +32,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 |---|---|---|
 | commodities_daily | 20736 | 44160 |
 | dm_rates_daily | 21888 | 45216 |
-| fx_daily | 14976 | 34176 |
+| fx_daily | 16128 | 37056 |
 | gold_daily | 5760 | 14688 |
 
 ## By signal kind (hypotheses)
@@ -40,7 +40,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | kind | hypotheses |
 |---|---|
 | event_window | 3 |
-| series_ts | 22 |
+| series_ts | 23 |
 | series_xs | 8 |
 | signed_window | 3 |
 
@@ -75,7 +75,7 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 | B4-F214 | `AF-d75c9927e624b613` | - | flow | 1 | 24 / 1152 | 50 / 2400 | Yuan weakness drives Chinese gold buying |
 | B4-F215 | `AF-669b56c1b6df8d7d` | + | flow | 1 | 24 / 1152 | 48 / 2304 | PBoC gold purchases signal official demand |
 | B4-F216 | `AF-7eba2e6c9426c77e` | + | flow | 1 | 24 / 1152 | 40 / 1920 | Central-bank balance-sheet expansion lifts gold |
-| B4-F217 | `AF-08a3f9805f49059a` | - | structural | 1 | 24 / 1152 | 60 / 2880 | Relative balance-sheet expansion weakens a currency |
+| B4-F217 | `AF-08a3f9805f49059a` | - | structural | 2 | 48 / 2304 | 120 / 5760 | Relative balance-sheet expansion weakens a currency |
 | B4-F218 | `AF-3181b8bacbab7b7c` | + | informational | 1 | 24 / 2304 | 60 / 5760 | Currencies follow their trading partners |
 | B4-F219 | `AF-3eddf9bb22dfbbc2` | + | flow | 1 | 24 / 2304 | 90 / 8640 | Month-end hedge rebalancing by foreign holders of US bonds |
 | B4-F220 | `AF-a60cbfe0e21d6f86` | - | flow | 1 | 24 / 1152 | 90 / 4320 | Risk-parity quarter-end rebalancing out of commodities |
@@ -95,22 +95,22 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 4 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 233 families and 450048 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 233 families and 451200 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 54 | 139296 |
+| fx_daily | 110 | 275000 | 54 | 140448 |
 | dm_rates_daily | 70 | 175000 | 49 | 109248 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 98 | 144576 |
 | gold_daily | 20 | 50000 | 20 | 25152 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 233 families and 955248 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 233 families and 958128 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 54 | 257184 |
+| fx_daily | 110 | 275000 | 54 | 260064 |
 | dm_rates_daily | 70 | 175000 | 49 | 238272 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 98 | 351216 |

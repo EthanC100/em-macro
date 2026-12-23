@@ -48,6 +48,7 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `gdpnow` | 1 | irregular | release_dates | public | 4 | 9,360 | B5-F235, B7-F271 |
 | `fx_risk_betas` | 28 | daily | 1 d | licensed | 4 | 9,216 | B4-F201, B4-F202 |
 | `cleveland_nowcast` | 1 | daily | 1 d | public | 3 | 8,640 | B5-F234, B7-F268 |
+| `cb_balance_sheets` | 6 | weekly | release_dates | public | 3 | 7,680 | B4-F216, B4-F217 |
 | `acm_term_premium` | 1 | daily | 7 d | public | 3 | 7,488 | B4-F206, B7-F273 |
 | `wti_spot` | 1 | daily | 1 d | public | 2 | 6,912 | B2-F58, B2-F76 |
 | `eq_us_vs_world_mtd` | 1 | daily | 1 d | unknown | 4 | 6,144 | B1-F01 |
@@ -58,7 +59,6 @@ reason the reference is not served, tested over every key in `declared_series.js
 | `eq_index_ret` | 1 | daily | 0 d | unknown | 4 | 5,280 | B1-F25, B2-F120 |
 | `crack_margin` | 1 | daily | 0 d | licensed | 2 | 5,088 | B1-F35, B2-F117 |
 | `fx_intervention` | 5 | irregular | release_dates | unknown | 1 | 4,800 | B2-F52 |
-| `cb_balance_sheets` | 6 | weekly | release_dates | public | 2 | 4,800 | B4-F216, B4-F217 |
 | `eia_storage` | 2 | weekly | release_dates | public | 2 | 4,608 | B1-F34, B7-F275 |
 | `nfa_gdp` | 14 | quarterly | release_dates | public | 2 | 4,608 | B6-F250 |
 | `ig_issuance` | 1 | weekly | release_dates | licensed | 1 | 4,320 | B2-F72 |

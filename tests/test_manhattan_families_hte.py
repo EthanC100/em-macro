@@ -52,7 +52,7 @@ def test_conversion_is_deterministic_and_lists_every_hypothesis():
     n_uni = sum(1 + (len(h.get("alt_universes") or []) if h["domain"] in HB.HTE_DOMAIN else 0)
                 for f in doc["families"] for h in C.live_hypotheses(f))
     n_sr1 = sum(len(C.sr1_universes(h, doc)) for f in doc["families"] for h in C.live_hypotheses(f))
-    assert n_sr1 == 11 and len(m1["rows"]) == n_uni + n_sr1     # 7 + 02-D26 (B1-F09, B8-F295) + 02-D27 (B2-F54, B2-F53)
+    assert n_sr1 == 12 and len(m1["rows"]) == n_uni + n_sr1     # 7 + 02-D26 (B1-F09, B8-F295) + 02-D27 (B2-F54, B2-F53, B4-F217)
     assert all(r["converted"] or r["reason"] for r in m1["rows"])
 
 
@@ -771,7 +771,7 @@ def test_sr1_reads_no_returns_and_is_deterministic(monkeypatch):
         return out
     first, second = ids(), ids()
     monkeypatch.setattr(builtins, "open", real_open)
-    assert first == second and len(first) == 11 and all(x[3] for x in first)
+    assert first == second and len(first) == 12 and all(x[3] for x in first)
 
 
 def test_sr1_registered_right_after_parent():
@@ -789,7 +789,7 @@ def test_sr1_registered_right_after_parent():
                     assert hyps[j]["restricted"]["parent"] == h["restricted"]["parent"]
                     j -= 1
                 n += 1
-    assert n == 11
+    assert n == 12
 
 
 def test_first_release_hypotheses_refuse_latest_only_refs(monkeypatch):

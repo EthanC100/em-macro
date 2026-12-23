@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "0b7d10e",
+ "commit": "a844deb",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -863,11 +863,11 @@
    ]
   },
   "cb_balance_sheets:boe_rel": {
-   "detail": "BoE total assets: the Bank Return (IADB RPWB75A) ends 24 September 2014 and the Weekly Report that replaced it carries no total-assets line, so no free weekly total exists for 2014-2019 (master's L3 probe); the Fed, ECB, BoJ, SNB and Riksbank shares are derived",
+   "detail": "no free weekly Bank of England total assets for 2014-2019: the Bank Return (IADB RPWB75A) ends 24 September 2014 and the Weekly Report that replaced it has no total-assets line; a quarterly consolidated route would change the mechanism (master, 23 December 2026)",
    "key": "cb_balance_sheets",
    "keying": "entity",
    "kind": "unserved",
-   "reason": "manual_capture",
+   "reason": "no_pit_source",
    "ref": "cb_balance_sheets:boe_rel"
   },
   "cb_balance_sheets:boj_rel": {
@@ -2664,7 +2664,7 @@
    "name": "fx_reserves:BR",
    "ref": "fx_reserves:BR",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_br"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2675,7 +2675,7 @@
    "name": "fx_reserves:CL",
    "ref": "fx_reserves:CL",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_cl"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2686,7 +2686,7 @@
    "name": "fx_reserves:CO",
    "ref": "fx_reserves:CO",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_co"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2697,7 +2697,7 @@
    "name": "fx_reserves:ID",
    "ref": "fx_reserves:ID",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_id"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2708,7 +2708,7 @@
    "name": "fx_reserves:IN",
    "ref": "fx_reserves:IN",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_in"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2719,7 +2719,7 @@
    "name": "fx_reserves:KR",
    "ref": "fx_reserves:KR",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_kr"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2730,7 +2730,7 @@
    "name": "fx_reserves:MX",
    "ref": "fx_reserves:MX",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_mx"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2741,7 +2741,7 @@
    "name": "fx_reserves:PE",
    "ref": "fx_reserves:PE",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_pe"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2752,7 +2752,7 @@
    "name": "fx_reserves:PH",
    "ref": "fx_reserves:PH",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_ph"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2763,7 +2763,7 @@
    "name": "fx_reserves:TH",
    "ref": "fx_reserves:TH",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_th"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -2774,7 +2774,7 @@
    "name": "fx_reserves:TW",
    "ref": "fx_reserves:TW",
    "sources": [
-    "imf_il_reserves"
+    "imf_il_reserves_tw"
    ],
    "vintage": "latest-only: low-revision (stock)"
   },
@@ -7939,14 +7939,18 @@
    "ref": "unica_mix"
   },
   "us_de_10y": {
+   "derivation": {
+    "inputs": [
+     "ust_10y",
+     "de_10y"
+    ],
+    "op": "diff"
+   },
    "key": "us_de_10y",
    "keying": "none",
-   "kind": "series",
+   "kind": "derived",
    "name": "us_de_10y",
-   "ref": "us_de_10y",
-   "sources": [
-    "buba_10y"
-   ]
+   "ref": "us_de_10y"
   },
   "us_fiscal": {
    "detail": "canonical_vintage rows with release dates (agency or publisher files; a thin adapter per source is optional)",

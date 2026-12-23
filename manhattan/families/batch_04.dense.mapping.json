@@ -347,6 +347,17 @@
      "track": null,
      "universe": "U_CBBS5",
      "variants": 60
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2880,
+     "executables_sha256": "20707fc64baf8d6e145b981d3de1512d3183e80a2fb5a16244bc55377cbbec76",
+     "id": "AH-ae10b59fd134e88e",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_CBBS5~SR1[-GBP]",
+     "variants": 60
     }
    ],
    "sign": "-"
@@ -668,13 +679,13 @@
  },
  "mapping_version": "m02-map/1",
  "totals": {
-  "executables": 138240,
-  "executables_unique": 138240,
+  "executables": 141120,
+  "executables_unique": 141120,
   "families": 34,
-  "hypotheses": 36,
+  "hypotheses": 37,
   "identity_duplicates": 0,
-  "primary_executables": 1926,
+  "primary_executables": 1986,
   "scientific_classes": 34,
-  "variants": 1926
+  "variants": 1986
  }
 }

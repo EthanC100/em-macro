@@ -212,7 +212,11 @@ NAMED_INPUTS = {"crack_321": ("RB", "HO", "CL"), "crush": ("ZM", "ZL", "ZS"), "p
 # Families whose implemented signal no longer matches their stated mechanism after the interface changes of
 # 2026-12-21 (chat 02's drift self-review, README). They are not converted until the master decides; nothing is
 # changed silently.
-DRIFT_HOLD: dict = {}      # B1-F03 and B4-F226 released 2026-12-22; B2-F102 released 2026-12-23 (chat 03's 1cdda9bc)
+DRIFT_HOLD: dict = {      # B1-F03 and B4-F226 released 2026-12-22; B2-F102 released 2026-12-23 (chat 03's 1cdda9bc)
+    "B6-F250": "held: nfa_gdp's 2000-2019 history is the IMF API's latest (revised) values, served without a vintage "
+               "flag while the master decides its typing (chat 03, a844deb1); the catalogue reads first releases "
+               "only (columns.DECLARED_MEASURES), so it waits for the master's decision",
+}
 _SERVED_DOC = json.loads(SERVED_PATH.read_text()) if SERVED_PATH.exists() else {}
 CALENDARS = {c: (x["name"] if x["kind"] == "event" else "feat:notice")
              for c, x in _SERVED_DOC.get("calendars", {}).items()

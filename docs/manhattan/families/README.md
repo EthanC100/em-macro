@@ -44,22 +44,22 @@ Two executable counts are shown: with each hypothesis's **declared** bindings (i
 
 | density | families | hypotheses | variants | executables, declared | executables, campaign | declared bindings per variant | variants per hypothesis | median m (max) | sqrt(2 ln m) at the median |
 |---|---|---|---|---|---|---|---|---|---|
-| coarse | 297 | 391 | 9,366 | 71,460 | 571,680 | 7.63 | 24.0 | 24 (192) | 2.52 |
-| coarse without the 10 weakest | 287 | 379 | 9,128 | 69,816 | 558,528 | 7.65 | 24.1 | 24 (192) | 2.52 |
-| dense | 297 | 391 | 20,679 | 148,314 | 1,186,512 | 7.17 | 52.9 | 60 (360) | 2.86 |
-| dense without the 10 weakest | 287 | 379 | 20,165 | 144,870 | 1,158,960 | 7.18 | 53.2 | 60 (360) | 2.86 |
-| cap 200 | 297 | 391 | 26,949 | 187,194 | 1,497,552 | 6.95 | 68.9 | 60 (600) | 2.86 |
-| cap 200 without the 10 weakest | 287 | 379 | 26,357 | 183,282 | 1,466,256 | 6.95 | 69.5 | 60 (600) | 2.86 |
+| coarse | 297 | 392 | 9,390 | 71,604 | 572,832 | 7.63 | 24.0 | 24 (192) | 2.52 |
+| coarse without the 10 weakest | 287 | 380 | 9,152 | 69,960 | 559,680 | 7.64 | 24.1 | 24 (192) | 2.52 |
+| dense | 297 | 392 | 20,739 | 148,674 | 1,189,392 | 7.17 | 52.9 | 60 (360) | 2.86 |
+| dense without the 10 weakest | 287 | 380 | 20,225 | 145,230 | 1,161,840 | 7.18 | 53.2 | 60 (360) | 2.86 |
+| cap 200 | 297 | 392 | 27,009 | 187,554 | 1,500,432 | 6.94 | 68.9 | 60 (600) | 2.86 |
+| cap 200 without the 10 weakest | 287 | 380 | 26,417 | 183,642 | 1,469,136 | 6.95 | 69.5 | 60 (600) | 2.86 |
 
-**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 297 families, 20,679 variants (= primary executables), **1,186,512 executables** under `m02-bind/1`, about 57 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
+**As decided (02-D1 dense, 02-D2 bindings, 02-D15 no pre-cutting):** 297 families, 20,739 variants (= primary executables), **1,189,392 executables** under `m02-bind/1`, about 57 bindings per variant. Primary executables are 1.7% of the total; the rest are compute-only robustness runs. New batches add to this.
 
-**Levers from the dense set without the 10 weakest, declared bindings** (287 families, 20,165 variants, 144,870 executables). Each lever is applied alone.
+**Levers from the dense set without the 10 weakest, declared bindings** (287 families, 20,225 variants, 145,230 executables). Each lever is applied alone.
 
 | lever | what reaching about 1,000,000 takes | variants per family (m) | evidential cost | compute per 1M |
 |---|---|---|---|---|
-| (a) more families | 1,982 families at 505 executables each, so 1,695 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
-| (b) denser grids | 367 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 183,282 | on average about 485 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
-| (c) more bindings | 50 bindings per variant at dense (38 at the cap), against 7.2 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
+| (a) more families | 1,977 families at 506 executables each, so 1,690 more | unchanged (median 60) | none per family; each new family is a new screening unit, and weak ones dilute the batch (S13 E4) | see below |
+| (b) denser grids | 366 variants per hypothesis, above the cap of 200 (`manhattan.spec.MAX_GRID`); at the cap the ladders give 183,642 | on average about 485 per family (sqrt(2 ln m) 3.52 against 2.86 now) | the within-family bar rises: S13 E1b puts the single-variant Sharpe ratio needed at 0.94 alone, 1.53 at m = 200 and 1.92 at m = 51,214. It needs a protocol-level change of the cap | see below |
+| (c) more bindings | 49 bindings per variant at dense (38 at the cap), against 7.2 now | unchanged | none under 02-D2 (only the primary binding enters a portfolio); needs cost and sizing registry entries, and any axis outside universe, cost and sizing (such as execution lag) needs a change to the executable schema | see below |
 
 Compute per one million executables, whichever lever produces them:
 
@@ -913,26 +913,27 @@ changes it.
 are unserved as licensed in chat 03's catalogue, and the converter now says so. That moves 11,904 executables from
 "temporary" to "never servable (licensed)".
 
-**Coverage of batches 1 to 8 (served refs at chat 03's 0b7d10e0), today:**
+**Coverage of batches 1 to 8 (served refs at chat 03's a844deb1), today:**
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 391 | 225 | 57.5% |
-| variants | 20,679 | 12,290 | 59.4% |
-| executables | 1,186,512 | 683,520 | 57.6% |
+| hypotheses | 392 | 225 | 57.4% |
+| variants | 20,739 | 12,302 | 59.3% |
+| executables | 1,189,392 | 681,792 | 57.3% |
 
-190 families, 272 HTE specs, 46,368 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+190 families, 271 HTE specs, 46,272 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | awaiting re-export (US curve, CGB, FGBS; C, W, RC, XT, ZO, DC, OJ) | 120 | 311,664 |
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| declared series unserved: manual capture | 28 | 53,424 |
+| declared series unserved: manual capture | 27 | 50,544 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 16 | 36,192 |
 | declared series unserved: licensed | 8 | 15,792 |
+| declared series with no point-in-time source (02-D27) | 3 | 9,600 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| declared series with no point-in-time source (02-D27) | 2 | 6,720 |
 | record calendar structurally unservable (chat 03) | 3 | 4,656 |
+| held: nfa_gdp's 2000-2019 history is the IMF API's latest (revised) values, served without a vintage flag while the master decides its typing (chat 03, a844deb1); the catalogue reads first releases only (columns.DECLARED_MEASURES), so it waits for the master's decision | 2 | 4,608 |
 | declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
 | declared series unserved: not captured | 3 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
@@ -942,37 +943,44 @@ are unserved as licensed in chat 03's catalogue, and the converter now says so. 
 
 | | total | convertible today | share |
 |---|---|---|---|
-| hypotheses | 391 | 312 | 79.8% |
-| variants | 20,679 | 17,203 | 83.2% |
-| executables | 1,186,512 | 970,128 | 81.8% |
+| hypotheses | 392 | 312 | 79.6% |
+| variants | 20,739 | 17,215 | 83.0% |
+| executables | 1,189,392 | 968,400 | 81.4% |
 
-243 families, 383 HTE specs, 65,208 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
+243 families, 382 HTE specs, 65,112 HTE candidates (HTE's own bindings: c1/c2 x equal/unit_risk).
 
 | not convertible: reason | hypothesis-universes | executables |
 |---|---|---|
 | EM swaps: no HTE domain (03-D9) | 19 | 58,944 |
-| declared series unserved: manual capture | 30 | 58,608 |
+| declared series unserved: manual capture | 29 | 55,728 |
 | not in the Norgate subscription (JB, ALI, AH, LBS) | 18 | 44,832 |
 | declared series unserved: licensed | 13 | 27,024 |
+| declared series with no point-in-time source (02-D27) | 3 | 9,600 |
 | long-history engine only (02-D24): history exceeds HTE's warm-up | 3 | 6,912 |
-| declared series with no point-in-time source (02-D27) | 2 | 6,720 |
 | record calendar structurally unservable (chat 03) | 3 | 4,656 |
+| held: nfa_gdp's 2000-2019 history is the IMF API's latest (revised) values, served without a vintage flag while the master decides its typing (chat 03, a844deb1); the catalogue reads first releases only (columns.DECLARED_MEASURES), so it waits for the master's decision | 2 | 4,608 |
 | declared series never published at source (CFTC: no TFF for SEK, NOK) | 2 | 3,312 |
 | declared series unserved: not captured | 3 | 2,880 |
 | declared series unserved: no free fixing | 2 | 1,536 |
 | declared series unserved: no adapter | 1 | 960 |
 
-**Registered total.** 02-D26 and 02-D27 register four SR/1 restricted hypotheses (B1-F09 and B8-F295 on
-U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~SR1[-COP], which was
-~SR1[-COP-THB] until chat 03 served current_account:TH from BOT vintages at 0b7d10e0, the restriction narrowing by
-itself): 391 hypotheses, 20,679 variants, **1,186,512** executables registered; 388 hypotheses, 20,535 variants
-and 1,179,600 executables screened (B7-F270 excluded).
+**Registered total.** 02-D26 and 02-D27 register five SR/1 restricted hypotheses (B1-F09 and B8-F295 on
+U_G10FX9~SR1[-NOK-SEK]; B2-F54 on U_EMFX_IT10~SR1[-THB]; B2-F53 on U_EMFX_IT10~SR1[-COP], narrowed by itself from
+~SR1[-COP-THB] when chat 03 served current_account:TH; B4-F217 on U_CBBS5~SR1[-GBP], once chat 03 typed the BoE
+balance sheet no_pit_source at a844deb1): 392 hypotheses, 20,739 variants, **1,189,392** executables registered;
+389 hypotheses, 20,595 variants and 1,182,480 executables screened (B7-F270 excluded).
 
-**HTE-servable ceiling once every temporary block clears:** 1,186,512 − 206,592 (never servable: EM swaps 58,944;
-manual capture 58,608; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656 (index
-inclusions, syndications); the SR/1 parents of the four restricted hypotheses 10,032 (not_published 3,312,
-no_pit_source 6,720), which run restricted instead and so are screenable through SR/1; no free fixing or adapter
-2,496) − 6,912 (long-history engine) = **973,008**.
+**HTE-servable ceiling once every temporary block and hold clears:** 1,189,392 − 206,592 (never servable: EM swaps
+58,944; manual capture 55,728; outside the subscription 44,832; licensed 27,024; structural record calendars 4,656;
+the SR/1 parents of the five restricted hypotheses 12,912 (not_published 3,312, no_pit_source 9,600), which run
+restricted instead and so are screenable through SR/1; no free fixing or adapter 2,496) − 6,912 (long-history
+engine) = **975,888**. Of it, 2,880 wait for rate_diff_2y (B1-F11) and 4,608 are held: B6-F250 reads nfa_gdp, whose
+2000-2019 history is served from the IMF API's revised values while the master decides its vintage typing.
+
+**Declared measures pinned for chat 03** (`columns.DECLARED_MEASURES`, no identity change): cleveland_nowcast
+(headline CPI, current quarter, q/q annualised), jp_mof_flows (residents' medium/long-term foreign bonds),
+drought_monitor (D1-D4 production-area share, week-on-week change; winter wheat), nfa_gdp (net IIP over four-quarter
+USD GDP, first releases).
 
 **Vintage guard (master, 2026-12-23).** Any ref chat 03 flags "latest-only…" is refused unless its flag is one of
 the master's exemptions (`VINTAGE_EXEMPTIONS`, in every manifest): "price-based, low-revision" (IMF CTOT),
@@ -1039,10 +1047,11 @@ U_G10FX9 (3,312 executables) move from converting to never servable, which is th
 928,320 after the re-export (and from 645,024 to 641,712 today). Their other universes are unaffected. 02-D26 (above) restricts them to
 U_G10FX9~SR1[-NOK-SEK] once chat 03 types the two refs not_published.
 
-**The 2,880 temporarily blocked executables after the re-export:**
+**The 7,488 executables still blocked after the re-export:**
 
 | executables | blocker | families | what unblocks it |
 |---|---|---|---|
+| 4,608 | held: nfa_gdp history is revised (latest-only) values with no vintage flag yet | B6-F250 | the master's decision on its typing (chat 03) |
 | 2,880 | `rate_diff_2y` not captured: NZ (G10FX9) and the keyed or unfound EM sources | B1-F11 | RBNZ B2 download; the free keys (Ethan) |
 
 Groups from master's list that are not temporary here:

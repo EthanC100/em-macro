@@ -21,8 +21,8 @@ Mapping version `m02-map/1`; catalogue SHA-256 `a6e6a9c02f24a43e3223054269aada4a
 
 ## Batches 1 to 6 together: duplicates and mirrors across batches
 
-- **coarse**: 259 families, 259 scientific classes, 487824 executables. Economic duplicates: none. Mirror pairs: none.
-- **dense**: 259 families, 259 scientific classes, 1021296 executables. Economic duplicates: none. Mirror pairs: none.
+- **coarse**: 259 families, 259 scientific classes, 488976 executables. Economic duplicates: none. Mirror pairs: none.
+- **dense**: 259 families, 259 scientific classes, 1024176 executables. Economic duplicates: none. Mirror pairs: none.
 
 Near relations that are not exact (shared drivers, anchors or calendars on different instruments, parent families) are named on each card and are not merged (02-D6).
 
@@ -69,22 +69,22 @@ Near relations that are not exact (shared drivers, anchors or calendars on diffe
 
 ## Campaign plan with batches 1 to 6 authored (a plan, not a count)
 
-**coarse** (`m02-plan/1`): authored 259 families and 487824 executables of a planned 410 and 985000.
+**coarse** (`m02-plan/1`): authored 259 families and 488976 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 58 | 145824 |
+| fx_daily | 110 | 275000 | 58 | 146976 |
 | dm_rates_daily | 70 | 175000 | 54 | 116928 |
 | em_rates_daily | 60 | 150000 | 12 | 31776 |
 | commodities_daily | 110 | 275000 | 113 | 166032 |
 | gold_daily | 20 | 50000 | 22 | 27264 |
 | equities (TE and NT catalogues, authored elsewhere) | 40 | 60000 | 0 | 0 |
 
-**dense** (`m02-plan/1`): authored 259 families and 1021296 executables of a planned 410 and 985000.
+**dense** (`m02-plan/1`): authored 259 families and 1024176 executables of a planned 410 and 985000.
 
 | domain | planned families | planned executables | authored families | authored executables |
 |---|---|---|---|---|
-| fx_daily | 110 | 275000 | 58 | 268128 |
+| fx_daily | 110 | 275000 | 58 | 271008 |
 | dm_rates_daily | 70 | 175000 | 54 | 251520 |
 | em_rates_daily | 60 | 150000 | 12 | 52608 |
 | commodities_daily | 110 | 275000 | 113 | 389232 |

@@ -162,13 +162,13 @@
    "reference": "UNVERIFIED: H.4.1, ECB weekly financial statement, BoJ accounts, BoE and SNB monthly data; GDP as first released before each observation"
   },
   "description": "total assets of the Fed, ECB, BoJ, BoE and SNB, each as a share of its GDP as first released before the observation (point-in-time, never revised GDP); columns per central bank and relative to the Fed",
-  "executables": 4800,
+  "executables": 7680,
   "families": [
    "B4-F216",
    "B4-F217"
   ],
   "frequency": "weekly",
-  "hypothesis_universes": 2,
+  "hypothesis_universes": 3,
   "keys": [
    "cb_balance_sheets:boe_rel",
    "cb_balance_sheets:boj_rel",
