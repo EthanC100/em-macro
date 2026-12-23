@@ -60,7 +60,7 @@ a protected path.
   - The User-Agent names the client (`manhattan-forward-capture/1`). FRED refuses unknown agents, so its plans send
     Python's own. No plan imitates a browser.
 
-## 3. Every source, ranked by the executables that read it (regenerated after chunk 3, 23 December 2026)
+## 3. Every source, ranked by the executables that read it (regenerated after chunk 4, 23 December 2026)
 
 Gaps are marked **gap**. "A person" lists what the person does and how often.
 
@@ -111,7 +111,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 3,888 | `cpc_hdd` | adapter | **gap** | to find: the archive's weekly-states folder lists no current year and degree_days/hfstwpws.txt is a 2008 forecast; the current weekly summary's location is not yet located |  |
 | 3,840 | `dane_emm` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (ops.dane_emm reads each release's annex; the page links the new one) |  |
 | 3,840 | `energy_events` | manual | a person (per event) |  | capture each DoE SPR notice of sale and BSEE storm shut-in report when issued (a few a year) |
-| 3,840 | `nyfed_pd` | none | **gap** | to build: the NY Fed primary dealer statistics API to wide_table (layout unverified) |  |
+| 3,840 | `nyfed_pd` | adapter | automatic (live-checked) |  |  |
 | 3,744 | `us_release_calendar` | adapter | automatic (live-checked) |  | CPI and employment release dates (ust_announcement kinds cpi, employment): each December, enter BLS's next-year schedule, until a free FRED key lets the releases API do it |
 | 3,456 | `cpc_oni` | fetch | automatic (live-checked) |  |  |
 | 3,456 | `usdm_drought` | fetch | **gap** | to verify: the USDM statistics service's crop-area CSV and its columns (the source's layout is UNVERIFIED) |  |
@@ -121,7 +121,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 3,072 | `china_events` | manual | a person (per event) |  | capture each China reserve cotton auction notice and GACC's annual release calendar (published each December) |
 | 2,880 | `alfred_cpi` | fetch_convert | automatic (live-checked) |  |  |
 | 2,880 | `alfred_unrate` | fetch_convert | automatic (live-checked) |  |  |
-| 2,880 | `atl_gdpnow` | none | **gap** | to build: a converter from GDPTrackingModelDataAndForecasts.xlsx to canonical_vintage |  |
+| 2,880 | `atl_gdpnow` | fetch_convert | automatic (live-checked) |  |  |
 | 2,880 | `cpi_vintages` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (the US rows can come from ALFRED as alfred_cpi does; other countries need their statistics offices' release pages) |  |
 | 2,880 | `fred_wshosho` | fetch_convert | automatic (live-checked) |  |  |
 | 2,880 | `gacc_imports` | none | **gap** | to build: no forward adapter; the historical file is a canonical CSV assembled for the real run (GACC's site refuses scripts) |  |
@@ -238,6 +238,7 @@ captured automatically:
 | chunk 1: TreasuryDirect converter, cb_decisions, FOMC calendar, BIS policy rates | 378,000 (44) | 133,056 (28) | 68,976 (10) | 65.2% |
 | chunk 2: treasury_ops, SNB sight deposits (cube snbgwdchfsgw, TG), Bundesbank 10-year (us_de_10y now UST 10y - Bund 10y), GPR daily, bot_ca | 394,176 (48) | 116,880 (24) | 68,976 (10) | 68.0% |
 | chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
+| chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

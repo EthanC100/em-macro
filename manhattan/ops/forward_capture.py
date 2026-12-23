@@ -221,7 +221,48 @@ def cleveland_json(raw: bytes, seen: date) -> bytes:                            
     return out.getvalue().encode()
 
 
-CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
+def gdpnow_xlsx(raw: bytes, seen: date) -> bytes:                                  # noqa: ARG001
+    """The Atlanta Fed's GDPNow workbook (GDPTrackingModelDataAndForecasts.xlsx) as ``canonical_vintage`` rows
+    ``gdpnow`` (period = the quarter's first day, released on its forecast date): every row of ``TrackingArchives``
+    (Forecast Date, Quarter being forecasted, ..., GDP Nowcast) and the current quarter's ``TrackingHistory``
+    (forecast dates across the first row, the ``GDP`` row's values). ``public_from`` drops what predates launch."""
+    import openpyxl
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        arch = list(wb["TrackingArchives"].iter_rows(values_only=True))
+        hist = list(wb["TrackingHistory"].iter_rows(values_only=True))
+    except Exception as e:                                                       # noqa: BLE001
+        raise V.VintageError(f"format: not the GDPNow workbook ({type(e).__name__})") from None
+    head = [str(x).strip() if x is not None else "" for x in arch[0]]
+    if "Forecast Date" not in head or "GDP Nowcast" not in head:
+        raise V.VintageError("format: TrackingArchives without Forecast Date / GDP Nowcast")
+    fi, qi, gi = head.index("Forecast Date"), head.index("Quarter being forecasted"), head.index("GDP Nowcast")
+    rows = {}
+
+    def qstart(qend) -> date:
+        return date(qend.year, qend.month - 2, 1)
+    for r in arch[1:]:
+        if isinstance(r[fi], datetime) and isinstance(r[qi], datetime) and isinstance(r[gi], (int, float)):
+            rows[(qstart(r[qi].date()), r[fi].date())] = float(r[gi])
+    title = next((str(r[0]) for r in hist if r and r[0] and "nowcast and components for" in str(r[0])), "")
+    m = re.search(r"for (\d{4})q([1-4])", title)
+    gdp = next((r for r in hist if r and r[0] == "GDP"), None)
+    dates = next((r for r in hist if r and any(isinstance(x, datetime) for x in r)), None)
+    if not (m and gdp and dates):
+        raise V.VintageError("format: TrackingHistory without its quarter, dates or GDP row")
+    q = date(int(m.group(1)), 3 * int(m.group(2)) - 2, 1)
+    for d, v in zip(dates, gdp):
+        if isinstance(d, datetime) and isinstance(v, (int, float)):
+            rows[(q, d.date())] = float(v)
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    for (p, d), v in sorted(rows.items()):
+        w.writerow(["gdpnow", p.isoformat(), repr(v), d.isoformat()])
+    return out.getvalue().encode()
+
+
+CONVERTERS: dict[str, Callable[[bytes, date], bytes]] = {"gdpnow": gdpnow_xlsx, "cleveland": cleveland_json,"fredgraph": fredgraph_to_realtime, "unzip": unzip_single,
                                                          "treasurydirect": treasurydirect_to_fiscaldata,
                                                          "semicolon": semicolon_csv, "gpr_xls": gpr_xls}
 
@@ -333,7 +374,35 @@ def build_nbs_pmi(fetch, asof: date) -> bytes:
     return out.getvalue().encode()
 
 
-BUILDERS: dict = {"nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
+PD_BREAK = "SBN2024"
+PD_COUPONS = ("PDPOSGSC-L2", "PDPOSGSC-G2L3", "PDPOSGSC-G3L6", "PDPOSGSC-G6L7", "PDPOSGSC-G7L11", "PDPOSGSC-G11L21",
+              "PDPOSGSC-G21")
+
+
+def build_nyfed_pd(fetch, asof: date) -> bytes:
+    """``nyfed_pd`` going forward: primary dealers' net outright positions in Treasury coupons (TIPS excluded), the
+    sum of the seven maturity buckets of the current series break (``PD_BREAK``), per Wednesday as-of date, from the
+    NY Fed markets API (millions USD). A week missing any bucket is left out; a new series break makes the keys
+    vanish, so the capture fails closed (``missing``) until the plan names the new break."""
+    import json
+    by: dict = {}
+    for key in PD_COUPONS:
+        js = json.loads(fetch(f"https://markets.newyorkfed.org/api/pd/get/{PD_BREAK}/timeseries/{key}.json", ())
+                        .decode("utf-8"))
+        for o in (js.get("pd") or {}).get("timeseries") or []:
+            v = str(o.get("value", "")).strip()
+            if v not in ("", "*"):
+                by.setdefault(o["asofdate"][:10], {})[key] = float(v)
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["As Of Date", "primary_dealer_positions"])
+    for d, vals in sorted(by.items()):
+        if len(vals) == len(PD_COUPONS):
+            w.writerow([d, repr(sum(vals.values()))])
+    return out.getvalue().encode()
+
+
+BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca}
 
@@ -511,16 +580,18 @@ FORWARD: dict[str, Plan] = {
                               ("https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/"
                                "nowcast_quarter.json?sc_lang=en",), convert="cleveland", max_age_days=120,
                               expect=("cleveland_nowcast",)),
-    "atl_gdpnow": Plan("atl_gdpnow", "none", "nightly",
-                       needs="to build: a converter from GDPTrackingModelDataAndForecasts.xlsx to canonical_vintage"),
+    "atl_gdpnow": Plan("atl_gdpnow", "fetch_convert", "nightly",
+                       ("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
+                        "gdpnow/GDPTrackingModelDataAndForecasts.xlsx",), convert="gdpnow", max_age_days=120,
+                       expect=("gdpnow",)),
     "nbs_pmi": Plan("nbs_pmi", "adapter", "nightly", builder="nbs_pmi", max_age_days=75,
                     expect=("nbs_pmi",)),
     "nyfed_acm": Plan("nyfed_acm", "none", "weekly",
                       needs="to find: the NY Fed moved the ACM file (ACMTermPremium.xls now answers an HTML page) to "
                             "an interactive page (research/data_indicators/term-premia-tabs); its data endpoint is "
                             "not yet located"),
-    "nyfed_pd": Plan("nyfed_pd", "none", "weekly",
-                     needs="to build: the NY Fed primary dealer statistics API to wide_table (layout unverified)"),
+    "nyfed_pd": Plan("nyfed_pd", "adapter", "weekly", builder="nyfed_pd", max_age_days=21,
+                     expect=("primary_dealer_positions",)),
     "gpr_daily": Plan("gpr_daily", "fetch_convert", "nightly",
                       ("https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",), convert="gpr_xls",
                       max_age_days=10),
@@ -682,7 +753,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "nbs_pmi", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",

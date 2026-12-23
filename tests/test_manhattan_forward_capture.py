@@ -273,3 +273,42 @@ def test_the_nbs_builder_reads_each_pmi_release_on_the_list():
     assert V.parse_vintage(V.SOURCES["nbs_pmi"], raw) == [("nbs_pmi", date(2026, 11, 1), 49.4, date(2026, 12, 1))]
     with pytest.raises(V.VintageError):
         FC.build_nbs_pmi(lambda u, h: b"<html>redesigned</html>", date(2026, 12, 22))
+
+
+def test_the_gdpnow_workbook_becomes_dated_nowcasts():
+    import io as _io
+    from datetime import datetime as dt
+
+    import openpyxl
+    wb = openpyxl.Workbook()
+    a = wb.active
+    a.title = "TrackingArchives"
+    a.append(["Forecast Date", "Quarter being forecasted", "PCE", "GDP Nowcast"])
+    a.append([dt(2019, 5, 1), dt(2019, 6, 30), 4.5, 1.1])
+    h = wb.create_sheet("TrackingHistory")
+    h.append([None, None, dt(2019, 7, 31), dt(2019, 8, 1)])
+    h.append(["Evolution of GDP nowcast and components for 2019q3", None, None, None])
+    h.append(["GDP", "GDP Nowcast", 1.9, 2.0])
+    buf = _io.BytesIO()
+    wb.save(buf)
+    raw = FC.gdpnow_xlsx(buf.getvalue(), date(2019, 8, 2))
+    assert V.parse_vintage(V.SOURCES["atl_gdpnow"], raw) == [
+        ("gdpnow", date(2019, 4, 1), 1.1, date(2019, 5, 1)), ("gdpnow", date(2019, 7, 1), 1.9, date(2019, 7, 31)),
+        ("gdpnow", date(2019, 7, 1), 2.0, date(2019, 8, 1))]
+    with pytest.raises(V.VintageError):
+        FC.gdpnow_xlsx(b"<html/>", date(2019, 8, 2))
+
+
+def test_primary_dealer_coupon_positions_are_the_sum_of_the_seven_buckets():
+    import json
+
+    def fetch(u, h):
+        key = u.rsplit("/", 1)[1][:-5]
+        pts = [{"asofdate": "2026-12-09", "keyid": key, "value": "10"}]
+        if key != "PDPOSGSC-G21":
+            pts.append({"asofdate": "2026-12-16", "keyid": key, "value": "20"})       # one bucket not yet out
+        return json.dumps({"pd": {"timeseries": pts}}).encode()
+    raw = FC.build_nyfed_pd(fetch, date(2026, 12, 22))
+    assert V.parse_vintage(V.SOURCES["nyfed_pd"], raw) == [("primary_dealer_positions", date(2026, 12, 9), 70.0,
+                                                             None)]
+    assert len(FC.PD_COUPONS) == 7
