@@ -16,7 +16,8 @@ python norgate_reexport.py               # the real run: about 30-50 minutes, mo
 
 The defaults are the 2026-12 additions (`--markets additions`, folder `<YYYY-MM>_additions`), the export root
 `C:\norgate-export` and the clone `C:\horizons-norgate\em-macro-data` (on a Mac: `~/norgate-export` and
-`~/data/em-macro-data`). Change them with `--name`, `--out-root` and `--data-repo`.
+`~/data/em-macro-data`). Change them with `--name`, `--out-root` and `--data-repo`. `--name` must look like
+`2026-12_additions`: `YYYY-MM_` followed by lower-case letters, digits or `_`. Anything else stops before any step.
 
 ## What it does, in order
 
@@ -37,7 +38,7 @@ The defaults are the 2026-12 additions (`--markets additions`, folder `<YYYY-MM>
    ```
 
    - Type `y` to commit and push.
-   - Anything else undoes the copy, leaving the clone exactly as it was. The export folders stay under the export
+   - Anything else, including Ctrl-C or a closed input, undoes the copy, leaving the clone exactly as it was. The export folders stay under the export
      root, so you can run it again later.
 
 If any step fails, it stops with a line starting `STOPPED:` that says what to do. Nothing is pushed.
@@ -46,7 +47,9 @@ If any step fails, it stops with a line starting `STOPPED:` that says what to do
 
 The push uses the clone's own git credentials. On the server, first set up the token as in
 `docs/infra/norgate_pipeline.md`, "Rerunning" step 4: `GIT_TOKEN` from Parameter Store, plus the `askpass.cmd`
-file. Delete `askpass.cmd` afterwards as that step says. The script never reads or prints a token.
+file. Delete `askpass.cmd` afterwards as that step says. The script never reads or prints a token. Every pull and
+push it makes passes `-c credential.helper=`, so Git for Windows' credential manager never stores the token. It
+finds git on PATH, or at `C:\Program Files\Git\cmd\git.exe`.
 
 ## Afterwards
 

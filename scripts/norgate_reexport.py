@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -71,11 +72,44 @@ def default_paths() -> tuple[Path, Path]:
     return Path.home() / "norgate-export", Path.home() / "data" / "em-macro-data"
 
 
+NAME_RE = re.compile(r"^\d{4}-\d{2}_[a-z0-9_]+$")     # chat 04's R2: e.g. 2026-12_additions
+WINDOWS_GIT = Path(r"C:\Program Files\Git\cmd\git.exe")
+_GIT: list = []                                     # the resolved git executable (chat 04's R4)
+
+
+def git_exe() -> str:
+    """git, resolved explicitly: on PATH, else Git for Windows' default install; STOPPED when neither exists."""
+    if not _GIT:
+        found = shutil.which("git") or (str(WINDOWS_GIT) if WINDOWS_GIT.exists() else None)
+        if found is None:
+            raise Stop("git is not installed here (not on PATH, and not at C:\\Program Files\\Git\\cmd\\git.exe). "
+                       "Install Git for Windows (git-scm.com) or add git to PATH, then run this again.")
+        _GIT.append(found)
+    return _GIT[0]
+
+
 def git(repo: Path, *args: str, check: bool = True) -> str:
-    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    r = subprocess.run([git_exe(), "-C", str(repo), *args], capture_output=True, text=True)
     if check and r.returncode != 0:
         raise Stop(f"git {' '.join(args)} failed in {repo}: {r.stderr.strip()[:300]}")
     return r.stdout
+
+
+def git_remote(repo: Path, *args: str):
+    """A git call that talks to the remote (pull, push, fetch, ls-remote): always with ``-c credential.helper=``,
+    so Git for Windows' credential manager never stores the askpass token (docs/infra/norgate_pipeline.md; chat
+    04's R1)."""
+    return subprocess.run([git_exe(), "-C", str(repo), "-c", "credential.helper=", *args], capture_output=True,
+                          text=True)
+
+
+def safe_rmtree(path: Path, inside: Path) -> None:
+    """Remove ``path`` only if its resolved form is strictly inside the resolved ``inside`` (chat 04's R2)."""
+    p, root = Path(path).resolve(), Path(inside).resolve()
+    if p == root or root not in p.parents:
+        raise Stop(f"Refusing to delete {p}: it is not inside {root}. Nothing was deleted; check --out-root and "
+                   "--name.")
+    shutil.rmtree(p)
 
 
 def _remote_url(repo: Path) -> str:
@@ -124,6 +158,7 @@ def preflight(nd, out_root: Path, name: str, data_repo: Path, log: Log, today: d
         raise Stop(f"Only {gb:.1f} GB free under {out_root}; the export needs at least {MIN_FREE_GB:.0f} GB. Free some "
                    "space (old folders under the export root can go once they are in em-macro-data), then run again.")
     log(f"   ok  {gb:.0f} GB free under {out_root}")
+    log(f"   ok  git at {git_exe()}")
     for p in (out_root, data_repo):
         pub = _public_checkout(p)
         if pub is not None:
@@ -142,8 +177,7 @@ def preflight(nd, out_root: Path, name: str, data_repo: Path, log: Log, today: d
     if git(data_repo, "status", "--porcelain").strip():
         raise Stop(f"The em-macro-data clone has uncommitted changes. Look at them with  git -C {data_repo} status  "
                    "and commit or discard them first; this script only pushes its own new folders.")
-    r = subprocess.run(["git", "-C", str(data_repo), "pull", "--ff-only", "--quiet", "origin", "main"],
-                       capture_output=True, text=True)
+    r = git_remote(data_repo, "pull", "--ff-only", "--quiet", "origin", "main")
     if r.returncode != 0:
         raise Stop("Could not update the em-macro-data clone (git pull). Check the network and your GitHub access to "
                    f"em-macro-data, then run again. git said: {r.stderr.strip()[:200]}")
@@ -159,12 +193,12 @@ def preflight(nd, out_root: Path, name: str, data_repo: Path, log: Log, today: d
 
 # ---------------------------------------------------------------------------------------------- 2-3. export, metadata
 
-def run_export(command: str, markets: str, out: Path, log: Log, runner=None) -> None:
+def run_export(command: str, markets: str, out: Path, log: Log, runner=None, out_root: Path | None = None) -> None:
     """``norgate_export.py <command> --markets <group> --out <out>`` in a fresh interpreter (-I, as the documented
     steps run it). Its stdout (market statuses, file counts; no prices) goes to the log."""
     cmd = [sys.executable, "-I", str(HERE / "norgate_export.py"), command, "--markets", markets, "--out", str(out)]
-    if out.exists():
-        shutil.rmtree(out)                       # a half-written folder from an earlier attempt, on this machine only
+    if out.exists():                             # a half-written folder from an earlier attempt, on this machine only
+        safe_rmtree(out, out_root if out_root is not None else out.parent)
     r = (runner or _subprocess)(cmd)
     for line in (r.stdout or "").splitlines():
         log(f"     {line}")
@@ -210,18 +244,20 @@ def offer_push(out: Path, meta: Path, name: str, data_repo: Path, log: Log, ask=
     stat = git(data_repo, "diff", "--cached", "--shortstat").strip()
     files = len(git(data_repo, "diff", "--cached", "--name-only").splitlines())
     log(f"   staged: {files} files in norgate/{name} and norgate/{name}_metadata ({stat})")
-    answer = (ask("   push to em-macro-data? [y/N] ") or "").strip().lower()
+    try:
+        answer = (ask("   push to em-macro-data? [y/N] ") or "").strip().lower()
+    except (EOFError, KeyboardInterrupt):                    # chat 04's R3: no answer is N, with full clean-up
+        answer = ""
     log(f"   answer: {answer or '(none)'}")
     if answer != "y":
         git(data_repo, "reset", "--quiet", "--", *[str(d.relative_to(data_repo)) for d in dests])
         for d in dests:
-            shutil.rmtree(d)
+            safe_rmtree(d, data_repo / "norgate")
         log("   Not pushed. The em-macro-data clone is back as it was; the export folders stay under the export "
             "root, and you can run this again later.")
         return False
     git(data_repo, "commit", "--quiet", "-m", f"Norgate export {name} (+ metadata), checked PASS")
-    r = subprocess.run(["git", "-C", str(data_repo), "push", "--quiet", "origin", "main"], capture_output=True,
-                       text=True)
+    r = git_remote(data_repo, "push", "--quiet", "origin", "main")
     if r.returncode != 0:
         raise Stop("The commit is made locally but the push failed. Check your GitHub access to em-macro-data, then "
                    f"run:  git -C {data_repo} push origin main   (git said: {r.stderr.strip()[:200]})")
@@ -249,7 +285,11 @@ def main(argv=None, nd=None, runner=None, checker=None, ask=input, today=None, f
     ap.add_argument("--dry-run", action="store_true", help="preflight, then print the steps without running them")
     a = ap.parse_args(argv)
     today = today or dt.date.today()
-    name = a.name or f"{today:%Y-%m}_{a.markets}"
+    name = a.name if a.name is not None else f"{today:%Y-%m}_{a.markets}"
+    if not NAME_RE.fullmatch(name):                         # chat 04's R2: before anything touches a path
+        print(f"STOPPED: --name '{name}' is not a folder name like 2026-12_additions (YYYY-MM_ then lower-case "
+              "letters, digits or _). Nothing was done.")
+        return 1
     out, meta = a.out_root / name, a.out_root / f"{name}_metadata"
     log = Log(None if a.dry_run else a.out_root / f"{name}_reexport_log.txt")
     log(f"Norgate re-export {name}  ({dt.datetime.now():%Y-%m-%d %H:%M}; markets: {a.markets}"
@@ -266,9 +306,9 @@ def main(argv=None, nd=None, runner=None, checker=None, ask=input, today=None, f
                 "and push")
             return 0
         log("2. Export (about 20-40 minutes)")
-        run_export("all", a.markets, out, log, runner)
+        run_export("all", a.markets, out, log, runner, a.out_root)
         log("3. Metadata (about 5-10 minutes)")
-        run_export("metadata", a.markets, meta, log, runner)
+        run_export("metadata", a.markets, meta, log, runner, a.out_root)
         run_check(out, meta, a.markets, log, checker)
         pushed = offer_push(out, meta, name, a.data_repo, log, ask)
         log("Done." + (" Tell the master chat the push is in, and stop the server if this is the AWS one."

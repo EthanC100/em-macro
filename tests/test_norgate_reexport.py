@@ -185,3 +185,77 @@ def test_an_export_error_stops_the_run(world):
     rc, _ = _main(world, runner=_runner(calls, fail="metadata"))
     assert rc == 1 and [c[3] for c in calls] == ["all", "metadata"]
     assert "norgate_export.py metadata stopped" in _log(world)
+
+
+# ---- chat 04's review of 979578b0 (R1-R4)
+
+def test_r1_every_remote_git_call_disables_the_credential_helper(world, monkeypatch):
+    seen = []
+    real = subprocess.run
+
+    def spy(cmd, *a, **k):
+        if cmd and str(cmd[0]).endswith("git") or (cmd and "git" in Path(str(cmd[0])).name):
+            seen.append(list(cmd))
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(R.subprocess, "run", spy)
+    rc, _ = _main(world, answer="y")
+    assert rc == 0
+    remote = [c for c in seen if {"pull", "push", "fetch", "ls-remote"} & set(c)]
+    assert {next(x for x in c if x in ("pull", "push", "fetch", "ls-remote")) for c in remote} == {"pull", "push"}
+    for c in remote:
+        i = c.index("-c")
+        assert c[i + 1] == "credential.helper=" and i < c.index(next(x for x in c if x in ("pull", "push")))
+
+
+@pytest.mark.parametrize("bad", ["../2026-12_x", "2026-12_Additions", "2026-12", "x_additions", "2026-12_a/b",
+                                 "2026-12_a\\..\\b", "C:/x", ""])
+def test_r2_name_is_validated_before_anything(world, bad, capsys):
+    calls = []
+    rc, _ = _main(world, "--name", bad, runner=_runner(calls))
+    assert rc == 1 and not calls and "STOPPED: --name" in capsys.readouterr().out
+    assert not world.root.exists()                                              # nothing created
+
+
+def test_r2_rmtree_refuses_paths_outside_their_root(tmp_path):
+    root = tmp_path / "exports"
+    (root / "a").mkdir(parents=True)
+    victim = tmp_path / "keep"
+    victim.mkdir()
+    for bad in (victim, root, root / ".." / "keep", tmp_path):
+        with pytest.raises(R.Stop, match="Refusing to delete"):
+            R.safe_rmtree(bad, root)
+    assert victim.exists()
+    R.safe_rmtree(root / "a", root)
+    assert not (root / "a").exists()
+
+
+@pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])
+def test_r3_no_answer_at_the_prompt_is_no_with_full_cleanup(world, exc):
+    head = _git("-C", str(world.repo), "rev-parse", "HEAD")
+
+    def ask(prompt):
+        raise exc()
+    rc = R.main(["--out-root", str(world.root), "--data-repo", str(world.repo)], nd=FakeND(), runner=_runner([]),
+                checker=_pass, ask=ask, today=TODAY, free_gb=lambda p: 50.0)
+    assert rc == 0
+    assert _git("-C", str(world.repo), "rev-parse", "HEAD") == head
+    assert not _git("-C", str(world.repo), "status", "--porcelain").strip()
+    assert not (world.repo / "norgate" / "2026-12_additions").exists() and "Not pushed" in _log(world)
+
+
+def test_r4_git_is_resolved_explicitly_or_stops(world, monkeypatch, tmp_path):
+    monkeypatch.setattr(R, "_GIT", [])
+    monkeypatch.setattr(R.shutil, "which", lambda name: None)
+    monkeypatch.setattr(R, "WINDOWS_GIT", tmp_path / "no" / "git.exe")
+    calls = []
+    rc, _ = _main(world, runner=_runner(calls))
+    assert rc == 1 and not calls and "git is not installed here" in _log(world)
+    fake = tmp_path / "Git" / "cmd" / "git.exe"
+    fake.parent.mkdir(parents=True)
+    fake.write_text("")
+    monkeypatch.setattr(R, "WINDOWS_GIT", fake)
+    monkeypatch.setattr(R, "_GIT", [])
+    assert R.git_exe() == str(fake)                                           # the Git for Windows default
+    monkeypatch.setattr(R, "_GIT", [])
+    monkeypatch.setattr(R.shutil, "which", lambda name: "/usr/bin/git")
+    assert R.git_exe() == "/usr/bin/git"
