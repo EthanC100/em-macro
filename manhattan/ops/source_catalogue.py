@@ -100,9 +100,17 @@ _fred("fred_mortgage30us", "MORTGAGE30US", "mortgage_30y", ("fred_housing",), "F
       "weekly")
 V._reg(V.ReleaseSource("usdm_drought", "US Drought Monitor (NDMC/USDA/NOAA)", "wide_table", "weekly", "period_end",
                        "us_fed_fx", ET, time(8, 30), 7, date_column="ValidStart", release_lag_days=2,
-                       families=("drought_monitor",),
-                       reference="USDM statistics CSV (area in drought by crop); map valid Tuesday, released "
-                                 "Thursday 08:30 ET: lag 2 days declared (UNVERIFIED)"))
+                       families=("drought_monitor",), layout_verified=True,
+                       series_map=(("corn", "drought_monitor:corn"), ("soybeans", "drought_monitor:soybeans"),
+                                   ("winter_wheat", "drought_monitor:wheat")),
+                       reference="USDA Ag in Drought (agindrought.unl.edu, the JSON its time-series page reads: "
+                                 "Home.aspx/ReturnCropsTimeSeriesM2020, United States, weekly from 4 January 2000): "
+                                 "percent of the crop's production area in D1-D4, served as the change on the week in "
+                                 "percentage points (this map minus the previous week's; chat 02's pin: corn, "
+                                 "soybeans, wheat = winter wheat). Period = the map's valid Tuesday; the map is "
+                                 "released Thursday 08:30 ET: lag 2 days. The history is computed on today's crop-area "
+                                 "weights (M2020), so rows held by the first capture are reconstructed. Checked live "
+                                 "23 December 2026 (newest map 15 December)"))
 _fred("fred_t10yie", "T10YIE", "breakeven_10y", ("fred_macro_daily",), "10-year breakeven inflation")
 _fred("fred_sofr", "SOFR", "sofr", ("fred_macro_daily",), "SOFR (from April 2018)")
 _fred("fred_iorb", "IORB", "iorb", ("fred_macro_daily",), "interest on reserve balances (from July 2021; IOER before)")

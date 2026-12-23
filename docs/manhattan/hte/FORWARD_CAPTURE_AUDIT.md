@@ -114,7 +114,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 3,840 | `nyfed_pd` | adapter | automatic (live-checked) |  |  |
 | 3,744 | `us_release_calendar` | adapter | automatic (live-checked) |  | CPI and employment release dates (ust_announcement kinds cpi, employment): each December, enter BLS's next-year schedule, until a free FRED key lets the releases API do it |
 | 3,456 | `cpc_oni` | fetch | automatic (live-checked) |  |  |
-| 3,456 | `usdm_drought` | fetch | **gap** | to verify: the USDM statistics service's crop-area CSV and its columns (the source's layout is UNVERIFIED) |  |
+| 3,456 | `usdm_drought` | adapter | automatic (live-checked) |  |  |
 | 3,360 | `issuance_events` | manual | a person (per event) |  | capture each sovereign eurobond pricing from the issuer's press release (about 1-4 a month) |
 | 3,360 | `nhc_events` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.nhc_landfalls reads the advisories; June-November) |  |
 | 3,168 | `fiscal_auctions` | fetch_convert | automatic (live-checked) |  |  |
@@ -201,7 +201,7 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
    - `gacc_imports` stays manual: GACC's site refuses scripts.
 8. **Small adapters with existing parsers:** `treasury_ops` 5,136, `us_release_calendar` 3,744,
    `nhc_events` 3,360, `usda_wasde` 2,400, `dmo_calendars` 960 (`cpc_hdd` and `cpc_cdd`, 3,888 each, and `dane_emm` 3,840 are automatic since chunk 5). Also
-   `buba_10y` 4,320 (semicolon CSV), `snb_sight` 2,400 (D0 code to pin), `usdm_drought` 3,456 (query to verify) and
+   `buba_10y` 4,320 (semicolon CSV), `snb_sight` 2,400 (D0 code to pin), `usdm_drought` 3,456 (automatic since chunk 6: USDA Ag in Drought, chat 02's weekly change) and
    `fiscal_auctions` 3,168.
 9. **`cftc_release`.** The CFTC release-schedule page has no parser yet. Until it does, captured weeks use the
    Friday lag, and `NO_FALLBACK_WINDOWS` refuses the 2013 and 2018-19 shutdowns. A future shutdown would need its
@@ -240,6 +240,7 @@ captured automatically:
 | chunk 3: Cleveland Fed nowcasts (quarter chart file; headline CPI as `cleveland_nowcast`, core CPI, PCE and core PCE suffixed), NBS manufacturing PMI (English press releases) | 410,496 (50) | 100,560 (22) | 68,976 (10) | 70.8% |
 | chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
 | chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end); NY Fed ACM (`nyfed_acm`: ACMTermPremium.xls is a workbook again, sheet ACM Daily, newest day 21 December); CPC degree days (`cpc_hdd`, `cpc_cdd`: the current week's wsahddy.txt / wsacddy.txt, fetched nightly); DANE EMMET (`dane_emm`: the newest national annex through `ops.dane_emm`, released on its printed day, 15 December 2026 for October) | 438,720 (57) | 72,336 (15) | 68,976 (10) | 75.6% |
+| chunk 6: USDA Ag in Drought (`usdm_drought`: percent of corn, soybean and winter-wheat production area in D1-D4, served as the change on the week, chat 02's pin; history on today's crop weights, reconstructed) | 442,176 (58) | 68,880 (14) | 68,976 (10) | 76.2% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

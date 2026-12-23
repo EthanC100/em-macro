@@ -265,3 +265,38 @@ def test_dane_builder_dates_the_newest_annex_at_its_printed_day():
                          date(2026, 12, 23))
     with pytest.raises(V.VintageError, match="annex"):
         F.build_dane_emm(lambda u, h=(): b"<p>moved</p>", date(2026, 12, 23))
+
+
+# ---- USDA Ag in Drought (usdm_drought): chat 02's pin, the D1-D4 production-area share's change on the week
+
+def _ag(points):
+    import json
+    return json.dumps({"d": [{"__type": "AgInDroughtSite.code.AffectedCropData2020", "Date": d, "None": 100 - d0,
+                              "D0": d0, "D1": d1, "D2": 0, "D3": 0, "D4": 0} for d, d0, d1 in points]}).encode()
+
+
+def test_drought_builder_serves_the_weekly_change_of_the_d1_to_d4_share():
+    weeks = {"corn": [("2026-12-15", 30, 13), ("2026-12-08", 31, 14), ("2026-12-01", 40, 20), ("2026-11-17", 45, 25)],
+             "soybeans": [("2026-12-15", 36, 20), ("2026-12-08", 40, 21), ("2026-12-01", 41, 30),
+                          ("2026-11-17", 50, 33)],
+             "winter wheat": [("2026-12-15", 62, 39), ("2026-12-08", 63, 40), ("2026-12-01", 63, 42),
+                              ("2026-11-17", 70, 50)]}
+    asked = []
+
+    def fetch(url, headers=()):
+        from urllib.parse import parse_qs, urlsplit
+        import json
+        q = parse_qs(urlsplit(url).query)
+        asked.append(json.loads(q["ctype"][0]))
+        assert json.loads(q["loc"][0]) == "United States" and dict(headers)["Content-Type"].startswith("application/json")
+        return _ag(weeks[json.loads(q["ctype"][0])])
+    raw = F.build_usdm_drought(fetch, date(2026, 12, 23))
+    assert asked == ["corn", "soybeans", "winter wheat"]
+    assert raw.decode().splitlines() == ["ValidStart,corn,soybeans,winter_wheat",
+                                         "2026-12-08,-6.0,-9.0,-2.0", "2026-12-15,-1.0,-1.0,-1.0"]  # 17 Nov: a gap
+    rows = V.parse_vintage(V.SOURCES["usdm_drought"], raw)
+    assert ("drought_monitor:wheat", date(2026, 12, 15), -1.0, None) in rows
+    assert V.lag_days(V.SOURCES["usdm_drought"], date(2026, 12, 15)) == 2            # Tuesday map, Thursday release
+    assert F.check("usdm_drought", raw, date(2026, 12, 23))["last_period"] == date(2026, 12, 15)
+    with pytest.raises(V.VintageError, match="Date / D1"):
+        F.build_usdm_drought(lambda u, h=(): b'{"d": [{"Date": "2026-12-15"}]}', date(2026, 12, 23))

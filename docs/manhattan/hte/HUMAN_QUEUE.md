@@ -61,5 +61,5 @@ These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
 - `imf_iip` and `cpi_vintages` need converters (`jp_mof_flows` is automatic since chunk 5).
 - `nyfed_acm`, `cpc_hdd` and `cpc_cdd` are automatic since chunk 5 (their files were found).
 - `nhc_events`, `usda_wasde` and `dmo_calendars` need page fetches for existing parsers (`dane_emm` is automatic since chunk 5).
-- `usdm_drought` and `nrcs_snotel` need their queries verified.
+- `nrcs_snotel` needs its query verified (`usdm_drought` is automatic since chunk 6).
 - `gacc_imports` refuses scripts, so it may move to section 2.

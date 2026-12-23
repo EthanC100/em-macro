@@ -481,6 +481,38 @@ def build_dane_emm(fetch, asof: date) -> bytes:
     return D.canonical(rows)
 
 
+_AG_DROUGHT = "https://agindrought.unl.edu/Home.aspx/ReturnCropsTimeSeriesM2020"
+_AG_CROPS = (("corn", "corn"), ("soybeans", "soybeans"), ("winter_wheat", "winter wheat"))
+
+
+def build_usdm_drought(fetch, asof: date) -> bytes:                                # noqa: ARG001
+    """``usdm_drought`` going forward: for corn, soybeans and winter wheat, USDA Ag in Drought's United States series
+    (the JSON its time-series page reads: per map date, the percent of the crop's production area in D0..D4,
+    cumulative) as the ``wide_table`` ``ValidStart`` + one column per crop: the D1-D4 share's change on the week in
+    percentage points (chat 02's pin), for maps exactly 7 days apart."""
+    import json
+    from urllib.parse import quote
+    series = {}
+    for col, crop in _AG_CROPS:
+        url = (f"{_AG_DROUGHT}?ctype={quote(json.dumps(crop))}&ltype={quote(json.dumps('1'))}"
+               f"&loc={quote(json.dumps('United States'))}")
+        try:
+            rows = json.loads(fetch(url, (("Content-Type", "application/json; charset=utf-8"),)))["d"]
+            series[col] = {date.fromisoformat(r["Date"]): float(r["D1"]) for r in rows}
+        except (ValueError, KeyError, TypeError):
+            raise V.VintageError(f"format: Ag in Drought's {crop} series without Date / D1") from None
+        if not series[col]:
+            raise V.VintageError(f"format: no {crop} weeks")
+    days = sorted(set.intersection(*(set(v) for v in series.values())))
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["ValidStart"] + [c for c, _ in _AG_CROPS])
+    for prev, d in zip(days, days[1:]):
+        if (d - prev).days == 7:
+            w.writerow([d.isoformat()] + [repr(series[c][d] - series[c][prev]) for c, _ in _AG_CROPS])
+    return out.getvalue().encode()
+
+
 
 def build_bot_ca(fetch, asof: date) -> bytes:
     """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
@@ -558,7 +590,7 @@ def build_nyfed_pd(fetch, asof: date) -> bytes:
 BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_decisions": build_cb_decisions, "us_release_calendar": build_us_release_calendar,
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release,
-                  "dane_emm": build_dane_emm}
+                  "dane_emm": build_dane_emm, "usdm_drought": build_usdm_drought}
 
 
 def _fred_id(sid: str) -> str:
@@ -663,12 +695,9 @@ FORWARD: dict[str, Plan] = {
     # ---- weather and climate
     "cpc_oni": Plan("cpc_oni", "fetch", "weekly", ("https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",),
                     max_age_days=120),           # keyed on each season's middle month: about 2-3 months behind
-    "usdm_drought": Plan("usdm_drought", "fetch", "weekly",
-                         ("https://usdmdataservices.unl.edu/api/USStatistics/GetDroughtSeverityStatisticsByAreaPercent"
-                          "?aoi=us&startdate={from}&enddate={asof}&statisticsType=1",), lookback_days=120,
-                         max_age_days=21,
-                         needs="to verify: the USDM statistics service's crop-area CSV and its columns (the "
-                               "source's layout is UNVERIFIED)"),
+    "usdm_drought": Plan("usdm_drought", "adapter", "nightly", (_AG_DROUGHT,), builder="usdm_drought",
+                         max_age_days=14, expect=("drought_monitor:corn", "drought_monitor:soybeans",
+                                                  "drought_monitor:wheat")),
     "nhc_events": Plan("nhc_events", "adapter", "per_event", ("https://www.nhc.noaa.gov/index-at.xml",),
                        needs=_BUILD + " (calendar_adapters.nhc_landfalls reads the advisories; June-November)"),
     # ---- US agencies with free keys or files to convert
@@ -906,7 +935,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "usdm_drought", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",
