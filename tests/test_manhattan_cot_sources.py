@@ -74,3 +74,32 @@ def test_every_cot_reference_is_a_written_series_or_not_captured():
     for r in ("cot_tff:SEK", "cot_tff:FX_USDNOK"):          # structural (master's 02-D26)
         assert SC.panel_name(r)["reason"] == "not_published"
     assert SC.panel_name("industrial_production:TH")["reason"] == "no_pit_source"     # 02-D27
+
+
+def test_p1_a_week_absent_from_the_first_capture_is_known_when_first_seen(tmp_path):
+    """Chat 04's P1 (FORWARD_CAPTURE_REVIEW.md; master, 23 December 2026): monitoring starts on 2 May 2016 with a file
+    that lacks the 29 March 2016 week; the capture of 1 June 2016 first holds it. Its availability is 1 June (the
+    session that saw it), not 6 April (its declared release): never back-dated to before it was seen."""
+    import subprocess
+    from datetime import datetime, timezone
+
+    from manhattan.ops import store as ST
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    hdr = ("Market_and_Exchange_Names,As_of_Date_In_Form_YYMMDD,As_of_Date_Form_MM/DD/YYYY,CFTC_Contract_Market_Code,"
+           "Open_Interest_All,Prod_Merc_Positions_Long_All,Prod_Merc_Positions_Short_All,M_Money_Positions_Long_All,"
+           "M_Money_Positions_Short_All,FutOnly_or_Combined\n")
+    week = lambda d: f"ICE Brent Crude Futures - ICE Futures Europe,{d:%y%m%d},{d:%m/%d/%Y},,1000,200,600,400,100,FutOnly\n"  # noqa: E731,E501
+    src = V.SOURCES["ice_cot"]
+    for raw, at in (((hdr + week(date(2016, 3, 22))).encode(), datetime(2016, 5, 2, 12, 0, tzinfo=timezone.utc)),
+                    ((hdr + week(date(2016, 3, 22)) + week(date(2016, 3, 29))).encode(),
+                     datetime(2016, 6, 1, 12, 0, tzinfo=timezone.utc))):
+        it, files = V.capture_vintage_intent(src, raw, at)
+        led.write([it], "capture", files)
+    vs = V.vintages(led, {src.id: src})
+    (a22, _, r22), = vs.versions[("cot_disagg:mm:B", date(2016, 3, 22))]
+    (a29, _, r29), = vs.versions[("cot_disagg:mm:B", date(2016, 3, 29))]
+    assert a22 == date(2016, 3, 30) and r22                  # held by the first capture: backfill, its own release
+    assert a29 == date(2016, 6, 1) and r29                   # absent then: known when first seen, not 6 April
+    assert ("cot_disagg:mm:B", date(2016, 3, 29)) in vs.late

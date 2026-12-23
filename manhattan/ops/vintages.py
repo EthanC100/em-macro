@@ -17,7 +17,9 @@ definition) before any value is used. Identical bytes give the same key. Replays
                 (CFTC, EIA), at the source's declared local release time; mapped to a day by the calendar's close
                 (released after the close: the next session)
     seen        the retrieval time mapped the same way
-    backfill    released before the source's first capture: available on its release day, ``reconstructed``
+    backfill    released before the source's first capture and held by it (the first capture session): available on
+                its release day, ``reconstructed``; a row released before that session but first held by a later
+                capture is available when that capture saw it (``late``, chat 04's P1), never back-dated
     otherwise   available = max(release, seen); ``late`` and ``reconstructed`` when seen > release + grace
 
 A value can never be released before its period ends (``period_end`` labels) or begins (``period_start``): such a row
@@ -1140,10 +1142,16 @@ def vintages(ledger, sources: dict, events: EventTable | None = None) -> Vintage
             if vs and src.revisions == "first_seen_only":
                 revisions += 1
                 continue
-            if nominal < start:
+            if nominal < start and seen == start:
+                # backfill: released before monitoring began and held by the first capture session
                 avail = nominal if nominal < first_local[src.id] else max(nominal, seen)
                 recon = True
                 back.add(k)
+            elif nominal < start:
+                # chat 04's P1 (master, 23 December 2026): a row ABSENT from the first capture session and released
+                # before it is known when a later capture first holds it, never back-dated to its declared release
+                avail, recon = max(nominal, seen), True
+                late.add(k)
             else:
                 avail = max(nominal, seen)
                 recon = seen > nominal + timedelta(days=src.grace_days)
