@@ -108,9 +108,9 @@ _fred("fred_sofr", "SOFR", "sofr", ("fred_macro_daily",), "SOFR (from April 2018
 _fred("fred_iorb", "IORB", "iorb", ("fred_macro_daily",), "interest on reserve balances (from July 2021; IOER before)")
 _fred("fred_payems", "PAYEMS", "payrolls", ("us_surveys",), "BLS nonfarm payrolls (first and later releases)",
       "monthly")
-_fred("fred_philly", "GACDFSA", "philly_fed", ("us_surveys",), "Philadelphia Fed manufacturing current activity",
+_fred("fred_philly", "GACDFSA066MSFRBPHI", "philly_fed", ("us_surveys",), "Philadelphia Fed manufacturing current activity",
       "monthly")
-_fred("fred_empire", "GACDISA", "empire_state", ("us_surveys",), "NY Fed Empire State manufacturing", "monthly")
+_fred("fred_empire", "GACDISA066MSFRBNY", "empire_state", ("us_surveys",), "NY Fed Empire State manufacturing", "monthly")
 _fred("fred_sloos", "DRTSCILM", "sloos_ci_tightening", ("us_surveys",), "SLOOS net share tightening C&I standards",
       "quarterly")
 _fred("fred_walcl", "WALCL", "fed_assets", ("cb_balance_sheets",), "Fed total assets (H.4.1)", "weekly")
@@ -323,9 +323,11 @@ V._reg(V.ReleaseSource("snb_2y", "Swiss National Bank (data portal)", "snb_csv",
                        "us_fed_fx", ET, LATE, 7, release_lag_days=12, layout_verified=True,
                        series_map=(("CHF:2J", "y2:CH"),), families=("rate_diff_2y",),
                        reference="data.snb.ch/api/cube/rendeiduebd/data/csv/en: spot rates on Swiss Confederation "
-                                 "bonds, 2 years (weekly in the early years, daily later). Lag 12 calendar days (at "
-                                 "least 8 business days; chat 04's look-ahead audit A2): the portal's update timing is "
-                                 "not confirmed. The cube's history to 1988 was recomputed in 2025 when it replaced "
+                                 "bonds, 2 years (weekly in the early years, daily later). The cube is republished "
+                                 "monthly (its PublishingDate on 22 December 2026 was 2026-12-01 14:30, data to 30 "
+                                 "November), so each day is known 5 sessions after its month end "
+                                 "(vintages.MONTH_END_SESSIONS; forward-capture audit), never before 12 calendar days "
+                                 "(chat 04's A2). The cube's history to 1988 was recomputed in 2025 when it replaced "
                                  "rendoblid/rendoblim (a methodology vintage; a per-day cross-sectional fit, so no "
                                  "later market data enters)"))
 V._reg(V.ReleaseSource("norges_zc_2y", "Norges Bank (data API)", "sdmx_csv", "daily", "observation_date",
@@ -407,8 +409,9 @@ V._reg(V.ReleaseSource("imf_ctot", "International Monetary Fund (data API)", "sd
                        families=("tot_index",),
                        reference="api.imf.org/external/sdmx/2.1/data/IMF.RES,CTOT/<ISO3>.CEMPI_CTOTNX_TT.R_RW_IX.M "
                                  "(SDMX-CSV 1.0, free with attribution; Gruss and Kebhaj 2019): country commodity "
-                                 "terms of trade, rolling lagged 3-year trade weights. Known one month after the "
-                                 "reference month's end + 5 business days (vintages.MONTH_END_SESSIONS). Latest-only: "
+                                 "terms of trade, rolling lagged 3-year trade weights. Known six months after the "
+                                 "reference month's end + 5 business days (vintages.MONTH_END_SESSIONS; on 22 December "
+                                 "2026 the newest month was July 2026, so one month was look-ahead). Latest-only: "
                                  "price-based, low-revision. " + _IMF_TERMS))
 # ---- item (12): chat 02's columns.py definitions (b4254ee)
 V._reg(V.ReleaseSource("fiscal_auctions", "US Treasury (Fiscal Data)", "fiscaldata_auctions", "irregular",

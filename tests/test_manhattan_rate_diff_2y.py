@@ -88,6 +88,9 @@ def test_every_new_source_is_a_market_yield_with_its_publication_lag():
         s = V.SOURCES[sid]
         assert s.release_lag_days == want and s.layout_verified and s.families == ("rate_diff_2y",)
         assert s.licence == "public" and s.revisions == "first_seen_only"
+    # forward-capture audit: the SNB republishes monthly, so a day is known 5 sessions after its month end
+    assert V.lag_days(V.SOURCES["snb_2y"], date(2019, 1, 4)) == (date(2019, 2, 7) - date(2019, 1, 4)).days
+    assert V.lag_days(V.SOURCES["snb_2y"], date(2019, 1, 30)) == 12             # never under 12 calendar days
 
 
 def test_the_catalogue_serves_eight_of_nineteen_and_names_why_the_rest_are_not():

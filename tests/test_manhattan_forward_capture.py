@@ -1,0 +1,166 @@
+"""Forward capture of the screen's declared sources (master's forward-period readiness audit, 23 December 2026):
+every served source has a plan; the FRED converter stamps first sighting; a capture fails closed on a format change
+or a missing mapped series, records only the reason class, and flags a stale file. Synthetic bytes only; no network."""
+from __future__ import annotations
+
+import glob
+import importlib.util
+import io
+import json
+import zipfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from manhattan.ops import forward_capture as FC
+from manhattan.ops import record_calendars  # noqa: F401  (registers the calendars)
+from manhattan.ops import source_catalogue  # noqa: F401  (registers the sources)
+from manhattan.ops import vintages as V
+
+ROOT = Path(__file__).resolve().parents[1]
+SEEN = datetime(2027, 1, 5, 23, 0, tzinfo=timezone.utc)
+
+
+def _served_sources() -> set:
+    spec = importlib.util.spec_from_file_location("ct", ROOT / "scripts" / "manhattan_coverage_table.py")
+    CT = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(CT)
+    refs = json.load(open(sorted(glob.glob(str(ROOT / "tests" / "data" / "chat02_refs_*.json")))[-1]))["refs"]
+    refs = [r for v in refs.values() for r in v] if isinstance(refs, dict) else refs
+    out = set()
+    for r in CT.table(refs):
+        if r["kind"] in ("unserved", "panel", "runner_derived"):
+            continue
+        out |= set(r["sources"].split())
+        if r["name_or_view"].startswith("event:"):
+            out.add(r["name_or_view"].split(":")[1])
+    return out
+
+
+class _Store:
+    def __init__(self):
+        self.records, self.files = [], {}
+
+    def write(self, intents, message, files=None):
+        new = [i for i in intents if i.key not in {r.key for r in self.records}]
+        self.records += new
+        self.files.update(files or {})
+        return {"appended": len(new)}
+
+
+def test_every_served_source_has_a_forward_plan():
+    served = _served_sources()
+    assert len(served) > 50
+    missing = sorted(served - set(FC.FORWARD) - set(source_catalogue.DERIVED_EVENT_SOURCES))
+    assert not missing, missing
+    for sid, p in FC.FORWARD.items():
+        assert sid in V.SOURCES or sid in V.EVENT_SOURCES, sid
+        assert (V.SOURCES.get(sid) or V.EVENT_SOURCES[sid]).licence == "public", sid
+        if p.route in ("manual", "rule", "reference_table"):
+            assert p.human, sid
+    assert {s for s, _, _ in FC.human_queue()} >= {"agency_ratings", "rule_calendars", "commodity_calendar"}
+
+
+def test_fred_plans_cover_every_one_series_fred_source_and_render_its_id():
+    fred = {s for s, x in V.SOURCES.items() if x.layout == "fred_realtime"}
+    assert fred <= set(FC.FORWARD)
+    url = FC.FORWARD["fred_dgs2"].render(date(2027, 1, 5))[0]
+    assert "id=DGS2" in url and "cosd=2026-11-21" in url       # daily: 45 days back
+
+
+def test_the_fredgraph_converter_stamps_the_day_it_was_seen():
+    raw = b"observation_date,DGS2\n2027-01-01,.\n2027-01-04,4.25\n"
+    out = FC.fredgraph_to_realtime(raw, date(2027, 1, 5)).decode().splitlines()
+    assert out == ["realtime_start,realtime_end,date,value", "2027-01-05,9999-12-31,2027-01-04,4.25"]
+    rows = V.parse_vintage(V.SOURCES["fred_dgs2"], "\n".join(out).encode())
+    assert rows == [("ust_2y", date(2027, 1, 4), 4.25, date(2027, 1, 5))]     # released = first seen
+    with pytest.raises(V.VintageError):
+        FC.fredgraph_to_realtime(b"<html>blocked</html>", date(2027, 1, 5))
+
+
+def test_unzip_takes_the_one_member():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("FinFutYY.txt", "a,b\n1,2\n")
+    assert FC.unzip_single(buf.getvalue(), date(2027, 1, 5)) == b"a,b\n1,2\n"
+
+
+def _ctot(keys, period="2026-11"):
+    head = "DATAFLOW,COUNTRY,INDICATOR,TYPE,FREQUENCY,TIME_PERIOD,OBS_VALUE\n"
+    rows = "".join(f"IMF.RES:CTOT,{k.replace('.', ',')},{period},100.5\n" for k in keys)
+    return (head + rows).encode()
+
+
+def test_check_refuses_a_missing_mapped_series_and_flags_a_stale_file():
+    keys = [k for k, _ in V.SOURCES["imf_ctot"].series_map]
+    info = FC.check("imf_ctot", _ctot(keys), date(2027, 1, 5))
+    assert info["rows"] == len(keys) and not info["stale"]
+    with pytest.raises(FC.ForwardCaptureError, match="^missing"):
+        FC.check("imf_ctot", _ctot(keys[1:]), date(2027, 1, 5))           # one country's key renamed or dropped
+    with pytest.raises(FC.ForwardCaptureError, match="^format"):
+        FC.check("imf_ctot", b"<html>maintenance</html>\n", date(2027, 1, 5))
+    assert FC.check("imf_ctot", _ctot(keys, "2026-01"), date(2027, 1, 5))["stale"]     # older than 240 days
+
+
+def test_capture_records_a_failure_by_reason_class_only_and_captures_good_bytes():
+    st = _Store()
+    good = b"observation_date,DGS2\n2027-01-04,4.25\n"
+    r = FC.capture(st, "fred_dgs2", date(2027, 1, 5), lambda u, h: good, lambda: SEEN)
+    assert r["status"] == "captured" and st.records[-1].type == "capture_vintage"
+    assert FC.capture(st, "fred_dgs2", date(2027, 1, 5), lambda u, h: good, lambda: SEEN)["status"] == "unchanged"
+    r = FC.capture(st, "fred_dgs2", date(2027, 1, 6), lambda u, h: b"<html>4.31</html>", lambda: SEEN)
+    assert r == {"source": "fred_dgs2", "status": "failed", "detail": "format"}
+    fail = st.records[-1]
+    assert fail.type == "forward_capture_failed" and fail.payload == {"source": "fred_dgs2", "asof": "2027-01-06",
+                                                                       "reason": "format"}
+
+    def boom(u, h):
+        raise OSError("connection reset")
+    assert FC.capture(st, "fred_dgs2", date(2027, 1, 7), boom, lambda: SEEN)["detail"] == "OSError"
+    assert FC.capture(st, "agency_ratings", date(2027, 1, 7), boom, lambda: SEEN)["status"] == "skipped"
+
+
+def test_due_by_cadence():
+    mon, tue = date(2027, 1, 4), date(2027, 1, 5)
+    assert FC.due("fred_dgs2", tue) and FC.due("fred_dgs2", mon)
+    assert FC.due("oecd_mei_revisions", mon) and not FC.due("oecd_mei_revisions", tue)
+    assert not FC.due("fiscal_auctions", mon)                          # Fiscal Data lags: a converter to build
+    assert FC.due("imf_ctot", mon) and not FC.due("imf_ctot", tue)
+    assert not FC.due("agency_ratings", mon)
+
+
+def test_a_plan_is_checked_when_it_is_written():
+    with pytest.raises(ValueError):
+        FC.Plan("x", "fetch", "nightly")                                 # no URL
+    with pytest.raises(ValueError):
+        FC.Plan("x", "manual", "per_event")                              # no human step
+    with pytest.raises(ValueError):
+        FC.Plan("x", "fetch_convert", "nightly", ("u",), convert="nope")
+
+
+def test_parts_of_one_capture_keep_one_header_and_must_agree():
+    assert FC.join_parts([b"A,B\n1,2\n", b"A,B\n3,4\n"]) == b"A,B\n1,2\n3,4\n"
+    with pytest.raises(V.VintageError):
+        FC.join_parts([b"A,B\n1,2\n", b"A,C\n3,4\n"])
+
+
+def test_the_oecd_plan_expects_every_current_account_economy():
+    exp = FC.expected_series(V.SOURCES["oecd_mei_revisions"])
+    assert "current_account:KR" in exp and "current_account:TH" not in exp
+    assert len(exp) == len({c for c in V.OECD_ISO2.values() if c not in ("CO", "TH")})
+    assert all("startPeriod=" in u and "..." in u for u in FC.FORWARD["oecd_mei_revisions"].render(date(2027, 1, 4)))
+
+
+def test_every_source_in_chat_02s_counts_has_a_plan():
+    """Chat 02's per-source executable counts (dense, after the re-export, at 1cdda9bc): every row is a panel input
+    or joins to ops.vintages sources that each have a forward plan."""
+    import csv
+    rows = list(csv.DictReader(open(ROOT / "tests" / "data" / "chat02_source_counts_1cdda9bc.csv")))
+    assert sum(int(r["executables"]) for r in rows if r["source"] == "norgate_price_only") == 290544
+    missing = sorted({s for r in rows for s in FC.sources_of(r["source"])} - set(FC.FORWARD))
+    assert not missing, missing
+
+
+def test_every_automatic_plan_was_live_checked():
+    assert set(FC.automatic_sources()) == FC.LIVE_CHECKED

@@ -1,5 +1,5 @@
 """Master's item E: tot_index from the IMF Commodity Terms of Trade database (IMF.RES:CTOT), latest-only but
-price-based with lagged weights, known one month after the reference month's end + 5 business days. Synthetic
+price-based with lagged weights, known six months after the reference month's end + 5 business days. Synthetic
 SDMX-CSV in the IMF data API layout (checked 23 December 2026)."""
 from __future__ import annotations
 
@@ -19,11 +19,14 @@ def test_rolling_weight_rows_become_tot_index_series():
     assert rows == [("tot_index:AU", date(2018, 1, 1), 94.85, None), ("tot_index:NZ", date(2018, 2, 1), 101.5, None)]
 
 
-def test_known_one_month_after_the_month_end_plus_five_business_days():
+def test_known_six_months_after_the_month_end_plus_five_business_days():
+    """Forward-capture audit (23 December 2026): on 22 December the newest month was July 2026, so master's
+    one-month rule was look-ahead; six months + 5 business days is conservative."""
     src = V.SOURCES["imf_ctot"]
     known = lambda d: d + timedelta(days=V.lag_days(src, d))  # noqa: E731
-    assert known(date(2018, 1, 1)) == date(2018, 3, 7)        # 28 Feb + 5 sessions
-    assert known(date(2018, 11, 1)) == date(2019, 1, 8)       # 31 Dec + 5 sessions (1 January a holiday)
+    assert known(date(2018, 1, 1)) == date(2018, 8, 7)        # 31 July + 5 sessions
+    assert known(date(2018, 11, 1)) == date(2019, 6, 7)       # 31 May + 5 sessions
+    assert known(date(2026, 8, 1)) > date(2026, 12, 22)      # August was still unpublished then
     assert V.lag_days(V.SOURCES["rba_2y_hist"], date(2012, 12, 3)) == (date(2013, 1, 15) - date(2012, 12, 3)).days
 
 

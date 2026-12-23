@@ -1,0 +1,107 @@
+diff --git a/manhattan/ops/blinding.py b/manhattan/ops/blinding.py
+index df943208..fa7ba1ad 100644
+--- a/manhattan/ops/blinding.py
++++ b/manhattan/ops/blinding.py
+@@ -52,6 +52,7 @@ HEALTH_SCHEMA = {
+     "observations_new": "int", "observations_total": "int", "observations_reconstructed": "int",
+     "observations_expected": "int", "missed_observations": "int", "missed_runs": "dates", "missed_runs_new": "int",
+     "captures_new": "int", "captures_total": "int", "sources_ok": "words", "sources_failed": "words",
++    "forward_captured": "int", "forward_unchanged": "int", "forward_stale": "words", "forward_failed": "words",
+     "conflicts": "int", "checkpoints": "words", "promotion": "word",
+     "attempts_registered": "int", "attempts_recovered": "int",
+ }
+diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
+index 4d6842b9..c2514682 100644
+--- a/manhattan/ops/runner.py
++++ b/manhattan/ops/runner.py
+@@ -46,6 +46,7 @@ from . import blinding as B
+ from . import compiler as CP
+ from . import data as D
+ from . import forward as FW
++from . import forward_capture as FC
+ from . import promotion
+ from . import store as ST
+ from . import timing as TM
+@@ -61,6 +62,7 @@ class RunConfig:
+     batches_dir: Path
+     asof: date
+     sources: tuple = ()
++    forward_sources: tuple = ()        # ops.forward_capture plans (the screen's declared sources)
+     mirror: str | None = None
+     run_id: str = "local"
+     run_attempt: int = 1
+@@ -236,7 +238,7 @@ def _counts(health: dict, **kw) -> None:
+ 
+ 
+ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = ST.utcnow,
+-            summary_path: str | None = None) -> dict:
++            summary_path: str | None = None, forward_fetch: Callable | None = None) -> dict:
+     """One nightly run. Returns the public health record (already checked by ``blinding.health``)."""
+     started = clock()
+     private = Path(cfg.private_dir or Path(cfg.ledger_dir).parent / "private")
+@@ -299,8 +301,17 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+                 res = s.write([it], f"capture {sid}", files=files)
+                 new_caps += res["appended"]
+                 ok.append(sid)
++            # the screen's declared sources (ops.forward_capture): fetched, converted, checked and captured with
++            # first-seen stamping; a format change or a missing mapped series is refused and recorded by reason only
++            fwd = {"captured": [], "unchanged": [], "stale": [], "failed": [], "skipped": []}
++            for sid in cfg.forward_sources:
++                if FC.due(sid, cfg.asof):
++                    r = FC.capture(s, sid, cfg.asof, forward_fetch or FC.http_fetch, clock)
++                    fwd[r["status"]].append(sid)
+             health.update(sources_ok=ok, sources_failed=failed, captures_new=new_caps,
+-                          captures_total=len(s.of_type("capture")))
++                          captures_total=len(s.of_type("capture")),
++                          forward_captured=len(fwd["captured"]), forward_unchanged=len(fwd["unchanged"]),
++                          forward_stale=fwd["stale"], forward_failed=fwd["failed"])
+             health["checkpoints"].append("capture")
+             stage = "evaluate"
+             regs = registrations(s)
+@@ -570,6 +581,8 @@ def main(argv=None) -> int:
+         if name == "nightly":
+             p.add_argument("--asof", default=datetime.now(timezone.utc).date().isoformat())
+             p.add_argument("--sources", default="fred_DEXBZUS,fred_DEXMXUS,fred_DEXSFUS")
++            p.add_argument("--forward-sources", default="",
++                           help="comma-separated ops.forward_capture plans, or 'auto' for every automatic plan")
+             p.add_argument("--mirror", default=os.environ.get("MANHATTAN_MIRROR_URL") or None)
+             p.add_argument("--config-sha256", default=os.environ.get("MANHATTAN_CONFIG_SHA256") or None)
+         else:
+@@ -610,6 +623,8 @@ def _run_cli(a) -> int:
+                     commit=a.commit, private_dir=Path(a.private_dir) if a.private_dir else None)
+     if a.cmd == "nightly":
+         cfg.sources = tuple(x for x in a.sources.split(",") if x)
++        cfg.forward_sources = (FC.automatic_sources() if a.forward_sources == "auto"
++                               else tuple(x for x in a.forward_sources.split(",") if x))
+         cfg.mirror = a.mirror
+         cfg.config_sha256 = a.config_sha256
+         fetchers = {sid: (lambda src=D.SOURCES[sid]: D.fetch_fred(src)) for sid in cfg.sources
+diff --git a/tests/test_manhattan_ops_runner.py b/tests/test_manhattan_ops_runner.py
+index 09a1255a..b22781d2 100644
+--- a/tests/test_manhattan_ops_runner.py
++++ b/tests/test_manhattan_ops_runner.py
+@@ -394,3 +394,24 @@ def test_peer_commit_after_unlock_preserves_records_and_logs(setup, tmp_path, mo
+         assert len(list((final.workdir / "logs").glob("*.log"))) == 3
+         assert result["mirror_ok"] is True
+         assert final.verify_mirror(str(mirror), tmp_path / "final-mirror")["status"] == "equal"
++
++
++def test_the_forward_capture_hook_captures_declared_sources_and_fails_closed(setup):
++    """Master's forward-period readiness audit (FORWARD_CAPTURE_AUDIT.md): the nightly run captures the screen's
++    declared sources (ops.forward_capture) with first-seen stamping, refuses a changed format by reason only, and
++    reports both in the public health record by source id."""
++    s = setup
++    pages = {"DGS2": b"observation_date,DGS2\n2026-11-11,4.25\n", "DGS10": b"<html>moved</html>"}
++
++    def fetch(url, headers):
++        return pages["DGS10" if "id=DGS10&" in url else "DGS2"]
++    s["clock"].at("2026-11-12T23:30:00Z")
++    cfg = s["cfg"](date(2026, 11, 12), forward_sources=("fred_dgs2", "fred_dgs10", "agency_ratings"))
++    h = R.nightly(cfg, {"synthetic": lambda: D.synthetic_csv(date(2026, 11, 12))}, clock=s["clock"],
++                  forward_fetch=fetch)
++    assert h["forward_captured"] == 1 and h["forward_failed"] == ["fred_dgs10"] and h["forward_stale"] == []
++    led = s["ledger"]()
++    cap = [r for r in led.records if r["type"] == "capture_vintage"]
++    assert [r["payload"]["source"] for r in cap] == ["fred_dgs2"] and cap[0]["provenance"]["retrieved_utc"].startswith("2026-11-12")
++    fail = [r["payload"] for r in led.records if r["type"] == "forward_capture_failed"]
++    assert fail == [{"source": "fred_dgs10", "asof": "2026-11-12", "reason": "format"}]

@@ -906,8 +906,13 @@ YEAR_END_LAG = {"rba_2y": 16, "rba_2y_hist": 16}
 # of the source's calendar (released at the source's time, 18:00 New York). Master's K3 (22 December 2026): no RBA
 # source confirms F2's publication frequency for 1995-2013, and that history was revised in 2023.
 MONTH_END_SESSIONS = {"rba_2y_hist": 10,
-                      # master (item E): IMF CTOT known one month after the reference month's end + 5 business days
-                      "imf_ctot": (1, 5)}
+                      # master (item E) set IMF CTOT at one month after the month end + 5 business days; the
+                      # forward-capture audit found July 2026 the newest month on 22 December 2026 (August not out
+                      # after 4.7 months), so six months + 5 business days (conservative; IMF's cadence unpublished)
+                      "imf_ctot": (6, 5),
+                      # forward-capture audit (23 December 2026): the SNB portal republishes the cube monthly
+                      # (PublishingDate 2026-12-01 14:30 for data to 30 November); 5 sessions, conservative
+                      "snb_2y": 5}
 
 
 # Publication outages in which a calendar's fallback lag must not be used (chat 04's F1; master, 22 December 2026):
