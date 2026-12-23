@@ -53,4 +53,4 @@ def test_snb_and_riksbank_shares_are_derived_and_the_boe_is_named_unserved():
         assert a["requires"][0] == [f"cb_share:{bank}", {"op": "ratio_asof", "inputs": [assets, gdp], "scale": 1e6}]
         assert a["derivation"] == {"op": "diff", "inputs": [f"cb_share:{bank}", "cb_balance_sheets:fed"]}
     boe = SC.panel_name("cb_balance_sheets:boe_rel")
-    assert boe["kind"] == "unserved" and "RPWB75A" in boe["detail"] and "2014" in boe["detail"]
+    assert boe["kind"] == "unserved" and boe["reason"] == "no_pit_source" and "RPWB75A" in boe["detail"]

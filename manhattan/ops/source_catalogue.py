@@ -806,10 +806,7 @@ _UNSERVED = {
                                    "search as rate_diff_2y, REAL_DATA.md); a free source per country is needed"),
     "fx_exporter_basket": ("no_free_fixing", "CLP has no free daily fixing in the instrument draft"),
     "brl_usd": ("no_adapter", "PTAX (BCB) needs an adapter like fred_h10 (next step)"),
-    "cb_balance_sheets": ("manual_capture", "BoE total assets: the Bank Return (IADB RPWB75A) ends 24 September 2014 "
-                                            "and the Weekly Report that replaced it carries no total-assets line, so "
-                                            "no free weekly total exists for 2014-2019 (master's L3 probe); the Fed, "
-                                            "ECB, BoJ, SNB and Riksbank shares are derived"),
+
 }
 _CUMRET_VIEWS = {   # master's queue (c): chat 02's norgate_cumret:<view>:<root> feature views (commodity domain)
     "limit": ({"name": "limit", "source": "cme_price_limits"},
@@ -1116,6 +1113,10 @@ def cot_sign_vs_panel(ccy: str, panel_root_id: str) -> int:
 
 # refs with no vintage-safe source after the search for release archives (master, 23 December 2026)
 NO_PIT_SOURCE = {
+    "cb_balance_sheets:boe_rel": "no free weekly Bank of England total assets for 2014-2019: the Bank Return "
+                                 "(IADB RPWB75A) ends 24 September 2014 and the Weekly Report that replaced it has no "
+                                 "total-assets line; a quarterly consolidated route would change the mechanism "
+                                 "(master, 23 December 2026)",
     "current_account:CO": "Banco de la Republica's balance-of-payments releases are archived for 2001-2005 and "
                           "2014-2019 only (2006-2013 not found) and its site sends scripted requests to a bot "
                           "challenge, so no complete vintage capture is possible; the IMF latest-only chain is not "

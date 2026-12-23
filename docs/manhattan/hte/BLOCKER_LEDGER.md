@@ -36,6 +36,7 @@ which its converter computes.
 |---|---:|---|---:|
 | cot_tff: SEK, NOK, FX_USDSEK, FX_USDNOK | 4 | not_published (no CFTC TFF report for SEK or NOK futures) | 3,312 (B1-F09, B8-F295) |
 | industrial_production:TH | 1 | no_pit_source (OIE's MPI latest-only and rebased; proxy rejected, 02-D27) | part of 3,840 (B2-F54) |
+| cb_balance_sheets:boe_rel | 1 | no_pit_source (no free weekly BoE total assets 2014-2019: RPWB75A ends September 2014, the Weekly Report has no total; master) | see 02's census |
 | current_account:CO | 1 | no_pit_source (BanRep releases archived 2001-2005 and 2014-2019 only; bot challenge) | part of 2,880 (B2-F53; TH served since L1) |
 | record:index_inclusion_dates | 1 | no_complete_free_archive (no free provider archive; a partial table would bias) | 3,456 (B1-F06) |
 | record:syndication_dates | 1 | mechanism_needs_unavailable_mandate_dates (mandate dates only for Ireland) | 1,200 (B2-F75) |
