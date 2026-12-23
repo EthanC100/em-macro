@@ -90,3 +90,12 @@ def test_merged_store_refuses_a_collision_and_build_night_needs_a_window(world):
         FN.merged_store(dvint, dvint)
     with pytest.raises(pit.AccessError):
         FN.build_night(object(), dstore, END, vintages=fs.vintages, spec=spec, contracts=fs.contracts)
+
+
+def test_build_night_refuses_a_window_that_ends_after_the_night(world):
+    fs, spec, dspec, dstore, ev, dvint = world
+    merged = FN.merged_store(fs.vintages, dvint)
+    win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
+        START - timedelta(days=DC.LOOKBACK_DAYS), END)
+    with pytest.raises(pit.AccessError, match="ends at the night"):
+        FN.build_night(win, merged, END - timedelta(days=7), vintages=fs.vintages, spec=spec, contracts=fs.contracts)

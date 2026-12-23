@@ -84,6 +84,11 @@ def build_night(window, store: pit.PitStore, night: date, *, vintages, spec, con
     fence = fence or default_fence()
     if not hasattr(window, "as_of_with_availability") or window.data_hash() != store.data_hash():
         raise pit.AccessError("build_night reads through the attempt's window over this store")
+    end = getattr(window, "end", None)
+    if end is None or end > night:
+        # chat 01's requirement (master, 23 December 2026): marks are read as known at the window's end, so a window
+        # past the night would let values revised after the night into it
+        raise pit.AccessError("build_night needs a window that ends at the night, never after")
     spec = dataclasses.replace(spec, end=night)
     domains = sorted({vintages.instruments[iid].domain for ds in spec.domains for iid in ds.instruments})
     for d in domains:
