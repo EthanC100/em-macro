@@ -495,11 +495,14 @@ class AccessEngine:
     computation. ``member`` is an ``access.HteMember``; its executable is ``view.describe(index)``.
     ``engine_sha256`` must be the lineage's engine digest (access checks it)."""
 
-    def __init__(self, store, night, *, vintages, spec, contracts, declared=None, events=None, calendars=None,
-                 fence=None, policy=None, engine_sha256: str = ""):
+    def __init__(self, store, night, *, started_utc, vintages, spec, contracts, declared=None, events=None,
+                 calendars=None, fence=None, series_cutoffs=None, policy=None, engine_sha256: str = ""):
+        """``started_utc``: the attempt's actual start (its subject's ``started_utc``, chat 04's V1). A root whose
+        settlement cut-off (``hte.settlement``) is after it withholds the night: ``build_night`` builds the panel as
+        if it ended at the previous session, so the night's date is pending, never read early or stale."""
         self.store, self.night, self.policy, self.engine_sha256 = store, _d(night), policy, engine_sha256
-        self.kw = dict(vintages=vintages, spec=spec, contracts=contracts, declared=declared, events=events,
-                       calendars=calendars, fence=fence)
+        self.kw = dict(started_utc=started_utc, vintages=vintages, spec=spec, contracts=contracts, declared=declared,
+                       events=events, calendars=calendars, fence=fence, series_cutoffs=series_cutoffs)
 
     def __call__(self, window, member) -> Evaluation:
         from manhattan.hte import forward_night as FN
@@ -599,10 +602,12 @@ def registration_intents(batch: str, members, *, lineages: dict, manifest_hash: 
 
 
 def hte_attempt(reg: dict, lineage: dict, asof, data_hash: str, version: dict, sources, *, domain: str,
-                warmup_days: int):
+                warmup_days: int, started_utc: str):
     """The declaration of one night's observation of one HTE member (``access`` kind ``hte_forward_observation``):
     the evaluation window from the first observation to the night (never after it: the vendor mark view), and the
-    signal warm-up before it, as route A's ``forward_attempt``. The identity is the member's lineage."""
+    signal warm-up before it, as route A's ``forward_attempt``. The identity is the member's lineage.
+    ``started_utc``: the night's actual start, ISO 8601 with ``Z`` (a required subject key of the access kind; the
+    engine passes the same instant to ``build_night``, which withholds any root not yet settled)."""
     from datetime import date as _date, timedelta
     from manhattan import access as A, roles
     night = _d(asof).astype(object)
@@ -620,7 +625,8 @@ def hte_attempt(reg: dict, lineage: dict, asof, data_hash: str, version: dict, s
                 "code_version": version}
     return A.StoreAttempt("hte_forward_observation", identity, tuple(windows),
                           {"prediction": reg["prediction"], "asof": night.isoformat(),
-                           "sources": ",".join(sorted(sources)), "member": lineage["executable"]},
+                           "sources": ",".join(sorted(sources)), "member": lineage["executable"],
+                           "started_utc": started_utc},
                           freeze=_date.fromisoformat(reg["registration_utc"][:10]))
 
 
@@ -644,10 +650,11 @@ def series_from_ledger(ledger, executables: dict) -> dict:
     return out
 
 
-def night_jobs(cfg, ledger, members) -> list:
+def night_jobs(cfg, ledger, members, *, started_utc=None) -> list:
     """The runner stage's jobs for ``run_night``: per member with a registration in force, its frozen registry view
     and index (``access.HteMember``), lineage, ``AccessEngine`` (its vendor panel spec, contracts and declared spec
-    from chat 02's bundle) and sources. These need the frozen views and the real captures, so this fails closed
+    from chat 02's bundle, and ``started_utc``, the same instant the attempts record) and sources. These need the
+    frozen views and the real captures, so this fails closed
     until real data is enabled (``EngineBlocked``)."""
     default_engine()                       # raises EngineBlocked while real data is off
     raise EngineBlocked("the frozen-view loader for HTE members is not wired yet")  # pragma: no cover

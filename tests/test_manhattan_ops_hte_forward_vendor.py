@@ -70,14 +70,19 @@ def backtest(world, d, policy=Policy()):
     return np.asarray(base.dates, dtype="datetime64[D]"), net, base.fence
 
 
-def engine(world, policy=Policy()):
+def after_cutoffs(night):
+    """A start after every root's settlement of the night (the next morning, UTC)."""
+    return datetime.combine(night, datetime.min.time(), timezone.utc) + timedelta(days=1, hours=6)
+
+
+def engine(world, policy=Policy(), start=after_cutoffs):
     fs, spec, dspec, dvint, merged = world
 
     def night_panel(night):
         win = pit.Reader(merged, caller="session", domain="commodity", fence=FENCE).window(
             START - timedelta(days=DC.LOOKBACK_DAYS), night)          # the window ends at the night
-        return FN.build_night(win, merged, night, vintages=fs.vintages, spec=spec, contracts=fs.contracts,
-                              declared=dspec, fence=FENCE)
+        return FN.build_night(win, merged, night, started_utc=start(night), vintages=fs.vintages, spec=spec,
+                              contracts=fs.contracts, declared=dspec, fence=FENCE)
     dates, _, _ = backtest(world, DESCRIBE["trend"], policy)
     return HF.VendorEngine(night_panel, dates, policy)
 
@@ -109,3 +114,30 @@ def test_the_window_must_end_at_the_night(world):
     night = dates[fence - 10]
     n = eng.night_panel(night.astype(object))
     assert np.asarray(n.panel.dates, dtype="datetime64[D]")[n.fence_row - 1] <= night
+
+
+def test_a_root_settled_after_the_start_withholds_the_night_never_an_early_or_stale_value(world):
+    """Chat 04's V1: the night starts before a root's settlement cut-off (hte.settlement). build_night withholds the
+    night (the panel ends at the previous session; ``late`` names the root), so the night's date is pending, not
+    recorded and not missed; the next night, started after the cut-off, records it with exactly the backtest's value."""
+    dates, _, fence = backtest(world, DESCRIBE["trend"])
+    n1, n2 = dates[fence - 3], dates[fence - 2]
+    early = {n1.astype(object)}
+
+    def start(night):                                                    # n1 starts at noon UTC: before the close
+        if night in early:
+            return datetime.combine(night, datetime.min.time(), timezone.utc) + timedelta(hours=12)
+        return after_cutoffs(night)
+    eng = engine(world, start=start)
+    built = eng.night_panel(n1.astype(object))
+    assert built.late and np.asarray(built.panel.dates, dtype="datetime64[D]")[-1] < n1   # withheld, named
+    m = HF.Member("XB-trend", "F", DESCRIBE["trend"], ("fixture",))
+    rec = HF.Recorder([m], eng, served_sources=("fixture",))
+    rec.night(dates[fence - 4])
+    out = rec.night(n1)
+    assert ("XB-trend", n1) not in rec.records and out["health"]["hte_missed"] == 0     # pending: not read early
+    rec.night(n2)
+    bd, want, f = backtest(world, DESCRIBE["trend"])
+    r = rec.records[("XB-trend", n1)]
+    i = int(np.flatnonzero(bd[Policy().warmup:f] == n1)[0])
+    assert r.status == "observed" and r.night == n2 and r.net == want[i]             # the final value, next night

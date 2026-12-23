@@ -47,7 +47,8 @@ def _attempt(store):
     windows = (A.DeclaredWindow(wid, "syn_daily", START, ASOF, roles.FORWARD, "evaluation", store.data_hash()),)
     return A.StoreAttempt("hte_forward_observation", ident, windows,
                           {"prediction": "P1", "asof": ASOF.isoformat(), "sources": "norgate_panel",
-                           "member": LIN["executable"]}, freeze=date(2026, 11, 6), caller=roles.RUNNER)
+                           "member": LIN["executable"], "started_utc": "2026-11-19T06:00:00Z"},
+                          freeze=date(2026, 11, 6), caller=roles.RUNNER)
 
 
 @pytest.fixture
