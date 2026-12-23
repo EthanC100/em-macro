@@ -361,3 +361,53 @@ def test_oecd_cpi_vintages_give_year_on_year_within_each_edition_from_the_first_
     assert "cpi_yoy:CO" in F.FORWARD["oecd_mei_revisions"].expect
     assert F.FORWARD["oecd_mei_revisions"].urls[-1].split("4.0/")[1].startswith("BRA+COL+KOR.M.CP")
     assert SC.panel_name("nfa_gdp:JP")["vintage"].startswith("latest-only")       # master: the IIP history
+
+
+# ---- WASDE (usda_wasde): chat 02's pin, the ending-stocks revision in pp of use, newest year in both reports
+
+_WASDE_COLS = ["WasdeNumber", "ReportDate", "ReportTitle", "Attribute", "ReliabilityProjection", "Commodity", "Region",
+               "MarketYear", "ProjEstFlag", "AnnualQuarterFlag", "Value", "Unit", "ReleaseDate", "ReleaseTime",
+               "ForecastYear", "ForecastMonth"]
+_TABLES = {"corn": ("U.S. Feed Grain and Corn Supply and Use", "Corn"),
+           "soybeans": ("U.S. Soybeans and Products Supply and Use (Domestic Measure)", "Oilseed, Soybean"),
+           "wheat": ("U.S. Wheat Supply and Use", "Wheat")}
+
+
+def _wasde(release, years):
+    """years: {marketing year: (ending stocks, total use)}, the same for each crop."""
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(_WASDE_COLS)
+    for title, comm in _TABLES.values():
+        w.writerow(["1", "x", f"Reliability of {comm}", "Ending Stocks", "", comm, "United States", "", "", "Annual",
+                    "99", "Million Bushels", release, "12:00:00", "", ""])          # no marketing year: ignored
+        for y, (es, use) in years.items():
+            for att, v in (("Ending Stocks", es), ("Use, Total", use)):
+                w.writerow(["1", "x", title, att, "", comm, "United States", y, "", "Annual", f"{v:.2f}",
+                            "Million Bushels", release, "12:00:00", "", ""])
+    return buf.getvalue().encode("utf-8-sig")
+
+
+def test_wasde_revision_uses_the_newest_year_in_both_reports_and_rolls_over_in_may():
+    files = {"2026-04": _wasde("2026-04-09", {"2024/25": (1500, 15000), "2025/26": (2000, 16000)}),
+             "2026-05": _wasde("2026-05-12", {"2024/25": (1500, 15000), "2025/26": (2080, 16100),
+                                                 "2026/27": (1800, 16500)}),
+             "2026-06": _wasde("2026-06-11", {"2025/26": (2080, 16100), "2026/27": (1750, 16400)}),
+             "2026-08": _wasde("2026-08-12", {"2025/26": (2000, 16000), "2026/27": (1700, 16000)})}
+
+    def fetch(url, headers=()):
+        ym = url.rsplit("data-", 1)[1][:7]
+        if ym not in files:
+            raise OSError("404")
+        return files[ym]
+    rows = V.parse_vintage(V.SOURCES["usda_wasde"], F.build_usda_wasde(fetch, date(2026, 8, 20)))
+    got = {(r[0], r[1]): r[2] for r in rows}
+    assert got[("wasde_stocks_revision:corn", date(2026, 5, 12))] == round(100 * 80 / 16100, 6)   # May: April's year
+    assert got[("wasde_stocks_revision:wheat", date(2026, 6, 11))] == round(100 * -50 / 16400, 6)   # projected year
+    assert not any(r[1] == date(2026, 8, 12) for r in rows)                     # July missing: no August value
+    assert all(r[1] == r[3] for r in rows)                                     # period = the release date
+    with pytest.raises(V.VintageError, match="consecutive"):
+        F.build_usda_wasde(lambda u, h=(): files["2026-04"] if "2026-04" in u else b"<html>not found</html>",
+                           date(2026, 8, 20))
+    with pytest.raises(V.VintageError, match="WASDE"):
+        F.wasde_report(b"a,b\n1,2\n")

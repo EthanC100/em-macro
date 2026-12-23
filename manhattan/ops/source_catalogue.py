@@ -541,12 +541,15 @@ V._reg(V.ReleaseSource("gacc_imports", "China GACC (customs)", "canonical_vintag
                        "us_fed_fx", "Asia/Shanghai", LATE, 7, families=("china_imports",),
                        reference="GACC monthly imports of unwrought copper and soybeans, year-on-year, first release, "
                                  "release date per row (china_events 'customs_release' as the index). UNVERIFIED"))
-V._reg(V.ReleaseSource("usda_wasde", "USDA WAOB", "canonical_vintage", "monthly", "period_start", "us_fed_fx", ET,
-                       time(12, 0), 3, revisions="versioned", families=("wasde_stocks_revision",),
-                       reference="WASDE reports (one per month, 12:00 ET; dates from commodity_calendar 'wasde'): US "
-                                 "ending stocks and total use per marketing year for corn, soybeans and wheat. Each "
-                                 "report is a vintage, so a revision is this report minus the previous one, as "
-                                 "published"))
+V._reg(V.ReleaseSource("usda_wasde", "USDA WAOB", "canonical_vintage", "monthly", "publication_date", "us_fed_fx", ET,
+                       time(12, 0), 3, revisions="versioned", families=("wasde_stocks_revision",), layout_verified=True,
+                       reference="WASDE reports (one per month, 12:00 ET): wasde_stocks_revision:<corn|soybeans|wheat> "
+                                 "= (this report's US ending stocks - the previous report's, same marketing year) / "
+                                 "this report's total use x 100, for the newest marketing year in both reports (the "
+                                 "projected year; in May the April-projected year), each report as published; period "
+                                 "= the release date (chat 02's pin). Going forward from USDA's report data files "
+                                 "(oce-wasde-report-data-YYYY-MM.csv, from 2022; checked 23 December 2026: December "
+                                 "report released 10 December)"))
 
 CATALOGUE = {
     # key: (status, source ids or note)
@@ -1110,7 +1113,9 @@ SERIES_VINTAGE_FLAGS = {"tot_index": "latest-only: price-based, low-revision",
                         "fx_reserves": "latest-only: low-revision (stock)",                  # master's L2
                         # master (23 December 2026): the IIP history is today's revised data, and net IIP is heavily
                         # revised; forward captures date each value at first sighting, the history stays latest-only
-                        "nfa_gdp": "latest-only: history is the IMF's revised IIP, not first releases"}
+                        "nfa_gdp": "latest-only: history is the IMF's revised IIP, not first releases",
+                        # chat 02: Ag in Drought's history uses today's crop-area weights (master rules on it)
+                        "drought_monitor": "weights as revised, not as issued: crop-area weights are today's"}
 # values served as a source's history stands today, not as first issued (master's K3)
 HISTORY_NOTES = {"rate_diff_2y:AU": "history as revised 2023, not as issued: values before September 2013 come from "
                                     "rba_2y_hist (RBA F2 history, revised per the RBA's 2023 changes log), known at "

@@ -130,7 +130,7 @@ Gaps are marked **gap**. "A person" lists what the person does and how often.
 | 2,400 | `fred_wmtsecl1` | fetch_convert | automatic (live-checked) |  |  |
 | 2,400 | `jp_mof_flows` | fetch_convert | automatic (live-checked) |  |  |
 | 2,400 | `snb_sight` | fetch | automatic (live-checked) |  |  |
-| 2,400 | `usda_wasde` | adapter | **gap** | to build: a page fetch for the adapter (the parser exists and is tested) (calendar_adapters.wasde_events dates the reports; the values need a reader of the WASDE tables) |  |
+| 2,400 | `usda_wasde` | adapter | automatic (live-checked) |  |  |
 | 2,160 | `nrcs_snotel` | none | **gap** | to verify: the SNOTEL report generator query and its columns (layout unverified) |  |
 | 1,920 | `alfred_gdp` | fetch_convert | automatic (live-checked) |  |  |
 | 1,920 | `fred_walcl` | fetch_convert | automatic (live-checked) |  |  |
@@ -200,7 +200,7 @@ Chat 02's session-rule anchors (month ends, quarter ends and so on) read the pan
      then dates each value honestly.
    - `gacc_imports` stays manual: GACC's site refuses scripts.
 8. **Small adapters with existing parsers:** `treasury_ops` 5,136, `us_release_calendar` 3,744,
-   `nhc_events` 3,360, `usda_wasde` 2,400, `dmo_calendars` 960 (`cpc_hdd` and `cpc_cdd`, 3,888 each, and `dane_emm` 3,840 are automatic since chunk 5). Also
+   `nhc_events` 3,360 (verify in June), `dmo_calendars` 960 (`usda_wasde` 2,400 automatic since chunk 7; `cpc_hdd` and `cpc_cdd`, 3,888 each, and `dane_emm` 3,840 are automatic since chunk 5). Also
    `buba_10y` 4,320 (semicolon CSV), `snb_sight` 2,400 (D0 code to pin), `usdm_drought` 3,456 (automatic since chunk 6: USDA Ag in Drought, chat 02's weekly change) and
    `fiscal_auctions` 3,168.
 9. **`cftc_release`.** The CFTC release-schedule page has no parser yet. Until it does, captured weeks use the
@@ -241,6 +241,7 @@ captured automatically:
 | chunk 4: GDPNow (the workbook moved to atlantafed.org/-/media/Project/...; archives and the current quarter), primary dealer coupon positions (seven buckets of series break SBN2024 summed) | 417,216 (52) | 93,840 (20) | 68,976 (10) | 71.9% |
 | chunk 5: MoF weekly bond flows (`jp_mof_flows`: week.csv, residents' long-term debt securities net, column 7, chat 02's definition) and its release calendar (`jp_mof_release`: schedule.htm plus the newest week's Final Update day; history before the first capture on a 10-day fallback, 21 days over Golden Week, Silver Week and the year end); NY Fed ACM (`nyfed_acm`: ACMTermPremium.xls is a workbook again, sheet ACM Daily, newest day 21 December); CPC degree days (`cpc_hdd`, `cpc_cdd`: the current week's wsahddy.txt / wsacddy.txt, fetched nightly); DANE EMMET (`dane_emm`: the newest national annex through `ops.dane_emm`, released on its printed day, 15 December 2026 for October) | 438,720 (57) | 72,336 (15) | 68,976 (10) | 75.6% |
 | chunk 6: USDA Ag in Drought (`usdm_drought`: percent of corn, soybean and winter-wheat production area in D1-D4, served as the change on the week, chat 02's pin; history on today's crop weights, reconstructed); IMF IIP (`imf_iip`: nfa_gdp for 14 economies = net IIP / four quarters of USD GDP, chat 02's pin; latest-only API, so values are dated at first sighting. The 2000-2019 history must be first-release or typed latest-only, which is master's call) | 446,784 (59) | 64,272 (13) | 68,976 (10) | 77.0% |
+| chunk 7: WASDE (`usda_wasde`: USDA's monthly report data files, ending-stocks revision in pp of use for the newest marketing year in two consecutive reports, chat 02's pin; period = release date). Also cpi_yoy for BR/CO/KR moved to the OECD CPI vintages (no share change: oecd_mei_revisions was already automatic) | 449,184 (60) | 61,872 (12) | 68,976 (10) | 77.4% |
 
 Person steps and key-gated sources are in HUMAN_QUEUE.md and ETHAN_FREE_KEYS.md. Two automatic sources keep a yearly
 person step: cb_decisions (the BoC's fixed dates) and us_release_calendar (CPI and employment dates until a FRED key).

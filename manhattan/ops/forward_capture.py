@@ -565,6 +565,83 @@ def build_imf_iip(fetch, asof: date) -> bytes:
     return out.getvalue().encode()
 
 
+_WASDE_CSV = "https://www.usda.gov/sites/default/files/documents/oce-wasde-report-data-{ym}.csv"
+_WASDE_TABLES = {"corn": ("U.S. Feed Grain and Corn Supply and Use", "Corn"),
+                 "soybeans": ("U.S. Soybeans and Products Supply and Use (Domestic Measure)", "Oilseed, Soybean"),
+                 "wheat": ("U.S. Wheat Supply and Use", "Wheat")}
+
+
+def wasde_report(raw: bytes) -> tuple:
+    """(release date, {crop: {marketing year: (ending stocks, total use)}}) from one WASDE report data file
+    (``oce-wasde-report-data-YYYY-MM.csv``): the US supply-and-use tables of corn, soybeans and all wheat, million
+    bushels, as that report published them."""
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    need = {"ReportTitle", "Commodity", "Region", "MarketYear", "Attribute", "Value", "Unit", "ReleaseDate"}
+    if not rows or not need <= set(rows[0]):
+        raise V.VintageError("format: not a WASDE report data file")
+    rel = {r["ReleaseDate"].strip()[:10] for r in rows if r["ReleaseDate"].strip()}
+    if len(rel) != 1:
+        raise V.VintageError(f"format: a WASDE file with {len(rel)} release dates")
+    out = {c: {} for c in _WASDE_TABLES}
+    for crop, (title, comm) in _WASDE_TABLES.items():
+        for r in rows:
+            if (r["ReportTitle"].strip() == title and r["Commodity"].strip() == comm and r["Region"].strip()
+                    == "United States" and r["Unit"].strip() == "Million Bushels" and r["MarketYear"].strip()
+                    and r["Attribute"].strip() in ("Ending Stocks", "Use, Total")):
+                k = 0 if r["Attribute"].strip() == "Ending Stocks" else 1
+                cur = list(out[crop].get(r["MarketYear"].strip(), (None, None)))
+                cur[k] = float(r["Value"])
+                out[crop][r["MarketYear"].strip()] = tuple(cur)
+        if not any(None not in v for v in out[crop].values()):
+            raise V.VintageError(f"format: no US {crop} ending stocks and total use")
+    return date.fromisoformat(rel.pop()), out
+
+
+def wasde_revisions(prev: tuple, cur: tuple) -> list:
+    """Chat 02's pin: per crop, (this report's ending stocks - the previous report's, same marketing year) / this
+    report's total use x 100, for the newest marketing year in both reports (the projected year; in May the
+    April-projected year, May's estimate). Rows (series, release date, value, release date)."""
+    rel, now = cur
+    out = []
+    for crop in _WASDE_TABLES:
+        both = sorted(y for y in now[crop] if y in prev[1][crop] and None not in now[crop][y]
+                      and prev[1][crop][y][0] is not None and now[crop][y][1])
+        if both:
+            y = both[-1]
+            es, use = now[crop][y]
+            out.append((f"wasde_stocks_revision:{crop}", rel, round(100.0 * (es - prev[1][crop][y][0]) / use, 6), rel))
+    return out
+
+
+def build_usda_wasde(fetch, asof: date) -> bytes:
+    """``usda_wasde`` going forward: the report data files of the last 13 months (a month whose report is not out
+    yet, or missing, is skipped), each consecutive pair of reports giving ``wasde_stocks_revision:<crop>`` dated at
+    the later report's release (12:00 ET). Only consecutive months pair (a missing month gives no value for itself
+    or the month after: fail closed). On 23 December 2026 the May and June 2026 files answered 404 and USDA's
+    historical-data page refuses scripts, so those months are gaps in the history."""
+    reps = []
+    for k in range(12, -1, -1):
+        m = asof.year * 12 + asof.month - 1 - k
+        try:
+            raw = fetch(_WASDE_CSV.format(ym=f"{m // 12}-{m % 12 + 1:02d}"), ())
+        except Exception:                                                        # noqa: BLE001  (not out yet)
+            continue
+        if raw.lstrip()[:1] == b"<":
+            continue                                                             # the site's not-found page
+        reps.append((m, wasde_report(raw)))
+    reps = [(m, r) for m, r in reps if r[0] <= asof]
+    pairs = [(a, b) for (ma, a), (mb, b) in zip(reps, reps[1:]) if mb == ma + 1]   # the previous report only
+    if not pairs:
+        raise V.VintageError("format: no two consecutive WASDE reports found")
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["series", "period", "value", "release_date"])
+    for a, b in pairs:
+        for s_, p_, v_, r_ in wasde_revisions(a, b):
+            w.writerow([s_, p_.isoformat(), repr(v_), r_.isoformat()])
+    return out.getvalue().encode()
+
+
 
 def build_bot_ca(fetch, asof: date) -> bytes:
     """``bot_ca`` going forward: the newest quarter-end table of the Bank of Thailand's monthly report (needs
@@ -643,7 +720,7 @@ BUILDERS: dict = {"nyfed_pd": build_nyfed_pd, "nbs_pmi": build_nbs_pmi, "cb_deci
                   "bis_policy_rates": build_bis_policy_rates, "treasury_ops": build_treasury_ops,
                   "bot_ca": build_bot_ca, "jp_mof_release": build_jp_mof_release,
                   "dane_emm": build_dane_emm, "usdm_drought": build_usdm_drought,
-                  "imf_iip": build_imf_iip}
+                  "imf_iip": build_imf_iip, "usda_wasde": build_usda_wasde}
 
 
 def _fred_id(sid: str) -> str:
@@ -769,9 +846,9 @@ FORWARD: dict[str, Plan] = {
                                needs="a free NASS Quick Stats key (ETHAN_FREE_KEYS.md)"),
     "usda_esr": Plan("usda_esr", "none", "weekly", needs=_CANONICAL + " (FAS ESR API: free key)"),
     "usda_ams": Plan("usda_ams", "none", "nightly", needs=_CANONICAL + " (MyMarketNews API: free key)"),
-    "usda_wasde": Plan("usda_wasde", "adapter", "monthly", ("https://www.usda.gov/oce/commodity/wasde",),
-                       needs=_BUILD + " (calendar_adapters.wasde_events dates the reports; the values need a "
-                                      "reader of the WASDE tables)"),
+    "usda_wasde": Plan("usda_wasde", "adapter", "nightly", (_WASDE_CSV,), builder="usda_wasde", max_age_days=45,
+                       expect=("wasde_stocks_revision:corn", "wasde_stocks_revision:soybeans",
+                               "wasde_stocks_revision:wheat")),
     "fiscal_auctions": Plan("fiscal_auctions", "fetch_convert", "nightly",
                             ("https://www.treasurydirect.gov/TA_WS/securities/announced?format=json&days=200",),
                             convert="treasurydirect", max_age_days=14),   # Fiscal Data lags by weeks: TD same day
@@ -992,7 +1069,7 @@ def human_queue() -> list[tuple]:
 # plan is added here only after the same live check.
 LIVE_CHECKED = frozenset({
     "alfred_cpi", "alfred_gdp", "alfred_sahm", "alfred_unrate", "bis_eer_weights", "bis_policy_rates", "boc_2y",
-    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "usdm_drought", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
+    "atl_gdpnow", "boe_glc_2y", "bot_ca", "buba_10y", "cb_decisions", "cleveland_nowcast", "cpc_cdd", "cpc_hdd", "dane_emm", "usdm_drought", "usda_wasde", "nbs_pmi", "nyfed_pd", "fiscal_auctions", "gpr_daily", "snb_sight", "treasury_ops",
     "us_release_calendar",
     "cftc_disagg", "cftc_tff", "cpc_oni", "ecb_yc_2y", "fred_baa10y", "fred_dcoilwtico", "fred_dcpf3m",
     "fred_dexdnus", "fred_dexhkus", "fred_dfii10", "fred_dgs10", "fred_dgs2", "fred_dgs5", "fred_dtb3",

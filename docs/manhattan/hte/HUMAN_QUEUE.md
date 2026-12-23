@@ -61,6 +61,6 @@ These are gaps, not human steps (FORWARD_CAPTURE_AUDIT.md section 5):
 - `cpi_vintages` needs converters for CL, CZ, HU, MX, PL, TH, ZA. BR, CO and KR are served from the OECD revisions database's CPI vintages since chunk 7; the other OECD CPI vintages stopped advancing by early 2026 (`jp_mof_flows` and `imf_iip` are automatic since chunks 5-6).
 - `nyfed_acm`, `cpc_hdd` and `cpc_cdd` are automatic since chunk 5 (their files were found).
 - `nhc_events`: **verify at season start (June)**. On 23 December 2026 NHC's 2026 archive page listed no storms and the live advisory feed (index-at.xml) was empty, so a builder cannot be checked live until the Atlantic season opens; chat 03 builds and live-checks it then (master).
-- `usda_wasde` and `dmo_calendars` need page fetches for existing parsers (`dane_emm` is automatic since chunk 5).
+- `dmo_calendars` needs a page fetch (the UK DMO is behind a bot check: Ethan reads its terms first); `dane_emm` and `usda_wasde` are automatic since chunks 5 and 7.
 - `nrcs_snotel` needs its query verified (`usdm_drought` is automatic since chunk 6).
 - `gacc_imports` refuses scripts, so it may move to section 2.
