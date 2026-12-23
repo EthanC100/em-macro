@@ -175,7 +175,7 @@
    "name": "event:rule_calendars:weather_windows"
   }
  },
- "commit": "a844deb",
+ "commit": "074d141",
  "events": {
   "em_eurobond_dates:COP5Y": {
    "direction": null,
@@ -1765,16 +1765,18 @@
    "ref": "cp_spread"
   },
   "cpi_yoy:BR": {
+   "detail": "OECD revisions database CPI vintages (CP, year on year within each edition), served from 2001-01, its first edition",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:BR",
    "ref": "cpi_yoy:BR",
    "sources": [
-    "cpi_vintages"
+    "oecd_mei_revisions"
    ]
   },
   "cpi_yoy:CL": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1785,16 +1787,18 @@
    ]
   },
   "cpi_yoy:CO": {
+   "detail": "OECD revisions database CPI vintages (CP, year on year within each edition), served from 2020-05, its first edition",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:CO",
    "ref": "cpi_yoy:CO",
    "sources": [
-    "cpi_vintages"
+    "oecd_mei_revisions"
    ]
   },
   "cpi_yoy:CZ": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026); split refused: CZSO monthly YoY (DataStat CEN0101HT02) vs OECD: 312 overlap months 2000-2025, max 0.32pp (31 months over 0.1pp, all before 2017; 2017-2025 within 0.05pp)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1811,20 +1815,47 @@
    "name": "cpi_yoy:HU",
    "ref": "cpi_yoy:HU",
    "sources": [
-    "cpi_vintages"
+    "ksh_cpi",
+    "oecd_mei_revisions"
+   ],
+   "splice": {
+    "checked": "2026-12-23",
+    "from": "2026-01",
+    "max_abs_diff_pp": 0.098,
+    "months": 108,
+    "overlap": [
+     "2017-01",
+     "2025-12"
+    ]
+   },
+   "split": [
+    {
+     "from": "1999-04",
+     "source": "oecd_mei_revisions",
+     "to": "2025-12",
+     "vintages": "first release (OECD editions)"
+    },
+    {
+     "from": "2026-01",
+     "source": "ksh_cpi",
+     "to": null,
+     "vintages": "first sighting (forward capture)"
+    }
    ]
   },
   "cpi_yoy:KR": {
+   "detail": "OECD revisions database CPI vintages (CP, year on year within each edition), served from 1999-02, its first edition",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
    "name": "cpi_yoy:KR",
    "ref": "cpi_yoy:KR",
    "sources": [
-    "cpi_vintages"
+    "oecd_mei_revisions"
    ]
   },
   "cpi_yoy:MX": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1835,6 +1866,7 @@
    ]
   },
   "cpi_yoy:PL": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026); split refused: GUS monthly YoY (stat.gov.pl CSV from 1982) vs OECD: 312 overlap months 2000-2025, max 0.90pp (183 months over 0.1pp): not the same measure",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1845,6 +1877,7 @@
    ]
   },
   "cpi_yoy:TH": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -1868,6 +1901,7 @@
    "ref": "cpi_yoy:US"
   },
   "cpi_yoy:ZA": {
+   "detail": "national release vintages (cpi_vintages): the OECD revisions database has no current CPI vintages for it (TH absent; CL, CZ, MX, PL, ZA stopped advancing by early 2026)",
    "key": "cpi_yoy",
    "keying": "entity",
    "kind": "series",
@@ -2212,7 +2246,8 @@
    "ref": "drought_monitor:corn",
    "sources": [
     "usdm_drought"
-   ]
+   ],
+   "vintage": "weights as revised, not as issued: crop-area weights are today's"
   },
   "drought_monitor:soybeans": {
    "key": "drought_monitor",
@@ -2222,7 +2257,8 @@
    "ref": "drought_monitor:soybeans",
    "sources": [
     "usdm_drought"
-   ]
+   ],
+   "vintage": "weights as revised, not as issued: crop-area weights are today's"
   },
   "drought_monitor:wheat": {
    "key": "drought_monitor",
@@ -2232,7 +2268,8 @@
    "ref": "drought_monitor:wheat",
    "sources": [
     "usdm_drought"
-   ]
+   ],
+   "vintage": "weights as revised, not as issued: crop-area weights are today's"
   },
   "eia_gas_storage_level": {
    "key": "eia_gas_storage_level",
@@ -7312,7 +7349,8 @@
    "ref": "nfa_gdp:AU",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:BR": {
    "key": "nfa_gdp",
@@ -7322,7 +7360,8 @@
    "ref": "nfa_gdp:BR",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:CA": {
    "key": "nfa_gdp",
@@ -7332,7 +7371,8 @@
    "ref": "nfa_gdp:CA",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:CH": {
    "key": "nfa_gdp",
@@ -7342,7 +7382,8 @@
    "ref": "nfa_gdp:CH",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:EA": {
    "key": "nfa_gdp",
@@ -7352,7 +7393,8 @@
    "ref": "nfa_gdp:EA",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:GB": {
    "key": "nfa_gdp",
@@ -7362,7 +7404,8 @@
    "ref": "nfa_gdp:GB",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:IN": {
    "key": "nfa_gdp",
@@ -7372,7 +7415,8 @@
    "ref": "nfa_gdp:IN",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:JP": {
    "key": "nfa_gdp",
@@ -7382,7 +7426,8 @@
    "ref": "nfa_gdp:JP",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:KR": {
    "key": "nfa_gdp",
@@ -7392,7 +7437,8 @@
    "ref": "nfa_gdp:KR",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:MX": {
    "key": "nfa_gdp",
@@ -7402,7 +7448,8 @@
    "ref": "nfa_gdp:MX",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:NO": {
    "key": "nfa_gdp",
@@ -7412,7 +7459,8 @@
    "ref": "nfa_gdp:NO",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:NZ": {
    "key": "nfa_gdp",
@@ -7422,7 +7470,8 @@
    "ref": "nfa_gdp:NZ",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:SE": {
    "key": "nfa_gdp",
@@ -7432,7 +7481,8 @@
    "ref": "nfa_gdp:SE",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "nfa_gdp:ZA": {
    "key": "nfa_gdp",
@@ -7442,7 +7492,8 @@
    "ref": "nfa_gdp:ZA",
    "sources": [
     "imf_iip"
-   ]
+   ],
+   "vintage": "latest-only: history is the IMF's revised IIP, not first releases"
   },
   "norges_fx": {
    "key": "norges_fx",

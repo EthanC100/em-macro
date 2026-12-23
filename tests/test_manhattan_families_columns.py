@@ -138,3 +138,5 @@ def test_declared_measures_are_pinned_and_match_the_catalogue():
     assert "foreign bonds" in doc["data"]["jp_mof_flows"]["description"]
     assert "change on the week" in doc["data"]["drought_monitor"]["description"]
     assert "WEEK-ON-WEEK CHANGE" in DC.DECLARED_MEASURES["drought_monitor"]["measure"]
+    assert "share of use" in doc["data"]["wasde_stocks_revision"]["description"]
+    assert "minus 100" in doc["data"]["snowpack"]["description"]

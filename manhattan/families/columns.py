@@ -362,6 +362,22 @@ DECLARED_MEASURES = {
                   "latest-only history is refused by the vintage guard unless the master exempts it)",
         "read_by": ("B6-F250",),
     },
+    "wasde_stocks_revision": {
+        "measure": "USDA WASDE US ending stocks: this report minus the previous report for the SAME marketing year, "
+                   "over this report's total use for that year, x 100 (pp of use); the newest marketing year in both "
+                   "reports (the projected year; in May the April-projected year, May's estimate); wheat = All wheat",
+        "not": "raw bushels; world stocks; later revisions",
+        "period": "the release date (publication_date), known 12:00 ET; each report's first-published figures",
+        "read_by": ("B6-F258", "B7-F275"),
+    },
+    "snowpack": {
+        "measure": "NRCS SNOTEL West-wide 100 x sum(SWE) / sum(1991-2020 daily median SWE) - 100 over the western "
+                   "sites reporting with a median > 0 (aggregate ratio, not the mean of site percentages)",
+        "not": "a single basin; the mean of site percentages; 0 or -100 out of season",
+        "period": "each week's Sunday, known from Monday's report; served 1 November to melt-out (sum of medians "
+                  "below 1% of the water year's peak), NaN otherwise; first-published daily values",
+        "read_by": ("B5-F248",),
+    },
 }
 
 

@@ -70,8 +70,6 @@
   "FX_AUDUSD=jobless_claims@1|FX_EURUSD=jobless_claims@1|FX_GBPUSD=jobless_claims@1|FX_USDJPY=jobless_claims@1",
   "FX_AUDUSD=jobless_claims@1|FX_USDCAD=jobless_claims@1|FX_USDCHF=jobless_claims@1|FX_EURUSD=jobless_claims@1|FX_GBPUSD=jobless_claims@1|FX_USDJPY=jobless_claims@1|FX_USDNOK=jobless_claims@1|FX_NZDUSD=jobless_claims@1|FX_USDSEK=jobless_claims@1",
   "FX_AUDUSD=nbs_pmi@1|FX_USDBRL=nbs_pmi@1|FX_USDCLP=nbs_pmi@1",
-  "FX_AUDUSD=nfa_gdp:AU@1|FX_USDBRL=nfa_gdp:BR@1|FX_USDCAD=nfa_gdp:CA@1|FX_USDCHF=nfa_gdp:CH@1|FX_EURUSD=nfa_gdp:EA@1|FX_GBPUSD=nfa_gdp:GB@1|FX_USDINR=nfa_gdp:IN@1|FX_USDJPY=nfa_gdp:JP@1|FX_USDKRW=nfa_gdp:KR@1|FX_USDMXN=nfa_gdp:MX@1|FX_USDNOK=nfa_gdp:NO@1|FX_NZDUSD=nfa_gdp:NZ@1|FX_USDSEK=nfa_gdp:SE@1|FX_USDZAR=nfa_gdp:ZA@1",
-  "FX_AUDUSD=nfa_gdp:AU@1|FX_USDCAD=nfa_gdp:CA@1|FX_USDCHF=nfa_gdp:CH@1|FX_EURUSD=nfa_gdp:EA@1|FX_GBPUSD=nfa_gdp:GB@1|FX_USDJPY=nfa_gdp:JP@1|FX_USDNOK=nfa_gdp:NO@1|FX_NZDUSD=nfa_gdp:NZ@1|FX_USDSEK=nfa_gdp:SE@1",
   "FX_AUDUSD=rate_diff_2y:AU@1|FX_EURUSD=rate_diff_2y:EU@1|FX_GBPUSD=rate_diff_2y:GB@1|FX_USDJPY=rate_diff_2y:JP@1",
   "FX_AUDUSD=tot_index:AU@1|FX_USDBRL=tot_index:BR@1|FX_USDCAD=tot_index:CA@1|FX_USDCLP=tot_index:CL@1|FX_USDNOK=tot_index:NO@1|FX_NZDUSD=tot_index:NZ@1|FX_USDZAR=tot_index:ZA@1",
   "FX_AUDUSD=tot_index:AU@1|FX_USDBRL=tot_index:BR@1|FX_USDCAD=tot_index:CA@1|FX_USDNOK=tot_index:NO@1",
