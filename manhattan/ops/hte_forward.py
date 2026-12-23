@@ -27,7 +27,7 @@ kept in the sealed log; a date already recorded as missed stays missed (a later 
   route A's ``forward.plan`` rule.
 - 01-F3: staleness is the template's own rule, as in the backtest; the evaluator only reports stale sources.
 - An exception for one member leaves its dates pending and names it in ``hte_failed``; two nights running is an
-  alarm (``status: degraded``). Other members are unaffected.
+  alarm (``hte_degraded``, and the run's status ``partial``). Other members are unaffected.
 
 **Provenance.** ``available`` of a date is the latest first-seen day among the inputs it used (the engine reports
 it); it is ``reconstructed`` (recorded, no evidential weight) when that is later than ``date + lag + late_days``.
@@ -155,6 +155,30 @@ class VendorEngine:
         raise EngineBlocked("not wired")
 
 
+def default_engine():
+    """The production engine: chat 03's vendor panel through a forward-role window. Blocked here (EngineBlocked)."""
+    return VendorEngine(build_night=None)
+
+
+def load_members(batches_dir) -> list[Member]:
+    """The enrolled screen members of every batch: ``<batch>/hte_members.json``, a list of ``{id, family, describe,
+    sources}`` written by chat 02's converter at the freeze (``bundle_for``; the interface requested in the design,
+    §7). No file: no screen members (route A batches only)."""
+    import json
+    from pathlib import Path
+    out = []
+    root = Path(batches_dir)
+    for f in sorted(root.glob("*/hte_members.json")) if root.exists() else []:
+        for m in json.loads(f.read_text(encoding="utf-8")):
+            out.append(Member(m["id"], m["family"], dict(m["describe"]), tuple(m.get("sources", ()))))
+    return out
+
+
+def prior_payloads(store) -> list[dict]:
+    """The HTE payloads earlier nights wrote (the ledger is the memory between nights)."""
+    return [r["payload"] for t in ("hte_observation", "hte_missed_observation") for r in store.of_type(t)]
+
+
 # ------------------------------------------------------------------ configuration (H1b)
 
 def config_problems(members: Iterable[Member], served_sources) -> dict:
@@ -211,12 +235,13 @@ class Recorder:
         failed_sources, stale_sources = set(failed_sources), set(stale_sources)
         health = {"hte_members": len(self.members), "hte_new": 0, "hte_reconstructed": 0, "hte_missed": 0,
                   "hte_pending": 0, "hte_revised": 0, "hte_late_after_missed": 0, "hte_failed": [],
-                  "hte_blocked_by_source": 0, "hte_stale_inputs": {}, "status": "ok"}
+                  "hte_blocked_by_source": 0, "hte_stale_inputs": [], "hte_degraded": False}
         new = []
         sessions = self.engine.sessions()
         for m in self.members:
-            for s in sorted(stale_sources & set(m.sources)):
-                health["hte_stale_inputs"][s] = health["hte_stale_inputs"].get(s, 0) + 1
+            for src in stale_sources & set(m.sources):
+                if src not in health["hte_stale_inputs"]:
+                    health["hte_stale_inputs"].append(src)
             blocked = bool(failed_sources & set(m.sources))
             ev = None
             if blocked:
@@ -229,7 +254,7 @@ class Recorder:
                     self.failed_nights[m.id] = self.failed_nights.get(m.id, 0) + 1
                     health["hte_failed"].append(m.id)
                     if self.failed_nights[m.id] >= 2:
-                        health["status"] = "degraded"
+                        health["hte_degraded"] = True
             known = {}
             if ev is not None:
                 ok = (ev.available <= night) & np.isfinite(ev.net)
@@ -260,7 +285,23 @@ class Recorder:
                     new.append((m.id, rec))
                 elif self._first_row(m, d):
                     health["hte_pending"] += 1
+        health["hte_stale_inputs"].sort()
         return {"new": new, "health": health}
+
+    @classmethod
+    def resume(cls, members, engine, prior: Iterable[dict], **kw) -> "Recorder":
+        """A recorder that continues from the payloads earlier nights wrote (the runner keeps no state between
+        nights: the ledger is the memory). ``prior``: ``observation`` / ``missed_observation`` payloads as
+        :meth:`payloads` gives them, each with the ``night`` it was recorded."""
+        rec = cls(members, engine, **kw)
+        for p in prior:
+            d, night = _d(p["date"]), _d(p["night"])
+            if p["type"] == "missed_observation":
+                r = Record(d, float("nan"), None, False, "missed", night)
+            else:
+                r = Record(d, float(p["net"]), _d(p["pit_available"]), bool(p["reconstructed"]), "observed", night)
+            rec.records[(p["executable"], d)] = r
+        return rec
 
     def _first_row(self, m: Member, d) -> bool:
         """Whether ``d`` is an evaluated row of the member (on or after its anchor: the policy's warm-up row)."""
@@ -287,11 +328,11 @@ class Recorder:
         for mid, r in new:
             if r.status == "missed":
                 out.append({"type": "missed_observation", "executable": mid, "date": str(r.date),
-                            "reason": "data_not_available_by_grace"})
+                            "night": str(r.night), "reason": "data_not_available_by_grace"})
             else:
                 out.append({"type": "observation", "executable": mid, "date": str(r.date), "net": r.net,
-                            "pit_available": str(r.available), "reconstructed": r.reconstructed,
-                            "evidential_weight": 0.0 if r.reconstructed else None})
+                            "night": str(r.night), "pit_available": str(r.available),
+                            "reconstructed": r.reconstructed, "evidential_weight": 0.0 if r.reconstructed else None})
         return out
 
 

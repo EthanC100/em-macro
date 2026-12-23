@@ -1,0 +1,69 @@
+diff --git a/manhattan/ops/blinding.py b/manhattan/ops/blinding.py
+index df943208..04820a74 100644
+--- a/manhattan/ops/blinding.py
++++ b/manhattan/ops/blinding.py
+@@ -54,6 +54,10 @@ HEALTH_SCHEMA = {
+     "captures_new": "int", "captures_total": "int", "sources_ok": "words", "sources_failed": "words",
+     "conflicts": "int", "checkpoints": "words", "promotion": "word",
+     "attempts_registered": "int", "attempts_recovered": "int",
++    # the HTE forward evaluator (manhattan/ops/hte_forward.py): counts and identifiers only
++    "hte_members": "int", "hte_new": "int", "hte_reconstructed": "int", "hte_missed": "int", "hte_pending": "int",
++    "hte_revised": "int", "hte_late_after_missed": "int", "hte_failed": "words", "hte_blocked_by_source": "int",
++    "hte_stale_inputs": "words", "hte_degraded": "bool", "hte_config_missing": "words",
+ }
+ STATUSES = ("ok", "failed", "locked", "partial", "dry_run", "nothing_to_do")
+ 
+diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
+index b70d59ec..767b5504 100644
+--- a/manhattan/ops/runner.py
++++ b/manhattan/ops/runner.py
+@@ -71,6 +71,7 @@ class RunConfig:
+     crash_at: str | None = None
+     extra: dict = field(default_factory=dict)
+     config_sha256: str | None = None    # optional explicit pin of config/manhattan.yaml (D-12)
++    hte_engine: object | None = None     # the HTE forward evaluator's engine; None: hte_forward.default_engine()
+ 
+ 
+ def run_fence(cfg: RunConfig) -> A.VerifiedFence:
+@@ -235,6 +236,31 @@ def _counts(health: dict, **kw) -> None:
+         health[k] = health.get(k, 0) + v
+ 
+ 
++def evaluate_hte(cfg: RunConfig, s, health: dict) -> None:
++    """The HTE forward evaluator's stage (docs/manhattan/ops/HTE_FORWARD_EVALUATOR.md). Fail closed: an enrolled
++    screen member whose sources are not served refuses the night (H1b), and so does an engine that cannot run.
++    Writing the members' sealed observations needs an attempt kind for them in ``manhattan.access`` (requested of
++    the runner owners); until it exists, a night with enrolled screen members is refused rather than skipped."""
++    from . import hte_forward as HF
++    members = HF.load_members(cfg.batches_dir)
++    health["hte_members"] = len(members)
++    if not members:
++        return
++    bad = HF.config_problems(members, cfg.sources)
++    if bad:
++        health["hte_config_missing"] = sorted(bad)
++        raise HF.NightRefused(f"{len(bad)} enrolled screen members are not computable every night (H1b)")
++    engine = cfg.hte_engine or HF.default_engine()
++    prior = HF.prior_payloads(s)
++    rec = HF.Recorder.resume(members, engine, prior, served_sources=cfg.sources)
++    out = rec.night(cfg.asof, failed_sources=set(health.get("sources_failed", ())))
++    health.update(out["health"])
++    if out["health"]["hte_degraded"]:
++        health["status"] = "partial"
++    if out["new"]:
++        raise HF.NightRefused("HTE observations need their sealed attempt kind in manhattan.access (not yet built)")
++
++
+ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = ST.utcnow,
+             summary_path: str | None = None) -> dict:
+     """One nightly run. Returns the public health record (already checked by ``blinding.health``)."""
+@@ -351,6 +377,9 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+             health["predictions_provisional"] = sum(1 for r in regs.values() if r["registration_status"] == "provisional")
+             health["observations_total"] = len(s.of_type("observation"))
+             health["checkpoints"].append("evaluate")
++            stage = "evaluate_hte"
++            evaluate_hte(cfg, s, health)
++            health["checkpoints"].append("evaluate_hte")
+             stage = "heartbeat"
+             s.write([ST.Intent("heartbeat", ("heartbeat", cfg.asof.isoformat()),
+                                {"asof": cfg.asof.isoformat(), "observations_total": health["observations_total"],

@@ -227,3 +227,55 @@ the same order of cost, once per batch.
 
 Nothing in this work touches a protected path, reads real or licensed data, or flips `REAL_DATA_ENABLED` or
 `startup_state.ENABLED`.
+
+## 11. Build status (23 December 2026)
+
+Approved by master, with 01-F1 to 01-F4 as recommended.
+
+**Built:**
+- `manhattan/ops/hte_forward.py`.
+- `tests/test_manhattan_ops_hte_forward.py`: 14 tests, plus one that runs only with the patch applied.
+- **Parity (the acceptance test).** A 60-night replay, one night at a time, is **bit-identical** to the screen's
+  stage-3 net series for all five of main's templates (trend, xsmom, meanrev, breakout, carry), with both signs,
+  both sizings and both cost models.
+- **Look-ahead probe** with a peeking control (an engine that earns tomorrow's return).
+- **A late row:** recorded later, marked reconstructed, same value.
+- **Write once:** a revision is counted once and never applied; a missed date stays missed.
+- **Fail closed per member:** a failed source leaves dates pending, then missed after lag and grace; the other
+  members are unaffected. H1b refusal. A failing member is named, and two nights in a row degrade the run
+  (status `partial`).
+- **Resuming from the ledger's payloads gives the same records.** The runner keeps no state between nights.
+- `history()` for the freeze night's start-up window.
+
+**The engines:**
+- `SyntheticEngine` is main's HTE path (`runner.signed_positions`, `kernels.align`, `kernels.stage3_series`).
+- `VendorEngine` is the vendor-panel path, with chat 03's execution offset and scale shift. It raises
+  `EngineBlocked` until chat 03's modules (`hte.execution`, `hte.vendor_panel`, `hte.declared`) are on main and
+  `realdata.REAL_DATA_ENABLED` is on.
+- **On main, the HTE kernel is the earlier same-close one** (`kernels.align` has no offset). Chat 03's lagged
+  execution model lives on `claude/m03-data-fills`. The parity test proves the evaluator against whichever
+  engine is installed. When chat 03's modules merge, the same test runs with the vendor engine on a synthetic
+  vendor panel (to add then).
+
+**Unapplied patch:** `docs/manhattan/ops/drafts/runner-hte-forward.patch` (`runner.py`, `blinding.py`). It applies
+cleanly to main, and the runner, e2e and blinding tests pass with it applied (91).
+- A stage `evaluate_hte` after `evaluate`. It loads members from `<batch>/hte_members.json`. Without that file it
+  does nothing, so route-A-only nights are unchanged.
+- The H1b check (`hte_config_missing`), then the engine and the resumed recorder.
+- The health fields are added to `blinding.HEALTH_SCHEMA`, all counts, words or booleans.
+- **Writing the members' observations needs one more piece, requested of the runner owners:** an attempt kind for
+  HTE forward observations in `manhattan.access`. `observation` and `missed_observation` are protected types:
+  only `access` writes them, sealed, inside a registered attempt. Until it exists, the stage **refuses** a night that
+  has new HTE observations to write, rather than dropping them.
+
+**Requests sent:**
+- **chat 02:** `hte_members.json` per batch, written at the freeze. That is `bundle_for` (id, family, `describe`:
+  template, domain, params, cost_model, sizing, sign; and the frozen view's id, index and `spec_hash`), plus
+  `sources` (the declared rows' `forward_capture.sources_of(row_key)` and the panel inputs).
+- **chat 03:** a forward-window builder for `VendorEngine(build_night)` (panel, fence and first-seen per row, through
+  the night's forward attempt), and the `forward_capture` hook's `forward_failed` / `forward_stale` handed to
+  `Recorder.night`.
+
+**Cost:** the Python loop over dates per member is O(history) per night. At 3,700 members and about 3,000 dates
+that is about 11 million light steps a night, on top of the engine's compute. If it is slow, the revision check can
+be vectorised without changing any rule.

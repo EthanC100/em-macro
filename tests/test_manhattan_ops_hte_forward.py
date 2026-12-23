@@ -182,9 +182,9 @@ def test_a_member_that_fails_is_named_and_two_nights_degrade_the_run(panel):
     dates = eng.sessions()
     h1 = rec.night(dates[-3])["health"]
     h2 = rec.night(dates[-2])["health"]
-    assert h1["hte_failed"] == ["XB-bad"] and h1["status"] == "ok" and h2["status"] == "degraded"
+    assert h1["hte_failed"] == ["XB-bad"] and not h1["hte_degraded"] and h2["hte_degraded"]
     assert h2["hte_new"] == 1                                                      # the other member is recorded
-    assert all(isinstance(v, (int, str, list, dict)) for v in h2.values())          # counts and ids only
+    assert all(isinstance(v, (int, bool, list)) for v in h2.values())               # counts and ids only
 
 
 # ------------------------------------------------------------------ the freeze night and the vendor engine
@@ -212,3 +212,80 @@ def test_payloads_use_forward_plan_field_names(panel):
     p = rec.payloads(out["new"])
     assert {x["type"] for x in p} == {"observation"}
     assert {"executable", "date", "net", "pit_available", "reconstructed", "evidential_weight"} <= set(p[0])
+
+
+def test_a_resumed_recorder_continues_exactly_as_a_continuous_one(panel):
+    """The runner keeps no state between nights: resuming from the payloads written so far gives the same records
+    (write-once holds across runs, and a missed date stays missed)."""
+    eng = HF.SyntheticEngine(panel)
+    dates = eng.sessions()
+    ms = [HF.Member("XB-a", "F", DESCRIBE["trend"], ("synthetic", "src")),
+          HF.Member("XB-b", "F", DESCRIBE["carry"], ("synthetic",))]
+    kw = dict(served_sources=("synthetic", "src"))
+    whole = HF.Recorder(ms, eng, **kw)
+    written = []
+    for i, n in enumerate(dates[-20:]):
+        fail = {"src"} if 3 <= i < 12 else set()
+        out = whole.night(n, failed_sources=fail)
+        written += whole.payloads(out["new"])
+        resumed = HF.Recorder.resume(ms, eng, written, **kw)
+        assert {k: (r.status, r.net if r.status == "observed" else None) for k, r in resumed.records.items()} == \
+               {k: (r.status, r.net if r.status == "observed" else None) for k, r in whole.records.items()}
+    assert any(p["type"] == "missed_observation" for p in written)
+
+
+def test_health_passes_the_blinding_schema_once_the_patch_adds_its_fields(panel):
+    """The patch (docs/manhattan/ops/drafts/runner-hte-forward.patch) adds these keys to blinding.HEALTH_SCHEMA."""
+    from manhattan.ops import blinding as B
+    eng = HF.SyntheticEngine(panel)
+    h = HF.Recorder(members(), eng, served_sources=("synthetic",)).night(eng.sessions()[-1],
+                                                                       stale_sources={"synthetic"})["health"]
+    kinds = {"hte_members": "int", "hte_new": "int", "hte_reconstructed": "int", "hte_missed": "int",
+             "hte_pending": "int", "hte_revised": "int", "hte_late_after_missed": "int", "hte_failed": "words",
+             "hte_blocked_by_source": "int", "hte_stale_inputs": "words", "hte_degraded": "bool"}
+    assert set(h) == set(kinds)
+    assert all(B._check(k, kinds[k], v) is None for k, v in h.items())
+
+
+# ------------------------------------------------------------------ the runner stage (runs only with the patch applied)
+
+def _cfg(tmp_path, sources):
+    from datetime import date
+    from manhattan.ops import runner as R
+    return R.RunConfig(ledger_dir=tmp_path / "ledger", remote="", batches_dir=tmp_path / "batches",
+                       asof=date(2026, 12, 23), sources=sources)
+
+
+def _write_members(tmp_path, ms):
+    import json
+    d = tmp_path / "batches" / "AB-1"
+    d.mkdir(parents=True)
+    (d / "hte_members.json").write_text(json.dumps([{"id": m.id, "family": m.family, "describe": m.describe,
+                                                      "sources": list(m.sources)} for m in ms]))
+
+
+def test_members_load_from_the_batch_manifests(tmp_path):
+    _write_members(tmp_path, members()[:2])
+    got = HF.load_members(tmp_path / "batches")
+    assert [m.id for m in got] == ["XB-trend", "XB-xsmom"] and got[0].describe == DESCRIBE["trend"]
+    assert HF.load_members(tmp_path / "none") == []
+
+
+def test_the_patched_runner_stage_fails_closed(tmp_path):
+    from manhattan.ops import runner as R
+    if not hasattr(R, "evaluate_hte"):
+        pytest.skip("docs/manhattan/ops/drafts/runner-hte-forward.patch is not applied")
+
+    class Store:
+        def of_type(self, t):
+            return []
+    h = {}
+    R.evaluate_hte(_cfg(tmp_path, ("synthetic",)), Store(), h)
+    assert h == {"hte_members": 0}                                   # route A batches only: nothing changes
+    _write_members(tmp_path, [HF.Member("XB-x", "F", DESCRIBE["trend"], ("synthetic", "agency_ratings"))])
+    h = {}
+    with pytest.raises(HF.NightRefused, match="H1b"):
+        R.evaluate_hte(_cfg(tmp_path, ("synthetic",)), Store(), h)
+    assert h["hte_config_missing"] == ["XB-x"]
+    with pytest.raises(HF.EngineBlocked):                            # the production engine is blocked here
+        R.evaluate_hte(_cfg(tmp_path, ("synthetic", "agency_ratings")), Store(), {})
