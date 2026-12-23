@@ -66,3 +66,26 @@ def test_release_dates_are_checked_and_ids_served_from_2006():
     a = SC.panel_name("industrial_production:CO")
     assert a["kind"] == "series" and a["sources"] == ["dane_emm"]
     assert D.read_sheets.__doc__ and datetime
+
+
+def test_the_capture_driver_skips_an_undated_release_and_logs_it(monkeypatch):
+    """Chat 04's confirm (master, 23 December 2026): the undated 2006-01 release is skipped explicitly and logged."""
+    import io
+
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = " índice sin trilla"
+    for row in _mmm()[" índice sin trilla"]:
+        ws.append(row)
+    buf = io.BytesIO()
+    wb.save(buf)
+    rows = [{"reference_month": date(2006, 1, 1), "release": None, "annex_url": "u0"},
+            {"reference_month": date(2006, 12, 1), "release": date(2007, 2, 20), "annex_url": "u1"}]
+    seen, logged = [], []
+    raw, skipped = D.capture_file(lambda u: seen.append(u) or buf.getvalue(), rows, logged.append)
+    assert seen == ["u1"] and skipped == [(date(2006, 1, 1), "no release date")]
+    assert logged == ["dane_emm: skipped 2006-01: no release date"]
+    parsed = V.parse_vintage(V.SOURCES["dane_emm"], raw)
+    assert len(parsed) == 12 and {r[3] for r in parsed} == {date(2007, 2, 20)}
+    assert next(r for r in D.releases() if r["reference_month"] == date(2006, 1, 1))["release"] is None

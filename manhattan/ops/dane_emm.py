@@ -146,3 +146,19 @@ def canonical(rows) -> bytes:
     for s, p, v, rel in rows:
         w.writerow([s, p.isoformat(), repr(v), rel.isoformat()])
     return buf.getvalue().encode()
+
+
+def capture_file(fetch, rows=None, log=None) -> tuple[bytes, list]:
+    """The capture driver: one ``canonical`` file from every dated release. ``fetch(url) -> bytes`` reads an annex
+    workbook. A release without a release date (reference month 2006-01: no bulletin or press release survives) is
+    skipped explicitly and logged, never dated by a guess (chat 04's confirm of 4b7ffb5f; master, 23 December 2026).
+    Returns (bytes, skipped), skipped = [(reference month, reason)]."""
+    log = log or (lambda msg: None)
+    out, skipped = [], []
+    for r in (releases() if rows is None else rows):
+        if r["release"] is None:
+            skipped.append((r["reference_month"], "no release date"))
+            log(f"dane_emm: skipped {r['reference_month']:%Y-%m}: no release date")
+            continue
+        out += yoy_rows(annex_levels(read_sheets(fetch(r["annex_url"]))), r["release"])
+    return canonical(out), skipped

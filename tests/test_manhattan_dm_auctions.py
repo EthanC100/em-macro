@@ -90,9 +90,46 @@ def test_opec_meetings_are_known_by_master_s_rule():
 def test_h2_the_pace_is_the_latest_decision_known_before_the_month():
     """Chat 04's H2 (master): 10 March 2016 raised the pace to 80bn from April 2016; October 2016 was first covered by
     the 3 December 2015 extension (known then) but bought at the pace of the later 10 March 2016 decision."""
-    by = {e[1]: e for e in CA.ecb_purchase_events()}
+    by = {e[1]: e for e in CA.ecb_purchase_versions()}             # the latest version of each month
     assert by["ecb-pspp-2016-03"][4]["pace_bn"] == 60 and by["ecb-pspp-2016-04"][4]["pace_bn"] == 80
-    assert by["ecb-pspp-2016-10"][3] == date(2015, 12, 3) and by["ecb-pspp-2016-10"][4]["pace_bn"] == 80
+    assert by["ecb-pspp-2016-10"][3] == date(2016, 3, 10) and by["ecb-pspp-2016-10"][4]["pace_bn"] == 80
+    assert {e[1]: e for e in CA.ecb_purchase_events()}["ecb-pspp-2016-10"][3] == date(2015, 12, 3)   # first known
     assert by["ecb-pspp-2016-10"][4]["pace_decision"] == "2016-03-10"
     assert by["ecb-pspp-2017-04"][4]["pace_bn"] == 60 and by["ecb-pspp-2018-10"][4]["pace_bn"] == 15
     assert all(date.fromisoformat(e[4]["pace_decision"]) < e[2] for e in by.values())
+
+
+def test_h2b_a_pace_is_never_known_before_the_decision_that_set_it():
+    """Chat 04's H2b (strict xfail on claude/m04-hb-model, brought in without the mark; master, 23 December 2026)."""
+    for e in CA.ecb_purchase_versions():
+        a = e[4]
+        assert date.fromisoformat(a["pace_decision"]) <= e[3], (e[1], e[3], a["pace_decision"])
+    for e in CA.ecb_purchase_events():
+        assert date.fromisoformat(e[4]["pace_decision"]) <= e[3], (e[1], e[3], e[4]["pace_decision"])
+
+
+def test_h2b_april_2016_reads_60bn_until_10_march_2016_then_80bn(tmp_path):
+    """Master's H2b check end to end: the capture driver's files in order, replayed by vintages.event_table."""
+    import subprocess
+    from datetime import timezone
+
+    from manhattan.ops import store as ST
+    from manhattan.ops import vintages as V
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    led = ST.Store(workdir=tmp_path / "w", remote=str(remote), run_id="t", commit="c" * 40).open()
+    src = V.EVENT_SOURCES["cb_decisions"]
+    files = CA.ecb_purchase_captures()
+    assert len(files) >= 2
+    for k, raw in enumerate(files):
+        it, f = V.capture_event_intent(src, raw, datetime(2026, 12, 23, 12, k, tzinfo=timezone.utc))
+        led.write([it], "capture", f)
+    tab = V.event_table(led, {src.id: src})
+
+    def pace(day):
+        return {e.event_id: dict(e.attributes)["pace_bn"] for e in tab.as_of(day, "purchase_calendar", "cb_decisions")}
+    assert "ecb-pspp-2016-04" not in pace(date(2015, 1, 21))
+    assert pace(date(2015, 1, 23))["ecb-pspp-2016-04"] == 60
+    assert pace(date(2016, 3, 10))["ecb-pspp-2016-04"] == 60          # the decision's day: usable the next session
+    assert pace(date(2016, 3, 11))["ecb-pspp-2016-04"] == 80
+    assert tab.reconstructed("cb_decisions", "purchase_calendar", "ecb-pspp-2016-04")

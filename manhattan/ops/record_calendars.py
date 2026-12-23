@@ -293,7 +293,8 @@ ADAPTED = {
                            "(calendar_adapters.ecb_purchase_events, ECB_PSPP_DECISIONS with the source URL per row): "
                            "one event per month with net purchases, dated on its first weekday, known from the first "
                            "decision whose stated horizon covered it (open-ended from November 2019: later months "
-                           "known on the last weekday of the month before)"),
+                           "known on the last weekday of the month before); a later decision that changes a month's "
+                           "pace adds a version known from that decision (H2b; ecb_purchase_captures)"),
     "opec_dates": ("event:commodity_calendar:opec_meeting",
                    "OPEC Conference, consultative and OPEC/non-OPEC ministerial meetings 2000-2019 "
                    "(calendar_adapters.opec_events, docs/manhattan/hte/reference/opec_meetings.csv, one URL per row): "

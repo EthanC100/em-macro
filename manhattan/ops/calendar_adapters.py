@@ -659,13 +659,17 @@ def _first_weekday(y: int, m: int) -> date:
     return d
 
 
-def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
-    """``purchase_calendar`` events (``bank=ecb``, programme PSPP) for chat 02's ``record:ecb_purchase_dates``
-    (B3-F197, monthly windows): one per month with Eurosystem public-sector net purchases, dated on its first weekday
-    (9 March 2015 for the first month) and known from the first decision whose stated horizon covered the month. Under
-    an open-ended decision (from November 2019) the first month is known from the decision and each later month on
-    the last weekday of the month before it (the programme had not been ended by then). ``pace_bn`` is the pace of the
-    latest covering decision announced before the month (chat 04's H2: 10 March 2016 -> 80bn from April 2016)."""
+def ecb_purchase_versions(until: tuple = (2019, 12)) -> list[tuple]:
+    """Every version of every ``purchase_calendar`` month (``bank=ecb``, programme PSPP), for chat 02's
+    ``record:ecb_purchase_dates`` (B3-F197, monthly windows). A month is dated on its first weekday (9 March 2015 for
+    the first month) and first known from the first decision whose stated horizon covered it. Under an open-ended
+    decision (from November 2019) the first month is known from the decision and each later month on the last weekday
+    of the month before it (the programme had not been ended by then).
+
+    ``pace_bn`` is the pace of the latest covering decision announced before the month starts (chat 04's H2), and it
+    is never known before the decision that set it (H2b, master 23 December 2026): the first version carries the pace
+    in force when the month became known, and each later covering decision that changes the pace adds a version known
+    from that decision (``announced``). April 2016: 60bn known from 22 January 2015, 80bn from 10 March 2016."""
     from datetime import timedelta
     known: dict = {}
     covering: dict = {}
@@ -686,12 +690,39 @@ def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
     out = []
     for (y, m), (kn, url) in sorted(known.items()):
         d = ECB_PSPP_FIRST_DAY if (y, m) == (2015, 3) else _first_weekday(y, m)
-        # chat 04's H2: the pace is the latest covering decision announced before the month starts
-        ann, pace, purl = max(c for c in covering[(y, m)] if c[0] < d)
-        out.append(("purchase_calendar", f"ecb-pspp-{y}-{m:02d}", d, kn,
-                    {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "pace_decision": ann.isoformat(),
-                     "source_url": url}))
+        before = sorted(c for c in covering[(y, m)] if c[0] < d)            # decisions announced before the month
+        cur = max(c for c in before if c[0] <= kn)                           # in force when the month became known
+        vers = [(kn, cur)]
+        for c in before:
+            if c[0] > kn and c[1] != vers[-1][1][1]:                         # a later decision changes the pace
+                vers.append((c[0], c))
+        for at, (ann, pace, _) in vers:
+            out.append(("purchase_calendar", f"ecb-pspp-{y}-{m:02d}", d, at,
+                        {"bank": "ecb", "programme": "PSPP", "pace_bn": pace, "pace_decision": ann.isoformat(),
+                         "source_url": url}))
     return out
+
+
+def ecb_purchase_events(until: tuple = (2019, 12)) -> list[tuple]:
+    """The first version of each month (``ecb_purchase_versions``): one event per month, its pace the one in force
+    when the month became known."""
+    seen, out = set(), []
+    for e in ecb_purchase_versions(until):
+        if e[1] not in seen:
+            seen.add(e[1])
+            out.append(e)
+    return out
+
+
+def ecb_purchase_captures(until: tuple = (2019, 12)) -> list[bytes]:
+    """The capture driver's files, in order: the first versions, then each month's second version, and so on. Captured
+    in this order, ``vintages.event_table`` dates each later version from its own decision (a backfilled version is
+    known from its announcement, never before the version it replaces)."""
+    by: dict = {}
+    for e in ecb_purchase_versions(until):
+        by.setdefault(e[1], []).append(e)
+    depth = max(len(v) for v in by.values())
+    return [canonical([v[g] for v in by.values() if len(v) > g]) for g in range(depth)]
 
 
 # ------------------------------------------------------------------------------------ OPEC meetings (master's item D)

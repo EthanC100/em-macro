@@ -1017,7 +1017,13 @@ def event_table(ledger, sources: dict) -> EventTable:
             vs = tab.versions.setdefault((src.id, e.event_type, e.event_id), [])
             if vs and vs[-1][1] == e:
                 continue
-            if vs:                                       # a reschedule or correction: known when seen
+            prev = vs[-1][1] if vs else None
+            if vs and e.announced is not None and (prev.announced is None or e.announced > prev.announced):
+                # a later version with its own, later announcement (a new decision that changed an attribute;
+                # master's H2b): known from that announcement when backfilled, never before the version it replaces
+                ann = cal.next_session(e.announced)
+                d, rec = (max(ann, vs[-1][0]), True) if ann < start else (max(seen, ann, vs[-1][0]), False)
+            elif vs:                                     # a reschedule or correction: known when seen
                 d, rec = max(seen, vs[-1][0]), False
             elif e.announced is not None:
                 ann = cal.next_session(e.announced)      # announcement time unknown: usable the session after
