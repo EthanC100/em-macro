@@ -26,9 +26,10 @@ def test_one_row_per_reference_with_every_column():
 
 def test_keying_vintage_sources_and_history_columns():
     rows = _rows()
-    for cc in ("CO", "TH"):                               # master: no_pit_source (TH: the BOT guard failed)
-        assert rows[f"current_account:{cc}"]["reason"] == "no_pit_source"
-        assert rows[f"current_account:{cc}"]["keying"] == "entity"
+    co, th = rows["current_account:CO"], rows["current_account:TH"]
+    assert co["reason"] == "no_pit_source" and co["keying"] == th["keying"] == "entity"      # CO: master
+    assert th["kind"] == "derived" and th["vintage"].startswith("latest-only denominator")     # TH: master's L1
+    assert set(th["sources"].split()) == {"bot_ca", "imf_er_q", "imf_qnea_gdp"}
     assert rows["cot_disagg:mm:CO"]["name_or_view"] == "cot_disagg:mm:B"      # CO is Brent where instrument-keyed
     assert rows["cb_policy_rate:CO"]["name_or_view"].endswith("@country=CO")
     au = rows["rate_diff_2y:AU"]

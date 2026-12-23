@@ -372,8 +372,8 @@ _IMF_LAG = 213
 _IMF_TERMS = ("Latest values only, so history is reconstructed, never as issued; IMF terms of use apply "
               "(imf.org/external/terms.htm; the owner checks them before a real capture)")
 for _sid, _flow, _pairs, _what in (
-        ("imf_bop_ca", "BOP", (("THA.NETCD_T.CAB.USD.Q", "ca_usd:TH"), ("COL.NETCD_T.CAB.USD.Q", "ca_usd:CO")),
-         "current account balance (net), US dollars, quarterly (TH from 1976)"),
+        ("imf_bop_ca", "BOP", (("COL.NETCD_T.CAB.USD.Q", "ca_usd:CO"),),
+         "current account balance (net), US dollars, quarterly (CO; TH's ca_usd is bot_ca's vintages, L1)"),
         ("imf_qnea_gdp", "QNEA", (("THA.B1GQ.V.NSA.XDC.Q", "gdp_xdc:TH"), ("COL.B1GQ.V.NSA.XDC.Q", "gdp_xdc:CO")),
          "nominal GDP, domestic currency, not seasonally adjusted, quarterly"),
         ("imf_er_q", "ER", (("THA.XDC_USD.PA_RT.Q", "fx_xdc_usd:TH"), ("COL.XDC_USD.PA_RT.Q", "fx_xdc_usd:CO")),
@@ -385,6 +385,20 @@ for _sid, _flow, _pairs, _what in (
                                      ". Used from quarter end + 120 days (conservative: BOT and BanRep publish the "
                                      "quarter's balance of payments within about 90 days, and the IMF later). "
                                      + _IMF_TERMS))
+# ---- master's L1 (23 December 2026): Thailand's current account as first released, from the Bank of Thailand's
+# monthly report tables (manhattan.ops.bot_ca: parsed by structure, guarded, one quarter per release that covers it)
+V._reg(V.ReleaseSource("bot_ca", "Bank of Thailand", "canonical_vintage", "quarterly", "period_start", "us_fed_fx", ET,
+                       LATE, 31, revisions="versioned", layout_verified=True, series_map=(("ca_usd:TH", "ca_usd:TH"),),
+                       families=("current_account",),
+                       reference="bot.or.th .../monthly-report/macro-<Buddhist year>-<MM>-table_m.pdf, quarter-end "
+                                 "releases June 2006 - December 2019 (docs/manhattan/hte/reference/"
+                                 "bot_monthly_releases.csv): the current account in US dollars, each quarter summed "
+                                 "from its three months in each release that covers it, released on the printed date "
+                                 "(never before the last weekday of the following month; + 7 days where none is "
+                                 "printed). Guard (master's L1): exports - imports = trade balance in every release; "
+                                 "release-to-release steps within 1,069m a month (none larger in 2006-2019); the "
+                                 "December 2019 release within 1,069m a month of BOT's current series (Q3 -572m, Q4 "
+                                 "-394m). Public data; the capture host needs poppler's pdftotext"))
 # ---- master's item E: Colombia's industrial production as first released (DANE monthly survey annexes, 2006-2019;
 # manhattan.ops.dane_emm turns each release's workbook into canonical_vintage rows: the year-on-year change within that
 # release, released on its release day)
@@ -664,7 +678,13 @@ _FED_SHARE = ("cb_balance_sheets:fed", _DERIVED["cb_balance_sheets:fed"])
 _LATEST_ONLY = {f"current_account:{cc}": "latest-only: the IMF's current values (BPM6 restatements and GDP rebasings "
                                           "included), not first releases; timing is lagged (quarter end + 120 days) but "
                                           "levels and changes are today's. Not for a first-release hypothesis (B2-F53): "
-                                          "exclude or report with and without" for cc in ("CO", "TH")}
+                                          "exclude or report with and without" for cc in ("CO",)}
+_VINTAGE_FLAG = {"current_account:TH": "latest-only denominator: low-revision (GDP)"}    # master's L1
+# master's L1: TH's current account is BOT first-release vintages (bot_ca); only the GDP denominator is latest-only
+_LATEST_ONLY["current_account:TH"] = ("latest-only denominator: the current account is the Bank of Thailand's first "
+                                      "releases (bot_ca vintages from 2006); the GDP denominator (IMF QNEA in baht, "
+                                      "over IMF's quarterly average rate) is today's values, low-revision, lagged "
+                                      "quarter end + 120 days")
 
 
 def _ca_chain(cc: str) -> list:
@@ -1039,14 +1059,7 @@ NO_PIT_SOURCE = {
     "current_account:CO": "Banco de la Republica's balance-of-payments releases are archived for 2001-2005 and "
                           "2014-2019 only (2006-2013 not found) and its site sends scripted requests to a bot "
                           "challenge, so no complete vintage capture is possible; the IMF latest-only chain is not "
-                          "served for a first-release hypothesis (02-D27). BPM5 before 2014, BPM6 after",
-    "current_account:TH": "the Bank of Thailand's monthly report tables (bot.or.th, macro-<BE year>-<MM>-table_m.pdf, "
-                          "from 2006) parse cleanly (exports - imports = trade balance in every release; the press "
-                          "text agrees), but master's validation guard fails them: against the IMF's current "
-                          "quarterly BOT series, 4 of 55 quarters (7 per cent, over the 5 per cent limit) differ by "
-                          "more than the largest revision seen between consecutive releases (1,069m USD a month), "
-                          "15 of 55 beyond the 95th percentile (745m), so the source fails closed (master, 23 "
-                          "December). The IMF latest-only chain is not served for a first-release hypothesis"}
+                          "served for a first-release hypothesis (02-D27). BPM5 before 2014, BPM6 after"}
 # STRUCTURAL unserved reasons (master's 02-D26/02-D27; chat 02's SR/1 reads the reason, never its text):
 # not_published = the source does not exist; no_pit_source = published, but no vintage-safe history (proxy rejected)
 STRUCTURAL_REASONS = ("not_published", "no_pit_source", "no_complete_free_archive",
@@ -1118,7 +1131,7 @@ def _panel_name(ref: str) -> dict:
         out = {**base, "kind": "derived", "name": ref, "derivation": dict(chain[-1][1]),
                "requires": [[nm, dict(d)] for nm, d in chain[:-1]]}
         if ref in _LATEST_ONLY:                      # chat 04's look-ahead audit A4
-            out["vintage"] = "latest-only"
+            out["vintage"] = _VINTAGE_FLAG.get(ref, "latest-only")
             out["detail"] = _LATEST_ONLY[ref]
         return out
     if key == "industrial_production" and sub == "TH":                  # master: proxy rejected (02-D27)

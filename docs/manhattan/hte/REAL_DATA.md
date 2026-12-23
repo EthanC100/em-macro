@@ -1275,16 +1275,20 @@ is not built, because JB is not in the subscription.
   balance-of-payments releases are archived for 2001-2005 (dated press releases, cumulative before 2004) and
   2014-2019 (quarterly reports `ibp_<q>_<yyyy>.pdf`); 2006-2013 was not found, and banrep.gov.co sends scripted
   requests to a bot challenge, so a complete vintage capture is not possible. BPM5 before June 2014, BPM6 after.
-- **current_account:TH** -> `no_pit_source` (master's guard, 23 December 2026). The Bank of Thailand's monthly
-  report tables (`bot.or.th/.../monthly-report/macro-<Buddhist year>-<MM>-table_m.pdf`, quarter-end releases June
-  2006 to December 2019; March 2006 is missing) parse cleanly: in every release exports - imports = the trade
-  balance, the current account is the next row, the press text agrees, and months not revised between releases
-  carry identical values. The release date is printed in the press PDF from 2009 (last weekday of the following
-  month, one release four days late), absent in most of 2007-2009. Master's guard compares each parsed value with
-  BOT's current series: no free current monthly series was found (the IMF API has Thailand's CA quarterly only), so
-  the check ran on quarters (three-month sums from each quarter-end release, as a monthly mean). 4 of 55 quarters
-  (7 per cent, over the 5 per cent limit) differ by more than the largest revision seen between consecutive releases
-  (1,069m USD a month); 15 of 55 beyond its 95th percentile (745m). The gaps cluster in 2011-2014 and 2017-2019,
-  consistent with BOT's benchmark revisions, not parse errors, but the rule fails the source closed.
+- **current_account:TH** -> served as Bank of Thailand first-release vintages from 2006 (`bot_ca`,
+  `manhattan/ops/bot_ca.py`; master's L1, 23 December 2026, after chat 04's review of the first guard).
+  - Source: the quarter-end monthly report tables (`macro-<Buddhist year>-<MM>-table_m.pdf`, June 2006 to December
+    2019; the March 2006 table is missing). Release dates: the printed date, never earlier than the last weekday of
+    the following month (June 2006's printed 24 July is not trusted), + 7 days where none is printed
+    (`reference/bot_monthly_releases.csv`).
+  - Guard: (a) exports - imports = trade balance in every release; (b) release-to-release steps at most 1,069m a
+    month (none larger, so nothing flagged); (c) the December 2019 release against BOT's current series (the IMF
+    BOP API carries BOT's own data): Q3 -572m and Q4 -394m a month, within 1,069m.
+  - The first guard, first release against today's values, failed on accumulated benchmark revisions (7 per cent of
+    quarters). Master and chat 04 judged that the wrong test.
+  - Each release gives every quarter it covers fully, summed from its months, in dollars. A later release that covers
+    the quarter again adds a version.
+  - The GDP denominator (IMF QNEA in baht over IMF's quarterly average rate) is latest-only. It is flagged
+    `latest-only denominator: low-revision (GDP)` and lagged quarter end + 120 days.
 - **rate_diff_2y:NZ**: no free automated route (every mirror carries 10-year or 90-day rates only; RBNZ and NZDM
   refuse scripted access). Ethan-actionable: a manual download of RBNZ table B2 `hb2-daily.xlsx` (BLOCKER_LEDGER).

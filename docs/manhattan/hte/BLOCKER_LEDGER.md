@@ -26,6 +26,7 @@ which its converter computes.
 | B1-F05 | tot_index (IMF CTOT, flagged low-revision) | 1,920 |
 | B1-F39 | record:gold_festival_dates (all three festivals) | 1,728 |
 | B1-F18 | record:opec_dates | 576 |
+| B2-F53 | current_account:TH (BOT first-release vintages from 2006, master's revised L1 guard; GDP denominator latest-only, flagged) | part of 2,880 (CO is S) |
 
 ## S: structural
 
@@ -33,7 +34,7 @@ which its converter computes.
 |---|---:|---|---:|
 | cot_tff: SEK, NOK, FX_USDSEK, FX_USDNOK | 4 | not_published (no CFTC TFF report for SEK or NOK futures) | 3,312 (B1-F09, B8-F295) |
 | industrial_production:TH | 1 | no_pit_source (OIE's MPI latest-only and rebased; proxy rejected, 02-D27) | part of 3,840 (B2-F54) |
-| current_account:CO, current_account:TH | 2 | no_pit_source (CO: BanRep releases archived 2001-2005 and 2014-2019 only, bot challenge; TH: the BOT monthly tables parse, but 7 per cent of quarters differ from BOT's current series by more than the largest release-to-release revision, so master's guard fails them closed) | 2,880 (B2-F53) |
+| current_account:CO | 1 | no_pit_source (BanRep releases archived 2001-2005 and 2014-2019 only; bot challenge) | part of 2,880 (B2-F53; TH served since L1) |
 | record:index_inclusion_dates | 1 | no_complete_free_archive (no free provider archive; a partial table would bias) | 3,456 (B1-F06) |
 | record:syndication_dates | 1 | mechanism_needs_unavailable_mandate_dates (mandate dates only for Ireland) | 1,200 (B2-F75) |
 | roots outside the subscription: ALI, JB, LBS (e.g. norgate_cumret:HG_minus_ALI, TY_vs_world_mtd) | 2 refs here | not in subscription (no substitution; a reduced universe is a new hypothesis) | 44,832 after the re-export (today ALI 18,432, JB 12,480, LBS 5,280) |

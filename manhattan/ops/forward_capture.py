@@ -88,8 +88,8 @@ class Plan:
     def render(self, asof: date) -> list[str]:
         frm = asof - timedelta(days=self.lookback_days)
         sid = _fred_id(self.source) if self.convert == "fredgraph" else ""
-        return [u.format(asof=asof.isoformat(), year=asof.year, id=sid, fromyear=frm.year,
-                         **{"from": frm.isoformat()})
+        return [u.format(asof=asof.isoformat(), year=asof.year, id=sid, fromyear=frm.year, beyear=asof.year + 543,
+                         mm=f"{asof.month:02d}", **{"from": frm.isoformat()})
                 for u in self.urls]
 
 
@@ -255,6 +255,11 @@ FORWARD: dict[str, Plan] = {
                          needs=_CANONICAL + " (the US rows can come from ALFRED as alfred_cpi does; other "
                                             "countries need their statistics offices' release pages)"),
     # ---- other countries
+    "bot_ca": Plan("bot_ca", "adapter", "quarterly",
+                   ("https://www.bot.or.th/content/dam/bot/documents/th/thai-economy/state-of-thai-economy/"
+                    "monthly-report/macro-{beyear}-{mm}-table_m.pdf",),
+                   needs=_BUILD + " (ops.bot_ca reads each quarter-end table with pdftotext and guards it; the "
+                                  "forward fetch needs the Buddhist-year URL and the release's printed date)"),
     "dane_emm": Plan("dane_emm", "adapter", "monthly",
                      ("https://www.dane.gov.co/index.php/estadisticas-por-tema/industria/encuesta-mensual-"
                       "manufacturera-con-enfoque-territorial-emmet",),

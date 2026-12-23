@@ -18,8 +18,8 @@ def test_imf_sdmx_csv_keys_on_the_dimension_columns_and_reads_quarters():
            "IMF.STA:BOP(21.0.0),THA,NETCD_T,CAB,USD,Q,2019-Q1,1000.5,6,x\n"
            "IMF.STA:BOP(21.0.0),COL,NETCD_T,CAB,USD,Q,2019-Q4,-200,6,x\n"
            "IMF.STA:BOP(21.0.0),THA,NETCD_T,CABXEF,USD,Q,2019-Q1,7,6,x\n").encode()
-    assert V.parse_vintage(V.SOURCES["imf_bop_ca"], raw) == [("ca_usd:CO", date(2019, 10, 1), -200.0, None),
-                                                            ("ca_usd:TH", date(2019, 1, 1), 1000.5, None)]
+    assert V.parse_vintage(V.SOURCES["imf_bop_ca"], raw) == [("ca_usd:CO", date(2019, 10, 1), -200.0, None)]
+    # master's L1: TH's ca_usd comes from bot_ca's first-release vintages, not the IMF's current values
     assert V._sdmx_period("2019-M07") == date(2019, 7, 1) and V._sdmx_period("2019") == date(2019, 1, 1)
     for sid in ("imf_bop_ca", "imf_qnea_gdp", "imf_er_q"):
         s = V.SOURCES[sid]
@@ -67,8 +67,10 @@ def test_the_current_account_chain_is_four_quarter_ca_over_dollar_gdp_in_per_cen
 
 def test_coverage_names_for_co_and_th():
     assert SC.panel_name("current_account:CO")["reason"] == "no_pit_source"     # master: no complete vintages
-    th = SC.panel_name("current_account:TH")                                    # master's BOT guard failed
-    assert th["reason"] == "no_pit_source" and "7 per cent" in th["detail"]
+    th = SC.panel_name("current_account:TH")                     # master's L1: BOT vintages, revised guard passes
+    assert th["kind"] == "derived" and th["vintage"] == "latest-only denominator: low-revision (GDP)"
+    assert [n for n, _ in th["requires"]] == ["gdp_usd:TH", "ca_4q:TH", "gdp_usd_4q:TH"]
+    assert sorted(s for s, x in V.SOURCES.items() if "ca_usd:TH" in [n for _, n in x.series_map]) == ["bot_ca"]
     for cc in ("CO", "TH"):
         ip = SC.panel_name(f"industrial_production:{cc}")
         if cc == "CO":                                     # master's item E: DANE's monthly releases (2006 on)
