@@ -208,3 +208,18 @@ Every step merges with zero conflicts. The shared test files are byte-identical 
   evaluator at 51a5ecb8 predates it. Fix (chat 01): pass the attempt's `started_utc`, the runner's clock at
   registration, as the V1 design says, and rerun its vendor tests on 03's head. It is order-independent: it needs
   both branches.
+
+### Final re-run with chat 01's V1 follow-up (main 94ae0630; hte-forward @ e1bc18c4)
+
+Order: #125 → #106 → #123 (8f9c602e) → 4b → #124 (27ad4231) → #122 (b0efa0d5) → #126 → hte-forward (e1bc18c4).
+
+- Every step merges with zero conflicts.
+- Step 8, everything merged: **green, 5,021 passed, 168 skipped, 0 failed**. C3 is cleared: the attempt records
+  `started_utc` and passes it to `build_night`.
+- Step 6 at the same #124/#122 heads was green: 4,976 passed.
+- Step 4 after 4b was green: 4,389 passed.
+
+Open, outside this simulation:
+- chat 01's core-factor restore commits 3–4 (a5b4689c, e324e9c4) are local to chat 01. Chat 01 reports 0 failed on
+  main + #106 + #123 + its four commits. Reproducing it here needs a pushed preview branch (Ethan's OK).
+- #73 stays off the critical path: nothing needs it.
