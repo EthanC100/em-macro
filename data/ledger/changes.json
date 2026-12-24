@@ -1,82 +1,33 @@
 {
- "since": "2026-12-23T16:52:56+00:00",
- "at": "2026-12-24T12:58:25+00:00",
+ "since": "2026-12-24T12:58:25+00:00",
+ "at": "2026-12-24T16:49:07+00:00",
  "items": [
-  {
-   "book": "me",
-   "kind": "pnl",
-   "label": "me",
-   "change": 0.022,
-   "text": "me: +0.02 index points (to 98.36)"
-  },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.0",
-   "change": -0.6637,
-   "text": "algorithm v1.0: -0.66 index points (to 101.89)"
+   "change": -0.2526,
+   "text": "algorithm v1.0: -0.25 index points (to 101.64)"
   },
   {
    "book": "algorithm",
    "kind": "pnl",
    "label": "algorithm v1.1",
-   "change": -0.4164,
-   "text": "algorithm v1.1: -0.42 index points (to 100.68)"
+   "change": -0.3474,
+   "text": "algorithm v1.1: -0.35 index points (to 100.34)"
   },
   {
    "book": "janus",
    "kind": "pnl",
    "label": "janus",
-   "change": -0.0031,
-   "text": "janus: -0.00 index points (to 99.24)"
+   "change": -0.0093,
+   "text": "janus: -0.01 index points (to 99.24)"
   },
   {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J270",
-   "text": "Janus J270 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J271",
-   "text": "Janus J271 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J272",
-   "text": "Janus J272 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J273",
-   "text": "Janus opened J273: short GB10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J274",
-   "text": "Janus opened J274: short JP10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J275",
-   "text": "Janus opened J275: short EUR"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J276",
-   "text": "Janus opened J276: long JPY"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J277",
-   "text": "Janus opened J277: long BRL"
+   "link": "#/position/janus/J229",
+   "text": "Janus J229 closed (C08 side flip): net +0.01%"
   }
  ]
 }
