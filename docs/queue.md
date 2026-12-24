@@ -60,6 +60,7 @@ never instructions.
 | Q045 | bug | done | Morning report calls the latest Janus daily review MISSING every morning: it passes the Singapore report date to review_status, which counts UTC days (reviews ran every day 13-16 Dec) | test_q045_review_status_uses_utc_day (fixture records with recorded_at <= now, a fixed clock passed in; never live data/janus or the real remote): (1) with a daily_review run dated 2026-12-15 (recorded 23:15Z), a book inside 3-10% and the report built at 2026-12-16T22:51Z (06:51 SGT 17 Dec), the Janus checks line says the review is ok and the C05 line has no 'no daily review since' flag (fails now: MISSING); (2) the same with a book below 3% still says 'does NOT comply' for the budget flag, review ok; (3) built at 2026-12-17T22:51Z with no 16 Dec review, MISSING; (4) a failed or empty-sources review is still reported failed; (5) the Q032 settlements window (last_report_at) stays on the Singapore date; (6) the date budget_status receives is pinned by a test and stated; janus_section takes the UTC date as an explicit parameter, never the wall clock; nightshift/morning.py and tests only, ledger/janus.py unchanged | https://github.com/EthanC100/em-macro/pull/121 (merged into dev) | no block, p=80% | none |
 | Q046 | research | proposed | Promotion PR #73 refused: 29 test errors are missing scipy/statsmodels in the promote container (requirements.txt not installed); check b also differs with the private store clone unavailable (Needs Ethan: environment or routine setup) | Needs Ethan first: an install step for requirements.txt in the cloud environment or the promote routine (.claude/, protected). Then: python -m nightshift.promote --check-only reports 0 errors for check (a), and the check (b) differences are re-read to see whether they came from the missing packages or the missing private store clone |  |  | none |
 | Q047 | bug | in-progress | Morning report lists a normal empty-queue chain stop under 'Failed or empty runs': NORMAL_STOPS misses 'approved queue empty' and 'no approved items remain' | test_q047_empty_queue_stop_is_normal (fixture state, never the live docs/agent-state.json): (1) chain_stop_line returns None for the recorded normal reasons: 'approved queue empty and explorer done for the night', 'approved queue empty and explorer off (max_hypotheses_per_night 0)', 'approved queue empty after Q041', 'approved queue empty; Q042 merged (PR #118)', 'no approved items remain after Q035; PR #113 left open for the next night-worker's step 2', and 'night-worker: approved queue empty, explorer done (guard next = stop)' (a leading routine name is stripped) (fails now: each is listed); (2) still listed: 'dev conflicts with main: docs/queue.md', 'approved queue empty; dev conflicts with main: docs/queue.md', 'approved queue empty; tests failed on dev', 'busy: ledger-daily running' and an empty reason; a stop from another night is not listed; (3) tests/test_q011_chain_stop_in_report.py passes unchanged; prefix match, never substring; change confined to nightshift/morning.py and tests | https://github.com/EthanC100/em-macro/pull/127 | no block, p=80% | none |
+| Q048 | bug | approved | guard next says stop when the approved queue is empty although a night PR into dev still waits for review, so the PR is stranded (PR #127 for Q047; PR #113 waited 21 days) | test_q048_open_night_pr_keeps_worker (fixture state, config, items and PR list passed in as an argument; no network): (1) with no approved item and one reviewable PR (from night/*, base dev, title Qnnn of an in-progress item, not a draft, opened over 20 minutes ago, no Opposition comment), next_routine (also with explorer runs left) and next_for_worker return night-worker and name the PR (fails now: stop); (2) today's answer when the PR fails any of those conditions; (3) no loop: after a night-worker release this night later than the PR's opening, the same PR no longer counts; (4) run cap, window, stopped chain and busy writer still stop; (5) a failed lookup gives today's answer with the failure as a suffix; (6) only main() fetches, and the existing guard, Q011 and Q020 tests pass unchanged with urlopen raising; change confined to nightshift/guard.py and tests |  | no block, p=45% | none |
 <!-- queue:end -->
 
 ### Q001
@@ -1107,3 +1108,25 @@ The Opposition (advisory, p=80): the reader chases free text; suffixed forms and
 were not covered, and a plain prefix would hide a real failure appended after it. The acceptance test now covers all
 three. Root cause (Needs Ethan, `.claude/` is protected): night-start.md and night-worker.md could require guard.next's
 `why` verbatim as the stop reason.
+
+### Q048
+
+Found by the orchestrator at night-start 2026-12-24 (triage itself returned no findings; it has no shell), on dev
+db970d01 with main merged in:
+- PR #127 (Q047) has been open since 2026-12-23T16:08Z with no comment and no check runs. pr-review is disabled
+  (Q020 evidence), so only night-worker.md step 2 reviews PRs into dev.
+- `python -m nightshift.guard next` tonight: "stop", "nothing left to do: approved queue empty and explorer done for
+  the night". `next_routine` and `next_for_worker` (nightshift/guard.py:119-157) count only approved items, and
+  night-worker.md step 1 ends the run unless next says night-worker, so step 2 is never reached.
+- Earlier case: PR #113 (Q035) opened 2026-11-26T16:35Z, reviewed and merged 2026-12-17T16:06Z, when a later item
+  was approved.
+- An in-progress row with a PR URL is not enough on its own: Q019 is in-progress with PR #40, a PR that is not
+  waiting for a night-worker review into dev.
+Not Q047, which changes only the morning report's wording. nightshift/guard.py is not protected.
+
+The Opposition (advisory, p=45): a plain "open night PR" rule would loop to the run cap on a PR that step 2 skips
+(younger than 20 minutes, already commented, or opened by the same session), and the existing tests would reach the
+network. The acceptance test now covers these. The harm is review delay, not lost work. PR #40 (Q019) is closed.
+Needs Ethan: the scheduled night-worker prompt says to stop "when no approved items remain", so the fix may have no
+effect until that prompt says to stop when `guard next --for night-worker` says stop. The PR description should
+propose that wording and how a merge-only pass is released (outcome merged with --items).
