@@ -1097,6 +1097,16 @@
    "commits": [],
    "note": "refused: (b) Ledger rebuild differs without private store (em-macro-data 403); tests ok after installing requirements; PR #73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qe4VWehLmyXqEsP9oJ"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-24T23:02:27+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge bd3993da, no auto-resolved files; full suite 4261 passed, 167 skipped, exit 0); triage 0 findings (no shell, code not audited); orchestrator filed Q048 (guard next strands open night PRs, PR #127), approved Q048 (Opposition no block, p=45), blocked 0; Actions: no failed run on main in the latest 80 runs (23 Dec 04:08Z-24 Dec 14:22Z); night-worker not fired (night_fire exit 6), left to its schedule; PR #127 awaits its step 2",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
