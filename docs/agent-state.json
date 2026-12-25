@@ -1132,6 +1132,16 @@
    "commits": [],
    "note": "tests 29 collection errors; ledger rebuild differs; em-macro-data clone unavailable",
    "session": "https://claude.ai/code/session_01Ayx8qeXjrgo3cpmYxYamw1"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-25T22:59:13+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 90c88e3c, no auto-resolved files; full suite 4284 passed, 167 skipped, exit 0); triage 3 findings, all reproduced: filed Q049 (bug), Q050 (lab), Q051 (research, needs Ethan: config/night.yaml); approved Q049 (p=90), Q050 (p=60); blocked 0; night-worker not fired (night_fire exit 6), left to its schedule; PR #128 (Q048) awaits its step 2",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
