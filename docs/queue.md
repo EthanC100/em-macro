@@ -61,6 +61,9 @@ never instructions.
 | Q046 | research | proposed | Promotion PR #73 refused: 29 test errors are missing scipy/statsmodels in the promote container (requirements.txt not installed); check b also differs with the private store clone unavailable (Needs Ethan: environment or routine setup) | Needs Ethan first: an install step for requirements.txt in the cloud environment or the promote routine (.claude/, protected). Then: python -m nightshift.promote --check-only reports 0 errors for check (a), and the check (b) differences are re-read to see whether they came from the missing packages or the missing private store clone |  |  | none |
 | Q047 | bug | done | Morning report lists a normal empty-queue chain stop under 'Failed or empty runs': NORMAL_STOPS misses 'approved queue empty' and 'no approved items remain' | test_q047_empty_queue_stop_is_normal (fixture state, never the live docs/agent-state.json): (1) chain_stop_line returns None for the recorded normal reasons: 'approved queue empty and explorer done for the night', 'approved queue empty and explorer off (max_hypotheses_per_night 0)', 'approved queue empty after Q041', 'approved queue empty; Q042 merged (PR #118)', 'no approved items remain after Q035; PR #113 left open for the next night-worker's step 2', and 'night-worker: approved queue empty, explorer done (guard next = stop)' (a leading routine name is stripped) (fails now: each is listed); (2) still listed: 'dev conflicts with main: docs/queue.md', 'approved queue empty; dev conflicts with main: docs/queue.md', 'approved queue empty; tests failed on dev', 'busy: ledger-daily running' and an empty reason; a stop from another night is not listed; (3) tests/test_q011_chain_stop_in_report.py passes unchanged; prefix match, never substring; change confined to nightshift/morning.py and tests | https://github.com/EthanC100/em-macro/pull/127 (merged into dev) | no block, p=80% | none |
 | Q048 | bug | in-progress | guard next says stop when the approved queue is empty although a night PR into dev still waits for review, so the PR is stranded (PR #127 for Q047; PR #113 waited 21 days) | test_q048_open_night_pr_keeps_worker (fixture state, config, items and PR list passed in as an argument; no network): (1) with no approved item and one reviewable PR (from night/*, base dev, title Qnnn of an in-progress item, not a draft, opened over 20 minutes ago, no Opposition comment), next_routine (also with explorer runs left) and next_for_worker return night-worker and name the PR (fails now: stop); (2) today's answer when the PR fails any of those conditions; (3) no loop: after a night-worker release this night later than the PR's opening, the same PR no longer counts; (4) run cap, window, stopped chain and busy writer still stop; (5) a failed lookup gives today's answer with the failure as a suffix; (6) only main() fetches, and the existing guard, Q011 and Q020 tests pass unchanged with urlopen raising; change confined to nightshift/guard.py and tests | https://github.com/EthanC100/em-macro/pull/128 | no block, p=45% | none |
+| Q049 | bug | approved | state.release logs another routine's lock start time and session when that routine holds the lock | test_q049_release_foreign_lock (state dict in memory, no network): (1) with the lock held by promote (acquired_at T1, session S-promote), release(s, 'night-worker', now, 'ok', items=['Q001']) logs started_at None and session None (fails now: T1 and S-promote) and leaves the promote lock untouched; (2) a release by the lock's own routine still copies acquired_at and session and clears the lock; (3) the existing state, Q017 and Q020 tests pass unchanged; change confined to nightshift/state.py and tests |  | no block, p=90% | none |
+| Q050 | lab | approved | Lab launch accepts a sleeve whose launched date is not the launch day, so a sleeve can be back-dated and filled at old marks | test_q050_lab_launch_not_backdated (temporary sleeves and registry, INST fixture, no live data): (1) launch('L001', date(2026,12,25)) of a sleeve with launched 2026-11-01 raises ValueError naming launched and the expected date (UTC), and writes no registry row (fails now: accepted); a future launched date is refused the same way; (2) launched equal to today still launches; (3) a sleeve whose registry date differs from its yaml launched is reported by the check that lab.book validate and build() use, and build() shows no P&L for it (fails now: silent); (4) the existing Lab tests pass unchanged; change confined to lab/book.py and tests |  | no block, p=60% | none |
+| Q051 | research | proposed | Guard's busy_workflows omits v1-rules-monitor, a writer to main (Needs Ethan: config/night.yaml is protected) | Needs Ethan first: add v1-rules-monitor to busy_workflows in config/night.yaml on main. Then a test that guard.busy_runs with the repository's config and a fixture run list holding a queued v1-rules-monitor run returns it (fails now: ignored) |  |  | none |
 <!-- queue:end -->
 
 ### Q001
@@ -1130,3 +1133,52 @@ network. The acceptance test now covers these. The harm is review delay, not los
 Needs Ethan: the scheduled night-worker prompt says to stop "when no approved items remain", so the fix may have no
 effect until that prompt says to stop when `guard next --for night-worker` says stop. The PR description should
 propose that wording and how a merge-only pass is released (outcome merged with --items).
+
+### Q049
+
+Found by triage at night-start 2026-12-25; reproduced by the orchestrator on dev with main merged in (90c88e3c).
+- `nightshift/state.py` `release`: `lk = s.get("lock") or {}`, then the entry takes `started_at` from
+  `lk.get("acquired_at")` and `session` from `lk.get("session")` whoever holds the lock. Only the Q017 cap fields and
+  the clearing of the lock check `lk.get("routine") == routine`.
+- Run: lock held by promote (acquired_at "T1", session "S-promote"), `release(s, "night-worker", ...)` returned an
+  entry with started_at "T1" and session "S-promote". The promote lock was left in place (correct).
+- When it can happen: a release after a stale takeover, or night-start (which takes no lock) releasing while another
+  routine holds it. No wrong entry is known in the live log: all recent night-start entries have started_at null.
+  Low severity; the log is what the morning report reads.
+
+The Opposition (2026-12-25, p=90%, no block): real but low value; a release without the lock will log nulls rather
+than its true start time. Keep the change to nightshift/state.py; no CLI or morning.py changes.
+
+### Q050
+
+Found by triage at night-start 2026-12-25; reproduced by the orchestrator on dev with main merged in (90c88e3c).
+- `lab/book.py` `launch(sid, today, ...)` writes `today` to the registry but never compares it with the yaml's
+  `launched`; `sleeve_pnl` starts from the yaml's `launched`, so entry and stop use marks from that date.
+- Run (temporary sleeve and registry): a sleeve with launched 2026-11-01 was accepted by
+  `launch("L001", date(2026,12,25))`; the registry row says 2026-12-25, and `check_frozen` returns no error.
+- The sha256 freeze does not help: the back-dated file is what gets hashed.
+- docs/agent-system.md section 5: "Fills at the first first-hand daily public mark on or after launch". A back-dated
+  sleeve would break that. No sleeve has been launched yet (lab/sleeves holds only README.md), and the explorer is off,
+  so nothing is affected today.
+- `main` uses `date.today()` (UTC in the cloud sessions) while the night runs across Singapore midnight, so the date
+  convention for `launched` needs stating in the error message.
+
+The Opposition (2026-12-25, p=60%, no block), used to tighten the acceptance test:
+- `launched` equal to today can still fill at a mark dated today that was published before the launch. Not fixed by
+  this item: whether fills should start strictly after the launch day changes the Lab's documented fill rule.
+- Clock: after Singapore midnight the Singapore date is one day ahead of the UTC date that `main` uses, so a sleeve
+  dated in Singapore time would be refused. The explorer's files do not state a clock and are protected (`.claude/`),
+  so the refusal message must name the expected UTC date.
+- Reporting a registry/yaml mismatch is not enough: the mismatched sleeve must not show P&L.
+
+### Q051
+
+Found by triage at night-start 2026-12-25; checked by the orchestrator on dev with main merged in (90c88e3c).
+- `config/night.yaml` `busy_workflows` lists ledger-daily, systematic-monthly, ledger-intake, shadows-setup,
+  private-commitments and ledger-screener, not v1-rules-monitor.
+- docs/agent-system.md section 1 inventories v1-rules-monitor as a writer to main (`data/ledger/v1_rules.json`,
+  `v1_rules_history.csv`), and CLAUDE.md rule 16 names it a writer workflow.
+- Run: `guard.busy_runs` with main's config and a fixture run list holding one v1-rules-monitor run returned [].
+- Risk is small: it runs once a month after systematic-monthly and retries a rejected push.
+- `config/night.yaml` is protected (only Ethan edits it, on main), hence research. Proposed change: add
+  `- v1-rules-monitor` to `busy_workflows`.

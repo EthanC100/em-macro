@@ -58,3 +58,5 @@ logged_on,target_type,target_id,p_works,verdict,model,resolved_on,outcome,note
 2026-12-23,queue,Q047,80,advisory,claude-opus-5-5,,,
 2026-12-24,queue,Q048,45,advisory,claude-opus-5-5,,,
 2026-12-24,pr,127,75,advisory,claude-opus-5-5,,,
+2026-12-25,queue,Q049,90,advisory,claude-opus-5-5,,,
+2026-12-25,queue,Q050,60,advisory,claude-opus-5-5,,,
