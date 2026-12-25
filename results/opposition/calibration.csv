@@ -61,3 +61,4 @@ logged_on,target_type,target_id,p_works,verdict,model,resolved_on,outcome,note
 2026-12-25,queue,Q049,90,advisory,claude-opus-5-5,,,
 2026-12-25,queue,Q050,60,advisory,claude-opus-5-5,,,
 2026-12-25,pr,128,72,advisory,claude-opus-5-5,,,crash leaves PR reviewable until cap; substring Opposition match
+2026-12-25,pr,129,88,advisory,claude-opus-5-5,,,foreign release still counts a run; session dropped
