@@ -1,6 +1,10 @@
 {
  "schema": 1,
- "lock": null,
+ "lock": {
+  "routine": "promote",
+  "acquired_at": "2026-12-26T05:34:59+08:00",
+  "session": "https://claude.ai/code/session_01Ayx8qdw52rEAruCx75nZkK"
+ },
  "night": "2026-12-25",
  "runs_used": 2,
  "last_kind": "worker",
