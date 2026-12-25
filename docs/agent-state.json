@@ -1,15 +1,9 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "night-worker",
-  "acquired_at": "2026-12-25T23:35:49+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qcvqsAPd5AnqhoKSwZ",
-  "cap": 4,
-  "safe_mode": true
- },
+ "lock": null,
  "night": "2026-12-25",
- "runs_used": 0,
- "last_kind": null,
+ "runs_used": 1,
+ "last_kind": "worker",
  "chain_stopped": null,
  "log": [
   {
@@ -1145,6 +1139,21 @@
    "commits": [],
    "note": "dev synced with main (merge 90c88e3c, no auto-resolved files; full suite 4284 passed, 167 skipped, exit 0); triage 3 findings, all reproduced: filed Q049 (bug), Q050 (lab), Q051 (research, needs Ethan: config/night.yaml); approved Q049 (p=90), Q050 (p=60); blocked 0; night-worker not fired (night_fire exit 6), left to its schedule; PR #128 (Q048) awaits its step 2",
    "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2026-12-25T23:35:49+08:00",
+   "finished_at": "2026-12-26T00:34:00+08:00",
+   "outcome": "ok",
+   "items": [
+    "Q049"
+   ],
+   "commits": [],
+   "note": "reviewed+merged PR #128 (Q048); Q049 PR #129 opened",
+   "session": "https://claude.ai/code/session_01Ayx8qcvqsAPd5AnqhoKSwZ",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
