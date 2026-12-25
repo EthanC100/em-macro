@@ -21,14 +21,23 @@ CODEOWNERS protected block covers the loader, the sandbox, the manifest and nigh
 routine makes the sandbox with main's own code (``explore_data.explorer_gate``). The gate is evaluated whenever a caller
 does not pass it, and if it cannot be evaluated it is closed (fail safe). ``explore_sandbox create``, run from main's
 extracted code, applies the same gate again.
+
+Q048: a night PR into dev that waits for review keeps the worker going (night-worker step 2 is the only reviewer
+while pr-review is disabled). Both ``next`` and ``next --for night-worker`` answer ``night-worker``, naming the PR,
+when an open PR is reviewable: head ``night/*``, base dev, title ``Qnnn:`` of an in-progress item, not a draft,
+opened over 20 minutes ago, no Opposition comment, and no night-worker run logged as finished this night after its
+opening (so each PR brings the worker back at most once a night: no loop). The window, cap, chain stop and busy
+writers still stop first. If the PR list cannot be read, the answer is the one without this rule, with the failure
+as a suffix. Only ``main`` fetches the list (public REST API, read only, no token); the functions take it as ``prs``.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from . import config as C
 from . import explore_data as ED
@@ -37,6 +46,12 @@ from . import state as S
 
 REPO = "EthanC100/em-macro"
 API = f"https://api.github.com/repos/{REPO}/actions/runs"
+PULLS = f"https://api.github.com/repos/{REPO}/pulls?state=open&base=dev&per_page=50"
+ISSUES = f"https://api.github.com/repos/{REPO}/issues"
+REVIEW_AFTER = timedelta(minutes=20)              # night-worker step 2 reviews PRs opened more than 20 minutes ago
+OPPOSITION_MARK = "The Opposition"                # pr-review step 3 comments "**The Opposition (model): ...**"
+PR_QID = re.compile(r"^\s*(Q\d+)\s*:")
+PRS_UNREAD = "open PRs into dev could not be read (GitHub API), so a waiting night PR was not considered"
 
 
 def busy_runs(cfg: dict, fetch=None) -> list[str] | None:
@@ -60,6 +75,72 @@ def _fetch(url: str):
             return json.loads(r.read().decode())
     except Exception:
         return None
+
+
+def open_dev_prs(fetch=None) -> list[dict] | None:
+    """Q048: open PRs into dev with the bodies of their comments (comments read for night/* candidates only), or
+    None if any lookup failed."""
+    fetch = fetch or _fetch
+    d = fetch(PULLS)
+    if not isinstance(d, list):
+        return None
+    out = []
+    for p in d:
+        pr = {"number": p.get("number"), "title": p.get("title") or "", "url": p.get("html_url"),
+              "head": (p.get("head") or {}).get("ref") or "", "base": (p.get("base") or {}).get("ref") or "",
+              "draft": bool(p.get("draft")), "created_at": p.get("created_at"), "comments": []}
+        if pr["head"].startswith("night/") and pr["base"] == "dev" and not pr["draft"]:
+            c = fetch(f"{ISSUES}/{pr['number']}/comments?per_page=100")
+            if not isinstance(c, list):
+                return None
+            pr["comments"] = [x.get("body") or "" for x in c if isinstance(x, dict)]
+        out.append(pr)
+    return out
+
+
+def _ts(s) -> datetime | None:
+    try:
+        t = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        return t if t.tzinfo else None
+    except ValueError:
+        return None
+
+
+def reviewable_prs(now: datetime, st: dict, items: list[dict], prs) -> list[dict]:
+    """Q048: the open night PRs into dev that night-worker step 2 would review now and that no night-worker run of
+    this night has finished after (st already rolled to now's night)."""
+    status = {it["id"]: it["status"] for it in items}
+    night = C.night_of(now)
+    worker_ends = [t for t in (_ts(e.get("finished_at")) for e in st.get("log", [])
+                               if e.get("routine") == "night-worker") if t and C.night_of(t) == night]
+    out = []
+    for pr in prs or []:
+        m, opened = PR_QID.match(pr.get("title") or ""), _ts(pr.get("created_at"))
+        if not (str(pr.get("head") or "").startswith("night/") and pr.get("base") == "dev" and not pr.get("draft")
+                and m and status.get(m.group(1)) == "in-progress" and opened and now - opened > REVIEW_AFTER):
+            continue
+        if any(OPPOSITION_MARK in (c or "") for c in pr.get("comments") or []):
+            continue
+        if any(t > opened for t in worker_ends):
+            continue
+        out.append(pr | {"qid": m.group(1)})
+    return out
+
+
+def _pr_turn(now: datetime, st: dict, items: list[dict], prs) -> dict | None:
+    r = reviewable_prs(now, st, items, prs)
+    if not r:
+        return None
+    names = ", ".join(f"#{p.get('number')} ({p['qid']})" for p in r)
+    return {"next": "night-worker", "why": f"open night PR(s) into dev awaiting review: {names}",
+            "review": [p.get("url") or f"#{p.get('number')}" for p in r]}
+
+
+def _unread(v: dict, prs) -> dict:
+    """A failed PR lookup (prs None): the answer without the Q048 rule, the failure as a suffix."""
+    if prs is None:
+        v["why"] = f"{v['why']}; {PRS_UNREAD}"
+    return v
 
 
 def in_busy_window(now: datetime, cfg: dict) -> str | None:
@@ -117,9 +198,10 @@ def check(routine: str, now: datetime, cfg: dict, st: dict, busy: list[str] | No
 
 
 def next_routine(now: datetime, cfg: dict, st: dict, items: list[dict], explorer_runs_tonight: int,
-                 explorer_gate: list[str] | None = None) -> dict:
+                 explorer_gate: list[str] | None = None, prs=()) -> dict:
     """``explorer_gate``: the Q019 gate's reasons; non-empty: never night-explorer. When it is not given (None) and
-    the explorer would otherwise be next, the gate is evaluated here (fail safe)."""
+    the explorer would otherwise be next, the gate is evaluated here (fail safe). ``prs``: the open PRs into dev
+    (``open_dev_prs``; None = the lookup failed); a reviewable one makes it night-worker (Q048)."""
     S.roll_night(st, now)
     cap = C.run_cap(cfg)
     if st.get("chain_stopped"):
@@ -128,6 +210,13 @@ def next_routine(now: datetime, cfg: dict, st: dict, items: list[dict], explorer
         return {"next": "stop", "why": "after 05:00 SGT (or outside the window)"}
     if int(st.get("runs_used") or 0) >= cap:
         return {"next": "stop", "why": f"run cap reached ({st['runs_used']} of {cap})"}
+    return _pr_turn(now, st, items, prs) or _unread(_queue_turn(cfg, st, items, explorer_runs_tonight,
+                                                                explorer_gate), prs)
+
+
+def _queue_turn(cfg: dict, st: dict, items: list[dict], explorer_runs_tonight: int,
+                explorer_gate: list[str] | None) -> dict:
+    """next_routine's answer from the approved queue and the explorer (unchanged by Q048)."""
     n_appr = len(Q.approved(items))
     explorer_left = explorer_runs_tonight < int((cfg.get("explorer") or {}).get("max_hypotheses_per_night", 3))
     gated = ""
@@ -146,15 +235,17 @@ def next_routine(now: datetime, cfg: dict, st: dict, items: list[dict], explorer
     return {"next": "stop", "why": f"nothing left to do: approved queue empty and explorer done for the night{gated}"}
 
 
-def next_for_worker(now: datetime, cfg: dict, st: dict, items: list[dict], busy: list[str] | None) -> dict:
-    """The looping worker's next step: night-worker or stop, never night-explorer (Q020)."""
+def next_for_worker(now: datetime, cfg: dict, st: dict, items: list[dict], busy: list[str] | None,
+                    prs=()) -> dict:
+    """The looping worker's next step: night-worker or stop, never night-explorer (Q020). ``prs`` as in
+    next_routine: a reviewable night PR into dev also answers night-worker (Q048)."""
     v = check("night-worker", now, cfg, st, busy)
     if not v["go"]:
         return {"next": "stop", "why": "; ".join(v["reasons"])}
     n_appr = len(Q.approved(items))
-    if not n_appr:
-        return {"next": "stop", "why": "no approved items left"}
-    return {"next": "night-worker", "why": f"{n_appr} approved item(s)"}
+    if n_appr:
+        return _unread({"next": "night-worker", "why": f"{n_appr} approved item(s)"}, prs)
+    return _pr_turn(now, st, items, prs) or _unread({"next": "stop", "why": "no approved items left"}, prs)
 
 
 def explorer_runs(st: dict) -> int:
@@ -186,11 +277,12 @@ def main(argv=None) -> int:
         print(json.dumps(v, indent=1))
         return 0 if v["go"] else 4
     items = Q.parse(Q.QUEUE.read_text(encoding="utf-8"))
+    prs = open_dev_prs()                        # Q048: the only place the PR list is fetched
     if a.for_routine == "night-worker":
-        v = next_for_worker(now, cfg, st, items, busy_runs(cfg))
+        v = next_for_worker(now, cfg, st, items, busy_runs(cfg), prs=prs)
         print(json.dumps(v, indent=1))
         return 0 if v["next"] == "night-worker" else 4
-    print(json.dumps(next_routine(now, cfg, st, items, explorer_runs(st)), indent=1))   # gate evaluated if needed
+    print(json.dumps(next_routine(now, cfg, st, items, explorer_runs(st), prs=prs), indent=1))   # gate if needed
     return 0
 
 
