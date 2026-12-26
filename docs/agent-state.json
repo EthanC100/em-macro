@@ -1182,6 +1182,16 @@
    "commits": [],
    "note": "refused: tests 29 errors, Ledger rebuild differs; PR #73 reused",
    "session": "https://claude.ai/code/session_01Ayx8qdw52rEAruCx75nZkK"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-26T22:58:11+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge b6292420, no auto-resolved files; requirements.txt installed first, full suite 4336 passed, 167 skipped, exit 0); filed 1: Q052 (bug, promote on a shallow clone gives false report dates, check b), approved Q052 (p=78), blocked 0; triage's F004 finding not filed (already issue #41 and in Q042's notes); night-worker not fired (night_fire exit 6), left to its schedule; PR #130 (Q050) awaits review",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
