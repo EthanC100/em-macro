@@ -21,6 +21,8 @@ metadata  coverage, then one row per contract with Norgate's metadata (first/las
 Markets missing from Norgate are recorded as missing, never substituted.
 
 Usage:  python norgate_export.py all --out C:\\norgate-export\\trial_2026-11
+        python norgate_export.py all --markets additions --out C:\\norgate-export\\2026-12_additions
+        python norgate_export.py metadata --markets additions --out C:\\norgate-export\\2026-12_additions_metadata
 """
 from __future__ import annotations
 
@@ -46,10 +48,30 @@ TARGETS: dict[str, list[str]] = {
     # (2026-11) and are kept here so coverage.csv records them as MISSING.
     "6E": ["6E"], "6B": ["6B"], "6M": ["6M"], "6L": ["6L"], "6Z": ["6Z"],
     "FGBL": ["FGBL"], "FOAT": ["FOAT"], "FBTP": ["FBTP"], "FBON": ["FBON"], "R": ["LLG"],
+    # Manhattan additions (03-D23 and 02's nine roots, December 2026): the instrument draft's roots that the
+    # November export lacks, in Norgate's own symbols (norgatedata.com/data-content-tables.php, futures section,
+    # read 21 December 2026). Codes are the draft's roots; candidates are spellings of the SAME contract only.
+    "ZT": ["ZT"], "ZF": ["ZF"], "ZN": ["ZN"], "ZB": ["ZB"], "ZQ": ["ZQ"],          # CBOT Treasuries, Fed funds
+    "FGBS": ["FGBS"], "CGB": ["CGB"],                                               # Eurex Schatz, Montreal 10y
+    "XT": ["YXT"], "YT": ["YYT"],                                                   # ASX 10y and 3y (ex-SFE)
+    "ES": ["ES"],                                                                   # CME E-mini S&P 500
+    "ZO": ["ZO"], "DC": ["DC"], "OJ": ["OJ"],                                       # oats, Class III milk, FCOJ-A
+    "LBR": ["LBR"],                                                                 # lumber (from September 2022)
+    "C": ["LCC"], "W": ["LSU"], "RC": ["LRC"],    # ICE Europe London cocoa, white sugar, robusta coffee 10 t
 }
 COMMODITY_CODES = ["CL", "B", "HO", "RB", "NG", "G", "HG", "GC", "SI", "PL", "PA", "ZC", "ZS", "ZW", "KE",
                    "ZM", "ZL", "SB", "KC", "CC", "CT", "LE", "GF", "HE"]
 FINANCIAL_CODES = ["6E", "6B", "6M", "6L", "6Z", "FGBL", "FOAT", "FBTP", "FBON", "R"]
+ADDITION_CODES = ["ZT", "ZF", "ZN", "ZB", "ZQ", "FGBS", "CGB", "XT", "YT", "ES", "ZO", "DC", "OJ", "LBR", "C", "W",
+                  "RC"]
+# Draft roots Norgate's futures list does not carry (one Futures Package, no coverage tiers): not in the
+# subscription, skipped. Never substituted by another contract, and no upgrade or other source is implied.
+NOT_IN_SUBSCRIPTION = {
+    "JB": "OSE 10-year JGB: not listed (SGX's mini JGB 'SJB' is a different contract)",
+    "ALI": "COMEX aluminum: not listed",
+    "AH": "LME aluminium: no LME futures (LME aluminium is a cash commodity series only)",
+    "LBS": "random-length lumber (to May 2023): not listed (LBR, its successor, is)",
+}
 # Per-contract metadata fields: (column, norgatedata function). A function missing from the installed
 # norgatedata version is recorded in metadata_fields.json, never guessed.
 METADATA_FUNCS = [("first_quoted_date", "first_quoted_date"), ("last_quoted_date", "last_quoted_date"),
@@ -391,10 +413,10 @@ def main(argv=None):
     ap.add_argument("command", choices=["coverage", "export", "all", "metadata"])
     ap.add_argument("--out", required=True, type=Path, help="output directory")
     ap.add_argument("--markets", nargs="*", help="limit to these target codes (default: all), or the "
-                    "group names 'commodities' / 'financials'")
+                    "group names 'commodities' / 'financials' / 'additions'")
     a = ap.parse_args(argv)
     if a.markets:
-        groups = {"commodities": COMMODITY_CODES, "financials": FINANCIAL_CODES}
+        groups = {"commodities": COMMODITY_CODES, "financials": FINANCIAL_CODES, "additions": ADDITION_CODES}
         a.markets = [m for g in a.markets for m in groups.get(g, [g])]
         unknown = set(a.markets) - set(TARGETS)
         if unknown:

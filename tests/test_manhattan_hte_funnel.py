@@ -107,9 +107,7 @@ def test_alias_results_equal_direct_computation(baseline, panel):
     r = Runner(ws, panel, Policy(), chunk_size=32)
     for i in np.flatnonzero(t["alias_of"] >= 0)[:3]:
         d = r.view.describe(int(i))
-        Pw, Rw = RN._positions_window(r.cache, d, r.policy, panel.fence)
-        c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
-        net = RN._series(r.policy, [(Pw, Rw, c, k)])["net"][0]
+        net = RN._series(r.policy, [RN._candidate_inputs(r.cache, d, r.policy, panel.fence)])["net"][0]
         assert hashlib.sha256(net.tobytes()).digest() == bytes(t["series_sha256"][i])
 
 
@@ -904,7 +902,8 @@ def test_f7_policy_cost_stage_and_sign_changes_never_share_an_identity(baseline,
     # every single policy field, changed alone
     changes = {"name": "x", "version": 2, "warmup": 301, "skip_stage3_if_dominated": False,
                "dedup_behavioural": False, "vol_target_ann": 0.2, "vol_halflife": 21, "vol_min_obs": 21,
-               "leverage_cap": 4.0, "bootstrap_B": 499, "bootstrap_L": 21, "meff_cap": 999, "benchmark_only": True}
+               "leverage_cap": 4.0, "bootstrap_B": 499, "bootstrap_L": 21, "meff_cap": 999, "benchmark_only": True,
+               "execution_lag": 2, "capital": 5e7}
     assert set(changes) | {"stage3_selection", "top_k"} == {f.name for f in dataclasses.fields(Policy)}
     for k, v in changes.items():
         h = _pr86_ident(r, dataclasses.replace(Policy(), **{k: v}), 3)["spec_hash"]
@@ -953,24 +952,35 @@ def test_f7_identities_validate_against_pr86_and_never_collide(baseline, panel):
     assert not any(same[i][j] for i in range(n) for j in range(n) if i != j)   # PR #86 sees distinct identities
 
 
-# -- S10 review, F8: same-close execution is restricted to throughput testing ---------------------------------------
+# -- S10 review, F8 (resolved by the lagged screen, REAL_DATA.md section 3): same-close only as a benchmark ----------
 
 def test_f8_execution_timing_is_in_the_identity_and_every_package(baseline):
     ws, out = baseline
     started = AttemptLog(ws.log_path).of_type("run_started")[0]["payload"]["identity"]
-    assert started["execution"] == kernels.EXECUTION_TIMING
+    assert started["execution"] == kernels.EXECUTION_LAGGED                  # the default: lag 1
+    assert started["execution_detail"]["domains"]["fx"]["offset"] == 1
     for p in (ws.run_dir(out["run_id"]) / "packages").glob("*.json"):
         pk = json.loads(p.read_text())
-        assert pk["execution_timing"] == kernels.EXECUTION_TIMING
+        assert pk["execution_timing"] == kernels.EXECUTION_LAGGED and pk["execution_lag"] == 1
         assert pk["realistic_return_claims"] is False
-        assert "throughput" in pk["use_restriction"] and "PR #85" in pk["use_restriction"]
-        assert any("SAME-CLOSE" in w for w in pk["warnings"])
+        assert "lag-th close" in pk["use_restriction"]
+        assert any("LAGGED EXECUTION" in w for w in pk["warnings"])
+
+
+def test_f8_same_close_is_a_labelled_benchmark_only(tmp_path, panel):
+    with pytest.raises(ValueError, match="benchmark_only"):
+        Policy(execution_lag=0)
+    ws = _ws(tmp_path)
+    pol = Policy(execution_lag=0, benchmark_only=True)
+    r = Runner(ws, panel, pol)
+    assert r.ident["execution"] == kernels.EXECUTION_TIMING
 
 
 def test_f8_changing_the_timing_convention_is_a_new_run(tmp_path, panel, monkeypatch):
     ws = _ws(tmp_path)
     a = Runner(ws, panel, Policy()).run_id
-    monkeypatch.setattr(kernels, "EXECUTION_TIMING", "delayed/v1")
+    assert Runner(ws, panel, Policy(execution_lag=2)).run_id != a
+    monkeypatch.setattr(kernels, "EXECUTION_LAGGED", "delayed/v2")
     assert Runner(ws, panel, Policy()).run_id != a
 
 

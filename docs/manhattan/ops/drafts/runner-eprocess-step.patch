@@ -1,0 +1,89 @@
+diff --git a/manhattan/ops/blinding.py b/manhattan/ops/blinding.py
+index df943208..87c71ab2 100644
+--- a/manhattan/ops/blinding.py
++++ b/manhattan/ops/blinding.py
+@@ -50,6 +50,10 @@ HEALTH_SCHEMA = {
+     "batches": "int", "predictions_registered": "int", "predictions_eligible": "int",
+     "predictions_ineligible": "int", "predictions_provisional": "int",
+     "observations_new": "int", "observations_total": "int", "observations_reconstructed": "int",
++    "eprocess_weeks_due": "int", "eprocess_weeks_pending": "int", "eprocess_elond_due": "int",
++    "eprocess_families_waiting": "int", "eprocess_conflicts": "int", "eprocess_families_stopped": "int",
++    "eprocess_startup_mismatch": "int", "eprocess_series_missing": "int", "eprocess_elond_skipped": "int",
++    "eprocess_elond_stopped": "int", "eprocess_config_missing": "words",
+     "observations_expected": "int", "missed_observations": "int", "missed_runs": "dates", "missed_runs_new": "int",
+     "captures_new": "int", "captures_total": "int", "sources_ok": "words", "sources_failed": "words",
+     "conflicts": "int", "checkpoints": "words", "promotion": "word",
+diff --git a/manhattan/ops/runner.py b/manhattan/ops/runner.py
+index 8cc59227..a6ddba61 100644
+--- a/manhattan/ops/runner.py
++++ b/manhattan/ops/runner.py
+@@ -47,6 +47,7 @@ from . import compiler as CP
+ from . import data as D
+ from . import forward as FW
+ from . import promotion
++from . import eprocess_step as ES
+ from . import startup_state as SS
+ from . import store as ST
+ from . import timing as TM
+@@ -207,6 +208,9 @@ def observation_intents(ledger: ST.Store, fs: D.FirstSeen, pit, reg: dict, exe:
+                                                            asof + timedelta(days=7), first):
+         raise A.AccessError("the attempt did not declare this prediction's forward window")
+     res = A.run_bound(attempt, window, exe)
++    if SS.ENABLED:                                           # e-process: start-up state + forward days (C9, sealed)
++        dts, net = SS.series(res, date.fromisoformat(reg["registration_utc"][:10]), start)
++        counts["series"] = (exe.id, dts, net, ES.seen_days(fs, exe.universe, dts))   # first-seen days (E2, G0)
+     out, counts["expected"] = FW.plan(fs, reg, exe, asof, res)
+     for it in out:
+         if ledger.get(it.key) is None:
+@@ -317,6 +321,12 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+                 manifest, specs = load_batch(cfg.batches_dir, int(bdir.name[3:]))
+                 for x in batch_executables(specs):
+                     exes[prediction_id(S.spec_hash(manifest), x.spec_hash)] = x
++            if SS.ENABLED:                     # H1b: refuse a night that cannot compute an enrolled member
++                bad = ES.config_problems(ES.freezes_from(s.of_type), {x.id: x for x in exes.values()}, cfg.sources)
++                if bad:
++                    health["eprocess_config_missing"] = sorted(bad)
++                    raise RuntimeError(f"the configuration cannot compute {len(bad)} enrolled member(s): "
++                                       + "; ".join(f"{k} ({v})" for k, v in sorted(bad.items())))
+             fs = D.first_seen(s, cfg.sources)
+             pit = fs.pit_store()
+             plans = []
+@@ -335,10 +345,15 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+                     s, [forward_attempt(reg, x, cfg.asof, data_hash, version, cfg.sources) for reg, x in plans],
+                     fence=run_fence(cfg), label=f"forward attempts {cfg.asof}", require_lock=True)
+             health["attempts_registered"] = len(ctxs)
+-            intents, terminals = [], []
++            intents, terminals, series = [], [], {}
+             try:
+                 for (reg, x), ctx in zip(plans, ctxs):
+                     its, c = observation_intents(s, fs, pit, reg, x, cfg.asof, attempt=ctx)
++                    if "series" in c:
++                        sid, *rest = c.pop("series")
++                        if sid in series:                    # one executable, one series (review note)
++                            raise RuntimeError("an executable is registered in two predictions")
++                        series[sid] = tuple(rest)
+                     intents += its
+                     terminals.append(A.completion(ctx, s, its))
+                     _counts(health, observations_new=c["new"], observations_reconstructed=c["reconstructed"],
+@@ -352,6 +367,21 @@ def nightly(cfg: RunConfig, fetchers: dict, *, clock: Callable[[], datetime] = S
+                 _fail_attempts(s, ctxs, require_lock=True)
+                 raise
+             health["conflicts"] = len(s.of_type("conflict")) - before
++            # weekly e-process (ops.eprocess_step): due weeks only, sealed, counts only in the health record. It runs
++            # only with the C9 start-up window on (U2); each night checks every family's start-up state against the
++            # frozen digest (U8). Every enrolled member's prediction is registered for life, so its forward attempt
++            # runs every night and its series is computed from the captures (H1); a missing one pauses e-LOND
++            # (eprocess_series_missing). A conflict holds that family on a public eprocess_stop record (H2).
++            frz = ES.freezes_from(s.of_type)
++            if SS.ENABLED and frz and series:
++                its, c = ES.weekly_intents(frz, series, cfg.asof, have=s.get, stops=ES.stops_from(s.of_type))
++                if its:
++                    s.write(its, f"eprocess to {cfg.asof}", require_lock=True)
++                _counts(health, eprocess_weeks_due=c["weeks_due"], eprocess_weeks_pending=c["weeks_pending"],
++                        eprocess_elond_due=c["elond_due"], eprocess_families_waiting=c["families_waiting"],
++                        eprocess_conflicts=c["conflicts"], eprocess_families_stopped=c["families_stopped"],
++                        eprocess_startup_mismatch=c["startup_mismatch"], eprocess_series_missing=c["series_missing"],
++                        eprocess_elond_skipped=c["elond_skipped"], eprocess_elond_stopped=c["elond_stopped"])
+             health["batches"] = len({r["batch"] for r in regs.values()})
+             health["predictions_registered"] = len(regs)
+             health["predictions_eligible"] = sum(1 for r in regs.values() if r["eligible"])

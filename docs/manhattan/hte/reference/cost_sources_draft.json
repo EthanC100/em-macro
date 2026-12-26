@@ -1,0 +1,3261 @@
+{
+ "schema": "manhattan.hte.cost_sources_draft/1",
+ "status": "DRAFT for owner review (03-D8); not in force",
+ "compiled": "2026-12-21",
+ "window_warning": "Every schedule here is a 2026 schedule. Applied to a 2010-2019 screen it is not a known cost for those dates: execution_realism's Source.for_window turns a published_schedule into 'extrapolated' (class estimated) outside its valid dates. Historical schedules for the window are a separate collection task (03-D8).",
+ "ibkr_commissions": {
+  "url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+  "retrieved": "2026-12-21",
+  "page_date": null,
+  "general": "Per contract, per side. Tiered tiers are marginal by calendar-month volume summed across all futures/FOP contracts on all exchanges. Tiered: exchange, clearing and regulatory fees are added. Fixed in the US: execution fee plus exchange/regulatory fees (IBKR example: 1 ES fixed = USD 0.85 + exchange 1.38 + reg 0.01 = 2.24). Fixed outside the US (Eurex, ICE Europe, OSE, ASX, Montreal): page shows 'Fees to offset exchange and regulatory fees: None', i.e. all-in.",
+  "venues": [
+   {
+    "venue": "US (CME, CBOT, NYMEX, COMEX)",
+    "tiered": {
+     "currency": "USD",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 0.85,
+      "1,001-10,000": 0.65,
+      "10,001-20,000": 0.45,
+      ">20,000": 0.25
+     }
+    },
+    "fixed": {
+     "currency": "USD",
+     "per_contract": 0.85,
+     "plus_exchange_and_regulatory_fees": true
+    },
+    "notes": "Standard USD-denominated futures. Micro/E-micro and spot-quoted products have lower rates (e.g. USD 0.25 first tier)."
+   },
+   {
+    "venue": "Eurex (Germany)",
+    "tiered": {
+     "currency": "EUR",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 0.9,
+      "1,001-10,000": 0.6,
+      "10,001-20,000": 0.4,
+      ">20,000": 0.25
+     }
+    },
+    "fixed": {
+     "currency": "EUR",
+     "per_contract": 2.0,
+     "plus_exchange_and_regulatory_fees": false
+    },
+    "notes": "EUR-denominated (Bund etc.). USD-denominated Eurex: tiered 1.05/0.65/0.45/0.25, fixed USD 2.40. Example: 1 DAX tiered = EUR 0.90 + exch 1.25 + reg 0.01 = 2.16."
+   },
+   {
+    "venue": "ICE Futures Europe (UK)",
+    "tiered": {
+     "currency": "GBP",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 0.65,
+      "1,001-10,000": 0.45,
+      "10,001-20,000": 0.3,
+      ">20,000": 0.15
+     }
+    },
+    "fixed": {
+     "currency": "GBP",
+     "per_contract": 1.7,
+     "plus_exchange_and_regulatory_fees": false
+    },
+    "notes": "GBP contracts (Long Gilt). IPE contracts (Brent, USD): tiered USD 1.05/0.65/0.45/0.25, fixed USD 2.40 (USD 9.75 for ATW, NCF, RDAM, UCA, UCX). EUR-denominated: tiered 0.90/0.60/0.40/0.25, fixed EUR 2.00. Inconsistency on page: GBP first tier shows 0.65 (footnote 5) but the tiered NGF example uses GBP 1.05."
+   },
+   {
+    "venue": "Osaka Exchange (Japan)",
+    "tiered": {
+     "currency": "JPY",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 230,
+      "1,001-10,000": 160,
+      "10,001-20,000": 115,
+      ">20,000": 60
+     }
+    },
+    "fixed": {
+     "currency": "JPY",
+     "per_contract": 500,
+     "plus_exchange_and_regulatory_fees": false
+    },
+    "notes": "General OSE futures. JGB futures: tiered JPY 350/295/255/225, fixed JPY 500. N225: tiered 280/210/150/100, fixed 400."
+   },
+   {
+    "venue": "ASX 24 (Australia)",
+    "tiered": {
+     "currency": "AUD",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 3.55,
+      "1,001-10,000": 2.6,
+      "10,001-20,000": 1.8,
+      ">20,000": 1.0
+     }
+    },
+    "fixed": {
+     "currency": "AUD",
+     "per_contract": 5.0,
+     "plus_exchange_and_regulatory_fees": false
+    },
+    "notes": "Fixed AUD 6.25 for BA, VW, WH. Mini SPI lower."
+   },
+   {
+    "venue": "Montreal Exchange (Canada)",
+    "tiered": {
+     "currency": "CAD",
+     "per_contract_by_monthly_volume": {
+      "<=1,000": 1.25,
+      "1,001-10,000": 0.8,
+      "10,001-20,000": 0.6,
+      ">20,000": 0.3
+     }
+    },
+    "fixed": {
+     "currency": "CAD",
+     "per_contract": 2.4,
+     "plus_exchange_and_regulatory_fees": false
+    },
+    "notes": "Inconsistency on page: Canada table shows tiered CAD 1.25 first tier, but its TSE60 tiered example uses CAD 0.85 (+ exch 1.12 + reg 0.03 = 2.00). Fixed round-turn example CAD 4.80 matches 2.40/side. Confirm before use."
+   }
+  ],
+  "sources": [
+   "https://www.interactivebrokers.com/en/pricing/commissions-futures.php"
+  ],
+  "verified": true,
+  "notes": "Fetched from interactivebrokers.com on 2026-12-21; the page shows no effective date. Rates are for direct IBKR clients; IBKR may change them at any time."
+ },
+ "futures": [
+  {
+   "instrument": "FUT_ZT",
+   "root": "ZT",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "one-tick market (public evidence: Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products )",
+    "verified": false,
+    "sources": [
+     "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZF",
+   "root": "ZF",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "one-tick market (public evidence: Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products )",
+    "verified": false,
+    "sources": [
+     "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZN",
+   "root": "ZN",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "one-tick market (public evidence: Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products )",
+    "verified": false,
+    "sources": [
+     "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZB",
+   "root": "ZB",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "one-tick market (public evidence: Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products )",
+    "verified": false,
+    "sources": [
+     "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZC",
+   "root": "ZC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZW",
+   "root": "ZW",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_KE",
+   "root": "KE",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZS",
+   "root": "ZS",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZM",
+   "root": "ZM",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZL",
+   "root": "ZL",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/files/cbot-fee-schedule-2026-10-01.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate not extractable: CME fee-schedule PDFs/XLS returned HTTP 503/403 to direct fetch and search-result text was garbled (columns not mappable to product/member type). Owner should read the current schedule by hand. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_CL",
+   "root": "CL",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Standard-contract non-member Globex rate not found. SER-9799R (effective 1 Oct 2026) changes micro energy non-member Globex fees and the NYMEX energy facilitation fee (0.70 -> 0.85) but its standard-contract table was not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_HO",
+   "root": "HO",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Standard-contract non-member Globex rate not found. SER-9799R (effective 1 Oct 2026) changes micro energy non-member Globex fees and the NYMEX energy facilitation fee (0.70 -> 0.85) but its standard-contract table was not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_RB",
+   "root": "RB",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Standard-contract non-member Globex rate not found. SER-9799R (effective 1 Oct 2026) changes micro energy non-member Globex fees and the NYMEX energy facilitation fee (0.70 -> 0.85) but its standard-contract table was not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_NG",
+   "root": "NG",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Standard-contract non-member Globex rate not found. SER-9799R (effective 1 Oct 2026) changes micro energy non-member Globex fees and the NYMEX energy facilitation fee (0.70 -> 0.85) but its standard-contract table was not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_HG",
+   "root": "HG",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate for standard COMEX metals not found. CME notices say NYMEX/COMEX metals non-member transaction fees were revised 1 Apr 2026, and SER-9799R amends metals fees from 1 Oct 2026; tables not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_SI",
+   "root": "SI",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate for standard COMEX metals not found. CME notices say NYMEX/COMEX metals non-member transaction fees were revised 1 Apr 2026, and SER-9799R amends metals fees from 1 Oct 2026; tables not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_GC",
+   "root": "GC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9799r.pdf",
+    "as_of": null,
+    "verified": false,
+    "notes": "Non-member Globex rate for standard COMEX metals not found. CME notices say NYMEX/COMEX metals non-member transaction fees were revised 1 Apr 2026, and SER-9799R amends metals fees from 1 Oct 2026; tables not readable. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+     "https://www.cmegroup.com/liquiditytool"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_LE",
+   "root": "LE",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.cmegroup.com/company/files/cme-fee-schedule-2026-10-19.xls",
+    "as_of": "2026-10-19",
+    "verified": false,
+    "notes": "2.10 per side read from search-result text of the CME fee schedule XLS dated 2026-10-19 (Agricultural column, Non-Member, CME Globex). The extraction was a garbled spreadsheet export, so the column alignment is uncertain, and livestock volume tiers may apply. Verify before use. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_HE",
+   "root": "HE",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.cmegroup.com/company/files/cme-fee-schedule-2026-10-19.xls",
+    "as_of": "2026-10-19",
+    "verified": false,
+    "notes": "2.10 per side read from search-result text of the CME fee schedule XLS dated 2026-10-19 (Agricultural column, Non-Member, CME Globex). The extraction was a garbled spreadsheet export, so the column alignment is uncertain, and livestock volume tiers may apply. Verify before use. clearing_fee null: no separately published per-contract clearing fee confirmed (CME schedules quote a combined exchange/clearing transaction fee; not verified). NFA assessment $0.01/side for all futures 1 Jul 2026-30 Jun 2027, scheduled to return to $0.02/side on 1 Jul 2027 (NFA FAQ; one NFA notice says $.04 r/t). Source is nfa.futures.org, not cmegroup.com."
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": {
+    "value": 0.01,
+    "notes": "NFA assessment (US futures)"
+   },
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_FGBL",
+   "root": "FGBL",
+   "fee_currency": "EUR",
+   "exchange_fee_per_side": {
+    "value": 0.27,
+    "source_url": "https://www.eurex.com/ex-en/markets/productSearch/product!DE0009652644",
+    "as_of": "page read 2026-12-21 (no as-of date on page)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Eurex (Germany)",
+    "value": 0.9,
+    "currency": "EUR",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_R",
+   "root": "R",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.11,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEU_Exchange_Clearing_Fees.pdf",
+    "as_of": "2026-08 (schedule dated August 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.29
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_JB",
+   "root": "JB",
+   "fee_currency": "JPY",
+   "exchange_fee_per_side": {
+    "value": 95,
+    "source_url": "https://www.jpx.co.jp/english/rules-participants/participants/fees/tvdivq000000v276-att/TradingParticipantFees_20261001_E.pdf",
+    "as_of": "2026-10-01",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 49
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Osaka Exchange (Japan)",
+    "value": 350,
+    "currency": "JPY",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_XT",
+   "root": "XT",
+   "fee_currency": "AUD",
+   "exchange_fee_per_side": {
+    "value": 0.9,
+    "source_url": "https://asxonline.com/content/dam/asxonline/public/notices/2024/october/axs-24-and-asx-clear(futures)-schedule-of-fees.pdf",
+    "as_of": "2024-11-01",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ASX 24 (Australia)",
+    "value": 3.55,
+    "currency": "AUD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_YT",
+   "root": "YT",
+   "fee_currency": "AUD",
+   "exchange_fee_per_side": {
+    "value": 0.9,
+    "source_url": "https://asxonline.com/content/dam/asxonline/public/notices/2024/october/axs-24-and-asx-clear(futures)-schedule-of-fees.pdf",
+    "as_of": "2024-11-01",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ASX 24 (Australia)",
+    "value": 3.55,
+    "currency": "AUD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_CGB",
+   "root": "CGB",
+   "fee_currency": "CAD",
+   "exchange_fee_per_side": {
+    "value": 0.82,
+    "source_url": "https://www.m-x.ca/f_publications_en/bourse_list_fees.pdf",
+    "as_of": "2027-01-05 (MX list effective date); CDCC clearing list effective 2026-07-02",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.26
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Montreal Exchange (Canada)",
+    "value": 1.25,
+    "currency": "CAD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_B",
+   "root": "B",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 0.28,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEU_Exchange_Clearing_Fees.pdf",
+    "as_of": "2026-08 (schedule dated August 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.6
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 1.05,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": [
+     "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html"
+    ]
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_KC",
+   "root": "KC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-11 (schedule dated November 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_SB",
+   "root": "SB",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-11 (schedule dated November 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_CC",
+   "root": "CC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-11 (schedule dated November 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_CT",
+   "root": "CT",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-11 (schedule dated November 2026)",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_AH",
+   "root": "AH",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.lme.com/en/trading/access-the-market/fees",
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_FGBS",
+   "root": "FGBS",
+   "fee_currency": "EUR",
+   "exchange_fee_per_side": {
+    "value": 0.27,
+    "source_url": "https://www.eurex.com/ex-en/markets/int/long-term-interest-rates/fix/government-bonds/Euro-Schatz-Futures-137256",
+    "as_of": "2026-12-21",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Eurex (Germany)",
+    "value": 0.9,
+    "currency": "EUR",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_FOAT",
+   "root": "FOAT",
+   "fee_currency": "EUR",
+   "exchange_fee_per_side": {
+    "value": 0.27,
+    "source_url": "https://www.eurex.com/ex-en/markets/int/long-term-interest-rates/fix/government-bonds/Euro-OAT-Futures-137416",
+    "as_of": "2026-12-21",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Eurex (Germany)",
+    "value": 0.9,
+    "currency": "EUR",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_FBTP",
+   "root": "FBTP",
+   "fee_currency": "EUR",
+   "exchange_fee_per_side": {
+    "value": 0.27,
+    "source_url": "https://www.eurex.com/ex-en/markets/int/long-term-interest-rates/fix/government-bonds/Long-Term-Euro-BTP-Futures-137382",
+    "as_of": "2026-12-21",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "Eurex (Germany)",
+    "value": 0.9,
+    "currency": "EUR",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 0.5,
+    "basis": "conservative default: one-tick market for a liquid front month",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 0.5,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_PL",
+   "root": "PL",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/clearing-fees/index",
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_PA",
+   "root": "PA",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": "https://www.cmegroup.com/company/clearing-fees/index",
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ES",
+   "root": "ES",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZQ",
+   "root": "ZQ",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_GF",
+   "root": "GF",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ZO",
+   "root": "ZO",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_DC",
+   "root": "DC",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_LBR",
+   "root": "LBR",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_LBS",
+   "root": "LBS",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_OJ",
+   "root": "OJ",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 2.1,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFUS_Fees_Ag_Metal_Currency_Mortgage_SOFR.pdf",
+    "as_of": "2026-09",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": null,
+    "value": null,
+    "currency": null,
+    "notes": "no IBKR schedule researched for this venue (ICE US, LME): OPEN",
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_RC",
+   "root": "RC",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.55
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_C",
+   "root": "C",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.56
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": null,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_W",
+   "root": "W",
+   "fee_currency": "GBP",
+   "exchange_fee_per_side": {
+    "value": 0.23,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.55
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_G",
+   "root": "G",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": 0.28,
+    "source_url": "https://www.ice.com/publicdocs/futures/IFEu_Fees_Energy_Softs_Commodities_Products.pdf",
+    "as_of": "2026-12",
+    "verified": true,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": 0.6
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "ICE Futures Europe (UK)",
+    "value": 0.65,
+    "currency": "GBP",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  },
+  {
+   "instrument": "FUT_ALI",
+   "root": "ALI",
+   "fee_currency": "USD",
+   "exchange_fee_per_side": {
+    "value": null,
+    "source_url": null,
+    "as_of": null,
+    "verified": false,
+    "notes": null
+   },
+   "clearing_fee_per_side": {
+    "value": null
+   },
+   "regulatory_fee_per_side": null,
+   "broker_commission_per_side": {
+    "venue_schedule": "US (CME, CBOT, NYMEX, COMEX)",
+    "value": 0.85,
+    "currency": "USD",
+    "notes": null,
+    "source_url": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+    "as_of": "2026-12-21",
+    "tier": "first tier (<= 1,000 contracts a month), tiered schedule"
+   },
+   "half_spread_ticks": {
+    "value": 1.0,
+    "basis": "conservative default: two-tick market for a less liquid contract",
+    "verified": false,
+    "sources": []
+   },
+   "slippage_ticks": {
+    "value": 1.0,
+    "basis": "conservative default (no public source)",
+    "verified": false
+   },
+   "impact_coefficient": {
+    "value": 0.1,
+    "basis": "scenario: square-root law coefficient, as the execution realism fixtures; owner to set (SCREEN_EXECUTION_PREREG_DRAFT E15)"
+   },
+   "max_participation": {
+    "value": 0.1,
+    "basis": "scenario: PR #85 default"
+   },
+   "default_fee_if_missing": {
+    "value": 2.5,
+    "basis": "conservative default exchange+clearing per side where the schedule could not be read (CME fee PDFs blocked); replace with the schedule's figure"
+   }
+  }
+ ],
+ "fx_spot": [
+  {
+   "instrument": "FX_EURUSD",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDJPY",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_GBPUSD",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCHF",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_AUDUSD",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_NZDUSD",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCAD",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDSEK",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDNOK",
+   "half_spread_bps": {
+    "value": 1.5,
+    "basis": "conservative default above interdealer G10 levels (Mancini, Ranaldo and Wrampelmeyer 2013: USDJPY 0.90 bp, AUDUSD 2.64 bp full spread pre-crisis; 54 bp AUDUSD in Oct 2008)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDBRL",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDMXN",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCLP",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCOP",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDPEN",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDKRW",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDTWD",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDINR",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDIDR",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDPHP",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDTHB",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDZAR",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDTRY",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDPLN",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDHUF",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCZK",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDSGD",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDMYR",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  },
+  {
+   "instrument": "FX_USDCNY",
+   "half_spread_bps": {
+    "value": 7.5,
+    "basis": "conservative default for EM spot; no public per-currency level was extracted (BIS papers cited)",
+    "verified": false
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841",
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf",
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ]
+  }
+ ],
+ "futures_spread_evidence": [
+  {
+   "contract": "TU",
+   "name": "2-Year T-Note (ZT)",
+   "exchange": "CBOT",
+   "typical_spread_ticks": 1,
+   "tick_size": "1/8 of 1/32 point",
+   "sources": [
+    "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products ... best bid/offered price spreads matched corresponding contract minimum price increments throughout more than 99 percent of each trading day.' Tick sizes from CME brochure (search excerpt). Current figures need the CME Liquidity Tool (login)."
+  },
+  {
+   "contract": "FV",
+   "name": "5-Year T-Note (ZF)",
+   "exchange": "CBOT",
+   "typical_spread_ticks": 1,
+   "tick_size": "1/4 of 1/32 point",
+   "sources": [
+    "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products ... best bid/offered price spreads matched corresponding contract minimum price increments throughout more than 99 percent of each trading day.' Tick sizes from CME brochure (search excerpt). Current figures need the CME Liquidity Tool (login)."
+  },
+  {
+   "contract": "TY",
+   "name": "10-Year T-Note (ZN)",
+   "exchange": "CBOT",
+   "typical_spread_ticks": 1,
+   "tick_size": "1/2 of 1/32 point",
+   "sources": [
+    "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products ... best bid/offered price spreads matched corresponding contract minimum price increments throughout more than 99 percent of each trading day.' Tick sizes from CME brochure (search excerpt). Current figures need the CME Liquidity Tool (login)."
+  },
+  {
+   "contract": "US",
+   "name": "T-Bond (ZB)",
+   "exchange": "CBOT",
+   "typical_spread_ticks": 1,
+   "tick_size": "1/32 point",
+   "sources": [
+    "https://www.cmegroup.com/trading/interest-rates/us-treasury.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "Search-result excerpt from a 2017 CME Group article (cmegroup.com; page could not be fetched: CME blocked automated access): 'for all Treasury futures products ... best bid/offered price spreads matched corresponding contract minimum price increments throughout more than 99 percent of each trading day.' Tick sizes from CME brochure (search excerpt). Current figures need the CME Liquidity Tool (login)."
+  },
+  {
+   "contract": "FGBL",
+   "name": "Euro-Bund",
+   "exchange": "Eurex",
+   "typical_spread_ticks": null,
+   "reported_spread": "0.80 bps average time-weighted (Q2 2026)",
+   "tick_size": "0.01 (EUR 10)",
+   "sources": [
+    "https://www.eurex.com/ex-en/find/news-center/news/q2-2026-market-review-long-term-interest-rates-5381148"
+   ],
+   "verified": true,
+   "notes": "Eurex Q2 2026 review (21 Jul 2026): FGBL 0.80 bps, FGBM 0.88 bps, FGBS 0.48 bps; FGBL top of book 963 lots at quarter end. Eurex does not say what the bps are measured against, so not converted to ticks. A trading blog (NexusFi) says 1 tick most of the European day (not primary). Eurex presentation says Buxl quoted 1-2 ticks."
+  },
+  {
+   "contract": "G (Long Gilt)",
+   "name": "Long Gilt",
+   "exchange": "ICE Futures Europe",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2018/liquidity-resilience-in-the-uk-gilt-futures-market-evidence-from-the-order-book.pdf"
+   ],
+   "verified": false,
+   "notes": "No public tick-spread figure found. BoE Staff Working Paper (Fullwood & Massacci, 2018) studies order-book liquidity of Long Gilt futures; figures not extracted."
+  },
+  {
+   "contract": "JB (10y JGB)",
+   "name": "10-year JGB futures",
+   "exchange": "Osaka Exchange",
+   "typical_spread_ticks": null,
+   "sources": [],
+   "verified": false,
+   "notes": "No public spread source found."
+  },
+  {
+   "contract": "CL",
+   "name": "WTI crude",
+   "exchange": "NYMEX",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "Brent",
+   "name": "Brent crude",
+   "exchange": "ICE Futures Europe",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "NG",
+   "name": "Henry Hub natural gas",
+   "exchange": "NYMEX",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "GC",
+   "name": "Gold",
+   "exchange": "COMEX",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "HG",
+   "name": "Copper",
+   "exchange": "COMEX",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "ZC",
+   "name": "Corn",
+   "exchange": "CBOT",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  },
+  {
+   "contract": "ZS",
+   "name": "Soybeans",
+   "exchange": "CBOT",
+   "typical_spread_ticks": null,
+   "sources": [
+    "https://ideas.repec.org/a/oup/rfinst/v25y2012i2p599-638.html",
+    "https://www.cmegroup.com/liquiditytool"
+   ],
+   "verified": false,
+   "notes": "No public figure in ticks found. Academic source: Marshall, Nguyen & Visaltanachoti (2012), 'Commodity Liquidity Measurement and Transaction Costs', Review of Financial Studies 25(2):599-638 (effective-spread benchmarks from intraday data across commodity futures; paywalled, numbers not extracted). CME Liquidity Tool (login) gives bid-ask in ticks for CME products."
+  }
+ ],
+ "fx_spread_evidence": [
+  {
+   "scope": "G10 (EBS interdealer, 2007-2009)",
+   "pairs": [
+    "AUDUSD",
+    "USDJPY"
+   ],
+   "estimates": {
+    "AUDUSD_min_precrisis_bid_ask_bps": 2.64,
+    "USDJPY_min_precrisis_bid_ask_bps": 0.9,
+    "AUDUSD_peak_Oct2008_bid_ask_bps": 54.03
+   },
+   "sources": [
+    "https://aeaweb.org/conference/2012/retrieve.php?pdfid=585",
+    "https://econpapers.repec.org/RePEc:bla:jfinan:v:68:y:2013:i:5:p:1805-1841"
+   ],
+   "verified": false,
+   "notes": "Mancini, Ranaldo & Wrampelmeyer, 'Liquidity in the Foreign Exchange Market: Measurement, Commonality, and Risk Premiums', Journal of Finance 68(5):1805-1841 (2013), DOI 10.1111/jofi.12053. Figures quoted from the Dec 2011 working version (carry-trade example in text, 'minimum pre-crisis level'). Nine pairs, one-second EBS data; full per-pair tables are in a separate appendix not retrieved. Paper notes effective costs are less than half the quoted bid-ask spread."
+  },
+  {
+   "scope": "Broad cross-section, low-frequency estimators (1991-2012)",
+   "pairs": [],
+   "estimates": null,
+   "sources": [
+    "https://econpapers.repec.org/RePEc:oup:rfinst:v:28:y:2015:i:11:p:3073-3108.",
+    "https://ecb.eu/events/pdf/conferences/131216/Third_FX_workshop_RANALDO_UnderstandingFXLiquidity_KRS_20Sep2013_FULL.pdf"
+   ],
+   "verified": false,
+   "notes": "Karnaukh, Ranaldo & Soderlind, 'Understanding FX Liquidity', Review of Financial Studies 28(11):3073-3108 (2015). Validates daily bid-ask/Roll-type estimators against EBS/Reuters high-frequency effective cost. Working draft reports correlations, not per-currency spread levels; one example: GBP/USD effective spread around 0.5 bp in Aug 1992 (quoted in text). No per-currency numbers extracted."
+  },
+  {
+   "scope": "EM currencies",
+   "pairs": [],
+   "estimates": null,
+   "sources": [
+    "https://www.bis.org/publ/work93.htm",
+    "https://www.bis.org/publ/work659.pdf",
+    "https://www.bis.org/publ/work836.htm"
+   ],
+   "verified": false,
+   "notes": "BIS WP 93 (Galati 2000): volumes, volatility and spreads for 7 EM dollar rates (1998-mid 1999, old). BIS WP 659: capital controls and FX liquidity in 20 EMs (cost-based measure). BIS WP 836: spot vs FX-swap liquidity spillovers (majors). Spread levels not extracted. The BIS Triennial Survey reports turnover, not bid-ask spreads; no Triennial spread table found."
+  }
+ ]
+}

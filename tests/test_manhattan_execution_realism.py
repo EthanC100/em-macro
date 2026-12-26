@@ -595,6 +595,13 @@ def test_no_file_network_environment_subprocess_or_broker():
 # test tree, the same exemption as AUTHORISED_TEST_DIRS in tests/test_manhattan_execution.py. Production code may not
 # import it, except the dormant HTE bridge below.
 AUTHORISED_TEST_DIRS = ("tests/acceptance/",)
+# HTE's lagged execution (docs/manhattan/hte/REAL_DATA.md sections 3-4): these files, and only these, use the adapter's
+# cost terms and contract-level execution; each is named, so a new importer anywhere else still fails
+HTE_EXECUTION_FILES = tuple(ROOT / p for p in ("manhattan/hte/execution.py", "manhattan/hte/contract_stage.py",
+                                               "manhattan/hte/bench_execution.py",
+                                               "manhattan/hte/cost_reference.py", "tests/test_manhattan_reference_drafts.py",
+                                               "scripts/manhattan_real_screen.py",
+                                               "tests/test_manhattan_hte_realdata.py"))
 
 
 def _importers(root: Path, skip) -> list:
@@ -629,7 +636,7 @@ def test_nothing_in_the_repository_imports_it():
     bridge = ROOT / "manhattan/hte_execution_bridge"
     bridge_test = ROOT / "tests/test_manhattan_hte_execution_bridge.py"
     found = _importers(ROOT, lambda f: PKG in f.parents or f.resolve() == me or bridge in f.parents
-                       or f == bridge_test)
+                       or f == bridge_test or f in HTE_EXECUTION_FILES)
     in_dirs = [r for r in found if r.startswith(AUTHORISED_TEST_DIRS)]
     assert [r for r in found if r not in in_dirs] == []
     assert all(d.startswith("tests/") and d.endswith("/") for d in AUTHORISED_TEST_DIRS)

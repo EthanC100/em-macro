@@ -53,7 +53,8 @@ import numpy as np
 from . import METHODOLOGY
 from . import data as D
 from . import features as F
-from . import ids, kernels, store
+from . import execution as EX
+from . import ids, kernels, realdata, store
 from . import templates as TP
 from .log import AttemptLog, LogError, locked, recover_torn_tail
 from .policy import Policy
@@ -122,10 +123,15 @@ def signed_positions(cache, d) -> np.ndarray:
     return P
 
 
-def _positions_window(cache, d, policy, fence):
-    P = signed_positions(cache, d)
-    R = cache.panel.returns(d["domain"])
-    return kernels.align(P, R, policy.warmup, fence)
+def _candidate_inputs(cache, d, policy, fence, ex=None):
+    """(Pw, Rw, c, k, rollw, scale_shift) under the run's execution (``execution.py``)."""
+    ex = ex or EX.ExecutionContext(cache.panel, policy)
+    return ex.inputs(signed_positions(cache, d), d, fence)
+
+
+def _positions_window(cache, d, policy, fence, ex=None):
+    """(Pw, Rw): windowed positions and the returns they earn under the run's execution."""
+    return _candidate_inputs(cache, d, policy, fence, ex)[:2]
 
 
 def _task_A(task: dict) -> dict:
@@ -154,11 +160,10 @@ def _task_A(task: dict) -> dict:
         try:
             d = view.describe(int(i))
             with np.errstate(all="ignore"):
-                Pw, Rw = _positions_window(cache, d, policy, fence)
-            c, _ = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
-            absR = cache.get(d["domain"], "absret")[policy.warmup: fence]
+                Pw, Rw, c, _, rollw, _ = _candidate_inputs(cache, d, policy, fence, ctx["exec"])
+            absR = ctx["exec"].abs_returns(d["domain"], fence)
             with np.errstate(all="ignore"):              # a non-finite result is a recorded failure below
-                r = kernels.screen(Pw, Rw, c, stage2=stage2, absR=absR)
+                r = kernels.screen(Pw, Rw, c, stage2=stage2, absR=absR, rollw=rollw)
             vals = [r.get(k, np.nan) for k in kernels.S2_COLS]
             if not np.all(np.isfinite([r["holder_bound"], r["lin_cost"]])) or \
                     (stage2 and not np.all(np.isfinite(vals))):
@@ -213,9 +218,7 @@ def _task_B(task: dict) -> dict:
         for j in rows:
             try:
                 d = view.describe(int(idx[j]))
-                Pw, Rw = _positions_window(cache, d, policy, fence)
-                c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
-                inputs[j] = (Pw, Rw, c, k)
+                inputs[j] = _candidate_inputs(cache, d, policy, fence, ctx["exec"])
             except Exception as e:
                 errors[type(e).__name__] = errors.get(type(e).__name__, 0) + 1
                 status[j], reason[j] = S3["failed"], REASONS["execution_error"]
@@ -291,9 +294,11 @@ def _delta(cache, before: dict) -> dict:
 
 
 def _series(policy, inputs: list) -> dict:
-    Ps, Rs, cs, ks = zip(*inputs)
+    """``inputs``: tuples from ``_candidate_inputs`` (Pw, Rw, c, k, rollw, scale_shift)."""
+    Ps, Rs, cs, ks, rolls, shifts = zip(*inputs)
     with np.errstate(all="ignore"):
-        o = kernels.stage3_series(list(Ps), list(Rs), list(cs), list(ks), policy)
+        o = kernels.stage3_series(list(Ps), list(Rs), list(cs), list(ks), policy, rolls=list(rolls),
+                                  scale_shift=list(shifts))
         st = kernels.stage3_stats(o["net"], o["scale"], o["turnover"], policy)
     return {"net": o["net"], "stats": st}
 
@@ -336,11 +341,16 @@ def _init_pool_worker(ctx):
 # -- parent side ----------------------------------------------------------------------------------------------
 
 def run_identity(view, data_hash: str, policy: Policy, fence: int, code: dict, pass_a: str,
-                 stages: tuple = (1, 2, 3, 4)) -> dict:
-    return {"registry_root": view.root, "data_hash": data_hash, "engine_sha256": code["engine_sha256"],
-            "policy_hash": policy.hash(), "warmup": policy.warmup, "fence": fence, "methodology": METHODOLOGY,
-            "pass_a": pass_a, "stages": list(stages), "execution": kernels.EXECUTION_TIMING,
-            "numeric_environment_sha256": code["numeric_environment_sha256"]}
+                 stages: tuple = (1, 2, 3, 4), execution: dict | None = None) -> dict:
+    """``execution``: per-domain offsets, vol-scale shifts, cost basis and contract cost model id
+    (``execution.ExecutionContext.describe``); the lag itself is in the policy hash."""
+    out = {"registry_root": view.root, "data_hash": data_hash, "engine_sha256": code["engine_sha256"],
+           "policy_hash": policy.hash(), "warmup": policy.warmup, "fence": fence, "methodology": METHODOLOGY,
+           "pass_a": pass_a, "stages": list(stages), "execution": EX.timing_label(policy.execution_lag),
+           "numeric_environment_sha256": code["numeric_environment_sha256"]}
+    if execution is not None:
+        out["execution_detail"] = execution
+    return out
 
 
 def boot_seed(family_hash: str, data_hash: str, policy: Policy, fence: int) -> int:
@@ -371,14 +381,17 @@ class Runner:
     def __init__(self, ws: Workspace, panel, policy: Policy = Policy(), *, chunk_size: int = 256,
                  workers: int = 1, cache_enabled: bool = True, disk_cache: bool = True,
                  stages: tuple = (1, 2, 3, 4), registry_root: str | None = None,
-                 allow_new_environment: bool = False):
+                 allow_new_environment: bool = False, contract_costs=None, real_data=None):
         """``registry_root`` binds the run to one frozen registry version (default: the latest). Pass the root
         of an interrupted run to resume it after a newer freeze.
 
         ``allow_new_environment``: the numerical environment is part of the run identity (S10 F9). If an
         unfinished run of the same candidates, data, code and policy exists under another environment, this run is
         refused (resume it where it started) unless the caller explicitly starts a separate run here, which is
-        logged as ``environment_changed``."""
+        logged as ``environment_changed``.
+
+        ``contract_costs``: a per-root ``execution_realism`` CostModel (vendor panels only; execution.py).
+        ``real_data``: a ``realdata.RealDataAuthorization``; ignored unless the owner switch is on."""
         if chunk_size < 1 or workers < 1:
             raise ValueError("chunk_size and workers must be positive")
         if 5 in stages:
@@ -390,14 +403,17 @@ class Runner:
         self.chunk_size = chunk_size
         self.workers = workers
         self.stages = tuple(sorted(set(stages)))
-        self.data_hash = D.verify_synthetic(panel)
+        self.data_hash = realdata.verify_panel(panel, real_data)
+        self.exec = EX.ExecutionContext(panel, policy, contract_costs)
+        exec_detail = {"domains": self.exec.describe(),
+                       "contract_cost_model": contract_costs.model_id() if contract_costs is not None else None}
         self.log = ws.log()
         self.reg = ws.registry(self.log)
         self.view = self.reg.frozen(root=registry_root) if registry_root else self.reg.frozen()
         self.code = ids.code_identity()
         self.pass_a = "stage1_only" if self.stages == (1,) else "stages_1_2"
         self.ident = run_identity(self.view, self.data_hash, policy, panel.fence, self.code, self.pass_a,
-                                  self.stages)
+                                  self.stages, exec_detail)
         self.allow_new_environment = allow_new_environment
         self.run_hash = ids.full_hash(self.ident)
         self.run_id = "HR-" + self.run_hash[:16]
@@ -697,7 +713,7 @@ class Runner:
         prior = self._prior_failed(pas)
         inflight = max(1, 2 * self.workers)
         ctx = {"view": self.view, "policy": self.policy, "cache": self.cache, "fam_of_spec": self.fam_of_spec,
-               "families": self.families}
+               "families": self.families, "exec": self.exec}
         pool = None
         if self.workers > 1:
             # ProcessPoolExecutor, not multiprocessing.Pool: when a worker dies (killed, out of memory) Pool loses

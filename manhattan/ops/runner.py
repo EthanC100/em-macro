@@ -603,6 +603,8 @@ def main(argv=None) -> int:
 
 
 def _run_cli(a) -> int:
+    from . import seal
+    seal.from_env()                    # sealed forward outcomes when configured; refused if required and absent
     cfg = RunConfig(ledger_dir=Path(a.ledger_dir), remote=a.remote, batches_dir=Path(a.batches),
                     asof=date.fromisoformat(getattr(a, "asof", "2000-01-01")), run_id=a.run_id, run_attempt=a.attempt,
                     commit=a.commit, private_dir=Path(a.private_dir) if a.private_dir else None)

@@ -47,6 +47,9 @@ class Policy:
     bootstrap_L: int = 20                # fixed mean block length (the Protocol estimates L; this engine fixes it)
     meff_cap: int = 1000                 # stage 4: M_eff on at most this many series per hypothesis (outcome-blind)
     benchmark_only: bool = False
+    execution_lag: int = 1               # fill at the lag-th close strictly after the decision (execution.py); 0 =
+                                         # the old same-close fill, synthetic benchmark runs only
+    capital: float = 1e8                 # base currency; sizes the impact term of contract-derived costs only
 
     def __post_init__(self):
         if self.stage3_selection not in SELECTIONS:
@@ -58,6 +61,14 @@ class Policy:
                 raise ValueError("a performance-ranked selection is allowed only with benchmark_only=True")
         if self.bootstrap_B < 99 or self.bootstrap_L < 1 or self.warmup < 261:
             raise ValueError("bootstrap_B >= 99, bootstrap_L >= 1 and warmup >= 261 are required")
+        if isinstance(self.execution_lag, bool) or not isinstance(self.execution_lag, int) or \
+                not 0 <= self.execution_lag <= 20:
+            raise ValueError("execution_lag is a whole number of closes in [0, 20]")
+        if self.execution_lag == 0 and not self.benchmark_only:
+            raise ValueError("execution_lag 0 (same-close fill) is allowed only with benchmark_only=True: the close "
+                             "a decision was taken from was not tradable once seen (EXECUTION_REALISM.md I1)")
+        if not (self.capital > 0 and self.capital < float("inf")):
+            raise ValueError("capital is a positive amount")
 
     @property
     def performance_gate(self) -> bool:

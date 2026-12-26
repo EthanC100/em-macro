@@ -118,10 +118,14 @@ class VintageSet:
     def reconstructed(self) -> bool:
         return any(v.basis in ("backfill", "late") for hist in self.versions.values() for v in hist)
 
-    def pit_store(self) -> PitStore:
-        st = PitStore()
+    def pit_store(self, store: PitStore | None = None, names=None) -> PitStore:
+        """The PIT store of these vintages; ``store``: add into an existing store (hte.forward_night's merged
+        store), ``names``: only these series."""
+        st = PitStore() if store is None else store
         by = defaultdict(list)
         for (name, d), hist in self.versions.items():
+            if names is not None and name not in names:
+                continue
             per_day = {}                      # versions usable from the same day: the last one known that day
             for v in hist:
                 day = self.clock.available_day(v.available_utc)

@@ -961,11 +961,19 @@ def run_bound(ctx: AttemptContext, window: pit.Window, executable):
     return res
 
 
-def observation_values(res, i: int) -> dict:
-    """The computed fields of one forward observation (day ``i`` of a bound result)."""
-    return {"net": round(float(res.net[i]), 12), "gross": round(float(res.gross[i]), 12),
+def observation_values(res, i: int, label: str | None = None) -> dict:
+    """The computed fields of one forward observation (day ``i`` of a bound result). With outcome sealing on
+    (``manhattan.ops.seal``) they are returned sealed to the outcome custodian, deterministically, so the ledger
+    never holds them in the clear and the checks that recompute them still compare equal."""
+    from manhattan.ops import seal
+    vals = {"net": round(float(res.net[i]), 12), "gross": round(float(res.gross[i]), 12),
             "cost": round(float(res.cost[i]), 12), "turnover": round(float(res.turnover[i]), 12),
             "exposure": [round(float(e), 12) for e in res.exposure[i]]}
+    if not seal.active():
+        return vals
+    if not label:
+        raise seal.SealError("a sealed observation needs its label (prediction and date)")
+    return seal.seal_values(vals, f"observation|{label}")
 
 
 def screening_values(res) -> dict:
@@ -985,7 +993,8 @@ def _bound_values_ok(kind: str, payload: dict, res) -> bool:
     days = [str(d) for d in res.dates.astype("datetime64[D]")]
     if payload.get("date") not in days:
         return False
-    want = canon(observation_values(res, days.index(payload["date"])))
+    want = canon(observation_values(res, days.index(payload["date"]),
+                                    label=f"{payload.get('prediction')}|{payload['date']}"))
     return {k: payload.get(k) for k in want} == want
 
 

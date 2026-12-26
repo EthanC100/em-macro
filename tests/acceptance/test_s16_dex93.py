@@ -184,9 +184,10 @@ def _stage3_computed(e):
 
 @pytest.mark.parametrize("which", P("delayed", "DEX93-01", "execution", COMPONENTS))
 def test_dex93_01_lag_zero_reproduces_hte_and_lag_one_does_not(which, hte_null_experiment):
-    """Conformance: at lag 0 (explicitly allowed) the integration reproduces HTE's arithmetic: bit for bit against
-    HTE's reference kernel, and within 1e-12 of HTE's results of record, whose hashes come from the vectorised
-    kernel. At lag 1 every computed candidate's series differs."""
+    """Conformance: at lag 0 (explicitly allowed) the integration reproduces HTE's same-close arithmetic bit for bit
+    against HTE's reference kernel, and within 1e-12 of the vectorised kernel. At lag 1 every computed candidate's
+    series differs from lag 0 and reproduces, within 1e-12, HTE's results of record: since the real-data work
+    (docs/manhattan/hte/REAL_DATA.md section 3) HTE's run of record is itself lagged (``Policy.execution_lag`` 1)."""
     from manhattan.hte import kernels, templates as TP
     from manhattan.hte.runner import signed_positions
     e = hte_null_experiment
@@ -194,19 +195,24 @@ def test_dex93_01_lag_zero_reproduces_hte_and_lag_one_does_not(which, hte_null_e
     drv = DRV.get("delayed", which)
     t, idx = _stage3_computed(e)
     assert idx
+    L, W, F = r.policy.execution_lag, r.policy.warmup, r.panel.fence
+    assert L == 1
     for i in idx:
         d = r.view.describe(i)
-        Pw, Rw = kernels.align(signed_positions(r.cache, d), r.panel.returns(d["domain"]), r.policy.warmup,
-                               r.panel.fence)
+        P, R = signed_positions(r.cache, d), r.panel.returns(d["domain"])
         c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
+        Pw1, Rw1 = kernels.align(P, R, W, F, L)
+        rec = kernels.stage3_series([Pw1], [Rw1], [c], [k], r.policy, scale_shift=L)["net"][0]
+        assert hashlib.sha256(rec.tobytes()).digest() == bytes(t["series_sha256"][i])   # HTE's record (lag 1)
+        Pw, Rw = kernels.align(P, R, W, F)
         ref = kernels.ref_stage3_series(Pw, Rw, c, k, r.policy)
         vec = kernels.stage3_series([Pw], [Rw], [c], [k], r.policy)["net"][0]
-        assert hashlib.sha256(vec.tobytes()).digest() == bytes(t["series_sha256"][i])   # HTE's record
         z = drv.evaluate(r, i, lag=0, allow_same_close=True)
         assert np.array_equal(z["net"], ref), i
         assert np.max(np.abs(z["net"] - vec)) <= 1e-12, i
         one = drv.evaluate(r, i, lag=1)
         assert one["lag"] == 1 and not np.array_equal(one["net"], z["net"]), i
+        assert np.max(np.abs(one["net"] - rec)) <= 1e-12, i
 
 
 @pytest.mark.parametrize("which", P("delayed", "DEX93-02", "identity", COMPONENTS))
@@ -218,7 +224,8 @@ def test_dex93_02_lag_and_costs_are_in_the_executable_identity(which, hte_null_e
     drv = DRV.get("delayed", which)
     acct = DRV.OracleAccounting()
     for i in (0, 41, 119):
-        same_close = acct.identity(r, i)                                      # HTE's own same-close executable
+        # HTE's own same-close executable (since REAL_DATA.md section 3 a labelled benchmark policy, not the default)
+        same_close = acct.identity(r, i, policy=Policy(execution_lag=0, benchmark_only=True))
         ids_ = {(lag, m): drv.identity(r, i, lag=lag, cost_multiplier=m, allow_same_close=(lag == 0))
                 for lag in (0, 1, 2) for m in (1.0, 2.0)}
         hashes = [x["spec_hash"] for x in ids_.values()]
