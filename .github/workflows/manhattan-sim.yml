@@ -2,8 +2,14 @@
 #
 # What it runs. Every run of the development plan of docs/manhattan/SIM_PREREG.md and SIM_PREREG_v2.md up to its
 # pre-registered replication count (2,000 at STD and LONG, 400 for a hedged twin, 400 at HB): the replications that
-# are not yet on file for the code of the commit it runs from. Synthetic data only. It never runs a held-out
-# scenario: the runner refuses them outside a tagged confirmation run, and none is coded.
+# are not yet on file for the code of the commit it runs from. Synthetic data only.
+#
+# Confirmation runs (input `confirm`, default none). With confirm=k every job checks out the tag
+# manhattan-sim-confirm-k instead of main's head, and the plan, the pieces and the collect work on the held-out runs
+# of confirmation run k (seed branch k) instead of the development plan. The runner refuses a held-out run unless
+# the checked-out commit carries that tag and the tree is clean (manhattan/sim/runlog.py, check_heldout), so a
+# confirmation run cannot start before Ethan has tagged the commit. With prereg=v3 the held-out runs are route A's
+# (no SPA computed); with v3b route B's (the prewhitened SPA of record). Ethan alone tags and starts it.
 #
 # How. A plan job cuts what is missing into pieces (one scenario, a range of replication numbers); each piece is a
 # matrix job of under six hours that stops starting replications after 285 minutes, finishes those in progress and
@@ -47,6 +53,18 @@ on:
         description: "Run ids of earlier runs of this workflow whose pieces count (comma-separated); empty means none"
         required: false
         default: ""
+      prereg:
+        description: "Simulation pre-registration: v2 (the development programme), v3 (route A) or v3b (route B); v3 and v3b are refused until SIM_PREREG_v3 is adopted"
+        required: false
+        type: choice
+        options: ["v2", "v3", "v3b"]
+        default: "v2"
+      confirm:
+        description: "Confirmation run: none (the development plan) or k = 1, 2, 3 (the held-out runs, from the tag manhattan-sim-confirm-k)"
+        required: false
+        type: choice
+        options: ["none", "1", "2", "3"]
+        default: "none"
 
 permissions:
   contents: read
@@ -57,6 +75,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  PREREG: ${{ inputs.prereg || 'v2' }}     # a choice input: v2, v3 or v3b; read from the environment, never interpolated
+  CONFIRM: ${{ inputs.confirm || 'none' }}  # a choice input: none, 1, 2 or 3
+  # The ref every job checks out: main's head, or the tag of confirmation run k. Built from a choice input only.
+  CODE_REF: ${{ (inputs.confirm == '' || inputs.confirm == 'none') && github.sha || format('refs/tags/manhattan-sim-confirm-{0}', inputs.confirm) }}
   PYTHONDONTWRITEBYTECODE: "1"
   OMP_NUM_THREADS: "1"                # one thread per worker: the workers are the parallelism
   OPENBLAS_NUM_THREADS: "1"
@@ -79,6 +101,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ env.CODE_REF }}
 
       - uses: actions/setup-python@v5
         with:
@@ -89,10 +112,23 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt
 
+      - name: Confirmation options
+        run: |
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
+            *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
+          esac
+
       - name: The pre-registrations match their recorded hashes
         run: |
           python -m manhattan.prereg verify
           python -m manhattan.prereg_v2 verify
+          case "$PREREG" in v2) ;; v3|v3b) python -m manhattan.sim.pipeline_v3 verify ;; *) echo "prereg must be v2, v3 or v3b" >&2; exit 1 ;; esac
 
       - name: Records of earlier runs
         env:
@@ -108,7 +144,7 @@ jobs:
             gh run download "$id" --repo "$GITHUB_REPOSITORY" --pattern 'manhattan-sim-piece-*' \
               --dir "$RUNNER_TEMP/earlier/$id"
           done
-          python -m manhattan.sim.collect merge "$RUNNER_TEMP/earlier" --out results/manhattan_sim
+          python -m manhattan.sim.collect merge "$RUNNER_TEMP/earlier" --out results/manhattan_sim --prereg "$PREREG" $CONFIRM_ARGS
 
       - name: Plan the pieces
         id: plan
@@ -116,7 +152,7 @@ jobs:
           SIZES: ${{ inputs.sizes }}
           ONLY: ${{ inputs.only }}
         run: |
-          python -m manhattan.sim.collect plan --out results/manhattan_sim --sizes "$SIZES" --only "$ONLY" \
+          python -m manhattan.sim.collect plan --out results/manhattan_sim --prereg "$PREREG" $CONFIRM_ARGS --sizes "$SIZES" --only "$ONLY" \
             --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/plan.json"
           {
             echo "### Pieces planned from ${GITHUB_SHA::7}"
@@ -149,6 +185,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ env.CODE_REF }}
 
       - uses: actions/setup-python@v5
         with:
@@ -158,6 +195,18 @@ jobs:
 
       - name: Install
         run: pip install -r requirements.txt
+
+      - name: Confirmation options
+        run: |
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
+            *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
+          esac
 
       # On the first attempt there is nothing to restore and this step reports an error that is ignored. On a
       # re-run of failed jobs it brings back the records the earlier attempt uploaded, and the runner continues.
@@ -178,7 +227,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/piece"
           pip freeze > "$RUNNER_TEMP/piece/pip-freeze.txt"
-          python -m manhattan.sim.run --prereg v2 --scenario "$SCENARIO" --size "$SIZE" --first "$FIRST" --reps "$REPS" \
+          python -m manhattan.sim.run --prereg "$PREREG" $CONFIRM_ARGS --scenario "$SCENARIO" --size "$SIZE" --first "$FIRST" --reps "$REPS" \
             --label part --workers "$WORKERS" --time-budget-minutes 285 --out "$RUNNER_TEMP/piece" 2>&1 \
             | tee "$RUNNER_TEMP/piece/log.txt"
 
@@ -204,6 +253,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ env.CODE_REF }}
 
       - uses: actions/setup-python@v5
         with:
@@ -213,6 +263,18 @@ jobs:
 
       - name: Install
         run: pip install -r requirements.txt
+
+      - name: Confirmation options
+        run: |
+          # route A review F1: a held-out set runs its own route only, so prereg must be chosen to match it (its
+          # default, v2, never matches); the runner refuses the same pairs on its own (run.SET_ROUTES)
+          case "$CONFIRM:$PREREG" in
+            none:*) echo "CONFIRM_ARGS=" >> "$GITHUB_ENV" ;;
+            1:v3|2:v3b) echo "CONFIRM_ARGS=--confirm $CONFIRM" >> "$GITHUB_ENV"; echo "checked out $(git rev-parse HEAD) for confirmation run $CONFIRM ($PREREG)" ;;
+            3:*) echo "held-out set 3 serves no component (M is closed)" >&2; exit 1 ;;
+            1:*|2:*) echo "confirm=$CONFIRM needs prereg=$([ "$CONFIRM" = 1 ] && echo v3 || echo v3b), not $PREREG" >&2; exit 1 ;;
+            *) echo "confirm must be none, 1, 2 or 3" >&2; exit 1 ;;
+          esac
 
       - name: This run's pieces and the earlier runs' pieces
         uses: actions/download-artifact@v4
@@ -224,13 +286,13 @@ jobs:
         id: merge
         run: |
           mkdir -p "$RUNNER_TEMP/pieces"
-          python -m manhattan.sim.collect merge "$RUNNER_TEMP/pieces" --out results/manhattan_sim
+          python -m manhattan.sim.collect merge "$RUNNER_TEMP/pieces" --out results/manhattan_sim --prereg "$PREREG" $CONFIRM_ARGS
           set +e
-          python -m manhattan.sim.collect status --out results/manhattan_sim > "$RUNNER_TEMP/status.md"
+          python -m manhattan.sim.collect status --out results/manhattan_sim --prereg "$PREREG" $CONFIRM_ARGS > "$RUNNER_TEMP/status.md"
           echo "missing=$?" >> "$GITHUB_OUTPUT"
           set -e
           {
-            echo "### Development programme after this run (${GITHUB_SHA::7})"
+            if [ "$CONFIRM" = none ]; then echo "### Development programme after this run (${GITHUB_SHA::7})"; else echo "### Confirmation run $CONFIRM after this run (tag manhattan-sim-confirm-$CONFIRM)"; fi
             cat "$RUNNER_TEMP/status.md"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -242,6 +304,11 @@ jobs:
           path: |
             results/manhattan_sim/reps
             results/manhattan_sim/v2/reps
+            results/manhattan_sim/v3/reps
+            results/manhattan_sim/v3b/reps
+            results/manhattan_sim/heldout/reps
+            results/manhattan_sim/heldout-a/reps
+            results/manhattan_sim/heldout-b/reps
             results/manhattan_sim/runs.jsonl
           overwrite: true
           if-no-files-found: warn

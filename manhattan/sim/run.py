@@ -63,16 +63,55 @@ CODE_FILES_V2 = CODE_FILES + ("manhattan/stats/spa_hedged.py", "manhattan/sim/pi
 CODE_FILES_V2_HB = CODE_FILES + ("manhattan/stats/tiers.py", "manhattan/sim/hb.py", "manhattan/ledger.py",
                                  "manhattan/stats/hier_analytic.py", "manhattan/stats/dormancy.py",
                                  "manhattan/sim/hb_v2.py")
-PREREGS = ("v1", "v2")
+# held-out worlds (SIM_PREREG §3.2, SIM_PREREG_v2 §3.2), run only in a tagged confirmation run: the development
+# code of version 2's STD route plus the held-out files, so no development record changes identity
+CODE_FILES_HELDOUT = CODE_FILES_V2 + ("manhattan/sim/world_heldout.py", "manhattan/sim/heldout_params.py",
+                                      "manhattan/sim/pipeline_heldout.py")
+# simulation pre-registration v3 (DRAFT until adopted): route A's development runs and the campaign scenarios,
+# by a new file; version 1's hashed files are untouched (manhattan/sim/pipeline_v3.py)
+# Every manhattan module the v3 pipelines import is in their identity (route A review F11), including the adoption
+# guard; route B's SPA modules are imported (not used) by route A's code, so they count too
+V3_IMPORTS = ("manhattan/prereg.py", "manhattan/sim/pipeline_v2.py", "manhattan/stats/spa_hedged.py",
+              "manhattan/stats/spa_prewhiten.py", "manhattan/sim/v3_guard.py")
+CODE_FILES_V3 = CODE_FILES + ("manhattan/sim/pipeline_v3.py",) + V3_IMPORTS
+CODE_FILES_HELDOUT_A = CODE_FILES_HELDOUT + ("manhattan/sim/pipeline_v3.py", "manhattan/sim/criteria.py",
+                                             "manhattan/sim/criteria_v2.py") + V3_IMPORTS     # route A on set 1
+# route B of simulation pre-registration v3: the one-sided prewhitened SPA (Protocol v4.0 draft C6) everywhere V3
+# is required, by new files (manhattan/stats/spa_prewhiten.py, pipeline_v3.run_replication_b)
+CODE_FILES_V3B = tuple(dict.fromkeys(CODE_FILES_V2 + ("manhattan/stats/spa_prewhiten.py", "manhattan/sim/pipeline_v3.py")
+                                    + V3_IMPORTS))
+CODE_FILES_HELDOUT_B = tuple(dict.fromkeys(CODE_FILES_HELDOUT + ("manhattan/stats/spa_prewhiten.py",
+                                                                 "manhattan/sim/pipeline_v3.py", "manhattan/sim/criteria.py",
+                                                                 "manhattan/sim/criteria_v2.py") + V3_IMPORTS))
+PREREGS = ("v1", "v2", "v3", "v3b")
+# SIM_PREREG v3 §3, in force once v3 is adopted (route A review F1): each held-out set serves one route only.
+# Set 3 was the model's; M is closed, so set 3 serves nothing under this pre-registration.
+SET_ROUTES = {1: "v3", 2: "v3b"}
+TEST_LABELS = ("test",)            # records under these labels are labelled as such and never counted (F6)
+POOLED_FACTOR = 3                  # SIM_PREREG §8.3: one extension by three times the count
 SHORT_OF_COUNT = ("pilot", "test", "part")      # labels under which fewer replications than pre-registered may be run
+# The pieces of a confirmation run (route A final gate, note 1): a run of a held-out set is made as the whole count
+# in one call or as these fixed pieces, which tile replications 0 to count − 1 exactly. A ``part`` of a
+# confirmation run must be one of them, so every part belongs to one planned run whose pieces add up to the count.
+CONFIRM_PIECE = {"heldout-a": None, "heldout-b": 250}  # replications per piece; None: the whole count in one piece
+CONFIRM_PIECE_H12 = 80                                  # route B's H12 (1,050 families, about 400 s a replication)
 EXIT_BUDGET = 75                                # EX_TEMPFAIL: the time budget ended the call; call again to continue
 
 
+def is_heldout(scenario: str) -> bool:
+    """H01 to H11 (SIM_PREREG §3.2) and H12 (SIM_PREREG_v2 §3.2)."""
+    return world.is_heldout(scenario) or scenario in criteria_v2.HEDGED_HELD_OUT
+
+
 def route(scenario: str, size: str, prereg_version: str = "v1") -> str:
-    """Which code makes this run: ``"v2"`` for what SIM_PREREG_v2 changed (when that version is asked for),
-    ``"v1"`` for everything else."""
+    """Which code makes this run: ``"heldout"`` for a held-out world, ``"v2"`` for what SIM_PREREG_v2 changed
+    (when that version is asked for), ``"v1"`` for everything else."""
     if prereg_version not in PREREGS:
         raise ValueError(f"unknown pre-registration version {prereg_version}")
+    if is_heldout(scenario):
+        return {"v3": "heldout-a", "v3b": "heldout-b"}.get(prereg_version, "heldout")
+    if prereg_version in ("v3", "v3b"):
+        return prereg_version
     if prereg_version == "v2" and (criteria_v2.is_twin(scenario) or size == "HB" or scenario in criteria_v2.HEDGED_FULL):
         return "v2"
     return "v1"
@@ -83,7 +122,12 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
     names the code that made it. Files that only report or log are not part of it."""
     h = hashlib.sha256()
     files = {("v1", False): CODE_FILES, ("v1", True): CODE_FILES_HB,
-             ("v2", False): CODE_FILES_V2, ("v2", True): CODE_FILES_V2_HB}[(version, size == "HB")]
+             ("v2", False): CODE_FILES_V2, ("v2", True): CODE_FILES_V2_HB,
+             ("heldout", False): CODE_FILES_HELDOUT, ("heldout", True): CODE_FILES_HELDOUT,
+             ("v3", False): CODE_FILES_V3, ("v3", True): CODE_FILES_V3,
+             ("v3b", False): CODE_FILES_V3B, ("v3b", True): CODE_FILES_V3B,
+             ("heldout-a", False): CODE_FILES_HELDOUT_A, ("heldout-a", True): CODE_FILES_HELDOUT_A,
+             ("heldout-b", False): CODE_FILES_HELDOUT_B, ("heldout-b", True): CODE_FILES_HELDOUT_B}[(version, size == "HB")]
     for rel in files:
         p = root / rel
         h.update(rel.encode())
@@ -92,7 +136,7 @@ def code_hash(size: str = "STD", root: Path = prereg.ROOT, version: str = "v1") 
 
 
 def reps_path(scenario: str, size: str, branch: int, out: Path = OUT, version: str = "v1") -> Path:
-    base = out / "v2" if version == "v2" else out
+    base = out / version if version in ("v2", "heldout", "heldout-a", "heldout-b", "v3", "v3b") else out
     return base / "reps" / f"{scenario}_{size}_b{branch}.jsonl"
 
 
@@ -120,7 +164,17 @@ def _ignore_sigint():
 
 
 def _one(args):
-    scenario, size, rep, branch, sha, version = args
+    scenario, size, rep, branch, sha, version = args[:6]
+    if version == "v3":
+        from . import pipeline_v3
+        return pipeline_v3.run_replication(scenario, size, rep, branch=branch, sha=sha)
+    if version == "v3b":
+        from . import pipeline_v3
+        return pipeline_v3.run_replication_b(scenario, size, rep, branch=branch, sha=sha)
+    if version in ("heldout", "heldout-a", "heldout-b"):
+        from . import pipeline_heldout
+        return pipeline_heldout.run_replication(scenario, size, rep, args[6], branch=branch, sha=sha,
+                                                route_a=version == "heldout-a", route_b=version == "heldout-b")
     if version == "v2":
         if size == "HB":
             from . import hb_v2
@@ -136,6 +190,10 @@ def _one(args):
     return pipeline.run_replication(scenario, size, rep, branch=branch, sha=sha)
 
 
+def _stop(reason: str):
+    raise SystemExit(reason)
+
+
 def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = None, confirm: int | None = None,
                  workers: int = 1, out: Path = OUT, log: Path | None = None, quiet: bool = False,
                  pooled_rerun: bool = False, prereg_version: str = "v1", first: int = 0,
@@ -147,22 +205,116 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
     ``outcome``: a dictionary that receives ``status`` (the run log's end status), ``reason``, ``completed`` and
     ``left`` (replications asked for and not on file when the call returns)."""
     twin = criteria_v2.is_twin(scenario)
-    if twin and prereg_version != "v2":
+    if twin and prereg_version not in ("v2", "v3b"):
         raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
     if twin and size != "STD":
         raise SystemExit(f"{scenario} is pre-registered at size STD only (SIM_PREREG_v2 section 3)")
-    if not twin and scenario not in world.SCENARIOS and not world.is_heldout(scenario):
+    held = is_heldout(scenario)
+    from . import v3_guard
+    record_exists = (prereg.ROOT / v3_guard.RECORD).exists()
+
+    def refused(reason: str):                 # every refused held-out or confirmation attempt stays on record
+        branch0 = seeds.confirmation_branch(confirm) if confirm in (1, 2, 3) else seeds.DEVELOPMENT
+        runlog.refuse(scenario=scenario, size=size, confirm=confirm, label=label, branch=branch0, reason=reason,
+                      path=log or out / "runs.jsonl")
+    # route A gate check B1 (chat 04): a held-out set is run only by its bound v3 route, never by version 1's or 2's
+    # pipelines (which compute the SPA), and never while an adoption record exists but does not verify
+    if held and prereg_version not in ("v3", "v3b"):
+        refused(f"held-out runs under pre-registration {prereg_version} are refused: under SIM_PREREG v3 a "
+                "held-out set runs only its bound route (set 1: --prereg v3, set 2: --prereg v3b)")
+    if held and record_exists:
+        bad = v3_guard.problems(prereg.ROOT)
+        if bad:
+            refused("the adoption record exists but does not verify, so no held-out run may start: "
+                    + "; ".join(bad[:3]))
+    if not twin and scenario not in world.SCENARIOS and not held and prereg_version not in ("v3", "v3b"):
         raise SystemExit(f"unknown scenario {scenario}")
-    held = world.is_heldout(scenario)
-    if not held and not twin and size not in world.SCENARIOS[scenario].sizes:
+    if held and prereg_version in ("v3", "v3b"):
+        from . import pipeline_v3
+        if not pipeline_v3.adopted():
+            refused("a held-out run of route A or B needs simulation pre-registration v3 and Protocol v4.0 adopted "
+                    f"(no verifying {v3_guard.RECORD})")
+    elif held and scenario in criteria_v2.HEDGED_HELD_OUT and prereg_version != "v2":
+        raise SystemExit(f"{scenario} is a scenario of SIM_PREREG_v2: pass --prereg v2")
+    v3 = prereg_version in ("v3", "v3b") and not held
+    if v3:
+        from . import pipeline_v3
+        allowed = pipeline_v3.plan_b() if prereg_version == "v3b" else pipeline_v3.plan()
+        if (scenario, size) not in allowed:
+            raise SystemExit(f"{scenario} at {size} is not a run of simulation pre-registration v3")
+        if not pipeline_v3.adopted() and (label or "") != "test":
+            raise SystemExit("simulation pre-registration v3 and Protocol v4.0 are not adopted (no verifying "
+                             f"{pipeline_v3.RECORD}): only --label test may run")
+    elif not held and not twin and scenario not in world.SCENARIOS:
+        raise SystemExit(f"unknown scenario {scenario}")
+    if not held and not twin and not v3 and size not in world.SCENARIOS[scenario].sizes:
         raise SystemExit(f"{scenario} is not pre-registered at size {size} (SIM_PREREG section 3.1)")
+    if held:
+        from . import world_heldout
+        if size not in world_heldout.SIZES_OF[scenario]:
+            raise SystemExit(f"{scenario} is not pre-registered at size {size} (SIM_PREREG section 3.2)")
     if not 0 <= first <= reps:
         raise SystemExit(f"--first {first} must lie between 0 and --reps {reps}")
+    from . import pipeline_v3
+    is_adopted = pipeline_v3.adopted()
+    need = replications(scenario, size)
+    # route A review F1: once v3 is adopted, a held-out set runs its own route and nothing else
+    if confirm is not None and (is_adopted or record_exists):
+        want = SET_ROUTES.get(confirm)
+        if want is None:
+            refused(f"held-out set {confirm} serves no component under simulation pre-registration v3 "
+                    "(it was the model's; M is closed)")
+        if prereg_version != want:
+            refused(f"held-out set {confirm} runs only pre-registration {want} (SIM_PREREG v3 §3), "
+                    f"not {prereg_version}")
+    # F5: SIM_PREREG §8.3's one pooled re-run: only for a confirmation run, sized exactly 3 x the count, and only
+    # when a rate criterion of the original run failed with its point estimate above its nominal level and at or
+    # below its threshold
+    if pooled_rerun:
+        if confirm is None or not held:
+            raise SystemExit("--pooled-rerun extends a held-out scenario of a confirmation run only")
+        if reps != POOLED_FACTOR * need and (first, reps) not in confirmation_pieces(scenario, size, prereg_version,
+                                                                                    POOLED_FACTOR * need):
+            refused(f"the pooled re-run is exactly {POOLED_FACTOR} x {need} = {POOLED_FACTOR * need} "
+                    f"replications (or one of its fixed pieces), not {first} to {reps - 1} (SIM_PREREG §8.3)")
+        from . import report_heldout
+        ok, why = report_heldout.pooled_rerun_eligible(confirm, scenario, size, route(scenario, size, prereg_version),
+                                                      out)
+        if not ok:
+            refused(f"no pooled re-run of {scenario} at {size} on set {confirm}: {why}")
+    # F2: never more replications than the count (no optional stopping); test runs are labelled and never counted
+    elif reps > need and (label or "") not in TEST_LABELS:
+        (refused if confirm is not None else _stop)(f"{reps} replications is more than the pre-registered {need}: a run is never extended "
+                         "(the one exception is SIM_PREREG §8.3's pooled re-run, --pooled-rerun)")
+    # F7: a confirmation run of a v3 route needs the adopted texts and every guarded file tracked and identical at HEAD
+    if confirm is not None and prereg_version in ("v3", "v3b"):
+        from . import v3_guard
+        bad = v3_guard.not_at_head(prereg.ROOT)
+        if bad:
+            refused("a confirmation run needs the adopted files committed at the tagged commit: "
+                             + "; ".join(bad[:4]) + (f" (+{len(bad) - 4} more)" if len(bad) > 4 else ""))
     version = route(scenario, size, prereg_version)
     branch = seeds.confirmation_branch(confirm, pooled_rerun) if confirm is not None else seeds.DEVELOPMENT
-    need = criteria_v2.replications(scenario, size)
+    if pooled_rerun:
+        need = POOLED_FACTOR * need
     whole = first == 0 and reps >= need
     label = label or ("part" if first else ("pilot" if reps < need else ("confirmation" if confirm else "full")))
+    # B2 (route A gate check; final gate note 1), checked on the label the run will carry, after the automatic one:
+    # a confirmation run is the whole count, or one of its fixed pieces (confirmation_pieces); never a test, a
+    # pilot or a short piece that could be looked at, abandoned and run again on the same set (SIM_PREREG v3 §3:
+    # the first held-out run started on a set spends it for its route)
+    if confirm is not None:
+        if label not in ("confirmation", "part"):
+            refused(f"a confirmation run takes no {label!r} label: it is the whole count ({need} replications) or one "
+                    "of its fixed pieces (--label part); the first held-out run started on a set spends it")
+        pieces = confirmation_pieces(scenario, size, prereg_version, need)
+        if label == "part" and (first, reps) not in pieces:
+            refused(f"replications {first} to {reps - 1} are not a piece of this confirmation run: its pieces are "
+                    + ", ".join(f"{a}-{b - 1}" for a, b in pieces[:6]) + (" ..." if len(pieces) > 6 else "")
+                    + " (run.confirmation_pieces)")
+        if label == "confirmation" and not whole:
+            refused(f"{reps - first} replications is fewer than the pre-registered {need}: a confirmation run is the "
+                    "whole count or one of its fixed pieces (--label part)")
     if not whole and label not in SHORT_OF_COUNT:
         raise SystemExit(f"{reps - first} replications is fewer than the pre-registered {need}: label it pilot"
                          + (" (or part, for a piece of a run made in pieces)" if first else ""))
@@ -177,25 +329,37 @@ def run_scenario(scenario: str, size: str, reps: int, *, label: str | None = Non
         options["first"] = first
     if deadline is not None:
         options["time_budget_seconds"] = round(max(0.0, deadline - time.time()), 1)
-    if version == "v2":             # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
+    if version in ("v3", "v3b"):
+        options.update(prereg_version="v3", route="B" if version == "v3b" else "A")
+    if version in ("v2", "heldout", "heldout-a", "heldout-b"):    # refuses to start if SIM_PREREG_v2.md no longer matches its recorded hash
         options.update(prereg_version="v2", prereg_v2_sha256=prereg_v2.prereg_v2_hash(),
                        protocol_v31_sha256=prereg_v2.protocol_v31_hash())
+    params = None
+    if held and confirm is not None:        # the set's values go into the run log; drawing them runs nothing
+        from . import heldout_params
+        params = heldout_params.heldout_set(confirm, seeds.prereg_hash(), prereg_v2.prereg_v2_hash())[scenario]
+        options["heldout_params"] = params
     rec = runlog.start(scenario=scenario, size=size, is_heldout=held, confirm=confirm, label=label,
                        reps=range(todo[0] if todo else reps, reps), branch=branch, options=options, path=log)
-    if held:
-        runlog.finish(rec, "failed", 0, path=log, extra={"reason": "held-out worlds are not built yet"})
-        raise SystemExit("held-out worlds are not built yet (MANHATTAN_PROGRESS.md, milestone C, remaining)")
+    if held:                        # runlog.start has already refused it unless this is a tagged confirmation run
+        from . import pipeline_heldout
+        if (scenario, size) not in pipeline_heldout.READY:
+            runlog.finish(rec, "failed", 0, path=log, extra={"reason": "held-out runs at HB are not built yet"})
+            raise SystemExit("held-out runs at HB are not built yet (docs/manhattan/CONFIRMATION_RUN_1.md, section 3)")
     path = reps_path(scenario, size, branch, out, version)
     path.parent.mkdir(parents=True, exist_ok=True)
     sha = seeds.prereg_hash()
     completed, status, reason, t0 = 0, "completed", "", time.time()
     spent = lambda: deadline is not None and time.time() >= deadline
-    jobs = [(scenario, size, r, branch, sha, version) for r in todo]
+    jobs = [(scenario, size, r, branch, sha, version) + ((params,) if held else ()) for r in todo]
     try:
         with path.open("a", encoding="utf-8") as f:
             def save(r):
                 nonlocal completed
                 r["code"], r["commit"], r["run_id"] = code, rec["commit"], rec["run_id"]
+                r["label"] = label                                    # F6: every record says what it was made as
+                if version in ("v3", "v3b", "heldout-a", "heldout-b"):
+                    r["adopted"] = bool(is_adopted)
                 f.write(json.dumps(r, sort_keys=True, separators=(",", ":"), default=float) + "\n")
                 f.flush()
                 done.append(r)
@@ -288,7 +452,7 @@ def status(out: Path = OUT, stale_minutes: float = 90.0, prereg_version: str = "
     for scenario, size in development_plan(prereg_version):
         version = route(scenario, size, prereg_version)
         n = len(load_reps(scenario, size, seeds.DEVELOPMENT, out, code_hash(size, version=version), version))
-        need = criteria_v2.replications(scenario, size)
+        need = replications(scenario, size)
         left += max(0, need - n)
         lines.append(f"{scenario:8s} {size:5s} {n:7d}  {need}" + (f"  {version}" if prereg_version == "v2" else ""))
     hb_path, fresh = out / HEARTBEAT, False
@@ -306,16 +470,31 @@ def status(out: Path = OUT, stale_minutes: float = 90.0, prereg_version: str = "
 
 
 def compact(out: Path = OUT, prereg_version: str = "v1") -> list[str]:
-    """Gzip the replication files of runs that have reached their pre-registered count (they are a few MB each)."""
+    """Gzip the replication files of runs that have reached their pre-registered count (they are a few MB each).
+
+    "Reached" is counted for the code now checked out. **Every record is kept**, of whatever code: a file can hold
+    several records of one replication number made by different code (pilots of earlier drafts beside the full
+    run), and ``load_reps`` without a code keeps only the first of them. Compacting through it dropped the current
+    code's records of the pilot replications (found by chat 01 on run 43467828524, 2026-12-21). The lines of an
+    existing ``.jsonl.gz`` are kept too, ahead of the plain file's."""
     done = []
     for scenario, size in development_plan(prereg_version):
         version = route(scenario, size, prereg_version)
         path = reps_path(scenario, size, seeds.DEVELOPMENT, out, version)
-        reps = load_reps(scenario, size, seeds.DEVELOPMENT, out, version=version)
-        if path.exists() and len(reps) >= criteria_v2.replications(scenario, size):
-            with gzip.open(path.with_suffix(".jsonl.gz"), "wt", encoding="utf-8") as f:
-                for r in reps:
-                    f.write(json.dumps(r, sort_keys=True, separators=(",", ":"), default=float) + "\n")
+        code = code_hash(size, version=version)
+        reps = load_reps(scenario, size, seeds.DEVELOPMENT, out, code, version)
+        if path.exists() and len(reps) >= replications(scenario, size):
+            gz = path.with_suffix(".jsonl.gz")
+            lines = []
+            for p, opener in ((gz, gzip.open), (path, open)):
+                if p.exists():
+                    with opener(p, "rt", encoding="utf-8") as f:
+                        lines += [line.rstrip("\n") for line in f if line.strip()]
+            tmp = gz.with_suffix(".gz.tmp")
+            with gzip.open(tmp, "wt", encoding="utf-8") as f:
+                for line in lines:
+                    f.write(line + "\n")
+            os.replace(tmp, gz)
             path.unlink()
             done.append(path.name)
     return done
@@ -345,9 +524,34 @@ def v10a_check(reps: int = 2, batches: int = 3, out: Path = OUT, log: Path | Non
     return result
 
 
+def confirmation_pieces(scenario: str, size: str, prereg_version: str, count: int | None = None) -> list[tuple[int, int]]:
+    """The fixed pieces ``[first, end)`` of a confirmation run of a held-out scenario, tiling ``0`` to ``count − 1``
+    (``count``: the pre-registered count, or the pooled re-run's 3 x count). Route A's are one piece, the whole run;
+    route B's are pieces of ``CONFIRM_PIECE["heldout-b"]`` (H12: ``CONFIRM_PIECE_H12``), each one job of
+    ``manhattan-sim.yml``. A held-out run under version 1 or 2 has no pieces (it is refused)."""
+    count = replications(scenario, size) if count is None else count
+    r = route(scenario, size, prereg_version)
+    if r not in CONFIRM_PIECE:
+        return []
+    per = CONFIRM_PIECE_H12 if (r == "heldout-b" and scenario == "H12") else CONFIRM_PIECE[r]
+    if per is None:
+        return [(0, count)]
+    return [(a, min(count, a + per)) for a in range(0, count, per)]
+
+
+def replications(scenario: str, size: str) -> int:
+    """The pre-registered count of a run: version 1's and 2's, and 2,000 at the campaign sizes (SIM_PREREG_v3 §6)."""
+    if size in ("CAMP", "CAMP1"):
+        return criteria_v2.REPLICATIONS["STD"]
+    return criteria_v2.replications(scenario, size)
+
+
 def development_plan(prereg_version: str = "v1") -> list[tuple[str, str]]:
     """Every (scenario, size) of SIM_PREREG section 3.1, STD and LONG first; with ``"v2"``, also the hedged
     twins of SIM_PREREG_v2 section 3 (after the STD runs, before the HB ones)."""
+    if prereg_version in ("v3", "v3b"):
+        from . import pipeline_v3
+        return pipeline_v3.plan_b() if prereg_version == "v3b" else pipeline_v3.plan()
     order = {"STD": 0, "LONG": 1, "HB": 3}
     plan = [(s.id, z, order[z]) for s in world.SCENARIOS.values() for z in s.sizes]
     if prereg_version == "v2":
@@ -359,7 +563,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m manhattan.sim.run", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario")
-    ap.add_argument("--size", choices=list(world.SIZES))
+    ap.add_argument("--size", choices=list(world.SIZES) + ["CAMP", "CAMP1"])
     ap.add_argument("--reps", type=int)
     ap.add_argument("--first", type=int, default=0,
                     help="run replications --first to --reps − 1 only: a piece of a run made in pieces (label: part)")
@@ -381,12 +585,15 @@ def main(argv=None) -> int:
     ap.add_argument("--status", action="store_true", help="print progress; exit 1 if the heartbeat is stale")
     ap.add_argument("--stale-minutes", type=float, default=90.0)
     ap.add_argument("--compact", action="store_true", help="gzip the replication files of completed runs")
-    ap.add_argument("--prereg", choices=list(PREREGS), default="v1",
+    ap.add_argument("--prereg", choices=list(PREREGS), default=None,
                     help="v2: run what SIM_PREREG_v2 changed (D11, its hedged twins, every HB scenario) with "
                          "Protocol v3.1's code; everything else stays version 1's")
     ap.add_argument("--reps-twin", type=int, default=criteria_v2.REPLICATIONS_TWIN,
                     help="with --plan and --prereg v2: replications of each hedged twin")
     a = ap.parse_args(argv)
+    if a.confirm is not None and a.prereg is None:
+        ap.error("a confirmation run names its pre-registration explicitly: --prereg v3 (set 1) or v3b (set 2)")
+    a.prereg = a.prereg or "v1"
     try:
         if a.status:
             text, ok = status(a.out, a.stale_minutes, a.prereg)
@@ -426,7 +633,7 @@ def main(argv=None) -> int:
                      pooled_rerun=a.pooled_rerun, prereg_version=a.prereg, first=a.first, deadline=deadline,
                      outcome=outcome)
         return out_of_time() if outcome.get("status") == "interrupted" else 0
-    except runlog.HeldOutRefused as e:
+    except (runlog.HeldOutRefused, runlog.RunRefused) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 3
 

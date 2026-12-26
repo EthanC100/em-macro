@@ -65,7 +65,7 @@ def test_only_what_v2_changed_is_routed_to_the_new_code():
         assert run.route(scenario, size, "v2") == want, (scenario, size)
     assert all(run.route(t, "STD", "v2") == "v2" for t in criteria_v2.TWINS)
     with pytest.raises(ValueError):
-        run.route("D01", "STD", "v3")
+        run.route("D01", "STD", "v9")             # v3 exists since the route A drafts; v9 does not
     v1, v2 = run.development_plan(), run.development_plan("v2")
     assert [p for p in v2 if p in v1] == v1 and set(v2) - set(v1) == {(t, "STD") for t in criteria_v2.TWINS}
     assert v2.index(("D01h", "STD")) > v2.index(("D02", "LONG")) and v2.index(("D08h", "STD")) < v2.index(("D01", "HB"))

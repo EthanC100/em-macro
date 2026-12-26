@@ -1,0 +1,305 @@
+{
+ "reps": 20,
+ "summary": {
+  "base": {
+   "desc": "3.1 as it stands: weekly, six-fraction mixture (0.15 down to 0.005), VR rule, guard, components = hypotheses + family",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.006324212700051626,
+   "v5_null_components_reaching_100": 0.0002581311306143521,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.05,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.05
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.6,
+    "median_years": 8.759920634920634,
+    "median_years_label": 8.759920634920634,
+    "labelled_10y": 0.6
+   }
+  },
+  "lam_top3": {
+   "desc": "(a) mixture of the three largest fractions only (0.15, 0.075, 0.0375)",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.016391326794011358,
+   "v5_null_components_reaching_100": 0.0019359834796076408,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.08333333333333333,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.08333333333333333
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.675,
+    "median_years": 8.234126984126984,
+    "median_years_label": 8.234126984126984,
+    "labelled_10y": 0.675
+   }
+  },
+  "lam_top1": {
+   "desc": "(a) the single largest fraction 0.15 (GROW for weekly Sharpe ratios of 0.15 or more)",
+   "null_enrolments": 3635,
+   "false_rejections": 1,
+   "false_rejection_rate": 0.0002751031636863824,
+   "v5_null_components_reaching_20": 0.042333505420753745,
+   "v5_null_components_reaching_100": 0.00554981930820857,
+   "fdr_pooled": 0.027777777777777776,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.13333333333333333,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.13333333333333333
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.675,
+    "median_years": 7.678571428571429,
+    "median_years_label": 7.678571428571429,
+    "labelled_10y": 0.675
+   }
+  },
+  "plugin": {
+   "desc": "(a) predictable plug-in fraction, mixed 50/50 with the 3.1 mixture",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.009679917398038203,
+   "v5_null_components_reaching_100": 0.0009034589571502323,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.08333333333333333,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.08333333333333333
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.6,
+    "median_years": 8.462301587301587,
+    "median_years_label": 8.462301587301587,
+    "labelled_10y": 0.6
+   }
+  },
+  "daily": {
+   "desc": "(b) daily periods, the 3.1 mixture, guard over 252 days",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.024264326277749097,
+   "v5_null_components_reaching_100": 0.003355704697986577,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.06666666666666667,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.06666666666666667
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.775,
+    "median_years": 6.6269841269841265,
+    "median_years_label": 6.6269841269841265,
+    "labelled_10y": 0.775
+   }
+  },
+  "daily_top3": {
+   "desc": "(a)+(b) daily periods, mixture of the three largest fractions",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.04775425916365514,
+   "v5_null_components_reaching_100": 0.008518327310273618,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.16666666666666666,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.16666666666666666
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.825,
+    "median_years": 6.180555555555555,
+    "median_years_label": 6.180555555555555,
+    "labelled_10y": 0.825
+   }
+  },
+  "fixed_scale": {
+   "desc": "(b) weekly, scale fixed at freeze instead of the EWMA",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.0068404749612803305,
+   "v5_null_components_reaching_100": 0.0011615900877645843,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.016666666666666666,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.016666666666666666
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.425,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.425
+   }
+  },
+  "family_only": {
+   "desc": "(c) one component: the family portfolio only",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.005777166437414031,
+   "v5_null_components_reaching_100": 0.0002751031636863824,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.05,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.05
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.6,
+    "median_years": 8.759920634920634,
+    "median_years_label": 8.759920634920634,
+    "labelled_10y": 0.6
+   }
+  },
+  "hyps_only": {
+   "desc": "(c) components = the hypothesis portfolios only (no family portfolio)",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.006807682956479455,
+   "v5_null_components_reaching_100": 0.00024313153415998054,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.05,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.05
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.6,
+    "median_years": 8.759920634920634,
+    "median_years_label": 8.759920634920634,
+    "labelled_10y": 0.6
+   }
+  },
+  "no_guard": {
+   "desc": "reference only, NOT valid: the guard switched off, to show what it costs",
+   "null_enrolments": 3635,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "v5_null_components_reaching_20": 0.006324212700051626,
+   "v5_null_components_reaching_100": 0.0002581311306143521,
+   "fdr_pooled": 0.0,
+   "S0.5": {
+    "families": 58,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 60,
+    "rejected_10y": 0.05,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.05
+   },
+   "S2": {
+    "families": 40,
+    "rejected_10y": 0.6,
+    "median_years": 8.759920634920634,
+    "median_years_label": 8.759920634920634,
+    "labelled_10y": 0.6
+   }
+  }
+ }
+}

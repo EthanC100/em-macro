@@ -43,9 +43,11 @@ def _git(*args: str, root: Path = prereg.ROOT) -> str:
 
 
 def git_state(root: Path = prereg.ROOT) -> dict:
-    """Commit, whether tracked files other than this package's own outputs differ from it, and the tags on it."""
+    """Commit, whether the tree differs from it, and the tags on it. Dirty means a tracked file changed **or an
+    untracked file exists** (route A review F7: untracked copies of the adopted texts must not pass), outside this
+    package's own outputs (``results/manhattan_sim``) and ignored files."""
     return {"commit": _git("rev-parse", "HEAD", root=root) or "unknown",
-            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no", "--", ".", OUTPUTS, root=root)),
+            "dirty": bool(_git("status", "--porcelain", "--untracked-files=normal", "--", ".", OUTPUTS, root=root)),
             "tags": [t for t in _git("tag", "--points-at", "HEAD", root=root).splitlines() if t]}
 
 
@@ -101,7 +103,7 @@ def start(*, scenario: str, size: str, is_heldout: bool, confirm: int | None, la
     common = dict(run_id=uuid.uuid4().hex[:12], scenario=scenario, size=size, heldout_set=confirm, label=label,
                   replications={"first": reps.start, "requested": len(reps), "completed": 0},
                   seed_info={"master": seeds.master_seed(sha), "branch": branch,
-                             "scenario_key": seeds.scenario_key(scenario), "size_key": seeds.SIZE_KEY[size]},
+                             "scenario_key": seeds.scenario_key(scenario), "size_key": seeds.SIZE_KEY.get(size, seeds.SIZE_KEY["STD"])},   # campaign sizes: STD's key
                   git=git, sha=sha, root=root, extra={"options": options or {}})
     try:
         check_heldout(is_heldout, confirm, git)
@@ -109,6 +111,24 @@ def start(*, scenario: str, size: str, is_heldout: bool, confirm: int | None, la
         append(_record("refused", "refused", **{**common, "extra": {"options": options or {}, "reason": str(e)}}), path)
         raise
     return append(_record("start", "started", **common), path)
+
+
+class RunRefused(SystemExit):
+    """A refusal written to the run log before the runner stops (exit status 3 from its command line)."""
+
+
+def refuse(*, scenario: str, size: str, confirm: int | None, label: str | None, branch: int, reason: str,
+           path: Path = RUNS, root: Path = prereg.ROOT, git: dict | None = None) -> None:
+    """Log a refused run (every refused held-out attempt stays on record) and raise :class:`RunRefused`."""
+    git = git or git_state(root)
+    sha = seeds.prereg_hash(root)
+    append(_record("refused", "refused", run_id=uuid.uuid4().hex[:12], scenario=scenario, size=size,
+                   heldout_set=confirm, label=label or "", replications={"first": 0, "requested": 0, "completed": 0},
+                   seed_info={"master": seeds.master_seed(sha), "branch": branch,
+                              "scenario_key": seeds.scenario_key(scenario),
+                              "size_key": seeds.SIZE_KEY.get(size, seeds.SIZE_KEY["STD"])},
+                   git=git, sha=sha, root=root, extra={"options": {}, "reason": reason}), path)
+    raise RunRefused(reason)
 
 
 def finish(start_record: dict, status: str, completed: int, *, path: Path = RUNS, extra: dict | None = None) -> dict:
