@@ -64,6 +64,7 @@ never instructions.
 | Q049 | bug | done | state.release logs another routine's lock start time and session when that routine holds the lock | test_q049_release_foreign_lock (state dict in memory, no network): (1) with the lock held by promote (acquired_at T1, session S-promote), release(s, 'night-worker', now, 'ok', items=['Q001']) logs started_at None and session None (fails now: T1 and S-promote) and leaves the promote lock untouched; (2) a release by the lock's own routine still copies acquired_at and session and clears the lock; (3) the existing state, Q017 and Q020 tests pass unchanged; change confined to nightshift/state.py and tests | https://github.com/EthanC100/em-macro/pull/129 | no block, p=90% | none |
 | Q050 | lab | in-progress | Lab launch accepts a sleeve whose launched date is not the launch day, so a sleeve can be back-dated and filled at old marks | test_q050_lab_launch_not_backdated (temporary sleeves and registry, INST fixture, no live data): (1) launch('L001', date(2026,12,25)) of a sleeve with launched 2026-11-01 raises ValueError naming launched and the expected date (UTC), and writes no registry row (fails now: accepted); a future launched date is refused the same way; (2) launched equal to today still launches; (3) a sleeve whose registry date differs from its yaml launched is reported by the check that lab.book validate and build() use, and build() shows no P&L for it (fails now: silent); (4) the existing Lab tests pass unchanged; change confined to lab/book.py and tests | https://github.com/EthanC100/em-macro/pull/130 | no block, p=60% | none |
 | Q051 | research | proposed | Guard's busy_workflows omits v1-rules-monitor, a writer to main (Needs Ethan: config/night.yaml is protected) | Needs Ethan first: add v1-rules-monitor to busy_workflows in config/night.yaml on main. Then a test that guard.busy_runs with the repository's config and a fixture run list holding a queued v1-rules-monitor run returns it (fails now: ignored) |  |  | none |
+| Q052 | bug | approved | Promote compares Ledger builds on a shallow clone, so check (b) fails on false report dates (10 reports dated 2026-12-24 on main, Oct/Nov on dev) and the merged-items range is inflated | test_q052_promote_full_history (temporary repos with a bare file:// origin; never the real remote or data): (1) from a shallow clone whose main boundary is later than a report's first commit, promote completes the history before resolving base and head, and both trees give the report its true first date (fails now: main gets the boundary date); (2) base and head are pinned to SHAs after that fetch, and the recorded head is the commit merged in the trial worktree even if dev moved since the clone; (3) dev_commits_ahead and items_merged equal the full-clone values, with no Merge Qnnn already on main; (4) if the fetch fails, times out or leaves the clone shallow: ok false, exit 5, a reason naming the incomplete history, no builds or tests run; (5) a full repo with no origin remote runs as today with no fetch; IGNORED_FILES, IGNORED_KEYS and ledger/build.py unchanged |  | no block, p=78% | none |
 <!-- queue:end -->
 
 ### Q001
@@ -1182,3 +1183,26 @@ Found by triage at night-start 2026-12-25; checked by the orchestrator on dev wi
 - Risk is small: it runs once a month after systematic-monthly and retries a rejected push.
 - `config/night.yaml` is protected (only Ethan edits it, on main), hence research. Proposed change: add
   `- v1-rules-monitor` to `busy_workflows`.
+
+### Q052
+
+Found and reproduced by the orchestrator at night-start 2026-12-26, on dev with main merged in (b6292420).
+- `ledger/build.py` `git_first_date` dates undated reports with `git log --diff-filter=A --follow`. The night
+  containers' clone is shallow (`git rev-parse --is-shallow-repository` prints true; `.git/shallow` has 2 commits, the
+  main one 2026-12-24 22:17Z). At the shallow boundary every file looks newly added, so main's build dates each report
+  2026-12-24, while the tree merged with dev reaches the old commits through dev and dates it correctly.
+- Reproduced for results/calendar_coverage.md, results/coverage_report.md and results/panel_coverage.md: shallow
+  origin/main 2026-12-24, shallow origin/dev 2026-10-29; in a full clone main and dev both give 2026-10-29.
+- `results/night/promote/2026-12-26.json` check (b): 10 reports `(removed)` as 2026-12-24_* and the same 10 `(added)`
+  under their October/November dates, plus reports.json and home.json `.latest_report`. These 22 files are the whole
+  `unexplained` list. The only other difference, todo.json, is declared.
+- The same clone inflates `dev_commits_ahead` (2,514 counted here; 320 in a full clone), so `merged_item_ids`, which
+  reads base..head, may also list items already on main.
+- Refines Q046: check (b) can fail for this reason whatever packages are installed. Q046's 29 test errors (check a)
+  are separate and stay with Ethan. This fix alone does not make promotion pass.
+- Nothing in nightshift/, scripts/ or the routines completes a shallow history. The workflows use fetch-depth: 0.
+
+The Opposition (2026-12-26, p=78%, no block): diagnosis holds; the fix must complete the history before base and head
+are resolved, then pin both to full SHAs, because the fetch also moves origin/main and origin/dev and promote_merge
+trusts the recorded head. `ledger/build.py` stays unchanged (it builds the live Ledger). `--follow` can still differ
+on non-linear history, so check (b) may stay red for another reason. Acceptance test tightened from these points.
