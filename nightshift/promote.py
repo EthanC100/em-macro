@@ -3,6 +3,11 @@ the PR and records these checks on dev, naming it; the promote-merge workflow (n
 code) merges it only when every check passed and the tests workflow is green, otherwise it stays open and the
 morning report flags it.
 
+First (Q052) the clone's history is completed: with an origin remote, every branch is fetched (unshallowing a shallow
+clone, whose boundary makes every report look first added there); base and head are then pinned to full SHAs. If the
+fetch fails, times out or leaves the clone shallow, nothing else runs and promotion is refused (exit 5). A full repo
+with no origin remote runs with no fetch.
+
 Checks, all on the exact tree the PR would produce (current origin/main merged with origin/dev):
   (d) the merge is conflict-free (a trial merge in a scratch worktree; conflicts are never resolved here);
   (c) no file under a protected path changed on dev since its merge base with main (.github/CODEOWNERS block);
@@ -62,6 +67,53 @@ def git(repo: Path, *args) -> str:
     return r.stdout.strip()
 
 
+# ---------------------------------------------------------------------------------------------- history (Q052)
+FETCH_TIMEOUT = 900
+REMOTE = "origin"
+
+
+def _redact(text: str | None) -> str:
+    """The fetch error's tail, with any credentials in a URL removed (never print a token)."""
+    return re.sub(r"(://)[^/@\s]+@", r"\1***@", (text or "").strip())[-200:]
+
+
+def complete_history(repo: Path) -> dict:
+    """Make the clone's history complete before base and head are resolved (Q052). On a shallow clone every file
+    looks newly added at the shallow boundary, so ledger/build.py dates undated reports wrongly on one side only, and
+    base..head counts commits already on main. With an origin remote: fetch every branch (unshallowing a shallow
+    clone), so origin/main and origin/dev are also current. Without one, a full repo runs as before (no fetch); a
+    shallow one cannot be completed. ok is False, with a reason naming the incomplete history, if the fetch fails,
+    times out or leaves the clone shallow."""
+    def shallow() -> bool:
+        return git(repo, "rev-parse", "--is-shallow-repository") == "true"
+
+    was_shallow = shallow()
+    remotes = git(repo, "remote").split()
+    if REMOTE not in remotes:
+        if was_shallow:
+            return {"ok": False, "fetched": False,
+                    "detail": f"incomplete history: shallow clone and no {REMOTE} remote to complete it from"}
+        return {"ok": True, "fetched": False, "shallow_before": False}
+    args = ["git", "fetch", "-q", "--no-write-fetch-head"] + (["--unshallow"] if was_shallow else []) + \
+        [REMOTE, f"+refs/heads/*:refs/remotes/{REMOTE}/*"]
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        r = sh(args, repo, env=env, timeout=FETCH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "fetched": False, "shallow_before": was_shallow,
+                "detail": f"incomplete history: git fetch {REMOTE} timed out after {FETCH_TIMEOUT}s"}
+    except OSError as e:
+        return {"ok": False, "fetched": False, "shallow_before": was_shallow,
+                "detail": f"incomplete history: git fetch {REMOTE} could not run ({type(e).__name__})"}
+    if r.returncode:
+        return {"ok": False, "fetched": False, "shallow_before": was_shallow,
+                "detail": f"incomplete history: git fetch {REMOTE} failed: {_redact(r.stderr)}"}
+    if shallow():
+        return {"ok": False, "fetched": True, "shallow_before": was_shallow,
+                "detail": "incomplete history: the clone is still shallow after the fetch"}
+    return {"ok": True, "fetched": True, "shallow_before": was_shallow}
+
+
 # ---------------------------------------------------------------------------------------------- (d) and (c)
 def trial_merge(repo: Path, base: str, head: str, wt: Path) -> dict:
     """Check out base in a scratch worktree and merge head without committing to any branch."""
@@ -73,7 +125,8 @@ def trial_merge(repo: Path, base: str, head: str, wt: Path) -> dict:
         conflicts = sh(["git", "diff", "--name-only", "--diff-filter=U"], wt).stdout.split()
         sh(["git", "merge", "--abort"], wt)
         return {"ok": False, "conflicts": conflicts, "detail": (r.stdout + r.stderr).strip()[-500:]}
-    return {"ok": True, "conflicts": []}
+    parents = sh(["git", "rev-parse", "HEAD^1", "HEAD^2"], wt).stdout.split()
+    return {"ok": True, "conflicts": [], "parents": parents}
 
 
 def changed_on_head(repo: Path, base: str, head: str) -> list[str]:
@@ -164,9 +217,16 @@ def store_head(store: Path | None) -> str | None:
 # ---------------------------------------------------------------------------------------------- run
 def run(repo: Path, base: str, head: str, today: str, data_store: Path | None, run_tests: bool = True,
         work: Path | None = None) -> dict:
+    # Q052: complete the history first (the fetch also moves origin/main and origin/dev), then pin base and head to
+    # full SHAs, so every step below and the recorded head (which promote-merge trusts) name the same commits.
+    hist = complete_history(repo)
+    if not hist["ok"]:
+        return {"base": base, "head": head, "today": today, "checks": {"history": hist}, "ok": False}
+    base = git(repo, "rev-parse", "--verify", f"{base}^{{commit}}")
+    head = git(repo, "rev-parse", "--verify", f"{head}^{{commit}}")
     work = Path(tempfile.mkdtemp(prefix="promote-", dir=work))
     res = {"base": git(repo, "rev-parse", "--short", base), "head": git(repo, "rev-parse", "--short", head),
-           "today": today, "checks": {}, "ok": False}
+           "base_sha": base, "head_sha": head, "today": today, "checks": {"history": hist}, "ok": False}
     wt_main, wt_merge = work / "main", work / "merged"
     try:
         ahead = git(repo, "rev-list", "--count", f"{base}..{head}")
@@ -236,6 +296,7 @@ def reasons(res: dict) -> list[str]:
              "c_protected_paths": "(c) protected paths touched", "a_tests": "(a) test suite",
              "b_ledger_rebuild": "(b) Ledger rebuild differs",
              "e_site_build": "(e) site does not build as ledger-pages builds it", "window": "time or busy writer",
+             "history": "git history incomplete (shallow clone not completed)",
              "config": "main's config/night.yaml unreadable (fail safe)"}
     for k, v in res.get("checks", {}).items():
         if not v.get("ok"):
