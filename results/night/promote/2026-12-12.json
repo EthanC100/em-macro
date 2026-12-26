@@ -1,0 +1,275 @@
+{
+ "base": "4b42e59",
+ "head": "80113e6",
+ "today": "2026-12-12",
+ "checks": {
+  "d_conflict_free": {
+   "ok": true,
+   "conflicts": []
+  },
+  "c_protected_paths": {
+   "ok": true,
+   "touched": [],
+   "n_changed": 50
+  },
+  "a_tests": {
+   "ok": true,
+   "summary": "4240 passed, 167 skipped, 20 warnings in 1805.20s (0:30:05)"
+  },
+  "e_site_build": {
+   "ok": true,
+   "detail": ""
+  },
+  "b_ledger_rebuild": {
+   "ok": false,
+   "built": {
+    "main": {
+     "ok": true,
+     "detail": ""
+    },
+    "merged": {
+     "ok": true,
+     "detail": ""
+    }
+   },
+   "snapshot": "none (no private store)",
+   "same_snapshot": true,
+   "items_merged": [
+    "Q001",
+    "Q003",
+    "Q005",
+    "Q006",
+    "Q007",
+    "Q008",
+    "Q009",
+    "Q010",
+    "Q012",
+    "Q015",
+    "Q017",
+    "Q020",
+    "Q021",
+    "Q026",
+    "Q028",
+    "Q031",
+    "Q032",
+    "Q033",
+    "Q042"
+   ],
+   "intended_files": [
+    "books.json",
+    "marks.json",
+    "todo.json"
+   ],
+   "differences": [
+    {
+     "file": "data/home.json",
+     "paths": [
+      ".latest_report.date",
+      ".latest_report.file",
+      ".latest_report.id",
+      ".latest_report.source",
+      ".latest_report.source_url",
+      ".latest_report.title",
+      ".latest_report.type",
+      ".latest_report.words"
+     ]
+    },
+    {
+     "file": "data/reports.json",
+     "paths": [
+      ".items[0].date",
+      ".items[0].file",
+      ".items[0].id",
+      ".items[0].source",
+      ".items[0].source_url",
+      ".items[0].title",
+      ".items[0].type",
+      ".items[0].words",
+      ".items[1].date",
+      ".items[1].file",
+      ".items[1].id",
+      ".items[1].source",
+      ".items[1].source_url",
+      ".items[1].title",
+      ".items[1].words",
+      ".items[2].date",
+      ".items[2].file",
+      ".items[2].id",
+      ".items[2].source",
+      ".items[2].source_url"
+     ]
+    },
+    {
+     "file": "data/reports/2026-10-29_calendar-coverage.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-10-29_coverage-report.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-10-29_panel-coverage.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-03_cost-audit-v1.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-03_diagnostics-v1.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-03_t01-ts-trend.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-04_t02-econ-momentum.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-04_t16-t19-risk-batch.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-06_t20-t22-commodity-trials.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-11-06_t23-t24-pre2000.md",
+     "paths": [
+      "(added)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_calendar-coverage.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_cost-audit-v1.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_coverage-report.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_diagnostics-v1.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_panel-coverage.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_t01-ts-trend.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_t02-econ-momentum.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_t16-t19-risk-batch.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_t20-t22-commodity-trials.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/reports/2026-12-10_t23-t24-pre2000.md",
+     "paths": [
+      "(removed)"
+     ]
+    },
+    {
+     "file": "data/todo.json",
+     "paths": [
+      ".done",
+      ".n",
+      ".sections[0].done",
+      ".sections[0].items[7].done",
+      ".sections[0].items[7].note",
+      ".sections[0].items[7].text",
+      ".sections[1].done",
+      ".sections[1].items",
+      ".sections[1].n",
+      ".updated"
+     ]
+    }
+   ],
+   "unexplained": [
+    "data/home.json",
+    "data/reports.json",
+    "data/reports/2026-10-29_calendar-coverage.md",
+    "data/reports/2026-10-29_coverage-report.md",
+    "data/reports/2026-10-29_panel-coverage.md",
+    "data/reports/2026-11-03_cost-audit-v1.md",
+    "data/reports/2026-11-03_diagnostics-v1.md",
+    "data/reports/2026-11-03_t01-ts-trend.md",
+    "data/reports/2026-11-04_t02-econ-momentum.md",
+    "data/reports/2026-11-04_t16-t19-risk-batch.md",
+    "data/reports/2026-11-06_t20-t22-commodity-trials.md",
+    "data/reports/2026-11-06_t23-t24-pre2000.md",
+    "data/reports/2026-12-10_calendar-coverage.md",
+    "data/reports/2026-12-10_cost-audit-v1.md",
+    "data/reports/2026-12-10_coverage-report.md",
+    "data/reports/2026-12-10_diagnostics-v1.md",
+    "data/reports/2026-12-10_panel-coverage.md",
+    "data/reports/2026-12-10_t01-ts-trend.md",
+    "data/reports/2026-12-10_t02-econ-momentum.md",
+    "data/reports/2026-12-10_t16-t19-risk-batch.md",
+    "data/reports/2026-12-10_t20-t22-commodity-trials.md",
+    "data/reports/2026-12-10_t23-t24-pre2000.md"
+   ],
+   "audit_verify": [
+    true,
+    true
+   ]
+  }
+ },
+ "ok": false,
+ "dev_commits_ahead": 1959,
+ "mode": "promote",
+ "reasons": [
+  "(b) Ledger rebuild differs: ['data/home.json', 'data/reports.json', 'data/reports/2026-10-29_calendar-coverage.md', 'data/reports/2026-10-29_coverage-report.md', 'data/reports/2026-10-29_panel-coverage.md', 'data/reports/2026-11-03_cost-audit-v1.md', 'data/reports/2026-11-03_diagnostics-v1.md', 'data/reports/2026-11-03_t01-ts-trend.md', 'data/reports/2026-11-04_t02-econ-momentum.md', 'data/reports/2026-11-04_t16-t19-risk-batch.md', 'data/reports/2026-11-06_t20-t22-commodity-trials.md', 'data/reports/2026-11-06_t23-t24-pre2000.md', 'data/reports/2026-12-10_calendar-coverage.md', 'data/reports/2026-12-10_cost-audit-v1.md', 'data/reports/2026-12-10_coverage-report.md', 'data/reports/2026-12-10_diagnostics-v1.md', 'data/reports/2026-12-10_panel-coverage.md', 'data/reports/2026-12-10_t01-ts-trend.md', 'data/reports/2026-12-10_t02-econ-momentum.md', 'data/reports/2026-12-10_t16-t19-risk-batch.md', 'data/reports/2026-12-10_t20-t22-commodity-trials.md', 'data/reports/2026-12-10_t23-t24-pre2000.md']"
+ ],
+ "pr": "https://github.com/EthanC100/em-macro/pull/73"
+}
