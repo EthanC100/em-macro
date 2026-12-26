@@ -848,15 +848,27 @@ def test_q019_collect_never_follows_links_out_of_the_sandbox(sandbox, guard_env,
     assert not (guard_env.dev / "lab/sleeves/futures_settlements.csv").exists()
 
 
+BIG_TABLE = "<big table, built inside the test>"
+
+
+def _big_table() -> str:
+    """2.2 MB, over MAX_BYTES['table']. Built inside the test (Q041): as a parametrize value it became the test id and
+    PYTEST_CURRENT_TEST, and Linux refuses to exec git with one environment string over 128 KB."""
+    return "x\n" + "1\n" * 1_100_000
+
+
 @pytest.mark.parametrize("name, body, why", [
     ("rows.csv", "date,fx\n2019-12-31,1.0\n2020-01-02,1.1\n", "dated after the cutoff"),
     ("monthly.csv", "month,ret\n2019-12,0.1\n2020-03,-0.2\n", "dated after the cutoff"),
-    ("big.csv", "x\n" + "1\n" * 1_100_000, "over"),
+    ("big.csv", BIG_TABLE, "over"),
     ("bin.csv", b"\xff\xfe\x00", "UTF-8"),
 ])
 def test_q019_collect_refuses_late_dated_oversized_or_binary_tables(sandbox, guard_env, tmp_path, name, body, why):
     dest, _ = sandbox
     SB = _sb()
+    if body == BIG_TABLE:
+        body = _big_table()
+        assert len(body.encode()) > SB.MAX_BYTES["table"]
     d = dest / ".explore/out/exploration/H1"
     d.mkdir(parents=True)
     (d / name).write_bytes(body if isinstance(body, bytes) else body.encode())
