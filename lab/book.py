@@ -6,7 +6,7 @@ means launching a new one with a new id. Required fields:
 
     id: L001                      # L + 3 digits, equal to the file name
     title: ...
-    launched: YYYY-MM-DD
+    launched: YYYY-MM-DD          # the launch day (UTC); launch refuses any other date
     retire_on: YYYY-MM-DD         # default launch + 6 months; at most 12 months
     nominated_by: explorer        # with the variant ids in exploration_variants
     exploration_variants: [V...]  # rows of results/exploration/log.csv (data to 2019-12-31 only)
@@ -33,7 +33,7 @@ import hashlib
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -116,6 +116,26 @@ def sleeves(root: Path = SLEEVES) -> list[tuple[Path, dict]]:
     return [(p, load_sleeve(p)) for p in sorted(root.glob("L*.yaml"))]
 
 
+def _same_day(a, b) -> bool:
+    try:
+        return date.fromisoformat(str(a)) == date.fromisoformat(str(b))
+    except ValueError:
+        return False
+
+
+def launch_date_mismatch(items: list[tuple[Path, dict]], reg: list[dict]) -> dict[str, str]:
+    """Launched sleeves whose yaml ``launched`` differs from the registry's launch date: id -> error (no P&L shown)."""
+    by_id = {r["id"]: r for r in reg}
+    out = {}
+    for _, s in items:
+        sid = str(s.get("id"))
+        r = by_id.get(sid)
+        if r and not _same_day(s.get("launched"), r.get("launched")):
+            out[sid] = (f"{sid}: launched {s.get('launched')} differs from the registry's launch date "
+                        f"{r.get('launched')} (UTC); a back-dated sleeve shows no P&L")
+    return out
+
+
 def check_frozen(items: list[tuple[Path, dict]], reg: list[dict]) -> list[str]:
     by_id = {r["id"]: r for r in reg}
     errs = []
@@ -123,7 +143,7 @@ def check_frozen(items: list[tuple[Path, dict]], reg: list[dict]) -> list[str]:
         r = by_id.get(str(s.get("id")))
         if r and r["sha256"] != sha256(p):
             errs.append(f"{s.get('id')}: file changed after launch (frozen); launch a new sleeve instead")
-    return errs
+    return errs + list(launch_date_mismatch(items, reg).values())
 
 
 def launch(sid: str, today: date, root: Path = SLEEVES, reg_path: Path = REGISTRY,
@@ -133,6 +153,9 @@ def launch(sid: str, today: date, root: Path = SLEEVES, reg_path: Path = REGISTR
     instruments = instruments if instruments is not None else _instruments()
     errs = validate_sleeve(s, p.name, instruments)
     reg = registry(reg_path)
+    if s.get("launched") not in (None, "") and not _same_day(s["launched"], today):
+        errs.append(f"launched {s['launched']} must equal the launch date {today.isoformat()} (UTC): a sleeve "
+                    "cannot be back-dated or future-dated")
     if any(r["id"] == sid for r in reg):
         errs.append(f"{sid} is already launched")
     live = [x for _, x in sleeves(root) if any(r["id"] == str(x.get("id")) for r in reg)
@@ -196,9 +219,10 @@ def build(today: date) -> dict:
     inst = _instruments()
     marks = read_marks()
     errs = check_frozen(items, reg)
+    backdated = launch_date_mismatch(items, reg)
     out_sleeves, by_day = [], {}
     for p, s in items:
-        if str(s.get("id")) not in launched:
+        if str(s.get("id")) not in launched or str(s.get("id")) in backdated:
             continue
         e = validate_sleeve(s, p.name, inst)
         if e:
@@ -229,7 +253,7 @@ def main(argv=None) -> int:
     ap.add_argument("id", nargs="?")
     ap.add_argument("--today", default=None)
     a = ap.parse_args(argv)
-    today = date.fromisoformat(a.today) if a.today else date.today()
+    today = date.fromisoformat(a.today) if a.today else datetime.now(timezone.utc).date()
     if a.cmd == "validate":
         inst, errs = _instruments(), check_frozen(sleeves(), registry())
         for p, s in sleeves():
