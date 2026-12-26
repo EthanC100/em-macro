@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2026-12-27T05:35:10+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qeLt1SM4NCuDsnVLpT"
- },
+ "lock": null,
  "night": "2026-12-26",
  "runs_used": 1,
  "last_kind": "worker",
@@ -1211,6 +1207,16 @@
    "cap": 4,
    "safe_mode": true,
    "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2026-12-27T05:35:10+08:00",
+   "finished_at": "2026-12-27T05:36:14+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "refused: tests errored (statsmodels missing in container), Ledger rebuild differs (data/reports, home.json); PR #73 left open",
+   "session": "https://claude.ai/code/session_01Ayx8qeLt1SM4NCuDsnVLpT"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
