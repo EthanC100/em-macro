@@ -443,8 +443,14 @@ def run(today: date | None = None, root: Path = ROOT, dry_run: bool = False, get
             write_rows(dec_path, decisions, DECISION_COLUMNS)
         if f_changed:
             write_rows(fc_path, forecasts, FORECAST_COLUMNS)
+        # ledger-daily runs several times a day (Q042): an 'issue' row identical to one already logged (same date,
+        # id and detail) is not appended again. Only here, and only 'issue' rows: 'event check' rows from
+        # settle_events and the decision/forecast rows are always appended. The issue itself is still returned.
+        auto_log = root / "data/ledger/automation_log.csv"
+        logged = {tuple(r.get(c) or "" for c in AUTO_LOG_COLUMNS) for r in read_rows(auto_log) if r.get("kind") == "issue"}
+        entries = [e for e in entries if e["kind"] != "issue" or tuple(e[c] for c in AUTO_LOG_COLUMNS) not in logged]
         if entries:
-            append_auto_log(entries, root / "data/ledger/automation_log.csv")
+            append_auto_log(entries, auto_log)
     summary = (f"{len(d_changed)} decision(s) closed, {len(f_changed)} forecast(s) resolved, "
                f"{len(d_issues) + len(f_issues)} [RESOLVE?] issue(s)")
     return {"summary": summary, "closed": [d["id"] for d in d_changed], "resolved": [f["id"] for f in f_changed],
