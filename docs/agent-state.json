@@ -1217,6 +1217,16 @@
    "commits": [],
    "note": "refused: tests errored (statsmodels missing in container), Ledger rebuild differs (data/reports, home.json); PR #73 left open",
    "session": "https://claude.ai/code/session_01Ayx8qeLt1SM4NCuDsnVLpT"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-27T22:52:42+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge cc882b55, no auto-resolved files; requirements.txt installed first, full suite 4341 passed, 167 skipped, exit 0); filed 1: Q053 (bug, old first-hand mark can still act when a daily source stops), approved Q053 (p=68), blocked 0; night-worker not fired (night_fire exit 6), left to its schedule; PR #131 (Q052) awaits review; Actions runs read by the orchestrator: no failed writer run on main, ledger-daily kick windows still missed (issue #116, Q043)",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
