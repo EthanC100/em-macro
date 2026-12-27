@@ -1,109 +1,78 @@
 {
- "since": "2026-12-25T12:48:03+00:00",
- "at": "2026-12-26T12:01:50+00:00",
+ "since": "2026-12-26T12:01:50+00:00",
+ "at": "2026-12-27T12:14:16+00:00",
  "items": [
   {
-   "book": "algorithm",
-   "kind": "pnl",
-   "label": "algorithm v1.1",
-   "change": -0.0237,
-   "text": "algorithm v1.1: -0.02 index points (to 100.16)"
-  },
-  {
    "book": "janus",
    "kind": "close",
-   "link": "#/position/janus/J278",
-   "text": "Janus J278 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J279",
-   "text": "Janus J279 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J280",
-   "text": "Janus J280 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J281",
-   "text": "Janus J281 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J282",
-   "text": "Janus J282 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "close",
-   "link": "#/position/janus/J283",
-   "text": "Janus J283 cancelled"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
-   "link": "#/position/janus/J284",
-   "text": "Janus opened J284: short US10Y"
-  },
-  {
-   "book": "janus",
-   "kind": "trade",
    "link": "#/position/janus/J285",
-   "text": "Janus opened J285: long GB10Y"
+   "text": "Janus J285 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J286",
-   "text": "Janus opened J286: short DE10Y"
+   "text": "Janus J286 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J287",
-   "text": "Janus opened J287: short JP10Y"
+   "text": "Janus J287 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J288",
-   "text": "Janus opened J288: short EUR"
+   "text": "Janus J288 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J289",
-   "text": "Janus opened J289: short GBP"
+   "text": "Janus J289 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J290",
-   "text": "Janus opened J290: long JPY"
+   "text": "Janus J290 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J291",
-   "text": "Janus opened J291: long AUD"
+   "text": "Janus J291 cancelled"
   },
   {
    "book": "janus",
-   "kind": "trade",
+   "kind": "close",
    "link": "#/position/janus/J292",
-   "text": "Janus opened J292: short BRL"
+   "text": "Janus J292 cancelled"
+  },
+  {
+   "book": "janus",
+   "kind": "close",
+   "link": "#/position/janus/J293",
+   "text": "Janus J293 cancelled"
   },
   {
    "book": "janus",
    "kind": "trade",
-   "link": "#/position/janus/J293",
-   "text": "Janus opened J293: short MXN"
+   "link": "#/position/janus/J294",
+   "text": "Janus opened J294: short GB10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J295",
+   "text": "Janus opened J295: short JP10Y"
+  },
+  {
+   "book": "janus",
+   "kind": "trade",
+   "link": "#/position/janus/J296",
+   "text": "Janus opened J296: long MXN"
   }
  ]
 }
