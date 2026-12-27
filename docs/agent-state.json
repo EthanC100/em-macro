@@ -1,13 +1,16 @@
 {
  "schema": 1,
- "lock": null,
- "night": "2026-12-26",
- "runs_used": 1,
- "last_kind": "worker",
- "chain_stopped": {
-  "reason": "approved queue empty after Q052; PR #131 awaits pr-review (guard next: stop)",
-  "at": "2026-12-27T00:36:09+08:00"
+ "lock": {
+  "routine": "night-worker",
+  "acquired_at": "2026-12-27T23:35:51+08:00",
+  "session": "https://claude.ai/code/session_01Ayx8qaubteRXUdXur4iggW",
+  "cap": 4,
+  "safe_mode": true
  },
+ "night": "2026-12-27",
+ "runs_used": 0,
+ "last_kind": null,
+ "chain_stopped": null,
  "log": [
   {
    "routine": "night-start",
