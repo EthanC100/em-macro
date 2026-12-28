@@ -1267,6 +1267,16 @@
    "commits": [],
    "note": "checks ok (4350 passed); PR #73 open for promote-merge",
    "session": "https://claude.ai/code/session_01Ayx8qaCCkZBHdnyHfCM717"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-28T22:45:46+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 403cc44, no auto-resolved files; full suite 4348 passed, 169 skipped, 0 failed); filed 1: Q054 (research, Needs Ethan: F004 unresolved since 10 Nov, no resolver task); approved 0, blocked 0; night-worker fire exit 6 (6 = no API trigger, left to its schedule); PR #132 (Q053) awaits review; no failed writer run on main",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
