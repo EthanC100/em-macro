@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J263",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-28T23:14:13+00:00",
+ "postmortem": {
+  "thesis_right": "partly",
+  "skill_or_luck": "unclear",
+  "what_happened": "The short-Bund position filled at 3.31% on 22 Dec and closed at 3.36% on 28 Dec when the 27 Dec forecast flipped to 51. Bund yields kept rising after the ECB's third hike of the year on 17 Dec, as risk appetite held, oil eased and markets priced about a 60% chance of a March hike.",
+  "assessment": "The direction of the thesis (post-hike repricing and supply lean to higher yields) was right over four sessions, giving a small net gain of about 0.015%. But the 20-day question was never tested: the position was closed by a flip to 51 based on The Opposition's 'priced hike' argument, which was already known when the short was set. The gain is too small and short to call skill.",
+  "do_differently": "Do not flip a 49/51 call on an argument that was already weighed when the position was set; hold the side until a new driver appears (data, ECB speakers, a big Treasury move). Count trading costs of a flip against a one-point change in conviction.",
+  "sources": [
+   {
+    "title": "Germany 10-Year Bond Yield (Trading Economics news, Dec 2026)",
+    "url": "https://tradingeconomics.com/germany/government-bond-yield"
+   },
+   {
+    "title": "Euro area currency news, Dec 2026 (Trading Economics)",
+    "url": "https://tradingeconomics.com/euro-area/currency"
+   }
+  ]
+ }
+}
