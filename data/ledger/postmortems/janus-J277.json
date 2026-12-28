@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J277",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-28T23:14:24+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "unclear",
+  "what_happened": "The long-real position filled at 5.6779 on 24 Dec and closed at 5.6691 on 28 Dec when the 27 Dec forecast flipped to 49. The real had reached a three-week high near 5.64 on 21 Dec, then slipped back toward 5.7 intraday on 28 Dec on broad dollar strength and safe-haven demand after the US strike on Cuba, in thin year-end trade.",
+  "assessment": "The PTAX moved slightly in the position's favour (gross +0.006%), but costs made it a small net loss, and two sessions say nothing about a 20-day carry thesis. The flip to 49 rested on week-old flow data and holiday-thin price action rather than on a change in carry or fiscal news, so the reversal added cost without adding information.",
+  "do_differently": "For EM carry calls, set the side on carry and the policy outlook and change it only on a real shock (fiscal news, a Copom signal, a broad risk-off move), not on one holiday week's flow print. Weigh trading costs before flipping a one-point call.",
+  "sources": [
+   {
+    "title": "Brazilian Real news, Dec 2026 (Trading Economics)",
+    "url": "https://tradingeconomics.com/brazil/currency"
+   },
+   {
+    "title": "Super Wednesday: Fed and Copom (Rio Times)",
+    "url": "https://www.riotimesonline.com/super-wednesday-fed-copom-expats-brazil-2026/?p=804795"
+   }
+  ]
+ }
+}
