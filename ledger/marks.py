@@ -715,6 +715,16 @@ def mark_can_act(mark: dict | None) -> bool:
     return not ("kept previous mark" in note or "stale" in note or "panel_monthly" in note)
 
 
+def mark_fresh_on(mark: dict | None, today: date) -> bool:
+    """Q053: False if the mark's observation is older than ``stale_mark_days`` on the caller's ``today``, with the
+    fetch's own boundary ((today - date).days > stale_mark_days, as for the "stale:" note). Since Q021 a stale
+    re-fetch never replaces a first-hand row, so an old first-hand row keeps its empty note when its source stops
+    publishing. Used only for the current mark (``live_mark``) and the mark of a horizon close: never inside
+    ``mark_can_act``, which the stop scan, Janus, the Lab and the books apply to historical rows."""
+    d = parse_date((mark or {}).get("date"))
+    return bool(d) and (today - d).days <= CONFIG["stale_mark_days"]
+
+
 def mark_is_current(decision: dict, mark: dict | None) -> bool:
     """A mark can price or close a decision only if it is dated on or after the decision date
     (a monthly average from before the decision says nothing about the position)."""
@@ -724,8 +734,10 @@ def mark_is_current(decision: dict, mark: dict | None) -> bool:
     return bool(md and (dd is None or md >= dd))
 
 
-def live_mark(decision: dict, registry: list[dict], latest: dict[str, dict]) -> dict:
-    """The current mark of a decision's instrument and the P&L at that mark."""
+def live_mark(decision: dict, registry: list[dict], latest: dict[str, dict], today: date | None = None) -> dict:
+    """The current mark of a decision's instrument and the P&L at that mark. Given the caller's ``today`` (Q053), a
+    first-hand daily mark older than ``stale_mark_days`` (``mark_fresh_on``) cannot act and is flagged with its age;
+    without ``today`` there is no age test."""
     row = match_instrument(decision.get("instrument", ""), registry)
     out = {"mark_instrument": row["instrument"] if row else None, "mark": None, "mark_date": None,
            "mark_unit": row.get("unit") if row else None, "mark_frequency": row.get("frequency") if row else None,
@@ -737,12 +749,19 @@ def live_mark(decision: dict, registry: list[dict], latest: dict[str, dict]) -> 
     if not m:
         return out
     v = _num(m.get("value"))
+    can_act = mark_can_act(m)
+    flag = None if can_act else (
+        "monthly average carried at its month end; estimate only, never used for stops or closes"
+        if (m.get("frequency") or "") == "monthly" else "stale or carried-forward mark; never used for stops or closes")
+    if can_act and today is not None and not mark_fresh_on(m, today):
+        can_act = False
+        md = parse_date(m.get("date"))
+        age = f"{(today - md).days} days old" if md else "undated"
+        flag = (f"first-hand daily mark {age} (more than {CONFIG['stale_mark_days']} days): the source may have "
+                "stopped publishing; never used for stops or closes")
     out.update({"mark": v, "mark_date": m.get("date"), "mark_frequency": m.get("frequency") or row.get("frequency"),
                 "mark_source": m.get("source"), "mark_source_url": m.get("source_url"), "mark_note": m.get("note"),
-                "mark_can_act": mark_can_act(m),
-                "mark_flag": None if mark_can_act(m) else
-                ("monthly average carried at its month end; estimate only, never used for stops or closes"
-                 if (m.get("frequency") or "") == "monthly" else "stale or carried-forward mark; never used for stops or closes")})
+                "mark_can_act": can_act, "mark_flag": flag})
     if not mark_is_current(decision, m):
         out["mark_note"] = ((out["mark_note"] + "; ") if out["mark_note"] else "") + \
             f"mark dated {m.get('date')} predates the decision ({decision.get('date')}); no live P&L until a newer mark"

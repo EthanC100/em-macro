@@ -115,7 +115,7 @@ def me_book(today: date, mb: MarkBook) -> dict:
         dv = DV.live(d)                     # futures/options: P&L in % from contract-month settlements, no prices
         if dv:
             reg = None
-        lm = (dv if dv else live_mark(d, registry, latest)) if status == "open" else ({"derivative": dv["derivative"]} if dv else {})
+        lm = (dv if dv else live_mark(d, registry, latest, today)) if status == "open" else ({"derivative": dv["derivative"]} if dv else {})
         inst = reg["instrument"] if reg else None
         hist = []
         if inst:

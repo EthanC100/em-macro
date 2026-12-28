@@ -260,7 +260,7 @@ def build_decisions(today: date) -> dict:
         d = {**r}
         dv = DV.live(r)
         is_open = (r.get("status") or "open").strip().lower() == "open"
-        lm = (dv if dv else live_mark(r, registry, latest)) if is_open else ({"derivative": dv["derivative"]} if dv else {})
+        lm = (dv if dv else live_mark(r, registry, latest, today)) if is_open else ({"derivative": dv["derivative"]} if dv else {})
         d.update(lm)
         d.update({
             "position_type": (r.get("position_type") or ("continuous" if r.get("action") in ("Buy", "Sell") else "")).strip().lower(),
