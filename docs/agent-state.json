@@ -1302,6 +1302,16 @@
    "commits": [],
    "note": "all checks ok; PR #133 opened (Q053); awaiting tests + promote-merge",
    "session": "https://claude.ai/code/session_01Ayx8qeDwYPTUgBEWAtYgBL"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-29T22:59:48+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 7363a97, no auto-resolved files; full suite 4356 passed, 169 skipped, 0 failed); triage found nothing new; filed 0, approved 0, blocked 0; no failed workflow runs since 26 Dec; chain stopped: nothing to do",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
