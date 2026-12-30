@@ -4,7 +4,7 @@
   "v1.1": "2026-12"
  },
  "as_of": "2026-12-30",
- "at": "2026-12-30T13:18:23+00:00",
+ "at": "2026-12-30T17:13:15+00:00",
  "decisions": {
   "D001": {
    "action": "Sell",
@@ -77,9 +77,9 @@
   }
  },
  "index": {
-  "algorithm v1.0": 102.1583,
-  "algorithm v1.1": 101.3927,
-  "janus": 99.1937,
+  "algorithm v1.0": 102.3663,
+  "algorithm v1.1": 101.6013,
+  "janus": 99.3154,
   "me": 98.352
  },
  "janus": {
@@ -2242,9 +2242,9 @@
   "J309": {
    "direction": "long",
    "instrument": "DE10Y",
-   "net": null,
-   "reason": null,
-   "status": "open"
+   "net": 0.0025,
+   "reason": "C08 side flip",
+   "status": "closed"
   },
   "J310": {
    "direction": "short",
@@ -2314,7 +2314,7 @@
    "instrument": "DE10Y",
    "net": null,
    "reason": null,
-   "status": "pending"
+   "status": "open"
   },
   "J320": {
    "direction": "short",
