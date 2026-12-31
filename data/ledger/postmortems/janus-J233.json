@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J233",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-21T23:14:20+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "unclear",
+  "what_happened": "J233 was a mechanical C08 long of EUR/USD at 0.30% risk from a 51% forecast on 17 Dec, after the ECB's hike and higher projections. EUR/USD was flat over the holding period (1.0704 on 18 Dec, 1.0707 on 21 Dec) while the dollar held near its highs after the Fed's 9 Dec hike; the position was closed by a C08 side flip on 21 Dec for a net loss of about 0.01% of the account, all costs.",
+  "assessment": "With one trading day of exposure and no price move, the thesis was never tested. The forecast was one point from even, and the loss is purely the round-trip transaction cost of a flip driven by a one-point change in probability. The decision process cost money without carrying information.",
+  "do_differently": "Treat a 49/51 flip as close to costless only in probability terms: it pays the spread on the whole notional. Keep a near-even forecast on the same side unless new data, not a restated argument, moves it.",
+  "sources": [
+   {
+    "title": "The Weekly Spread: Oil Slide and AI Jitters Fuel US Bond Rally, Dollar Extends Longest Streak Since 2024 (Stocktwits)",
+    "url": "https://stocktwits.com/news-articles/markets/equity/the-weekly-spread-oil-slide-and-ai-jitters-fuel-us-bond-rally-dollar-extends-longest-streak-since-2024/cN5pyUpR9z2"
+   },
+   {
+    "title": "Asian Tech Stocks May Decline as AI Rally Wavers: Markets Wrap (Bloomberg via swissinfo)",
+    "url": "https://swissinfo.ch/eng/asian-tech-stocks-may-decline-as-ai-rally-wavers:-markets-wrap/92581178"
+   }
+  ]
+ }
+}

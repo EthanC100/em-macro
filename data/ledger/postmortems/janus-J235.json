@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J235",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-21T23:14:24+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "unclear",
+  "what_happened": "J235 was a mechanical C08 short of the yen (long USD/JPY) at 0.30% risk from a 49% forecast on 17 Dec, on the view that carry and Fed hike pricing outweighed intervention risk and the BoJ's expected 18 Dec hike. USD/JPY barely moved, 161.50 on 18 Dec to 161.62 on 21 Dec, even after the BoJ hike; the position was closed by a C08 side flip on 21 Dec for a net loss of about 0.002% of the account.",
+  "assessment": "One trading day of exposure with a 0.1% move leaves the thesis untested; the small gross gain was eaten by costs. The muted yen response to a BoJ hike was consistent with the carry argument, so the flip to the yen side on 20 Dec rested on intervention-zone risk rather than new evidence.",
+  "do_differently": "Note that a BoJ hike failing to lift the yen is itself evidence for the carry side; before flipping on intervention risk, look for concrete signals from the Ministry of Finance (rate checks, stronger verbal warnings) rather than the level alone.",
+  "sources": [
+   {
+    "title": "Asian Tech Stocks May Decline as AI Rally Wavers: Markets Wrap (Bloomberg via swissinfo)",
+    "url": "https://swissinfo.ch/eng/asian-tech-stocks-may-decline-as-ai-rally-wavers:-markets-wrap/92581178"
+   },
+   {
+    "title": "Yen slides past 163 raising intervention alert (Euronext)",
+    "url": "https://live.euronext.com/en/financial-news/yen-slides-past-163-raising-intervention-alert"
+   }
+  ]
+ }
+}

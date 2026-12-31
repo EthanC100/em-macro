@@ -1,0 +1,63 @@
+{
+ "base": "787e8a50",
+ "head": "586c6558",
+ "base_sha": "787e8a5060a96db40418bf6858a5dda9e31ccf25",
+ "head_sha": "586c6558f2eb426aeb0e72d1f531347d2ffbc1d8",
+ "today": "2026-12-30",
+ "checks": {
+  "history": {
+   "ok": true,
+   "fetched": true,
+   "shallow_before": false
+  },
+  "d_conflict_free": {
+   "ok": true,
+   "conflicts": [],
+   "parents": [
+    "787e8a5060a96db40418bf6858a5dda9e31ccf25",
+    "586c6558f2eb426aeb0e72d1f531347d2ffbc1d8"
+   ]
+  },
+  "c_protected_paths": {
+   "ok": true,
+   "touched": [],
+   "n_changed": 2
+  },
+  "a_tests": {
+   "ok": true,
+   "summary": "4358 passed, 167 skipped, 20 warnings in 1449.68s (0:24:09)"
+  },
+  "e_site_build": {
+   "ok": true,
+   "detail": ""
+  },
+  "b_ledger_rebuild": {
+   "ok": true,
+   "built": {
+    "main": {
+     "ok": true,
+     "detail": ""
+    },
+    "merged": {
+     "ok": true,
+     "detail": ""
+    }
+   },
+   "snapshot": "none (no private store)",
+   "same_snapshot": true,
+   "items_merged": [],
+   "intended_files": [],
+   "differences": [],
+   "unexplained": [],
+   "audit_verify": [
+    true,
+    true
+   ]
+  }
+ },
+ "ok": true,
+ "dev_commits_ahead": 5,
+ "mode": "promote",
+ "reasons": [],
+ "pr": "https://github.com/EthanC100/em-macro/pull/134"
+}

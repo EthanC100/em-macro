@@ -134,9 +134,10 @@ def release(s: dict, routine: str, now: datetime, outcome: str, items=(), commit
     items = list(items)
     check_release(routine, outcome, items)
     lk = s.get("lock") or {}
-    entry = {"routine": routine, "started_at": lk.get("acquired_at"), "finished_at": _iso(now), "outcome": outcome,
-             "items": list(items), "commits": list(commits), "note": note, "session": lk.get("session")}
-    entry |= _applied(routine, lk if lk.get("routine") == routine else {})
+    own = lk if lk.get("routine") == routine else {}    # Q049: never log another routine's start time or session
+    entry = {"routine": routine, "started_at": own.get("acquired_at"), "finished_at": _iso(now), "outcome": outcome,
+             "items": list(items), "commits": list(commits), "note": note, "session": own.get("session")}
+    entry |= _applied(routine, own)
     if routine in COUNTED:
         s["runs_used"] = int(s.get("runs_used") or 0) + 1
         entry["run"] = s["runs_used"]

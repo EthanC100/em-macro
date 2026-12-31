@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J267",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-24T23:14:14+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "unclear",
+  "what_happened": "The short-yen position filled at 161.684 on 22 Dec and closed at 161.954 on 24 Dec when the forecast flipped to 51. USD/JPY drifted slightly higher after the BoJ's hike on 18 Dec, as carry held and Tokyo kept to verbal warnings in thin holiday trade.",
+  "assessment": "The carry thesis was marginally right over two sessions (gross +0.01%), but costs made it a small net loss and the window is far too short to judge a 20-day call. The flip back to long the yen a day later was driven by intervention risk near 162, the same consideration that existed when the short was set, so the reversal did not rest on new information.",
+  "do_differently": "Decide once how intervention risk near 160-162 nets against carry and hold that view until a real change (an intervention, a BoJ signal, a big move in US yields). Do not let each day's Opposition case flip a 49/51 call.",
+  "sources": [
+   {
+    "title": "CFTC report: JPY bulls head for the exit (FXStreet)",
+    "url": "https://www.fxstreet.com/analysis/cftc-report-jpy-bulls-head-for-the-exit-as-cad-shorts-deepen-202612191629"
+   },
+   {
+    "title": "Japan economic and financial weekly, 21 Dec 2026 (MUFG Research)",
+    "url": "https://www.mufgresearch.com/rates/japan-economic-financial-weekly-21-december-2026/"
+   }
+  ]
+ }
+}
