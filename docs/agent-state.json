@@ -1332,6 +1332,16 @@
    "commits": [],
    "note": "dev synced with main (merge 0d78e85, no auto-resolved files; full suite 4356 passed, 169 skipped, 0 failed); triage found nothing new (it had no shell or Actions access; night-start read the run list itself: no failed runs in the latest 100, only cancelled); filed 0, approved 0, blocked 0; ledger-daily kick still not dispatching (Q043, issue #116); chain stopped: nothing to do",
    "session": null
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2026-12-31T22:55:55+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 8f97f2c, no auto-resolved files; full suite 4358 passed, 167 skipped, 0 failed); filed 1: Q055 (bug, low severity: mark fetchers ignore the injected today), approved 1, blocked 0; triage's todo.md date finding not filed (17 Nov matches the start of the current hourly task); night-worker fire exit 6 (6 = no API trigger, left to its schedule); no failed runs in the latest 60, only cancelled",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
