@@ -41,7 +41,56 @@ TARGET = 1_000_000
 REPO = C.HERE.parent.parent
 
 
+# An opt-in memo of census() for test sessions (tests/conftest.py turns it on; it is off everywhere else). The key
+# is the content of every input the census reads: the document, the binding policy, and the module state that
+# enters it (SR/1's structural sets, retirements, long-history families, the SR/1 rule, the columns formulas, event
+# rules and caveats), so a test that monkeypatches any of them gets a fresh census. A hit returns a deep copy.
+CACHE: dict | None = None
+
+
+def _cache_key(doc: dict, policy) -> str:
+    from . import hte_bundles as HB
+    state = {"doc": doc, "policy": policy, "not_published": sorted(HB.NOT_PUBLISHED),
+             "sr1_roots": sorted(HB.SR1_PERMANENT_ROOTS), "unmapped": sorted(HB.UNMAPPED),
+             "layout": HB.POST_REEXPORT_LAYOUT, "root_map": HB.DRAFT_NORGATE_ROOTS,
+             "retired": sorted(map(list, C.RETIRED)), "long_history": sorted(C.LONG_HISTORY),
+             "sr1_rule": C.SR1_RULE, "columns": DC.COLUMNS, "event_rules": DC.EVENT_RULES,
+             "caveats": DC.DECLARED_CAVEATS, "batch1_formulas": DC.BATCH1_FORMULAS}
+    raw = json.dumps(state, sort_keys=True, default=repr, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
+    if CACHE is None:
+        return _census(doc, policy)
+    import copy
+    key = _cache_key(doc, policy)
+    if key not in CACHE:
+        CACHE[key] = _census(doc, policy)
+    return copy.deepcopy(CACHE[key])
+
+
+def _hypothesis_bindings(hyp: dict, variants: list, policy) -> tuple[list, int]:
+    """(XB ids in order, primary-binding count) of one hypothesis's variants. A hypothesis's variants follow from
+    its spec, so under the test-session memo (CACHE on) this is memoised on the hypothesis's spec hash and the
+    policy: a batch's census then recomputes only the hypotheses earlier batches did not hold."""
+    key = None
+    if CACHE is not None:
+        key = ("hyp", S.spec_hash(hyp), json.dumps(policy, sort_keys=True, default=repr))
+        if key in CACHE:
+            ids, prim = CACHE[key]
+            return list(ids), prim
+    ids, prim = [], 0
+    for v in variants:
+        for bd in C.bindings_of(hyp, v, policy):
+            ids.append(C.binding_id(bd))
+            prim += C.is_primary(hyp, bd)
+    if key is not None:
+        CACHE[key] = (tuple(ids), prim)
+    return ids, prim
+
+
+def _census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
     built = C.build(doc)
     rows, xb_seen, xb_dup = [], set(), 0
     scr, scr_ids, scr_fams, scr_map = {"hypotheses": 0, "variants": 0}, set(), set(), {}
@@ -58,15 +107,12 @@ def census(doc: dict, policy: dict | None = C.BINDING_POLICY) -> dict:
             ek = C.economic_key(hyp, b.family["sign"])
             fam_keys.add(ek)
             exact[ek].add(fid)
-            ids = []
-            for v in variants:
-                for bd in C.bindings_of(hyp, v, policy):
-                    x = C.binding_id(bd)
-                    if x in xb_seen:
-                        xb_dup += 1
-                    xb_seen.add(x)
-                    ids.append(x)
-                    np_ += C.is_primary(hyp, bd)
+            ids, prim = _hypothesis_bindings(hyp, variants, policy)
+            for x in ids:
+                if x in xb_seen:
+                    xb_dup += 1
+                xb_seen.add(x)
+            np_ += prim
             nv += len(variants)
             nx += len(ids)
             if b.key not in C.LONG_HISTORY:                 # D1: what the HTE screen takes (02-D24 excluded)

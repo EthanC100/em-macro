@@ -154,3 +154,34 @@ def frozen_repo(frozen_root):
     """For one test: the ledger/em_macro/nightshift modules read the frozen mirror; yields its root."""
     with frozen_modules(frozen_root) as root:
         yield root
+
+
+# ---------------------------------------------------------------- Manhattan families: census memo and slow checks
+# The families tests build the same census many times (every batch's outputs, duplicates and totals): within a test
+# session census() is memoised on the content of all it reads (manhattan.families.census.CACHE, keyed so that a
+# monkeypatched input misses). The exhaustive checks that need many extra census builds (the README path table over
+# every density target) are marked slow_census: the default run reports them as skipped with the reason, and the
+# tests workflow's slow-census job runs them with --slow-census.
+
+def pytest_addoption(parser):
+    parser.addoption("--slow-census", action="store_true", default=False,
+                     help="run the exhaustive Manhattan census checks (marker slow_census)")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow_census: exhaustive Manhattan census check (run with --slow-census)")
+    try:
+        from manhattan.families import census as _N
+    except ImportError:                                   # a checkout without the families code
+        return
+    _N.CACHE = {}
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--slow-census"):
+        return
+    skip = pytest.mark.skip(reason="slow_census: exhaustive census check, run by the slow-census job "
+                                   "(pytest -m slow_census --slow-census)")
+    for item in items:
+        if "slow_census" in item.keywords:
+            item.add_marker(skip)

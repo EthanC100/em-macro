@@ -363,15 +363,29 @@ BINDING_POLICY = {"version": "m02-bind/1", "extra_cost_model_id": ("C20BP",), "e
                   "execution_lag": (1, 2, 3)}
 
 
-def binding(variant: dict, universe_id: str, cost_model_id: str, sizing_id: str, execution_lag: int = 1) -> dict:
-    b = {"level": "binding", "variant": S.spec_hash(variant), "universe_id": universe_id,
+def binding(variant: dict, universe_id: str, cost_model_id: str, sizing_id: str, execution_lag: int = 1, *,
+            variant_hash: str | None = None) -> dict:
+    """``variant_hash``: the variant's spec hash when the caller already has it (bindings_of hashes each variant
+    once, not once per binding); it must be ``S.spec_hash(variant)``."""
+    b = {"level": "binding", "variant": variant_hash or S.spec_hash(variant), "universe_id": universe_id,
          "cost_model_id": cost_model_id, "sizing_id": sizing_id}
     if execution_lag != 1:
         b["execution_lag"] = execution_lag
     return b
 
 
+_PLAIN = frozenset({str, int})
+
+
 def binding_id(b: dict) -> str:
+    """``XB-`` + the binding's spec hash. A binding whose keys and values are ASCII strings or integers is already
+    in canonical form (``S._canon`` would only NFC-normalise strings, a no-op on ASCII, and keep integers), so its
+    canonical bytes are the sorted compact JSON directly; anything else goes through ``S.canonical_bytes``. The
+    result is the same hash either way (tests/test_manhattan_families.py checks it)."""
+    if set(map(type, b.values())) <= _PLAIN and set(map(type, b)) <= _PLAIN:
+        raw = json.dumps(b, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        if raw.isascii():
+            return "XB-" + hashlib.sha256(raw.encode("ascii")).hexdigest()[:S.ID_HEX]
     return "XB-" + _h(b)[:S.ID_HEX]
 
 
@@ -384,7 +398,9 @@ def bindings_of(hyp: dict, variant: dict, policy: dict | None = BINDING_POLICY) 
         costs += [c for c in policy["extra_cost_model_id"] if c not in costs]
         sizes += [z for z in policy["extra_sizing_id"] if z not in sizes]
         lags = list(policy["execution_lag"])
-    return [binding(variant, u, c, z, g) for u in b["universe_id"] for c in costs for z in sizes for g in lags]
+    vh = S.spec_hash(variant)
+    return [binding(variant, u, c, z, g, variant_hash=vh)
+            for u in b["universe_id"] for c in costs for z in sizes for g in lags]
 
 
 def is_primary(hyp: dict, b: dict) -> bool:

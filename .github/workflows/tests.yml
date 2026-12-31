@@ -62,3 +62,36 @@ jobs:
             grep -E "^(FAILED|ERROR)|passed|failed|error" "$RUNNER_TEMP/tests.log" | tail -n 40 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The exhaustive Manhattan census checks (marker slow_census: the README path table over every density target,
+  # about 12 census builds of up to 1.49M executables each). The main job reports them as skipped with this reason;
+  # this job runs only them, in parallel, under the same read-only rules.
+  slow-census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash               # -eo pipefail (hard rule 15)
+    env:
+      EM_MACRO_DATA: /nonexistent/em-macro-data
+      DATA_REPO_URL: /nonexistent/em-macro-data.git
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-elections.txt
+
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-elections.txt pytest
+
+      - name: Exhaustive census checks
+        run: python -m pytest -q -p no:cacheprovider -m slow_census --slow-census 2>&1 | tee "$RUNNER_TEMP/slow.log"

@@ -274,6 +274,7 @@ def test_the_self_review_names_ten_existing_families():
 
 # ---------------------------------------------------------------- the path to the million
 
+@pytest.mark.slow_census          # 12 census builds per call, up to 1.49M executables (cap 200)
 def test_the_readme_path_table_is_what_the_census_computes_and_names_the_self_reviewed_families():
     import re
     text = (N.REPO / "docs" / "manhattan" / "families" / "README.md").read_text(encoding="utf-8")
@@ -283,6 +284,7 @@ def test_the_readme_path_table_is_what_the_census_computes_and_names_the_self_re
     assert tuple(re.findall(r"^\| (B\d-F\d+) ", section, flags=re.M)) == N.WEAK
 
 
+@pytest.mark.slow_census          # 12 census builds per call, up to 1.49M executables (cap 200)
 def test_path_numbers_are_consistent():
     rows = N.path_numbers()
     total = len(N.merged(C.load(N.LATEST))["families"])
