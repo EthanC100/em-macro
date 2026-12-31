@@ -223,3 +223,43 @@ Open, outside this simulation:
 - chat 01's core-factor restore commits 3–4 (a5b4689c, e324e9c4) are local to chat 01. Chat 01 reports 0 failed on
   main + #106 + #123 + its four commits. Reproducing it here needs a pushed preview branch (Ethan's OK).
 - #73 stays off the critical path: nothing needs it.
+
+## Re-run on 31 December (main f592d820, after #73 was promote-merged on 27 December)
+
+The heads are unchanged:
+
+| PR | head |
+|---|---|
+| #125 | 256bf4e5 |
+| #106 | 7a5876b5 |
+| #123 | 8f9c602e |
+| 4b | chat 01's scan patch |
+| #124 | 27ad4231 |
+| #122 | b0efa0d5 |
+| #126 | 171e6c41 |
+| hte-forward | 6522b9bc |
+
+Every step merges with zero conflicts. Full suites, run locally, where `openpyxl`, `xlrd` and `cryptography` are
+installed:
+
+| step | result |
+|---|---|
+| 4 (after 4b) | green: 4,567 passed |
+| 6 | green: 5,154 passed |
+| 8 (all) | green: 5,200 passed, 0 failed |
+
+**CI (the "unstable" checks): real failures, not draft noise. They need fixes before merge.**
+- **#124 (pytest failure, run 51348525770):** "8 failed, 4592 passed, 4 errors". Every failing test is new in #124.
+  - 6 tests fail on `ModuleNotFoundError: openpyxl`, and 6 on `SealError: sealing needs the 'cryptography'
+    package`. `tests.yml` installs only `requirements.txt` and `requirements-elections.txt`.
+  - `test_manhattan_real_screen_script.py::test_real_mode_plans_...` fails because the script correctly refuses
+    inside GitHub Actions ("licensed data never reaches public runners"), and the test does not unset
+    `GITHUB_ACTIONS`.
+  - Fix (03): skip the optional-dependency tests when the package is absent (`importorskip`), or Ethan adds the
+    optional requirements to `tests.yml`. The real-screen test should `monkeypatch.delenv("GITHUB_ACTIONS")`.
+- **#122 (pytest cancelled, run 51316441662):** "The job has exceeded the maximum execution time of 30m0s". The
+  previous run, on bf008ad2, passed just under the limit.
+- **For the merged main:** the combined suite is about 20% larger than #124's (5,200 tests against 4,592 in its CI
+  run, which took 19 minutes). Allowing for #122's heavier tests, which alone reached 30 minutes, it will very likely
+  exceed `timeout-minutes: 30`. Promote-merge needs the tests workflow green. Decision (Ethan): raise the timeout,
+  or split the slow Manhattan tests into their own job.
