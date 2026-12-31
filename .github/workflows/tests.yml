@@ -25,7 +25,7 @@ concurrency:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75              # merged suite ~45-47 min on a runner (31 Dec timing); 30% margin needs > 60
     defaults:
       run:
         shell: bash               # -eo pipefail: the step fails when pytest fails, even through tee (hard rule 15)
