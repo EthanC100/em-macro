@@ -263,3 +263,28 @@ installed:
   run, which took 19 minutes). Allowing for #122's heavier tests, which alone reached 30 minutes, it will very likely
   exceed `timeout-minutes: 30`. Promote-merge needs the tests workflow green. Decision (Ethan): raise the timeout,
   or split the slow Manhattan tests into their own job.
+
+## Suite timing for the tests workflow (31 December, main 78454b16)
+
+Merged state: #125 → #106 → #123 → 4b → #124 (8b8ad4ae) → #122 (af0658ac) → #126 → hte-forward (6522b9bc). Every
+step merges cleanly. CI-like venv (only `requirements.txt`, `requirements-elections.txt` and pytest;
+`GITHUB_ACTIONS=true`, Python 3.13 here, 3.12 on CI):
+
+| run | result | local wall time |
+|---|---|---|
+| merged, full suite | 5,165 passed, 188 skipped, 0 failed | 37m45s |
+| #124 alone (8b8ad4ae), calibration | 4,774 passed, 181 skipped | 27m12s |
+| merged, `-m slow_census --slow-census`, with the optional packages | passed | 50s |
+| merged, the 9 optional-dependency test files, with the optional packages | 111 passed, none skipped | 55s |
+
+GitHub runner speed is measured, not assumed. The tests run on #124's head (run 52895121847) was cancelled at 30
+minutes at 97%. Its progress marks against this box: 50% at 539s against 495s, 75% at 1,494s against 1,215s, 97% at
+1,772s against about 1,516s. The runner is 1.09-1.23x slower than this box, so the merged suite needs about 44-47
+minutes there, plus about 1 minute of setup.
+
+- 60 minutes leaves 22-25% slack, below the 30% asked for. 75 minutes leaves about 37%.
+- Runner speed varies: #124's 4,592 tests took 19 minutes in CI on 23 December (run 51348525770).
+- #122's run on af0658ac (52898077018) was also cancelled at 30 minutes, at 95%. Its slow-census job passed in under 2
+  minutes.
+- The tests.yml change rides on #122: pytest 75 minutes, and slow-census also installs the optional packages and
+  runs the optional-dependency tests. The draft patch route is retired.
