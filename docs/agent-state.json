@@ -4,7 +4,10 @@
  "night": "2026-12-31",
  "runs_used": 1,
  "last_kind": "worker",
- "chain_stopped": null,
+ "chain_stopped": {
+  "reason": "nothing left to do: approved queue empty",
+  "at": "2027-01-01T00:04:46+08:00"
+ },
  "log": [
   {
    "routine": "night-start",
