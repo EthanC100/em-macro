@@ -286,5 +286,10 @@ minutes there, plus about 1 minute of setup.
 - Runner speed varies: #124's 4,592 tests took 19 minutes in CI on 23 December (run 51348525770).
 - #122's run on af0658ac (52898077018) was also cancelled at 30 minutes, at 95%. Its slow-census job passed in under 2
   minutes.
-- The tests.yml change rides on #122: pytest 75 minutes, and slow-census also installs the optional packages and
-  runs the optional-dependency tests. The draft patch route is retired.
+- The tests.yml change: 02 pushed the whole change on #122 (1da0c62f). It has pytest at 75 minutes; slow-census
+  installs `cryptography` and the optional requirements, and runs the 9 optional-dependency test files; the pip
+  cache uses `requirements*.txt`. The draft patch route is retired.
+  - #124 merges first and already times out at 30 on its own. So 03 adds the byte-identical one-line timeout change
+    (line 28, same context) to `tests.yml` on claude/m03-data-fills.
+  - Simulated on main 686f4edf: #124 (8b8ad4ae plus that line) → #122 (1da0c62f) merges with no conflict. The final
+    `tests.yml` is byte-identical to 02's 1da0c62f version.
