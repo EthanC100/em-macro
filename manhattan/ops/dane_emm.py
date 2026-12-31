@@ -49,7 +49,11 @@ def read_sheets(raw: bytes) -> dict:
     """{sheet: rows} of a DANE annex, by its bytes (an .xls name can hold an .xlsx file)."""
     from . import calendar_adapters as CA
     if raw[:4] == b"PK\x03\x04":
-        import openpyxl
+        try:
+            import openpyxl
+        except ImportError:
+            raise V.VintageError("reading .xlsx needs openpyxl (pip install -r requirements-manhattan-data.txt)") \
+                from None
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
         return {ws.title: [list(r) for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets}
     if raw[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":

@@ -66,6 +66,7 @@ def _glc_zip(files: dict) -> bytes:
 
 
 def test_boe_glc_zip_reads_the_two_year_spot_from_old_and_new_sheet_names():
+    pytest.importorskip("openpyxl")                # optional (requirements-manhattan-data.txt); CI installs requirements.txt only
     raw = _glc_zip({
         "GLC Nominal daily data_1979 to 1984.xlsx": ("4. nominal spot curve",
                                                      [[datetime(1979, 1, 2), None, 11.4, 11.7, 11.9, 12.1]]),

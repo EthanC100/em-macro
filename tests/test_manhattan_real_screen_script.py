@@ -49,6 +49,9 @@ def test_real_mode_plans_from_the_instrument_file_and_reads_both_folders_into_on
     from manhattan.marketdata import fixture_panels as FP
     from manhattan.marketdata import reference as REF
     monkeypatch.setenv("OPENBLAS_NUM_THREADS", "1")
+    # the script refuses inside GitHub Actions (licensed data never reaches public runners), correctly; this test
+    # plays Ethan's machine, so it clears the CI marker the checks read (realdata, preflight)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     m = _mod()
     snaps = FP.split_norgate_snapshots(tmp_path / "norgate", {"futures": ["QA", "QB"], "financials": ["QR"]})
     extra = [{"kind": "future", "root": "QX", "hte_domain": "commodity", "exchange": "SYNX", "currency": "USD",

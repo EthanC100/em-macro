@@ -37,6 +37,7 @@ def test_snb_total_assets_and_a_month_end_plus_one_month_lag():
 
 
 def test_riksbank_weekly_total_assets():
+    pytest.importorskip("openpyxl")                # optional (requirements-manhattan-data.txt); CI installs requirements.txt only
     raw = _riksbank([(datetime(2026, 12, 15), 831426), (datetime(1999, 9, 30), 216506)])
     rows = sorted(V.parse_vintage(V.SOURCES["riksbank_bs"], raw))
     assert rows == [("riksbank_assets", date(1999, 9, 30), 216506.0, None),

@@ -260,7 +260,11 @@ def gdpnow_xlsx(raw: bytes, seen: date) -> bytes:                               
     ``gdpnow`` (period = the quarter's first day, released on its forecast date): every row of ``TrackingArchives``
     (Forecast Date, Quarter being forecasted, ..., GDP Nowcast) and the current quarter's ``TrackingHistory``
     (forecast dates across the first row, the ``GDP`` row's values). ``public_from`` drops what predates launch."""
-    import openpyxl
+    try:
+        import openpyxl
+    except ImportError:                                  # optional (requirements-manhattan-data.txt): a clear error
+        raise V.VintageError("format: reading .xlsx needs openpyxl (pip install -r requirements-manhattan-data.txt)") \
+            from None
     try:
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
         arch = list(wb["TrackingArchives"].iter_rows(values_only=True))

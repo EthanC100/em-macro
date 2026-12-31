@@ -69,6 +69,7 @@ def test_the_freeze_record_holds_positions_members_weights_and_sealed_startup():
 
 
 def test_sealed_records_hold_no_value_and_the_custodian_opens_them():
+    pytest.importorskip("cryptography")                # the runner lock's sealing dependency (R06); CI installs requirements.txt only
     priv, pub = seal.generate_keypair()
     pepper = "cGVwcGVyLXBlcHBlci1wZXBwZXItcGVwcGVyLXBlcHA="
     seal.configure(pub, pepper)

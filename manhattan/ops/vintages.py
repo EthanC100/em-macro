@@ -506,7 +506,10 @@ def _boe_glc(src: ReleaseSource, raw: bytes) -> list[tuple]:
     """Bank of England yield-curve archive (a zip of ``GLC Nominal daily data*.xlsx``): sheet ``4. spot curve`` (``4. nominal spot curve`` in the older files), a
     ``years:`` row of maturities, then one row per day. ``series_map`` keys are maturities in years ("2")."""
     import zipfile
-    from openpyxl import load_workbook
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        raise VintageError("boe_glc_zip needs openpyxl (requirements-manhattan-data.txt)") from None
     want = {float(k): v for k, v in src.series_map} if src.series_map else {}
     out, sheets = [], 0
     with zipfile.ZipFile(io.BytesIO(raw)) as z:

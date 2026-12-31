@@ -81,6 +81,7 @@ def _run(w):
 
 @pytest.fixture
 def keys():
+    pytest.importorskip("cryptography")                # the runner lock's sealing dependency (R06); CI installs requirements.txt only
     priv, pub = seal.generate_keypair()
     pepper = base64.b64encode(os.urandom(32)).decode()
     yield priv, pub, pepper
@@ -216,6 +217,7 @@ def _escrow_to(custodian_pub):
 
 
 def test_time_locked_outcomes_open_only_after_the_round_and_escrow_covers_a_halt():
+    pytest.importorskip("cryptography")                # the runner lock's sealing dependency (R06); CI installs requirements.txt only
     from datetime import datetime, timezone
     from manhattan.ops import timelock as TL
     t0 = datetime(2026, 12, 21, tzinfo=timezone.utc)
@@ -281,6 +283,7 @@ def test_anchor_check_verifies_proofs_and_the_custodians_copies(tmp_path):
 
 def test_the_ceremony_refuses_a_chain_whose_info_differs():
     """R10: the ceremony checks the network's /info against the genesis and period constants."""
+    pytest.importorskip("cryptography")                # the runner lock's sealing dependency (R06); CI installs requirements.txt only
     from datetime import datetime as _dt, timezone as _tz
     from manhattan.ops import timelock as T
 

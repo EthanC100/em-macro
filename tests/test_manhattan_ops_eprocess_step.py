@@ -29,6 +29,7 @@ def _weekdays(n, start=date(2026, 1, 5)):
 
 @pytest.fixture()
 def keys():
+    pytest.importorskip("cryptography")                # the runner lock's sealing dependency (R06); CI installs requirements.txt only
     priv, pub = seal.generate_keypair()
     pepper = "cGVwcGVyLXBlcHBlci1wZXBwZXItcGVwcGVyLXBlcHA="
     seal.configure(pub, pepper)

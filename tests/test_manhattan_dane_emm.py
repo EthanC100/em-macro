@@ -70,6 +70,7 @@ def test_release_dates_are_checked_and_ids_served_from_2006():
 
 def test_the_capture_driver_skips_an_undated_release_and_logs_it(monkeypatch):
     """Chat 04's confirm (master, 23 December 2026): the undated 2006-01 release is skipped explicitly and logged."""
+    pytest.importorskip("openpyxl")                # optional (requirements-manhattan-data.txt); CI installs requirements.txt only
     import io
 
     import openpyxl

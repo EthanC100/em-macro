@@ -186,8 +186,7 @@ def unlock_private_key(env: Envelope, provider) -> str:
     """The recording private key, once ``env.round`` has been published (``TimelockError`` before)."""
     from . import seal
     priv = provider.unlock(base64.b64decode(env.locked_private_key), env.round).decode()
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+    _, serialization, X25519PrivateKey, _, _, _ = seal._crypto()     # SealError, clearly, without 'cryptography'
     k = X25519PrivateKey.from_private_bytes(base64.b64decode(priv))
     pub = base64.b64encode(k.public_key().public_bytes(serialization.Encoding.Raw,
                                                       serialization.PublicFormat.Raw)).decode()

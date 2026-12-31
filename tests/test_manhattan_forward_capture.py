@@ -277,6 +277,7 @@ def test_the_nbs_builder_reads_each_pmi_release_on_the_list():
 
 
 def test_the_gdpnow_workbook_becomes_dated_nowcasts():
+    pytest.importorskip("openpyxl")                # optional (requirements-manhattan-data.txt); CI installs requirements.txt only
     import io as _io
     from datetime import datetime as dt
 
@@ -382,3 +383,22 @@ def test_xls_converters_fail_closed_without_xlrd(monkeypatch):
     for conv in (FC.gpr_xls, FC.acm_xls):
         with pytest.raises(V.VintageError, match="needs xlrd"):
             conv(b"\xd0\xcf\x11\xe0 not really", date(2026, 12, 23))
+
+
+def test_xlsx_readers_fail_closed_without_openpyxl(monkeypatch):
+    """Master (31 December): where the optional openpyxl is absent, the .xlsx readers raise VintageError with a
+    clear message, never ModuleNotFoundError (GDPNow, the DANE annex, the BoE yield-curve archive)."""
+    import io
+    import sys
+    import zipfile
+    from manhattan.ops import dane_emm as D
+    monkeypatch.setitem(sys.modules, "openpyxl", None)
+    with pytest.raises(V.VintageError, match="needs openpyxl"):
+        FC.gdpnow_xlsx(b"PK\x03\x04 not really", date(2026, 12, 23))
+    with pytest.raises(V.VintageError, match="needs openpyxl"):
+        D.read_sheets(b"PK\x03\x04 not really")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("GLC Nominal daily data 2025.xlsx", b"x")
+    with pytest.raises(V.VintageError, match="needs openpyxl"):
+        V.parse_vintage(V.SOURCES["boe_glc_2y"], buf.getvalue())
