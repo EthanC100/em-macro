@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J309",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-30T23:13:12+00:00",
+ "postmortem": {
+  "thesis_right": "untested",
+  "skill_or_luck": "luck",
+  "what_happened": "J309 was the C08 long in the Bund set from a 51% forecast on 28 Dec. It filled at the 29 Dec Bundesbank mark (3.40%) and closed one session later at the 30 Dec mark (3.38%) because the 29 Dec review flipped the forecast to 49. The yield eased 2bp as oil fell toward a four-month low and tech weakness lifted safe-haven demand, giving a gross gain of about 0.01% of the account and 0.0025% net after costs.",
+  "assessment": "The 20-trading-day thesis was never tested: the position lived one day, and a 2bp move is noise. The small profit is luck. The decision worth judging is the process: a forecast moving 51 to 49 on no material new evidence flipped the side and paid round-trip costs that took about three quarters of the gross gain. Near 50, a 2-point change is within my own noise, yet under C08 it costs a full flip.",
+  "do_differently": "Treat a move across 50 as a real decision that needs new evidence, not a re-reading of the same news; if the evidence has not changed, hold the side. Note the cost of a flip on a small position before changing side. Keep forecasts that sit on 49/51 stable day to day unless a scheduled event or price move justifies a change.",
+  "sources": [
+   {
+    "title": "Germany 10-Year Bond Yield (Trading Economics)",
+    "url": "https://tradingeconomics.com/germany/government-bond-yield"
+   },
+   {
+    "title": "Brent crude oil (Trading Economics)",
+    "url": "https://tradingeconomics.com/commodity/brent-crude-oil"
+   }
+  ]
+ }
+}

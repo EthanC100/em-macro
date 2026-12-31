@@ -1,0 +1,23 @@
+{
+ "book": "janus",
+ "id": "J276",
+ "model": "claude-opus-5-5",
+ "generated_at": "2026-12-28T23:14:18+00:00",
+ "postmortem": {
+  "thesis_right": "no",
+  "skill_or_luck": "unclear",
+  "what_happened": "The long-yen position filled at 161.954 on 24 Dec and closed at 162.574 on 28 Dec when the 27 Dec forecast flipped to 49. USD/JPY rose to a five-month high near 162.8 in thin year-end trade; Tokyo did not intervene, and a hawkish BoJ Summary of Opinions on 28 Dec did not lift the yen.",
+  "assessment": "Intervention risk near 162 did not pay over two sessions: carry and a broad dollar rally after the US strike on Cuba dominated, giving a net loss of about 0.035%. This is the second time in a week the yen call flipped between 49 and 51 on the same intervention-versus-carry argument (see J267), so costs were paid twice without new information. Two sessions say nothing about the 20-day question.",
+  "do_differently": "Fix the intervention-versus-carry view and keep it until a concrete trigger (actual intervention, rate checks, a BoJ signal, or a sharp fall in US yields). Treat The Opposition's restatement of a known risk as no reason to flip a near-even forecast.",
+  "sources": [
+   {
+    "title": "Japanese Yen news, Dec 2026 (Trading Economics)",
+    "url": "https://tradingeconomics.com/japan/currency"
+   },
+   {
+    "title": "Japan 10-Year Bond Yield news, Dec 2026 (Trading Economics)",
+    "url": "https://tradingeconomics.com/japan/government-bond-yield"
+   }
+  ]
+ }
+}

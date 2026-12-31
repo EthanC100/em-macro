@@ -8,8 +8,8 @@ Decisions (data/ledger/decisions.csv), for every open row whose instrument is in
     "falls", "tightens") closes the row as wrong at that mark; P&L from entry, stop and size, or
     minus the size at risk when there is no entry level;
   * horizon passed: the latest mark closes the row; a position is right / wrong / scratched by
-    the sign of its P&L (a [RESOLVE?] issue when it cannot be computed); a no-trade whose stop
-    was never hit is right.
+    the sign of its P&L (a [RESOLVE?] issue when it cannot be computed, or, Q053, when the latest
+    mark is older than ``stale_mark_days``); a no-trade whose stop was never hit is right.
 Forecasts (data/ledger/forecasts.csv), for every open row past its resolution date:
   * mechanical, a central-bank decision: BIS daily policy rates (WS_CBPOL), no API;
   * mechanical, a price, yield or spread level: the registry's marks, no API;
@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .intake import read_rows, write_rows
-from .marks import (CONFIG, http_get, latest_marks, load_registry, mark_can_act, mark_is_current,
+from .marks import (CONFIG, http_get, latest_marks, load_registry, mark_can_act, mark_fresh_on, mark_is_current,
                     match_instrument, read_marks)
 from .independence import independent_sources
 from .schema import (AUTO_PREFIX, DECISION_COLUMNS, FORECAST_COLUMNS, entry_number, parse_date, parse_number,
@@ -184,6 +184,19 @@ def process_decisions(rows: list[dict], marks_rows: list[dict], registry: list[d
                                             f"{last['value']} {last.get('unit', '')} on {last['date']} ({last.get('source')}), but the P&L "
                                             "cannot be computed because the record has no numeric entry level. Resolve with the "
                                             "form (enter the P&L), or add entry_level to the CSV and the resolver closes it tomorrow."))
+                continue
+            if not mark_fresh_on(last, today):
+                # Q053: never book a position's P&L at a first-hand mark older than stale_mark_days (its source may
+                # have stopped publishing; Q021 keeps the old row's empty note). The stop scan above is unchanged.
+                age = (today - parse_date(last["date"])).days
+                issues.append(resolve_issue(d["id"], "decision", d,
+                                            f"The horizon {d.get('horizon')} has passed but the latest first-hand mark of "
+                                            f"{reg['instrument']}, {last['value']} on {last['date']}, is {age} days old "
+                                            f"(more than {CONFIG['stale_mark_days']} days): its source may have stopped "
+                                            "publishing, so the position is not closed at it. The resolver closes it at "
+                                            "the next fresh mark; or resolve with the form."))
+                log.append(f"{d['id']}: horizon passed; latest mark of {reg['instrument']} ({last['date']}) is {age} days "
+                           "old, not closed")
                 continue
             outcome = "scratched" if abs(pnl) < 0.01 else ("right" if pnl > 0 else "wrong")
             close_decision(d, last, today, "horizon reached", outcome, pnl)
@@ -443,8 +456,14 @@ def run(today: date | None = None, root: Path = ROOT, dry_run: bool = False, get
             write_rows(dec_path, decisions, DECISION_COLUMNS)
         if f_changed:
             write_rows(fc_path, forecasts, FORECAST_COLUMNS)
+        # ledger-daily runs several times a day (Q042): an 'issue' row identical to one already logged (same date,
+        # id and detail) is not appended again. Only here, and only 'issue' rows: 'event check' rows from
+        # settle_events and the decision/forecast rows are always appended. The issue itself is still returned.
+        auto_log = root / "data/ledger/automation_log.csv"
+        logged = {tuple(r.get(c) or "" for c in AUTO_LOG_COLUMNS) for r in read_rows(auto_log) if r.get("kind") == "issue"}
+        entries = [e for e in entries if e["kind"] != "issue" or tuple(e[c] for c in AUTO_LOG_COLUMNS) not in logged]
         if entries:
-            append_auto_log(entries, root / "data/ledger/automation_log.csv")
+            append_auto_log(entries, auto_log)
     summary = (f"{len(d_changed)} decision(s) closed, {len(f_changed)} forecast(s) resolved, "
                f"{len(d_issues) + len(f_issues)} [RESOLVE?] issue(s)")
     return {"summary": summary, "closed": [d["id"] for d in d_changed], "resolved": [f["id"] for f in f_changed],
