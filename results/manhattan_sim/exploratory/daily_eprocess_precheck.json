@@ -1,0 +1,99 @@
+{
+ "label": "exploratory: not a registered run; replications 100,000 and above; never feeds a confirmation",
+ "criteria": {
+  "V2": "mean FDP <= 0.06 (upper end)",
+  "V5": "<= 0.06 at 20, <= 0.015 at 100"
+ },
+ "D07a": {
+  "replications": 20,
+  "daily": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.05,
+    -0.048,
+    0.148
+   ],
+   "V2 FDP year 10": [
+    0.09167,
+    0.00467,
+    0.17866
+   ],
+   "V5 null components reaching 20": 0.04607,
+   "V5 null components reaching 100": 0.00993,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.05,
+   "rejections per replication by year 10": 0.85
+  },
+  "weekly": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.00212,
+   "V5 null components reaching 100": 0.00025,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  },
+  "bet_rate_daily": 0.4335
+ },
+ "D01": {
+  "replications": 20,
+  "daily": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.05,
+    -0.048,
+    0.148
+   ],
+   "V5 null components reaching 20": 0.03242,
+   "V5 null components reaching 100": 0.0054,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.05
+  },
+  "weekly": {
+   "V2 FDP year 3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V2 FDP year 10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "V5 null components reaching 20": 0.00491,
+   "V5 null components reaching 100": 0.00056,
+   "power by year 10 (families with an edge frozen in the first quarter)": 0.0,
+   "rejections per replication by year 10": 0.0
+  },
+  "bet_rate_daily": 0.9688
+ }
+}

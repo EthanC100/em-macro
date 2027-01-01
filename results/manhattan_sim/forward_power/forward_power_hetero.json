@@ -1,0 +1,221 @@
+{
+ "reps": 30,
+ "summary": {
+  "base": {
+   "desc": "3.1 as it stands: weekly, six-fraction mixture (0.15 down to 0.005), VR rule, guard, components = hypotheses + family",
+   "null_enrolments": 5416,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.07777777777777778,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.07777777777777778
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.8833333333333333,
+    "median_years": 7.182539682539683,
+    "median_years_label": 7.182539682539683,
+    "labelled_10y": 0.8833333333333333
+   }
+  },
+  "lam_top3": {
+   "desc": "(a) mixture of the three largest fractions only (0.15, 0.075, 0.0375)",
+   "null_enrolments": 5416,
+   "false_rejections": 1,
+   "false_rejection_rate": 0.00018463810930576072,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.12222222222222222,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.12222222222222222
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.9,
+    "median_years": 6.7063492063492065,
+    "median_years_label": 6.7063492063492065,
+    "labelled_10y": 0.9
+   }
+  },
+  "plugin": {
+   "desc": "(a) predictable plug-in fraction, mixed 50/50 with the 3.1 mixture",
+   "null_enrolments": 5416,
+   "false_rejections": 1,
+   "false_rejection_rate": 0.00018463810930576072,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.12222222222222222,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.12222222222222222
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.9,
+    "median_years": 6.656746031746032,
+    "median_years_label": 6.656746031746032,
+    "labelled_10y": 0.9
+   }
+  },
+  "rho_prior": {
+   "desc": "(a) fractions centred on the stage-(b) estimate fixed at freeze: {\u03bb\u0302/2, \u03bb\u0302, 2\u03bb\u0302}, \u03bb\u0302 = \u221a5\u00b7\u03c1\u0304 (capped at 0.15)",
+   "null_enrolments": 5416,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.12222222222222222,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.12222222222222222
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.95,
+    "median_years": 6.309523809523809,
+    "median_years_label": 6.309523809523809,
+    "labelled_10y": 0.95
+   }
+  },
+  "daily": {
+   "desc": "(b) daily periods, the 3.1 mixture, guard over 252 days",
+   "null_enrolments": 5416,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.13333333333333333,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.13333333333333333
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.9666666666666667,
+    "median_years": 5.128968253968254,
+    "median_years_label": 5.128968253968254,
+    "labelled_10y": 0.9666666666666667
+   }
+  },
+  "daily_top3": {
+   "desc": "(a)+(b) daily periods, mixture of the three largest fractions",
+   "null_enrolments": 5416,
+   "false_rejections": 1,
+   "false_rejection_rate": 0.00018463810930576072,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.17777777777777778,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.17777777777777778
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.9666666666666667,
+    "median_years": 4.841269841269842,
+    "median_years_label": 4.841269841269842,
+    "labelled_10y": 0.9666666666666667
+   }
+  },
+  "fixed_scale": {
+   "desc": "(b) weekly, scale fixed at freeze instead of the EWMA",
+   "null_enrolments": 5416,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.022222222222222223,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.022222222222222223
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.7666666666666667,
+    "median_years": 8.392857142857142,
+    "median_years_label": 8.392857142857142,
+    "labelled_10y": 0.7666666666666667
+   }
+  },
+  "no_guard": {
+   "desc": "reference only, NOT valid: the guard switched off, to show what it costs",
+   "null_enrolments": 5416,
+   "false_rejections": 0,
+   "false_rejection_rate": 0.0,
+   "S0.5": {
+    "families": 87,
+    "rejected_10y": 0.0,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.0
+   },
+   "S1": {
+    "families": 90,
+    "rejected_10y": 0.07777777777777778,
+    "median_years": Infinity,
+    "median_years_label": Infinity,
+    "labelled_10y": 0.07777777777777778
+   },
+   "S2": {
+    "families": 60,
+    "rejected_10y": 0.8833333333333333,
+    "median_years": 7.182539682539683,
+    "median_years_label": 7.182539682539683,
+    "labelled_10y": 0.8833333333333333
+   }
+  }
+ }
+}

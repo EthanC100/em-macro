@@ -2,14 +2,38 @@
 delete-one-replication jackknife with a Student-t quantile, and the exact bound where nothing happened."""
 from __future__ import annotations
 
+import gzip
+import json
 import math
+import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
 from scipy.stats import t as student_t
 
-from manhattan.sim import cluster_ci, metrics
+from manhattan.sim import cluster_ci, metrics, run
 from manhattan.sim.metrics import Row, mean_ci, ratio_ci
+
+
+PILOT_REPS = 12         # the pilots this tool was written for; the full run's 2,000 would take hours to jackknife
+
+
+@pytest.fixture(scope="module")
+def pilot_out(tmp_path_factory) -> Path:
+    """The repository's simulation records cut to the pilot replications (numbers below 12), as they were before
+    the full development run was brought home on 2026-12-21."""
+    out = tmp_path_factory.mktemp("pilot") / "manhattan_sim"
+    shutil.copytree(run.OUT, out, ignore=shutil.ignore_patterns("*.jsonl", "*.jsonl.gz"))
+    for src in list(run.OUT.glob("reps/*.jsonl*")) + list(run.OUT.glob("v2/reps/*.jsonl*")):
+        opener = gzip.open if src.suffix == ".gz" else open
+        with opener(src, "rt", encoding="utf-8") as f:
+            keep = [line for line in f if line.strip() and json.loads(line)["rep"] < PILOT_REPS]
+        dst = out / src.relative_to(run.OUT).with_suffix("" if src.suffix == ".gz" else src.suffix)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with open(dst, "a", encoding="utf-8") as f:
+            f.writelines(keep)
+    return out
 
 
 def mean_rows(reps):
@@ -89,8 +113,8 @@ def test_a_metric_undefined_without_one_replication_is_said_to_be_so():
     assert row["lo"] is None and row["rule"].startswith("not computable") and not row["changed"]
 
 
-def test_the_report_on_the_records_in_the_repository():
-    text, summary = cluster_ci.build()
+def test_the_report_on_the_records_in_the_repository(pilot_out):
+    text, summary = cluster_ci.build(pilot_out)
     assert text.startswith("# Manhattan simulation: every interval with the replication as the unit of clustering")
     assert summary["runs"] >= 18 and summary["intervals"] > 500                    # version 1's 18 pilots at least
     assert 0 < summary["changed"] <= summary["judged"] <= summary["intervals"]
@@ -104,9 +128,9 @@ def test_the_report_on_the_records_in_the_repository():
     assert all(not r["changed"] for r in rows if r["old_verdict"].startswith("not evaluated"))
 
 
-def test_the_hb_runs_of_the_code_now_checked_out_can_be_reported_alone():
+def test_the_hb_runs_of_the_code_now_checked_out_can_be_reported_alone(pilot_out):
     """``--current-hb``: the pilot of the drafts as they stand, without the superseded pilots beside it."""
-    text, summary = cluster_ci.build(current_hb=True)
+    text, summary = cluster_ci.build(pilot_out, current_hb=True)
     assert text.startswith("# Manhattan simulation: every interval with the replication as the unit of clustering: the HB runs")
     assert {r["source"] for r in summary["rows"]} <= {cluster_ci.HB_CURRENT} and all(r["run"].endswith(" HB") for r in summary["rows"])
     assert "PILOT_RERUN3_REPORT.md" in cluster_ci.HB_CURRENT and "quarterly reviews" in cluster_ci.HB_CURRENT

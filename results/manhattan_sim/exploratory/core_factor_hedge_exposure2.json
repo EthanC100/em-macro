@@ -1,0 +1,51 @@
+{
+ "label": "exploratory; synthetic; seeds 100,000+",
+ "exposure": 2.0,
+ "reps": 20,
+ "summary": {
+  "unhedged": {
+   "no_edge_families": 3640,
+   "no_edge_rejected_10y": 94,
+   "v5_null_components_reaching_20": 0.1185893049971215,
+   "v5_null_components_reaching_100": 0.044985821925979684,
+   "mean_forward_sharpe_of_no_edge_families": 0.29261904880832945,
+   "S0.5": {
+    "families": 60,
+    "rejected_10y": 4,
+    "median_years": null
+   },
+   "S1.0": {
+    "families": 60,
+    "rejected_10y": 10,
+    "median_years": null
+   },
+   "S2.0": {
+    "families": 40,
+    "rejected_10y": 24,
+    "median_years": 7.800000000000001
+   }
+  },
+  "hedged": {
+   "no_edge_families": 3640,
+   "no_edge_rejected_10y": 0,
+   "v5_null_components_reaching_20": 0.006469783200382109,
+   "v5_null_components_reaching_100": 0.0008331860049000045,
+   "mean_forward_sharpe_of_no_edge_families": 0.05485395092349517,
+   "S0.5": {
+    "families": 60,
+    "rejected_10y": 0,
+    "median_years": null
+   },
+   "S1.0": {
+    "families": 60,
+    "rejected_10y": 8,
+    "median_years": null
+   },
+   "S2.0": {
+    "families": 40,
+    "rejected_10y": 32,
+    "median_years": 6.16
+   }
+  }
+ }
+}

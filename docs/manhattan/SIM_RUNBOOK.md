@@ -162,6 +162,8 @@ python scripts/manhattan_sim_collect.py merge /tmp/manhattan-pieces     # checks
 python scripts/manhattan_sim_collect.py status                          # must print: Every run is at its pre-registered count.
 python -m manhattan.sim.run --v10a
 python -m manhattan.sim.run --compact --prereg v2
+# (before 2026-12-21 --compact dropped the current code's records of the pilot replications in the HB files;
+#  use the fixed run.py from that date or later: results/manhattan_sim/v2/RECOVERY_43467828524.md)
 python -m manhattan.sim.report --prereg v2 && python -m manhattan.sim.report_v2
 ```
 

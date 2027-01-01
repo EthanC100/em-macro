@@ -3,6 +3,7 @@ C-17 in docs/manhattan/MANHATTAN_PROGRESS.md. Synthetic data only.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import re
@@ -276,6 +277,26 @@ def test_heartbeat_status_and_compaction(tiny, tmp_path, monkeypatch):
     assert [r["rep"] for r in run.load_reps("D01", "STD", out=tmp_path)] == [0, 1]       # read back from the gzip
     again = run.run_scenario("D01", "STD", 2, label="test", out=tmp_path, quiet=True)
     assert len(again) == 2 and not (tmp_path / "reps/D01_STD_b0.jsonl").read_text()      # nothing was run again
+
+
+def test_compaction_keeps_records_of_every_code(tmp_path, monkeypatch):
+    """Regression (run 43467828524): a file holding a pilot of older code ahead of the current code's records of
+    the same replication numbers lost the current code's records on compaction."""
+    code = run.code_hash("STD")
+    path = run.reps_path("D01", "STD", 0, tmp_path)
+    path.parent.mkdir(parents=True)
+    old = [{"rep": r, "code": "0ldc0de0ldc0de00", "x": 1} for r in (0, 1)]
+    cur = [{"rep": r, "code": code, "x": 2} for r in (0, 1)]
+    path.write_text("".join(json.dumps(r) + "\n" for r in old + cur))
+    monkeypatch.setitem(criteria.REPLICATIONS, "STD", 2)
+    assert run.compact(tmp_path) == ["D01_STD_b0.jsonl"]
+    assert [r["x"] for r in run.load_reps("D01", "STD", out=tmp_path, code=code)] == [2, 2]
+    assert [r["x"] for r in run.load_reps("D01", "STD", out=tmp_path, code="0ldc0de0ldc0de00")] == [1, 1]
+    # a later plain file is appended to the gzip, never replacing it
+    path.write_text(json.dumps({"rep": 0, "code": "another000000000", "x": 3}) + "\n")
+    assert run.compact(tmp_path) == ["D01_STD_b0.jsonl"]
+    with gzip.open(path.with_suffix(".jsonl.gz"), "rt") as f:
+        assert [json.loads(line)["x"] for line in f] == [1, 1, 2, 2, 3]
 
 
 def test_run_script_takes_one_instance_at_a_time(tmp_path):

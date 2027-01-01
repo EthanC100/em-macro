@@ -132,7 +132,8 @@ def test_the_forward_record_of_an_adaptive_family_counts_in_full():
 
 @reads_hand_edited_file
 def test_the_protocol_cites_the_d09b_number_that_is_on_file():
-    summary = json.loads((ROOT / "results/manhattan_sim/summary.json").read_text(encoding="utf-8"))
+    # the protocol cites the pilot (12 replications); the full run's summary.json replaced it on 2026-12-21
+    summary = json.loads((ROOT / "results/manhattan_sim/PILOT_summary.json").read_text(encoding="utf-8"))
     row = next(r for r in summary["runs"]["D09b_STD"]["rows"] if r["metric"] == "M11")
     assert row["n"] == 12 and row["estimate"] > 6 * 0.05                 # the pilot: far above the 0.05 level
     for name in ("docs/manhattan/PROTOCOL_v3.1.md", "docs/manhattan/SIM_PREREG_v2.md"):
