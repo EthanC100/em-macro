@@ -1367,6 +1367,16 @@
    "commits": [],
    "note": "checks all ok; PR #136 dev->main opened; promote-merge merges on green tests",
    "session": "https://claude.ai/code/session_01Ayx8qdc722NMAPXVWxWabC"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2027-01-01T22:58:23+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 4571b05, no auto-resolved files; full suite 4356 passed, 169 skipped, 0 failed, after installing requirements.txt); triage found nothing new (no shell or Actions access; night-start read the run list itself: no failed runs in the latest 120, only cancelled); filed 0, approved 0, blocked 0; ledger-daily kick still not dispatching (Q043, issue #116); PR #135 (Q055) awaits review; night-worker fire exit 6 (6 = no API trigger, left to its schedule)",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
