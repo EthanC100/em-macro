@@ -1,10 +1,6 @@
 {
  "schema": 1,
- "lock": {
-  "routine": "promote",
-  "acquired_at": "2027-01-02T05:34:50+08:00",
-  "session": "https://claude.ai/code/session_01Ayx8qaF1BUrZYWm2YF8EM7"
- },
+ "lock": null,
  "night": "2027-01-01",
  "runs_used": 1,
  "last_kind": "worker",
@@ -1396,6 +1392,16 @@
    "cap": 4,
    "safe_mode": true,
    "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2027-01-02T05:34:50+08:00",
+   "finished_at": "2027-01-02T06:29:23+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "tests: 1 unnamed failure in 4361 (full re-run passed, likely flaky); PR #137 opened with ok false, not merged",
+   "session": "https://claude.ai/code/session_01Ayx8qaF1BUrZYWm2YF8EM7"
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
