@@ -161,9 +161,10 @@ def fetch_banxico(series: str, get=http_get):
     return dd, vv, url
 
 
-def fetch_sarb(code: str, get=http_get):
-    start = (date.today() - timedelta(days=60)).isoformat()
-    end = (date.today() + timedelta(days=1)).isoformat()
+def fetch_sarb(code: str, get=http_get, today: date | None = None):
+    today = today or date.today()
+    start = (today - timedelta(days=60)).isoformat()
+    end = (today + timedelta(days=1)).isoformat()
     url = ("https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/"
            f"GetTimeseriesObservations/{code}/{start}/{end}")
     rows = json.loads(get(url).decode("utf-8", "replace"))
@@ -216,8 +217,8 @@ def fetch_bde(spec: str, get=http_get):
     return d, v, url
 
 
-def fetch_bundesbank(key: str, get=http_get):
-    start = (date.today() - timedelta(days=45)).isoformat()
+def fetch_bundesbank(key: str, get=http_get, today: date | None = None):
+    start = ((today or date.today()) - timedelta(days=45)).isoformat()
     url = f"https://api.statistiken.bundesbank.de/rest/data/BBSIS/{key}?format=csv&lang=en&startPeriod={start}"
     rows = list(csv.reader(get(url).decode("utf-8-sig", "replace").splitlines()))
     pts = [(parse_date(r[0]), _num(r[1])) for r in rows if r and re.match(r"^\d{4}-\d{2}-\d{2}$", r[0])]
@@ -236,8 +237,9 @@ def riksbank_history(series: str, start: date, get=http_get, end: date | None = 
     return [(d, v) for d, v in pts if d and v is not None], url
 
 
-def fetch_riksbank(series: str, get=http_get):
-    pts, url = riksbank_history(series, date.today() - timedelta(days=21), get)
+def fetch_riksbank(series: str, get=http_get, today: date | None = None):
+    today = today or date.today()
+    pts, url = riksbank_history(series, today - timedelta(days=21), get, today + timedelta(days=1))
     d, v = _last(pts)
     return d, v, url
 
@@ -271,8 +273,8 @@ def ustreasury_history(tenor: str = "10 Yr", start: date | None = None, get=http
     return pts, url
 
 
-def fetch_ustreasury(tenor: str, get=http_get):
-    pts, url = ustreasury_history(tenor or "10 Yr", None, get)
+def fetch_ustreasury(tenor: str, get=http_get, today: date | None = None):
+    pts, url = ustreasury_history(tenor or "10 Yr", None, get, today)
     d, v = _last(pts)
     return d, v, url
 
@@ -498,6 +500,7 @@ def match_instrument(text: str, registry: list[dict]) -> dict | None:
 
 # ----------------------------------------------------------------------------- fetch all
 _CAPTURE: list | None = None
+DATE_WINDOW_SOURCES = {"sarb", "bundesbank", "riksbank", "ustreasury"}
 
 
 def _fetch_one(source: str, ident: str, get, today: date, capture: list | None = None):
@@ -516,6 +519,9 @@ def _fetch_one(source: str, ident: str, get, today: date, capture: list | None =
     try:
         if source == "boe":
             return fetch_boe(ident, get, today)
+        if source in DATE_WINDOW_SOURCES:
+            # Q055: only these fetchers take ``today`` (their request window); the others keep fn(ident, get)
+            return fn(ident, get, today=today)
         return fn(ident, get)
     finally:
         _last = orig
