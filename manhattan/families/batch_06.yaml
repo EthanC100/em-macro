@@ -1,0 +1,255 @@
+# Manhattan family catalogue, batch 6 (chat 02): families B6-F250 to B6-F259.
+#
+# CHANNEL: adaptive. Same rules: no outcome seen, nothing backtested or ranked, no results/ file read. Zero
+# evidential weight on reserve history. Nothing frozen. Grids are ladders.
+#
+# WIDER TECHNIQUES, CONTINUED. External-balance risk premia, a real-time recession rule, forecasts by official bodies
+# set against market pricing (SEP dots, WASDE), policy instruments with a known direction (OPEC quotas, import
+# duties, farmgate prices, tariffs), mechanical rebalancing of leveraged ETFs, and hurricane landfalls on refining.
+# Ten families: the ideas left after the counterparty and kill-condition test.
+
+batch: 6
+channel: adaptive
+inherit: batch_05.yaml
+
+x-ladders:
+  xs_slow: &xs_slow {lookback: [1, 2, 4, 8], n_long: [2, 3, 4, 5], max_age_days: [100, 200, 400]}
+  ev: &ev {entry_delay_sessions: [0, 1, 2, 3, 5, 7, 10], hold_sessions: [2, 3, 5, 7, 10, 15, 20, 30, 40, 60]}
+
+universes:
+  U_RB1B:       {domain: commodities_daily, track: commodities, instruments: [RB]}
+  U_LEVETF3:    {domain: commodities_daily, track: commodities, instruments: [CL, NG, GC]}
+  U_CL_ONLY:    {domain: commodities_daily, track: commodities, instruments: [CL]}
+  U_ZS_ONLY:    {domain: commodities_daily, track: commodities, instruments: [ZS]}
+  U_WASDE3:     {domain: commodities_daily, track: commodities, instruments: [ZC, ZS, ZW]}
+
+data:
+  nfa_gdp:
+    description: net foreign asset position as a share of GDP per country (IMF IIP or Lane-Milesi-Ferretti), as published before each observation (first release, annual or quarterly)
+    frequency: quarterly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: IMF IIP release calendar; values as first published, never later revisions", day_mapping: "usable from the first close after the release"}
+    licence: public
+  sahm_realtime:
+    description: real-time Sahm-rule recession indicator (FRED SAHMREALTIME), percentage points
+    frequency: monthly
+    period_label: period_end
+    availability: {kind: release_dates, reference: "UNVERIFIED: FRED computes it from first-release unemployment; release with the employment report", day_mapping: "usable from the first close after the employment report"}
+    licence: public
+  hurricane_landfalls:
+    description: dates of hurricane landfalls on the US Gulf coast between Corpus Christi and Mobile (category 1 or above)
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: NOAA National Hurricane Center advisories", day_mapping: "usable at or after the first close after the landfall advisory"}
+    licence: public
+    record_source: true
+  levetf_rebalance:
+    description: estimated end-of-day rebalancing demand of leveraged and inverse commodity ETFs per future (gamma times AUM times the day's return), as a share of open interest; derived from published ETF holdings and Norgate settlements (runner-side)
+    frequency: daily
+    period_label: observation_date
+    availability: {kind: daily_lag, reference: "UNVERIFIED: ETF sponsors' daily holdings files; history availability unverified", day_mapping: "usable from the close of the next session"}
+    publication_lag_days: 1
+    licence: unknown
+  india_gold_duty:
+    description: change in India's effective gold import duty (percentage points), dated on the announcement, zero otherwise
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: Union Budget and CBIC notifications", day_mapping: "usable from the first close after the announcement"}
+    licence: public
+  ci_farmgate:
+    description: change in Ivory Coast's official cocoa farmgate price for the coming season (per cent), dated on the announcement
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: Conseil du Cafe-Cacao announcements (October and April)", day_mapping: "usable from the first close after the announcement"}
+    licence: public
+  opec_quota_change:
+    description: change in the OPEC+ aggregate production target (thousand barrels per day), dated on the decision
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: OPEC press releases", day_mapping: "usable from the first close after the press release"}
+    licence: public
+  sep_dots_gap:
+    description: median FOMC dot for the end of next year minus the fed funds futures rate for the same date, on each SEP release day
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: Federal Reserve SEP releases; futures from Norgate settlements of the SEP day (runner-side)", day_mapping: "usable at the close of the SEP day"}
+    licence: licensed
+  wasde_stocks_revision:
+    description: revision of the US ending-stocks estimate in each WASDE versus the previous report, as a share of use, for corn, soybeans and wheat
+    frequency: monthly
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: USDA WASDE reports (first published)", day_mapping: "usable from the first close after the release"}
+    licence: public
+  tariff_events:
+    description: announcements of tariffs or retaliatory tariffs that cover US soybeans, with dates
+    frequency: irregular
+    period_label: publication_date
+    availability: {kind: release_dates, reference: "UNVERIFIED: USTR and MOFCOM announcements; collection rule to be documented", day_mapping: "usable at or after the first close after the announcement"}
+    licence: public
+    record_source: true
+
+families:
+
+- key: B6-F250
+  title: Debtor currencies pay a premium for external imbalance risk
+  mechanism: >-
+    Countries with large net foreign liabilities need continuous foreign financing; their currencies depreciate when
+    global risk appetite falls. Investors demand a premium to hold them, so long the biggest debtors and short the
+    biggest creditors earns it.
+  mechanism_class: risk_premium
+  sign: "-"
+  counterparty: "Global investors who shed the currencies of external debtors in downturns and pay to avoid that risk."
+  why_persist: "Compensation for a priced risk; external positions change slowly."
+  kill_condition: "No premium for net foreign liabilities after the core (carry) hedge forward."
+  tail_exposure: "Long debtors in global downturns, the stress loss to declare."
+  data_note: "IMF IIP net foreign assets over GDP, first releases (public). A low (negative) position predicts higher returns, so the sign is minus."
+  near_existing: "Correlated with carry (debtors pay higher rates) and with B4-F200 (crash risk). The critic should ask what is left after both."
+  hypotheses:
+  - {domain: fx_daily, universe: U_H10_14, alt_universes: [U_H10_9], data: [nfa_gdp], cost_model: C5BP, signal: {kind: series_xs, transform: level, series: {EUR: "nfa_gdp:EA", JPY: "nfa_gdp:JP", GBP: "nfa_gdp:GB", CHF: "nfa_gdp:CH", AUD: "nfa_gdp:AU", CAD: "nfa_gdp:CA", NZD: "nfa_gdp:NZ", NOK: "nfa_gdp:NO", SEK: "nfa_gdp:SE", BRL: "nfa_gdp:BR", MXN: "nfa_gdp:MX", ZAR: "nfa_gdp:ZA", KRW: "nfa_gdp:KR", INR: "nfa_gdp:IN"}}, grid_ladder: *xs_slow, horizon_sessions: 63}
+
+- key: B6-F251
+  title: The real-time Sahm rule lifts Treasuries
+  mechanism: >-
+    When the three-month average unemployment rate rises half a point above its twelve-month low, a recession has
+    usually begun. Markets price easing gradually as later data confirm it, so Treasuries rally over the following
+    months after the indicator crosses.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Investors who wait for official recession dating or Fed confirmation."
+  why_persist: "Recessions are declared late; the indicator is simple but easy to dismiss."
+  kill_condition: "Treasuries do not rally after crossings forward, or the labour-force dynamics that make the rule work change (for example, immigration-driven rises in unemployment)."
+  tail_exposure: "Long duration after crossings; false signals in stagflation are the loss case."
+  data_note: "FRED SAHMREALTIME (public, real-time by construction)."
+  near_existing: "B2-F77 (jobless claims) is the weekly version of labour-market news."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_UST4, alt_universes: [U_UST2], data: [sahm_realtime], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {TU: sahm_realtime, FV: sahm_realtime, TY: sahm_realtime, US: sahm_realtime}}, grid_ladder: {lookback: [1, 2, 3], threshold: [0.3, 0.4, 0.5, 0.6, 0.8], max_age_days: [35, 45]}, horizon_sessions: 126}
+
+- key: B6-F252
+  title: Gulf hurricane landfalls lift gasoline
+  mechanism: >-
+    A hurricane landfall on the Gulf coast shuts refineries for days to weeks, cutting gasoline output while crude
+    production restarts sooner. Gasoline futures keep rising after landfall as outage estimates grow.
+  mechanism_class: informational
+  sign: "+"
+  counterparty: "Participants who underestimate refinery outage durations."
+  why_persist: "Damage assessments arrive slowly."
+  kill_condition: "No post-landfall strength forward, or Gulf refining's share of US capacity falls sharply."
+  tail_exposure: "Long gasoline after landfalls; demand destruction can dominate."
+  data_note: "NHC landfall advisories (record source, public)."
+  near_existing: "B2-F98 (shut-ins) trades crude and gas on production data."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_RB1B, data: [hurricane_landfalls], cost_model: C5BP, signal: {kind: event_window, event_source: hurricane_landfalls, anchor_rule: availability, instruments: {gulf: RB}}, grid_ladder: *ev, horizon_sessions: 70}
+
+- key: B6-F253
+  title: Leveraged ETF rebalancing reverses overnight
+  mechanism: >-
+    Leveraged and inverse ETFs must trade in the direction of the day's move near the close to keep their leverage.
+    Large rebalancing demand pushes the settlement too far, and the move partly reverses the next day.
+  mechanism_class: flow
+  sign: "-"
+  counterparty: "Leveraged ETFs that rebalance mechanically at the close."
+  why_persist: "Fund mechanics; demand is known in advance from AUM and the day's move."
+  kill_condition: "No next-day reversal of large rebalancing days forward, or leveraged commodity ETF assets shrink below a level that moves settlements."
+  tail_exposure: "Fading large moves; news that continues is the loss case."
+  data_note: "Estimated rebalancing demand from ETF holdings and settlements (derived runner-side; history unverified)."
+  near_existing: "B3-F185 (abnormal-volume moves) is the unconditional reversal; this conditions on a named flow."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_LEVETF3, data: [levetf_rebalance], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: "levetf_rebalance:CL", NG: "levetf_rebalance:NG", GC: "levetf_rebalance:GC"}}, grid_ladder: {lookback: [1], threshold: [0.001, 0.002, 0.005, 0.01, 0.02], max_age_days: [2, 3, 4]}, horizon_sessions: 3}
+
+- key: B6-F254
+  title: India's gold import duty moves world demand
+  mechanism: >-
+    India's import duty sets the local premium on gold. A duty cut lowers the local price and lifts imports; a hike
+    curbs them. World prices adjust over the following weeks as import data confirm the change.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Indian importers and households whose demand responds to the local price."
+  why_persist: "India's share of physical demand; duty changes recur."
+  kill_condition: "No post-change drift forward, or smuggling makes the official duty irrelevant to demand."
+  tail_exposure: "Long gold after cuts, short after hikes."
+  data_note: "Budget and CBIC notifications (public). A hike (positive change) predicts lower prices, so the sign is minus."
+  near_existing: "B4-F212 (rupee gold price) is the currency channel of the same demand."
+  parent: B4-F212
+  hypotheses:
+  - {domain: gold_daily, universe: U_GOLDONLY1, data: [india_gold_duty], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {GC: india_gold_duty}}, grid_ladder: {lookback: [1], threshold: [0.0, 0.5, 1.0, 2.0], max_age_days: [10, 20, 30, 45, 60]}, horizon_sessions: 42}
+
+- key: B6-F255
+  title: Ivory Coast farmgate prices steer cocoa supply
+  mechanism: >-
+    A higher official farmgate price raises farmers' incentive to sell through official channels and to tend trees,
+    and reduces smuggling, so supply rises and world prices fall over the season. A lower price does the opposite.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "Market participants who price the announcement as news about demand rather than supply."
+  why_persist: "Ivory Coast's share of world supply."
+  kill_condition: "Cocoa does not move against farmgate changes forward, or the farmgate system is abolished."
+  tail_exposure: "Short cocoa after increases; weather shocks dominate."
+  data_note: "Conseil du Cafe-Cacao announcements (public)."
+  near_existing: "B2-F101 (port arrivals) measures the supply outcome."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CC1, data: [ci_farmgate], cost_model: C10BP, signal: {kind: series_ts, transform: level, series: {CC: ci_farmgate}}, grid_ladder: {lookback: [1], threshold: [0.0, 5.0, 10.0, 20.0], max_age_days: [20, 40, 60, 90, 120]}, horizon_sessions: 84}
+
+- key: B6-F256
+  title: Markets underreact to OPEC quota changes
+  mechanism: >-
+    A cut in the OPEC+ production target removes supply over the following months. Markets discount announced cuts
+    because compliance is uncertain, and prices drift as compliance data confirm them.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Participants who discount OPEC announcements until production data arrive."
+  why_persist: "Compliance uncertainty recurs."
+  kill_condition: "No post-decision drift forward, or OPEC+ loses control of marginal supply."
+  tail_exposure: "Long crude after cuts; demand shocks are the loss case."
+  data_note: "OPEC press releases (public). A cut (negative change) predicts higher prices, so the sign is minus."
+  near_existing: "B1-F18 (announcement premium) holds through OPEC meetings whatever the outcome; this reads the decision."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_CRUDE2, data: [opec_quota_change], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {CL: opec_quota_change, CO: opec_quota_change}}, grid_ladder: {lookback: [1], threshold: [0.0, 100.0, 300.0, 500.0, 1000.0], max_age_days: [10, 20, 40, 60, 90]}, horizon_sessions: 63}
+
+- key: B6-F257
+  title: Futures converge towards the FOMC dots
+  mechanism: >-
+    When the FOMC's median projection for next year's rate is above what fed funds futures price, the committee is
+    signalling a path the market doubts. Over the following months futures move part of the way towards the dots as
+    the committee follows through.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Investors who discount the committee's projections."
+  why_persist: "Credibility disputes between markets and the Fed recur."
+  kill_condition: "Futures do not move towards the dots forward, or the Fed stops publishing them."
+  tail_exposure: "Short fed funds futures when dots are above; policy U-turns are the loss case."
+  data_note: "SEP medians (public) and fed funds futures on SEP days (Norgate, runner-side). A positive gap (dots above futures) predicts falling futures prices, so the sign is minus."
+  near_existing: "B4-F207 (the fed funds futures premium) trades the same contract on payrolls; B3-F141 uses ZQ as a driver."
+  hypotheses:
+  - {domain: dm_rates_daily, universe: U_ZQ1, data: [sep_dots_gap], cost_model: C2BP, signal: {kind: series_ts, transform: level, series: {ZQ2: sep_dots_gap}}, grid_ladder: {lookback: [1], threshold: [0.0, 0.1, 0.25, 0.5], max_age_days: [20, 40, 60, 90]}, horizon_sessions: 63}
+
+- key: B6-F258
+  title: Grains underreact to WASDE ending-stocks revisions
+  mechanism: >-
+    A downward revision of US ending stocks tightens the balance sheet. Grain prices adjust over the weeks after the
+    report rather than at once, because traders wait for private estimates and export data to confirm it.
+  mechanism_class: informational
+  sign: "-"
+  counterparty: "Traders who discount USDA revisions until confirmed."
+  why_persist: "USDA estimates are revised often, which teaches traders to wait."
+  kill_condition: "Full adjustment on report day forward."
+  tail_exposure: "Long grains after downward revisions."
+  data_note: "WASDE reports (public). A downward revision (negative) predicts higher prices, so the sign is minus."
+  near_existing: "B1-F18 (WASDE announcement premium) holds through the report whatever it says; this reads the report."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_WASDE3, data: [wasde_stocks_revision], cost_model: C5BP, signal: {kind: series_ts, transform: level, series: {ZC: "wasde_stocks_revision:corn", ZS: "wasde_stocks_revision:soybeans", ZW: "wasde_stocks_revision:wheat"}}, grid_ladder: {lookback: [1], threshold: [0.0, 0.5, 1.0, 2.0, 3.0], max_age_days: [5, 10, 15, 20, 30]}, horizon_sessions: 21}
+
+- key: B6-F259
+  title: Tariffs on US soybeans keep weighing on prices
+  mechanism: >-
+    A tariff on US soybeans by a major importer shifts its purchases to Brazil and Argentina, and US exporters must
+    discount to clear the surplus. Prices keep falling for weeks after the announcement as cancellations show up.
+  mechanism_class: structural
+  sign: "-"
+  counterparty: "US holders of unsold soybeans who must discount."
+  why_persist: "Trade disputes recur; export sales data lag."
+  kill_condition: "No post-announcement drift forward, or tariffs are reversed within days (the loss case)."
+  tail_exposure: "Short soybeans after tariff announcements; a quick trade deal is the stress loss."
+  data_note: "USTR and MOFCOM announcements (record source; collection rule to be documented)."
+  near_existing: "B4-F227 (export bans) is the exporter-side analogue with the opposite sign."
+  hypotheses:
+  - {domain: commodities_daily, universe: U_ZS_ONLY, data: [tariff_events], cost_model: C5BP, signal: {kind: event_window, event_source: tariff_events, anchor_rule: availability, instruments: {soybeans: ZS}}, grid_ladder: *ev, horizon_sessions: 70}

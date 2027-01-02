@@ -1,0 +1,14 @@
+{
+ "_note": "catalogue reference -> declared series name served by chat 03's panel.declared (manhattan/hte/declared.py, PR #124). Only names that chat 03's source_catalogue.serving() lists explicitly; every other reference waits for chat 03's mapping (DECLARED_SERIES.md). A changed name is a new bundle (the name is in the HTE spec).",
+ "_note_substitutions": "ust_coupon_sizes -> ust_refunding_sizes: declared substitution (chat 02, 2026-12-22; columns.py ust_coupon_sizes): the 3y/10y/30y refunding auction sizes announced with each refunding statement, dated on the statement day (Fiscal Data); with transform change it is the refunding-day size change",
+ "names": {
+  "fred_macro_daily:t10yie": "breakeven_10y",
+  "h15_curve:tips10": "tips_10y",
+  "h41:custody": "h41_custody",
+  "h41:reserves": "h41_reserves",
+  "h41:swaps": "h41_swaps",
+  "tips10_yield": "tips_10y",
+  "ust_coupon_sizes": "ust_refunding_sizes",
+  "wti_spot": "wti_spot"
+ }
+}

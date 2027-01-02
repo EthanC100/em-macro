@@ -1,0 +1,299 @@
+{
+ "batch": 8,
+ "catalogue_sha256": "6c3a181d31d5098f25ba917a227f9dd4880116054a0c027e15e62d3d2eeca2fc",
+ "channel": "adaptive",
+ "grid_density": "dense",
+ "mapping": {
+  "B8-F290": {
+   "family": "AF-8bf8846a3449afe4",
+   "family_sha256": "8bf8846a3449afe4b401ce7b41dfa81658f46b25de1d95dda10476604bb64682",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2304,
+     "executables_sha256": "027dced718349d8ceb892e7874b04c65416dbf8eeaf785a7391cb405eaef4001",
+     "id": "AH-2dce3cd95111e421",
+     "kind": "series_xs",
+     "track": "commodities",
+     "universe": "U_CMDTY30",
+     "variants": 48
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2304,
+     "executables_sha256": "4586ae3009966455a46444b9c232848f3133d99cc17cfc51d29c2c2f70990ddf",
+     "id": "AH-bccdb05c973f83b6",
+     "kind": "series_xs",
+     "track": null,
+     "universe": "U_H10_14",
+     "variants": 48
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 2304,
+     "executables_sha256": "7458aeab7e9b995a9929ed918a0769fb6becd446d69321b9a5de72efa0e57595",
+     "id": "AH-63c3876ffa22e6c5",
+     "kind": "series_xs",
+     "track": "rates",
+     "universe": "U_DMBOND11",
+     "variants": 48
+    }
+   ],
+   "sign": "+"
+  },
+  "B8-F291": {
+   "family": "AF-0be83eb991d25bcc",
+   "family_sha256": "0be83eb991d25bcc93aa2047f6e96fc6658c9109c2fdc1729a4c9b16106da67d",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2304,
+     "executables_sha256": "d87d5bb5849d9d3e02759467d5ad8556af557e1d5adada33e5662aea23bbf03a",
+     "id": "AH-4d64d8200464c345",
+     "kind": "series_xs",
+     "track": "commodities",
+     "universe": "U_CMDTY30",
+     "variants": 48
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2304,
+     "executables_sha256": "561ca47c849fd14737d1be981d12bd861d83679838fbbe52947e2bb4edc724a7",
+     "id": "AH-5e1512bd035fe2ce",
+     "kind": "series_xs",
+     "track": null,
+     "universe": "U_H10_14",
+     "variants": 48
+    }
+   ],
+   "sign": "-"
+  },
+  "B8-F292": {
+   "family": "AF-302b15bb711fc661",
+   "family_sha256": "302b15bb711fc6610a652e348a09571c452aca3dc2eb595cbd5cb313cb5b88d8",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2304,
+     "executables_sha256": "1b875d06c82c0cf1069b1e1a298e2d482eaf3c113a3de773bc5c9f2e3a1c3a58",
+     "id": "AH-460bf2f2c4908c6d",
+     "kind": "series_xs",
+     "track": "commodities",
+     "universe": "U_CMDTY30",
+     "variants": 48
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2304,
+     "executables_sha256": "18c3157e9a3e49285c0fb58c21bd2362d8a7916c9395434012508733d06fed71",
+     "id": "AH-4d0f0dff650ef6af",
+     "kind": "series_xs",
+     "track": null,
+     "universe": "U_H10_14",
+     "variants": 48
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 2304,
+     "executables_sha256": "0f9aec5f2544d4fd017096f1e35ac5759ed2b6098252774423155ee19a8a4f2a",
+     "id": "AH-4ae3759f2847d966",
+     "kind": "series_xs",
+     "track": "rates",
+     "universe": "U_DMBOND11",
+     "variants": 48
+    }
+   ],
+   "sign": "-"
+  },
+  "B8-F293": {
+   "family": "AF-9c9982142d7258c0",
+   "family_sha256": "9c9982142d7258c053ed6946824f1082187986e9fb48a9445a7069e42a0e8d43",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 1536,
+     "executables_sha256": "7e8bd51da5c9ebeaf3fe2673b6c8f24805b8a47d648af29d82a7af5c22d6915b",
+     "id": "AH-185b87647cc74004",
+     "kind": "series_xs",
+     "track": "commodities",
+     "universe": "U_CMDTY30",
+     "variants": 32
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 1536,
+     "executables_sha256": "bb1f4048fbcd857f6608e7d7e3c3dee7e43c32cee270df1f9c14a7cee661d5a9",
+     "id": "AH-c20304fa8ca8b6c6",
+     "kind": "series_xs",
+     "track": null,
+     "universe": "U_H10_14",
+     "variants": 32
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 1536,
+     "executables_sha256": "88d4e95510cc578744675693315dcfe2adf59ee370efd84428784c891694d296",
+     "id": "AH-9516405d54b63e9c",
+     "kind": "series_xs",
+     "track": "rates",
+     "universe": "U_DMBOND11",
+     "variants": 32
+    }
+   ],
+   "sign": "-"
+  },
+  "B8-F294": {
+   "family": "AF-23b2ef73065af3e8",
+   "family_sha256": "23b2ef73065af3e86ea54937c60932c4c560c5fcab83082fd675fab96fa99c55",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 1728,
+     "executables_sha256": "8c6ad2a47a331f4db927ff888b9ba83947148caf19aacae01ad852c697943a4d",
+     "formulas": {
+      "cot_disagg": "8742be233eb044f7be54386c4cd2ebb2cc430309f323710e8c2b786e267f9e86"
+     },
+     "id": "AH-8508e245b20617ff",
+     "kind": "series_xs",
+     "track": "commodities",
+     "universe": "U_CMDTY16",
+     "variants": 36
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 1728,
+     "executables_sha256": "a5399fca28578cd89fd37c3d549288875ba15619275050e14cbd1b17abcf6660",
+     "formulas": {
+      "cot_disagg": "8742be233eb044f7be54386c4cd2ebb2cc430309f323710e8c2b786e267f9e86"
+     },
+     "id": "AH-b5c87efb1a912f06",
+     "kind": "series_ts",
+     "track": "commodities",
+     "universe": "U_CMDTY8",
+     "variants": 36
+    }
+   ],
+   "sign": "-"
+  },
+  "B8-F295": {
+   "family": "AF-a374bc2205e41c42",
+   "family_sha256": "a374bc2205e41c42031f7bb21d1c28673b29c9f1bfcb0f9b1edcd4338d515777",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "dm_rates_daily",
+     "executables": 2160,
+     "executables_sha256": "c321a02c4a391cb2648ab2375e72acf906f2f1d29464392cc2df3a28eb0873c6",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
+     "id": "AH-f7958357d33e3dea",
+     "kind": "series_ts",
+     "track": "rates",
+     "universe": "U_UST4",
+     "variants": 45
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2160,
+     "executables_sha256": "49b613911d479315434a35b7962dcf096033aeed154bb74a8d6cbb16c38b5132",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
+     "id": "AH-d6a625a79ddfd0b9",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_G10FX9",
+     "variants": 45
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "fx_daily",
+     "executables": 2160,
+     "executables_sha256": "806e4e7d72f398da3263ee6037e493f13a48df7127aa458f76d733581cc0b740",
+     "formulas": {
+      "cot_tff": "b33cda3d7720126ee6160d24c4b87e874ade375915d8fdfe3bc488819b0ad28e"
+     },
+     "id": "AH-9bdbd0cf0646b22d",
+     "kind": "series_ts",
+     "track": null,
+     "universe": "U_G10FX9~SR1[-NOK-SEK]",
+     "variants": 45
+    }
+   ],
+   "sign": "-"
+  },
+  "B8-F296": {
+   "family": "AF-c1035552f22755c1",
+   "family_sha256": "c1035552f22755c18e77c4bed05df4e3d63162f44cc4d2754736523c183cae15",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2160,
+     "executables_sha256": "c76d6f3b3c142c81a342a211da3b99505cbc83ddec3ecbb450ce8c71efc9969d",
+     "id": "AH-c47a4c93dbf68bec",
+     "kind": "scheduled_window",
+     "track": "commodities",
+     "universe": "U_NG_M1M2_1",
+     "variants": 45
+    },
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2160,
+     "executables_sha256": "5d1a8f8df21423d6e9d7352051fe1d2189178148a470be932e94d635a0196151",
+     "id": "AH-6eebb1e82dc7a764",
+     "kind": "scheduled_window",
+     "track": "commodities",
+     "universe": "U_HO_M1M2_1",
+     "variants": 45
+    }
+   ],
+   "sign": "+"
+  },
+  "B8-F297": {
+   "family": "AF-dc0a03c71b20569d",
+   "family_sha256": "dc0a03c71b20569d8b82f905dce488fef00cf5db5de298ec6a5339925e817864",
+   "hypotheses": [
+    {
+     "bindings_per_variant": 48,
+     "domain": "commodities_daily",
+     "executables": 2160,
+     "executables_sha256": "4c7cba1b9d95dc47547d5e41d46bb6d51841d4dc90e78399ce8426bb25e150bf",
+     "id": "AH-5651956b3bb05ebb",
+     "kind": "scheduled_window",
+     "track": "commodities",
+     "universe": "U_CORNSOY_M1M2_2",
+     "variants": 45
+    }
+   ],
+   "sign": "-"
+  }
+ },
+ "mapping_version": "m02-map/1",
+ "totals": {
+  "executables": 39456,
+  "executables_unique": 39456,
+  "families": 8,
+  "hypotheses": 19,
+  "identity_duplicates": 0,
+  "primary_executables": 822,
+  "scientific_classes": 8,
+  "variants": 822
+ }
+}

@@ -25,7 +25,7 @@ concurrency:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75              # merged suite ~45-47 min on a runner (31 Dec timing); 30% margin needs > 60
     defaults:
       run:
         shell: bash               # -eo pipefail: the step fails when pytest fails, even through tee (hard rule 15)
@@ -62,3 +62,57 @@ jobs:
             grep -E "^(FAILED|ERROR)|passed|failed|error" "$RUNNER_TEMP/tests.log" | tail -n 40 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The exhaustive Manhattan census checks (marker slow_census: the README path table over every density target,
+  # about 12 census builds of up to 1.49M executables each). The main job reports them as skipped with this reason;
+  # this job runs only them, in parallel, under the same read-only rules.
+  # It also installs the optional packages (requirements-manhattan-data.txt: xlrd, openpyxl; cryptography for the
+  # runner lock's seal, R06) and runs the tests that importorskip them, which the main job reports as skipped.
+  # Both arrive with #124: until requirements-manhattan-data.txt is on the base, that step says so and passes.
+  # promote-merge reads the tests run's conclusion, so this job gates a promotion as much as the main one.
+  slow-census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash               # -eo pipefail (hard rule 15)
+    env:
+      EM_MACRO_DATA: /nonexistent/em-macro-data
+      DATA_REPO_URL: /nonexistent/em-macro-data.git
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt    # a glob: requirements-manhattan-data.txt counts once #124 lands
+
+      - name: Install (with the optional packages)
+        run: |
+          pip install -r requirements.txt -r requirements-elections.txt cryptography pytest
+          if [ -f requirements-manhattan-data.txt ]; then pip install -r requirements-manhattan-data.txt; fi
+
+      - name: Exhaustive census checks
+        run: python -m pytest -q -p no:cacheprovider -m slow_census --slow-census 2>&1 | tee "$RUNNER_TEMP/slow.log"
+
+      - name: Optional-dependency tests
+        run: |
+          if [ ! -f requirements-manhattan-data.txt ]; then
+            echo "requirements-manhattan-data.txt is not on this base yet (#124): no optional-dependency tests to run"
+            exit 0
+          fi
+          python -m pytest -q -p no:cacheprovider -rs \
+            tests/test_manhattan_cb_balance_sheets_l3.py tests/test_manhattan_dane_emm.py \
+            tests/test_manhattan_forward_capture.py tests/test_manhattan_jp_mof_flows.py \
+            tests/test_manhattan_rate_diff_2y.py tests/test_manhattan_ops_eprocess_record.py \
+            tests/test_manhattan_ops_eprocess_step.py tests/test_manhattan_ops_forward_recording.py \
+            tests/test_manhattan_ops_recorder_review.py 2>&1 | tee "$RUNNER_TEMP/extras.log"
+          # the packages are installed here, so none of these may skip for a missing one
+          if grep -E "could not import '(openpyxl|xlrd|cryptography)'" "$RUNNER_TEMP/extras.log"; then
+            echo "an optional-dependency test skipped although its package is installed"; exit 1
+          fi

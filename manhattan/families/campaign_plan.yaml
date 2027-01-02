@@ -1,0 +1,14 @@
+# The million: planned shape of the historical campaign (chat 02). A PLAN, not a count. Census rows of authored
+# batches are counted from their catalogues; this file states what the remaining batches are designed to add.
+# Executables = families x hypotheses per family x variants per hypothesis x bindings per variant.
+# Bindings (universe x cost model x sizing) are compute: only the primary binding enters a family portfolio.
+# Grids are capped at manhattan.spec.MAX_GRID = 200 points per hypothesis. 02-D1 asks Ethan to choose the density.
+version: m02-plan/1
+target_executables: 1000000
+rows:
+  - {domain: fx_daily,          families: 110, hypotheses_per_family: 2.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
+  - {domain: dm_rates_daily,    families: 70,  hypotheses_per_family: 2.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
+  - {domain: em_rates_daily,    families: 60,  hypotheses_per_family: 2.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
+  - {domain: commodities_daily, families: 110, hypotheses_per_family: 2.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
+  - {domain: gold_daily,        families: 20,  hypotheses_per_family: 2.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
+  - {domain: "equities (TE and NT catalogues, authored elsewhere)", families: 40, hypotheses_per_family: 1.5, variants_per_hypothesis: 100, bindings_per_variant: 10}
