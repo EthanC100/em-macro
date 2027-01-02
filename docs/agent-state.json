@@ -1402,6 +1402,16 @@
    "commits": [],
    "note": "tests: 1 unnamed failure in 4361 (full re-run passed, likely flaky); PR #137 opened with ok false, not merged",
    "session": "https://claude.ai/code/session_01Ayx8qaF1BUrZYWm2YF8EM7"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2027-01-02T22:59:49+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge fd176ef, no auto-resolved files; full suite 4359 passed, 169 skipped, 0 failed, so the unnamed 2 Jan promote failure did not recur); triage found only JP10Y staleness, not filed: same lag-tolerance decision as Q024/Q030/Q034/Q037 (Needs Ethan); triage had no shell or Actions access, night-start read the run list itself: no failed runs in the latest 60, only cancelled; filed 0, approved 0, blocked 0; PR #137 (Q055) still open after the promote refusal; no morning report file for 2027-01-02; chain stopped: nothing to do",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
