@@ -129,7 +129,7 @@ def registration_intents(manifest: dict, specs: dict, *, merged: datetime, merge
     for x in batch_executables(specs):
         pred = prediction_id(mh, x.spec_hash)
         a = TM.assess(prediction_id=pred, spec_hash=x.spec_hash, manifest_hash=mh, merged=merged,
-                      merge_commit=merge_commit, witness=witness, timing=x.hypothesis["timing"])
+                      merge_commit=merge_commit, witness=witness, timing=x.timing)
         a.update(batch=f"AB-{batch_number:04d}", executable=x.id, hypothesis=S.spec_id(x.hypothesis),
                  family=S.spec_id(x.family), domain=x.universe.domain, universe=x.universe.id,
                  channel=manifest.get("channel", "blind"))

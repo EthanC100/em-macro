@@ -53,15 +53,53 @@ def shifted(store: PitStore, series: str, steps: int = 1) -> PitStore:
     return out
 
 
+def tampered_dates_after(store: PitStore, cutoff, seed: int = 0, *, is_record: Callable[[str], bool]) -> PitStore:
+    """``tampered_after`` for stores that hold dated records (``manhattan.ops.records``): in every series for which
+    ``is_record(name)`` is true, a value that became available after ``cutoff`` states a different date (a whole
+    number of days, moved by 1 to 40 either way, so it is still a valid record); every other value available after
+    ``cutoff`` is a slightly different number (up to 2 per cent, so that a short position survives the changed
+    prices)."""
+    rng = np.random.default_rng(seed)
+    out = PitStore()
+    for name in store.names():
+        p, a, v = store._period[name], store._available[name], store._value[name]
+        late = a > _day(cutoff)
+        if is_record(name):
+            new = np.where(late, v + rng.integers(1, 41, v.size) * rng.choice([-1.0, 1.0], v.size), v)
+        else:
+            new = np.where(late, v * (1.0 + rng.uniform(0.001, 0.02, v.size)), v)
+        out.add(name, p, new, available=a, reconstructed=True)
+    return out
+
+
+def seen_early(store: PitStore, is_target: Callable[[str], bool], days: int) -> PitStore:
+    """A copy of ``store`` in which every series for which ``is_target(name)`` is true was published and became
+    available ``days`` days too early (for records, whose values state dates and cannot be ``shifted``). The error
+    the test exists to catch; used as ``prepare``."""
+    if days < 1:
+        raise ValueError("move the series by at least one day")
+    out = PitStore()
+    step = np.timedelta64(days, "D")
+    for name in store.names():
+        p, a, v = store._period[name], store._available[name], store._value[name]
+        if is_target(name):
+            p, a = p - step, a - step
+        out.add(name, p, v, available=a, reconstructed=True)
+    return out
+
+
 def violations(run: Callable[[PitStore], Result], store: PitStore, cutoffs, *, prepare: Callable | None = None,
-               seed: int = 0) -> list[str]:
-    """What changed that should not have, over all ``cutoffs`` (empty when the run looks at nothing ahead)."""
+               seed: int = 0, tamper: Callable | None = None) -> list[str]:
+    """What changed that should not have, over all ``cutoffs`` (empty when the run looks at nothing ahead).
+    ``tamper(store, cutoff, seed)`` replaces ``tampered_after`` when the data need a different kind of change
+    (``manhattan.ops.records.tampered_after`` moves the dates that calendar and event records state)."""
     prepare = prepare or (lambda s: s)
+    tamper = tamper or tampered_after
     base = run(prepare(store))
     out = []
     for i, c in enumerate(cutoffs):
         c = _day(c)
-        other = run(prepare(tampered_after(store, c, seed + i)))
+        other = run(prepare(tamper(store, c, seed + i)))
         if not np.array_equal(base.dates, other.dates):
             out.append(f"{c}: the calendar itself changed")
             continue
