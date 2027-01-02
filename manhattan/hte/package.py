@@ -21,7 +21,8 @@ import numpy as np
 from manhattan.stats import meff
 
 from . import CONFIRMATORY, EVIDENCE_CLASS
-from . import ids, kernels, store
+from . import execution as EX
+from . import ids, kernels, realdata, store
 from . import templates as TP
 
 SCHEMA = "manhattan.hte.package/1"
@@ -33,6 +34,10 @@ NULL_NOTE = ("not a calibrated rate and not a count of discoveries. On the null 
 USE_RESTRICTION = ("synthetic throughput and pipeline testing only: positions fill at the same close as the "
                    "decision (no execution delay, unlike PR #85's lag >= 1), on uncalibrated synthetic costs and "
                    "data; no statistic here estimates a realistic return")
+USE_RESTRICTION_LAGGED = ("screening only: positions fill at the settlement of the lag-th close strictly after the "
+                          "decision (execution.py), with screening-grade costs (domain constants or contract-derived "
+                          "scenario terms, rolls charged on vendor panels); no statistic here is a realistic or "
+                          "verified return, and nothing here is evidence")
 QS = (0.0, 0.05, 0.25, 0.5, 0.75, 0.95, 1.0)
 
 
@@ -106,7 +111,7 @@ def _meff(runner, table, idx_h: np.ndarray) -> dict:
         return {"value": None, "reason": "fewer than two computed series"}
     if comp.size > pol.meff_cap:
         comp = comp[np.linspace(0, comp.size - 1, pol.meff_cap).astype(np.int64)]
-    from .runner import _positions_window
+    from .runner import _candidate_inputs
     cache, view, fence = runner.cache, runner.view, runner.panel.fence
     from .runner import _series
     series = []
@@ -115,9 +120,7 @@ def _meff(runner, table, idx_h: np.ndarray) -> dict:
         inputs = []
         for i in sub:
             d = view.describe(int(i))
-            Pw, Rw = _positions_window(cache, d, pol, fence)
-            c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
-            inputs.append((Pw, Rw, c, k))
+            inputs.append(_candidate_inputs(cache, d, pol, fence, runner.exec))
         out = _series(pol, inputs)
         for r, i in enumerate(sub):
             h = np.frombuffer(hashlib.sha256(np.ascontiguousarray(out["net"][r]).tobytes()).digest(), np.uint8)
@@ -153,6 +156,8 @@ def build(runner, table: dict, spa_parts) -> dict:
     def name_of(fh):
         return f"{ids.short_id('family', fh)}.json"
 
+    data_cls = realdata.data_class(runner.panel)
+    same_close = runner.policy.execution_lag == 0
     s2c = {k: i for i, k in enumerate(kernels.S2_COLS)}
     s3c = {k: i for i, k in enumerate(kernels.S3_COLS)}
     from .runner import S1, S3
@@ -165,7 +170,8 @@ def build(runner, table: dict, spa_parts) -> dict:
         s1 = table["s1"][idx]
         live = (s1 == S1["pass"]) | (s1 == S1["dominated"])
         pkg = {
-            "schema": SCHEMA, "evidence_class": EVIDENCE_CLASS, "confirmatory": CONFIRMATORY, "synthetic": True,
+            "schema": SCHEMA, "evidence_class": EVIDENCE_CLASS, "confirmatory": CONFIRMATORY,
+            "synthetic": data_cls != "vendor_historical_reconstructed", "data_class": data_cls,
             "family": {"hash": fh, "id": ids.short_id("family", fh), "name": fam["name"],
                        "mechanism": fam["mechanism"], "sign": fam["sign"], "density": fam["density"]},
             "run": {"run_id": runner.run_id, "identity": runner.ident, "policy": runner.policy.as_dict(),
@@ -184,14 +190,20 @@ def build(runner, table: dict, spa_parts) -> dict:
                       "invocations_on_this_registry": len(runs_on_root),
                       "runs_on_any_registry_version": len(looked_runs.get(fh, ())),
                       "post_look_specs": sorted(h for h in spec_hashes if h in post)},
-            "execution_timing": kernels.EXECUTION_TIMING, "use_restriction": USE_RESTRICTION,
+            "execution_timing": EX.timing_label(runner.policy.execution_lag),
+            "execution_lag": runner.policy.execution_lag,
+            "use_restriction": USE_RESTRICTION if same_close else USE_RESTRICTION_LAGGED,
             "realistic_return_claims": False,
             "independent_statistical_tests": None,
             "independent_statistical_tests_reason": "the counting unit for a multiple-testing denominator is an "
                                                     "owner decision (PR #86 D-1); M_eff below is descriptive only",
-            "warnings": ["SYNTHETIC DATA: no statement here is about any market",
+            "warnings": [("SYNTHETIC DATA: no statement here is about any market"
+                          if data_cls != "vendor_historical_reconstructed" else
+                          "VENDOR HISTORY, RECONSTRUCTED: exploration material with evidential weight 0"),
                          "screening and descriptive statistics only; nothing here is evidence",
-                         "SAME-CLOSE EXECUTION: returns are optimistic by construction; throughput testing only"]
+                         "SAME-CLOSE EXECUTION: returns are optimistic by construction; throughput testing only"
+                         if same_close else
+                         "LAGGED EXECUTION WITH SCREENING-GRADE COSTS: not a realistic or verified return"]
             + (["some candidates repeat the economics or the positions of another family's candidates: the "
                 "families are not independent"] if cross_sem[idx].any() or (
                     "cross_family_behaviour" in table and table["cross_family_behaviour"][idx].any()) else []),

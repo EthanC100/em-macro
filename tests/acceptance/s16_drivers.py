@@ -31,7 +31,7 @@ HTE_DOMAIN = "hte-synthetic"
 
 # The real adapters, once they exist: kind -> zero-argument factory returning a driver. Filled in only when S11/S14's
 # adapter API is merged and reviewed; until then an adapter that a probe finds present fails as UNBOUND.
-ADAPTER_BINDINGS: dict = {"accounting": None, "delayed": None}
+ADAPTER_BINDINGS: dict = {"accounting": None, "delayed": lambda: HteDelayed()}
 ADAPTER_CAPABILITY = {"accounting": "adapter:hte->access", "delayed": "adapter:hte->delayed-execution"}
 
 
@@ -157,6 +157,30 @@ class OracleDelayed:
         base = adapters.to_pr86_identity(runner.view, i, run_id=runner.run_id, data_hash=runner.data_hash, code=code,
                                          window=window_of(runner), policy=runner.policy, fence=runner.panel.fence)
         return {**base, "executable": exe, "spec_hash": exe, "binding": binding, "lag": lag}
+
+
+class HteDelayed:
+    """The real HTE delayed-execution API (``manhattan.hte.execution``: ``evaluate_candidate``,
+    ``candidate_identity``; docs/manhattan/hte/REAL_DATA.md section 3), bound for the DEX93 tests. It evaluates with
+    HTE's own reference kernel (``kernels.ref_stage3_series``) at the requested lag; its identity is HTE's
+    evaluation spec under that lag and cost multiplier, so the run's own settings give the run's own executable."""
+    name = ADAPTER
+
+    def evaluate(self, runner, i, *, lag: int, cost_multiplier: float = 1.0, allow_same_close: bool = False,
+                 panel=None) -> dict:
+        from manhattan.hte import execution as EX
+        out = EX.evaluate_candidate(runner, i, lag=lag, cost_multiplier=cost_multiplier,
+                                    allow_same_close=allow_same_close, returns=panel)
+        return {"net": out["net"], "lag": out["lag"], "label": out["label"],
+                "identity": self.identity(runner, i, lag=lag, cost_multiplier=cost_multiplier,
+                                          allow_same_close=allow_same_close)}
+
+    def identity(self, runner, i, *, lag: int, cost_multiplier: float = 1.0, allow_same_close: bool = False,
+                 code=None) -> dict:
+        from manhattan.hte import execution as EX
+        return EX.candidate_identity(runner, i, lag=lag, cost_multiplier=cost_multiplier,
+                                     allow_same_close=allow_same_close, code=code or code_of(runner),
+                                     window=window_of(runner))
 
 
 # --------------------------------------------------------------------------------------------------------- access

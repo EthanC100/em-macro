@@ -12,6 +12,7 @@ the provenance part from the capture records. The rules are the runner's existin
                  backfilled, or the session precedes monitoring
     missed       not observed, and the session plus the sources' lag and grace is before the night
     weight       ``ledger.forward_observation_weight`` (eligibility and the registration's weight; 0 if reconstructed)
+    pit_available  the latest first-seen day of the session's inputs (the e-process's PIT timestamp)
 """
 from __future__ import annotations
 
@@ -85,7 +86,8 @@ def plan(fs: D.FirstSeen, reg: dict, exe, asof: date, res) -> tuple[list, int]:
                                                   registration_weight=reg["evidential_weight"],
                                                   reconstructed=recon, channel=reg.get("channel", "blind"))
             payload = {"prediction": reg["prediction"], "executable": exe.id, "date": ds,
-                       **A.observation_values(res, at[ds]),
+                       **A.observation_values(res, at[ds], label=f"{reg['prediction']}|{ds}"),
+                       "pit_available": max(fs.available[(x, ds)] for x in series_of(exe.universe)).isoformat(),
                        "eligible": bool(reg["eligible"]), "reconstructed": recon, "evidential_weight": weight,
                        "registration_status": reg["registration_status"], "role": "forward"}
             out.append(ST.Intent("observation", ("observation", reg["prediction"], ds), payload,

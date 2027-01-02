@@ -45,7 +45,8 @@ def _perturbed(panel: D.FencedPanel, tau: int, seed: int) -> D.FencedPanel:
         rets[d], car[d] = r, c
     # a probe-only panel: not a verified synthetic panel (it never reaches the runner)
     return D.FencedPanel(params=panel.params, data_hash="probe-" + str(tau), fence=panel.fence, dates=panel.dates,
-                         _returns=rets, _carry=car, provenance={"synthetic": False, "probe": True})
+                         _returns=rets, _carry=car, provenance={"synthetic": False, "probe": True},
+                         _declared_probe=(tau, seed))
 
 
 def _corner_points(template: str) -> list[dict]:

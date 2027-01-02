@@ -61,7 +61,10 @@ def test_harness03_an_unimplemented_or_unbound_adapter_never_passes(monkeypatch)
         (am,), (om,) = adapter.marks, oracle.marks
         assert am.kwargs["id"] == "X-01" and cap in am.kwargs["requires"]
         assert om.kwargs["id"] == "ORC-X-01" and cap not in om.kwargs["requires"] and om.kwargs["area"] == "harness"
-        assert DRV.ADAPTER_BINDINGS[kind] is None                           # S16 binds nothing it has not seen
+        # S16 binds nothing it has not seen: "delayed" is bound to HTE's real API (manhattan.hte.execution, REAL_DATA.md
+        # section 3); every other kind is unbound. Either way, removing a binding makes the adapter fail as UNBOUND.
+        assert (DRV.ADAPTER_BINDINGS[kind] is None) == (kind != "delayed"), kind
+        monkeypatch.setitem(DRV.ADAPTER_BINDINGS, kind, None)
         with pytest.raises(pytest.fail.Exception, match=r"UNBOUND\[" + cap):
             DRV.get(kind, DRV.ADAPTER)
     # as shipped, an adapter whose probe is absent is BLOCKED by its own capability

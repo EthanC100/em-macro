@@ -1,0 +1,73 @@
+{
+ "event_windows": {
+  "em_eurobond_dates": [
+   "COP5Y",
+   "HUF5Y",
+   "MXN5Y",
+   "PLN5Y",
+   "ZAR5Y"
+  ],
+  "export_bans": [
+   "corn",
+   "soybeans",
+   "wheat"
+  ],
+  "hurricane_landfalls": [
+   "gulf"
+  ],
+  "lng_train_starts": [
+   "lng"
+  ],
+  "mine_disruptions": [
+   "copper"
+  ],
+  "rating_actions": [
+   "BRL",
+   "BRL5Y",
+   "CLP5Y",
+   "COP",
+   "COP5Y",
+   "CZK5Y",
+   "HUF",
+   "HUF5Y",
+   "IDR",
+   "KRW5Y",
+   "MXN",
+   "MXN5Y",
+   "PLN",
+   "PLN5Y",
+   "THB",
+   "ZAR",
+   "ZAR5Y"
+  ],
+  "rating_upgrades_ig": [
+   "BRL",
+   "BRL5Y",
+   "CLP5Y",
+   "COP",
+   "COP5Y",
+   "CZK5Y",
+   "HUF",
+   "HUF5Y",
+   "IDR",
+   "KRW5Y",
+   "MXN",
+   "MXN5Y",
+   "PLN",
+   "PLN5Y",
+   "THB",
+   "ZAR",
+   "ZAR5Y"
+  ],
+  "tariff_events": [
+   "soybeans"
+  ],
+  "unscheduled_cb_moves": [
+   "boc",
+   "boe",
+   "ecb",
+   "fed"
+  ]
+ },
+ "source": "chat 02, event_window signals of batch_01..06.yaml on claude/m02-families at 4f8e243 (event_source and instrument keys only)"
+}

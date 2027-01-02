@@ -1,4 +1,5 @@
-"""Manhattan HTE: a high-throughput hypothesis-evaluation engine (research infrastructure, synthetic data only).
+"""Manhattan HTE: a high-throughput hypothesis-evaluation engine (research infrastructure; synthetic data only
+until the owner switch for real data is on).
 
 Design, integration contract and limitations: docs/manhattan/hte/ARCHITECTURE.md. Benchmarks:
 docs/manhattan/hte/BENCHMARKS.md.
@@ -23,6 +24,14 @@ import the private names of the PR #86 access layer.
     adapters    the boundary to Manhattan attempt accounting (PR #86): disabled
     workload    synthetic benchmark workloads
     bench       the benchmark harness (python -m manhattan.hte.bench)
+    vendor_panel  the real-data path: a point-in-time panel from manhattan.marketdata through PIT windows
+    realdata    the runner's data guard and the owner switch for real data (off)
+    execution   lagged execution of the screen: offsets, decision-time vol scale, contract costs, roll legs
+    contract_stage  whole-contract execution of candidates through the execution-realism adapter
+    bench_execution the benchmark of the lagged screen and the contract stage (python -m ...bench_execution)
+
+Real data: docs/manhattan/hte/REAL_DATA.md. The guard accepts synthetic panels and synthetic vendor-layout
+fixtures only until the owner switch (``realdata.REAL_DATA_ENABLED``) is turned on.
 """
 
 METHODOLOGY = "hte-eval/1"     # versioned evaluation methodology; part of every candidate identity

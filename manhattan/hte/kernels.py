@@ -46,13 +46,19 @@ import numpy as np
 from manhattan.stats import bootstrap
 
 # per-unit-notional costs per domain: (linear spread, impact coefficient on |trade|^1.5); synthetic, uncalibrated
-COSTS = {"commodity": (4e-4, 2e-3), "rates": (1e-4, 5e-4), "fx": (1.5e-4, 8e-4)}
+COSTS = {"commodity": (4e-4, 2e-3), "rates": (1e-4, 5e-4), "fx": (1.5e-4, 8e-4),
+         "equity": (1e-4, 5e-4)}      # equity: a fallback only; vendor runs use the contract cost model
 DOMINANCE_MARGIN = 1e-9
 # execution-timing convention (S10 F8): a position set from data through the close of day t is assumed traded AT
 # that close and earns day t+1's return. This is a same-close fill with no execution delay, unlike PR #85's
 # delayed execution. It is part of every evaluation identity and makes HTE results suitable for synthetic
 # throughput and pipeline testing only, never for realistic return estimates.
 EXECUTION_TIMING = "same_close_fill_next_day_return/v1"
+# the screen's default since the real-data path (docs/manhattan/hte/REAL_DATA.md section 3): a position computed
+# from data through session t is decided once that data is known, and filled at the settlement of the lag-th close
+# strictly after the decision (PR #85's rule); it earns from the session after the fill. Lag and offsets are in the
+# policy and the run identity; ``execution.timing_label`` names the convention.
+EXECUTION_LAGGED = "next_available_settlement_fill/v1"
 
 # per-candidate stage 2 statistic columns
 S2_COLS = ("gross_mean", "net_mean", "net_std", "t_stat", "sharpe_ann", "turnover", "exposure", "active_frac",
@@ -62,10 +68,15 @@ S3_COLS = ("mean", "std", "t_stat", "sharpe_ann", "max_drawdown", "turnover", "a
            "spa_t")
 
 
-def align(P: np.ndarray, R: np.ndarray, warmup: int, fence: int) -> tuple[np.ndarray, np.ndarray]:
+def align(P: np.ndarray, R: np.ndarray, warmup: int, fence: int, offset: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Window ``[warmup, fence)``: the position computed from data through session ``warmup - 1 - offset + i`` is
+    filled at the close of row ``warmup - 1 + i`` and earns ``R[warmup + i]``. ``offset = 0`` is the same-close
+    convention; the lagged screen uses ``offset = execution.offset`` (>= 1)."""
     if P.shape[0] < fence or R.shape[0] < fence:
         raise ValueError("arrays shorter than the fence")
-    return P[warmup - 1: fence - 1], R[warmup:fence]
+    if isinstance(offset, bool) or not isinstance(offset, (int, np.integer)) or offset < 0 or offset > warmup - 1:
+        raise ValueError("offset is a whole number of rows in [0, warmup - 1]")
+    return P[warmup - 1 - offset: fence - 1 - offset], R[warmup:fence]
 
 
 def cost_coefficients(domain: str, multiplier: float) -> tuple[float, float]:
@@ -80,21 +91,54 @@ def _trades(P: np.ndarray) -> np.ndarray:
     return d
 
 
+def _legs(P: np.ndarray, rollw: np.ndarray | None) -> np.ndarray:
+    """Absolute traded amount per row and asset. On a roll (the held month changes at the fill close) the old
+    month is closed and the new one opened: two legs, ``|P[t-1]| + |P[t]|``, instead of ``|P[t] - P[t-1]|``."""
+    turn = np.abs(_trades(P))
+    if rollw is not None and rollw.any():
+        prev = np.zeros_like(P)
+        prev[1:] = P[:-1]
+        turn = np.where(rollw, np.abs(prev) + np.abs(P), turn)
+    return turn
+
+
+def _impact_legs(P: np.ndarray, rollw: np.ndarray | None) -> np.ndarray:
+    """``Σ |leg|^1.5`` per row and asset (each roll leg pays its own impact)."""
+    d = np.abs(_trades(P))
+    out = d * np.sqrt(d)
+    if rollw is not None and rollw.any():
+        prev = np.zeros_like(P)
+        prev[1:] = np.abs(P[:-1])
+        cur = np.abs(P)
+        out = np.where(rollw, prev * np.sqrt(prev) + cur * np.sqrt(cur), out)
+    return out
+
+
+def _cost_rows(c, turn: np.ndarray) -> np.ndarray:
+    """Per-row linear cost: a scalar coefficient (synthetic domains), or one per row and asset (contract-derived,
+    known at the decision)."""
+    if np.ndim(c) == 0:
+        return c * turn.sum(axis=1)
+    return (c * turn).sum(axis=1)
+
+
 def fingerprint(Pw: np.ndarray, domain: str, cost_model: str) -> bytes:
     h = hashlib.sha256(np.ascontiguousarray(Pw).tobytes())
     h.update(b"\0" + domain.encode() + b"\0" + cost_model.encode())
     return h.digest()
 
 
-def screen(Pw: np.ndarray, Rw: np.ndarray, c: float, *, stage2: bool = True, absR: np.ndarray | None = None) -> dict:
+def screen(Pw: np.ndarray, Rw: np.ndarray, c, *, stage2: bool = True, absR: np.ndarray | None = None,
+           rollw: np.ndarray | None = None) -> dict:
     """Stages 1 and 2 for one candidate's windowed positions ``Pw`` and returns ``Rw`` (both ``(n, A)``).
-    ``absR`` may pass a precomputed ``|Rw|`` (shared by every candidate of a domain)."""
+    ``absR`` may pass a precomputed ``|Rw|`` (shared by every candidate of a domain). ``c`` is a scalar or an
+    ``(n, A)`` array; ``rollw`` marks fill rows on which the held month changes (both legs are charged)."""
     n = Pw.shape[0]
     degenerate = not Pw.any()
     absP = np.abs(Pw)
     H = float((absP * (np.abs(Rw) if absR is None else absR)).sum()) / n
-    turn = np.abs(_trades(Pw))
-    lin_cost_t = c * turn.sum(axis=1)
+    turn = _legs(Pw, rollw)
+    lin_cost_t = _cost_rows(c, turn)
     C = float(lin_cost_t.sum()) / n
     out = {"degenerate": degenerate, "dominated": (not degenerate) and H * (1.0 + DOMINANCE_MARGIN) < C,
            "holder_bound": H, "lin_cost": C}
@@ -158,7 +202,17 @@ def _scales(g: np.ndarray, active: np.ndarray, hl: int, min_obs: int, target: fl
 BOOT_GROUP = 64       # bootstrap means are computed for aligned groups of 64 selected candidates (see stage3_boot)
 
 
-def stage3_series(Ps: list, Rs: list, cs: list, ks: list, policy) -> dict:
+def shift_scales(s: np.ndarray, shift: int) -> np.ndarray:
+    """Decision-time vol scale (EXECUTION_REALISM.md I7): period ``i`` uses the scale of period ``i - shift``,
+    whose EWMA state holds own returns realised before the decision only. Before that, the no-history scale."""
+    if shift <= 0:
+        return s
+    idx = np.maximum(np.arange(s.shape[1]) - shift, 0)
+    return np.ascontiguousarray(s[:, idx])
+
+
+def stage3_series(Ps: list, Rs: list, cs: list, ks: list, policy, *, rolls: list | None = None,
+                  scale_shift=0) -> dict:
     """Stage 3 net series for ``m`` candidates. ``Ps[i]`` and ``Rs[i]`` are the candidate's windowed ``(n, A)``
     positions and returns, ``cs[i]``/``ks[i]`` its linear and impact cost coefficients (scalars per domain).
 
@@ -173,18 +227,29 @@ def stage3_series(Ps: list, Rs: list, cs: list, ks: list, policy) -> dict:
         active[i] = (Ps[i] != 0.0).any(axis=1)
     target = policy.vol_target_ann / math.sqrt(252.0)
     s = _scales(g, active, policy.vol_halflife, policy.vol_min_obs, target, policy.leverage_cap)
+    if np.ndim(scale_shift) == 0:
+        s = shift_scales(s, int(scale_shift))
+    else:                                     # one shift per candidate (a batch may span domains)
+        s = np.stack([shift_scales(s[i:i + 1], int(scale_shift[i]))[0] for i in range(m)]) if m else s
     net = np.empty((m, n))
     turnover = np.empty(m)
     for i in range(m):
         W = s[i][:, None] * Ps[i]
-        dW = np.empty_like(W)
-        dW[0] = W[0]
-        np.subtract(W[1:], W[:-1], out=dW[1:])
-        adW = np.abs(dW, out=dW)
-        lin = adW.sum(axis=1)
-        imp = (adW * np.sqrt(adW)).sum(axis=1)
-        net[i] = s[i] * g[i] - (cs[i] * lin + ks[i] * imp)
-        turnover[i] = lin.sum() / n
+        rw = rolls[i] if rolls is not None else None
+        if rw is None and np.ndim(cs[i]) == 0 and np.ndim(ks[i]) == 0:
+            dW = np.empty_like(W)
+            dW[0] = W[0]
+            np.subtract(W[1:], W[:-1], out=dW[1:])
+            adW = np.abs(dW, out=dW)
+            lin = adW.sum(axis=1)
+            imp = (adW * np.sqrt(adW)).sum(axis=1)
+            net[i] = s[i] * g[i] - (cs[i] * lin + ks[i] * imp)
+            turnover[i] = lin.sum() / n
+        else:
+            legs = _legs(W, rw)
+            ileg = _impact_legs(W, rw)
+            net[i] = s[i] * g[i] - (_cost_rows(cs[i], legs) + _cost_rows(ks[i], ileg))
+            turnover[i] = legs.sum() / n
     return {"net": net, "scale": s, "turnover": turnover}
 
 
@@ -280,8 +345,10 @@ def spa_combine(parts: list) -> dict:
 
 # -- reference implementations (plain loops; used only by tests) --------------------------------------------
 
-def ref_screen(Pw, Rw, c) -> dict:
+def ref_screen(Pw, Rw, c, rollw=None) -> dict:
     n, A = Pw.shape
+    scalar = np.ndim(c) == 0
+    cc = np.broadcast_to(np.asarray(c, float), Pw.shape)
     H = C = 0.0
     gross = [0.0] * n
     net = [0.0] * n
@@ -294,13 +361,13 @@ def ref_screen(Pw, Rw, c) -> dict:
             p = float(Pw[t, a])
             r = float(Rw[t, a])
             H += abs(p) * abs(r)
-            tr = abs(p - prev[a])
-            tsum += tr
+            tr = abs(prev[a]) + abs(p) if (rollw is not None and rollw[t, a]) else abs(p - prev[a])
+            tsum += tr if scalar else float(cc[t, a]) * tr
             turn_total += tr
             g += p * r
             e += abs(p)
             prev[a] = p
-        lc = c * tsum
+        lc = c * tsum if scalar else tsum
         gross[t] = g
         net[t] = g - lc
         C += lc
@@ -320,18 +387,25 @@ def ref_screen(Pw, Rw, c) -> dict:
             "hit_rate": sum(1 for t in range(n) if active[t] and net[t] > 0) / na if na else 0.0}
 
 
-def ref_stage3_series(P, Rw, c, k, policy) -> np.ndarray:
-    """One candidate's stage 3 net series by explicit loops."""
+def ref_stage3_series(P, Rw, c, k, policy, rollw=None, scale_shift: int = 0) -> np.ndarray:
+    """One candidate's stage 3 net series by explicit loops (array costs, roll legs and the decision-time scale
+    shift included)."""
     n, A = P.shape
+    scalar = np.ndim(c) == 0 and np.ndim(k) == 0
+    cc = np.broadcast_to(np.asarray(c, float), P.shape)
+    kk = np.broadcast_to(np.asarray(k, float), P.shape)
     lam = 0.5 ** (1.0 / policy.vol_halflife)
     target = policy.vol_target_ann / math.sqrt(252.0)
     ev = wv = 0.0
     nobs = 0
+    hist = []
     prevW = [0.0] * A
     out = np.zeros(n)
     for t in range(n):
-        sd = math.sqrt(ev / wv) if wv > 0 else 0.0
-        s = min(policy.leverage_cap, target / sd) if (nobs >= policy.vol_min_obs and sd > 0) else 1.0
+        hist.append((ev, wv, nobs))
+        e0, w0, n0 = hist[max(0, t - scale_shift)]
+        sd = math.sqrt(e0 / w0) if w0 > 0 else 0.0
+        s = min(policy.leverage_cap, target / sd) if (n0 >= policy.vol_min_obs and sd > 0) else 1.0
         g = 0.0
         lin = imp = 0.0
         act = False
@@ -339,12 +413,16 @@ def ref_stage3_series(P, Rw, c, k, policy) -> np.ndarray:
             p = float(P[t, a])
             g += p * float(Rw[t, a])
             w = s * p
-            d = abs(w - prevW[a])
-            lin += d
-            imp += d * math.sqrt(d)
+            if rollw is not None and rollw[t, a]:
+                legs = (abs(prevW[a]), abs(w))
+            else:
+                legs = (abs(w - prevW[a]),)
+            for d in legs:
+                lin += d if scalar else float(cc[t, a]) * d
+                imp += d * math.sqrt(d) if scalar else float(kk[t, a]) * d * math.sqrt(d)
             prevW[a] = w
             act = act or p != 0.0
-        out[t] = s * g - (c * lin + k * imp)
+        out[t] = s * g - ((c * lin + k * imp) if scalar else (lin + imp))
         if act:
             ev = ev * lam + (1 - lam) * (g * g)
             wv = wv * lam + (1 - lam)

@@ -77,7 +77,7 @@ def evaluation_spec(view, i: int, *, policy, fence: int, stages=(1, 2, 3, 4)) ->
     candidate, the family's predicted sign, the template version, the resolved cost coefficients of its domain
     and cost model, the sizing constants, every policy field, the evaluation window, the requested stages, the
     execution-timing convention and the methodology. Data and code are separate identity fields."""
-    from . import kernels
+    from . import execution, kernels
     from . import templates as TP
     d = view.describe(int(i))
     c, k = kernels.cost_coefficients(d["domain"], TP.COST_MODELS[d["cost_model"]])
@@ -88,7 +88,7 @@ def evaluation_spec(view, i: int, *, policy, fence: int, stages=(1, 2, 3, 4)) ->
         "costs": {"linear": c, "impact": k, "impact_power": 1.5},
         "sizing": {"rule": d["sizing"], "ann_risk": TP.ANN_RISK, "vol_halflife": 60},
         "policy": policy.as_dict(), "window": {"warmup": int(policy.warmup), "fence": int(fence)},
-        "stages": sorted(int(x) for x in stages), "execution": kernels.EXECUTION_TIMING,
+        "stages": sorted(int(x) for x in stages), "execution": execution.timing_label(policy.execution_lag),
         "methodology": METHODOLOGY,
     }
 

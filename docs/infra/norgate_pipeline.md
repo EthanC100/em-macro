@@ -218,3 +218,11 @@ Notes on reading the output:
 
 Push both folders to `em-macro-data` as `norgate/2026-11_financials/` and `norgate/2026-11_metadata/`, using step 4
 of "Rerunning" with the folder names changed. **Do not `/MIR` over `norgate/2026-11_futures/`.**
+
+## Manhattan additions (03-D23, December 2026)
+
+`scripts/norgate_export.py` has a third group, `additions`: the futures of the Manhattan instrument draft that the
+November export lacks (US Treasuries, Fed funds, Schatz, CGB, JGB, ASX bonds, ES, and nine commodities). They are
+exported into `norgate/2026-12_additions/`, with their metadata in `norgate/2026-12_additions_metadata/`. The steps
+are in [docs/manhattan/hte/ETHAN_NORGATE_REEXPORT.md](../manhattan/hte/ETHAN_NORGATE_REEXPORT.md). The November
+folders are untouched.

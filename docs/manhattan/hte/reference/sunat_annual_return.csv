@@ -1,0 +1,23 @@
+tax_year,filing_year,resolution,known,known_basis,earliest_due,latest_due,source_url,verified
+1998,1999,RS 013-99/SUNAT,1999-01-29,gazette publication,1999-04-05,1999-04-09,https://www.sunat.gob.pe/legislacion/superin/1999/013.htm,yes
+1999,2000,RS 019-2000/SUNAT,2000-01-30,gazette publication,2000-04-03,2000-04-07,https://www.sunat.gob.pe/legislacion/superin/2000/019.htm,yes
+2000,2001,RS 140-2000/SUNAT,2000-12-30,gazette publication,2001-04-02,2001-04-06,https://www.sunat.gob.pe/legislacion/superin/2000/140.htm,yes
+2001,2002,RS 006-2002/SUNAT,2002-01-27,gazette publication,2002-04-01,2002-04-05,https://www.sunat.gob.pe/legislacion/superin/2002/006.htm,yes
+2002,2003,RS 018-2003/SUNAT,2003-01-22,gazette publication,2003-03-26,2003-04-07,https://www.sunat.gob.pe/legislacion/superin/2003/018.htm,yes
+2003,2004,RS 019-2004/SUNAT,2004-01-27,gazette publication,2004-03-26,2004-04-07,https://www.sunat.gob.pe/legislacion/superin/2004/019.htm,yes
+2004,2005,RS 019-2005/SUNAT,2005-01-21,gazette publication,2005-03-28,2005-04-08,https://www.sunat.gob.pe/legislacion/superin/2005/019.htm,yes
+2005,2006,RS 004-2006/SUNAT,2006-01-08,gazette publication,2006-03-27,2006-04-07,https://www.sunat.gob.pe/legislacion/superin/2006/004.htm,yes
+2006,2007,RS 235-2006/SUNAT,2006-12-30,gazette publication,2007-03-27,2007-04-11,https://www.sunat.gob.pe/legislacion/superin/2006/235.htm,yes
+2007,2008,RS 002-2008/SUNAT,2008-01-08,gazette publication,2008-03-26,2008-04-08,https://www.sunat.gob.pe/legislacion/superin/2008/002.htm,yes
+2008,2009,RS 001-2009/SUNAT,2009-01-09,gazette publication,2009-03-26,2009-04-08,https://www.sunat.gob.pe/legislacion/superin/2009/001.pdf,partial
+2009,2010,RS 003-2010/SUNAT,2010-01-15,upper bound: filing opened 15 Jan 2010 (gazette date not found; signed about 9 Jan 2010),2010-03-26,2010-04-12,https://www.sunat.gob.pe/legislacion/superin/2010/003-10.pdf,partial
+2010,2011,RS 336-2010/SUNAT,2010-12-30,gazette publication,2011-03-25,2011-04-07,https://www.sunat.gob.pe/legislacion/superin/2010/336-2010.pdf,partial
+2011,2012,RS 289-2011/SUNAT,2011-12-25,upper bound: El Peruano coverage of 25 Dec 2011 (gazette date not confirmed; signed 20 Dec 2011),2012-03-26,2012-04-10,https://www.sunat.gob.pe/orientacion/cronogramas/2012/cRenta2011.html,partial
+2012,2013,RS 304-2012/SUNAT,2012-12-28,gazette publication,2013-03-22,2013-04-02,https://www.sunat.gob.pe/orientacion/cronogramas/2013/cRenta2012.html,yes
+2013,2014,RS 366-2013/SUNAT,2013-12-21,gazette publication,2014-03-24,2014-04-04,https://www.sunat.gob.pe/orientacion/cronogramas/2014/cRenta2013.html,yes
+2014,2015,RS 380-2014/SUNAT,2014-12-29,gazette publication,2015-03-24,2015-04-08,https://www.sunat.gob.pe/orientacion/cronogramas/2015/cRenta2014.html,yes
+2015,2016,RS 358-2015/SUNAT,2015-12-30,gazette publication,2016-03-23,2016-04-07,https://www.sunat.gob.pe/orientacion/cronogramas/2016/cRenta2015.html,yes
+2016,2017,RS 329-2016/SUNAT,2017-01-19,upper bound: amended by RS 012-2017 signed 19 Jan 2017 (gazette date not found; signed 27 Dec 2016),2017-03-24,2017-04-06,https://www.sunat.gob.pe/legislacion/superin/2016/329-2016.pdf,partial
+2017,2018,RS 011-2018/SUNAT,2018-01-14,gazette publication,2018-03-22,2018-04-06,https://www.sunat.gob.pe/legislacion/superin/2018/011-2018.pdf,partial
+2018,2019,RS 015-2019/SUNAT,2019-01-23,gazette publication,2019-03-25,2019-04-05,https://www.sunat.gob.pe/orientacion/cronogramas/2019/cRenta2018.html,yes
+2019,2020,RS 271-2019/SUNAT,2019-12-29,gazette publication,2020-03-25,2020-04-07,https://www.sunat.gob.pe/legislacion/superin/2019/271-2019.pdf,partial
