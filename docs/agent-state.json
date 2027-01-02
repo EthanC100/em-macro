@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "lock": null,
- "night": "2026-12-31",
- "runs_used": 1,
- "last_kind": "worker",
+ "night": "2027-01-02",
+ "runs_used": 0,
+ "last_kind": null,
  "chain_stopped": {
-  "reason": "nothing left to do: approved queue empty",
-  "at": "2027-01-01T00:04:46+08:00"
+  "reason": "nothing left to do: approved queue empty and explorer done for the night",
+  "at": "2027-01-02T22:59:47+08:00"
  },
  "log": [
   {
@@ -1367,6 +1367,51 @@
    "commits": [],
    "note": "checks all ok; PR #136 dev->main opened; promote-merge merges on green tests",
    "session": "https://claude.ai/code/session_01Ayx8qdc722NMAPXVWxWabC"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2027-01-01T22:58:23+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge 4571b05, no auto-resolved files; full suite 4356 passed, 169 skipped, 0 failed, after installing requirements.txt); triage found nothing new (no shell or Actions access; night-start read the run list itself: no failed runs in the latest 120, only cancelled); filed 0, approved 0, blocked 0; ledger-daily kick still not dispatching (Q043, issue #116); PR #135 (Q055) awaits review; night-worker fire exit 6 (6 = no API trigger, left to its schedule)",
+   "session": null
+  },
+  {
+   "routine": "night-worker",
+   "started_at": "2027-01-01T23:35:44+08:00",
+   "finished_at": "2027-01-02T00:04:50+08:00",
+   "outcome": "empty",
+   "items": [
+    "Q055"
+   ],
+   "commits": [],
+   "note": "reviewed and merged PR #135 (Q055) after full suite 4359 passed; Opposition p=90% no block; no approved items left",
+   "session": "https://claude.ai/code/session_01Ayx8qby3YXTF4qUXNdSudy",
+   "cap": 4,
+   "safe_mode": true,
+   "run": 1
+  },
+  {
+   "routine": "promote",
+   "started_at": "2027-01-02T05:34:50+08:00",
+   "finished_at": "2027-01-02T06:29:23+08:00",
+   "outcome": "blocked",
+   "items": [],
+   "commits": [],
+   "note": "tests: 1 unnamed failure in 4361 (full re-run passed, likely flaky); PR #137 opened with ok false, not merged",
+   "session": "https://claude.ai/code/session_01Ayx8qaF1BUrZYWm2YF8EM7"
+  },
+  {
+   "routine": "night-start",
+   "started_at": null,
+   "finished_at": "2027-01-02T22:59:49+08:00",
+   "outcome": "ok",
+   "items": [],
+   "commits": [],
+   "note": "dev synced with main (merge fd176ef, no auto-resolved files; full suite 4359 passed, 169 skipped, 0 failed, so the unnamed 2 Jan promote failure did not recur); triage found only JP10Y staleness, not filed: same lag-tolerance decision as Q024/Q030/Q034/Q037 (Needs Ethan); triage had no shell or Actions access, night-start read the run list itself: no failed runs in the latest 60, only cancelled; filed 0, approved 0, blocked 0; PR #137 (Q055) still open after the promote refusal; no morning report file for 2027-01-02; chain stopped: nothing to do",
+   "session": null
   }
  ],
  "note": "Written only through python -m nightshift.state via scripts/night_commit.sh (on dev)."
